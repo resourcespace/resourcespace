@@ -149,3 +149,23 @@ function HookConsentmanagerAllAddspecialsearch($search, $select, $sql_join, $sql
     
     return $sql;
 }
+
+function HookConsentmanagerAllMegamenu_admin_link()
+{
+?>
+
+<?php
+
+    global $lang,$baseurl_short;
+    if (!checkperm("a") && !checkperm("cm")) {
+        return false;
+    }
+    ?>
+    <li title="<?php echo escape($lang["manageconsent-tooltip"]); ?>">
+        <a href="<?php echo $baseurl_short?>plugins/consentmanager/pages/list.php" onClick="return CentralSpaceLoad(this,true);">
+            <i aria-hidden="true" class="icon-badge-check"></i>
+            <span><?php echo escape($lang["manageconsent"]); ?></span>
+        </a>
+    </li>
+    <?php
+}

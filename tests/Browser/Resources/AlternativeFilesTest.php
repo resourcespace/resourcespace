@@ -344,6 +344,7 @@ test('the alternative thumbnail opens the selected alternative image on the prev
     if (!is_file($expected)) {
         $expected = get_resource_path($alternative_fixture->resource, true, 'pre', false, 'jpg', alternative: $alternative);
     }
+    $page->page()->locator('#PreviewImageLarge')->waitFor(['state' => 'visible']);
     $page->assertImageMatchesFile('#PreviewImageLarge', $expected);
 });
 

@@ -107,6 +107,7 @@ it('saves system configuration through the admin form and applies typed override
     ];
     $options = [
         ...array_keys($booleans),
+        'colour_theme',
         'resource_share_expire_days',
         'user_account_auto_creation_usergroup',
         'portrait_landscape_field',
@@ -306,6 +307,7 @@ it('saves system configuration through the admin form and applies typed override
     $values = array_map(static fn(bool $default): bool => !$default, $booleans);
     $values['simple_search_date'] = true; // Override the false value configured in the file.
     $values += [
+        'colour_theme' => 'purple',
         'resource_share_expire_days' => 120,
         'user_account_auto_creation_usergroup' => $group,
         'portrait_landscape_field' => $orientation,
@@ -317,6 +319,8 @@ it('saves system configuration through the admin form and applies typed override
         expect(get_config_option([], $name, $stored))->toBeTrue()
             ->and($stored)->toBe($submitted);
     }
+    $themed = $server->request('/pages/home.php', headers: $admin_headers);
+    expect($rendered($themed['body'])->evaluate('string(/html/@class)'))->toBe('mode-purple');
     expect($save_usage_options(['active' => [], 'retired' => [0 => 'Print', 1 => 'Web']], $version)['success'])
         ->toBeFalse();
     expect($save_usage_options(array_replace($options_update, ['order' => [2, 2]]), $version)['success'])
@@ -460,3 +464,65 @@ it('saves system configuration through the admin form and applies typed override
         ->and(get_config_option([], 'simple_search_date', $stored))->toBeTrue()
         ->and($stored)->toBe('1');
 });
+
+it('uploads a site branding asset and renders the configured file', function (string $setting, string $extension) use (&$fixtures): void {
+    $fixtures = new IntegrationFixtures();
+    $id = generateRandomTestID(12);
+    $root = get_temp_dir(false, 'branding-' . $id);
+    $fixtures->onCleanup(static fn () => rcRmdir($root));
+    $previous = null;
+    $had_option = get_config_option([], $setting, $previous);
+    $fixtures->onCleanup(static fn () => $had_option
+        ? set_config_option(null, $setting, $previous)
+        : delete_config_option([], $setting));
+    if ($had_option) {
+        delete_config_option([], $setting);
+    }
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $storage = $server->url . substr($root, strlen(RESOURCESPACE_BASE_PATH));
+    $server->configure([
+        'baseurl' => $server->url, 'session_autologout' => false,
+        'storagedir' => $root, 'storageurl' => $storage, 'user_pref_appearance' => 'light',
+    ]);
+    $headers = $server->signInFixtureUser($fixtures->user('brandasset' . $id, 3));
+    $path = '/pages/admin/admin_system_config.php';
+    $form = $server->request($path, headers: $headers);
+    $fields = LocalTestServer::hiddenFields($form['body'], "//*[@id='question_{$setting}']/form");
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $file = match ($extension) {
+        'ttf' => RESOURCESPACE_BASE_PATH . '/gfx/fonts/vera.ttf',
+        'jpg' => testFixture('Images/image_1.jpg'),
+        'png' => $root . '/specimen.png',
+    };
+    if ($extension === 'png') {
+        expect(imagepng(imagecreatetruecolor(24, 24), $file))->toBeTrue();
+    }
+    $saved = $server->request($path, $fields + [
+        'upload_' . $setting => 'Upload', $setting => new CURLFile($file, mime_content_type($file), 'sample.' . $extension),
+    ], $headers);
+    expect($saved['status'])->toBe(302);
+    $page = $server->request($path, headers: $headers);
+    $document = new DOMDocument();
+    $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $asset = '/system/config/' . $setting . '.' . $extension;
+    $url = $storage . $asset;
+    expect($xpath->query("//input[@name='delete_{$setting}']")->length)->toBe(1)
+        ->and(hash_file('sha256', $root . $asset))->toBe(hash_file('sha256', $file));
+    if ($extension === 'ttf') {
+        $css = $server->request('/css/css_override.php', headers: $headers);
+        expect($css['status'])->toBe(200)->and($css['body'])->toContain('url("' . $url . '")', 'font-family: ' . $setting . ',');
+    } else {
+        expect($xpath->evaluate("string(//*[@id='preview_{$setting}']/img/@src)"))->toStartWith($url);
+        if ($setting === 'linkedheaderimgsrc') {
+            expect($xpath->evaluate('string(//*[@id="header-container"]//div[@class="logo"]//img/@src)'))->toStartWith($url);
+        }
+    }
+})->with([
+    'application logo' => ['linkedheaderimgsrc', 'jpg'],
+    'favicon' => ['header_favicon', 'png'],
+    'watermark' => ['watermark', 'png'],
+    'body font' => ['custom_font', 'ttf'],
+    'heading font' => ['custom_heading_font', 'ttf'],
+]);

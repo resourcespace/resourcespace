@@ -136,6 +136,8 @@ ResourceSpace.Modules.MenuOverlay = (() => {
     function open(menu) {
         console.debug('Open menu (%o)', menu);
 
+        ResourceSpace.Modules.Header?.closeAdminMenu?.();
+
         if (openMenu && openMenu !== menu) {
             close(openMenu);
         }
@@ -198,7 +200,14 @@ ResourceSpace.Modules.MenuOverlay = (() => {
         }
     }
 
+    function closeOpenMenu() {
+        if (openMenu) {
+            close(openMenu);
+        }
+    }
+
     return {
-        init: init
+        init: init,
+        closeOpenMenu: closeOpenMenu
     };
 })();

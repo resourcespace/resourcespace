@@ -9,7 +9,7 @@ require_once dirname(__DIR__, 2) . '/include/file_functions.php';
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures();
+    $fixtures = new IntegrationFixtures(['license_attach_upload', 'multiple', 'upload_review_mode', 'hook_return_value', 'resource', 'locked_fields']);
     if (!is_plugin_activated('licensemanager')) {
         expect(activate_plugin('licensemanager'))->toBeTrue();
         $fixtures->onCleanup(static fn () => deactivate_plugin('licensemanager'));
@@ -87,6 +87,27 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
     $linked = static fn (): array =>
         ps_array('SELECT resource AS value FROM resource_license WHERE license = ?', ['i', $ref]);
     expect($linked())->toBe([$outside]);
+    require_once dirname(__DIR__, 2) . '/hooks/edit.php';
+    require_once dirname(__DIR__, 2) . '/include/license_functions.php';
+    register_plugin_language('licensemanager');
+    $GLOBALS['license_attach_upload'] = true;
+    $GLOBALS['upload_review_mode'] = true;
+    $GLOBALS['multiple'] = false;
+    $GLOBALS['locked_fields'] = ['resource_license'];
+    $GLOBALS['resource'] = get_resource_data($outside);
+    $rendered = cast_echo_to_string(HookLicensemanagerEditEndofmetadataaddcustomfield(...), []);
+    $document = new DOMDocument();
+    $document->loadHTML($rendered, LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    expect($xpath->evaluate("string(//optgroup[option[@value='{$ref}']]/@label)"))->toBe($GLOBALS['lang']['license_status_expired']);
+    $extra = $fixtures->resource(1, 0);
+    $_POST['resource_license'] = (string) $ref;
+    expect(HookLicensemanagerEditAftersaveresourcedata($extra))->toBeTrue();
+    $copied = $fixtures->resource(1, 0);
+    unset($GLOBALS['hook_return_value']);
+    HookLicensemanagerEditCopy_locked_data_extra(get_resource_data($copied), ['resource_license'], $extra, true);
+    expect($linked())->toEqualCanonicalizing([$outside, $extra, $copied]);
+    ps_query('DELETE FROM resource_license WHERE license = ? AND resource IN (?, ?)', ['i', $ref, 'i', $extra, 'i', $copied]);
 
     $download = $server->request($base . 'download.php?ref=' . $ref, headers: $headers);
     expect($download['status'])->toBe(200)

@@ -293,3 +293,22 @@ function HookOpenai_gptAllAddtriggerablejob(): array
 
     return array_merge($existing_scripts, $scripts);
 }
+
+function HookOpenai_gptAllMegamenu_error_admin()
+{
+    global $lang, $openai_gpt_token_limit, $openai_gpt_token_limit_days;
+    
+    $gpt_provider = openai_gpt_get_provider();
+
+    if ($openai_gpt_token_limit > 0 && $openai_gpt_token_limit_days > 0 && $gpt_provider == "openai") {
+
+        $tokens_used = openai_gpt_get_tokens_used($openai_gpt_token_limit_days);
+
+        if ($tokens_used > $openai_gpt_token_limit) {
+            $tokens_alert = '<p><i aria-hidden="true" class="icon-triangle-alert"></i><span>' . escape($lang["openai_gpt_limit_warning_short"]) . '</span></p>';
+            echo $tokens_alert;
+        }
+    }
+
+    return false;
+}

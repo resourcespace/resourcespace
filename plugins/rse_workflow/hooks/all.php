@@ -236,3 +236,20 @@ function HookRse_workflowAllArchive_skip_required_fields($archive_state)
 {
     return ps_value('SELECT skip_required_fields AS `value` FROM archive_states WHERE code = ?;', array('i', $archive_state), 0, 'workflow') == 1;
 }
+
+function HookRse_workflowAllMegamenu_system_link()
+{
+    global $baseurl;
+    global $lang;
+
+    if (checkperm("a")){
+        ?>
+        <li title="<?php echo escape($lang["rse_workflow_manage_workflow-tooltip"]); ?>">
+            <a href="<?php echo $baseurl ?>/plugins/rse_workflow/pages/edit_workflow.php" onclick="return CentralSpaceLoad(this,true);">
+                <i class="icon-workflow"></i>
+                <span><?php echo escape($lang["rse_workflow_manage_workflow"]); ?></span>
+            </a>
+        </li>
+        <?php
+    }
+}

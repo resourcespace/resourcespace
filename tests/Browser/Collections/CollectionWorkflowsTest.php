@@ -9,7 +9,7 @@ use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures();
+    $fixtures = new IntegrationFixtures(['valid_upload_paths']);
     ResourceSpaceTestEnvironment::setUpDefaultTestUser();
 });
 afterEach(function () use (&$fixtures): void {
@@ -54,6 +54,47 @@ test('a collection can be created and renamed and its resource membership can be
     $page->script("document.querySelector('a.removeFromCollection').click()");
     $browser->waitForAjax();
     expect(array_map('intval', get_collection_resources($collection)))->not->toContain($resource);
+});
+
+test('collection bar thumbnails display their BlurHash until the preview loads', function () use (&$fixtures): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
+    $user = (int) $GLOBALS['userref'];
+    $previous = (int) get_user($user)['current_collection'];
+    $collection = $fixtures->collection($user, 'Thumbnails ' . generateRandomTestID(16));
+    $fixtures->onCleanup(fn () => set_user_collection($user, $previous));
+    $resource = $fixtures->resource(1, 0);
+    $GLOBALS['valid_upload_paths'][] = RESOURCESPACE_BASE_PATH . '/tests/Fixtures/Files';
+    expect(upload_file($resource, no_exif: true, file_path: testFixture('Images/image_1.jpg'), deletesource: false))
+        ->toBeTrue();
+    add_resource_to_collection($resource, $collection);
+    set_user_collection($user, $collection);
+
+    $page = $this->loginAsAdmin();
+    $url = encode_js_value($this->browserUrl('/pages/collections.php'));
+    $selector = encode_js_value("#ResourceShell{$resource} .collection-bar-resource-card-image img");
+    $state = $page->script(<<<JS
+        async () => {
+            const response = await fetch({$url});
+            const template = document.createElement('template');
+            template.innerHTML = await response.text();
+            const image = template.content.querySelector({$selector});
+            image.style.position = 'fixed';
+            image.style.inset = '0';
+            const loaded = new Promise((resolve, reject) => {
+                image.addEventListener('load', resolve, {once: true});
+                image.addEventListener('error', reject, {once: true});
+            });
+            document.body.append(image);
+            await Promise.resolve();
+            const placeholder = getComputedStyle(image).content;
+            await loaded;
+            const result = [placeholder.startsWith('url("data:image/'), image.naturalWidth > 0, image.style.content];
+            image.remove();
+            return result;
+        }
+        JS);
+    expect($state)->toBe([true, true, '']);
 });
 
 test('a visitor loses access when an administrator revokes a collection share', function () use (&$fixtures): void {

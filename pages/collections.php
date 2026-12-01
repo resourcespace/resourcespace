@@ -950,7 +950,7 @@ jQuery(function () {
                                         'height' => (int) $colimgpath['height'],
                                         'title' => i18n_get_translated($result[$n]['field' . $view_title_field]),
                                         'alt' => i18n_get_translated($result[$n]['field' . $view_title_field]),
-                                    ]); ?>
+                                    ], $colimgpath['blurhash']); ?>
                                 <?php
                                 } else {
                                     echo get_nopreview_html((string) $result[$n]["file_extension"], $result[$n]["resource_type"]);

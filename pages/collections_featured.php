@@ -548,7 +548,8 @@ if ($parent > 0) {
                                 url: featuredCollectionConfig.imageUrl,
                                 data: {
                                     node: parseInt(tile.dataset.fcRef, 10),
-                                    smart: parseInt(tile.dataset.fcSmart, 10)
+                                    smart: parseInt(tile.dataset.fcSmart, 10),
+                                    k: featuredCollectionConfig.key
                                 },
                                 success: function(html) {
                                     if (!isFeaturedCollectionPageActive()) {

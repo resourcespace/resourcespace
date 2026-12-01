@@ -9,164 +9,262 @@ if (!checkperm("a")) {
 include "../../include/header.php";
 ?>
 
-<div class="BasicsBox"> 
-    <h1><?php echo escape($lang["systemsetup"]); ?></h1>
-    <?php if (getval("modal", "") == "") { ?>
-        <p><?php echo escape(text("introtext")); ?></p>
-    <?php } ?>
-    <div class="<?php echo $tilenav ? "TileNav" : "VerticalNav TileReflow"; ?>">
-        <ul>
-            <li title="<?php echo escape($lang['page-title_user_group_management-tooltip']); ?>">
-                <a href="<?php echo $baseurl_short?>pages/admin/admin_group_management.php" onclick="return CentralSpaceLoad(this,true);" >
+<div class="page-title">
+    <h1><?php echo escape($lang["systemsetup"]);?></h1>
+    <p>
+        <?php
+        echo escape(text("introtext"));
+        ?>
+    </p>
+</div>
+
+<div class="main-content">
+    <ul class="admin-page-link-grid">
+        <li>
+            <a href="<?php echo $baseurl_short?>pages/admin/admin_group_management.php" onclick="return CentralSpaceLoad(this,true);" >
+                <span class="admin-page-link-icon">    
                     <i aria-hidden="true" class="icon-users-round "></i>
-                    <br /><?php echo escape($lang['page-title_user_group_management']); ?>
-                </a>
-            </li>
+                </span>
+                <span class="admin-page-link-title">
+                    <?php echo escape($lang['page-title_user_group_management']); ?>
+                </span>
+                <span class="admin-page-link-description">
+                    <?php echo escape($lang['page-title_user_group_management-tooltip']); ?>
+                </span>
+            </a>
+        </li>
 
-            <li title="<?php echo escape($lang['resource_types_manage-tooltip']); ?>">
-                <a href="<?php echo $baseurl_short?>pages/admin/admin_resource_types.php" onclick="return CentralSpaceLoad(this,true);">
+        <li>
+            <a href="<?php echo $baseurl_short?>pages/admin/admin_resource_types.php" onclick="return CentralSpaceLoad(this,true);">
+                <span class="admin-page-link-icon">
                     <i aria-hidden="true" class="icon-boxes "></i>
-                    <br /><?php echo escape($lang["resource_types_manage"]); ?>
-                </a>
-            </li>
+                </span>
+                <span class="admin-page-link-title">
+                    <?php echo escape($lang["resource_types_manage"]); ?>
+                </span>
+                <span class="admin-page-link-description">
+                    <?php echo escape($lang['resource_types_manage-tooltip']); ?>
+                </span>
+            </a>
+        </li>
 
-            <li title="<?php echo escape($lang['admin_resource_type_fields-tooltip']); ?>">
-                <a href="<?php echo $baseurl_short?>pages/admin/admin_resource_type_fields.php" onclick="return CentralSpaceLoad(this,true);">
+        <li>
+            <a href="<?php echo $baseurl_short?>pages/admin/admin_resource_type_fields.php" onclick="return CentralSpaceLoad(this,true);">
+                <span class="admin-page-link-icon">    
                     <i aria-hidden="true" class="icon-form "></i>
-                    <br /><?php echo escape($lang["admin_resource_type_fields"]); ?>
-                </a>
-            </li>
+                </span>
+                <span class="admin-page-link-title">
+                    <?php echo escape($lang["admin_resource_type_fields"]); ?>
+                </span>
+                <span class="admin-page-link-description">
+                    <?php echo escape($lang['admin_resource_type_fields-tooltip']); ?>
+                </span>
+            </a>
+        </li>
 
-            <li title="<?php echo escape($lang['filter_manage-tooltip']); ?>">
-                <a href="<?php echo $baseurl_short?>pages/admin/admin_filter_manage.php" onclick="return CentralSpaceLoad(this,true);">
+        <li>
+            <a href="<?php echo $baseurl_short?>pages/admin/admin_filter_manage.php" onclick="return CentralSpaceLoad(this,true);">
+                <span class="admin-page-link-icon">    
                     <i aria-hidden="true" class="icon-funnel "></i>
-                    <br /><?php echo escape($lang["filter_manage"]); ?>
-                </a>
-            </li>
+                </span>
+                <span class="admin-page-link-title">
+                    <?php echo escape($lang["filter_manage"]); ?>
+                </span>
+                <span class="admin-page-link-description">
+                    <?php echo escape($lang['filter_manage-tooltip']); ?>
+                </span>
+            </a>
+        </li>
 
-            <li title="<?php echo escape($lang['page-title_report_management-tooltip']); ?>">
-                <a href="<?php echo $baseurl_short?>pages/admin/admin_report_management.php" onclick="return CentralSpaceLoad(this,true);">
+        <li>
+            <a href="<?php echo $baseurl_short?>pages/admin/admin_report_management.php" onclick="return CentralSpaceLoad(this,true);">
+                <span class="admin-page-link-icon">    
                     <i aria-hidden="true" class="icon-table "></i>
-                    <br /><?php echo escape($lang['page-title_report_management']); ?>
-                </a>
-            </li>
+                </span>
+                <span class="admin-page-link-title">
+                    <?php echo escape($lang['page-title_report_management']); ?>
+                </span>
+                <span class="admin-page-link-description">
+                    <?php echo escape($lang['page-title_report_management-tooltip']); ?>
+                </span>
+            </a>
+        </li>
 
-            <li title="<?php echo escape($lang['page-title_size_management-tooltip']); ?>">
-                <a href="<?php echo $baseurl_short?>pages/admin/admin_size_management.php" onclick="return CentralSpaceLoad(this,true);">
+        <li>
+            <a href="<?php echo $baseurl_short?>pages/admin/admin_size_management.php" onclick="return CentralSpaceLoad(this,true);">
+                <span class="admin-page-link-icon">    
                     <i aria-hidden="true" class="icon-files "></i>
-                    <br /><?php echo escape($lang["page-title_size_management"]); ?>
-                </a>
-            </li>
-            
-            <?php if (checkperm("o")) { ?>
-                <li title="<?php echo escape($lang['managecontent-tooltip']); ?>">
-                    <a href="<?php echo $baseurl_short?>pages/admin/admin_content.php" onClick="return CentralSpaceLoad(this,true);">
+                </span>
+                <span class="admin-page-link-title">
+                    <?php echo escape($lang["page-title_size_management"]); ?>
+                </span>
+                <span class="admin-page-link-description">
+                    <?php echo escape($lang['page-title_size_management-tooltip']); ?>
+                </span>
+            </a>
+        </li>
+        
+        <?php if (checkperm("o")) { ?>
+            <li>
+                <a href="<?php echo $baseurl_short?>pages/admin/admin_content.php" onClick="return CentralSpaceLoad(this,true);">
+                    <span class="admin-page-link-icon">    
                         <i aria-hidden="true" class="icon-file-pen-line "></i>
-                        <br /><?php echo escape($lang["managecontent"]); ?>
-                    </a>
-                </li>
-            <?php } ?>
-            
-            <li title="<?php echo escape($lang['pluginssetup-tooltip']); ?>">
-                <a href="<?php echo $baseurl_short?>pages/team/team_plugins.php" onClick="return CentralSpaceLoad(this,true);">
+                    </span>
+                    <span class="admin-page-link-title">
+                        <?php echo escape($lang["managecontent"]); ?>
+                    </span>
+                    <span class="admin-page-link-description">
+                        <?php echo escape($lang['managecontent-tooltip']); ?>
+                    </span>
+                </a>
+            </li>
+        <?php } ?>
+        
+        <li>
+            <a href="<?php echo $baseurl_short?>pages/team/team_plugins.php" onClick="return CentralSpaceLoad(this,true);">
+                <span class="admin-page-link-icon">    
                     <i aria-hidden="true" class="icon-plug "></i>
-                    <br /><?php echo escape($lang["pluginssetup"]); ?>
+                </span>
+                <span class="admin-page-link-title">
+                    <?php echo escape($lang["pluginssetup"]); ?>
+                </span>
+                <span class="admin-page-link-description">
+                    <?php echo escape($lang['pluginssetup-tooltip']); ?>
+                </span>
+            </a>
+        </li>
+
+        <?php
+        if (checkperm('a')) {
+            ?>
+            <li>
+                <a href="<?php echo $baseurl_short; ?>pages/admin/admin_manage_slideshow.php" onClick="return CentralSpaceLoad(this, true);">
+                    <span class="admin-page-link-icon">
+                        <i aria-hidden="true" class="icon-images "></i>
+                    </span>
+                    <span class="admin-page-link-title">
+                        <?php echo escape($lang['manage_slideshow']); ?>
+                    </span>
+                    <span class="admin-page-link-description">
+                        <?php echo escape($lang['manage_slideshow-tooltip']); ?>
+                    </span>
                 </a>
             </li>
 
-            <?php
-            if (checkperm('a')) {
-                $failedjobs = job_queue_get_jobs("", STATUS_ERROR);
-                $failedjobcount = count($failedjobs);
-                ?>
-                <li title="<?php echo escape($lang['manage_slideshow-tooltip']); ?>">
-                    <a href="<?php echo $baseurl_short; ?>pages/admin/admin_manage_slideshow.php" onClick="return CentralSpaceLoad(this, true);">
-                        <i aria-hidden="true" class="icon-images "></i>
-                        <br /><?php echo escape($lang['manage_slideshow']); ?>
-                    </a>
-                </li>
-
-                <li title="<?php echo escape($lang['manage_jobs-tooltip']); ?>">
-                    <a href="<?php echo $baseurl_short; ?>pages/manage_jobs.php" onClick="return CentralSpaceLoad(this, true);">
+            <li>
+                <a href="<?php echo $baseurl_short; ?>pages/manage_jobs.php" onClick="return CentralSpaceLoad(this, true);">
+                    <span class="admin-page-link-icon">                    
                         <i aria-hidden="true" class="icon-list-todo "></i>
-                        <br /><?php echo escape($lang['manage_jobs']);?>
-                    </a>
-                    
-                    <?php if ($failedjobcount > 0) { ?>
-                        &nbsp;<span class="Pill"><?php echo $failedjobcount ?></span>
-                    <?php } ?>
-                </li>
-                <?php
-            }
+                    </span>
+                    <span class="admin-page-link-title">
+                        <?php echo escape($lang['manage_jobs']);?>
+                    </span>
+                    <span class="admin-page-link-description">
+                        <?php echo escape($lang['manage_jobs-tooltip']); ?>
+                    </span>
+                    <span class="AdminFailedJobCountPill Pill"></span>
+                </a>
+            </li>
+            <?php
+        }
 
-            // A place to add links to setup pages keeping them away from the more "sysadmin" type pages towards the bottom.
-            hook("customadminsetup");
-
-            if ('' != $mysql_bin_path && $system_download_config) { ?>
-                <li title="<?php echo escape($lang['exportdata-tooltip']); ?>">
-                    <a href="<?php echo $baseurl_short?>pages/admin/admin_download_config.php" onClick="return CentralSpaceLoad(this,true);">
+        if ('' != $mysql_bin_path && $system_download_config) { ?>
+            <li>
+                <a href="<?php echo $baseurl_short?>pages/admin/admin_download_config.php" onClick="return CentralSpaceLoad(this,true);">
+                    <span class="admin-page-link-icon">
                         <i aria-hidden="true" class="icon-database "></i>
-                        <br /><?php echo escape($lang["exportdata"]); ?>
-                    </a>
-                </li>
-                <?php
-            }
+                    </span>
+                    <span class="admin-page-link-title">
+                        <?php echo escape($lang["exportdata"]); ?>
+                    </span>
+                    <span class="admin-page-link-description">
+                        <?php echo escape($lang['exportdata-tooltip']); ?>
+                    </span>
+                </a>
+            </li>
+            <?php
+        }
 
-            if (checkperm('a')) {
-                if ($enable_remote_apis) {
-                    ?>
-                    <li title="<?php echo escape($lang['api-test-tool-tooltip']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/api_test.php" onClick="return CentralSpaceLoad(this,true);">
-                            <i aria-hidden="true" class="icon-stethoscope "></i>
-                            <br /><?php echo escape($lang["api-test-tool"]); ?>
-                        </a>
-                    </li>
-                    <?php
-                }
+        if (checkperm('a')) {
+            if ($enable_remote_apis) {
                 ?>
-
-                <li title="<?php echo escape($lang['system_tabs-tooltip']); ?>">
-                    <a href="<?php echo $baseurl_short; ?>pages/admin/tabs.php" onclick="return CentralSpaceLoad(this, true);">
-                        <i aria-hidden="true" class="icon-app-window "></i>
-                        <br /><?php echo escape($lang['system_tabs']); ?>
-                    </a>
-                </li>
-
-                <li title="<?php echo escape($lang['installationcheck-tooltip']); ?>">
-                    <a href="<?php echo $baseurl_short?>pages/check.php" onClick="return CentralSpaceLoad(this,true);">
-                        <i aria-hidden="true" class="icon-square-check "></i>
-                        <br /><?php echo escape($lang["installationcheck"]); ?>
-                    </a>
-                </li>
-
-                <li title="<?php echo escape($lang['systemlog-tooltip']); ?>">
-                    <a href="<?php echo $baseurl_short; ?>pages/admin/admin_system_log.php" onClick="return CentralSpaceLoad(this,true);">
-                        <i aria-hidden="true" class="icon-clipboard-clock "></i>
-                        <br /><?php echo escape($lang["systemlog"]); ?>
-                    </a>
-                </li>
-
-                <li title="<?php echo escape($lang['system_performance-tooltip']); ?>">
-                    <a href="<?php echo $baseurl_short?>pages/admin/admin_system_performance.php" onClick="return CentralSpaceLoad(this,true);">
-                        <i aria-hidden="true" class="icon-zap "></i>
-                        <br /><?php echo escape($lang["system_performance"]); ?>
-                    </a>
-                </li>
-
-                <li title="<?php echo escape($lang['systemconfig-tooltip']); ?>">
-                    <a href="<?php echo $baseurl; ?>/pages/admin/admin_system_config.php" onClick="return CentralSpaceLoad(this, true);">
-                        <i aria-hidden="true" class="icon-settings "></i>
-                        <br /><?php echo escape($lang['systemconfig']); ?>
+                <li>
+                    <a href="<?php echo $baseurl_short?>pages/api_test.php" onClick="return CentralSpaceLoad(this,true);">
+                        <span class="admin-page-link-icon">
+                            <i aria-hidden="true" class="icon-stethoscope "></i>
+                        </span>
+                        <span class="admin-page-link-title">
+                            <?php echo escape($lang["api-test-tool"]); ?>
+                        </span>
+                        <span class="admin-page-link-description">
+                            <?php echo escape($lang['api-test-tool-tooltip']); ?>
+                        </span>
                     </a>
                 </li>
                 <?php
             }
-
-            hook("customadminfunction");
             ?>
-        </ul>
-    </div>
-</div> <!-- End of BasicsBox -->
 
+            <li>
+                <a href="<?php echo $baseurl_short; ?>pages/admin/tabs.php" onclick="return CentralSpaceLoad(this, true);">
+                    <span class="admin-page-link-icon">
+                        <i aria-hidden="true" class="icon-app-window "></i>
+                    </span>
+                    <span class="admin-page-link-title">
+                        <?php echo escape($lang['system_tabs']); ?>
+                    </span>
+                    <span class="admin-page-link-description">
+                        <?php echo escape($lang['system_tabs-tooltip']); ?>
+                    </span>
+                </a>
+            </li>
+
+            <li>
+                <a href="<?php echo $baseurl_short?>pages/check.php" onClick="return CentralSpaceLoad(this,true);">
+                    <span class="admin-page-link-icon">
+                        <i aria-hidden="true" class="icon-square-check "></i>
+                    </span>
+                    <span class="admin-page-link-title">
+                        <?php echo escape($lang["installationcheck"]); ?>
+                    </span>
+                    <span class="admin-page-link-description">
+                        <?php echo escape($lang['installationcheck-tooltip']); ?>
+                    </span>
+                </a>
+            </li>
+
+            <li>
+                <a href="<?php echo $baseurl_short; ?>pages/admin/admin_system_log.php" onClick="return CentralSpaceLoad(this,true);">
+                    <span class="admin-page-link-icon">
+                        <i aria-hidden="true" class="icon-clipboard-clock "></i>
+                    </span>
+                    <span class="admin-page-link-title">
+                        <?php echo escape($lang["systemlog"]); ?>
+                    </span>
+                    <span class="admin-page-link-description">
+                        <?php echo escape($lang['systemlog-tooltip']); ?>
+                    </span>
+                </a>
+            </li>
+
+            <li>
+                <a href="<?php echo $baseurl_short?>pages/admin/admin_system_performance.php" onClick="return CentralSpaceLoad(this,true);">
+                    <span class="admin-page-link-icon">
+                        <i aria-hidden="true" class="icon-zap "></i>
+                    </span>
+                    <span class="admin-page-link-title">
+                        <?php echo escape($lang["system_performance"]); ?>
+                    </span>
+                    <span class="admin-page-link-description">
+                        <?php echo escape($lang['system_performance-tooltip']); ?>
+                    </span>
+                </a>
+            </li>
+            <?php
+        }
+        hook("customadminfunction");
+        ?>
+    </ul>
+</div>
 <?php
 include "../../include/footer.php";

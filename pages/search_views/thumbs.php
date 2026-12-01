@@ -71,7 +71,7 @@ if ($use_selection_collection && isset($selection_collection_resource_set[$ref])
                 $result[$n]["thumb_height"] = $thumbnail["height"];
                 $result[$n]["thumb_width"]  = $thumbnail["width"];
             }
-            render_resource_image($result[$n], $thumbnail["url"], $display);
+            render_resource_image($result[$n], $thumbnail["url"], $display, $thumbnail['blurhash']);
             // For videos ($ffmpeg_supported_extensions), if we have snapshots set, add code to fetch them from the server
             // when user hovers over the preview thumbnail
             if (1 < $ffmpeg_snapshot_frames && (in_array($result[$n]['file_extension'], $ffmpeg_supported_extensions) || ($result[$n]['file_extension'] == 'gif' && $ffmpeg_preview_gif)) && 0 < get_video_snapshots($ref, false, true)) {

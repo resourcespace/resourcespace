@@ -10,7 +10,7 @@ if ($disable_geocoding) {
 }
 
 // Setup initial Leaflet map variables.
-global $baseurl, $mapsearch_height, $map_default, $geomarker, $preview_paths;
+global $baseurl, $mapsearch_height, $map_default, $geomarker, $preview_images;
 global $map_centerview, $map_zoomslider, $map_zoomnavbar, $map_kml, $map_kml_file;
 global $map_retina, $marker_resource_preview, $MARKER_COLORS;
 
@@ -99,7 +99,7 @@ get_geo_maps_scripts();
     <?php if (!empty($geomarker)) { ?>
         // Setup and configure initial marker info from resource data
         var geomarker = <?php echo str_replace(array('"', '\\'), '', json_encode($geomarker))?>;
-        var previewPaths = <?php echo json_encode($preview_paths); ?>;
+        var previewImages = <?php echo encode_js_value($preview_images ?? []); ?>;
         var markerArray = [];
         var win_url;
 
@@ -118,7 +118,6 @@ get_geo_maps_scripts();
             var rf = geomarker[i][2]; // Resource reference value
             var rtype = geomarker[i][3]; // Resource type
             var cmfm = geomarker[i][4]; // Custom metadata field marker coloring
-            var preview = previewPaths[i]; // Resource preview image path
 
             // Check for resources without geolocation or invalid coordinates and skip those
             if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
@@ -180,9 +179,9 @@ get_geo_maps_scripts();
                     }); 
                     
                     // Show the resource preview image
-                    var imagePath = "<img src='" + preview + "'/>";
                     var text1 = "<?php echo escape($lang['resourceid']); ?>";
-                    var imageLink = '<a href=' + baseurl + '/pages/view.php?ref=' + rf + " target='_blank'" + '  onclick="return ModalLoad(this,true);">' + '<img src=' + preview + '>' + '</a>';
+                    var imageLink = '<a href="' + baseurl + '/pages/view.php?ref=' + rf
+                        + '" target="_blank" onclick="return ModalLoad(this,true);">' + previewImages[i] + '</a>';
                     marker.bindPopup(imageLink + text1 + " " + rf + "<br>" + georound(lat) + ", " + georound(lon), {
                         minWidth: 175,
                         autoPan: true,

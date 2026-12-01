@@ -5,6 +5,7 @@ ResourceSpace.Modules.Header = (() => {
     let stickyHeaderLastScrollTop = 0;
     const updateCssHeaderVarsObserver = new ResizeObserver(updateCssHeaderVars);
     let updateCssHeaderVarsInProgress = false;
+    let adminMenuLastSectionTrigger = null;
 
     function init() {
         if (!header) return;
@@ -16,14 +17,95 @@ ResourceSpace.Modules.Header = (() => {
         // For mobile devices, make only the header search be "sticky"
         const mq_mobile = ResourceSpace.media.max('tablet');
         mq_mobile.addEventListener('change', makeStickyHeader);
+        mq_mobile.addEventListener('change', handleAdminMenuViewportChange);
+        document.getElementById('menu-overlay')?.addEventListener('click', closeAdminMenu);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeAdminMenu();
+                return;
+            }
+            trapAdminMenuFocus(e);
+        });
         makeStickyHeader(mq_mobile);
 
         updateCssHeaderVars();
 
         header.addEventListener('click', (e) => {
+
+            const adminMenuToggle = e.target.closest('#admin-menu-toggle');
+            const adminMenuClose = e.target.closest('#admin-menu-close');
+            const background = e.target.matches('#search-panel-background');
+            const adminMenuSectionTitle = e.target.closest('.admin-menu-section-title');
+            const adminMenuBack = e.target.closest('#admin-menu-back');
+            const adminMenuSectionTrigger = e.target.closest('.admin-menu-section-trigger');
+
+            if (adminMenuSectionTitle) {
+                e.preventDefault();
+                CentralSpaceLoad(adminMenuSectionTitle, true);
+                return;
+            }
+
+            if (adminMenuSectionTrigger) {
+                e.preventDefault();
+
+                const section = adminMenuSectionTrigger.closest('.admin-menu-section');
+
+                adminMenuLastSectionTrigger = adminMenuSectionTrigger;
+
+                const sectionLabel = document.getElementById('admin-menu-section-label');
+                if (sectionLabel) {
+                    sectionLabel.textContent = adminMenuSectionTrigger.getAttribute('aria-label');
+                    sectionLabel.hidden = false;
+                }
+
+                document
+                    .querySelectorAll('#admin-menu-content .admin-menu-section')
+                    .forEach((item) => {
+                        item.classList.remove('admin-menu-section-active');
+                    });
+
+                section.classList.add('admin-menu-section-active');
+
+                document
+                    .getElementById('admin-menu-panel')
+                    ?.classList.add('admin-menu-mobile-section-open');
+
+                document
+                    .getElementById('admin-menu-back')
+                    ?.removeAttribute('hidden');
+
+                document.getElementById('admin-menu-close')?.focus();
+
+                return;
+            }            
+
+            if (adminMenuBack) {
+                e.preventDefault();
+                resetAdminMenuMobileState();
+                adminMenuLastSectionTrigger?.focus();
+                return;
+            }
+
+            if (adminMenuToggle) {
+                e.preventDefault();
+                toggleAdminMenu(e);
+                return;
+            }
+
+            if (adminMenuClose) {
+                e.preventDefault();
+                closeAdminMenu();
+                return;
+            }
+
+            if (background) {
+                closeAdminMenu();
+                closeSearchPanel();
+                return;
+            }
+
             // The search container is being replaced in the DOM as part of the reloadSearchBar()
             const headerSearch = e.target.closest('.header-search-field');
-            const background = e.target.matches('#search-panel-background');
             if (!headerSearch && !background) return;
 
             if (
@@ -47,6 +129,9 @@ ResourceSpace.Modules.Header = (() => {
                 closeSearchPanel();
             }
         });
+
+        jQuery('#CentralSpace')?.on('CentralSpaceLoaded', closeAdminMenu);
+        jQuery('#modal')?.on('CentralSpaceLoaded', closeAdminMenu);
 
         jQuery('#CentralSpace')?.on('CentralSpaceLoaded', closeSearchPanel);
         jQuery('#modal')?.on('CentralSpaceLoaded', closeSearchPanel);
@@ -109,8 +194,18 @@ ResourceSpace.Modules.Header = (() => {
         });
 
         const headerBB = header.getBoundingClientRect();
+        const actions = header.querySelector('.actions');
 
         document.documentElement.style.setProperty('--js-header-container-bottom', `${headerBB.bottom}px`);
+
+        if (actions) {
+            const actionsBB = actions.getBoundingClientRect();
+
+            document.documentElement.style.setProperty(
+                '--js-header-actions-bottom',
+                `${actionsBB.bottom}px`
+            );
+        }
     }
 
     function toggleSearchPanel(e) {
@@ -129,6 +224,7 @@ ResourceSpace.Modules.Header = (() => {
             .setAttribute('aria-expanded', String(isOpen));
 
         if (isOpen) {
+            closeAdminMenu();
             panel.hidden = false;
             jQuery('#search-panel-background').fadeIn('fast');
 
@@ -162,6 +258,187 @@ ResourceSpace.Modules.Header = (() => {
             toggleSearchPanel(openPanel);
         }
     }
+
+
+    function toggleAdminMenu(e) {
+        if (e?.stopPropagation) {
+            e.stopPropagation();
+        }
+
+        const toggle = document.getElementById('admin-menu-toggle');
+        const panel = document.getElementById('admin-menu-panel');
+        const closeButton = document.getElementById('admin-menu-close');
+        const isMobile = ResourceSpace.media.max('tablet').matches;
+
+        if (!toggle || !panel) {
+            return;
+        }
+
+        const isOpen = toggle.getAttribute('aria-expanded') !== 'true';
+
+        if (isOpen) {
+            ResourceSpace.Modules.MenuOverlay?.closeOpenMenu();
+            closeSearchPanel();
+
+            toggle.setAttribute('aria-expanded', 'true');
+            panel.hidden = false;
+
+            if (closeButton) {
+                closeButton.hidden = false;
+            }
+
+            if (isMobile) {
+                panel.classList.add('admin-menu-open');
+                closeButton?.focus();
+            } else {
+                requestAnimationFrame(() => {
+                    panel.classList.add('admin-menu-open');
+                });
+            }
+            
+            updateAdminMenuOverlay(isMobile, true);
+
+        } else {
+            toggle.setAttribute('aria-expanded', 'false');
+            panel.classList.remove('admin-menu-open');
+
+            if (closeButton) {
+                closeButton.hidden = true;
+            }
+
+            updateAdminMenuOverlay(isMobile, false);
+
+            if (isMobile) {
+                panel.hidden = true;
+            } else {
+                panel.addEventListener(
+                    'transitionend',
+                    (event) => {
+                        if (event.propertyName !== 'opacity') {
+                            return;
+                        }
+
+                        if (toggle.getAttribute('aria-expanded') !== 'true') {
+                            panel.hidden = true;
+                        }
+                    },
+                    { once: true }
+                );
+            }
+        }
+    }
+
+    function closeAdminMenu() {
+        const toggle = document.getElementById('admin-menu-toggle');
+
+        if (toggle?.getAttribute('aria-expanded') === 'true') {
+            toggleAdminMenu(toggle);
+            toggle.focus();
+        }
+
+        resetAdminMenuMobileState();
+    }
+
+    function resetAdminMenuMobileState() {
+        const panel = document.getElementById('admin-menu-panel');
+
+        if (!panel) {
+            return;
+        }
+
+        panel.classList.remove('admin-menu-mobile-section-open');
+
+        panel
+            .querySelectorAll('.admin-menu-section-active')
+            .forEach((section) => {
+                section.classList.remove('admin-menu-section-active');
+            });
+
+        document
+            .getElementById('admin-menu-back')
+            ?.setAttribute('hidden', '');
+
+        const sectionLabel = document.getElementById('admin-menu-section-label');
+        if (sectionLabel) {
+            sectionLabel.hidden = true;
+            sectionLabel.textContent = '';
+        }
+    }
+
+    function handleAdminMenuViewportChange(e) {
+        const toggle = document.getElementById('admin-menu-toggle');
+        const isOpen = toggle?.getAttribute('aria-expanded') === 'true';
+
+        if (isOpen) {
+            updateAdminMenuOverlay(e.matches, true);
+        }
+
+        if (!e.matches) {
+            resetAdminMenuMobileState();
+        }
+    }
+
+    function updateAdminMenuOverlay(isMobile, isOpen) {
+        const menuOverlay = document.getElementById('menu-overlay');
+        const searchBackground = jQuery('#search-panel-background');
+
+        if (!isOpen) {
+            if (menuOverlay) {
+                menuOverlay.hidden = true;
+            }
+
+            searchBackground.stop(true, true).hide();
+            return;
+        }
+
+        if (isMobile) {
+            searchBackground.stop(true, true).hide();
+
+            if (menuOverlay) {
+                menuOverlay.hidden = false;
+            }
+        } else {
+            if (menuOverlay) {
+                menuOverlay.hidden = true;
+            }
+
+            searchBackground.stop(true, true).show();
+        }
+    }
+
+    function trapAdminMenuFocus(e) {
+        if (
+            e.key !== 'Tab'
+            || !ResourceSpace.media.max('tablet').matches
+            || document.getElementById('admin-menu-toggle')?.getAttribute('aria-expanded') !== 'true'
+        ) {
+            return;
+        }
+
+        const panel = document.getElementById('admin-menu-panel');
+        const closeButton = document.getElementById('admin-menu-close');
+
+        const focusable = [
+            ...panel.querySelectorAll('a[href], button:not([hidden])'),
+            closeButton,
+        ].filter((element) => element && element.getClientRects().length > 0);
+
+        if (focusable.length === 0) {
+            return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+        }
+    }
+
 
     function reloadSearchBar() {
         console.debug('Reloading the search (filter) panel container...');
@@ -358,5 +635,6 @@ ResourceSpace.Modules.Header = (() => {
     return {
         init: init,
         reloadSearchBar: reloadSearchBar,
+        closeAdminMenu: closeAdminMenu,
     };
 })();

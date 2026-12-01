@@ -2129,6 +2129,10 @@ span.Pill {
     cursor: pointer;
 }
 
+span.Pill:empty {
+    display: none;
+}
+
 div#MessageContainer {
     width: 200px;
     z-index: 90;
@@ -2950,11 +2954,6 @@ select.MultiSelect:before {
 .TileNav [class^="icon-"], .TileNav [class*=" icon-"] {font-size:48px;padding-bottom:10px;}
 .TileNav .Pill {position:absolute; top:0; right:25px;border-radius:12px; padding: 1px 8px;}
 .TileNav .overquota {width: 95% !important; height: auto !important;}
-/* Additional CSS to show list views correctly on top menus. */
-.TileReflow br {display:none;}
-.TileReflow i {display:inline-block; min-width:26px;}
-.TileReflow a:hover {text-decoration:none;}
-.TileReflow .overquota {width: auto !important; height: auto !important;}
 
 .infield-icon {
     margin-left: -26px;
@@ -3737,7 +3736,7 @@ div.slide:not([style]) {
     max-width: 1376px;
     margin: 0 auto;
     color: var(--colour-typography-900);
-    font-size: 32px;
+    font-size: 2rem;
     font-style: normal;
     font-weight: 700;
     line-height: 125%;
@@ -3746,7 +3745,7 @@ div.slide:not([style]) {
 }
 
 .page-title p {
-    font-size: 18px;
+    font-size: 1.125rem;
     font-style: normal;
     font-weight: 400;
     line-height: 140%;
@@ -4371,11 +4370,11 @@ header.LoginHeader {
     color: var(--colour-surface-50);
 }
 
-.header-search-field #search-filters-panel {
+.header-search-field #search-filters-panel,
+#admin-menu-panel {
     display: grid;
     padding: var(--space-16);
-    overflow-y: scroll;
-    scrollbar-gutter: stable;
+    overflow-y: auto;
     position: fixed;
     top: var(--js-header-container-bottom); /* header.js module is setting the value */
     bottom: env(safe-area-inset-bottom);
@@ -4392,6 +4391,341 @@ header.LoginHeader {
     border-bottom: 1px solid var(--colour-surface-400);
     box-sizing: border-box;
     z-index: 200;
+}
+
+.header-search-field #search-filters-panel {
+    scrollbar-gutter: stable;
+}
+
+.header-search-field #search-filters-panel > button {
+    position: absolute;
+    top: var(--space-16);
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    margin-left: var(--space-16);
+    margin-right: var(--space-16);
+    width: var(--space-48);
+    height: var(--space-48);
+    justify-content: center;
+    align-items: center;
+    border-radius: var(--space-4);
+    font-size: 28px;
+    font-weight: inherit;
+    color: var(--colour-typography-700);
+    background: var(--colour-surface-300);
+    box-shadow: none;
+}
+
+.header-search-field #search-filters-panel > button:hover {
+    color: var(--colour-surface-50);
+    background: var(--colour-surface-700);
+}
+
+#admin-menu-close {
+    position: absolute;
+    top: calc(100% + var(--space-16));
+    right: var(--space-16);
+    display: flex;
+    width: var(--space-48);
+    height: var(--space-48);
+    justify-content: center;
+    align-items: center;
+    border-radius: var(--space-4);
+    font-size: 1.5rem;
+    font-weight: inherit;
+    color: var(--colour-typography-700);
+    background: var(--colour-surface-300);
+    box-shadow: none;
+    z-index: 201;
+}
+
+#admin-menu-close:hover {
+    color: var(--colour-surface-50);
+    background: var(--colour-surface-700);
+}
+
+#admin-menu-close[hidden] {
+    display: none;
+}
+
+#admin-menu-panel{
+    padding: 0;
+    border-bottom: 1px solid var(--colour-surface-100);
+}
+
+#admin-menu-panel.admin-menu-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+#admin-menu-content{
+    width: 100%;
+    min-width: 0;
+    max-width: 1366px;
+    margin: calc(var(--space-48) + 1rem) auto 0 auto;
+    display: grid;
+    grid-template-columns: repeat(var(--admin-menu-sections), minmax(0, 1fr));
+    gap: var(--space-32);
+    text-align: left;
+    padding: var(--space-16);
+    box-sizing: border-box;
+}
+
+#admin-menu-content .admin-menu-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+#admin-menu-content .admin-menu-links > li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-width: 0;
+    margin: 0 0 var(--space-8);
+    padding: 0;
+}
+
+#admin-menu-content .admin-menu-links > li > a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 140%;
+}
+
+#admin-menu-content .admin-menu-links > li > a:hover {
+    text-decoration: none;
+    color: var(--colour-brand-primary-default);
+}
+
+#admin-menu-content .admin-menu-links > li > a:active {
+    color: var(--colour-brand-primary-dark);
+}
+
+#admin-menu-content .admin-menu-links > li > a:hover > span {
+    text-decoration: underline;
+}
+
+.admin-menu-section {
+    min-width: 0;
+    text-align: left;
+}
+
+.admin-menu-section-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    margin-bottom: var(--space-12);
+    font-weight: 700;
+    line-height: 140%;
+    font-size: 1rem;
+}
+
+.admin-menu-section-title:hover {
+    text-decoration: none;
+    color: var(--colour-brand-primary-default);
+}
+
+.admin-menu-section-title:active {
+    color: var(--colour-brand-primary-dark);
+}
+
+.admin-menu-section-title:hover span {
+    text-decoration: underline;
+}
+
+#admin-menu-content .admin-menu-section-title i,
+#admin-menu-content .admin-menu-links i {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 1.25rem;
+    flex: 0 0 1.25rem;
+    line-height: 1;
+    text-align: center;
+    font-weight: 400;
+}
+
+#admin-menu-content .Pill:not(:empty) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: var(--space-60);
+    background: var(--colour-feedback-error-default);
+    color: var(--colour-global-white);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    margin-left: auto;
+}
+
+#admin-menu-content .admin-menu-section-title .AdminSectionCountPill,
+#admin-menu-content .admin-menu-section-title .SystemSectionCountPill {
+    display: none;
+}
+
+.admin-menu-error-row,
+.admin-menu-info-row {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+    font-size: 0.875rem;
+}
+
+.admin-menu-error-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+    padding: var(--space-8) var(--space-16);
+    background: var(--colour-feedback-error-lightest);
+    color: var(--colour-feedback-error-dark);
+}
+
+.admin-menu-error-row:empty {
+    display: none;
+}
+
+.admin-menu-error-row p,
+.admin-menu-info-row p {
+    margin: 0;
+    padding: 0;
+}
+
+.admin-menu-error-row p,
+.admin-menu-info-primary p,
+.admin-menu-info-secondary a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+}
+
+.admin-menu-error-row i,
+.admin-menu-info-row i {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: 0 0 1.25rem;
+    font-size: 1.25rem;
+    line-height: 1;
+    font-weight: 400;
+}
+
+.admin-menu-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-24);
+    padding: var(--space-8);
+    background: var(--colour-surface-200);
+    color: var(--colour-typography-700);
+}
+
+.admin-menu-info-primary,
+.admin-menu-info-secondary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+    min-width: 0;
+}
+
+.admin-menu-info-secondary {
+    margin-left: auto;
+}
+
+.admin-menu-info-secondary a:hover {
+    text-decoration: none;
+    color: var(--colour-brand-primary-default);
+}
+
+.admin-menu-info-secondary a:hover span {
+    text-decoration: underline;
+}
+
+.admin-menu-section-trigger {
+    display: none;
+}
+
+#admin-menu-service:empty,
+#admin-menu-trees:empty,
+#admin-menu-contact:empty,
+#admin-menu-extranet:empty {
+    display: none;
+}
+
+.admin-menu-info-primary:not(:has(:not(:empty))),
+.admin-menu-info-secondary:not(:has(:not(:empty))) {
+    display: none;
+}
+
+.admin-page-link-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-32);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.admin-page-link-grid > li {
+    margin: 0;
+    padding: 0;
+    position: relative;
+}
+
+.admin-page-link-grid > li > a {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    height: 100%;
+    box-sizing: border-box;
+    padding: var(--space-16);
+    border-radius: var(--space-4);
+    background: var(--colour-surface-card-content-background);
+    color: var(--colour-typography-900);
+}
+
+.admin-page-link-grid > li > a:hover {
+    text-decoration: none;
+}
+
+.admin-page-link-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-8);
+    margin-bottom: var(--space-12);
+    border-radius: var(--space-4);
+    background: var(--colour-surface-card-icon-background);
+    color: var(--colour-surface-card-icon);
+}
+
+.admin-page-link-icon i {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 2.5rem;
+}
+
+.admin-page-link-title {
+    font-family: Space Grotesk;
+    font-weight: 500;
+    margin-bottom: var(--space-4);
+}
+
+.admin-page-link-description {
+    font-size: 0.875rem;
+    line-height: 140%;
+}
+
+.admin-page-link-grid > li > a > span.Pill{
+    position: absolute;
+    right: var(--space-16);
 }
 
 .header-search-field #search-filters-panel #SearchBoxPanel {
@@ -4720,7 +5054,8 @@ options in the body so to target the one specifically for the header we had to u
     color: var(--colour-surface-50);
 }
 
-#header-container .actions .get-menu-content:active {
+#header-container .actions .get-menu-content:active,
+#header-container .actions .get-menu-content[aria-expanded="true"]{
     background: var(--colour-surface-900);
     color: var(--colour-surface-50);
     opacity: unset;
@@ -4732,7 +5067,7 @@ options in the body so to target the one specifically for the header we had to u
     place-items: center;
 }
 
-#header-container .actions .get-menu-content .wrap-icon > .Pill {
+#header-container .actions .get-menu-content .wrap-icon > .Pill:not(:empty) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -4940,12 +5275,23 @@ options in the body so to target the one specifically for the header we had to u
     #header-container a.UploadButton span {
         display: flex;
     }
+    .admin-page-link-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 /* Tablet */
 @media (min-width: 768px) {
     :root {
         --uicenter-height: calc(100% - 144px);
+    }
+
+    .header-search-field #search-filters-panel,
+    #admin-menu-panel {
+        max-height: 65vh;
+        position: absolute;
+        top: 100%;
+        bottom: unset;
     }
 
     #menu-overlay {
@@ -4968,13 +5314,6 @@ options in the body so to target the one specifically for the header we had to u
         width: 100%;
     }
 
-    .header-search-field #search-filters-panel {
-        max-height: 65vh;
-        position: absolute;
-        top: 100%;
-        bottom: unset;
-    }
-
     .header-search-field #search-filters-panel #SearchBoxPanel {
         gap: var(--space-32);
     }
@@ -4987,6 +5326,61 @@ options in the body so to target the one specifically for the header we had to u
 
     #header-container .primary-navigation ul.menu-panel {
         right: unset;
+    }
+
+    #admin-menu-content {
+        margin: 0;
+        gap: var(--space-48);
+    }
+
+    #admin-menu-content:has(> .admin-menu-section):not(
+        :has(> .admin-menu-section ~ .admin-menu-section)
+    ) {
+        grid-template-columns: 440px;
+    }
+
+    #admin-menu-content:has(> .admin-menu-section):not(
+        :has(> .admin-menu-section ~ .admin-menu-section)
+    ) .admin-menu-links {
+        display: block;
+        column-count: 2;
+        column-gap: var(--space-48);
+    }
+
+    #admin-menu-content:has(> .admin-menu-section):not(
+        :has(> .admin-menu-section ~ .admin-menu-section)
+    ) .admin-menu-links > li {
+        break-inside: avoid;
+    }
+}
+
+@media (min-width: 950px) {
+    #admin-menu-content{
+        margin: 0;
+        padding: var(--space-24) var(--space-16);
+    }
+
+    #admin-menu-close{
+        top: calc(100% + var(--space-24));
+    }
+
+    #admin-menu-content .admin-menu-links {
+        display: block;
+        column-count: 2;
+        column-gap: var(--space-48);
+    }
+
+    #admin-menu-content .admin-menu-links > li {
+        break-inside: avoid;
+    }
+    
+    .admin-page-link-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #admin-menu-content:has(> .admin-menu-section ~ .admin-menu-section)
+        > .admin-menu-section:last-of-type {
+        padding-right: var(--space-64);
     }
 }
 
@@ -5052,27 +5446,8 @@ options in the body so to target the one specifically for the header we had to u
     }
 
     .header-search-field #search-filters-panel > button {
-        position: absolute;
-        top: var(--space-24);
-        grid-column: 3;
-        justify-self: end;
         display: flex;
-        margin-left: var(--space-16);
-        width: var(--space-48);
-        height: var(--space-48);
-        justify-content: center;
-        align-items: center;
-        border-radius: var(--space-4);
-        font-size: 28px;
-        font-weight: inherit;
-        color: var(--colour-typography-700);
-        background: var(--colour-surface-300);
-        box-shadow: none;
-    }
-
-    .header-search-field #search-filters-panel > button:hover {
-        color: var(--colour-surface-50);
-        background: var(--colour-surface-700);
+        margin-right: 0;
     }
 
     .header-search-field #simplesearchbuttons div.search-actions-primary {
@@ -5105,6 +5480,30 @@ options in the body so to target the one specifically for the header we had to u
     #header-container a.UploadButton {
         margin-left: var(--space-12);
     }
+
+    #admin-menu-content{
+        margin: 0;
+        padding: var(--space-32);
+    }
+
+    .admin-menu-error-row,
+    .admin-menu-info-row {
+        padding: var(--space-8) var(--space-32);
+    }
+
+    #admin-menu-close{
+        top: calc(100% + var(--space-32));
+        right: var(--space-32);
+    }    
+
+    .admin-page-link-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    #admin-menu-content:has(> .admin-menu-section ~ .admin-menu-section)
+        > .admin-menu-section:last-of-type {
+        padding-right: var(--space-48);
+    }    
 }
 
 @media (min-width: 1366px) and (max-width: 1580px) {
@@ -6226,6 +6625,25 @@ body:has(.collection-bar-holder.state-thumbs) #UICenter {
     }
 }
 
+@media (min-width: 769px) and (max-width: 1365px) {
+    .admin-menu-info-row {
+        display: block;
+        padding: 0;
+    }
+
+    .admin-menu-info-primary {
+        padding: var(--space-8) var(--space-16);
+    }
+
+    .admin-menu-info-secondary {
+        width: 100%;
+        box-sizing: border-box;
+        margin-left: 0;
+        padding: var(--space-8) var(--space-16);
+        background: var(--colour-surface-300);
+    }
+}
+
 @media(max-width: 768px) {
 
     :root {
@@ -6315,6 +6733,267 @@ body:has(.collection-bar-holder.state-thumbs) #UICenter {
 
     #HomeSiteTextInner span {
         font-weight: 500;
+    }
+
+    .admin-menu-error-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-4);
+        padding: var(--space-8) var(--space-12);
+        margin-top: var(--space-8);
+    }
+
+    .admin-menu-info-row {
+        display: block;
+        padding: var(--space-8) var(--space-12);
+    }
+
+    .admin-menu-info-primary,
+    .admin-menu-info-secondary {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-4);
+    }
+    .admin-menu-info-primary > p{
+        padding: var(--space-4) 0;
+    }
+
+    .admin-menu-info-secondary a {
+        font-weight: 600;
+        min-height: var(--space-36);
+    }
+
+    .admin-menu-info-secondary {
+        margin: var(--space-4) 0 0;
+        gap: 0;
+    }
+
+    #admin-menu-extranet {
+        order: 1;
+    }
+
+    #admin-menu-contact {
+        order: 2;
+    }
+    .page-title h1 {
+        font-size: 1.75rem;
+    }
+    .page-title p {
+        font-size: 1rem;
+    }
+
+    #admin-menu-content {
+        display: block;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    #admin-menu-close {
+        position: fixed;
+        top: calc(var(--js-header-actions-bottom) - var(--space-48));
+        right: var(--space-16);
+        background: var(--colour-surface-200);
+        color: var(--colour-surface-800);
+        z-index: 1001;
+    }
+
+    .admin-menu-section .admin-menu-links {
+        display: none;
+    }
+
+    .admin-menu-section-title,
+    #admin-menu-back,
+    #admin-menu-section-label:not([hidden]) {
+        display: flex;
+        min-height: calc(1rem + var(--space-36));
+        margin: 0;
+        padding: 0 var(--space-12);
+        box-sizing: border-box;
+        align-items: center;
+        gap: var(--space-12);
+        color: var(--colour-typography-900);
+        background: var(--colour-surface-200);
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 140%;
+    }
+
+    .admin-menu-section-title:hover,
+    .admin-menu-section-title:focus-visible,
+    .admin-menu-section-title:active,
+    .admin-menu-section-trigger:hover,
+    .admin-menu-section-trigger:focus-visible,
+    .admin-menu-section-trigger:active,
+    #admin-menu-back:hover,
+    #admin-menu-back:focus-visible,
+    #admin-menu-back:active {
+        text-decoration: none;
+        background: var(--colour-surface-300);
+        color: var(--colour-typography-900);
+    }
+
+    .admin-menu-section-title:active,
+    .admin-menu-section-trigger:active {
+        background: var(--colour-brand-primary-lightest);
+    }
+    
+    .admin-menu-section-title:hover span {
+        text-decoration: none;
+    }
+
+    #admin-menu-panel.admin-menu-mobile-section-open
+        .admin-menu-section:not(.admin-menu-section-active) {
+        display: none;
+    }
+
+    #admin-menu-panel.admin-menu-mobile-section-open
+        .admin-menu-section-active .admin-menu-section-header {
+        display: none;
+    }
+
+    #admin-menu-panel.admin-menu-mobile-section-open
+        .admin-menu-section-active .admin-menu-links {
+        display: block;
+        background: var(--colour-surface-200);
+    }
+
+    #admin-menu-panel.admin-menu-mobile-section-open
+        #admin-menu-back {
+        display: flex;
+    }
+
+    #admin-menu-back {
+        display: none;
+        position: sticky;
+        top: 0;
+        z-index: 1;        
+        max-width: none;
+        width: 100%;
+        border-top: 0;
+        border-left: 0;
+        border-right: 0;
+        border-radius: 0;
+        border-bottom: 1px solid var(--form-form-divider);
+        box-shadow: none;
+    }
+
+    #admin-menu-back i {
+        width: var(--space-20);
+        height: var(--space-20);
+        font-size: var(--space-20);
+        flex: 0 0 var(--space-20);
+    }
+
+    #admin-menu-section-label {
+        position: sticky;
+        top: calc(1rem + var(--space-36));
+        z-index: 1;
+    }    
+
+    #admin-menu-panel {
+        top: calc(var(--js-header-actions-bottom) + var(--space-6));
+        display: block;
+        bottom: unset;
+        left: var(--space-16);
+        right: var(--space-16);
+        width: auto;
+        max-height: calc(100vh - var(--js-header-container-bottom) - var(--space-32));
+        overflow-y: auto;
+        border-radius: var(--space-4);
+        box-shadow: var(--effect-style-elevation-level-1-shadow);
+        background: var(--colour-surface-200);
+        z-index: 1001;
+        transition: none;
+        padding: 0;
+    }
+
+    #admin-menu-panel.admin-menu-mobile-section-open
+        .admin-menu-error-row,
+    #admin-menu-panel.admin-menu-mobile-section-open
+        .admin-menu-info-row {
+        display: none;
+    }
+
+    #admin-menu-panel.admin-menu-mobile-section-open
+        .admin-menu-links > li {
+        margin: 0;
+        width: 100%;
+    }
+
+    #admin-menu-panel.admin-menu-mobile-section-open
+        .admin-menu-links > li > a {
+        display: flex;
+        width: 100%;
+        min-height: var(--space-36);
+        padding: 0 var(--space-12);
+        box-sizing: border-box;
+        flex: 1;
+        gap: var(--space-12);
+        color: var(--colour-typography-900);
+        background: var(--colour-surface-200);
+    }
+
+    #admin-menu-panel.admin-menu-mobile-section-open
+        .admin-menu-links > li > a:hover,
+    #admin-menu-panel.admin-menu-mobile-section-open
+        .admin-menu-links > li > a:focus,
+    #admin-menu-panel.admin-menu-mobile-section-open
+        .admin-menu-links > li > a:active {
+        color: var(--colour-typography-900);
+        background: var(--colour-surface-300);
+        text-decoration: none;
+    }
+
+    #admin-menu-panel.admin-menu-mobile-section-open
+        .admin-menu-links > li > a:hover > span {
+        text-decoration: none;
+    }
+
+    #admin-menu-panel.admin-menu-mobile-section-open
+        .admin-menu-links > li > a > i {
+        width: var(--space-20);
+        height: var(--space-20);
+        font-size: var(--space-20);
+        flex: 0 0 var(--space-20);
+    }
+    #admin-menu-panel.admin-menu-mobile-section-open
+        .admin-menu-links > li > .Pill {
+        margin-right: var(--space-16);
+        margin-left: var(--space-8);
+    }
+
+    .admin-menu-section-header {
+        display: flex;
+        width: 100%;
+        align-items: stretch;
+        background: var(--colour-surface-200);
+        border-bottom: 1px solid var(--form-form-divider);
+    }
+
+    .admin-menu-section-title {
+        flex: 1;
+        width: auto;
+        border-bottom: 0;
+    }
+
+    #admin-menu-content .admin-menu-section-title .AdminSectionCountPill:not(:empty),
+    #admin-menu-content .admin-menu-section-title .SystemSectionCountPill:not(:empty) {
+        display: inline-flex;
+    }
+
+    .admin-menu-section-trigger {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 var(--space-48);
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+        color: var(--colour-typography-900);
     }
 
 }

@@ -205,3 +205,24 @@ it('uploads an original through the signed multipart API and preserves it on inv
         ->and(get_resource_log($resource)['data'])->toBe($log_before)
         ->and(get_alternative_files($resource))->toBe([]);
 });
+
+it('uses the API URL and key displayed in the user profile to retrieve a resource', function () use (&$fixtures, &$server): void {
+    $name = 'profileapi' . generateRandomTestID(12);
+    $user = $fixtures->user($name, 3);
+    $ref = $fixtures->resource(1, 0, $user);
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM api_log WHERE user = ?', ['s', $name]));
+    $server->configure(['baseurl' => $server->url, 'enable_remote_apis' => true, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($user);
+    $page = $server->request('/pages/user/user_profile_edit.php', headers: $headers);
+    $document = new DOMDocument();
+    $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $key = $xpath->evaluate('normalize-space(//button[@class="show-hidden-btn"]/following-sibling::span)');
+    expect(strlen($key))->toBeGreaterThan(0);
+    $endpoint = $xpath->evaluate('normalize-space(//div[@class="Fixed" and contains(text(),"/api/")])');
+    expect($endpoint)->toBe($server->url . '/api/');
+    $query = http_build_query(['user' => $name, 'function' => 'get_resource_data', 'resource' => $ref]);
+    $result = $server->request(parse_url($endpoint, PHP_URL_PATH) . 'index.php?' . $query . '&sign=' . hash('sha256', $key . $query));
+    expect($result['status'])->toBe(200)
+        ->and((int) json_decode($result['body'], true, flags: JSON_THROW_ON_ERROR)['ref'])->toBe($ref);
+});

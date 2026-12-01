@@ -1444,7 +1444,7 @@ if (get_post_bool('ajax')) {
                                 <?php if (isset($errors['imagemagick_path'])) { ?>
                                     <div class="erroritem"><?php echo escape($lang["setup-err_path"]); ?> 'convert'.</div>
                                 <?php } ?>
-                                <label for="imagemagickpath"><?php echo str_replace("%bin", "ImageMagick/GraphicsMagick", $lang["setup-binpath"]) . ":"; ?></label>
+                                <label for="imagemagickpath"><?php echo escape(str_replace("%bin", "ImageMagick", $lang["setup-binpath"])) . ":"; ?></label>
                                 <input id="imagemagickpath" type="text" name="imagemagick_path" value="<?php echo escape($imagemagick_path); ?>"/>
                             </div>
                             <div class="configitem">

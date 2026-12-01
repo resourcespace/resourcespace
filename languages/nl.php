@@ -2122,8 +2122,6 @@ $lang['userpreference_resource_access_notifications'] = 'Stuur mij berichten ove
 $lang['userpreference_resource_notifications'] = 'Stuur mij bronberichten over bronbeheer, zoals veranderingen in de status van bronnen en metadata';
 $lang['userpreference_exiftool_write_metadata_label'] = 'Schrijf ingebedde metadata bij download (biedt de optie om dit alleen te kiezen bij het downloaden van een collectie)';
 $lang['userpreference_keyboard_navigation'] = 'Toetsenbordnavigatie';
-$lang['userpreference_tilenav'] = 'Gebruik een tegelindeling voor de navigatiemenu\'s';
-$lang['userpreference_tilenavdefault'] = 'Gebruik een tegelindeling voor de navigatiemenu\'s (standaardinstelling; gebruikers kunnen dit wijzigen)';
 $lang['systemconfig'] = 'Configuratie';
 $lang['systemconfig_customfont_label'] = 'Aangepast lettertypebestand';
 $lang['systemconfig_invalid_extension'] = 'Bestandstype niet geldig voor deze selectie. Kies alstublieft uit: [extensions]';
@@ -3444,3 +3442,9 @@ $lang['language-si'] = 'Sinhala';
 $lang['language-ta'] = 'Tamil';
 
 $lang['language-mr'] = 'Marathi';
+
+$lang['admin_home__introtext'] = 'Welkom in het systeemgedeelte. Gebruik onderstaande links om gebruikersgroepen, materiaalsoorten, metadata-velden, filters, rapportbewerking, afbeeldingsformaten en meer te beheren.';
+$lang['annotate_annotations_and_comments_label'] = 'Annotaties & opmerkingen';
+$lang['processing_preview_source'] = 'Materiaal [resource]: Voorbeelden genereren van een afbeelding van [width] × [height]';
+$lang['processing_preview_tiles'] = 'Materiaal [resource]: [done] van [total] voorbeeldtegels aangemaakt';
+$lang['processing_created_preview'] = 'Materiaal [resource]: Voorbeeld \'[name]\' aangemaakt';

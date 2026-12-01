@@ -226,3 +226,78 @@ it('uses parent permissions only while the child group inherits them', function 
         ->and(checkperm('v'))->toBeFalse()
         ->and(checkperm('e0'))->toBeTrue();
 });
+
+it('filters groups by name, parent and permissions and links to their members', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($fixtures->user('groupadmin' . $id, 3));
+    $parent = $fixtures->group('Parent ' . $id, 's');
+    $child = $fixtures->group('Child ' . $id, 's,g');
+    $other = $fixtures->group('Independent ' . $id, 'g');
+    expect(save_usergroup($child, ['parent' => $parent]))->not->toBeFalse();
+    $fixtures->user('childmember' . $id, $child);
+    $fixtures->user('othermember' . $id, $other);
+    $path = '/pages/admin/admin_group_management.php';
+    foreach (
+        [
+        [['find' => 'Child ' . $id], [$child]],
+        [['find' => $id, 'filterbyparent' => $parent], [$child]],
+        [['find' => $id, 'filterbypermissions' => 'g'], [$child, $other]],
+        [['find' => $id, 'filterbypermissions' => 's,g'], [$child]],
+        ] as [$filter, $expected]
+    ) {
+        $page = $server->request($path . '?' . http_build_query($filter), headers: $headers);
+        expect($page['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        $refs = [];
+        foreach ($xpath->query('//table[@class="ListviewStyle"]//tr/td[1]/a') as $ref) {
+            $refs[] = (int) $ref->textContent;
+        }
+        expect($refs)->toEqualCanonicalizing($expected);
+    }
+    $link = $xpath->evaluate('string(//table[@class="ListviewStyle"]//tr/td[3]/a/@href)');
+    expect($link)->toContain('team_user.php?group=' . $child);
+    $members = $server->request($link, headers: $headers);
+    expect($members['status'])->toBe(200)
+        ->and($members['body'])->toContain('childmember' . $id)->not->toContain('othermember' . $id);
+});
+
+it('saves the group name and serves its uploaded light and dark header logos', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $group = $fixtures->group('Before ' . $id, 's,g');
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'storageurl' => $server->url . '/filestore/rs_test']);
+    $admin = $server->signInFixtureUser($fixtures->user('brandadmin' . $id, 3));
+    $member = $server->signInFixtureUser($fixtures->user('brandmember' . $id, $group));
+    $path = '/pages/admin/admin_group_management_edit.php?ref=' . $group;
+    $form = $server->request($path, headers: $admin);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="mainform"]');
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $images = ['light' => 'Images/image_1.jpg', 'dark' => 'Images/simple_with_embedded_metadata.jpg'];
+    foreach (['', '_dark'] as $suffix) {
+        $file = $GLOBALS['storagedir'] . "/admin/groupheaderimg/group{$group}{$suffix}.jpg";
+        $fixtures->onCleanup(static fn () => !is_file($file) || unlink($file));
+    }
+    $saved = $server->request($path, array_replace($fields, [
+        'save' => 'yes', 'name' => 'After ' . $id, 'permissions' => 's,g',
+        'grouplogo' => new CURLFile(testFixture($images['light']), 'image/jpeg', 'light.jpg'),
+        'grouplogodark' => new CURLFile(testFixture($images['dark']), 'image/jpeg', 'dark.jpg'),
+    ]), $admin);
+    expect($saved['status'])->toBe(302)->and(get_usergroup($group)['name'])->toBe('After ' . $id);
+    foreach ($images as $appearance => $image) {
+        $server->configure(['user_pref_appearance' => $appearance]);
+        $home = $server->request('/pages/home.php', headers: $member);
+        $document = new DOMDocument();
+        $document->loadHTML($home['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $source = (new DOMXPath($document))->evaluate('string(//*[@id="header-container"]//div[@class="logo"]//img/@src)');
+        $suffix = $appearance === 'dark' ? '_dark' : '';
+        $expected = "/admin/groupheaderimg/group{$group}{$suffix}.jpg";
+        expect(parse_url($source, PHP_URL_PATH))->toEndWith($expected)
+            ->and(file_get_contents($GLOBALS['storagedir'] . $expected))->toBe(file_get_contents(testFixture($image)));
+    }
+});

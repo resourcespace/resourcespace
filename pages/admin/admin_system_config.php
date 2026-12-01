@@ -11,17 +11,18 @@ include_once '../../include/ajax_functions.php';
 include_once '../../include/annotation_functions.php';
 
 $ajax = getval('ajax', '') === 'true';
+$section = getval('section', '');
 $autosave_request = $ajax && getval('autosave', '') === 'true';
+
 if ($autosave_request) {
     enforcePostRequest($ajax);
 }
-
 // Common config fields' options
 $enable_disable_options = array($lang['userpreference_disable_option'], $lang['userpreference_enable_option']);
 $yes_no_options         = array($lang['no'], $lang['yes']);
 
-// System section
-$page_def[] = config_add_html('<h3 class="CollapsibleSectionHead"><i class="icon-settings"></i>&nbsp;' . $lang['systemsetup'] . '</h3><div id="SystemConfigSystemSection" class="CollapsibleSection">');
+// General section
+$page_def[] = config_add_html('<h3 class="CollapsibleSectionHead collapsed"><i class="icon-notebook-text"></i>&nbsp;' . $lang['systemconfig_general'] . '</h3><div id="SystemConfigGeneralSection" class="CollapsibleSection">');
 $page_def[] = config_add_text_input('applicationname', $lang['setup-applicationname'], false, 420, false, null, true);
 $page_def[] = config_add_text_input('email_from', $lang['setup-emailfrom'], false, 420, false, null, true);
 $page_def[] = config_add_text_input('email_notify', $lang['setup-emailnotify'], false, 420, false, null, true);
@@ -45,6 +46,25 @@ $page_def[] = config_add_text_input(
     false,
     'resourceadmin/download_filename_format'
 );
+$page_def[] = config_add_boolean_select('date_yyyy', $lang['systemconfig_date_yyyy'], $yes_no_options, 420, null, true);
+$page_def[] = config_add_boolean_select('imperial_measurements', $lang['systemconfig_imperial_measurements'], $yes_no_options, 420, null, true);
+$page_def[] = config_add_boolean_select('site_text_custom_create', $lang['systemconfig_site_text_custom_create'], $yes_no_options, 420, null, true);
+$page_def[] = config_add_boolean_select('no_welcometext', $lang['systemconfig_no_welcometext'], $yes_no_options, 420, null, true);
+$page_def[] = config_add_boolean_select('internal_preview_sizes_editable', $lang['systemconfig_internal_preview_sizes_editable'], $yes_no_options, 420, null, true);
+$page_def[] = config_add_boolean_select('edit_autosave', $lang['systemconfig_edit_autosave'], $yes_no_options, 420, null, true);
+$page_def[] = config_add_boolean_select('resource_request_reason_required', $lang['systemconfig_resource_request_reason_required'], $yes_no_options, 420, null, true);
+$page_def[] = config_add_boolean_select('iiif_enabled', $lang['iiif_enable_option'], $enable_disable_options, 420, null, true);
+$page_def[] = config_add_boolean_select('research_request', $lang['systemconfig_research_request'], $enable_disable_options, 420, null, true);
+$page_def[] = config_add_boolean_select('custom_access', $lang['systemconfig_custom_access'], $enable_disable_options, 420, null, true);
+$page_def[] = config_add_boolean_select(
+    'enable_related_resources',
+    $lang['systemconfig_enable_related_resources'],
+    $enable_disable_options,
+    autosave: true,
+    reload_page: true
+);
+$page_def[] = config_add_boolean_select('search_engine_noindex', $lang['search_engine_noindex'], $enable_disable_options, 420, null, true);
+$page_def[] = config_add_boolean_select('search_engine_noindex_external_shares', $lang['search_engine_noindex_external_shares'], $enable_disable_options, 420, null, true);
 $page_def[] = config_add_html('</div>');
 
 // User interface section
@@ -103,51 +123,14 @@ $page_def[] = config_add_single_select(
     false,
     true
 );
-$page_def[] = config_add_single_select('thumbs_default', $lang['userpreference_thumbs_default_label'], array('show' => $lang['thumbnails_collection_bar'], 'actions' => $lang['minimal_collection_bar'], 'hide' => $lang['hide_collection_bar']), true, 420, null, true);
-$page_def[] = config_add_boolean_select('resource_view_modal', $lang['userpreference_resource_view_modal_label'], $enable_disable_options, 420, null, true);
 $page_def[] = config_add_boolean_select('modal_default', $lang['systemconfig_modal_default'], $enable_disable_options, 420, null, true);
-$page_def[] = config_add_boolean_select('basic_simple_search', $lang['userpreference_basic_simple_search_label'], $enable_disable_options, 420, null, true);
-$page_def[] = config_add_boolean_select('comments_resource_enable', $lang['systemconfig_comments'], $enable_disable_options, 420, null, true);
 $page_def[] = config_add_boolean_select('byte_prefix_mode_decimal', $lang['byte_prefix_mode_decimal'], $enable_disable_options, 420, null, true);
-$page_def[] = config_add_boolean_select('tilenav', $lang['userpreference_tilenavdefault'], $enable_disable_options, 420, null, true);
-$page_def[] = config_add_boolean_select(
-    'use_native_input_for_date_field',
-    $lang['systemconfig_use_native_input_for_date_field'],
-    $enable_disable_options,
-    420,
-    null,
-    true,
-    null,
-    false,
-    $lang['systemconfig_native_date_input_no_partials_supported'],
-);
 $page_def[] = config_add_integer_input('slideshow_photo_delay', $lang['systemconfig_slideshow_photo_delay'], 2, 60, 55, null, true);
 $page_def[] = config_add_html('</div>');
 
-// General section
-$page_def[] = config_add_html('<h3 class="CollapsibleSectionHead collapsed"><i class="icon-notebook-text"></i>&nbsp;' . $lang['systemconfig_general'] . '</h3><div id="SystemConfigGeneralSection" class="CollapsibleSection">');
-$page_def[] = config_add_boolean_select('date_yyyy', $lang['systemconfig_date_yyyy'], $yes_no_options, 420, null, true);
-$page_def[] = config_add_boolean_select('imperial_measurements', $lang['systemconfig_imperial_measurements'], $yes_no_options, 420, null, true);
-$page_def[] = config_add_boolean_select('site_text_custom_create', $lang['systemconfig_site_text_custom_create'], $yes_no_options, 420, null, true);
-$page_def[] = config_add_boolean_select('no_welcometext', $lang['systemconfig_no_welcometext'], $yes_no_options, 420, null, true);
-$page_def[] = config_add_boolean_select('internal_preview_sizes_editable', $lang['systemconfig_internal_preview_sizes_editable'], $yes_no_options, 420, null, true);
-$page_def[] = config_add_boolean_select('edit_autosave', $lang['systemconfig_edit_autosave'], $yes_no_options, 420, null, true);
-$page_def[] = config_add_boolean_select('resource_request_reason_required', $lang['systemconfig_resource_request_reason_required'], $yes_no_options, 420, null, true);
-$page_def[] = config_add_boolean_select('iiif_enabled', $lang['iiif_enable_option'], $enable_disable_options, 420, null, true);
-$page_def[] = config_add_boolean_select('research_request', $lang['systemconfig_research_request'], $enable_disable_options, 420, null, true);
-$page_def[] = config_add_boolean_select('custom_access', $lang['systemconfig_custom_access'], $enable_disable_options, 420, null, true);
-$page_def[] = config_add_boolean_select(
-    'enable_related_resources',
-    $lang['systemconfig_enable_related_resources'],
-    $enable_disable_options,
-    autosave: true,
-    reload_page: true
-);
-$page_def[] = config_add_html('</div>');
-
 // Annotations section
-$page_def[] = config_add_html('<h3 class="CollapsibleSectionHead collapsed"><i class="icon-square-pen"></i>&nbsp;' . escape($lang['annotate_annotations_label']) . '</h3><div id="SystemConfigSystemSection" class="CollapsibleSection">');
-$page_def[] = config_add_boolean_select('annotate_enabled', $lang['annotate_annotations_label'], $enable_disable_options, 420, null, true);
+$page_def[] = config_add_html('<h3 class="CollapsibleSectionHead collapsed"><i class="icon-square-pen"></i>&nbsp;' . escape($lang['annotate_annotations_and_comments_label']) . '</h3><div id="SystemConfigAnnotationsSection" class="CollapsibleSection">');
+$page_def[] = config_add_boolean_select('annotate_enabled', $lang['annotate_annotations_and_comments_label'], $enable_disable_options, 420, null, true);
 $page_def[] = config_add_multi_rtype_select('annotate_exclude_restypes', $lang['annotate_exclude_restypes'], 420);
 $page_def[] = config_add_multi_select(
     'annotate_fields',
@@ -166,6 +149,7 @@ $page_def[] = config_add_multi_select(
 $page_def[] = config_add_boolean_select('annotate_text_adds_comment', $lang['annotate_text_adds_comment'], $yes_no_options, 420, null, true);
 $page_def[] = config_add_boolean_select('annotate_public_view', $lang['annotate_public_view'], $yes_no_options, 420, null, true);
 $page_def[] = config_add_boolean_select('annotate_show_author', $lang['annotate_show_author'], $yes_no_options, 420, null, true);
+$page_def[] = config_add_boolean_select('comments_resource_enable', $lang['systemconfig_comments'], $enable_disable_options, 420, null, true);
 $page_def[] = config_add_html('</div>');
 
 // Watermark section
@@ -182,7 +166,7 @@ $page_def[] = config_add_boolean_select('watermark_open', $lang['systemconfig_wa
 $page_def[] = config_add_boolean_select('watermark_open_search', $lang['systemconfig_watermark_open_search'], $yes_no_options, 420, null, true);
 $page_def[] = config_add_html('</div>');
 
-// Multilingual section
+// Languages section
 $page_def[] = config_add_html('<h3 class="CollapsibleSectionHead collapsed"><i class="icon-languages"></i>&nbsp;' . $lang['systemconfig_multilingual'] . '</h3><div id="SystemConfigMultilingualSection" class="CollapsibleSection">');
 
 // Add localised language for display when selecting languages.
@@ -300,6 +284,7 @@ $page_def[] = config_add_boolean_select('thumbs_display_archive_state', $lang['s
 $page_def[] = config_add_integer_input('recent_search_quantity', $lang['systemconfig_recent_search_quantity'], 10, 5000, 55, null, true);
 $page_def[] = config_add_boolean_select('category_tree_search_use_and', $lang['systemconfig_category_tree_search_use_and'], $yes_no_options, 420, null, true);
 $page_def[] = config_add_boolean_select('category_tree_search_use_and_logic', $lang['systemconfig_category_tree_search_use_and_logic'], $yes_no_options, 420, null, true);
+$page_def[] = config_add_boolean_select('basic_simple_search', $lang['userpreference_basic_simple_search_label'], $enable_disable_options, 420, null, true);
 $page_def[] = config_add_boolean_select(
     'simple_search_date',
     $lang['systemconfig_simple_search_date'],
@@ -341,6 +326,7 @@ $page_def[] = config_add_html('</div>');
 $page_def[] = config_add_html('<h3 class="CollapsibleSectionHead collapsed"><i class="icon-folder"></i>&nbsp;' . $lang['collections'] . '</h3><div id="SystemConfigCollectionSection" class="CollapsibleSection">');
 $page_def[] = config_add_boolean_select('show_collection_name', $lang['systemconfig_show_collection_name'], $yes_no_options, 420, null, true);
 $page_def[] = config_add_boolean_select('enable_themes', $lang['systemconfig_enable_themes'], $yes_no_options, 420, null, true);
+$page_def[] = config_add_single_select('thumbs_default', $lang['userpreference_thumbs_default_label'], array('show' => $lang['thumbnails_collection_bar'], 'actions' => $lang['minimal_collection_bar'], 'hide' => $lang['hide_collection_bar']), true, 420, null, true);
 $page_def[] = config_add_boolean_select(
     'allow_smart_collections',
     $lang['systemconfig_allow_smart_collections'],
@@ -413,6 +399,17 @@ $page_def[] = config_add_boolean_select('metadata_report', $lang['metadata-repor
 $page_def[] = config_add_boolean_select('metadata_read_default', $lang['embedded_metadata'], array($lang['embedded_metadata_donot_extract_option'], $lang['embedded_metadata_extract_option']), 420, null, true);
 $page_def[] = config_add_boolean_select('blank_edit_template', $lang['systemconfig_blank_edit_template'], $yes_no_options, 420, null, true);
 $page_def[] = config_add_boolean_select('enable_copy_data_from', $lang['systemconfig_enable_copy_data_from'], $yes_no_options, 420, null, true);
+$page_def[] = config_add_boolean_select(
+    'use_native_input_for_date_field',
+    $lang['systemconfig_use_native_input_for_date_field'],
+    $enable_disable_options,
+    420,
+    null,
+    true,
+    null,
+    false,
+    $lang['systemconfig_native_date_input_no_partials_supported'],
+);
 $orientation_fields = get_resource_type_fields('', 'title', 'asc', '', [
     FIELD_TYPE_TEXT_BOX_SINGLE_LINE,
     FIELD_TYPE_TEXT_BOX_MULTI_LINE,
@@ -446,6 +443,7 @@ $page_def[] = config_add_boolean_select('show_access_field', $lang['systemconfig
 $page_def[] = config_add_boolean_select('show_contributed_by', $lang['systemconfig_show_contributed_by'], $yes_no_options, 420, null, true);
 $page_def[] = config_add_boolean_select('show_related_themes', $lang['systemconfig_show_related_themes'], $yes_no_options, 420, null, true);
 $page_def[] = config_add_boolean_select('metadata_download', $lang['systemconfig_metadata_download'], $yes_no_options, 420, null, true);
+$page_def[] = config_add_boolean_select('resource_view_modal', $lang['userpreference_resource_view_modal_label'], $enable_disable_options, 420, null, true);
 $page_def[] = config_add_boolean_select(
     'view_resource_collections',
     $lang['systemconfig_view_resource_collections'],
@@ -699,13 +697,7 @@ $page_def[] = config_add_integer_input('session_length', $lang['systemconfig_ses
 $page_def[] = config_add_boolean_select('session_autologout', $lang['systemconfig_session_autologout'], $yes_no_options, 420, null, true);
 $page_def[] = config_add_html('</div>');
 
-// Search engines section
-$page_def[] = config_add_html('<h3 class="CollapsibleSectionHead collapsed"><i class="icon-globe"></i>&nbsp;' . $lang['system_config_search_engines'] . '</h3><div id="SystemConfigSearchEngineSection" class="CollapsibleSection">');
-$page_def[] = config_add_boolean_select('search_engine_noindex', $lang['search_engine_noindex'], $enable_disable_options, 420, null, true);
-$page_def[] = config_add_boolean_select('search_engine_noindex_external_shares', $lang['search_engine_noindex_external_shares'], $enable_disable_options, 420, null, true);
-$page_def[] = config_add_html('</div>');
-
-// Debug section
+// Developer tools section
 $page_def[] = config_add_html(
     '<h3 class="CollapsibleSectionHead collapsed"><i class="icon-bug-off"></i>&nbsp;' . escape($lang['systemconfig_debug']) . '</h3>'
     . '<div id="SystemConfigDebugSection" class="CollapsibleSection">'
@@ -975,7 +967,56 @@ include '../../include/header.php';
         </div>
     </template>
 
-    <script>registerCollapsibleSections(false);</script>
+    <script>
+        (function() {
+            const requestedSection = <?php echo json_encode($section); ?>;
+
+            registerCollapsibleSections(false, function(section) {
+                if (!requestedSection || section.id !== requestedSection) {
+                    return;
+                }
+
+                const heading = section.previousElementSibling;
+                const uiCenter = jQuery('#UICenter');
+
+                if (!heading || uiCenter.length === 0) {
+                    return;
+                }
+
+                const targetTop =
+                    uiCenter.scrollTop()
+                    + jQuery(heading).offset().top
+                    - uiCenter.offset().top;
+
+                uiCenter.animate({
+                    scrollTop: targetTop
+                }, 400);
+            });
+
+            jQuery(function() {
+                if (!requestedSection) {
+                    return;
+                }
+
+                const section = document.getElementById(requestedSection);
+
+                if (!section) {
+                    return;
+                }
+
+                const heading = section.previousElementSibling;
+
+                if (
+                    heading
+                    && heading.classList.contains('CollapsibleSectionHead')
+                    && heading.classList.contains('collapsed')
+                ) {
+                    heading.click();
+                }
+            });
+        })();
+    </script>
+
     <?php
     config_generate_AutoSaveConfigOption_function($baseurl . '/pages/admin/admin_system_config.php');
     ?>

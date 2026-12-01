@@ -10,6 +10,9 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
     
     if ($actions_on) {
         include_once __DIR__ . "/../../include/action_functions.php";
+    }
+
+    if ($actions_on || checkperm("R")) {
         include_once __DIR__ . "/../../include/request_functions.php";
     }
 
@@ -95,49 +98,53 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
     $messages = array();
     message_get($messages, $user, true, false);   // note: messages are passed by reference - include expired but not seen in count
 
-    $extramessage = array('ref' => 0);
-    $extramessages = false;
+    $actioncount = 0;
+    $requestcount = 0;
+    $researchcount = 0;
+    $userfailedjobs = 0;
+    $allfailedjobs = 0;
+
     if ($actions_on) {
         $actioncount = get_user_actions(true);
-        if ($actioncount > 0) {
-            $extramessage['actioncount'] = $actioncount;
-            $extramessages = true;
-        }
     }
 
     if (checkperm("R")) {
         $requestcount = count(get_requests(true, true));
-        if ($requestcount > 0) {
-            $extramessage['requestcount'] = $requestcount;
-            $extramessages = true;
-        }
     }
 
     if (checkperm("r") && $research_request) {
-        $researchcount = ps_value("SELECT COUNT(*) value FROM research_request WHERE status = 0", array(), 0);
-        if ($researchcount > 0) {
-            $extramessage['researchcount'] = $researchcount;
-            $extramessages = true;
-        }
+        $researchcount = ps_value(
+            "SELECT COUNT(*) value FROM research_request WHERE status = 0",
+            array(),
+            0
+        );
+    }
+
+    if ($offline_job_queue) {
+        $userfailedjobs = count(job_queue_get_jobs("", STATUS_ERROR, $userref));
     }
 
     if (checkperm("a")) {
-        $userfailedjobs = count(job_queue_get_jobs("", STATUS_ERROR, $userref));
-        $allfailedjobs  = count(job_queue_get_jobs("", STATUS_ERROR));
-        $jobcounts      = [];
-
-        if ($userfailedjobs > 0 || $allfailedjobs > 0) {
-            $jobcounts['user'] = $userfailedjobs;
-            $jobcounts['all'] = $allfailedjobs;
-        }
-
-        if (!empty($jobcounts)) {
-            $extramessage['failedjobcount'] = $jobcounts;
-            $extramessages = true;
-        }
+        $allfailedjobs = count(job_queue_get_jobs("", STATUS_ERROR));
     }
-    if ($extramessages) {
-        $messages[] = $extramessage;
+
+    if (
+        $actioncount > 0
+        || $requestcount > 0
+        || $researchcount > 0
+        || $userfailedjobs > 0
+        || $allfailedjobs > 0
+    ) {
+        $messages[] = [
+            'ref' => 0,
+            'actioncount' => $actioncount,
+            'requestcount' => $requestcount,
+            'researchcount' => $researchcount,
+            'failedjobcount' => [
+                'user' => $userfailedjobs,
+                'all' => $allfailedjobs,
+            ],
+        ];
     }
 
     ob_clean(); // just in case we have any stray whitespace at the start of this file
@@ -155,6 +162,51 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
     var message_poll_first_run = true;
 
     var counter = 0;
+
+    var message_counts = {
+        messages: 0,
+        actions: 0,
+        userfailedjobs: 0,
+        requests: 0,
+        research: 0,
+        failedjobs: 0
+    };
+
+    function update_count_pill(selector, count)
+    {
+        let pill = jQuery(selector);
+
+        if (count > 0)
+            {
+            let label = count > 999 ? "999+" : count.toString();
+            pill.html(DOMPurify.sanitize(label));
+            }
+        else
+            {
+            pill.empty();
+            }
+    }
+
+    function update_count_pills()
+    {
+        let usertotalcount = message_counts.actions + message_counts.userfailedjobs;
+        let adminsectioncount = message_counts.requests + message_counts.research;
+        let systemsectioncount = message_counts.failedjobs;
+        let admintotalcount = adminsectioncount + systemsectioncount;
+
+        update_count_pill('span.UserMenuCountPill', usertotalcount);
+        update_count_pill('span.ActionCountPill', message_counts.actions);
+        update_count_pill('span.MessageCountPill', message_counts.messages);
+        update_count_pill('span.FailedJobCountPill', message_counts.userfailedjobs);
+
+        update_count_pill('span.AdminRequestCountPill', message_counts.requests);
+        update_count_pill('span.AdminResearchCountPill', message_counts.research);
+        update_count_pill('span.AdminFailedJobCountPill', message_counts.failedjobs);
+
+        update_count_pill('span.AdminSectionCountPill', adminsectioncount);
+        update_count_pill('span.SystemSectionCountPill', systemsectioncount);
+        update_count_pill('span.AdminMenuCountPill', admintotalcount);
+    }
 
     function message_poll()
     {
@@ -180,48 +232,38 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
             type: 'GET',
             success: function(messages, textStatus, xhr) {
                 if(xhr.status == 200 && messages && messages.length > 0) {
-                    messagecount = messages.length;
-                    if(messages[messages.length - 1]['ref'] == 0) {
-                        // The last message is a dummy entry with a count of actions and failed jobs
-                        messagecount = messagecount-1;
-                    }
-                    usertotalcount = 0;
-                    actioncount = 0;
-                    failedjobcount = 0;
-                    admintotalcount = 0;
-                    
-                    if (typeof(messages[messages.length - 1]['actioncount']) !== 'undefined') {
-                        // There are actions as well as messages
-                        actioncount = parseInt(messages[messagecount]['actioncount']);
-                        usertotalcount = usertotalcount + actioncount;
-                    }
-                    if (typeof(messages[messages.length - 1]['requestcount']) !== 'undefined') {
-                        // There are actions as well as messages
-                        requestcount = parseInt(messages[messagecount]['requestcount']);
-                        admintotalcount = admintotalcount + requestcount;
-                    }
-                    if (typeof(messages[messages.length - 1]['researchcount']) !== 'undefined') {
-                        // There are actions as well as messages
-                        researchcount = parseInt(messages[messagecount]['researchcount']);
-                        admintotalcount = admintotalcount + researchcount;
-                    }
-                    if (typeof(messages[messages.length - 1]['failedjobcount']) !== 'undefined') {
-                        userfailedjobcount = parseInt(messages[messagecount]['failedjobcount']['user']);
-                        usertotalcount     = usertotalcount + userfailedjobcount;
-                        failedjobcount     = parseInt(messages[messagecount]['failedjobcount']['all']);
-                        admintotalcount = admintotalcount + failedjobcount;
-                    }
-                    if (usertotalcount > 999 ) {
-                        usertotalcountlabel = "999+";
-                    } else {
-                        usertotalcountlabel = usertotalcount.toString();
+
+                    let messagecount = messages.length;
+                    let actioncount = 0;
+                    let requestcount = 0;
+                    let researchcount = 0;
+                    let userfailedjobcount = 0;
+                    let failedjobcount = 0;
+
+                    if (messages[messages.length - 1]['ref'] == 0) {
+                        // The last message is a dummy entry containing notification counts.
+                        messagecount--;
+
+                        const countdata = messages[messagecount];
+
+                        actioncount = parseInt(countdata['actioncount']) || 0;
+                        requestcount = parseInt(countdata['requestcount']) || 0;
+                        researchcount = parseInt(countdata['researchcount']) || 0;
+
+                        if (countdata['failedjobcount']) {
+                            userfailedjobcount = parseInt(countdata['failedjobcount']['user']) || 0;
+                            failedjobcount = parseInt(countdata['failedjobcount']['all']) || 0;
+                        }
                     }
 
-                    if (usertotalcountlabel == "0") {
-                        jQuery('span.UserMenuCountPill').html(DOMPurify.sanitize(usertotalcountlabel)).hide();
-                    } else {
-                        jQuery('span.UserMenuCountPill').html(DOMPurify.sanitize(usertotalcountlabel)).fadeIn();
-                    }                    
+                    message_counts.messages = messagecount;
+                    message_counts.actions = actioncount;
+                    message_counts.userfailedjobs = userfailedjobcount;
+                    message_counts.requests = requestcount;
+                    message_counts.research = researchcount;
+                    message_counts.failedjobs = failedjobcount;
+
+                    update_count_pills();
 
                     if (activeSeconds > 0 || message_poll_first_run) {
                         for(var i = 0; i < messagecount; i++) {
@@ -256,63 +298,18 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
                                 }
                                 ?>                                
                                 }                           
-                            message_poll();
                         }
-                    }
-
-                    if (actioncount > 0) {
-                        if (actioncount > 999 ) {
-                            actioncountlabel = "999+";
-                        } else {
-                            actioncountlabel = actioncount.toString();
-                        }
-                        jQuery('span.ActionCountPill').html(DOMPurify.sanitize(actioncountlabel)).fadeIn();
-                    } else {
-                        jQuery('span.ActionCountPill').hide();
-                    }
-
-                    if (messagecount > 0) {
-                        if (messagecount > 999 ) {
-                            messagecountlabel = "999+";
-                        } else {
-                            messagecountlabel = messagecount.toString();
-                        }
-                        jQuery('span.MessageCountPill').html(DOMPurify.sanitize(messagecountlabel)).fadeIn();
-                    } else {
-                        jQuery('span.MessageCountPill').hide(); 
-                    }
-
-                    if (failedjobcount>0)
-                        {
-                        jQuery('span.FailedJobCountPill').html(failedjobcount).fadeIn();
-                        let teampill = jQuery('#TeamMessages');
-                        if(teampill.attr('data-value') != undefined)
-                            {
-                            failedjobcount = failedjobcount + teampill.attr('data-value');
-                            }
-                        teampill.html(DOMPurify.sanitize(failedjobcount)).fadeIn();
-                        }
-                    else
-                        {
-                        jQuery('span.FailedJobCountPill').hide();   
-                        }
-
-                    if (admintotalcount > 0) {
-                        if (admintotalcount > 999 ) {
-                            admintotalcountlabel = "999+";
-                        } else {
-                            admintotalcountlabel = admintotalcount.toString();
-                        }
-                        jQuery('span.AdminMenuCountPill').html(DOMPurify.sanitize(admintotalcountlabel)).fadeIn();
-                    } else {
-                        jQuery('span.AdminMenuCountPill').hide();
                     }
 
                 } else {
-                    jQuery('span.UserMenuCountPill').hide();
-                    jQuery('span.MessageCountPill').hide();
-                    jQuery('span.ActionCountPill').hide();
-                    jQuery('span.AdminCountPill').hide();
+                    message_counts.messages = 0;
+                    message_counts.actions = 0;
+                    message_counts.userfailedjobs = 0;
+                    message_counts.requests = 0;
+                    message_counts.research = 0;
+                    message_counts.failedjobs = 0;
+
+                    update_count_pills();
                 }
             }
         }).done(function() {
@@ -333,8 +330,14 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
         });
 
     jQuery(document).ready(function () {
-            message_poll();
-        });
+        message_poll();
+    });
+
+    jQuery(document).on(
+        'CentralSpaceLoaded',
+        '#CentralSpace, #modal',
+        message_poll
+    );
 
     function message_display(message, url, ref, callback)
     {

@@ -307,7 +307,8 @@ function render_resource_item(array $item, array $ctx): void
             <a class="grid-item" href="<?php echo $resource_view_url; ?>" onclick="return ModalLoad(this, true);">
                 <img
                     class="image-full-width"
-                    src="<?php echo $preview['url']; ?>"
+                    <?php echo render_resource_placeholder_attribute($resource_data, $preview['id']); ?>
+                    src="<?php echo escape($preview['url']); ?>"
                     alt="<?php echo escape($resource_title); ?>"
                 >
             </a>
@@ -345,7 +346,8 @@ function render_resource_item(array $item, array $ctx): void
         ) {
             ?>
             <a class="grid-item" href="<?php echo $resource_view_url; ?>" onclick="return ModalLoad(this, true);">
-                <img src="<?php echo $preview['url']; ?>" alt="<?php echo escape($resource_title); ?>">
+                <img<?php echo render_resource_placeholder_attribute($resource_data, $preview['id']); ?>
+                    src="<?php echo escape($preview['url']); ?>" alt="<?php echo escape($resource_title); ?>">
                 <?php
                 if ($caption !== '') {
                     ?><p><?php echo escape($caption); ?></p><?php
@@ -374,7 +376,8 @@ function render_resource_item(array $item, array $ctx): void
             ) {
                 ?>
                 <a class="grid-item" href="<?php echo $resource_view_url; ?>" onclick="return ModalLoad(this, true);">
-                    <img src="<?php echo $preview['url']; ?>" alt="<?php echo escape($resource_title); ?>">
+                    <img<?php echo render_resource_placeholder_attribute($resource_data, $preview['id']); ?>
+                        src="<?php echo escape($preview['url']); ?>" alt="<?php echo escape($resource_title); ?>">
                 </a>
                 <?php
             } else {

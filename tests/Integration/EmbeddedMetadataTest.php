@@ -13,7 +13,7 @@ $tool = null;
 beforeEach(function () use (&$fixtures, &$tool): void {
     $fixtures = new IntegrationFixtures([
         'exiftool_write', 'exiftool_write_option', 'exiftool_remove_existing', 'force_exiftool_write_metadata',
-        'camera_autorotation', 'icc_extraction', 'imagemagick_mpr', 'valid_upload_paths',
+        'camera_autorotation', 'icc_extraction', 'valid_upload_paths',
         'enable_thumbnail_creation_on_upload', 'offline_job_queue', 'upload_then_process',
     ]);
     /** @var ResourceSpaceBootTestCase $this */
@@ -165,7 +165,6 @@ it('honours upload rotation and removes original EXIF metadata from generated th
 
     $GLOBALS['camera_autorotation'] = true;
     $GLOBALS['icc_extraction'] = $extract_icc;
-    $GLOBALS['imagemagick_mpr'] = !$extract_icc;
     $GLOBALS['enable_thumbnail_creation_on_upload'] = true;
     $GLOBALS['offline_job_queue'] = false;
     $GLOBALS['upload_then_process'] = false;
@@ -200,5 +199,5 @@ it('honours upload rotation and removes original EXIF metadata from generated th
 })->with([
     'rotation disabled' => [false, false],
     'rotation enabled' => [true, false],
-    'ICC extraction without MPR' => [false, true],
+    'ICC extraction' => [false, true],
 ]);

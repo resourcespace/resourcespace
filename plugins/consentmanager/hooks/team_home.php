@@ -7,11 +7,17 @@ function HookConsentmanagerTeam_homeCustomteamfunction()
         return false;
     }
     ?>
-    <li title="<?php echo escape($lang["manageconsent-tooltip"]); ?>">
+    <li>
         <a href="<?php echo $baseurl_short?>plugins/consentmanager/pages/list.php" onClick="return CentralSpaceLoad(this,true);">
-            <i aria-hidden="true" class="icon-user-check"></i>
-            <br />
-            <?php echo escape($lang["manageconsent"]); ?>
+            <span class="admin-page-link-icon">
+                <i aria-hidden="true" class="icon-user-check"></i>
+            </span>
+            <span class="admin-page-link-title">
+                <?php echo escape($lang["manageconsent"]); ?>
+            </span>
+            <span class="admin-page-link-description">
+                <?php echo escape($lang["manageconsent-tooltip"]); ?>
+            </span>
         </a>
     </li>
     <?php

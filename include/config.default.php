@@ -320,9 +320,6 @@ $retina_mode = false;
 // Option to use decimal (KB, MB, GB in multiples of 1000) vs. binary (KiB, MiB, GiB, TiB in multiples of 1024)
 $byte_prefix_mode_decimal = true;
 
-// Use a tile layout for the user/admin/system menus. If false, use a list layout for menus.
-$tilenav = true;
-
 // High contrast display mode to make text and UI elements easier to read.
 $high_contrast_mode = false;
 
@@ -2291,16 +2288,13 @@ $photoshop_eps_miff = false;
 // viewing resources when large files are used)
 $imagemagick_calculate_sizes = false;
 
-// Experimental ImageMagic optimizations
-$imagemagick_mpr = false;
-
 // Set the depth to be passed to mpr command.
 $imagemagick_mpr_depth = "8";
 
 // Should colour profiles be preserved?
 $imagemagick_mpr_preserve_profiles = true;
 
-// If using imagemagick and mpr, specify any metadata profiles to be retained. Default setting good for ensuring
+// For ImageMagick previews, specify any metadata profiles to be retained. Default setting good for ensuring
 // copyright info is not stripped which may be required by law
 $imagemagick_mpr_preserve_metadata_profiles = array('iptc');
 

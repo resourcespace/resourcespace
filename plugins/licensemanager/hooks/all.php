@@ -130,3 +130,17 @@ function HookLicensemanagerAllAddspecialsearch($search, $select, $sql_join, $sql
     
     return $sql;
 }
+
+function HookLicensemanagerAllMegamenu_admin_link()
+{
+global $lang,$baseurl_short;
+if (!checkperm("a") && !checkperm("lm")) {return false;}
+    ?>
+    <li title="<?php echo escape($lang["managelicenses-tooltip"]); ?>">
+        <a href="<?php echo $baseurl_short?>plugins/licensemanager/pages/list.php" onClick="return CentralSpaceLoad(this,true);">
+            <i aria-hidden="true" class="icon-scroll-text"></i>
+            <span><?php echo escape($lang["managelicenses"]); ?></span>
+        </a>
+    </li>
+    <?php
+}

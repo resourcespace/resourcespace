@@ -59,6 +59,23 @@ it('offers a configured workflow action and moves only eligible search or collec
             clear_query_cache('workflow');
         });
 
+        if ($scope === 'single resource') {
+            $eligible = '/pages/view.php?ref=' . $open;
+            $view = $server->request($eligible, headers: $headers);
+            expect($view['status'])->toBe(200);
+            $selector = '//form[@id="resource_' . $open . '_workflowaction' . $action . '"]';
+            $fields = LocalTestServer::hiddenFields($view['body'], $selector);
+            expect($fields)->toHaveKeys([$GLOBALS['CSRF_token_identifier'], 'rse_workflow_action_' . $action]);
+            $other = $server->request('/pages/view.php?ref=' . $different_state, headers: $headers);
+            expect($other['status'])->toBe(200)
+                ->and($other['body'])->not->toContain('id="rse_workflow_action_submit_' . $action . '"');
+            $moved = $server->request($eligible, $fields, $headers);
+            expect($moved['status'])->toBe(200)
+                ->and((int) get_resource_data($open, false)['archive'])->toBe(-1)
+                ->and((int) get_resource_data($different_state, false)['archive'])->toBe(1)
+                ->and($moved['body'])->not->toContain('id="rse_workflow_action_submit_' . $action . '"');
+            return;
+        }
         $params = ['search' => $term, 'archive' => '0,1'];
         $affected = [$open, $restricted];
         if ($scope === 'restricted search') {
@@ -108,4 +125,53 @@ it('offers a configured workflow action and moves only eligible search or collec
     } finally {
         $fixtures->cleanUp();
     }
-})->with(['search', 'restricted search', 'collection']);
+})->with(['search', 'restricted search', 'collection', 'single resource']);
+
+it('creates a workflow state and applies its edited icon to contributions and search thumbnails', function (): void {
+    $fixtures = new IntegrationFixtures();
+    try {
+        $fixtures->plugin('rse_workflow');
+        $id = generateRandomTestID(12);
+        $user = $fixtures->user('stateadmin' . $id, 3);
+        $group = $fixtures->group('Workflow reviewers ' . $id, 's,g,f*');
+        $name = 'Editorial review ' . $id;
+        $server = new LocalTestServer();
+        $fixtures->onCleanup($server->close(...));
+        $server->configure([
+            'baseurl' => $server->url, 'session_autologout' => false,
+            'thumbs_display_archive_state' => true, 'search_all_workflow_states' => true,
+        ]);
+        $headers = $server->signInFixtureUser($user);
+        $path = '/plugins/rse_workflow/pages/edit_state.php?code=';
+        $selector = '//form[@id="form_workflow_state"]';
+        $response = $server->request($path . 'new', headers: $headers);
+        $form = LocalTestServer::hiddenFields($response['body'], $selector);
+        expect($form)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+        $server->request($path . 'new', $form + ['name' => $name, 'icon' => 'clock'], $headers);
+        $code = ps_value('SELECT code AS value FROM archive_states WHERE name = ?', ['s', $name], null);
+        expect($code)->not->toBeNull();
+        $fixtures->onCleanup(static function () use ($code): void {
+            ps_query('DELETE FROM archive_states WHERE code = ?', ['i', $code]);
+            clear_query_cache('workflow');
+        });
+        $response = $server->request($path . $code, headers: $headers);
+        $form = LocalTestServer::hiddenFields($response['body'], $selector);
+        $server->request($path . $code, array_replace($form, ['name' => $name, 'icon' => 'star', 'notify_group' => $group]), $headers);
+        $stored = ps_query('SELECT icon, notify_group FROM archive_states WHERE code = ?', ['i', $code])[0];
+        expect($stored['icon'])->toBe('star')->and((int) $stored['notify_group'])->toBe($group);
+        $ref = $fixtures->resource(1, (int) $code, $user);
+        $search = '/pages/search.php?' . http_build_query(['search' => '!resource' . $ref, 'archive' => $code, 'display' => 'thumbs']);
+        $selectors = [
+            '/pages/contribute.php' => "//a[contains(@href,'archive={$code}') and contains(.,'{$name}')]/i[@class='icon-star']",
+            $search => "//*[@id='ResourceShell{$ref}']//*[contains(@class,'resource-card-status') and contains(.,'{$name}')]/i[@class='icon-star']",
+        ];
+        foreach ($selectors as $url => $selector) {
+            $page = $server->request($url, headers: $headers);
+            $document = new DOMDocument();
+            $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+            expect((new DOMXPath($document))->query($selector)->length)->toBe(1, $url);
+        }
+    } finally {
+        $fixtures->cleanUp();
+    }
+});

@@ -231,16 +231,19 @@ include "../../../include/header.php";
                         {
                         if ((int) $video_data["has_image"] !== RESOURCE_PREVIEWS_NONE)
                             {
+                            $placeholder = render_resource_placeholder_attribute($video_data, 'thm');
                             $img = get_resource_path($video_data["ref"], false, "thm", false, $video_data["preview_extension"], -1, 1, false, $video_data["file_modified"]);
                             }
                         else
                             {
+                            $placeholder = '';
                             $img = "../../../gfx/no_preview/default.png";
                             }
 
                 ?>
                 <img alt="<?php echo escape(i18n_get_translated($video_data['field'.$view_title_field] ?? ""));?>"
-                 src="<?php echo $img ?>" id="splice_<?php echo $video_data["ref"]; ?>" class="splice_item">
+                    <?php echo $placeholder; ?>
+                    src="<?php echo escape($img); ?>" id="splice_<?php echo $video_data["ref"]; ?>" class="splice_item">
                 <?php } ?>
                 </div>
             </div>

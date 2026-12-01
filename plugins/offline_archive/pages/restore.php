@@ -30,7 +30,11 @@ else
 if ($valid)
     {
     $title_field="field".$view_title_field;
-    $resourcedetails=ps_query("SELECT ref, $title_field, file_size FROM resource WHERE ref IN (". ps_param_insert(count($restoreresources)) . ")", ps_param_fill($restoreresources, 'i'));
+    $resourcedetails = ps_query(
+        "SELECT ref, $title_field, file_size, resource_type, blurhash FROM resource WHERE ref IN ("
+            . ps_param_insert(count($restoreresources)) . ')',
+        ps_param_fill($restoreresources, 'i')
+    );
 
     // Handle entered resources
     if(getval("restore_confirm","")!="" && enforcePostRequest(false))
@@ -86,9 +90,10 @@ if (isset($resulttext))
                     $thumbpath=get_resource_path($ref,false,"col",false,"jpg");
                     $archivecode = get_data_by_field($ref,$offline_archive_archivefield);
                     if($archivecode!=""){$codes[]=$archivecode;}
+                    $placeholder = render_resource_placeholder_attribute($resourcedetail, 'col');
                     echo '<tr onclick="window.location=\'' . $baseurl . '/?r=' . (int)$ref . '\';">
                     <td>
-                    <img src="' . $thumbpath . '">
+                    <img' . $placeholder . ' src="' . escape($thumbpath) . '">
                     </td>
                     <td>
                     ' . $ref . '</td>

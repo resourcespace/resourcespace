@@ -57,10 +57,6 @@ if (($save != '') && getval('langswitch', '') == '' && $html_validation === true
     }
 }
 
-// Need to save $lang and $language so we can revert after finding specific text
-$langsaved = $lang;
-$languagesaved = $language;
-
 $text        = get_site_text($page, $name, $editlanguage, $editgroup);
 $defaulttext = get_site_text($page, $name, $defaultlanguage, '');
 
@@ -69,10 +65,6 @@ $text_default = false;
 if ($text == $defaulttext && ($editlanguage != $defaultlanguage || $editgroup != '')) {
     $text_default = true;
 }
-
-// Revert to original values
-$lang = $langsaved;
-$language = $languagesaved;
 
 include "../../include/header.php";
 

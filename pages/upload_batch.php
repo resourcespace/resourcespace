@@ -2162,7 +2162,11 @@ hook("upload_page_top");
             $imgpath = get_resource_path($resource['ref'], true, "col", false);
             if (file_exists($imgpath)) {
                 ?>
-                <img alt="<?php echo escape(i18n_get_translated($resource['field'.$view_title_field] ?? ""));?>" src="<?php echo get_resource_path($resource['ref'],false,"col",false);?>"/>
+                <img
+                    <?php echo render_resource_placeholder_attribute($resource, 'col'); ?>
+                    alt="<?php echo escape(i18n_get_translated($resource['field' . $view_title_field] ?? '')); ?>"
+                    src="<?php echo escape(get_resource_path($resource['ref'], false, 'col', false)); ?>"
+                >
                 <?php
             }
         }

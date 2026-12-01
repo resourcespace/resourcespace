@@ -131,3 +131,18 @@ function HookTms_linkAllAfterpreviewcreation(int $ref, int $alternative = -1, bo
 {
     tms_link_check_preview($ref, $alternative);
 }
+
+function HookTms_linkAllMegamenu_error_admin()
+{
+    global $lang, $tms_link_script_failure_notify_days;
+    $scriptlastran=ps_value("select value from sysvars where name='last_tms_import'", array(), "");
+    $tms_link_script_failure_notify_seconds=intval($tms_link_script_failure_notify_days)*60*60*24;
+
+    if($scriptlastran=="" || time()>=(strtotime($scriptlastran)+$tms_link_script_failure_notify_seconds))
+        {
+        $tmsalerthtml='<p><i aria-hidden="true" class="icon-triangle-alert"></i><span>' . str_replace("%days%",$tms_link_script_failure_notify_days,$lang["tms_link_script_problem"]) . " "  . (($scriptlastran!="")?date("d/m/Y",strtotime($scriptlastran)):$lang["status-never"]) . "</span></p>";
+        echo $tmsalerthtml;
+        }
+    
+    return false;
+}

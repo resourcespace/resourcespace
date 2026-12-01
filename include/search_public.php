@@ -35,7 +35,10 @@ if ((substr($search, 0, 11) != "!collection") && ($collections != "") && is_arra
                             <img
                                 alt="<?php echo escape(i18n_get_translated(($resources[$m]["field" . $view_title_field] ?? ""))); ?>"
                                 style="position: absolute; top:<?php echo $space ?>px;left:<?php echo $space ?>px"
-                                src="<?php echo $previewpath?>"
+                                <?php if ($border && !$modifiedurl) {
+                                    echo render_resource_placeholder_attribute($resources[$m], 'col');
+                                } ?>
+                                src="<?php echo escape($previewpath); ?>"
                                 <?php echo $border ? 'class="ImageBorder"' : ''; ?>
                             >
                             <?php

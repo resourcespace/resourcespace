@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 require_once dirname(__DIR__, 2) . '/hooks/all.php';
 
@@ -12,7 +13,7 @@ beforeAll(function (): void {
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures(['lang', 'userpermissions', 'consent_expiry_notification_days']);
+    $fixtures = new IntegrationFixtures(['lang', 'userpermissions', 'consent_expiry_notification_days', 'consent_attach_upload', 'upload_review_mode', 'multiple', 'hook_return_value']);
     register_plugin_language('consentmanager');
     $GLOBALS['consent_expiry_notification_days'] = 30;
 });
@@ -98,4 +99,40 @@ it('links and unlinks consent on collection members and respects edit permission
 
     expect(consentmanager_delete_consent($consent))->toBeTrue()
         ->and(consentmanager_get_consents($unrelated))->toBeEmpty();
+});
+
+it('prefills the resource on a new consent and carries a locked consent into the next upload', function () use (&$fixtures, $create): void {
+    require_once dirname(__DIR__, 2) . '/hooks/edit.php';
+    $fixtures->plugin('consentmanager');
+    $id = generateRandomTestID(12);
+    $user = $fixtures->user('consenteditor' . $id, 3);
+    $first = $fixtures->resource(1, 0, $user);
+    $next = $fixtures->resource(1, 0, $user);
+    $consent = $create($fixtures, 'Publication approval ' . $id, null);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($user);
+    $view = $server->request('/pages/view.php?ref=' . $first, headers: $headers);
+    $document = new DOMDocument();
+    $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $link = (new DOMXPath($document))->evaluate('string(//a[contains(@href,"/consentmanager/pages/edit.php?ref=new")]/@href)');
+    expect($link)->not->toBeEmpty();
+    $parsed = parse_url($link);
+    $form = $server->request($parsed['path'] . '?' . $parsed['query'], headers: $headers);
+    $document->loadHTML($form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    expect((new DOMXPath($document))->evaluate('string(//textarea[@name="resources"])'))->toBe((string) $first);
+
+    $GLOBALS['consent_attach_upload'] = true;
+    $GLOBALS['upload_review_mode'] = true;
+    $GLOBALS['multiple'] = false;
+    unset($GLOBALS['hook_return_value']);
+    $_POST['resource_consent'] = (string) $consent;
+    expect(HookConsentmanagerEditAftersaveresourcedata($first))->toBeTrue();
+    $resource = get_resource_data($next);
+    HookConsentmanagerEditCopy_locked_data_extra($resource, [], $first, true);
+    expect(consentmanager_get_consents($next))->toBeEmpty();
+    $copied = HookConsentmanagerEditCopy_locked_data_extra($resource, ['resource_consent'], $first, true);
+    expect((int) $copied['resource_consent'])->toBe($consent)
+        ->and(array_map('intval', array_column(consentmanager_get_consents($next), 'ref')))->toBe([$consent]);
 });

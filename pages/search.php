@@ -1639,32 +1639,43 @@ if (!hook("replacesearchheader")) # Always show search header now.
 
     hook('searchresources');
 
-    // Determine geolocation parameters for map search view.
-    if (!$disable_geocoding && $display == "map")
-        {
-        global $marker_metadata_field;
+        // Determine geolocation parameters for map search view.
+        if (!$disable_geocoding && $display == "map") {
+            global $marker_metadata_field, $preview_images;
+            $preview_images = [];
 
-        // Loop through search results.
-        for ($n = 0; $n < $result_count; $n++)
-            {            
-            if(!isset($result[$n]) || !is_array($result[$n]) || ($search_map_max_results > 0 && $n > $search_map_max_results))
-                {
-                continue;
+            // Loop through search results.
+            for ($n = 0; $n < $result_count; $n++) {
+                if (
+                    !isset($result[$n]) || !is_array($result[$n])
+                    || ($search_map_max_results > 0 && $n > $search_map_max_results)
+                ) {
+                    continue;
                 }
-            // Get resource data for resources returned by the current search.
-            $geo = $result[$n]['ref'];
-            $geomark = get_resource_data($geo, true);
-            $geomark2 = isset($marker_metadata_field) ? get_data_by_field($geo, $marker_metadata_field) : '';
+                // Get resource data for resources returned by the current search.
+                $geo = $result[$n]['ref'];
+                $geomark = get_resource_data($geo, true);
+                $geomark2 = isset($marker_metadata_field) ? get_data_by_field($geo, $marker_metadata_field) : '';
 
-            // Check for resources without geolocation or invalid coordinates and skip those.
-            if (is_numeric($geomark['geo_lat']) && is_numeric($geomark['geo_long']) && $geomark['geo_lat'] >= -90 && $geomark['geo_lat'] <= 90 && $geomark['geo_long'] >= -180 && $geomark['geo_long'] <= 180)
-                {
-                // Create array of geolocation parameters.
-                $geomarker[] = "[" . $geomark['geo_long'] . ", " . $geomark['geo_lat'] . ", " . $geomark['ref'] . ", " . $geomark['resource_type'] . "," . (trim($geomark2) != "" ? floatval($geomark2) : "") . "]";
-                $preview_paths[] = (int) $result[$n]['has_image'] !== 0 && !resource_has_access_denied_by_RT_size($result[$n]['resource_type'], 'thm')
-                    ? get_resource_path($geo, false, 'thm', false, $result[$n]['preview_extension'], true, 1, $use_watermark, $result[$n]['file_modified'])
-                    : $baseurl_short . 'gfx/no_preview/default.png';
-
+                // Check for resources without geolocation or invalid coordinates and skip those.
+                if (
+                    is_numeric($geomark['geo_lat']) && is_numeric($geomark['geo_long'])
+                    && $geomark['geo_lat'] >= -90 && $geomark['geo_lat'] <= 90
+                    && $geomark['geo_long'] >= -180 && $geomark['geo_long'] <= 180
+                ) {
+                    // Create array of geolocation parameters.
+                    $geomarker[] = "[" . $geomark['geo_long'] . ", " . $geomark['geo_lat'] . ", "
+                        . $geomark['ref'] . ", " . $geomark['resource_type'] . ","
+                        . (trim($geomark2) != "" ? floatval($geomark2) : "") . "]";
+                    if ($marker_resource_preview) {
+                        $access = get_resource_access($result[$n]);
+                        $thumbnail = get_resource_preview($result[$n], ['thm'], $access, check_use_watermark());
+                        $preview_images[] = render_preview_image(
+                            $thumbnail['url'] ?? $baseurl_short . 'gfx/no_preview/default.png',
+                            ['width' => $thumbnail['width'] ?? null, 'height' => $thumbnail['height'] ?? null],
+                            $thumbnail['blurhash'] ?? ''
+                        );
+                    }
                 }
             }
         }

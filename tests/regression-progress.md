@@ -11,6 +11,8 @@
 | `manual` | Visual judgement, a native desktop feature or an external action still needs a manual check. |
 | `context` | Heading, setup text or cross-reference. |
 
+Of **791 actionable rows**, **637 (80.5%)** have full or partial automated evidence. 315 are fully verified and 322 are partial. The baseline was 525/791 (66.4%). The 80% threshold is 633 rows. Of the 112 newly covered rows, 103 cite Pest integration tests and nine cite Chromium tests for the CSV wizard and message selection.
+
 ## Coverage by area
 
 | Catalogue sections | Evidence and remaining checks |
@@ -31,22 +33,22 @@ The checkout's standalone Playwright workflow runs the example spec against the 
 | 1 | 2 | 0 | 1 | 0 | 5 |
 | 2 | 37 | 0 | 3 | 1 | 3 |
 | 3 | 6 | 0 | 10 | 0 | 0 |
-| 4 | 26 | 0 | 43 | 16 | 0 |
-| 5 | 22 | 0 | 34 | 12 | 0 |
+| 4 | 27 | 0 | 43 | 15 | 0 |
+| 5 | 22 | 0 | 35 | 11 | 0 |
 | 6 | 4 | 0 | 27 | 6 | 0 |
-| 7 | 10 | 0 | 16 | 22 | 1 |
-| 8 | 37 | 0 | 43 | 33 | 1 |
-| 9 | 10 | 0 | 14 | 13 | 1 |
+| 7 | 17 | 0 | 19 | 12 | 1 |
+| 8 | 58 | 0 | 49 | 6 | 1 |
+| 9 | 15 | 0 | 15 | 7 | 1 |
 | 10 | 7 | 0 | 7 | 8 | 1 |
-| 11 | 41 | 0 | 34 | 80 | 32 |
+| 11 | 73 | 0 | 61 | 23 | 30 |
 | 12 | 6 | 0 | 1 | 3 | 0 |
-| 13 | 4 | 0 | 2 | 10 | 0 |
+| 13 | 8 | 0 | 4 | 4 | 0 |
 | 14 | 3 | 0 | 3 | 0 | 0 |
 | 15 | 2 | 0 | 2 | 1 | 0 |
 | 16 | 4 | 0 | 4 | 0 | 1 |
 | 17 | 0 | 0 | 0 | 0 | 1 |
 | 18 | 2 | 0 | 2 | 0 | 0 |
-| 19 | 4 | 0 | 9 | 4 | 0 |
+| 19 | 6 | 0 | 9 | 2 | 0 |
 | 20 | 1 | 0 | 2 | 0 | 0 |
 | 21 | 4 | 0 | 3 | 0 | 1 |
 | 22 | 1 | 0 | 5 | 2 | 0 |
@@ -67,11 +69,13 @@ Headings and setup rows are listed in the CSV and excluded from these totals.
 
 | Layer | Rows with cited evidence | Verified existing | Verified new | Partially verified |
 | --- | ---: | ---: | ---: | ---: |
-| browser | 103 | 47 | 32 | 24 |
-| environment matrix | 10 | 0 | 1 | 1 |
-| integration | 456 | 0 | 163 | 256 |
-| manual | 7 | 0 | 0 | 0 |
+| browser | 112 | 47 | 41 | 24 |
+| environment matrix | 2 | 0 | 1 | 1 |
+| integration | 523 | 0 | 226 | 296 |
+| manual | 0 | 0 | 0 | 0 |
 | unit | 1 | 0 | 0 | 1 |
+
+One integration row cites a skipped test and is recorded as blocked. The coverage percentage excludes it.
 
 ## Next coverage passes
 
@@ -111,6 +115,7 @@ The 177 former regression cases have verified Pest replacements. Revision r30152
 
 ## Verification record
 
+- On 30 November the full unit suite passed 530 cases with 729 assertions. The combined integration run reported 48 passing cases and exited before printing a summary. A focused rerun of Workflow, Tesseract, Transform and Whisper passed all 15 cases with 214 assertions, including five Workflow cases already reported. Together these runs verified 58 distinct integration cases. The three focused Chromium cases for the CSV wizard and inbox passed with 57 assertions. All 29 changed PHP files passed syntax checks.
 - The serial `composer test:full` run on 24 November passed 490 unit cases with 657 assertions, 523 integration cases with 5,033 assertions, and 74 Chromium cases. Integration skipped the read-only account and Ghostscript PDF checks. The command exited 1 after a standalone Upload Here case timed out at the Country autocomplete. Both upload-mode cases passed the identical assertions through the shared helper. The standalone case has been removed and row 62 now cites the retained cases. Chromium took 1,402.96 seconds.
 - On a fresh environment after removing the duplicate, `composer test:browser -- --filter=UploadHereTest` passed all seven retained cases with 216 assertions in 170.76 seconds and cleaned up its test environment.
 - PHPStan reported no errors when run after the full suite. All changed PHP files passed `php -l`.

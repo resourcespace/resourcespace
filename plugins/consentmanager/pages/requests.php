@@ -182,7 +182,9 @@ include __DIR__ . '/../../../include/header.php';
                             <label class="consent-asset-option">
                                 <span class="consent-asset-preview">
                                     <?php if ($asset['preview'] !== '') { ?>
-                                        <img loading="lazy" src="<?php echo escape($asset['preview']); ?>"
+                                        <img loading="lazy"
+                                            <?php echo render_preview_placeholder_attribute($asset['blurhash']); ?>
+                                            src="<?php echo escape($asset['preview']); ?>"
                                             alt="<?php echo escape('#' . $asset['ref']); ?>">
                                     <?php } else {
                                         echo $asset['fallback'];

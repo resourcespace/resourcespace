@@ -401,9 +401,14 @@ if(isset($resource["field".$view_title_field]))
             <div class="Fixed">
             <?php
             if ((int) $resource["has_image"] !== RESOURCE_PREVIEWS_NONE)
-                { ?>
+                {
+                $size = $edit_large_preview && !$modal ? 'pre' : 'thm';
+                $url = get_resource_path($ref, false, $size, false, $resource['preview_extension'], -1, 1, false);
+                ?>
                 <img alt="<?php echo escape(i18n_get_translated($resource['field'.$view_title_field] ?? ""));?>"
-                id="preview" align="top" src="<?php echo get_resource_path($ref,false,($edit_large_preview && !$modal?"pre":"thm"),false,$resource["preview_extension"],-1,1,false)?>" class="ImageBorder" style="margin-right:10px; max-width: 40vw;"/>
+                <?php echo render_resource_placeholder_attribute($resource, $size); ?>
+                id="preview" align="top" src="<?php echo escape($url); ?>"
+                class="ImageBorder" style="margin-right:10px; max-width: 40vw;"/>
                 <?php // check for watermarked version and show it if it exists
                 if (checkperm("w"))
                     {

@@ -57,13 +57,15 @@ include "../include/header.php";
         ?>
     </p>
     <?php
-    $imagepath = get_resource_path($ref, true, "col", false, "jpg");
-    $imageurl = get_resource_path($ref, false, "col", false, "jpg");
-
-    if (file_exists($imagepath)) { ?>
+    $resource = get_resource_data($ref);
+    $access = $resource ? get_resource_access($resource) : RESOURCE_ACCESS_CONFIDENTIAL;
+    $thumbnail = $resource ? get_resource_preview($resource, ['col'], $access, check_use_watermark()) : false;
+    if ($thumbnail !== false) { ?>
         <div class="Question">
             <label for="image"><?php echo escape($lang["preview"]); ?></label>
-            <img src="<?php echo $imageurl?>?nc=<?php echo time()?>" alt="" class="Picture" />
+            <?php echo render_preview_image($thumbnail['url'], [
+                'class' => 'Picture', 'width' => $thumbnail['width'], 'height' => $thumbnail['height'],
+            ], $thumbnail['blurhash']); ?>
             <div class="clearerleft"></div>
         </div>
     <?php } ?>

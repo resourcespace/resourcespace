@@ -147,7 +147,15 @@ it('generates minimal and full previews, image alternatives and refreshed thumbn
         expect(get_resource_path($resource, true, $size, false))->toBeFile();
     }
     expect(get_resource_path($resource, true, 'lpr', false))->not->toBeFile();
-    expect(get_resource_data($resource, false)['blurhash'])->toBeString()->toHaveLength(28);
+    $data = get_resource_data($resource, false);
+    expect($data['blurhash'])->toBeString()->toHaveLength(28)
+        ->and(get_resource_preview($data, ['thm'])['blurhash'])->toBe($data['blurhash'])
+        ->and(render_resource_placeholder_attribute($data, 'thm'))->toContain('data-preview-placeholder=')
+        ->and(render_resource_placeholder_attribute($data, 'thm', true))->toBe('');
+    $GLOBALS['userpermissions'][] = 'T1_thm';
+    expect(get_resource_preview($data, ['thm']))->toBeFalse()
+        ->and(render_resource_placeholder_attribute($data, 'thm'))->toBe('');
+    array_pop($GLOBALS['userpermissions']);
 
     $GLOBALS['previews_allow_enlarge'] = true;
     $GLOBALS['image_alternatives'] = [[

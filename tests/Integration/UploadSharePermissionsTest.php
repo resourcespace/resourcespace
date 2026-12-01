@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
@@ -58,4 +59,46 @@ it('checks upload share ownership and purges only expired shares in scope', func
         ->toBeTrue();
     expect((int) purge_expired_shares($filter))->toBe(1);
     expect(array_column(get_external_shares($filter), 'access_key'))->toBe([$first[0]]);
+});
+
+it('lists resource and collection shares and filters the management table', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $admin = $fixtures->user('shareadmin' . $id, 3);
+    $owner = $fixtures->user('shareowner' . $id, 3);
+    $group = $fixtures->group('External readers ' . $id, 's,g');
+    $ref = $fixtures->resource(1, 0);
+    $collection = $fixtures->collection($owner, 'Shared set ' . $id);
+    expect(add_resource_to_collection($ref, $collection))->toBeTrue();
+    setup_user(get_user($owner));
+    $GLOBALS['userpermissions'][] = 'x';
+    $resource_key = generate_resource_access_key($ref, $owner, RESOURCE_ACCESS_FULL, '', '', $group);
+    $fixtures->onCleanup(static fn () => delete_resource_access_key($ref, $resource_key));
+    $collection_key = generate_collection_access_key($collection, 0, '', RESOURCE_ACCESS_FULL, '', $group);
+    $upload = create_upload_link($collection, ['usergroup' => 3, 'user' => $admin, 'expires' => date('Y-m-d', strtotime('+3 days'))]);
+    expect($resource_key)->toBeString()->and($collection_key)->toBeString()->and($upload)->toBeArray();
+    $all = [$resource_key, $collection_key, $upload[0]];
+    expect(array_unique($all))->toHaveCount(3);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($admin);
+    foreach (
+        [
+        [[], $all],
+        [['share_collection' => $collection], [$collection_key, $upload[0]]],
+        [['share_group' => $group], [$resource_key, $collection_key]],
+        [['share_user' => $owner], [$resource_key, $collection_key]],
+        [['share_type' => 1], [$upload[0]]],
+        [['share_type' => 0], [$resource_key, $collection_key]],
+        ] as [$filter, $expected]
+    ) {
+        $page = $server->request('/pages/manage_external_shares.php?' . http_build_query($filter + ['per_page' => 99999]), headers: $headers);
+        expect($page['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        foreach ($all as $key) {
+            expect($xpath->query("//tr[@id='access_key_{$key}']")->length)->toBe((int) in_array($key, $expected, true));
+        }
+    }
 });

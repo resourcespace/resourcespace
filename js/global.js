@@ -932,10 +932,6 @@ function ModalCentre()
     if (modalalign == 'right') {
         modalmaxheight = Math.max(jQuery(window).height() - 100);
         modalwidth = 550;
-        if (!TileNav) {
-            // Smaller menu if tile navigation disabled.
-            modalwidth = 250;
-        }
     } else if (modalalign == 'rightnarrow') {
         modalmaxheight = Math.max(jQuery(window).height() - 100);
         modalwidth = 440;

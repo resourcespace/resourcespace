@@ -216,6 +216,9 @@ hook("homebeforepanels");
                         }
                     ?>
                     <img
+                        <?php if (!$defaultpreview && $resource_data) {
+                            echo render_resource_placeholder_attribute($resource_data, 'pre');
+                        } ?>
                         alt="<?php echo escape(i18n_get_translated($resource_data['field' . $view_title_field] ?? "")); ?>"
                         src="<?php echo $home_col_image ?>" 
                         class="thmbs-tile-img"

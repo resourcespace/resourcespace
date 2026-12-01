@@ -599,7 +599,7 @@ function get_all_site_text($findpage = "", $findname = "", $findtext = "")
 }
 
 /**
- * Returns a specific site text entry.
+ * Returns a specific site text entry and restores the request's language state after file fallback.
  *
  * @param  string $page
  * @param  string $name
@@ -643,40 +643,52 @@ function get_site_text($page, $name, $getlanguage, $group)
         $key = $page . "__" . $name;
     }
 
-    # Include specific language(s)
-    $defaultlangfile = __DIR__ . "/../languages/" . safe_file_name($defaultlanguage) . ".php";
-    if (file_exists($defaultlangfile)) {
-        include $defaultlangfile;
-    }
-    $getlangfile = __DIR__ . "/../languages/" . safe_file_name($getlanguage) . ".php";
-    if (file_exists($getlangfile)) {
-        include $getlangfile;
-    }
+    $saved_lang = $lang;
+    $saved_language = $language;
+    // A plain array copy shares references such as "themes" and "themeselector".
+    $saved_values = array_map(static fn ($value) => $value, $lang);
 
-    # Include plugin languages in reverse order as per boot.php
-    global $plugins;
-    $language = $defaultlanguage;
-    for ($n = count($plugins) - 1; $n >= 0; $n--) {
-        if (!isset($plugins[$n])) {
-            continue;
+    try {
+        $defaultlangfile = __DIR__ . "/../languages/" . safe_file_name($defaultlanguage) . ".php";
+        if (file_exists($defaultlangfile)) {
+            include $defaultlangfile;
         }
-        register_plugin_language($plugins[$n]);
-    }
-
-    $language = $getlanguage;
-    for ($n = count($plugins) - 1; $n >= 0; $n--) {
-        if (!isset($plugins[$n])) {
-            continue;
+        $getlangfile = __DIR__ . "/../languages/" . safe_file_name($getlanguage) . ".php";
+        if (file_exists($getlangfile)) {
+            include $getlangfile;
         }
-        register_plugin_language($plugins[$n]);
-    }
 
-    if (array_key_exists($key, $lang)) {
-        return $lang[$key];
-    } elseif (array_key_exists("all_" . $key, $lang)) {
-        return $lang["all_" . $key];
-    } else {
+        # Include plugin languages in reverse order as per boot.php
+        global $plugins;
+        $language = $defaultlanguage;
+        for ($n = count($plugins) - 1; $n >= 0; $n--) {
+            if (!isset($plugins[$n])) {
+                continue;
+            }
+            register_plugin_language($plugins[$n]);
+        }
+
+        $language = $getlanguage;
+        for ($n = count($plugins) - 1; $n >= 0; $n--) {
+            if (!isset($plugins[$n])) {
+                continue;
+            }
+            register_plugin_language($plugins[$n]);
+        }
+
+        if (array_key_exists($key, $lang)) {
+            return $lang[$key];
+        }
+        if (array_key_exists("all_" . $key, $lang)) {
+            return $lang["all_" . $key];
+        }
         return "";
+    } finally {
+        foreach ($saved_values as $saved_key => $saved_value) {
+            $saved_lang[$saved_key] = $saved_value;
+        }
+        $lang = $saved_lang;
+        $language = $saved_language;
     }
 }
 
@@ -2102,11 +2114,14 @@ function escape_command_args($cmd, array $args): string
 * @param  boolean  $geterrors  Set to TRUE to include errors in the output
 * @param  array    $params     List of placeholders and their values which will have to be escapedshellarg()d.
 * @param  int      $timeout    Maximum time in seconds before a command is forcibly stopped
+* @param  callable|null $stdout_line Receives each complete stdout line as it arrives.
+* @param  int|null $exit_code Receives the process exit code when available.
 *
 * @return string Command output
 */
-function run_command($command, $geterrors = false, array $params = array(), int $timeout = 0)
+function run_command($command, $geterrors = false, array $params = array(), int $timeout = 0, ?callable $stdout_line = null, ?int &$exit_code = null)
 {
+    $exit_code = null;
     global $debug_log,$config_windows;
 
     $command = escape_command_args($command, $params);
@@ -2125,8 +2140,16 @@ function run_command($command, $geterrors = false, array $params = array(), int 
     $descriptorspec = array(
         1 => array("pipe", "w") // stdout is a pipe that the child will write to
     );
+    $stderr_stream = null;
     if ($debug_log || $geterrors) {
-        if ($config_windows) {
+        if ($stdout_line !== null && !$config_windows) {
+            $stderr_stream = tmpfile();
+            if ($stderr_stream === false) {
+                debug('Unable to allocate a temporary stream for command diagnostics');
+                return '';
+            }
+            $descriptorspec[2] = $stderr_stream;
+        } elseif ($config_windows) {
             $pid = getmypid();
             $log_location = get_temp_dir() . "/error_" . md5($command . serialize($params) . $pid) . ".txt";
             $descriptorspec[2] = array("file", $log_location, "w"); // stderr is a file that the child will write to
@@ -2172,18 +2195,36 @@ function run_command($command, $geterrors = false, array $params = array(), int 
         return '';
     }
 
-    $output = trim(stream_get_contents($pipe[1]));
-    if ($geterrors) {
-        $output .= trim($config_windows ? file_get_contents($log_location) : stream_get_contents($pipe[2]));
+    if ($stdout_line === null) {
+        $output = trim(stream_get_contents($pipe[1]));
+    } else {
+        $output = '';
+        while (($line = fgets($pipe[1])) !== false) {
+            $stdout_line(rtrim($line, "\r\n"));
+            $output .= $line;
+        }
+        $output = trim($output);
     }
-    if ($debug_log) {
-        debug("CLI output: $output");
-        debug("CLI errors: " . trim($config_windows ? file_get_contents($log_location) : stream_get_contents($pipe[2])));
+    if ($debug_log || $geterrors) {
+        if (is_resource($stderr_stream)) {
+            rewind($stderr_stream);
+            $errors = trim(stream_get_contents($stderr_stream));
+            fclose($stderr_stream);
+        } else {
+            $errors = trim($config_windows ? file_get_contents($log_location) : stream_get_contents($pipe[2]));
+        }
+        if ($geterrors) {
+            $output .= $errors;
+        }
+        if ($debug_log) {
+            debug("CLI output: $output");
+            debug("CLI errors: $errors");
+        }
     }
     if ($config_windows && isset($log_location)) {
         unlink($log_location);
     }
-    proc_close($process);
+    $exit_code = proc_close($process);
     if ($cmd_tmp_file) {
         unlink($cmd_tmp_file);
     }
@@ -4063,12 +4104,11 @@ function strip_paragraph_tags(string $text): string
 */
 function get_inner_html_from_tag(string $txt, string $tag)
 {
-    //Convert to html before loading into libxml as we will lose non-ASCII characters otherwise
-    $html = htmlspecialchars_decode(htmlentities($txt, ENT_NOQUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8', false));
-
-    if ($html == strip_tags($txt)) {
+    if ($txt == strip_tags($txt)) {
         return $txt;
     }
+
+    $html = mb_encode_numericentity($txt, array(0x80, 0x10FFFF, 0, 0xFFFFFF), 'UTF-8');
 
     $inner_html = "";
 
@@ -4092,7 +4132,7 @@ function get_inner_html_from_tag(string $txt, string $tag)
         }
     }
 
-    $inner_html = html_entity_decode($inner_html, ENT_NOQUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8');
+    $inner_html = mb_decode_numericentity($inner_html, array(0x80, 0x10FFFF, 0, 0xFFFFFF), 'UTF-8');
     return $inner_html;
 }
 
@@ -5401,18 +5441,12 @@ function check_filestore_browseability()
  */
 function check_imagemagick_cli_version_found(string $version_output, array $utility)
 {
-    $expected = ['ImageMagick', 'GraphicsMagick'];
-
-    foreach ($expected as $utility_name) {
-        if (mb_strpos($version_output, $utility_name) !== false) {
-            $utility['display_name'] = $utility_name;
-        }
+    $found = str_starts_with(trim($version_output), 'Version: ImageMagick ');
+    if ($found) {
+        $utility['display_name'] = 'ImageMagick';
     }
 
-    return [
-        'utility' => $utility,
-        'found' => in_array($utility['display_name'], $expected),
-    ];
+    return ['utility' => $utility, 'found' => $found];
 }
 
 /**

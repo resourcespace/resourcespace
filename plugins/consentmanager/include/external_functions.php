@@ -1031,6 +1031,7 @@ function consentmanager_external_collection_context(int $collection): array
         $assets[] = [
             'ref' => $resource['ref'],
             'preview' => $preview ? $preview['url'] : '',
+            'blurhash' => $preview['blurhash'] ?? '',
             'fallback' => get_nopreview_html((string) $resource['file_extension'], $resource['resource_type']),
         ];
     }

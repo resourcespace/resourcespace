@@ -3876,7 +3876,7 @@ function create_previews_using_im(
 ): bool {
     global $keep_for_hpr,$imagemagick_path,$imagemagick_preserve_profiles,$imagemagick_quality,$default_icc_file;
     global $autorotate_no_ingest,$always_make_previews,$previews_allow_enlarge,$alternative_file_previews;
-    global $imagemagick_mpr, $imagemagick_mpr_preserve_profiles, $imagemagick_mpr_preserve_metadata_profiles, $config_windows;
+    global $imagemagick_mpr_preserve_profiles, $config_windows;
     global $camera_autorotation_ext, $watermark, $syncdir, $preview_no_flatten_extensions, $preview_keep_alpha_extensions;
     global $watermark_single_image, $lang, $icc_extraction, $icc_preview_profile, $icc_preview_options, $ffmpeg_supported_extensions;
 
@@ -3937,7 +3937,7 @@ function create_previews_using_im(
         }
         $imversion = get_imagemagick_version();
         // Set correct syntax for commands to remove alpha channel
-        if ($imversion[0] >= 7) {
+        if (($imversion[0] ?? 0) >= 7) {
             $alphaoff = " -alpha off";
         } else {
             $alphaoff = " +matte";
@@ -3945,41 +3945,16 @@ function create_previews_using_im(
 
         // Check source file
         list($sw, $sh) = getFileDimensions($identify_fullpath, $prefix, $file, $extension);
-        if (is_null($sw) || is_null($sh)) {
+        if ((int) $sw < 1 || (int) $sh < 1) {
             // This is not a valid image
             return false;
         }
 
-        if ($extension == "svg") {
-            $o_width  = $sw;
-            $o_height = $sh;
-        }
-
-        $generateall = !($thumbonly || $previewonly || (count($onlysizes) > 0));
+        $generateall = !$thumbonly && !$previewonly && $onlysizes === [];
         $ps = get_sizes_to_generate($extension, [$sw,$sh], $thumbonly, $previewonly, $onlysizes, $no_tiles);
         if (!$ps) {
             return false;
         }
-        if (count($ps) == 1 && $watermark == "") {
-            // No point using MPR if generating a single file
-            $imagemagick_mpr = false;
-        }
-
-        if ($imagemagick_mpr) {
-            // need to check that we're using IM and not GM
-            $version = run_command($convert_fullpath . " -version");
-            if (strpos($version, "GraphicsMagick") !== false) {
-                $imagemagick_mpr = false;
-            } else {
-                $mpr_parts = [];
-
-                $mpr_metadata_profiles = '';
-                if (!empty($imagemagick_mpr_preserve_metadata_profiles)) {
-                    $mpr_metadata_profiles = "!" . implode(",!", $imagemagick_mpr_preserve_metadata_profiles) . ",*";
-                }
-            }
-        }
-
         // Set up common command parameters
         $cmdparams["%%IMAGEMAGICK_COLORSPACE%%"] = new CommandPlaceholderArg($GLOBALS["imagemagick_colorspace"], null);
         $cmdparams["%%QUALITY%%"] = new CommandPlaceholderArg($imagemagick_quality, 'is_int_loose');
@@ -4007,152 +3982,99 @@ function create_previews_using_im(
         }
 
         $use_icc_profile = can_apply_icc_profile($origfile);
+        $strip_source_profiles = ' -strip';
+        if ($use_icc_profile && $GLOBALS['icc_preview_profile_embed']) {
+            $preserve = array_filter(
+                $GLOBALS['imagemagick_mpr_preserve_metadata_profiles'],
+                static fn($name): bool => is_string($name) && preg_match('/^[a-z0-9_-]+$/iD', $name) === 1
+                    && !in_array(strtolower($name), ['icc', 'icm'], true)
+            );
+            if ($preserve !== []) {
+                // Filter metadata before assigning the source ICC profile. Windows escapeshellarg()
+                // discards exclamation marks, which are ImageMagick's profile exclusions.
+                $strip_source_profiles = ' +profile "!' . implode(',!', $preserve) . ',*"';
+            }
+        }
 
-        $created_count = 0;
-        $mpr_edited = false;
-        $override_size = false;
-        $icc_transform_complete = false;
+        if ($keep_for_hpr && in_array('hpr', array_column($ps, 'id'), true)) {
+            if (!rename($file, $allpresizes['hpr'])) {
+                return false;
+            }
+            $file = $allpresizes['hpr'];
+        }
 
-        if ($imagemagick_mpr) {
-            // Order of generation matters with MPR mode - need HPR and tiles first or the watermark command sections interfere with the tiles
-            usort($ps, function ($a, $b) {
-                return (
-                    ($a["id"] === "hpr" || (substr($a["id"], 0, 4) === "tile" && $b["id"] !== "hpr")) // HPR and tiles first
-                    || ($a["width"] > $b["width"])  // Order by size descending
-                ) ?  -1 : 1;
-            });
+        if (
+            $prefix === "cr2:"
+            || $prefix === "nef:"
+            || in_array(strtolower($extension), $preview_no_flatten_extensions)
+            || getval("noflatten", "") !== ""
+        ) {
+            // Option -flatten removes all transparency; option +matte turns off alpha channel (+matte is deprecated and has been replaced by -alpha off)
+            // Extensions for which the alpha/matte channel should not be disabled (and therefore option -flatten is unnecessary)
+            $flatten = "";
+        } else {
+            $flatten = " -background white -flatten";
+        }
+
+        $addcheckbdpre = "";
+        $addcheckbdafter = "";
+        if (in_array(strtolower($extension), $preview_keep_alpha_extensions)) {
+            // Add checkerboard code
+            $cb_scale = 100;
+            $cb_width = $sw;
+            $cb_height = $sh;
+            if (($sw > 1200 || $sh > 1200) && $sw > 0 && $sh > 0) {
+                // Scale the checkerboard for larger images to make it more visible
+                $cb_width = $sw / 6;
+                $cb_height = $sh / 6;
+                $cb_scale = 600;
+            }
+            $addcheckbdpre = "-size " . ceil($cb_width) . "x" . ceil($cb_height);
+            if ($extension == "svg") {
+                $addcheckbdpre .= " tile:pattern:checkerboard -background none -modulate 150,100 -scale " . $cb_scale . "% -crop %%CB_CROP%% +repage ";
+            } else {
+                $addcheckbdpre .= " tile:pattern:checkerboard -modulate 150,100 -scale " . $cb_scale . "% -crop %%CB_CROP%% +repage ";
+            }
+            $cmdparams["%%CB_CROP%%"] = new CommandPlaceholderArg(
+                (int)$sw . "x" . (int)$sh . "+0+0",
+                [CommandPlaceholderArg::class, 'alwaysValid']
+            );
+            $addcheckbdafter = "-compose over -composite ";
+        }
+
+        $sourcefile = (!$config_windows && preg_match('/^\w\w\w:/', $file) === 1 ? $extension . ':' : '') . $file;
+        $cmdparams['%%SOURCEFILE%%'] = new CommandPlaceholderArg($sourcefile, 'is_valid_rs_path');
+        $source_command = $convert_fullpath . " {$addcheckbdpre} %%SOURCEFILE%%[0] -quiet"
+            . ' -depth ' . (int) $GLOBALS['imagemagick_mpr_depth']
+            . (strtolower($extension) === 'svg' ? ' -transparent none' : '')
+            . $flatten . ' ' . $addcheckbdafter . ' -quality %%QUALITY%%';
+        if ($autorotate_no_ingest && !$ingested && in_array($extension, $camera_autorotation_ext)
+            && $file === $origfile && str_starts_with($file, $syncdir)) {
+            $source_command .= ' -auto-orient';
+            if (in_array((int) get_image_orientation($file), [90, 270], true)) {
+                [$sw, $sh] = [$sh, $sw];
+            }
+        }
+        $source_command = escape_command_args($source_command, $cmdparams) . ' -write mpr:source +delete';
+        $batch = '';
+        $command_limit = $config_windows ? 8000 : 120000;
+        $cached_scale = null;
+        $outputs = [];
+        $progress_messages = [];
+        $report_progress = PHP_SAPI !== 'cli' && !defined('API_CALL');
+        $tile_count = count(array_keys(array_column($ps, 'type'), 'tile', true));
+        $tiles_planned = 0;
+        if ($report_progress) {
+            set_processing_message(str_replace(
+                ['[resource]', '[width]', '[height]'],
+                [(string) $ref, (string) $sw, (string) $sh],
+                $lang['processing_preview_source']
+            ));
         }
         for ($n = 0; $n < count($ps); $n++) {
-            if (PHP_SAPI !== "cli" && !$imagemagick_mpr) {
-                // All previews are created with one command in MPR mode
-                set_processing_message(str_replace(["[resource]","[name]"], [$ref,($ps[$n]["name"] ?? "???")], $lang["processing_creating_preview"]));
-            }
-
-            # If this is just a jpg resource, we avoid the hpr size because the resource itself is an original sized jpg.
-            # If preview_preprocessing indicates the intermediate jpg should be kept as the hpr image, do that.
-            if ($keep_for_hpr && $ps[$n]['id'] == "hpr") {
-                rename($file, $allpresizes["hpr"]); // $keep_for_hpr is switched to false below
-                $override_size = true; // Prevent using original file when hpr size is smaller than pre size - always create pre size.
-            }
-
-            # If we've already made the LPR or SCR then use those for the remaining previews.
-            # As we start with the large and move to the small, this will speed things up.
-            $using_original = false;
-            $mpr_delete = false;
-            if (in_array(strtolower($extension), $preview_keep_alpha_extensions)) {
-                // These need to use original source for transparency
-                $file = $origfile;
-                $using_original = true;
-                // Reset icc flag as still required when using original as source
-                $icc_transform_complete = false;
-            } else {
-                if (isset($ps[$n]['type']) && $ps[$n]['type'] == "tile") {
-                    // Alway use original or HPR size as source
-                    $file = file_exists($allpresizes["hpr"]) ? $allpresizes["hpr"] : $origfile;
-                    if ($file == $origfile) {
-                        $using_original = true;
-                        $icc_transform_complete = false;
-                    }
-                } elseif ($file != $allpresizes["hpr"]) {
-                    // Get a source file with dimensions sufficient to create the required size. Unusually wide
-                    // or tall images can mean that the height/width of the larger sizes is less than the required
-                    // target height/width
-                    foreach (array_values(array_merge($allpresizes, [$origfile])) as $pre_source) {
-                        if (file_exists($pre_source)) {
-                            list($checkw,$checkh) = try_getimagesize($pre_source);
-                            if (
-                                $checkw > $ps[$n]['width'] && $checkh > $ps[$n]['height']
-                                || $override_size
-                                || $pre_source == $origfile
-                            ) {
-                                // If $pre_source == $origfile get icc profile again as this size maybe used as source for smaller sizes
-                                $file = $pre_source;
-                                if ($file == $origfile) {
-                                    $using_original = true;
-                                    // Reset icc flag as still required when using original as source
-                                    $icc_transform_complete = false;
-                                } else {
-                                    $using_original = false;
-                                    $icc_transform_complete = true;
-                                }
-                                debug("Using source file : '" . $pre_source  . "'");
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-
-            // HPR? Use the original image size instead of the hpr.
-            if ($ps[$n]["id"] == "hpr") {
-                if ($sw >= 65500 || $sh >= 65500) {
-                    # Source image exceeds maximum JPEG dimensions
-                    $ps[$n]["width"] = 65500;
-                    $ps[$n]["height"] = 65500;
-                } else {
-                    $ps[$n]["width"] = $sw;
-                    $ps[$n]["height"] = $sh;
-                }
-            }
-
-            if (
-                $prefix === "cr2:"
-                || $prefix === "nef:"
-                || in_array(strtolower($extension), $preview_no_flatten_extensions)
-                || getval("noflatten", "") !== ""
-            ) {
-                // Option -flatten removes all transparency; option +matte turns off alpha channel (+matte is deprecated and has been replaced by -alpha off)
-                // Extensions for which the alpha/matte channel should not be disabled (and therefore option -flatten is unnecessary)
-                $flatten = "";
-            } else {
-                $flatten = " -background white -flatten";
-            }
-
-            $addcheckbdpre = "";
-            $addcheckbdafter = "";
-            if (in_array(strtolower($extension), $preview_keep_alpha_extensions)) {
-                // Add checkerboard code
-                $cb_scale = 100;
-                $cb_width = $sw;
-                $cb_height = $sh;
-                if (($sw > 1200 || $sh > 1200) && $sw > 0 && $sh > 0) {
-                    // Scale the checkerboard for larger images to make it more visible
-                    $cb_width = $sw / 6;
-                    $cb_height = $sh / 6;
-                    $cb_scale = 600;
-                }
-                $addcheckbdpre = "-size " . ceil($cb_width) . "x" . ceil($cb_height);
-                if ($extension == "svg") {
-                    $addcheckbdpre .= " tile:pattern:checkerboard -background none -modulate 150,100 -scale " . $cb_scale . "% -crop %%CB_CROP%% +repage ";
-                } else {
-                    $addcheckbdpre .= " tile:pattern:checkerboard -modulate 150,100 -scale " . $cb_scale . "% -crop %%CB_CROP%% +repage ";
-                }
-                $cmdparams["%%CB_CROP%%"] = new CommandPlaceholderArg(
-                    (int)$sw . "x" . (int)$sh . "+0+0",
-                    [CommandPlaceholderArg::class, 'alwaysValid']
-                );
-                $addcheckbdafter = "-compose over -composite ";
-            }
-
-            $useprefix = !$config_windows && preg_match('/^\w\w\w:/', $file) === 1;
-            if (
-                !$imagemagick_mpr
-                || !$mpr_edited
-            ) {
-                // Only add initial binary path source etc. if not using MPR or if this is the first part of the MPR command
-                $command = $convert_fullpath . " {$addcheckbdpre} %%SOURCEFILE%%[0] ";
-                if ($imagemagick_mpr) {
-                    $command .= ' -quiet -depth ' . $GLOBALS['imagemagick_mpr_depth'];
-                }
-                $sourcefile = ($useprefix ? $extension . ':' : '') . $file;
-                $cmdparams["%%SOURCEFILE%%"] =  new CommandPlaceholderArg($sourcefile, 'is_valid_rs_path');
-                if (strtolower($extension) === 'svg') {
-                    $command .= "  -transparent none ";
-                }
-                $command .= $flatten . ' -quality ' . $imagemagick_quality;
-            } else {
-                // MPR - source for all but the first is the MPR file
-                $command =  " mpr:" . $ref;
+            if ($ps[$n]['id'] === 'hpr') {
+                $ps[$n]['width'] = min($sw, 65500);
+                $ps[$n]['height'] = min($sh, 65500);
             }
 
             // Get target width and height
@@ -4169,16 +4091,10 @@ function create_previews_using_im(
                 $croph = $ps[$n]["h"];
                 $crop = true;
             }
-            if ($imagemagick_mpr && $id == 'hpr' && $tw == 999999 && isset($o_width)) {
-                // Pass on the original dimensions
-                $tw = $o_width;
-                $th = $o_height;
-            }
-
             debug("Contemplating " . $ps[$n]["id"] . " (sw=$sw, tw=$tw, sh=$sh, th=$th, extension=$extension)");
 
             # Find the target path
-            $path = get_resource_path($ref, true, $ps[$n]["id"], ($imagemagick_mpr ? true : false), "jpg", -1, 1, false, "", $alternative);
+            $path = get_resource_path($ref, true, $ps[$n]["id"], true, "jpg", -1, 1, false, "", $alternative);
             $cmdparams["%%TARGET%%"] = new CommandPlaceholderArg($path, 'is_valid_rs_path');
 
             # Delete any file at the target path. Unless using the previewbased option, in which case we need it.
@@ -4208,7 +4124,7 @@ function create_previews_using_im(
             #
             # Always make pre/thm/col sizes regardless of source image size.
             if (
-                $imagemagick_mpr // Always load the profile rotated transformed file into memory
+                $crop
                 || (in_array($id, ["hpr","scr"]) && !is_jpeg_extension($extension))
                 || ($id == 'scr' && $extension == 'jpg' && $watermark !== '')
                 || $previews_allow_enlarge
@@ -4243,31 +4159,17 @@ function create_previews_using_im(
                 $profile = '';
                 if (
                     $use_icc_profile
-                    && !$icc_transform_complete
                     && !$previewbased
                     && file_exists($iccpath)
-                    && (!$imagemagick_mpr || ($imagemagick_mpr_preserve_profiles && in_array($id, ["pre","thm","col","scr"])))
                 ) {
                     global $icc_preview_profile_embed, $icc_embed_source_profile;
                     // we have an extracted ICC profile, so use it as source
                     $targetprofile = __DIR__ . '/../iccprofiles/' . $icc_preview_profile;
-                    $profile = " -strip -profile %%ICCPATH%% " . ($icc_embed_source_profile ? " " : $icc_preview_options . " -profile %%TARGETPROFILE%% ");
+                    $profile = $strip_source_profiles . " -profile %%ICCPATH%% " . ($icc_embed_source_profile ? " " : $icc_preview_options . " -profile %%TARGETPROFILE%% ");
 
-                    if ($imagemagick_mpr && $mpr_metadata_profiles !== '') {
-                        $profile .= " +profile %%MPR_METADATA_PROFILES%%";
-                        $cmdparams["%%MPR_METADATA_PROFILES%%"] = new CommandPlaceholderArg(
-                            $mpr_metadata_profiles,
-                            fn($m) => preg_match('/[^\\!\\*,\w]/', $m) === 0 // Allows word characters, !, * and commas only
-                        );
-                    }
                     $profile .= $icc_preview_profile_embed ? " " : " -strip ";
                     $cmdparams["%%ICCPATH%%"] = new CommandPlaceholderArg($iccpath, 'is_valid_rs_path');
                     $cmdparams["%%TARGETPROFILE%%"] = new CommandPlaceholderArg($targetprofile, 'file_exists');
-
-                    // Consider ICC transformation complete, if one of the sizes has been rendered that will be used for the later sizes or the MPR version that will be used as the source has been created
-                    if ($id == 'hpr' || $id == 'lpr' || $id == 'scr') {
-                        $icc_transform_complete = true;
-                    }
                 } else {
                     // use existing strategy for color profiles
                     // Preserve colour profiles? (omit for smaller sizes or if using MPR and not first transform)
@@ -4285,35 +4187,23 @@ function create_previews_using_im(
                     }
                 }
 
+                // Each tile starts from the full image. Ordinary smaller sizes can reuse the largest
+                // rendered preview if its pixel dimensions suffice and no ICC conversion is needed.
+                $scale = min($tw / $sw, $th / $sh);
+                $reuse_preview = !$crop && !$use_icc_profile && $cached_scale !== null && $scale <= $cached_scale;
+                $command = $reuse_preview ? 'mpr:preview' : 'mpr:source';
                 $command .= !in_array(strtolower($extension), $preview_keep_alpha_extensions)
                     ? $alphaoff  . " " . $profile
                     : $profile;
 
                 if ($crop) {
-                    // Add crop argument for tiling
-                    $command .= " -crop %%CROPDIMENSIONS%% ";
+                    // Tile coordinates use the top-left origin even after a positioned watermark.
+                    $command .= " -gravity NorthWest -crop %%CROPDIMENSIONS%% +repage ";
                     $cmdparams["%%CROPDIMENSIONS%%"] = (int)$cropw . "x" . (int)$croph . "+" . (int)$cropx . "+" . (int)$cropy;
                 }
 
                 $command .= " -resize %%TARGETDIMENSIONS%% ";
-                if (
-                    !$imagemagick_mpr
-                    || !$mpr_edited
-                ) {
-                    // Only required before first command
-                    $command .= $addcheckbdafter;
-                }
-
-                $command .= " [WATERMARK_INSERT] "; // Placeholder for converting command to include watermarked
-                if ($imagemagick_mpr && ($n < count($ps) - 1 || $watermark !== '')) {
-                    // This is needed for all but the final last output file
-                    $command .= " -write";
-                }
-                $command .=  " %%TARGET%% ";
-
-                // Watermarks are not required at this stage
-                $runcommand = str_replace("[WATERMARK_INSERT]", "", $command);
-
+                $command .= " [WATERMARK_INSERT] -write %%TARGET%% ";
                 $cmdparams["%%TARGETDIMENSIONS%%"] = new CommandPlaceholderArg(
                     (int)$tw . "x" . (int)$th
                     . (($previews_allow_enlarge && $id != "hpr" || $crop) ? "" : ">"),
@@ -4321,48 +4211,13 @@ function create_previews_using_im(
                 );
 
                 if (!hook("imagepskipthumb")) {
-                    $rotatethis = false;
-                    if (
-                        $autorotate_no_ingest
-                        && !$ingested
-                        && in_array($extension, $camera_autorotation_ext)
-                        && strpos($file, $syncdir) === 0
-                    ) {
-                        // If this is the first file generated or the original file is used as the source,
-                        // for non-ingested resources check rotation
-                        $rotatethis = true;
+                    $part = str_replace('[WATERMARK_INSERT]', '', $command);
+                    if (!$crop && !$use_icc_profile && $cached_scale === null) {
+                        $part .= ' -write mpr:preview';
+                        $cached_scale = $scale;
                     }
-
-                    if (!$imagemagick_mpr) {
-                        run_command($runcommand, false, $cmdparams);
-                        $created_count++;
-                        if ($rotatethis && ($created_count == 1 || $using_original)) {
-                            // first preview created for non-ingested file...auto-rotate
-                            if (in_array($id, ["pre","thm","col","scr"])) {
-                                AutoRotateImage($path, $ref);
-                            } else {
-                                AutoRotateImage($path);
-                            }
-                        }
-                    } else {
-                        if ($rotatethis && ($n == 0 || $using_original)) {
-                            $file = get_resource_path($ref, true, "", false, $extension, -1, 1, false, "", -1);
-                            $orientation = get_image_orientation($file);
-                            if ($orientation != 0) {
-                                $runcommand .= ' -rotate %%ORIENTATION%% ';
-                                $cmdparams = [
-                                    '%%ORIENTATION%%' => new CommandPlaceholderArg('+' . (int) $orientation, [CommandPlaceholderArg::class, 'alwaysValid']),
-                                ];
-                            }
-                        }
-                        if ($imagemagick_mpr && !$mpr_edited) {
-                            // Replace the MPR source with this version
-                            $runcommand .= " -write mpr:" . $ref;
-                            $mpr_edited = true;
-                        }
-                        // Add to array that will be joined together and run at the end
-                        $mpr_parts[] = escape_command_args($runcommand, $cmdparams);
-                    }
+                    $part = escape_command_args($part, $cmdparams);
+                    $size_outputs = [$path];
 
                     # Add a watermarked image too?
                     if (
@@ -4374,11 +4229,8 @@ function create_previews_using_im(
                             && ($ps[$n]["internal"] == 1 || $ps[$n]["allow_preview"] == 1)
                             && (!isset($ps[$n]['type']) || $ps[$n]['type'] !== "tile")
                         ) {
-                            $wmpath = get_resource_path($ref, true, $ps[$n]["id"], false, "jpg", -1, 1, true, '', $alternative);
+                            $wmpath = $wpath;
                             $cmdparams["%%TARGET%%"] = new CommandPlaceholderArg($wmpath, "is_safe_basename");
-                            if (file_exists($wmpath)) {
-                                unlink($wmpath);
-                            }
                             // Set up the watermark code.
                             if (isset($watermark_single_image)) {
                                 // Generate the command for a single watermark instead of a tiled one
@@ -4424,8 +4276,8 @@ function create_previews_using_im(
                                     $wm_scaled_height = $tmin * ($wm_scale / 100);
                                 }
 
-                                // Command example: convert input.jpg watermark.png -gravity Center -geometry 40x40+0+0 -resize 1100x800 -composite wm_version.jpg
-                                $watermarkcode = " %%WMFILE%% -gravity %%WMPOSITION%% -geometry %%WM_SCALED_DIMS%% -resize %%TARGETDIMENSIONS%% -composite ";
+                                $watermarkcode = ' "(" %%WMFILE%% -resize %%WM_SCALED_DIMS%% ")"'
+                                    . ' -gravity %%WMPOSITION%% -geometry +0+0 -composite ';
                                 $cmdparams["%%WM_SCALED_DIMS%%"] = new CommandPlaceholderArg(
                                     (int)$wm_scaled_width . "x" . (int)$wm_scaled_height . "+0+0",
                                     [CommandPlaceholderArg::class, 'alwaysValid']
@@ -4433,57 +4285,54 @@ function create_previews_using_im(
                             } else {
                                 // Generate the command for a tiled watermark
                                 $cmdparams["%%REC_DIMENSIONS%%"] = new CommandPlaceholderArg("rectangle 0,0 " . (int) $tw . "," . (int)$th, [CommandPlaceholderArg::class, 'alwaysValid']);
-                                $cmdparams["%%TARGETDIMENSIONSWM%%"] = new CommandPlaceholderArg(
-                                    (int)$tw . "x" . (int)$th
-                                    . (($previews_allow_enlarge && $id != "hpr") ? "" : ">"),
-                                    [CommandPlaceholderArg::class, 'alwaysValid']
-                                );
                                 $watermarkcode = " -tile %%WMFILE%% -draw %%REC_DIMENSIONS%% ";
                             }
 
-                            if ($imagemagick_mpr) {
-                                // This will use the previous command's output as the source
-                                if ($n < count($ps) - 1) {
-                                    // This is needed for all but the final last output file
-                                    $command = $watermarkcode . " -write %%TARGET%% " ;
-                                    $mpr_parts[] = escape_command_args($command, $cmdparams);
-                                    // Delete these versions from MPR after writing or multiple extra files are generated
-                                    $mpr_parts[] = " -delete 0 -delete 1";
-                                } else {
-                                    // Final file to be generated, no '-write' or deletions required
-                                    $command = $watermarkcode . " %%TARGET%%" ;
-                                    $mpr_parts[] = escape_command_args($command, $cmdparams);
-                                }
-                            } else {
-                                $command = str_replace("[WATERMARK_INSERT]", $watermarkcode, $command);
-                                run_command($command, false, $cmdparams);
-                            }
-                        } else {
-                            // No watermarked version required
-                            if ($imagemagick_mpr) {
-                                if ($n < (count($ps) - 1)) {
-                                    // Delete this version from MPR after writing
-                                    $mpr_parts[] = " -delete 0 ";
-                                }
-                                if ($mpr_delete) {
-                                    // Delete the working disk image
-                                    $mpr_parts[] = " +delete ";
-                                }
-                            }
+                            $part .= escape_command_args($watermarkcode . ' -write %%TARGET%%', $cmdparams);
+                            $size_outputs[] = $wmpath;
                         }
                     } // End hook replacewatermarkcreation
+                    if ($crop) {
+                        $tiles_planned++;
+                    }
+                    if ($report_progress && (!$crop || $tiles_planned % 50 === 0 || in_array($tiles_planned, [1, $tile_count]))) {
+                        $progress_messages[$n] = $crop
+                            ? str_replace(
+                                ['[resource]', '[done]', '[total]'],
+                                [(string) $ref, (string) $tiles_planned, (string) $tile_count],
+                                $lang['processing_preview_tiles']
+                            )
+                            : str_replace(
+                                ['[resource]', '[name]'],
+                                [(string) $ref, i18n_get_translated($ps[$n]['name'] ?? $id)],
+                                $lang['processing_created_preview']
+                            );
+                        // A fresh fd writer flushes each marker even when stdout is a pipe.
+                        $part .= ' -format "RS_PREVIEW_' . $n . '\n" -write info:fd:1';
+                    }
+                    $part = ' "(" ' . $part . ' ")" +delete';
+                    // Leave room for the final null output and the platform's command terminator.
+                    if ($batch !== '' && strlen($source_command) + strlen($batch) + strlen($part) + 16 > $command_limit) {
+                        if (!run_preview_batch($source_command, $batch, $outputs, $ref, $extension, $progress_messages)) {
+                            return false;
+                        }
+                        $batch = '';
+                        $outputs = [];
+                        $progress_messages = array_intersect_key($progress_messages, [$n => true]);
+                        // The next process owns a fresh register file.
+                        if ($reuse_preview) {
+                            $part = substr_replace($part, 'mpr:source', strlen(' "(" '), strlen('mpr:preview'));
+                        }
+                        $cached_scale = str_contains($part, ' -write mpr:preview') ? $scale : null;
+                    }
+                    $batch .= $part;
+                    array_push($outputs, ...$size_outputs);
                 } // End hook imagepskipthumb
             } // End of 'always make these sizes'
         } // End of foreach size
 
-        // Run the mpr command if set
-        if ($imagemagick_mpr) {
-            $mpr_command = implode(" ", $mpr_parts);
-            $modified_mpr_command = hook('modify_mpr_command', '', array($mpr_command, $ref, $extension));
-            if ($modified_mpr_command != '') {
-                $mpr_command = $modified_mpr_command;
-            }
-            run_command($mpr_command);
+        if ($batch !== '' && !run_preview_batch($source_command, $batch, $outputs, $ref, $extension, $progress_messages)) {
+            return false;
         }
 
         $update_preview_status = count($onlysizes) === 0
@@ -4549,4 +4398,49 @@ function create_previews_using_im(
     } else {
         return false;
     }
+}
+
+
+/**
+ * Write previews in one ImageMagick process and publish progress as each marked output finishes.
+ *
+ * @param string $source_command Escaped command loading the source image register.
+ * @param string $batch Escaped output operations.
+ * @param list<string> $outputs Expected local files.
+ * @param int $ref Resource reference passed to the command hook.
+ * @param string $extension Source extension passed to the command hook.
+ * @param array<int,string> $progress_messages Progress messages keyed by per-size completion markers.
+ * @return bool Whether the conversion completed and produced every expected file.
+ */
+function run_preview_batch(
+    string $source_command,
+    string $batch,
+    array $outputs,
+    int $ref,
+    string $extension,
+    array $progress_messages
+): bool {
+    $command = $source_command . $batch . ' xc:none null:';
+    $modified = hook('modify_mpr_command', '', [$command, $ref, $extension]);
+    if ($modified != '') {
+        $command = $modified;
+    }
+    $progress = static function (string $line) use ($progress_messages): void {
+        if (preg_match('/^RS_PREVIEW_([0-9]+)$/D', $line, $match) && isset($progress_messages[$match[1]])) {
+            set_processing_message($progress_messages[$match[1]]);
+        }
+    };
+    run_command($command, stdout_line: $progress_messages === [] ? null : $progress, exit_code: $exit_code);
+    if ($exit_code !== 0) {
+        debug("ImageMagick preview generation failed for resource {$ref} (exit code {$exit_code})");
+        return false;
+    }
+    foreach ($outputs as $output) {
+        clearstatcache(true, $output);
+        if (!is_file($output) || filesize_unlimited($output) <= 0) {
+            debug("ImageMagick produced an empty or missing preview for resource {$ref}");
+            return false;
+        }
+    }
+    return true;
 }

@@ -31,3 +31,18 @@ function HookOffline_archiveAllAddplugincronjob()
         echo "Offline archive job complete" . $linebreak;
         }
     }
+
+function HookOffline_archiveAllMegamenu_admin_link()
+{
+    global $baseurl, $lang;
+
+    if (checkperm("i")){?>
+        <li title="<?php echo escape($lang["offline_archive_administer_archive-tooltip"]); ?>">
+            <a href="<?php echo $baseurl ?>/plugins/offline_archive/pages/administer_archive.php" onclick="return CentralSpaceLoad(this,true);">
+                <i aria-hidden="true" class="icon-archive"></i>
+                <span><?php echo escape($lang["offline_archive_administer_archive"]) ?></span>
+            </a>
+        </li>
+        <?php
+    }
+}

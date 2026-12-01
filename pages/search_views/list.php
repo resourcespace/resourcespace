@@ -49,7 +49,7 @@ $resource_view_title = i18n_get_translated($result[$n]["field" . $view_title_fie
                     $result[$n]["thumb_height"] = $thumbnail["height"];
                     $result[$n]["thumb_width"]  = $thumbnail["width"];
                 }
-                render_resource_image($result[$n], $thumbnail["url"], "list");
+                render_resource_image($result[$n], $thumbnail["url"], "list", $thumbnail['blurhash']);
             } else {
                 echo get_nopreview_html((string) $result[$n]["file_extension"], $result[$n]["resource_type"]);
             }

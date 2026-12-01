@@ -148,10 +148,14 @@ it('moves a genuine multipart upload and keeps an invalid dry run out of the fil
 it('accepts legacy completion and validates the size when either upload field is supplied', function (
     array $upload_fields,
     bool $success,
+    ?string $permissions = null,
+    ?int $expected_state = null,
 ) use (&$fixtures): void {
     $session = generateSecureKey(32);
     $upload_session = generateSecureKey(64);
-    $user = $fixtures->user('uploadcompletion' . generateRandomTestID(12), 3);
+    $id = generateRandomTestID(12);
+    $group = $permissions === null ? 3 : $fixtures->group('Upload rights ' . $id, $permissions);
+    $user = $fixtures->user('uploadcompletion' . $id, $group);
     ps_query('UPDATE user SET approved = 1, session = ?, last_active = NOW() WHERE ref = ?', [
         's', $session, 'i', $user,
     ]);
@@ -199,12 +203,17 @@ it('accepts legacy completion and validates the size when either upload field is
 
     if ($success) {
         expect($resources)->toBe([(int) $result['id']]);
+        if ($expected_state !== null) {
+            expect((int) get_resource_data($result['id'], false)['archive'])->toBe($expected_state);
+        }
         $original = get_resource_path((int) $result['id'], true, '', false, 'jpg');
         expect($original)->toBeFile()->and(hash_file('sha256', $original))->toBe(hash_file('sha256', $image));
     } else {
         expect($result['error'])->toBe(126)->and($resources)->toBe([]);
     }
 })->with([
+    'active resource creator' => [[], true, 's,g,c,e0,f*', 0],
+    'pending submission contributor' => [[], true, 's,g,d,e-2,f*', -2],
     'legacy completion' => [[], true],
     'missing size' => [['upload_temp_id' => '01234567-89ab-4def-a123-456789abcdef'], false],
     'empty size' => [['file_size' => ''], false],

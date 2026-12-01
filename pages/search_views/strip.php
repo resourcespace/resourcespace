@@ -14,7 +14,7 @@ $strip_height = $thumbnail !== false ? (int) $thumbnail["height"] : 150;
     <?php if ($thumbnail !== false) { ?>
         <?php echo render_preview_image($thumbnail['url'], [
             'class' => 'ImageBorder ImageStrip', 'width' => $strip_width, 'height' => $strip_height,
-        ]); ?>
+        ], $thumbnail['blurhash']); ?>
     <?php } else { ?>
         <?php echo render_preview_image($baseurl_short . 'gfx/no_preview/default.png', [
             'class' => 'ImageStrip', 'border' => 0, 'width' => $strip_width, 'height' => $strip_height,

@@ -110,10 +110,15 @@ if ($insert == "") {
     <h1><?php echo escape($lang["contactadmin"]); ?></h1>             
     <div>       
         <?php
-        if ((int) $resource["has_image"] != RESOURCE_PREVIEWS_NONE) { ?>
+        if ((int) $resource["has_image"] != RESOURCE_PREVIEWS_NONE) {
+            $size = $edit_large_preview ? 'pre' : 'thm';
+            $watermarked = checkperm('w');
+            $url = get_resource_path($ref, false, $size, false, $resource['preview_extension'], -1, 1, $watermarked);
+            ?>
             <img
+                <?php echo render_resource_placeholder_attribute($resource, $size, $watermarked); ?>
                 align="top"
-                src="<?php echo get_resource_path($ref, false, ($edit_large_preview ? "pre" : "thm"), false, $resource["preview_extension"], -1, 1, checkperm("w"))?>"
+                src="<?php echo escape($url); ?>"
                 alt="<?php echo $imagename ?>" class="Picture"/>
             <br />
             <?php

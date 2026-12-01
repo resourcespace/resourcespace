@@ -35,6 +35,7 @@ ob_start();
         <link href="../css/embedslideshow.css?css_reload_key=<?php echo $css_reload_key; ?>" rel="stylesheet" type="text/css" media="screen,projection,print" /> 
         <link rel="stylesheet" href="<?php echo $baseurl?>/lib/lucide/lucide.css?css_reload_key=<?php echo $css_reload_key?>">
         <script src="../../..<?php echo $jquery_path ?>?css_reload_key=<?php echo $css_reload_key; ?>" type="text/javascript"></script>
+        <script src="../../../js/preview_images.js?css_reload_key=<?php echo (int) $css_reload_key; ?>" defer></script>
     </head>
     <body>
         <div class="embedslideshow_player">
@@ -75,13 +76,15 @@ ob_start();
                 foreach ($resources as $resource) {
                     $file_path = get_resource_path($resource["ref"], true, $size, false, $resource["preview_extension"], -1, 1, $use_watermark);
 
+                    $preview_size = $size;
                     if (file_exists($file_path)) {
                         $preview_path = get_resource_path($resource["ref"], false, $size, false, $resource["preview_extension"], -1, 1, $use_watermark);
                     } else {
-                    # Fall back to 'pre' size
+                        $preview_size = 'pre';
                         $preview_path = get_resource_path($resource["ref"], false, "pre", false, $resource["preview_extension"], -1, 1, $use_watermark);
                     }
 
+                    $placeholder = render_resource_placeholder_attribute($resource, $preview_size, $use_watermark);
                     $preview_path .= "&k=" . $k;
 
                     # Sets height and width to display
@@ -119,6 +122,7 @@ ob_start();
                             border="0"
                             width=<?php echo (int) $width; ?>
                             height=<?php echo (int) $height; ?>
+                            <?php echo $placeholder; ?>
                             src="<?php echo escape($preview_path); ?>">
                     </a>
 

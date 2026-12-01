@@ -13,7 +13,7 @@ $introtext = text("introtext");
         <p><?php echo escape($introtext); ?></p>
     <?php } ?>
   
-    <div class="<?php echo $tilenav ? "TileNav" : "VerticalNav TileReflow"; ?>">
+    <div class="TileNav">
         <ul>
             <?php if (1 == $useracceptedterms || !$terms_login) { ?>
                 <li title="<?php echo escape($lang["profile-tooltip"]); ?>">
@@ -68,20 +68,15 @@ $introtext = text("introtext");
                         <a id="user_actions_link" href="<?php echo $baseurl_short; ?>pages/user/user_actions.php" onClick="return CentralSpaceLoad(this, true);">
                             <i aria-hidden="true" class="icon-square-check"></i>
                             <br /><?php echo escape($lang['actions_myactions']); ?>
-                            <span style="display: none;" class="ActionCountPill Pill"></span>
+                            <span class="ActionCountPill Pill"></span>
                         </a>
                     </li>
                     <?php
                 }
-                ?>
 
-                <script>message_poll();</script>
-                <?php
                 if ($offline_job_queue) {
-                    $failedjobs = job_queue_get_jobs("", STATUS_ERROR, $userref);
-                    $failedjobcount = count($failedjobs);
                     echo "<li title='" . escape($lang['my_jobs-tooltip']) . "'>";
-                    echo "<a id='user_jobs_link' href='" . generateURL("{$baseurl_short}pages/manage_jobs.php", ['job_user' => $userref]) . "' onClick='return CentralSpaceLoad(this, true);'><i aria-hidden='true' class='icon-list-todo'></i><br />" . escape($lang['my_jobs']) . ($failedjobcount > 0 ? "&nbsp;<span class='FailedJobCountPill Pill'>" . escape($failedjobcount) . "</span>" : "") . "</a>";
+                    echo "<a id='user_jobs_link' href='" . generateURL("{$baseurl_short}pages/manage_jobs.php", ['job_user' => $userref]) . "' onClick='return CentralSpaceLoad(this, true);'><i aria-hidden='true' class='icon-list-todo'></i><br />" . escape($lang['my_jobs']) . "&nbsp;<span class='FailedJobCountPill Pill'></span></a>";
                     echo "</li>";
                 }
 

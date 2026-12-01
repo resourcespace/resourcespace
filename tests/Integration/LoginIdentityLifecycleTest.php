@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
@@ -40,4 +41,32 @@ it('creates fresh sessions and rejects wrong passwords or inactive accounts', fu
     ps_query('UPDATE user SET approved = 1, account_expires = NOW() - INTERVAL 1 DAY WHERE ref = ?', ['i', $user]);
     unset($GLOBALS['udata_cache']);
     expect(!perform_login($name, 'LoginPassword1')['valid'])->toBeTrue('Expired account logged in');
+});
+
+it('accepts a mixed-case username with an apostrophe and directs first login to terms', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $name = "o'brien" . strtolower($id);
+    $user = $fixtures->user($name);
+    $password = 'FirstLogin!' . $id;
+    expect(save_user($user, ['fullname' => 'Test member', 'password' => $password, 'approved' => 1]))->toBeTrue();
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'terms_login' => true, 'case_insensitive_username' => true,
+        'password_brute_force_delay' => 0, 'anonymous_login' => null,
+    ]);
+    $guest = $server->sessionHeaders('');
+    $login = $server->request('/login.php', headers: $guest);
+    $document = new DOMDocument();
+    $document->loadHTML($login['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    expect($xpath->query('//*[@id="login-footer"]//a[contains(@href,"resourcespace.com")]')->length)->toBeGreaterThan(0);
+    $form = LocalTestServer::hiddenFields($login['body'], '//form[@id="loginform"]');
+    $signed_in = $server->request('/login.php', array_replace($form, [
+        'username' => strtoupper($name), 'password' => $password,
+    ]), $guest);
+    expect($signed_in['status'])->toBe(200)
+        ->and($signed_in['body'])->toContain('/pages/terms.php');
+    $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user], '');
+    expect($session)->not->toBeEmpty();
 });

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
@@ -104,4 +105,42 @@ it('routes managed request notifications to eligible owners of the requested res
 
     $GLOBALS['owner_field'] = 0;
     expect(get_notification_users_by_owner_field($candidates, [$first, $second, $third]))->toBe($recipients);
+});
+
+it('assigns a request through its edit form and links to the resource request log', function () use (&$fixtures): void {
+    require_once RESOURCESPACE_BASE_PATH . '/include/request_functions.php';
+    $id = generateRandomTestID(12);
+    $manager = $fixtures->user('requestmanager' . $id, $fixtures->group('Managers ' . $id, 's,g,R,Ra,t,f*'));
+    $recipient = $fixtures->user('assignee' . $id, $fixtures->group('Assignees ' . $id, 's,g,R,Rb'));
+    $user = $fixtures->user('borrower' . $id);
+    $resource = $fixtures->resource(1, 0);
+    $collection = $fixtures->collection($user, 'Requested resources ' . $id);
+    expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+    ps_query('INSERT INTO request (user, collection, created, status, request_mode) VALUES (?, ?, NOW(), 0, 1)', [
+        'i', $user, 'i', $collection,
+    ]);
+    $request = sql_insert_id();
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM request WHERE ref = ?', ['i', $request]));
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $settings = ['baseurl' => $server->url, 'session_autologout' => false];
+    $server->configure($settings + ['display_request_log_link' => true]);
+    $headers = $server->signInFixtureUser($manager);
+    $server->signInFixtureUser($recipient);
+    $path = '/pages/team/team_request_edit.php?ref=' . $request;
+    $page = $server->request($path, headers: $headers);
+    $form = LocalTestServer::hiddenFields($page['body'], '//form[input[@name="submitted"]]');
+    expect($form)->toHaveKey($GLOBALS['CSRF_token_identifier'])
+        ->and($page['body'])->toContain("ChangeCollection({$collection},'');", 'assignee' . $id);
+    $server->request($path, $form + ['assigned_to' => $recipient, 'status' => 0, 'expires' => ''], $headers);
+    expect((int) get_request($request)['assigned_to'])->toBe($recipient);
+    $view = '/pages/view.php?ref=' . $resource;
+    $match = '//a[contains(@href,"/pages/request_log.php")]';
+    foreach ([true, false] as $enabled) {
+        $server->configure($settings + ['display_request_log_link' => $enabled]);
+        $page = $server->request($view, headers: $headers);
+        $document = new DOMDocument();
+        $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        expect((new DOMXPath($document))->query($match)->length)->toBe((int) $enabled);
+    }
 });

@@ -9272,7 +9272,7 @@ function related_resource_pull(array $resource)
  * @param bool      $try_pulled_resource    Should we try to use an image from a pulled resource if the current resource doesn't have a usable preview
  * @param int       $alt                    Int ref of alternative file 
  *
- * @return array | bool         array, or false if no image is found
+ * @return array|bool Preview URL, dimensions, path and eligible thumbnail BlurHash, or false if no image is found.
  *
  */
 function get_resource_preview(array $resource, array $sizes = [], int $access = -1, bool $watermark = false, int $page = 1, bool $try_pulled_resource = true, int $alt = -1)
@@ -9329,6 +9329,8 @@ function get_resource_preview(array $resource, array $sizes = [], int $access = 
                 $GLOBALS["use_error_exception"] = true;
                 try {
                     list($preview["width"], $preview["height"]) = getimagesize($img_file);
+                    $preview['blurhash'] = !$use_watermark && $page === 1 && $alt === -1
+                        ? ($resource['blurhash'] ?? '') : '';
                     $validimage = true;
                 } catch (Exception $e) {
                     $returned_error = $e->getMessage();

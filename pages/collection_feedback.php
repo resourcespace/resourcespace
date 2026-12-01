@@ -128,15 +128,31 @@ if ($errors != "") {
                                                 # Attempt original file if jpeg
                                                 $path = get_resource_path($ref, false, "", false, $result[$n]["preview_extension"], -1, 1, $use_watermark, $result[$n]["file_modified"]);
                                             }
+                                            $thumbnail = get_resource_preview(
+                                                $result[$n],
+                                                ['thm'],
+                                                $access,
+                                                $use_watermark
+                                            );
                                             ?>
                                             <a class="lightbox-feedback" href="<?php echo escape($path)?>" title="<?php echo escape($displaytitle); ?>">
-                                                <img
-                                                    alt="<?php echo escape(i18n_get_translated($result[$n]['field' . $view_title_field] ?? "")); ?>"
-                                                    width="<?php echo (int) $result[$n]["thumb_width"]; ?>"
-                                                    height="<?php echo (int) $result[$n]["thumb_height"]; ?>"
-                                                    src="<?php echo escape(get_resource_path($ref, false, "thm", false, $result[$n]["preview_extension"], -1, 1, (checkperm("w") || ($k != "" && $watermark !== "")) && $access == 1, $result[$n]["file_modified"]))?>"
-                                                    class="ImageBorder"
-                                                >
+                                                <?php
+                                                if ($thumbnail !== false) {
+                                                    echo render_preview_image($thumbnail['url'], [
+                                                        'alt' => i18n_get_translated(
+                                                            $result[$n]['field' . $view_title_field] ?? ''
+                                                        ),
+                                                        'width' => $thumbnail['width'],
+                                                        'height' => $thumbnail['height'],
+                                                        'class' => 'ImageBorder',
+                                                    ], $thumbnail['blurhash']);
+                                                } else {
+                                                    echo get_nopreview_html(
+                                                        (string) $result[$n]['file_extension'],
+                                                        $result[$n]['resource_type']
+                                                    );
+                                                }
+                                                ?>
                                             </a>
                                             <?php
                                         } else {

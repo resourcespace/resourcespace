@@ -1,19 +1,24 @@
 // Keep real sources out of the preload scanner; request previews only inside the viewport.
 (() => {
-    const selector = 'img[data-preview-src]';
+    const selector = 'img[data-preview-src], img[data-preview-placeholder]';
+    const reveal = (image) => {
+        image.style.removeProperty('content');
+        image.removeAttribute('data-preview-placeholder');
+    };
     const load = (image) => {
         image.addEventListener('load', () => {
-            if (image.naturalWidth > 0) {
-                image.style.removeProperty('opacity');
-            }
+            image.style.removeProperty('opacity');
+            reveal(image);
         }, { once: true });
-        image.addEventListener('error', () => {
-            image.style.opacity = '0';
-        });
         image.loading = 'eager';
         image.src = image.dataset.previewSrc;
         image.removeAttribute('data-preview-src');
     };
+    document.addEventListener('load', ({ target }) => {
+        if (target instanceof HTMLImageElement && target.hasAttribute('data-preview-placeholder')) {
+            reveal(target);
+        }
+    }, true);
     const observer = typeof IntersectionObserver === 'function'
         ? new IntersectionObserver((entries) => {
             for (const entry of entries) {
@@ -31,6 +36,20 @@
         const watch = (image) => {
             if (removed) {
                 observer?.unobserve(image);
+                return;
+            }
+            const lazy = image.hasAttribute('data-preview-src');
+            if (image.dataset.previewPlaceholder) {
+                if (!lazy && image.complete && image.naturalWidth > 0) {
+                    reveal(image);
+                } else {
+                    image.style.content = 'url("' + image.dataset.previewPlaceholder + '")';
+                    if (lazy) {
+                        image.style.removeProperty('opacity');
+                    }
+                }
+            }
+            if (!lazy) {
                 return;
             }
             image.style.removeProperty('display');

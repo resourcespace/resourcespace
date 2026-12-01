@@ -80,6 +80,21 @@ final class LocalTestServer
     }
 
     /**
+     * Approve a disposable fixture account and start a session for HTTP tests.
+     *
+     * @param int $user Reference of a user owned by this test.
+     * @return list<string> Headers for requests as the fixture user.
+     */
+    public function signInFixtureUser(int $user): array
+    {
+        $session = generateSecureKey(32);
+        ps_query('UPDATE user SET approved = 1, session = ?, last_active = NOW() WHERE ref = ?', [
+            's', $session, 'i', $user,
+        ]);
+        return $this->sessionHeaders($session);
+    }
+
+    /**
      * Supply a fixture user's session and the normal browser-check cookie for a direct HTTP request.
      *
      * @param string $session Temporary session value stored for the fixture user.

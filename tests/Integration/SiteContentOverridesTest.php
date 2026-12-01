@@ -13,6 +13,65 @@ afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
+it('changes the editor translation while keeping the header in the active language', function () use (&$fixtures): void {
+    $admin = $fixtures->user('contentlanguage' . generateRandomTestID(12), 3);
+    $session = generateSecureKey(32);
+    ps_query('UPDATE user SET approved = 1, session = ?, last_active = NOW() WHERE ref = ?', ['s', $session, 'i', $admin]);
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url,
+        'defaultlanguage' => 'en-US',
+        'session_autologout' => false,
+        'enable_themes' => true,
+        'themes_navlink' => true,
+        'theme_direct_jump' => false,
+    ]);
+    $headers = $server->sessionHeaders($session);
+    $editor = '/pages/admin/admin_content_edit.php?name=colour&language=en-US&editlanguage=en-US';
+    $form = $server->request($editor, headers: $headers);
+    expect($form['status'])->toBe(200);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="mainform"]');
+    $response = $server->request($editor, array_replace($fields, [
+        'editlanguage' => 'fr',
+        'langswitch' => 'yes',
+        'text' => 'Color',
+    ]), $headers);
+    expect($response['status'])->toBe(200);
+
+    $document = new DOMDocument();
+    $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $featured_link = '//header//nav//a[contains(@href, "/pages/collections_featured.php")]';
+    expect($xpath->evaluate('string(//textarea[@id="text"])'))->toBe('Couleur')
+        ->and($xpath->evaluate('normalize-space(' . $featured_link . ')'))->toBe('Featured collections');
+});
+
+it('renders expanded welcome content in the active language', function () use (&$fixtures): void {
+    $user = $fixtures->user('welcomelanguage' . generateRandomTestID(12), 3);
+    $session = generateSecureKey(32);
+    ps_query('UPDATE user SET approved = 1, session = ?, last_active = NOW() WHERE ref = ?', ['s', $session, 'i', $user]);
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url,
+        'defaultlanguage' => 'en',
+        'session_autologout' => false,
+    ]);
+    $response = $server->request('/pages/hometext.php?language=fr', headers: $server->sessionHeaders($session));
+    expect($response['status'])->toBe(200);
+
+    $document = new DOMDocument();
+    $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $panel = '//div[contains(@class, "BasicsBoxHomeText")]//div[@class="BasicsBoxLeft"]';
+    expect($xpath->evaluate('normalize-space(' . $panel . '/h1)'))->toStartWith('Bienvenue dans ResourceSpace')
+        ->and($xpath->evaluate('normalize-space(' . $panel . '/p)'))
+        ->toBe("Le principal système de gestion des actifs numériques d'entreprise en open source.");
+});
+
 it('saves linked welcome content and renders the full, shortened and hidden home variants', function () use (&$fixtures): void {
     $suffix = generateRandomTestID(12);
     $group = $fixtures->group('Welcome content ' . $suffix, 'a,o,s,g,f*');

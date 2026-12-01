@@ -151,7 +151,6 @@ $page_title = get_page_title($pagename, pluginname());
             var branch_limit=false;
             var branch_limit_field = new Array();
             var global_trash_html = '<!-- Global Trash Bin (added through CentralSpaceLoad) -->';
-            var TileNav = <?php echo $tilenav ? "true" : "false"; ?>;
             var errornotloggedin = '<?php echo escape($lang["error_not_logged_in"]); ?>';
             var login = '<?php echo escape($lang["login"]); ?>';
             <?php echo "global_trash_html += '" . render_trash("trash", "", true) . "';\n"; ?>
@@ -353,25 +352,20 @@ $page_title = get_page_title($pagename, pluginname());
                             }
                         } else {
                             if (checkperm("t") && ($useracceptedterms == 1 || !$terms_login)) { ?>
-                                <a class="get-menu-content" href="<?php echo $baseurl; ?>/pages/team/team_home.php" onclick="ModalClose();return ModalLoad(this,true,true,'right');" title="<?php echo escape($lang['teamcentre']); ?>">
+                                <a
+                                    id="admin-menu-toggle"
+                                    class="get-menu-content"
+                                    href="<?php echo $baseurl; ?>/pages/team/team_home.php"
+                                    aria-expanded="false"
+                                    aria-controls="admin-menu-panel"
+                                    aria-label="<?php echo escape($lang['teamcentre']); ?>"
+                                    title="<?php echo escape($lang['teamcentre']); ?>"
+                                >
                                     <span class="wrap-icon" aria-hidden="true">
-                                    <?php
-                                    render_icon_wrapper_component(Icon::Settings);
-
-                                    if (!$actions_on && (checkperm("R") || checkperm("r"))) {
-                                        # Show pill count if there are any pending requests
-                                        $pending = ps_value("select sum(thecount) value from (select count(*) thecount from request where status = 0 union select count(*) thecount from research_request where status = 0) as theunion", array(), 0);
-                                        ?>
-                                        <span id="TeamMessages" class="Pill" <?php echo $pending > 0 ? 'data-value="' . $pending . '"' : 'style="display:none"'?>>
-                                            <?php echo $pending > 0 ? $pending : ''; ?>
-                                        </span>
                                         <?php
-                                    } else {
+                                        render_icon_wrapper_component(Icon::Settings);
                                         ?>
-                                        <span class="AdminMenuCountPill Pill" style="display:none"></span>
-                                        <?php
-                                    }
-                                    ?>
+                                        <span class="AdminMenuCountPill Pill"></span>
                                     </span>
                                 </a>
                                 <?php
@@ -380,7 +374,7 @@ $page_title = get_page_title($pagename, pluginname());
                             <a class="get-menu-content" href="<?php echo $baseurl; ?>/pages/user/user_messages_quick.php" onclick="ModalClose(); return ModalLoad(this, true, false, 'rightnarrow');" title="<?php echo escape(text('mymessages-tooltip')); ?>">
                                 <span class="wrap-icon" aria-hidden="true">
                                     <?php render_icon_wrapper_component(Icon::Mail); ?>
-                                    <span class="MessageCountPill Pill" style="display: none;"></span>
+                                    <span class="MessageCountPill Pill"></span>
                                 </span>
                             </a>
                             <a class="get-menu-content" href="<?php echo $baseurl; ?>/pages/user/user_home.php" onclick="ModalClose(); return ModalLoad(this, true, true, 'right');" alt="<?php echo escape($lang['myaccount']); ?>" title="<?php echo escape($lang['myaccount']); ?>">
@@ -396,7 +390,7 @@ $page_title = get_page_title($pagename, pluginname());
                                         render_icon_wrapper_component(Icon::User);
                                     }
                                     ?> 
-                                    <span class="UserMenuCountPill Pill" style="display: none;"></span>
+                                    <span class="UserMenuCountPill Pill"></span>
                                 </span>
                             </a>
                             <?php
@@ -421,6 +415,12 @@ $page_title = get_page_title($pagename, pluginname());
                     </div>
                 <?php } ?>
                 </div>
+
+
+                <?php if (checkperm("t") && ($useracceptedterms == 1 || !$terms_login)) { ?>
+                    <?php include __DIR__ . "/admin_megamenu.php"; ?>
+                <?php } ?>
+
                 <div id="search-panel-background" style="display: none;"></div>
             </header>
             <div id="MessageContainer" style="position:absolute; "></div>

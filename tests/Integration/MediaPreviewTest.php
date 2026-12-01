@@ -17,7 +17,8 @@ beforeEach(function () use (&$fixtures): void {
         'ffmpeg_preview', 'ffmpeg_preview_seconds', 'ffmpeg_preview_extension', 'image_alternatives',
         'ffmpeg_preview_options', 'ffmpeg_snapshot_frames', 'ffmpeg_alternatives',
         'preview_tiles', 'preview_tiles_create_auto', 'preview_tile_size', 'preview_tile_scale_factors',
-        'previews_allow_enlarge', 'preview_generate_max_file_size', 'use_error_exception',
+        'previews_allow_enlarge', 'preview_generate_max_file_size', 'use_error_exception', 'watermark', 'watermark_single_image',
+        'icc_extraction', 'icc_preview_profile_embed', 'icc_embed_source_profile',
     ]);
     $GLOBALS['use_error_exception'] = true;
     $GLOBALS['valid_upload_paths'][] = RESOURCESPACE_BASE_PATH . '/tests/Fixtures/Files';
@@ -261,3 +262,101 @@ it('uses original MP3 audio and creates a playable MP3 for other supported forma
     'WMA' => ['wma', 'wmav2'],
     'OGG' => ['ogg', 'libvorbis'],
 ]);
+
+it('writes clean previews and tiles alongside watermarked JPEG previews', function (bool $single) use (&$fixtures): void {
+    /** @var ResourceSpaceBootTestCase $this */
+    if (!get_utility_path('im-convert')) {
+        $this->markTestSkipped('Preview generation requires ImageMagick.');
+    }
+
+    $GLOBALS['preview_tiles'] = $single;
+    $GLOBALS['preview_tiles_create_auto'] = true;
+    $GLOBALS['preview_tile_scale_factors'] = [1];
+    // A 33 by 32 grid exceeds the converter command limit on both Unix and Windows.
+    $GLOBALS['preview_tile_size'] = 8;
+    $GLOBALS['previews_allow_enlarge'] = false;
+    $directory = get_temp_dir(false, 'watermark-' . generateRandomTestID(12));
+    $fixtures->onCleanup(static fn () => rcRmdir($directory));
+    $GLOBALS['watermark'] = $directory . '/mark.png';
+    $mark = imagecreatetruecolor(32, 32);
+    imagefill($mark, 0, 0, imagecolorallocate($mark, 255, 0, 0));
+    expect(imagepng($mark, $GLOBALS['watermark']))->toBeTrue();
+    if ($single) {
+        $GLOBALS['watermark_single_image'] = ['scale' => 25, 'position' => 'Center'];
+    } else {
+        unset($GLOBALS['watermark_single_image']);
+    }
+
+    $resource = $fixtures->resource(1, 0, file_extension: 'jpg');
+    $source = get_resource_path($resource, true, '', true, 'jpg');
+    $image = imagecreatetruecolor(260, 252);
+    imagefilledrectangle($image, 128, 0, 259, 127, 0x444444);
+    imagefilledrectangle($image, 0, 128, 127, 251, 0x888888);
+    imagefilledrectangle($image, 128, 128, 259, 251, 0xCCCCCC);
+    expect(imagejpeg($image, $source))->toBeTrue();
+    $hash = hash_file('sha256', $source);
+    expect(create_previews($resource, ingested: true, checksum_required: false))->toBeTrue();
+    foreach (['thm', 'pre', 'scr'] as $size) {
+        $plain = get_resource_path($resource, true, $size, false);
+        $marked = get_resource_path($resource, true, $size, false, watermarked: true);
+        expect($plain)->toBeFile()->and($marked)->toBeFile();
+        $image = imagecreatefromjpeg($marked);
+        $red = imagecolorat($image, intdiv(imagesx($image), 2), intdiv(imagesy($image), 2)) >> 16;
+        expect($red)->toBeGreaterThan(220)
+            ->and(array_slice(getimagesize($plain), 0, 2))->toBe([imagesx($image), imagesy($image)]);
+        $unmarked = imagecreatefromjpeg($plain);
+        expect(imagecolorat($unmarked, 0, 0))->toBe(0);
+    }
+    if ($single) {
+        // Sample each quadrant, including partial right and bottom tiles in separate batches.
+        foreach ([[0, 0, 8, 8, 0], [256, 0, 4, 8, 68], [0, 248, 8, 4, 136], [256, 248, 4, 4, 204]] as $region) {
+            [$x, $y, $width, $height, $grey] = $region;
+            $tile = get_resource_path($resource, true, "tile_1_{$x}_{$y}_{$width}_{$height}");
+            expect($tile)->toBeFile();
+            $image = imagecreatefromjpeg($tile);
+            expect([imagesx($image), imagesy($image)])->toBe([$width, $height])
+                ->and(imagecolorat($image, intdiv($width, 2), intdiv($height, 2)) & 255)->toEqualWithDelta($grey, 4);
+        }
+    }
+    expect(get_resource_path($resource, true, 'hpr', false))->not->toBeFile()
+        ->and(get_resource_path($resource, true, 'lpr', false))->not->toBeFile()
+        ->and(hash_file('sha256', $source))->toBe($hash);
+})->with(['single watermark' => [true], 'tiled watermark' => [false]]);
+
+it('renders linear RGB preview colours and honours ICC embedding', function (bool $embed, bool $keep_source) use (&$fixtures): void {
+    /** @var ResourceSpaceBootTestCase $this */
+    $convert = get_utility_path('im-convert');
+    if (!$convert) {
+        $this->markTestSkipped('ICC conversion requires ImageMagick.');
+    }
+
+    $GLOBALS['icc_extraction'] = true;
+    $GLOBALS['icc_preview_profile_embed'] = $embed;
+    $GLOBALS['icc_embed_source_profile'] = $keep_source;
+    $GLOBALS['preview_tiles'] = false;
+    $resource = $fixtures->resource(1, 0, file_extension: 'jpg');
+    $original = get_resource_path($resource, true, '', true, 'jpg');
+    // The fixture has sRGB primaries and a linear (gamma 1.0) tone curve.
+    $linear = testFixture('Images/linear-srgb.icc');
+    $target = RESOURCESPACE_BASE_PATH . '/iccprofiles/' . $GLOBALS['icc_preview_profile'];
+    run_command($convert . ' -size 800x600 xc:"#404040" -profile %%ICC%% %%JPEG%%', false, [
+        '%%ICC%%' => new CommandPlaceholderArg($linear, 'is_file'),
+        '%%JPEG%%' => new CommandPlaceholderArg($original, 'is_valid_rs_path'),
+    ]);
+    expect(create_previews($resource, ingested: true, checksum_required: false, onlysizes: ['pre', 'thm']))->toBeTrue();
+    foreach (['pre', 'thm'] as $size) {
+        $path = get_resource_path($resource, true, $size, false);
+        $jpeg = imagecreatefromjpeg($path);
+        $sample = imagecolorat($jpeg, 0, 0) & 255;
+        // sRGB encodes linear 64/255 at approximately 137/255.
+        expect($sample)->toEqualWithDelta($keep_source ? 64 : 137, 3);
+        $info = [];
+        getimagesize($path, $info);
+        if ($embed) {
+            expect(substr($info['APP2'] ?? '', 0, 14))->toBe("ICC_PROFILE\0\x01\x01")
+                ->and(substr($info['APP2'], 14))->toBe(file_get_contents($keep_source ? $linear : $target));
+        } else {
+            expect($info['APP2'] ?? '')->not->toContain('ICC_PROFILE');
+        }
+    }
+})->with(['convert and strip' => [false, false], 'embed converted' => [true, false], 'retain source' => [true, true]]);

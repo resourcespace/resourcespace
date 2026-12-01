@@ -387,3 +387,76 @@ it('changes a contributor only when the setting and editor permission allow it',
     'admin without the setting' => [false, true],
     'editor without administrative permission' => [true, false],
 ]);
+
+it('applies field order and full-width text to the assigned tab in edit and view', function () use (&$fixtures): void {
+    require_once RESOURCESPACE_BASE_PATH . '/include/tab_functions.php';
+    $id = generateRandomTestID(12);
+    $admin = $fixtures->user('fieldlayout' . $id, 3);
+    $ref = $fixtures->resource(1, 0);
+    $name = 'Catalogue details ' . $id;
+    $tab = create_tab(['name' => $name]);
+    expect($tab)->toBeInt();
+    $fixtures->onCleanup(static fn () => delete_tabs([$tab]));
+    $heading = 'Short title ' . $id;
+    $caption = 'Long description ' . $id;
+    $first = $fixtures->field($heading, 1, FIELD_TYPE_TEXT_BOX_SINGLE_LINE);
+    $second = $fixtures->field($caption, 1, FIELD_TYPE_TEXT_BOX_MULTI_LINE);
+    $long = str_repeat('An illustrated catalogue description. ', 30) . 'End of description.';
+    expect(update_field($ref, $first, 'Catalogue record'))->toBeTrue()
+        ->and(update_field($ref, $second, $long))->toBeTrue();
+    $columns = array_intersect_key(get_resource_type_field_columns(), array_flip(['order_by', 'full_width', 'tab']));
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'tabs_on_edit' => true]);
+    $headers = $server->signInFixtureUser($admin);
+    foreach ([false, true] as $swap) {
+        foreach ([$first, $second] as $idx => $field) {
+            expect(save_resource_type_field($field, $columns, [
+                'tab' => $tab, 'order_by' => ($swap ? 2 - $idx : $idx + 1) * 10, 'full_width' => $field === $second,
+            ]))->toBeTrue();
+        }
+        $expected = $swap ? [$caption, $heading] : [$heading, $caption];
+        foreach (['edit', 'view'] as $page_name) {
+            $page = $server->request('/pages/' . $page_name . '.php?ref=' . $ref, headers: $headers);
+            $document = new DOMDocument();
+            $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new DOMXPath($document);
+            $tab_id = $xpath->evaluate("string(//div[a[normalize-space(.)='{$name}']]/@id)");
+            expect($tab_id)->toStartWith('tabswitch');
+            $panel = "//*[@id='" . str_replace('tabswitch', 'tab', $tab_id) . "']";
+            $titles = $page_name === 'edit'
+                ? $xpath->query($panel . "//label[@for='field_{$first}' or @for='field_{$second}']")
+                : $xpath->query($panel . "//h3[normalize-space(.)='{$heading}' or normalize-space(.)='{$caption}']");
+            expect(array_map(static fn ($node) => trim($node->textContent), iterator_to_array($titles)))->toBe($expected);
+            if ($page_name === 'view') {
+                $body = $xpath->evaluate("string({$panel}//div[contains(@class,'clearerleft item ')][h3='{$caption}']/p)");
+                expect(trim($body))->toBe($long);
+            }
+        }
+    }
+});
+
+it('switches the edit dropdown from configured node order to alphabetical order', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $resource = $fixtures->resource(1, 0);
+    $field = $fixtures->field('Cataloguing status ' . $id, 1, FIELD_TYPE_DROP_DOWN_LIST);
+    $ordered = [];
+    foreach (['Queued', 'Approved', 'Pending'] as $index => $value) {
+        $ordered[] = set_node(null, $field, $value, null, 10 * ($index + 1));
+    }
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($fixtures->user('optionorder' . $id, 3));
+    foreach ([false, true] as $automatic) {
+        expect(save_resource_type_field($field, ['active' => get_resource_type_field_columns()['active']], [
+            'active' => 1, 'automatic_nodes_ordering' => (int) $automatic,
+        ]))->toBeTrue();
+        $page = $server->request('/pages/edit.php?ref=' . $resource, headers: $headers);
+        $document = new DOMDocument();
+        $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $options = (new DOMXPath($document))->query("//select[@name='nodes[{$field}]']/option");
+        $visible = array_map(static fn ($option) => (int) $option->getAttribute('value'), iterator_to_array($options));
+        expect(array_values(array_intersect($visible, $ordered)))->toBe($automatic ? [$ordered[1], $ordered[2], $ordered[0]] : $ordered);
+    }
+});

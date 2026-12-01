@@ -2839,7 +2839,7 @@ function renderBreadcrumbs(array $links, $pre_links = '', $class = '')
                     echo escape($anchor_attrs); ?>><?php
             }
             
-            ?><span><?php echo $title; ?></span><?php
+            ?><span><?php echo escape($title); ?></span><?php
             
             if ($anchor) {
                 ?></a><?php
@@ -2966,10 +2966,11 @@ function renderLockButton($name, $locked_fields=array())
 * @param array  $resource  An array of resource data from search results
 * @param string $img_url   URL to image file
 * @param string $display   size to use - from search results
+* @param string|null $blurhash Hash from the selected preview, if supplied.
 * 
 * @return void
 */
-function render_resource_image($resource, $img_url, $display="thumbs")
+function render_resource_image($resource, $img_url, $display = "thumbs", $blurhash = null)
     {
     global $view_title_field;
     
@@ -2987,15 +2988,10 @@ function render_resource_image($resource, $img_url, $display="thumbs")
         {
         $preview_red=$preview_green=$preview_blue=255;
         }
-    $placeholder = !isset($resource['thm_url'])
-        ? get_blurhash_placeholder($resource['blurhash'] ?? '')
-        : '';
+    $blurhash ??= !isset($resource['thm_url']) && !check_use_watermark() ? ($resource['blurhash'] ?? '') : '';
     ?>
     <div class="ImageColourWrapper"
     style="background-color: rgb(<?php echo $preview_red ?>,<?php echo $preview_green ?>,<?php echo $preview_blue ?>);
-    <?php if ($placeholder !== '') { ?>
-    background-image:url('<?php echo escape($placeholder); ?>');background-size:100% 100%;
-    <?php } ?>
     width:<?php echo $width; ?>px;height:<?php echo $height; ?>px;
     <?php 
     $blurbleedstopper = hook("stopblurbleed"); 
@@ -3004,7 +3000,7 @@ function render_resource_image($resource, $img_url, $display="thumbs")
     <?php echo render_preview_image($img_url, [
         'border' => 0, 'width' => $width, 'height' => $height,
         'alt' => i18n_get_translated(strip_tags(strip_tags_and_attributes($resource['field' . $view_title_field] ?? ''))),
-    ]); ?></div>
+    ], $blurhash); ?></div>
     <?php
     }
 
@@ -3014,9 +3010,10 @@ function render_resource_image($resource, $img_url, $display="thumbs")
  *
  * @param string $url Preview URL, after the caller's existing resource access checks.
  * @param array $attributes Presentation attributes (alt, title, class, width, height, border).
+ * @param string $blurhash Eligible BlurHash for this preview.
  * @return string Image HTML, including a noscript fallback. Attribute values are escaped.
  */
-function render_preview_image(string $url, array $attributes): string
+function render_preview_image(string $url, array $attributes, string $blurhash = ''): string
 {
     $html_attributes = '';
     $attributes += ['alt' => ''];
@@ -3026,7 +3023,13 @@ function render_preview_image(string $url, array $attributes): string
         }
     }
     $url = escape($url);
-    return '<img' . $html_attributes . ' decoding="async" style="display:none;opacity:0" data-preview-src="' . $url . '">'
+    $placeholder = render_preview_placeholder_attribute(
+        $blurhash,
+        (int) ($attributes['width'] ?? 0),
+        (int) ($attributes['height'] ?? 0)
+    );
+    return '<img' . $html_attributes . $placeholder
+        . ' decoding="async" style="display:none;opacity:0" data-preview-src="' . $url . '">'
         . '<noscript><img' . $html_attributes . ' decoding="async" src="' . $url . '"></noscript>';
 }
 
@@ -3040,11 +3043,55 @@ function render_preview_image(string $url, array $attributes): string
  */
 function render_tile_preview_image(string $url, string $alt, string $blurhash = ''): string
 {
-    $placeholder = get_blurhash_placeholder($blurhash);
-    $style = $placeholder === '' ? '' : ' style="background-image:url(' . escape($placeholder) . ')"';
-    return '<span class="thmbs-tile-img tile-preview"' . $style . '>'
-        . render_preview_image($url, ['alt' => $alt])
+    return '<span class="thmbs-tile-img tile-preview">'
+        . render_preview_image($url, ['alt' => $alt], $blurhash)
         . '</span>';
+}
+
+/**
+ * Render a placeholder for an image whose URL was built directly with get_resource_path().
+ *
+ * @param array $resource Resource data for the primary image.
+ * @param string $size Requested preview size.
+ * @param bool $watermarked Whether the displayed image uses a watermark.
+ * @return string Optional placeholder attribute, after checking access to this size.
+ */
+function render_resource_placeholder_attribute(array $resource, string $size, bool $watermarked = false): string
+{
+    if (
+        empty($resource['blurhash']) || $watermarked || check_use_watermark()
+        || !resource_download_allowed($resource['ref'], $size, $resource['resource_type'])
+    ) {
+        return '';
+    }
+    return render_preview_placeholder_attribute(
+        $resource['blurhash'],
+        (int) ($resource['thumb_width'] ?? 0),
+        (int) ($resource['thumb_height'] ?? 0)
+    );
+}
+
+/**
+ * Render the optional loading placeholder attribute for an authorised preview image.
+ *
+ * @param string $blurhash Hash for the displayed preview.
+ * @param int $width Intrinsic display width, when known.
+ * @param int $height Intrinsic display height, when known.
+ * @return string Escaped HTML attribute including its leading space, or an empty string.
+ */
+function render_preview_placeholder_attribute(string $blurhash, int $width = 0, int $height = 0): string
+{
+    $placeholder = get_blurhash_placeholder($blurhash);
+    if ($placeholder === '') {
+        return '';
+    }
+    // Supply the real intrinsic size so object-fit, max-height and responsive layouts apply while loading.
+    if ($width > 0 && $height > 0) {
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' . $width . '" height="' . $height . '">'
+            . '<image width="100%" height="100%" preserveAspectRatio="none" href="' . $placeholder . '"/></svg>';
+        $placeholder = 'data:image/svg+xml,' . rawurlencode($svg);
+    }
+    return ' data-preview-placeholder="' . escape($placeholder) . '"';
 }
 
 /**
@@ -6533,7 +6580,12 @@ function display_related_resources($context)
                                                             <?php
                                                             $thumbnail = get_resource_preview($arr_related[$n], ["col"], $access, $use_watermark);
                                                             if ($thumbnail !== false) {
-                                                                render_resource_image($arr_related[$n], $thumbnail["url"], "collection");
+                                                                render_resource_image(
+                                                                    $arr_related[$n],
+                                                                    $thumbnail['url'],
+                                                                    'collection',
+                                                                    $thumbnail['blurhash']
+                                                                );
                                                             } else {
                                                                 echo get_nopreview_html((string) $arr_related[$n]["file_extension"], $arr_related[$n]['resource_type']);
                                                             } ?>
@@ -6595,7 +6647,12 @@ function display_related_resources($context)
                                                             <?php
                                                             $thumbnail = get_resource_preview($arr_related[$n], ["col"], $access, $use_watermark);
                                                             if ($thumbnail !== false) {
-                                                                render_resource_image($arr_related[$n], $thumbnail["url"], "collection");
+                                                                render_resource_image(
+                                                                    $arr_related[$n],
+                                                                    $thumbnail['url'],
+                                                                    'collection',
+                                                                    $thumbnail['blurhash']
+                                                                );
                                                             } else {
                                                                 echo get_nopreview_html((string) $arr_related[$n]["file_extension"], $arr_related[$n]['resource_type']);
                                                             } ?>
@@ -6650,7 +6707,12 @@ function display_related_resources($context)
                                                     <?php
                                                     $thumbnail = get_resource_preview($arr_related[$n], ["col"], $access, $use_watermark);
                                                     if ($thumbnail !== false) {
-                                                        render_resource_image($arr_related[$n], $thumbnail["url"], "collection");
+                                                        render_resource_image(
+                                                            $arr_related[$n],
+                                                            $thumbnail['url'],
+                                                            'collection',
+                                                            $thumbnail['blurhash']
+                                                        );
                                                     } else {
                                                         echo get_nopreview_html((string) $arr_related[$n]["file_extension"], $arr_related[$n]['resource_type']);
                                                     }
@@ -7378,6 +7440,7 @@ function render_resource_view_image(array $resource, array $context)
         }
     ?>
     <img id="previewimage"
+        <?php echo render_preview_placeholder_attribute($imagepre['blurhash'], $image_width, $image_height); ?>
         class="Picture"
         src="<?php echo $imageurl; ?>" 
         alt="<?php echo escape($preview_title); ?>" 

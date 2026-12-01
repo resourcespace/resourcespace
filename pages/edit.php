@@ -2564,6 +2564,7 @@ if ($ref>0 && !$multiple)
                     }
                 ?>
                 <img alt="<?php echo escape(i18n_get_translated($resource['field'.$view_title_field] ?? "")); ?>"
+                <?php echo render_resource_placeholder_attribute($resource, $bbr_preview_size); ?>
                 id="preview" align="top" src="<?php echo $path_to_preview; ?>" class="ImageBorder"/>
                 <?php 
                 # Render watermarked version if it exists
