@@ -869,6 +869,7 @@ const API_NATIVE_WHITELIST = [
 ];
 
 const DEFAULT_DOWNLOAD_FILENAME_FORMAT = 'RS%resource_%filename%size.%extension';
+const TUS_UPLOAD_UUID_V4_PATTERN = '[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}';
 
 // get_system_status() severity types
 const SEVERITY_CRITICAL = 0;

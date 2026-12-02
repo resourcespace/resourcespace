@@ -11,7 +11,7 @@
 */
 function emu_format_date($timestamp, $format = 'c')
 {
-    if (!is_string($format) || !is_integer($timestamp)) {
+    if (!is_string($format) || !is_int($timestamp)) {
         trigger_error('Wrong arguments passed to emu_format_date()');
     }
 

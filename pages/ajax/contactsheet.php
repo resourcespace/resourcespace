@@ -10,7 +10,6 @@ include_once '../../include/pdf_functions.php';
 
 use Spipu\Html2Pdf\Html2Pdf;
 use Spipu\Html2Pdf\Exception\Html2PdfException;
-use Spipu\Html2Pdf\Exception\ExceptionFormatter;
 use Montala\ResourceSpace\CommandPlaceholderArg;
 
 $collection        = getval('c', 0, true);
@@ -244,33 +243,33 @@ try {
     } else {
         $html2pdf = render_contact_sheet($pdf_template_path, $placeholders, $pdf_properties);
     }
-} catch (Html2PdfException $e) {
-    $formatter = new ExceptionFormatter($e);
+} catch (Html2PdfException | RuntimeException $e) {
+    if ($e instanceof RuntimeException && count($batches) <= 1) {
+        throw $e;
+    }
 
     $contactsheetmessage = $e->getMessage();
 
     debug('CONTACT-SHEET:' . $contactsheetmessage);
     debug('CONTACT-SHEET:' . $e->getTraceAsString());
 
-    // Starting point
-    if ($field_value_limit === 0) {
-        $field_value_limit = 1100;
-    }
-
     $parameters = array(
         'ref'               => $collection,
-        'field_value_limit' => $field_value_limit - 100,
+        'field_value_limit' => $field_value_limit,
     );
 
-    if (strpos($contactsheetmessage, "does not fit on only one page") !== false) {
-        $parameters["error"] = "contactsheet_data_toolong";
+    if ($e instanceof RuntimeException) {
+        $parameters['error'] = 'contact_sheet_pdf_failed';
+        $parameters['sheetstyle'] = $sheetstyle;
+        $parameters['order_by'] = $order_by;
+    } else {
+        $parameters['field_value_limit'] = ($field_value_limit === 0 ? 1100 : $field_value_limit) - 100;
+        if (strpos($contactsheetmessage, "does not fit on only one page") !== false) {
+            $parameters['error'] = 'contactsheet_data_toolong';
+        }
     }
 
     redirect(generateURL("{$baseurl}/pages/contactsheet_settings.php", $parameters));
-
-    echo $formatter->getHtmlMessage();
-
-    exit();
 }
 
 // Make AJAX preview

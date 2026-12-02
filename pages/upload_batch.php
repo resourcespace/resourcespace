@@ -1208,7 +1208,7 @@ jQuery(document).ready(function () {
             {
             const pathParts = new URL(uploadUrl, window.location.href).pathname.split('/').filter(Boolean);
             const uploadTempId = pathParts.pop() ?? '';
-            const uuidV4 = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+            const uuidV4 = new RegExp(<?php echo encode_js_value('^' . TUS_UPLOAD_UUID_V4_PATTERN . '$'); ?>);
             return uuidV4.test(uploadTempId) ? uploadTempId : null;
             }
         catch(error)

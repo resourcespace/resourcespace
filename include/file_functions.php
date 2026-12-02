@@ -73,8 +73,7 @@ function get_tus_upload_filename(
     int $legacy_key = 0
 ): string|false
 {
-    $uuid_v4 = '/\A[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\z/';
-    if ($upload_temp_id !== '' && preg_match($uuid_v4, $upload_temp_id) !== 1) {
+    if ($upload_temp_id !== '' && preg_match('/\A' . TUS_UPLOAD_UUID_V4_PATTERN . '\z/', $upload_temp_id) !== 1) {
         return false;
     }
 

@@ -101,9 +101,7 @@ test('completes a new or resumed local TUS upload', function (string $upload): v
     if ($upload === 'fresh') {
         expect($requests['resumeUrls'])->toBe([])
             ->and($requests['creationKeys'])->toHaveCount(1)
-            ->and($requests['creationKeys'][0])->toMatch(
-                '/\A[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\z/'
-            );
+            ->and($requests['creationKeys'][0])->toMatch('/\A' . TUS_UPLOAD_UUID_V4_PATTERN . '\z/');
     } else {
         expect($requests['creationKeys'])->toBe([])
             ->and($requests['resumeUrls'])->toBe([$page->script('window.stagedTusUploadUrl')]);

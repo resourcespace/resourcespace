@@ -2130,6 +2130,28 @@ function get_filter_sql($filterid)
     return false;
 }
 
+/**
+ * Split a leading special-search term from the rest of a query.
+ *
+ * @param string $search Full search string.
+ * @return array{0: ?string, 1: string} Special term or null, and the remaining search without the separating delimiters.
+ */
+function split_special_search(string $search): array
+{
+    if (preg_match(
+        '/\A\s*(
+            !(?:rgb:[0-9]+,[0-9]+,[0-9]+
+            | (?!rgb(?:[:\s,]|\z))[A-Za-z][^\s,]*)
+        )(?:[,\s]+|\z)/x',
+        $search,
+        $matches
+    ) === 1) {
+        return [$matches[1], substr($search, strlen($matches[0]))];
+    }
+
+    return [null, $search];
+}
+
 function split_keywords($search, $index = false, $partial_index = false, $is_date = false, $is_html = false, $keepquotes = false, bool $preserve_separators = false)
 {
     # Takes $search and returns an array of individual keywords.
@@ -2177,13 +2199,15 @@ function split_keywords($search, $index = false, $partial_index = false, $is_dat
 
     $ns = trim_spaces($search);
     $special_search = [];
-    if (!$index && $keepquotes && preg_match('/^(![^\s,]+)(?:[,\s]+|\z)/', $ns, $matches)) {
-        $special_search[] = $matches[1];
-        $ns = substr($ns, strlen($matches[0]));
-        if ($ns === '') {
-            return $special_search;
+    if (!$index && $keepquotes) {
+        [$special_term, $ns] = split_special_search($ns);
+        if ($special_term !== null) {
+            $special_search[] = $special_term;
+            if ($ns === '') {
+                return $special_search;
+            }
+            $ns = trim_spaces($ns);
         }
-        $ns = trim_spaces($ns);
     }
 
     if (!$index && strpos($ns, ":") !== false) { # special 'constructed' query type

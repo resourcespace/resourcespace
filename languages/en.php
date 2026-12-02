@@ -2113,6 +2113,7 @@ $lang["contact_sheet-single_select_size"] = "Image quality";
 $lang['contact_sheet_footer_address'] = 'XXX MAIN STREET, CITY, ABC 123 - TEL: (111) 000-8888 - FAX: (000) 111-9999';
 $lang['contact_sheet_footer_copyright'] = '&#0169; ResourceSpace. All Rights Reserved.';
 $lang['contact_sheet_update_preview'] = 'Update Preview';
+$lang["contact_sheet_pdf_failed"] = "The contact sheet could not be generated, Please contact your system administrator.";
 
 $lang["caps-lock-on"] = "Warning! Caps Lock is on";
 $lang["collectionnames"] = "Collection names";

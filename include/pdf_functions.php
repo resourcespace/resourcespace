@@ -395,10 +395,13 @@ function get_pdf_templates($template_namespace)
  * @param bool    $single         If the single template is in use, used to skip pagecount logic
  * 
  * @return string $output         Path to the complete PDF
+ * 
+ * @throws RuntimeException       If the merge fails or the output file is missing or empty.
  */
 function write_batched_contact_sheet(int $collection, string $pdfunite, array $batches, string $template, array $placeholders, array $pdf_properties, bool $single = true): string 
 {
     global $username, $scramble_key, $userref;
+    $unique_key = generateSecureKey(32);
     $filename_uid   = generateUserFilenameUID($userref);
 
     $tmpdir = get_temp_dir();
@@ -410,46 +413,60 @@ function write_batched_contact_sheet(int $collection, string $pdfunite, array $b
     $directory = "$tmpdir/contactsheets";
 
     $parts = [];
-    $output = $directory . '/contactsheet_' . $collection . '_' . md5($username . $filename_uid . $scramble_key) . '.pdf';
+    $output = $directory . '/contactsheet_' . $collection . '_' . md5($username . $filename_uid . $scramble_key . $unique_key) . '.pdf';
     $placeholders['page_offset'] = 0;
 
-    if (isset($placeholders['contact_sheet_footer'])) {
-        if ($single) {
-            $placeholders['total_pages'] = array_sum(array_map('count', $batches));
-        } else {
-            foreach ($batches as $batch) {
-                $html2pdf = render_contact_sheet($template, array_merge($placeholders, ['resources' => $batch]), $pdf_properties, false);
-                $placeholders['page_offset'] += $html2pdf->pdf->getNumPages();
-                unset($html2pdf);
+    try {
+        if (isset($placeholders['contact_sheet_footer'])) {
+            if ($single) {
+                $placeholders['total_pages'] = array_sum(array_map('count', $batches));
+            } else {
+                foreach ($batches as $batch) {
+                    $html2pdf = render_contact_sheet($template, array_merge($placeholders, ['resources' => $batch]), $pdf_properties, false);
+                    $placeholders['page_offset'] += $html2pdf->pdf->getNumPages();
+                    unset($html2pdf);
+                }
+                $placeholders['total_pages'] = $placeholders['page_offset'];
+                $placeholders['page_offset'] = 0;
             }
-            $placeholders['total_pages'] = $placeholders['page_offset'];
-            $placeholders['page_offset'] = 0;
+        }
+
+        foreach ($batches as $batch) {
+            $part = $directory . '/contactsheet_'. $collection . '_' . md5($username . $filename_uid . $scramble_key . $unique_key) . '_part_' . count($parts). '.pdf';
+            $parts[] = $part;
+            $html2pdf = render_contact_sheet($template, array_merge($placeholders, ['resources' => $batch]), $pdf_properties, false);
+            $page_count = $html2pdf->pdf->getNumPages();
+            $html2pdf->output($part, 'F');
+            unset($html2pdf);
+            $placeholders['page_offset'] += $page_count;
+        }
+
+        $ignore_stdout_line = static function (string $_line): void {};
+
+        $arguments = implode(' ', array_map('escapeshellarg', [...$parts, $output]));
+        $merge_log = run_command($pdfunite . ' ' . $arguments, true, [], 0, $ignore_stdout_line, $merge_exit_code);
+        if ($merge_exit_code !== 0 || !is_file($output) || !filesize($output)) {
+            debug('Contact sheet merge failed. Exit code: ' . ($merge_exit_code ?? 'unavailable') . '. ' . $merge_log);
+            throw new RuntimeException('Could not merge the contact sheet PDF.');
+        }
+
+        $exiftool = get_utility_path('exiftool');
+        if ($exiftool !== false) {
+            $command = $exiftool . ' -overwrite_original -TagsFromFile ' . escapeshellarg($parts[0]) . ' -PDF:Title -PDF:Author -PDF:Subject -XMP-dc:Title -XMP-dc:Creator -XMP-dc:Description' . ' ' . escapeshellarg($output);
+            $metadata_log = run_command($command, true, [], 0, $ignore_stdout_line, $metadata_exit_code);
+            if ($metadata_exit_code !== 0) {
+                debug('Contact sheet metadata write failed. Exit code: ' . ($metadata_exit_code ?? 'unavailable') . '. ' . $metadata_log);
+            }
+        }
+
+        return $output;
+    } finally {
+        foreach ($parts as $part) {
+            if (is_file($part)) {
+                unlink($part);
+            }
         }
     }
-
-    foreach ($batches as $batch) {
-        $part = $directory . '/contactsheet_'. $collection . '_' . md5($username . $filename_uid . $scramble_key) . '_part_' . count($parts). '.pdf';
-        $parts[] = $part;
-        $html2pdf = render_contact_sheet($template, array_merge($placeholders, ['resources' => $batch]), $pdf_properties, false);
-        $page_count = $html2pdf->pdf->getNumPages();
-        $html2pdf->output($part, 'F');
-        unset($html2pdf);
-        $placeholders['page_offset'] += $page_count;
-    }
-
-    $arguments = implode(' ', array_map('escapeshellarg', [...$parts, $output]));
-    run_external($pdfunite . ' ' . $arguments);
-
-    $exiftool = get_utility_path('exiftool');
-    if ($exiftool !== false) {
-        run_external($exiftool . ' -overwrite_original -TagsFromFile ' . escapeshellarg($parts[0]) . ' -PDF:Title -PDF:Author -PDF:Subject -XMP-dc:Title -XMP-dc:Creator -XMP-dc:Description ' . escapeshellarg($output));
-    }
-
-    foreach ($parts as $part) {
-        unlink($part);
-    }
-
-    return $output;
 }
 
 /**

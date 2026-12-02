@@ -130,7 +130,7 @@ function do_report($ref, $from_y, $from_m, $from_d, $to_y, $to_m, $to_d, $downlo
                 true # returnsql
             );
 
-            if (!is_a($returned_search, "PreparedStatementQuery") || !is_string($returned_search->sql)) {
+            if (!($returned_search instanceof PreparedStatementQuery) || !is_string($returned_search->sql)) {
                 debug("Invalid SQL returned by do_search(). Report cannot be generated");
                 return "";
             }
