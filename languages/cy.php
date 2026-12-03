@@ -1510,8 +1510,6 @@ $lang['php_extension_not_enabled'] = 'Nid yw estyniad PHP [extension] wedi\'i ac
 $lang['execution_failed'] = 'Allbwn annisgwyl wrth weithredu gorchymyn %command. Roedd yr allbwn yn \'%output\'.';
 $lang['exif_extension'] = 'estyniad EXIF';
 $lang['archiver_utility'] = 'Dullyn archifwr';
-$lang['zipcommand_deprecated'] = 'Mae defnyddio $zipcommand wedi dod yn hen ffasiwn ac wedi\'i ddisodli gan $collection_download a $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Ond cofiwch fod $zipcommand wedi\'i ddiffinio ac wedi\'i orffen.';
 $lang['lastscheduledtaskexection'] = 'Diweddaraf gweithrediad tasg a gynhelir (dyddiau)';
 $lang['executecronphp'] = 'Ni fydd cyfatebiaeth perthnasedd yn effeithiol ac ni fydd adroddiadau e-bost cyfnodol yn cael eu hanfon. Sicrhewch fod <a href=\'../batch/cron.php\'>batch/cron.php</a> yn cael ei weithredu o leiaf unwaith y dydd trwy swydd cron neu debyg.';
 $lang['shouldbeormore'] = 'dylai fod ? neu\'n fwy';
@@ -3386,3 +3384,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Nodiadau a sylwadau';
 $lang['processing_preview_source'] = 'Adnodd [resource]: Yn creu rhagolwg o ddelwedd [width] × [height]';
 $lang['processing_preview_tiles'] = 'Adnodd [resource]: Wedi creu [done] o [total] teils rhagolwg';
 $lang['processing_created_preview'] = 'Adnodd [resource]: Wedi creu rhagolwg \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Ni ellir creuaf y daflen gyswllt, cysylltwch â gweinyddwr eich system os gwelwch yn dda.';
+$lang['language-te'] = 'Telugu';

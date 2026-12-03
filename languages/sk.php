@@ -1351,8 +1351,6 @@ $lang['noblockedbrowsingoffilestore'] = 'Zdá sa, že adresára filestore je pre
 $lang['execution_failed'] = 'Neočakávaný výstup pri vykonávaní príkazu %command. Výstup bol \'%output\'.';
 $lang['exif_extension'] = 'Rozšírenie EXIF';
 $lang['archiver_utility'] = 'Archivačný program';
-$lang['zipcommand_deprecated'] = 'Používanie príkazu $zipcommand je zastarané a bolo nahradené $collection_download a $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Upozorňujeme však, že $zipcommand je definovaný v konfigurácii a bude použitý.';
 $lang['lastscheduledtaskexection'] = 'Naposledy vykonaná naplánovaná úloha pred (dní)';
 $lang['executecronphp'] = 'Hodnotenie relevantnosti nebude účinné a nebudú zasielané pravidelné prehľady e-mailom. Zaistite, že <a href=\'../batch/cron.php\'>batch/cron.php</a> sa vykonáva najmenej raz denne, prostredníctvom plánovača cron alebo podobným spôsobom.';
 $lang['shouldbeormore'] = 'by mala byť ? alebo viac';
@@ -3484,3 +3482,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Anotácie a komentáre';
 $lang['processing_preview_source'] = 'Zdroj [resource]: Generovanie náhľadov z obrázka [width] × [height]';
 $lang['processing_preview_tiles'] = 'Zdroj [resource]: Vytvorených [done] z [total] náhľadových dlaždíc';
 $lang['processing_created_preview'] = 'Zdroj [resource]: Vytvorený náhľad \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Nepodarilo sa vygenerovať kontaktný list. Kontaktujte svojho systémového správcu.';
+$lang['language-te'] = 'Telugčina';

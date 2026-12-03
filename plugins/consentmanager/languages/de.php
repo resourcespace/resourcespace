@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Diese Anfrage akzeptiert keine Zustimmung
 $lang["cm_external_status_withdrawn"] = 'Zurückgezogen';
 $lang["cm_external_withdrawn_record"] = 'Die Zustimmung wurde zurückgezogen. Dieser Datensatz wird als historischer Nachweis aufbewahrt und ist keine aktive Zustimmung. Rücknahme aufgezeichnet:';
 $lang["cm_external_status_active"] = 'Aktiv';
+$lang['cm_external_https_required'] = 'Bitten Sie Ihren Administrator, eine HTTPS-Basis-URL für externe Zustimmung zu konfigurieren.';

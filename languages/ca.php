@@ -1468,8 +1468,6 @@ $lang['php_extension_not_enabled'] = 'L\'extensió PHP [extension] no està habi
 $lang['execution_failed'] = 'Sortida inesperada en executar la comanda %command. La sortida ha estat \'%output\'.';
 $lang['exif_extension'] = 'Extensió EXIF';
 $lang['archiver_utility'] = 'Utilitat d\'arxivat';
-$lang['zipcommand_deprecated'] = 'L\'ús de $zipcommand est obsolet i ha estat substituït per $collection_download i $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Però si us plau, tingueu en compte que $zipcommand est definit i sobreescrit.';
 $lang['lastscheduledtaskexection'] = 'Última execució programada de tasques (dies)';
 $lang['executecronphp'] = 'La coincidència de rellevància no serà efectiva i els informes periòdics per correu electrònic no es enviaran. Assegureu-vos que <a href=\'../batch/cron.php\'>batch/cron.php</a> s\'executi com a mínim una vegada al dia a través d\'una tasca cron o similar.';
 $lang['shouldbeormore'] = 'hauria de ser ? o més gran';
@@ -3440,3 +3438,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Anotacions i comentaris';
 $lang['processing_preview_source'] = 'Material [resource]: Generant previsualitzacions a partir d\'una imatge de [width] × [height]';
 $lang['processing_preview_tiles'] = 'Material [resource]: Creat [done] de [total] mosaics de previsualització';
 $lang['processing_created_preview'] = 'Material [resource]: Previsualització creada \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'No s\'ha pogut generar la fitxa de contacte. Si us plau, contacteu amb l\'administrador del sistema.';
+$lang['language-te'] = 'Telugu';

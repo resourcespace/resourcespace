@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = '此请求不再接受同意。请创建�
 $lang["cm_external_status_withdrawn"] = '已撤回';
 $lang["cm_external_withdrawn_record"] = '同意已被撤回。此记录作为历史证据保留，非有效同意。撤回记录：';
 $lang["cm_external_status_active"] = '有效';
+$lang['cm_external_https_required'] = '请联系管理员配置用于外部同意的HTTPS基础URL。';

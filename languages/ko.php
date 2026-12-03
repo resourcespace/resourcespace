@@ -1537,8 +1537,6 @@ $lang['php_extension_not_enabled'] = 'PHP 확장 [extension]이(가) 활성화�
 $lang['execution_failed'] = '%command 명령을 실행할 때 예상치 못한 출력이 발생했습니다. 출력은 \'%output\'이었습니다.';
 $lang['exif_extension'] = 'EXIF 확장자';
 $lang['archiver_utility'] = '아카이버 유틸리티';
-$lang['zipcommand_deprecated'] = '$zipcommand 사용은 더 이상 권장되지 않으며 $collection_download 및 $collection_download_settings로 대체되었습니다.';
-$lang['zipcommand_overridden'] = '하지만 $zipcommand가 정의되고 재정의된다는 점을 유의하세요.';
 $lang['lastscheduledtaskexection'] = '마지막 예약 작업 실행 (일)';
 $lang['executecronphp'] = '관련성 매칭이 효과적이지 않으며 정기적인 이메일 보고서가 전송되지 않습니다. <a href=\'../batch/cron.php\'>batch/cron.php</a>가 크론 작업 또는 유사한 방법을 통해 하루에 한 번 이상 실행되도록 하십시오.';
 $lang['shouldbeormore'] = '이상이어야 합니다';
@@ -3402,3 +3400,6 @@ $lang['annotate_annotations_and_comments_label'] = '주석 및 댓글';
 $lang['processing_preview_source'] = '리소스 [resource]: [width] × [height] 이미지에서 미리보기 생성 중';
 $lang['processing_preview_tiles'] = '리소스 [resource]: 미리보기 타일 [done] / [total] 생성 완료';
 $lang['processing_created_preview'] = '리소스 [resource]: 미리보기 \'[name]\' 생성 완료';
+
+$lang['contact_sheet_pdf_failed'] = '연락처 시트를 생성할 수 없습니다. 시스템 관리자에게 문의하십시오.';
+$lang['language-te'] = 'Telugu';

@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Denne anmodning accepterer ikke længere 
 $lang["cm_external_status_withdrawn"] = 'Tilbagekaldt';
 $lang["cm_external_withdrawn_record"] = 'Samtykke er blevet tilbagekaldt. Denne registrering opbevares som historisk bevis og er ikke aktivt samtykke. Tilbagekaldelse registreret:';
 $lang["cm_external_status_active"] = 'Aktiv';
+$lang['cm_external_https_required'] = 'Bed administratoren om at konfigurere en HTTPS base-URL til ekstern samtykke.';

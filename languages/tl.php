@@ -1552,8 +1552,6 @@ $lang['php_extension_not_enabled'] = 'Hindi naka-enable ang PHP extension [exten
 $lang['execution_failed'] = 'Hindi inaasahang output kapag isinasagawa ang %command na utos. Ang output ay \'%output\'.';
 $lang['exif_extension'] = 'EXIF extension';
 $lang['archiver_utility'] = 'Kagamitan ng Archiver';
-$lang['zipcommand_deprecated'] = 'Ang paggamit ng $zipcommand ay hindi na inirerekomenda at pinalitan ng $collection_download at $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Ngunit pakitandaan na ang $zipcommand ay tinukoy at pinalitan.';
 $lang['lastscheduledtaskexection'] = 'Huling nakatakdang pagsasagawa ng gawain (mga araw)';
 $lang['executecronphp'] = 'Ang pagtutugma ng kaugnayan ay hindi magiging epektibo at ang mga pana-panahong ulat sa e-mail ay hindi ipapadala. Tiyakin na ang <a href=\'../batch/cron.php\'>batch/cron.php</a> ay isinasagawa nang hindi bababa sa isang beses araw-araw sa pamamagitan ng isang cron job o katulad nito.';
 $lang['shouldbeormore'] = 'dapat ay ? o higit pa';
@@ -3391,3 +3389,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Mga anotasyon at komento';
 $lang['processing_preview_source'] = 'Yaman [resource]: Gumagawa ng mga preview mula sa isang larawan na [width] × [height]';
 $lang['processing_preview_tiles'] = 'Yaman [resource]: Nalikha ang [done] mula sa [total] na mga tile ng preview';
 $lang['processing_created_preview'] = 'Yaman [resource]: Nalikha ang preview na \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Hindi mabuo ang contact sheet, Mangyaring kontakin ang iyong system administrator.';
+$lang['language-te'] = 'Telugu';

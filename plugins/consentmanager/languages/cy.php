@@ -220,3 +220,5 @@ $lang["cm_external_withdrawn_record"] = 'Mae\'r cydsyniad wedi\'i dynnu\'n ôl. 
 $lang["cm_external_status_active"] = 'Yn weithredol';
 $lang['plugin-consentmanager-title'] = 'Rheolwr Caniatâd';
 $lang['plugin-consentmanager-desc'] = 'Yn ychwanegu\'r gallu i reoli caniatâd a roddir gan bethau sy\'n ymddangos yn eich ffeiliau cyfryngau.';
+
+$lang['cm_external_https_required'] = 'Gofynnwch i\'ch gweinyddwr ffurfweddu URL sylfaen HTTPS ar gyfer cydsyniad allanol.';

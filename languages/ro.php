@@ -1471,8 +1471,6 @@ $lang['php_extension_not_enabled'] = 'Extensia PHP [extension] nu este activată
 $lang['execution_failed'] = 'Ieșire neașteptată la executarea comenzii %command. Ieșirea a fost \'%output\'.';
 $lang['exif_extension'] = 'Extensie EXIF';
 $lang['archiver_utility'] = 'Utilitar de arhivare';
-$lang['zipcommand_deprecated'] = 'Folosirea comenzii $zipcommand este depășită și înlocuită de $collection_download și $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Dar vă rugăm să rețineți că $zipcommand este definit și suprascris.';
 $lang['lastscheduledtaskexection'] = 'Ultima execuție programată a sarcinii (zile)';
 $lang['executecronphp'] = 'Potrivirea relevanței nu va fi eficientă și rapoartele periodice prin e-mail nu vor fi trimise. Asigurați-vă că <a href=\'../batch/cron.php\'>batch/cron.php</a> este executat cel puțin o dată pe zi printr-un cron job sau similar.';
 $lang['shouldbeormore'] = 'Ar trebui să fie ? sau mai mare';
@@ -3451,3 +3449,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Anotări și comentarii';
 $lang['processing_preview_source'] = 'Resursă [resource]: Generare previzualizări dintr-o imagine de [width] × [height]';
 $lang['processing_preview_tiles'] = 'Resursă [resource]: Create [done] din [total] plăci de previzualizare';
 $lang['processing_created_preview'] = 'Resursă [resource]: Previzualizare creată \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Fișa de contact nu a putut fi generată. Vă rugăm să contactați administratorul sistemului.';
+$lang['language-te'] = 'Telugu';

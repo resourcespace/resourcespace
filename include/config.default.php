@@ -1491,7 +1491,7 @@ $download_filename_format = DEFAULT_DOWNLOAD_FILENAME_FORMAT;
 // $archiver_executable = '7z.exe';
 // $archiver_listfile_argument = "@";
 
-// use php-zip extension instead of $archiver or $zipcommand
+// Use the PHP ZIP extension for collection downloads.
 $use_zip_extension = false;
 
 // Use tar to speed up large collection downloads. Enter value in MB. Downloads above this size will default to using
@@ -1501,9 +1501,8 @@ $collection_download_tar_size = 100;
 // Default to using tar downloads for all downloads
 $collection_download_tar_option = false;
 
-// Set $collection_download to true to enable download of collections as archives (e.g. zip files). The setting below
-// overrides - if true - the $zipcommand. You also have to uncomment and set $collection_download_settings for it to
-// work. (And don't forget to set $archiver_path etc. in the path section.)
+// Enable collection downloads as archives. Configure the PHP ZIP extension with $use_zip_extension
+// or configure an external archiver and $collection_download_settings.
 $collection_download = false;
 
 // The total size, in bytes, of the collection download possible PRIOR to zipping. Prevents users attempting very large
@@ -3405,6 +3404,9 @@ $show_error_messages = true;
 
 // Log error messages to a central server. Error paramaters are POSTed along with the system's base URL.
 // $log_error_messages_url="https://my.server.url/script_path.php";
+
+// Number of days to keep application errors in the database. Set to 0 to keep them indefinitely.
+$error_log_retention_period = 30;
 
 // Include detail of errors to user
 $show_detailed_errors = false;

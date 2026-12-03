@@ -15,12 +15,21 @@ function consentmanager_external_enabled(): bool
 
 /**
  * Return the configured application URL with HTTPS for recipient capability links.
- * @return string Validated value or resolved URL.
+ * @return string Absolute recipient portal URL.
+ * @throws RuntimeException If the application base URL is unsuitable for recipient links.
  */
 function consentmanager_external_portal_url(): string
 {
-    return preg_replace('/\Ahttp:/i', 'https:', $GLOBALS['baseurl'])
-        . '/plugins/consentmanager/pages/consent.php';
+    $url = $GLOBALS['baseurl'];
+    $parts = parse_url($url);
+    if (
+        !filter_var($url, FILTER_VALIDATE_URL)
+        || ($parts['scheme'] ?? '') !== 'https'
+        || array_intersect(['user', 'pass', 'query', 'fragment'], array_keys($parts))
+    ) {
+        throw new RuntimeException('cm_external_https_required');
+    }
+    return rtrim($url, '/') . '/plugins/consentmanager/pages/consent.php';
 }
 
 /**
@@ -320,6 +329,7 @@ function consentmanager_external_issue_link(int $ref, bool $cron = false): array
     } elseif (!consentmanager_external_enabled()) {
         throw new RuntimeException('cm_external_denied');
     }
+    $portal_url = consentmanager_external_portal_url();
     consentmanager_external_begin('external_issue_link');
     try {
         $rows = ps_query('SELECT * FROM consent_request WHERE ref = ? AND expires >= NOW() FOR UPDATE', ['i', $ref]);
@@ -337,7 +347,7 @@ function consentmanager_external_issue_link(int $ref, bool $cron = false): array
             throw new RuntimeException('cm_external_transaction');
         }
         return ['request' => $request,
-            'url' => generateURL(consentmanager_external_portal_url(), ['token' => $token])];
+            'url' => generateURL($portal_url, ['token' => $token])];
     } catch (Throwable $e) {
         db_rollback_transaction('external_issue_link');
         throw $e;

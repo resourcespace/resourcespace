@@ -23,7 +23,7 @@ abstract class ResourceSpaceBrowserTestCase extends TestCase
 
     public function browserUrl(string $path): string
     {
-        return 'http://127.0.0.1:8081/' . ltrim($path, '/');
+        return 'http://' . get_test_browser_address() . '/' . ltrim($path, '/');
     }
 
     /**

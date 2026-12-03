@@ -1476,8 +1476,6 @@ $lang['php_extension_not_enabled'] = 'PHP ekstenzija [extension] nije omogućena
 $lang['execution_failed'] = 'Neočekivani izlaz prilikom izvršavanja naredbe %command. Izlaz je bio \'%output\'.';
 $lang['exif_extension'] = 'Proširenje EXIF-a';
 $lang['archiver_utility'] = 'Arhivska alatka';
-$lang['zipcommand_deprecated'] = 'Upotreba $zipcommand je zastarjela i zamijenjena s $collection_download i $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Ali, molim te imaj na umu da je $zipcommand definiran i zamijenjen.';
 $lang['lastscheduledtaskexection'] = 'Posljednje izvršenje zakazanog zadatka (dana)';
 $lang['executecronphp'] = 'Podudaranje relevantnosti neće biti učinkovito i periodična izvješća putem e-pošte neće biti poslana. Osigurajte da se <a href=\'../batch/cron.php\'>batch/cron.php</a> izvršava barem jednom dnevno putem cron posla ili slično.';
 $lang['shouldbeormore'] = 'treba biti ≥ (veće ili jednako)';
@@ -3466,3 +3464,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Bilješke i komentari';
 $lang['processing_preview_source'] = 'Resurs [resource]: Generiranje pregleda iz slike veličine [width] × [height]';
 $lang['processing_preview_tiles'] = 'Resurs [resource]: Kreirano [done] od [total] pločica pregleda';
 $lang['processing_created_preview'] = 'Resurs [resource]: Kreiran pregled \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Kontaktni list nije moguće generirati, molimo kontaktirajte svog sistemskog administratora.';
+$lang['language-te'] = 'Telugu';

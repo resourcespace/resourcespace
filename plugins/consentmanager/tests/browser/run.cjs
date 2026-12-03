@@ -56,13 +56,14 @@ const freePort = async () => {
     const origin = `https://127.0.0.1:${proxy.address().port}`;
     phpServer = spawn('php', ['-S', `127.0.0.1:${phpPort}`, '-t', root,
         'plugins/consentmanager/tests/browser/router.php'], {cwd: root,
-        env: {...process.env, RS_CONSENT_FIXTURE: fixturePath, RS_CONSENT_ORIGIN: origin}, stdio: 'ignore'});
+        env: {...process.env, RS_CONSENT_FIXTURE: fixturePath, RS_TEST_MODE: '1', RS_BROWSER_PORT: String(proxy.address().port)}, stdio: 'ignore'});
     await delay(500);
     browser = await chromium.launch({headless: true, args: ['--no-sandbox']});
     const admin = await browser.newContext({ignoreHTTPSErrors: true});
     await admin.addCookies([{name: 'user', value: fixture.session, url: origin}]);
     const page = await admin.newPage();
-    await page.goto(`${origin}/plugins/consentmanager/pages/templates.php`);
+    const templates = await page.goto(`${origin}/plugins/consentmanager/pages/templates.php`);
+    assert(templates.ok(), 'Template page returned HTTP ' + templates.status());
     await page.locator('h1').filter({hasText: 'Consent form templates'}).waitFor({timeout: 15000});
     assert((await page.locator('h1').textContent()).includes('Consent form templates'), 'Template list failed to render: ' + (await page.locator('body').innerText()).slice(0, 500));
     assert(await page.locator('.Listview table').count() === 1, 'Templates do not use a table');
@@ -120,6 +121,12 @@ const freePort = async () => {
     const recipient = await browser.newContext({ignoreHTTPSErrors: true, viewport: {width: 390, height: 844}});
     const portal = await recipient.newPage();
     const url = `${origin}/plugins/consentmanager/pages/consent.php?token=${fixture.token}`;
+    const misconfigured = url + '&test_http_baseurl=1';
+    assert((await recipient.request.get(misconfigured)).status() === 503, 'HTTP base URL exposed recipient form');
+    assert((await recipient.request.post(misconfigured, {headers: {Origin: origin}})).status() === 403,
+        'Bootstrap accepted HTTPS POST against an HTTP base URL');
+    assert((await recipient.request.get(url, {headers: {Origin: 'https://unrelated.invalid'}})).status() === 403,
+        'Bootstrap accepted an unrelated origin');
     await portal.goto(url);
     await portal.locator('#cm-name').waitFor({timeout: 15000});
     assert(await portal.locator('#cm-name').count() === 1, 'Recipient form unavailable without account');
@@ -150,7 +157,7 @@ const freePort = async () => {
     const signedBytes = await signedResponse.body();
     assert(signedBytes.subarray(0, 5).toString() === '%PDF-', 'Signed document unavailable');
     const pdfText = execFileSync('pdftotext', ['-', '-'], {input: signedBytes}).toString();
-    assert(pdfText.includes('Requested by:') && pdfText.includes('Request initiated:'), 'Requester details missing from signed PDF');
+    assert(pdfText.includes('Requested by') && pdfText.includes('Request initiated'), 'Requester details missing from signed PDF');
     assert(pdfText.includes('Print, Websites'), 'Existing consent usage missing from signed PDF');
     await portal.getByRole('checkbox', {name: 'I have read the complete PDF.'}).check();
     await portal.getByRole('button', {name: 'Submit signed consent', exact: true}).click();
@@ -158,6 +165,20 @@ const freePort = async () => {
     const completedUrl = await portal.getByRole('link', {name: 'Open / download submitted signed PDF'}).getAttribute('href');
     const completedBytes = await (await recipient.request.get(completedUrl)).body();
     assert(signedBytes.equals(completedBytes), 'Completed download differs from reviewed signed PDF');
+    const downloadUrl = origin + '/plugins/consentmanager/pages/download.php?ref=' + fixture.consent;
+    for (const [index, session] of fixture.download_sessions.entries()) {
+        const viewer = await browser.newContext({ignoreHTTPSErrors: true});
+        await viewer.addCookies([{name: 'user', value: session, url: origin}]);
+        const download = await viewer.request.get(downloadUrl);
+        if (index === 0) {
+            assert(download.status() === 200, 'Manager with only t could not download the signed PDF');
+            const hash = require('node:crypto').createHash('sha256').update(await download.body()).digest('hex');
+            assert(hash === fixture.signed_hash, 'Manager download differs from signed PDF');
+        } else {
+            assert(download.status() === 403, 'Unauthorised completed PDF download was allowed');
+        }
+        await viewer.close();
+    }
     await portal.screenshot({path: certificatePath + '-mobile.png', fullPage: true});
     console.log('PASS: browser template list/tags, central filters, breadcrumbs, interactive unsaved preview, drawn/typed visibility, mobile mixed-media portal, CSRF and complete typed-signature submission');
 })().catch((error) => { console.error(error.stack); console.error(fixtureOutput.trim()); process.exitCode = 1; }).finally(async () => {

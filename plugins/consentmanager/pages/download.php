@@ -1,44 +1,31 @@
 <?php
 
-include "../../../include/boot.php";
-include_once "../../../include/authenticate.php";
-include_once "../include/file_functions.php";
+include_once __DIR__ . "/../../../include/boot.php";
+include_once __DIR__ . "/../../../include/authenticate.php";
 
-$ref = getval("ref", "", true);
-$resource = getval("resource", "", true);
+if (!in_array('consentmanager', $plugins, true)) {
+    http_response_code(404);
+    exit;
+}
+
+$ref = filter_var(getval('ref', ''), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$resource = getval('resource', '');
+$resource = $resource === '' ? null : filter_var($resource, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$filename = $ref === false || $resource === false ? null : consentmanager_download_filename($ref, $resource);
+if ($filename === null || $filename === '') {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 $file_path = get_consent_file_path($ref);
 
-# Check access
-if ($resource != "") {
-    $edit_access = get_edit_access($resource);
-    if (!$edit_access && !checkperm("cm")) {
-        exit("Access denied");
-    } # Should never arrive at this page without edit access
-} else {
-    # Editing all consents via Manage Consents - admin only
-    if (!checkperm("a") && !checkperm("cm")) {
-        exit("Access denied");
-    }
-}
-
-// Load consent details
-$consent = ps_query("select name,email,telephone,consent_usage,notes,expires,file from consent where ref= ?", ['i', $ref]);
-
-if (count($consent) == 0) {
-    exit("Consent record not found.");
-}
-
-
-$consent = $consent[0];
-
 // Get the file extension (convert to lowercase for case-insensitive comparison)
-$file_extension = strtolower(pathinfo($consent["file"], PATHINFO_EXTENSION));
+$file_extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
 
 if (array_key_exists($file_extension, INLINE_VIEWABLE_TYPES)) {
     // Set the Content-Type header for inline viewing
     header('Content-Type: ' . INLINE_VIEWABLE_TYPES[$file_extension]);
     // Set the Content-Disposition header to inline
-    header('Content-Disposition: inline; filename="' . $consent["file"]  . '"');
+    header('Content-Disposition: inline; filename="' . $filename  . '"');
     // Set Content-Length for better browser handling
     header('Content-Length: ' . filesize($file_path));
     // Prevent caching
@@ -50,7 +37,7 @@ if (array_key_exists($file_extension, INLINE_VIEWABLE_TYPES)) {
 } else {
     // For other file types, force download (your original behavior)
     header('Content-Type: application/octet-stream');
-    header('Content-Disposition: attachment; filename="' . $consent["file"] . '"');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
     header('Content-Length: ' . filesize($file_path));
     readfile($file_path);
     exit; // Important to stop further script execution

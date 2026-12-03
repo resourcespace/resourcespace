@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Denna förfrågan accepterar inte längre
 $lang["cm_external_status_withdrawn"] = 'Återkallad';
 $lang["cm_external_withdrawn_record"] = 'Samtycke har återkallats. Denna post behålls som historisk bevisning och är inte aktivt samtycke. Återkallelse registrerad:';
 $lang["cm_external_status_active"] = 'Aktiv';
+$lang['cm_external_https_required'] = 'Be din administratör konfigurera en HTTPS-bas-URL för extern samtycke.';

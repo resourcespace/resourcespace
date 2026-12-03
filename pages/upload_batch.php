@@ -494,6 +494,18 @@ if ($processupload)
         mkdir($targetDir,0777,true);
         }
     $upfilename = getval("file_name","");
+    $encode_upload_result = static function (?array $result, string $details = '') use ($upfilename): string|false {
+        if (($result['status'] ?? null) === false) {
+            $filename = json_encode($upfilename, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE);
+            $target = isset($result['id']) && $result['id'] !== '' ? ' Target: ' . $result['id'] . '.' : '';
+            log_error(
+                'upload_batch',
+                $result['message'] ?? '',
+                'Error ' . ($result['error'] ?? '') . '. File: ' . $filename . '.' . $target . $details
+            );
+        }
+        return json_encode($result);
+    };
     $key = getval('key', 0, true);
     $cleanupTargetDir = true; // Remove old files
     $maxFileAge = 5 * 3600; // Temp file age in seconds
@@ -518,7 +530,7 @@ if ($processupload)
         $result["status"] = false;
         $result["message"] = $lang["error_upload_invalid_temporary_identifier"];
         $result["error"] = 127;
-        die(json_encode($result));
+        die($encode_upload_result($result));
     }
     $upfilepath = $targetDir . DIRECTORY_SEPARATOR . $encodedname;
 
@@ -530,7 +542,7 @@ if ($processupload)
         $result["status"] = false;
         $result["message"] = str_replace("[filetype]",$upfilename,$lang["error_upload_invalid_file"]);
         $result["error"] = 110;
-        die(json_encode($result));
+        die($encode_upload_result($result));
         }
 
     // Validate the raw completed upload before hooks, autorotation or other
@@ -553,7 +565,12 @@ if ($processupload)
         $result["message"] = str_replace("[filename]", escape($upfilename), $lang["error_upload_size_mismatch"]);
         $result["error"] = 126;
         unlink($upfilepath);
-        die(json_encode($result));
+        die($encode_upload_result(
+            $result,
+            ' Expected size: ' . json_encode(substr($expected_file_size, 0, 64), JSON_INVALID_UTF8_SUBSTITUTE)
+            . '. Actual size: '
+            . ($actual_file_size === false ? 'unknown' : $actual_file_size) . '.'
+        ));
     }
 
     hook('modify_upload_file','',[$upfilename,$upfilepath]);
@@ -567,7 +584,7 @@ if ($processupload)
         $result["message"] = str_replace("[filetype]",$upfilename,$lang["error_upload_invalid_file"]);
         $result["error"] = 105;
         unlink($upfilepath);
-        die(json_encode($result));
+        die($encode_upload_result($result));
         }
 
     hook('additional_plupload_checks');
@@ -591,7 +608,7 @@ if ($processupload)
             $result["message"] = str_replace("[filetype]", $upfilename . " (" . $filemime_as_csv . ")",$lang["error_upload_invalid_file"]);
             $result["error"] = 105;
             unlink($upfilepath);
-            die(json_encode($result));
+            die($encode_upload_result($result));
             }
         }
 
@@ -622,7 +639,7 @@ if ($processupload)
         $result["message"] = str_replace("[resources]",implode(",",$duplicates),$lang["error_upload_duplicate_file"]);
         $result["error"] = 108;
         unlink($upfilepath);
-        die(json_encode($result));
+        die($encode_upload_result($result));
         }
     elseif(!hook("initialuploadprocessing"))
         {
@@ -658,7 +675,7 @@ if ($processupload)
                         $lang["error_upload_replace_alternative_multiple_found"]
                     );
                     $result["error"] = 113;
-                    die(json_encode($result));
+                    die($encode_upload_result($result));
                 } else {
                     $result["status"] = false;
                     $result["message"] = str_replace(
@@ -667,7 +684,7 @@ if ($processupload)
                         $lang["error_upload_replace_alternative_file_not_found"]
                     );
                     $result["error"] = 114;
-                    die(json_encode($result));
+                    die($encode_upload_result($result));
                 }
             }
 
@@ -699,7 +716,7 @@ if ($processupload)
                     $result["status"] = false;
                     $result["message"] = $process_file_upload['error']->i18n($lang);
                     $result["error"] = 104;
-                    die(json_encode($result));
+                    die($encode_upload_result($result));
                     }
                 else
                     {
@@ -994,7 +1011,7 @@ if ($processupload)
                     $result["error"] = 109;
                     $result["id"] = escape($batch_replace_col);
                     unlink($upfilepath);
-                    exit(json_encode($result));
+                    exit($encode_upload_result($result));
                     }
                 debug("batch_replace upload: replacing resources within collection " . $batch_replace_col . " only");
                 }
@@ -1124,7 +1141,7 @@ if ($processupload)
         }
 
     // Return JSON-RPC response
-    exit(json_encode($result));
+    exit($encode_upload_result($result ?? null));
     }
 
 // Check if upload should be disabled because the filestore location is indexed and browseable

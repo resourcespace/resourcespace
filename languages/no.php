@@ -1563,8 +1563,6 @@ $lang['php_extension_not_enabled'] = 'PHP-utvidelsen [extension] er ikke aktiver
 $lang['execution_failed'] = 'Uventet utdata ved utførelse av kommandoen %command. Utdataen var \'%output\'.';
 $lang['exif_extension'] = 'EXIF-utvidelse';
 $lang['archiver_utility'] = 'Arkiveringsverktøy';
-$lang['zipcommand_deprecated'] = 'Bruk av $zipcommand er utdatert og erstattet av $collection_download og $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Men vær oppmerksom på at $zipcommand er definert og overskrevet.';
 $lang['config_file'] = 'Konfigurasjon: %file';
 $lang['large_file_support_64_bit'] = 'Støtte for store filer (64-bit plattform)';
 $lang['large_file_warning_32_bit'] = 'ADVARSEL: Kjører 32-biters PHP. Filer større enn 2 GB vil ikke bli støttet.';
@@ -3470,3 +3468,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Annotasjoner og kommentarer'
 $lang['processing_preview_source'] = 'Ressurs [resource]: Genererer forhåndsvisninger fra et [width] × [height] bilde';
 $lang['processing_preview_tiles'] = 'Ressurs [resource]: Opprettet [done] av [total] forhåndsvisningsfliser';
 $lang['processing_created_preview'] = 'Ressurs [resource]: Opprettet forhåndsvisning \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Kontaktarket kunne ikke genereres. Vennligst kontakt systemadministratoren din.';
+$lang['language-te'] = 'Telugu';

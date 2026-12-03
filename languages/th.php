@@ -1517,8 +1517,6 @@ $lang['php_extension_not_enabled'] = 'ส่วนขยาย PHP [extension] �
 $lang['execution_failed'] = 'ผลลัพธ์ที่ไม่คาดคิดเมื่อดำเนินการคำสั่ง %command ผลลัพธ์คือ \'%output\'';
 $lang['exif_extension'] = 'การขยาย EXIF';
 $lang['archiver_utility'] = 'เครื่องมือจัดเก็บ';
-$lang['zipcommand_deprecated'] = 'การใช้ $zipcommand ถูกยกเลิกและถูกแทนที่ด้วย $collection_download และ $collection_download_settings';
-$lang['zipcommand_overridden'] = 'แต่โปรดทราบว่า $zipcommand ถูกกำหนดและถูกเขียนทับ';
 $lang['lastscheduledtaskexection'] = 'การดำเนินการงานที่กำหนดไว้ครั้งสุดท้าย (วัน)';
 $lang['executecronphp'] = 'การจับคู่ความเกี่ยวข้องจะไม่มีประสิทธิภาพและรายงานทางอีเมลเป็นระยะจะไม่ถูกส่ง ตรวจสอบให้แน่ใจว่า <a href=\'../batch/cron.php\'>batch/cron.php</a> ถูกเรียกใช้อย่างน้อยวันละหนึ่งครั้งผ่านงาน cron หรือวิธีการที่คล้ายกัน';
 $lang['shouldbeormore'] = 'ควรเป็น ? หรือมากกว่า';
@@ -3387,3 +3385,6 @@ $lang['annotate_annotations_and_comments_label'] = 'คำอธิบายป�
 $lang['processing_preview_source'] = 'ทรัพยากร [resource]: กำลังสร้างตัวอย่างจากภาพขนาด [width] × [height]';
 $lang['processing_preview_tiles'] = 'ทรัพยากร [resource]: สร้างตัวอย่างไทล์แล้ว [done] จากทั้งหมด [total]';
 $lang['processing_created_preview'] = 'ทรัพยากร [resource]: สร้างตัวอย่าง \'[name]\' แล้ว';
+
+$lang['contact_sheet_pdf_failed'] = 'ไม่สามารถสร้างแผ่นติดต่อได้ กรุณาติดต่อผู้ดูแลระบบของคุณ';
+$lang['language-te'] = 'Telugu';

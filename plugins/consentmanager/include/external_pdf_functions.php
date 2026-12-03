@@ -239,7 +239,12 @@ function consentmanager_external_pdf(array $request, array $answers, int $revisi
         $rows[] = [$lang['cm_external_requested_at'], $requester['initiated']];
     }
     consentmanager_external_pdf_table($pdf, $rows);
-    foreach (['wording' => 'cm_external_pdf_terms', 'declarations' => 'cm_external_declarations'] as $key => $label) {
+    $sections = [
+        'wording' => 'cm_external_pdf_terms',
+        'declarations' => 'cm_external_declarations',
+        'duration' => 'cm_external_duration',
+    ];
+    foreach ($sections as $key => $label) {
         consentmanager_external_pdf_heading($pdf, $lang[$label]);
         $pdf->MultiCell(0, 6, $terms[$key], 0, 'L', false, 1);
     }

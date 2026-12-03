@@ -220,3 +220,5 @@ $lang['cm_external_withdrawn_record'] = 'අනුමැතිය ආපසු �
 $lang['cm_external_status_active'] = 'සක්‍රීය';
 $lang['plugin-consentmanager-title'] = 'අනුමැතිය කළමනාකරු';
 $lang['plugin-consentmanager-desc'] = 'ඔබගේ මාධ්‍ය ගොනු තුළ පෙන්වා ඇති විෂයයන් විසින් ලබා දෙන අනුමැතිය කළමනාකරණය කිරීමේ හැකියාව එක් කරයි.';
+
+$lang['cm_external_https_required'] = 'ඔබගේ පරිපාලකයාගෙන් බාහිර අනුමැතිය සඳහා HTTPS මූලික URL එකක් සැකසීමට ඉල්ලන්න.';

@@ -1543,8 +1543,6 @@ $lang['php_extension_not_enabled'] = 'Tiện ích mở rộng PHP [extension] kh
 $lang['execution_failed'] = 'Kết quả không mong đợi khi thực thi lệnh %command. Kết quả là \'%output\'.';
 $lang['exif_extension'] = 'Mở rộng EXIF';
 $lang['archiver_utility'] = 'Tiện ích lưu trữ';
-$lang['zipcommand_deprecated'] = 'Việc sử dụng $zipcommand đã bị ngừng và được thay thế bằng $collection_download và $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Nhưng xin lưu ý rằng $zipcommand đã được định nghĩa và ghi đè.';
 $lang['lastscheduledtaskexection'] = 'Thời gian thực hiện tác vụ đã lên lịch cuối cùng (ngày)';
 $lang['executecronphp'] = 'Sự khớp độ liên quan sẽ không hiệu quả và các báo cáo email định kỳ sẽ không được gửi. Đảm bảo <a href=\'../batch/cron.php\'>batch/cron.php</a> được thực thi ít nhất một lần mỗi ngày thông qua một tác vụ cron hoặc tương tự.';
 $lang['shouldbeormore'] = 'nên là ? hoặc lớn hơn';
@@ -3394,3 +3392,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Chú thích & bình luận';
 $lang['processing_preview_source'] = 'Tài nguyên [resource]: Đang tạo bản xem trước từ hình ảnh [width] × [height]';
 $lang['processing_preview_tiles'] = 'Tài nguyên [resource]: Đã tạo [done] trong tổng số [total] ô xem trước';
 $lang['processing_created_preview'] = 'Tài nguyên [resource]: Đã tạo bản xem trước \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Không thể tạo bảng liên hệ, vui lòng liên hệ với quản trị hệ thống của bạn.';
+$lang['language-te'] = 'Tiếng Telugu';

@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Deze aanvraag accepteert geen toestemming
 $lang["cm_external_status_withdrawn"] = 'Ingetrokken';
 $lang["cm_external_withdrawn_record"] = 'Toestemming is ingetrokken. Dit record wordt bewaard als historisch bewijs en is geen actieve toestemming. Intrekking geregistreerd:';
 $lang["cm_external_status_active"] = 'Actief';
+$lang['cm_external_https_required'] = 'Vraag uw beheerder om een HTTPS-basis-URL te configureren voor externe toestemming.';

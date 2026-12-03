@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Denne forespørselen godtar ikke lenger s
 $lang["cm_external_status_withdrawn"] = 'Tilbakekalt';
 $lang["cm_external_withdrawn_record"] = 'Samtykke er trukket tilbake. Denne posten beholdes som historisk bevis og er ikke aktivt samtykke. Tilbaketrekking registrert:';
 $lang["cm_external_status_active"] = 'Aktiv';
+$lang['cm_external_https_required'] = 'Be administratoren om å konfigurere en HTTPS-basert URL for ekstern samtykke.';

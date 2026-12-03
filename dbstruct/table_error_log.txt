@@ -1,0 +1,6 @@
+ref,int(11),NO,PRI,,auto_increment
+date,datetime,NO,,,
+user,int(11),YES,,,
+page,varchar(255),YES,,,
+message,longtext,NO,,,
+details,longtext,YES,,,

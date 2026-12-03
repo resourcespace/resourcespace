@@ -61,6 +61,11 @@ $cleanup = static function () use (&$cleaned, $directory): void {
 };
 register_shutdown_function($cleanup);
 try {
+    if (in_array('--browser', $argv, true)) {
+        require dirname(__DIR__, 4) . '/include/config.test.php';
+        $storagedir = $tempdir = $directory;
+        $plugins = ['consentmanager'];
+    }
     CheckDBStruct('dbstruct');
     CheckDBStruct('plugins/consentmanager/dbstruct');
     // Prove the plugin schema upgrader restores newly added fields for existing installations.
@@ -98,7 +103,7 @@ try {
     $config = ['title' => 'Test photography consent', 'organisation' => 'Test organisation',
         'wording' => "Terms reviewed by the recipient.\nNo use outside the stated purpose.",
         'declarations' => 'I agree to the permitted use.', 'privacy' => 'Contact the requester for privacy rights.',
-        'duration' => 'Until the consent expiry date.', 'options' => "Marketing\nInternal use",
+        'duration' => 'Permission ends when the travelling exhibition closes.', 'options' => "Marketing\nInternal use",
         'fields' => 'Preferred contact name', 'enabled' => 'yes'];
     $template = consentmanager_external_save_template(0, $config);
     $data = ['recipient_name' => 'Recipient', 'recipient_email' => 'recipient@example.invalid',
@@ -134,6 +139,8 @@ try {
     $assert(str_contains($rendered, 'cm-logo'), 'Recipient logo missing');
     $assert(str_contains($rendered, 'cm-signature'), 'Admin preview lacks shared drawing controls');
 
+    $original_duration = $config['duration'];
+    $config['duration'] = 'Permission ends after the opening night.';
     $config['wording'] = 'Changed template wording';
     consentmanager_external_save_template($template, $config);
     $assert(consentmanager_external_manage_request($ref)['terms'] === $frozen['terms'], 'Template snapshot changed');
@@ -144,6 +151,10 @@ try {
         'UPDATE consent_request SET status = ?, token_hash = ? WHERE ref = ?',
         ['s', 'pending', 's', hash('sha256', $token), 'i', $ref]
     );
+    $baseurl = 'http://consent.example.invalid';
+    $reject(fn() => consentmanager_external_issue_link($ref), 'Issued recipient link with HTTP base URL');
+    $reject(fn() => consentmanager_external_issue_link($ref, true), 'Reminder rotated link with HTTP base URL');
+    $baseurl = 'https://consent.example.invalid';
     $assert(consentmanager_external_resolve($token)['ref'] == $ref, 'Token failed to resolve');
     $reject(fn() => consentmanager_external_resolve(str_repeat('0', 64)), 'Wrong token accepted');
     $outside = create_resource(1, 0, $user, 'consent_test', 'jpg', false);
@@ -185,6 +196,11 @@ try {
     );
     $first_signed = consentmanager_external_document($token, true, $signed['revision']);
     $assert($first_signed !== $unsigned, 'Signing did not change document');
+    foreach ([$unsigned, $first_signed] as $document) {
+        $extract = new Symfony\Component\Process\Process(['pdftotext', '-', '-'], null, null, $document);
+        $extract->mustRun();
+        $assert(str_contains($extract->getOutput(), $original_duration), 'Snapshotted PDF duration missing');
+    }
     // Corrections invalidate signatures and stale tabs cannot approve earlier revisions.
     consentmanager_external_complete_form($token, $answers + ['unused' => 'ignored']);
     $changed = consentmanager_external_response($ref);
@@ -214,6 +230,13 @@ try {
     $assert(file_get_contents(get_consent_file_path($consent)) === $bytes, 'Stored document differs from approved bytes');
     $assert(hash_file('sha256', get_consent_file_path($consent)) === $signed['signed_hash'], 'Stored hash differs');
     $record = consentmanager_get_consent($consent);
+    $userpermissions = ['t'];
+    $assert(consentmanager_download_filename($consent, null) === $record['file'], 'Manager PDF access denied');
+    $userpermissions = [];
+    $assert(consentmanager_download_filename($consent, null) === null, 'Unauthorised PDF download allowed');
+    $userpermissions = ['cm', 'a', 't', 'h', 'g'];
+    $assert(consentmanager_download_filename($consent, $outside) === null, 'Unlinked resource authorised PDF');
+    $assert(consentmanager_download_filename($consent, $r1) === $record['file'], 'Linked resource PDF denied');
     $assert(count($record['resources']) === 3, 'Frozen resources not all linked');
     $assert($record['expires'] === $data['consent_expires'], 'Existing expiry field not populated');
     $assert(
@@ -337,6 +360,7 @@ try {
     if (in_array('--browser', $argv, true)) {
         $consentmanager_external_enabled = true;
         activate_plugin('consentmanager');
+        set_sysvar('upgrade_system_level', SYSTEM_UPGRADE_LEVEL);
         add_resource_to_collection($r2, $collection);
         $browser_ref = consentmanager_external_create($collection, $data, [$r1, $r2, $r3]);
         $browser_token = bin2hex(random_bytes(32));
@@ -346,6 +370,17 @@ try {
             ['s', 'pending', 's', hash('sha256', $browser_token), 'i', $browser_ref]
         );
         ps_query('UPDATE user SET session = ?, last_active = NOW() WHERE ref = ?', ['s', $session, 'i', $user]);
+        $download_sessions = [];
+        foreach ([1 => 't', 2 => ''] as $group => $permission) {
+            ps_query('UPDATE usergroup SET permissions = ? WHERE ref = ?', ['s', $permission, 'i', $group]);
+            $viewer = new_user('consent_download_' . $group, $group);
+            $download_session = bin2hex(random_bytes(20));
+            ps_query(
+                'UPDATE user SET session = ?, last_active = NOW() WHERE ref = ?',
+                ['s', $download_session, 'i', $viewer]
+            );
+            $download_sessions[] = $download_session;
+        }
         // Real, tiny image fixture for browser rendering.
         $image = imagecreatetruecolor(120, 90);
         imagejpeg($image, $image_path);
@@ -358,6 +393,7 @@ try {
             throw new RuntimeException('Invalid browser fixture destination');
         }
         file_put_contents($fixture_path, json_encode(['request' => $browser_ref, 'collection' => $collection,
+            'consent' => $consent, 'signed_hash' => $signed['signed_hash'], 'download_sessions' => $download_sessions,
             'token' => $browser_token, 'session' => $session, 'storage' => $directory,
             'video_path' => $video_path, 'audio_path' => $audio_path], JSON_THROW_ON_ERROR));
         $deadline = time() + 150;

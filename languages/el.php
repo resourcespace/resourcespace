@@ -1464,8 +1464,6 @@ $lang['php_extension_not_enabled'] = 'Η επέκταση PHP [extension] δεν
 $lang['execution_failed'] = 'Απρόσμενη έξοδος κατά την εκτέλεση της εντολής %command. Η έξοδος ήταν \'%output\'.';
 $lang['exif_extension'] = 'Επέκταση EXIF';
 $lang['archiver_utility'] = 'Πρόγραμμα αρχειοθέτησης';
-$lang['zipcommand_deprecated'] = 'Η χρήση της εντολής $zipcommand έχει αποσυρθεί και αντικαταστάθηκε από τις εντολές $collection_download και $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Παρακαλώ σημειώστε ότι το $zipcommand έχει καθοριστεί και αντικατασταθεί.';
 $lang['lastscheduledtaskexection'] = 'Τελευταία εκτέλεση προγραμματισμένης εργασίας (ημέρες)';
 $lang['shouldbeormore'] = 'Πρέπει να είναι ? ή μεγαλύτερο';
 $lang['config_file'] = 'Ρύθμιση: %file';
@@ -3473,3 +3471,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Σημειώσεις & σχ�
 $lang['processing_preview_source'] = 'Πόρος [resource]: Δημιουργία προεπισκοπήσεων από εικόνα [width] × [height]';
 $lang['processing_preview_tiles'] = 'Πόρος [resource]: Δημιουργήθηκαν [done] από [total] πλακίδια προεπισκόπησης';
 $lang['processing_created_preview'] = 'Πόρος [resource]: Δημιουργήθηκε προεπισκόπηση \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Δεν ήταν δυνατή η δημιουργία του φύλλου επαφής. Παρακαλώ επικοινωνήστε με τον διαχειριστή του συστήματός σας.';
+$lang['language-te'] = 'Telugu';

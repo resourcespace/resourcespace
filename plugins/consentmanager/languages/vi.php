@@ -219,3 +219,5 @@ $lang["cm_external_withdrawn_record"] = 'Sự đồng ý đã bị rút lại. H
 $lang["cm_external_status_active"] = 'Đang hoạt động';
 $lang['plugin-consentmanager-title'] = 'Trình Quản Lý Đồng Ý';
 $lang['plugin-consentmanager-desc'] = 'Thêm khả năng quản lý sự đồng ý của các đối tượng xuất hiện trong các tệp phương tiện của bạn.';
+
+$lang['cm_external_https_required'] = 'Yêu cầu quản trị viên của bạn cấu hình URL cơ sở HTTPS cho sự đồng ý bên ngoài.';

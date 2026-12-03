@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Αυτό το αίτημα δεν δέχ�
 $lang["cm_external_status_withdrawn"] = 'Ανακληθείσα';
 $lang["cm_external_withdrawn_record"] = 'Η συγκατάθεση έχει ανακληθεί. Αυτή η εγγραφή διατηρείται ως ιστορικό στοιχείο και δεν αποτελεί ενεργή συγκατάθεση. Καταγραφή ανάκλησης:';
 $lang["cm_external_status_active"] = 'Ενεργή';
+$lang['cm_external_https_required'] = 'Ζητήστε από τον διαχειριστή σας να ρυθμίσει μια βασική διεύθυνση URL HTTPS για εξωτερική συγκατάθεση.';

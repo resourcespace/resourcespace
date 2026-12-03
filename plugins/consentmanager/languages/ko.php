@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = '이 요청은 더 이상 동의를 받지
 $lang["cm_external_status_withdrawn"] = '철회됨';
 $lang["cm_external_withdrawn_record"] = '동의가 철회되었습니다. 이 기록은 역사적 증거로 보존되며 활성 동의가 아닙니다. 철회 기록:';
 $lang["cm_external_status_active"] = '활성';
+$lang['cm_external_https_required'] = '관리자에게 외부 동의를 위한 HTTPS 기본 URL 구성을 요청하세요.';

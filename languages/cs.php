@@ -1534,8 +1534,6 @@ $lang['php_extension_not_enabled'] = 'PHP rozšíření [extension] není povole
 $lang['execution_failed'] = 'Neočekávaný výstup při provádění příkazu %command. Výstup byl \'%output\'.';
 $lang['exif_extension'] = 'EXIF rozšíření';
 $lang['archiver_utility'] = 'Nástroj pro archivaci';
-$lang['zipcommand_deprecated'] = 'Používání $zipcommand je zastaralé a nahrazeno $collection_download a $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Ale vezměte prosím na vědomí, že $zipcommand je definován a přepsán.';
 $lang['lastscheduledtaskexection'] = 'Poslední provedení naplánovaného úkolu (dny)';
 $lang['executecronphp'] = 'Shoda relevance nebude účinná a pravidelné e-mailové zprávy nebudou odesílány. Ujistěte se, že <a href=\'../batch/cron.php\'>batch/cron.php</a> je spuštěn alespoň jednou denně prostřednictvím cron úlohy nebo podobně.';
 $lang['shouldbeormore'] = 'mělo by být ? nebo větší';
@@ -3393,3 +3391,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Anotace a komentáře';
 $lang['processing_preview_source'] = 'Zdroj [resource]: Generování náhledů z obrázku o rozměrech [width] × [height]';
 $lang['processing_preview_tiles'] = 'Zdroj [resource]: Vytvořeno [done] z [total] náhledových dlaždic';
 $lang['processing_created_preview'] = 'Zdroj [resource]: Vytvořen náhled \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Kontaktní list nelze vygenerovat, kontaktujte prosím správce systému.';
+$lang['language-te'] = 'Telugu';

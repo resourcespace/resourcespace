@@ -220,3 +220,5 @@ $lang["cm_external_withdrawn_record"] = 'رضایت پس گرفته شده اس�
 $lang["cm_external_status_active"] = 'فعال';
 $lang['plugin-consentmanager-title'] = 'مدیر رضایت';
 $lang['plugin-consentmanager-desc'] = 'امکان مدیریت رضایت داده شده توسط افراد حاضر در فایل‌های رسانه‌ای شما را اضافه می‌کند.';
+
+$lang['cm_external_https_required'] = 'از مدیر خود بخواهید یک URL پایه HTTPS برای رضایت خارجی پیکربندی کند.';

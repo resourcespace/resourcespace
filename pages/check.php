@@ -415,22 +415,14 @@ include "../include/header.php";
             display_utility_status($sysu_name);
         }
 
-        # Check archiver
-        if (
-            !$use_zip_extension
-            && ($collection_download || isset($zipcommand)) # Only check if it is going to be used.
-        ) {
+        // Check the external archiver when collection downloads use it.
+        if ($collection_download && !$use_zip_extension) {
             $archiver_fullpath = get_utility_path("archiver", $path);
 
-            if ($path == null && !isset($zipcommand)) {
+            if ($path == null) {
                 $result = $lang["status-notinstalled"];
-            } elseif ($collection_download && $archiver_fullpath != false) {
+            } elseif ($archiver_fullpath !== false) {
                 $result = $lang["status-ok"];
-                if (isset($zipcommand)) {
-                    $result .= "<br/>" . $lang["zipcommand_overridden"];
-                }
-            } elseif (isset($zipcommand)) {
-                $result = $lang["status-warning"] . ": " . $lang["zipcommand_deprecated"];
             } else {
                 $result = $lang["status-fail"] . ": " . str_replace("?", $path, $lang["softwarenotfound"]);
             }

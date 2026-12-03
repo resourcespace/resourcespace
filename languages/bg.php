@@ -1689,8 +1689,6 @@ $lang['php_extension_not_enabled'] = 'PHP разширението [extension] �
 $lang['execution_failed'] = 'Неочакван изход при изпълнение на командата %command. Изходът беше \'%output\'.';
 $lang['exif_extension'] = 'EXIF разширение';
 $lang['archiver_utility'] = 'Архивираща програма';
-$lang['zipcommand_deprecated'] = 'Използването на $zipcommand е остаряло и е заменено с $collection_download и $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Но имайте предвид, че $zipcommand е дефинирано и е презаписано.';
 $lang['lastscheduledtaskexection'] = 'Последно изпълнение на планирана задача (дни)';
 $lang['executecronphp'] = 'Съвпадението по релевантност няма да бъде ефективно и периодичните имейл отчети няма да бъдат изпращани. Уверете се, че <a href=\'..\\/batch\\/cron.php\'>batch\\/cron.php</a> се изпълнява поне веднъж дневно чрез cron задача или подобно.';
 $lang['shouldbeormore'] = 'трябва да бъде ? или повече';
@@ -3400,3 +3398,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Анотации и коме
 $lang['processing_preview_source'] = 'Ресурс [resource]: Генериране на визуализации от изображение с размер [width] × [height]';
 $lang['processing_preview_tiles'] = 'Ресурс [resource]: Създадени [done] от [total] визуализационни плочки';
 $lang['processing_created_preview'] = 'Ресурс [resource]: Създадена визуализация \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Не можа да се генерира контактният лист, моля свържете се с администратора на системата.';
+$lang['language-te'] = 'Telugu';

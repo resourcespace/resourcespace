@@ -221,3 +221,5 @@ $lang['cm_external_status_withdrawn'] = 'பின்வாங்கப்பட
 $lang['cm_external_withdrawn_record'] = 'ஒப்புதல் பின்வாங்கப்பட்டது. இந்த பதிவு வரலாற்று ஆதாரமாக பாதுகாக்கப்படுகிறது மற்றும் செயலில் உள்ள ஒப்புதல் அல்ல. பின்வாங்கல் பதிவு செய்யப்பட்டது:';
 $lang['cm_external_status_active'] = 'செயலில் உள்ளது';
 $lang['plugin-consentmanager-title'] = 'ஒப்புதல் மேலாளர்';
+
+$lang['cm_external_https_required'] = 'வெளிப்புற ஒப்புதலுக்கான HTTPS அடிப்படை URL ஐ உங்கள் நிர்வாகியிடம் அமைக்குமாறு கேளுங்கள்.';

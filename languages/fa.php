@@ -1537,8 +1537,6 @@ $lang['php_extension_not_enabled'] = 'افزونه PHP [extension] فعال نی
 $lang['execution_failed'] = 'خروجی غیرمنتظره هنگام اجرای فرمان %command. خروجی \'%output\' بود.';
 $lang['exif_extension'] = 'افزونه EXIF';
 $lang['archiver_utility'] = 'ابزار بایگانی کننده';
-$lang['zipcommand_deprecated'] = 'استفاده از $zipcommand منسوخ شده و با $collection_download و $collection_download_settings جایگزین شده است.';
-$lang['zipcommand_overridden'] = 'اما لطفاً توجه داشته باشید که $zipcommand تعریف شده و بازنویسی شده است.';
 $lang['lastscheduledtaskexection'] = 'آخرین اجرای وظیفه زمان‌بندی شده (روزها)';
 $lang['executecronphp'] = 'تطبیق مرتبط بودن مؤثر نخواهد بود و گزارش‌های دوره‌ای ایمیل ارسال نخواهند شد. اطمینان حاصل کنید که <a href=\'../batch/cron.php\'>batch/cron.php</a> حداقل یک بار در روز از طریق یک کار زمان‌بندی شده یا مشابه آن اجرا می‌شود.';
 $lang['shouldbeormore'] = 'باید ؟ یا بیشتر باشد';
@@ -3405,3 +3403,6 @@ $lang['annotate_annotations_and_comments_label'] = 'حاشیه‌نویسی‌ه
 $lang['processing_preview_source'] = 'منبع [resource]: در حال تولید پیش‌نمایش از تصویر [width] × [height]';
 $lang['processing_preview_tiles'] = 'منبع [resource]: ایجاد [done] از [total] کاشی پیش‌نمایش';
 $lang['processing_created_preview'] = 'منبع [resource]: پیش‌نمایش \'[name]\' ایجاد شد';
+
+$lang['contact_sheet_pdf_failed'] = 'برگه تماس قابل تولید نیست، لطفاً با مدیر سیستم خود تماس بگیرید.';
+$lang['language-te'] = 'Telugu';

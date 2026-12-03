@@ -1531,8 +1531,6 @@ $lang['php_extension_not_enabled'] = 'PHP ਐਕਸਟੈਂਸ਼ਨ [extension
 $lang['execution_failed'] = '%command ਕਮਾਂਡ ਨੂੰ ਚਲਾਉਣ ਵੇਲੇ ਅਣਅਪੇਖਿਤ ਨਤੀਜਾ। ਨਤੀਜਾ ਸੀ \'%output\'.';
 $lang['exif_extension'] = 'EXIF ਵਧਾਈ';
 $lang['archiver_utility'] = 'ਆਰਕਾਈਵਰ ਯੂਟਿਲਿਟੀ';
-$lang['zipcommand_deprecated'] = '$zipcommand ਦੀ ਵਰਤੋਂ ਪੁਰਾਣੀ ਹੋ ਚੁੱਕੀ ਹੈ ਅਤੇ ਇਸਦੀ ਥਾਂ $collection_download ਅਤੇ $collection_download_settings ਨੇ ਲੈ ਲਈ ਹੈ।';
-$lang['zipcommand_overridden'] = 'ਪਰ ਕਿਰਪਾ ਕਰਕੇ ਨੋਟ ਕਰੋ ਕਿ $zipcommand ਪਰਿਭਾਸ਼ਿਤ ਅਤੇ ਓਵਰਰਾਈਡ ਕੀਤਾ ਗਿਆ ਹੈ।';
 $lang['lastscheduledtaskexection'] = 'ਆਖਰੀ ਨਿਯਤ ਕਾਰਜ ਕਿਰਿਆਨਵੈਨ (ਦਿਨ)';
 $lang['executecronphp'] = 'ਸੰਬੰਧਿਤ ਮੈਚਿੰਗ ਪ੍ਰਭਾਵਸ਼ਾਲੀ ਨਹੀਂ ਹੋਵੇਗੀ ਅਤੇ ਆਵਧੀਕ ਈ-ਮੇਲ ਰਿਪੋਰਟਾਂ ਨਹੀਂ ਭੇਜੀਆਂ ਜਾਣਗੀਆਂ। ਯਕੀਨੀ ਬਣਾਓ ਕਿ <a href=\'../batch/cron.php\'>batch/cron.php</a> ਨੂੰ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਵਾਰ ਰੋਜ਼ਾਨਾ ਇੱਕ ਕ੍ਰੋਨ ਜੌਬ ਜਾਂ ਇਸਦੇ ਸਮਾਨ ਰਾਹੀਂ ਚਲਾਇਆ ਜਾਂਦਾ ਹੈ।';
 $lang['shouldbeormore'] = 'ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ ? ਜਾਂ ਵੱਧ';
@@ -3402,3 +3400,6 @@ $lang['annotate_annotations_and_comments_label'] = 'ਟਿੱਪਣੀਆਂ ਅ
 $lang['processing_preview_source'] = 'ਸਰੋਤ [resource]: [width] × [height] ਚਿੱਤਰ ਤੋਂ ਪ੍ਰੀਵਿਊ ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ';
 $lang['processing_preview_tiles'] = 'ਸਰੋਤ [resource]: [done] ਵਿੱਚੋਂ [total] ਪ੍ਰੀਵਿਊ ਟਾਈਲ ਬਣਾਈਆਂ ਗਈਆਂ';
 $lang['processing_created_preview'] = 'ਸਰੋਤ [resource]: ਪ੍ਰੀਵਿਊ \'[name]\' ਬਣਾਇਆ ਗਿਆ';
+
+$lang['contact_sheet_pdf_failed'] = 'ਸੰਪਰਕ ਪੱਤਰਕ ਬਣਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ, ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੇ ਸਿਸਟਮ ਐਡਮਿਨਿਸਟ੍ਰੇਟਰ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।';
+$lang['language-te'] = 'Telugu';

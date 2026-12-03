@@ -1493,8 +1493,6 @@ $lang['php_extension_not_enabled'] = 'L\'estensione PHP [extension] non è abili
 $lang['execution_failed'] = 'Output inaspettato durante l\'esecuzione del comando %command. L\'output era \'%output\'.';
 $lang['exif_extension'] = 'Estensione EXIF';
 $lang['archiver_utility'] = 'Utilità di archiviazione';
-$lang['zipcommand_deprecated'] = 'L\'uso di $zipcommand è deprecato e sostituito da $collection_download e $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Ma per favore nota che $zipcommand è definito e sovrascritto.';
 $lang['lastscheduledtaskexection'] = 'Ultima esecuzione pianificata del compito (giorni)';
 $lang['executecronphp'] = 'La corrispondenza di rilevanza non sarà efficace e i rapporti periodici via e-mail non verranno inviati. Assicurati che <a href=\'../batch/cron.php\'>batch/cron.php</a> venga eseguito almeno una volta al giorno tramite un lavoro cron o simile.';
 $lang['shouldbeormore'] = 'dovrebbe essere ? o maggiore';
@@ -3424,3 +3422,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Annotazioni e commenti';
 $lang['processing_preview_source'] = 'Risorsa [resource]: Generazione anteprime da un’immagine [width] × [height]';
 $lang['processing_preview_tiles'] = 'Risorsa [resource]: Create [done] di [total] tessere anteprima';
 $lang['processing_created_preview'] = 'Risorsa [resource]: Anteprima creata \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'La scheda contatti non può essere generata, si prega di contattare l\'amministratore di sistema.';
+$lang['language-te'] = 'Telugu';

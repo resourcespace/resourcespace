@@ -1664,8 +1664,6 @@ $lang['nowriteaccesstohomeanim'] = 'No se puede escribir. Abra los permisos para
 $lang['noblockedbrowsingoffilestore'] = 'La carpeta de almacenamiento de archivos parece ser navegable. Por favor, elimine \'Indexes\' de la lista de \'Options\' de Apache o desactive el módulo \'autoindex\' de Apache.';
 $lang['php_extension_not_enabled'] = 'La extensión de PHP [extension] no está habilitada';
 $lang['execution_failed'] = 'Salida inesperada al ejecutar el comando %command. La salida fue \'%output\'.';
-$lang['zipcommand_deprecated'] = 'El uso de $zipcommand está obsoleto y ha sido reemplazado por $collection_download y $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Pero por favor tenga en cuenta que $zipcommand está definido y anulado.';
 $lang['lastscheduledtaskexection'] = 'Última ejecución programada de tarea (días)';
 $lang['shouldbeormore'] = '¿debería ser igual o mayor?';
 $lang['server_timezone_check'] = 'La zona horaria de PHP es la misma que utiliza MySQL';
@@ -3450,3 +3448,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Anotaciones y comentarios';
 $lang['processing_preview_source'] = 'Recurso [resource]: Generando vistas previas desde una imagen de [width] × [height]';
 $lang['processing_preview_tiles'] = 'Recurso [resource]: Creadas [done] de [total] baldosas de vista previa';
 $lang['processing_created_preview'] = 'Recurso [resource]: Vista previa creada \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'No se pudo generar la hoja de contacto. Por favor, contacte con el administrador del sistema.';
+$lang['language-te'] = 'Telugu';

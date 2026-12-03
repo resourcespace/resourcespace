@@ -1157,8 +1157,6 @@ $lang['noblockedbrowsingoffilestore'] = 'filestore scheint durchsuchbar zu sein;
 $lang['execution_failed'] = 'Unerwartete Ausgabe des %command Befehls. Ausgabe war \'%output\'.';
 $lang['exif_extension'] = 'EXIF Erweiterung';
 $lang['archiver_utility'] = 'Kompressions Befehl';
-$lang['zipcommand_deprecated'] = 'Bitte nutzen Sie $collection_download und $collection_download_settings an Stelle von $zipcommand.';
-$lang['zipcommand_overridden'] = 'Aber bitte beachten Sie, dass $zipcommand definiert ist und übergangen wird.';
 $lang['lastscheduledtaskexection'] = 'Letzte geplante Ausführung der Aufgaben (Tage)';
 $lang['executecronphp'] = 'Relevanzberechnung wird nicht effektiv sein und regelmäßige E-Mail Berichte nicht versandt werden. Stellen Sie sicher, dass <a href=\'../batch/cron.php\'>batch/cron.php</a> mindestens einmal täglich per cron job oder ähnlich gestartet wird.';
 $lang['shouldbeormore'] = 'sollte ? oder höher sein';
@@ -3469,3 +3467,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Anmerkungen & Kommentare';
 $lang['processing_preview_source'] = 'Ressource [resource]: Erzeuge Vorschauen aus einem Bild mit [width] × [height]';
 $lang['processing_preview_tiles'] = 'Ressource [resource]: Erstellt [done] von [total] Vorschaublöcken';
 $lang['processing_created_preview'] = 'Ressource [resource]: Vorschau \'[name]\' erstellt';
+
+$lang['contact_sheet_pdf_failed'] = 'Das Kontaktblatt konnte nicht erstellt werden. Bitte wenden Sie sich an Ihren Systemadministrator.';
+$lang['language-te'] = 'Telugu';

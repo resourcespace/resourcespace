@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Tämä pyyntö ei enää hyväksy suostum
 $lang["cm_external_status_withdrawn"] = 'Peruutettu';
 $lang["cm_external_withdrawn_record"] = 'Suostumus on peruutettu. Tämä tallenne säilytetään historiallisena todisteena eikä ole aktiivinen suostumus. Peruutus kirjattu:';
 $lang["cm_external_status_active"] = 'Aktiivinen';
+$lang['cm_external_https_required'] = 'Pyydä järjestelmänvalvojaasi määrittämään HTTPS-perusosoite ulkoista suostumusta varten.';

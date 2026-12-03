@@ -219,3 +219,5 @@ $lang["cm_external_withdrawn_record"] = 'Съгласието е оттегле�
 $lang["cm_external_status_active"] = 'Активно';
 $lang['plugin-consentmanager-title'] = 'Мениджър на съгласия';
 $lang['plugin-consentmanager-desc'] = 'Добавя възможност за управление на съгласията, дадени от субекти, представени във вашите медийни файлове.';
+
+$lang['cm_external_https_required'] = 'Помолете администратора да конфигурира основен HTTPS URL за външно съгласие.';

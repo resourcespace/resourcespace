@@ -651,7 +651,6 @@ $lang['map_hyddabase'] = 'Dasar';
 $lang['map_nasagibscolor'] = 'Gambar Warna Modis/Terra';
 $lang['map_nasagibsfalsecolor'] = 'Gambar Warna Palsu Modis/Terra';
 $lang['map_usgsimagery'] = 'Gambaran Amerika Serikat';
-$lang['zipcommand_overridden'] = 'Tetapi harap dicatat bahwa $zipcommand didefinisikan dan ditimpa.';
 $lang['server_timezone_check'] = 'Zona waktu PHP sama dengan yang digunakan MySQL';
 $lang['star'] = 'Bintang';
 $lang['sortcollection'] = 'Mengurutkan koleksi';
@@ -1517,7 +1516,6 @@ $lang['php_extension_not_enabled'] = 'Ekstensi PHP [extension] tidak diaktifkan'
 $lang['execution_failed'] = 'Keluaran yang tidak terduga saat menjalankan perintah %command. Keluarannya adalah \'%output\'.';
 $lang['exif_extension'] = 'Ekstensi EXIF';
 $lang['archiver_utility'] = 'Utilitas Pencadangan';
-$lang['zipcommand_deprecated'] = 'Menggunakan $zipcommand sudah tidak digunakan lagi dan digantikan oleh $collection_download dan $collection_download_settings.';
 $lang['lastscheduledtaskexection'] = 'Terakhir kali tugas terjadwal dieksekusi (hari)';
 $lang['executecronphp'] = 'Pencocokan relevansi tidak akan efektif dan laporan email berkala tidak akan dikirim. Pastikan <a href=\'../batch/cron.php\'>batch/cron.php</a> dijalankan setidaknya sekali sehari melalui pekerjaan cron atau yang serupa.';
 $lang['shouldbeormore'] = 'Harus lebih besar dari atau sama dengan ?';
@@ -3458,3 +3456,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Anotasi & komentar';
 $lang['processing_preview_source'] = 'Sumber daya [resource]: Membuat pratinjau dari gambar berukuran [width] × [height]';
 $lang['processing_preview_tiles'] = 'Sumber daya [resource]: Membuat [done] dari [total] ubin pratinjau';
 $lang['processing_created_preview'] = 'Sumber daya [resource]: Membuat pratinjau \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Lembar kontak tidak dapat dibuat, Silakan hubungi administrator sistem Anda.';
+$lang['language-te'] = 'Telugu';

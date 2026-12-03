@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'यह अनुरोध अब स्�
 $lang["cm_external_status_withdrawn"] = 'वापस लिया गया';
 $lang["cm_external_withdrawn_record"] = 'स्वीकृति वापस ले ली गई है। यह रिकॉर्ड ऐतिहासिक प्रमाण के रूप में रखा गया है और सक्रिय स्वीकृति नहीं है। वापसी दर्ज की गई:';
 $lang["cm_external_status_active"] = 'सक्रिय';
+$lang['cm_external_https_required'] = 'अपने व्यवस्थापक से अनुरोध करें कि वे बाहरी सहमति के लिए HTTPS बेस URL कॉन्फ़िगर करें।';

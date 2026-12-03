@@ -43,9 +43,8 @@ foreach ($saved as $key => $savedsetting) {
 }
 // End of reset ResourceSpace configuration
 
-// todo: this will likely end up being set for the Browser (E2E) testing as it will run off PHP built-in server
-// @see https://www.php.net/manual/en/features.commandline.webserver.php
-$baseurl = 'http://127.0.0.1:8081';
+require_once __DIR__ . '/test_functions.php';
+$baseurl = 'http://' . get_test_browser_address();
 
 // Database
 $mysql_db = 'rs_test_db';
@@ -85,16 +84,6 @@ $password_min_alpha = $password_min_numeric = 1;
 $password_min_uppercase = $password_min_special = 0;
 
 // BEGIN PEST TEST CONFIGURATION
-$GLOBALS['baseurl'] = 'http://127.0.0.1:37619';
-$GLOBALS['tempdir'] = '/var/www/html/trunk/filestore/rs_test/tmp/8960f71157391c06f1555eac8c3ec86c';
-$GLOBALS['collection_download'] = true;
-$GLOBALS['collection_download_original'] = true;
-$GLOBALS['collection_download_tar_size'] = 1;
-$GLOBALS['offline_job_queue'] = false;
-$GLOBALS['download_usage'] = false;
-$GLOBALS['terms_download'] = false;
-$GLOBALS['exiftool_write'] = false;
-$GLOBALS['download_filename_format'] = '%resource.%extension';
 // END PEST TEST CONFIGURATION
 
 // Reconnect using the test environment configuration (expects the database to already be provisioned at this stage!)

@@ -1492,8 +1492,6 @@ $lang['php_extension_not_enabled'] = 'A extensão PHP [extension] não está hab
 $lang['execution_failed'] = 'Saída inesperada ao executar o comando %command. A saída foi \'%output\'.';
 $lang['exif_extension'] = 'Extensão EXIF';
 $lang['archiver_utility'] = 'Utilitário de Arquivamento';
-$lang['zipcommand_deprecated'] = 'Usar $zipcommand está obsoleto e foi substituído por $collection_download e $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Mas por favor, note que $zipcommand está definido e substituído.';
 $lang['lastscheduledtaskexection'] = 'Última execução agendada da tarefa (dias)';
 $lang['executecronphp'] = 'A correspondência de relevância não será efetiva e os relatórios periódicos por e-mail não serão enviados. Certifique-se de que o <a href=\'../batch/cron.php\'>batch/cron.php</a> seja executado pelo menos uma vez por dia através de um trabalho cron ou similar.';
 $lang['shouldbeormore'] = 'Deve ser ? ou maior';
@@ -3459,3 +3457,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Anotações e comentários';
 $lang['processing_preview_source'] = 'Recurso [resource]: A gerar pré-visualizações a partir de uma imagem de [width] × [height]';
 $lang['processing_preview_tiles'] = 'Recurso [resource]: Criadas [done] de [total] peças de pré-visualização';
 $lang['processing_created_preview'] = 'Recurso [resource]: Pré-visualização \'[name]\' criada';
+
+$lang['contact_sheet_pdf_failed'] = 'A folha de contactos não pôde ser gerada. Por favor, contacte o administrador do sistema.';
+$lang['language-te'] = 'Telugu';

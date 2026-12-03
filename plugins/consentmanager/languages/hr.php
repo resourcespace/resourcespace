@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Ovaj zahtjev više ne prihvaća pristanak
 $lang["cm_external_status_withdrawn"] = 'Povučen';
 $lang["cm_external_withdrawn_record"] = 'Pristanak je povučen. Ovaj zapis se čuva kao povijesni dokaz i nije aktivni pristanak. Povlačenje zabilježeno:';
 $lang["cm_external_status_active"] = 'Aktivan';
+$lang['cm_external_https_required'] = 'Zatražite od administratora da konfigurira HTTPS osnovni URL za vanjski pristanak.';

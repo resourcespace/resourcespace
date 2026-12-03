@@ -1537,8 +1537,6 @@ $lang['php_extension_not_enabled'] = 'PHP拡張機能[extension]が有効にな�
 $lang['execution_failed'] = '「%commandコマンドを実行した際に予期しない出力がありました。出力は \'%output\' でした。」';
 $lang['exif_extension'] = 'EXIF拡張子';
 $lang['archiver_utility'] = 'アーカイブユーティリティ';
-$lang['zipcommand_deprecated'] = '「$zipcommandの使用は非推奨となり、$collection_downloadと$collection_download_settingsに置き換えられました。」';
-$lang['zipcommand_overridden'] = 'ただし、$zipcommandが定義され、上書きされていることに注意してください。';
 $lang['lastscheduledtaskexection'] = '最後にスケジュールされたタスクの実行（日数）';
 $lang['executecronphp'] = '関連性マッチングは効果的ではなく、定期的な電子メールレポートは送信されません。cronジョブまたは同様の方法を使用して、<a href=\'../batch/cron.php\'>batch/cron.php</a>が少なくとも1日に1回実行されるようにしてください。';
 $lang['shouldbeormore'] = '以上である必要がありますか？';
@@ -3463,3 +3461,6 @@ $lang['annotate_annotations_and_comments_label'] = '注釈とコメント';
 $lang['processing_preview_source'] = 'リソース [resource]： [width] × [height] の画像からプレビューを生成中';
 $lang['processing_preview_tiles'] = 'リソース [resource]： プレビュータイル [done] / [total] 作成済み';
 $lang['processing_created_preview'] = 'リソース [resource]： プレビュー \'[name]\' を作成しました';
+
+$lang['contact_sheet_pdf_failed'] = 'コンタクトシートを生成できませんでした。システム管理者にお問い合わせください。';
+$lang['language-te'] = 'Telugu';

@@ -1093,8 +1093,6 @@ $lang['noblockedbrowsingoffilestore'] = 'hakemisto \'filestore\' näyttää olev
 $lang['execution_failed'] = 'Odottamaton tulos suoritettaessa komentoa %command. Ulostulo oli \'%output\'.';
 $lang['exif_extension'] = 'EXIF-laajennus';
 $lang['archiver_utility'] = 'Pakkausohjelma';
-$lang['zipcommand_deprecated'] = 'Komento $zipcommand on vanhentunut ja sen korvaa $collection_download ja $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Ole hyvä ja huomaa, että $zipcommand on määritelty ja ohitettu.';
 $lang['lastscheduledtaskexection'] = 'Viimeisin ajastettu toiminnon suoritus (päivää)';
 $lang['executecronphp'] = 'Relevanssin sovittaminen ei ole toiminnassa ja toistuvia sähköpostiraportteja ei lähetetä. Varmista, että <a href=\'../batch/cron.php\'>batch/cron.php</a> ajetaan ainakin kerran päivässä cron-tehtävällä tai vastaavalla.';
 $lang['shouldbeormore'] = 'pitäisi olla ? tai suurempi';
@@ -3450,3 +3448,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Kommentit ja merkinnät';
 $lang['processing_preview_source'] = 'Resurssi [resource]: Luodaan esikatseluja [width] × [height] kuvasta';
 $lang['processing_preview_tiles'] = 'Resurssi [resource]: Luotu [done] / [total] esikatselulaattaa';
 $lang['processing_created_preview'] = 'Resurssi [resource]: Luotu esikatselu \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Yhteystietolomaketta ei voitu luoda. Ota yhteyttä järjestelmänvalvojaasi.';
+$lang['language-te'] = 'Telugu';

@@ -1,0 +1,2 @@
+error_log,0,PRIMARY,1,ref,A,,,,,BTREE,,
+error_log,1,date,1,date,A,,,,,BTREE,,

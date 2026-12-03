@@ -1486,8 +1486,6 @@ $lang['php_extension_not_enabled'] = 'PHP विस्तार [extension] स�
 $lang['execution_failed'] = '%command आदेश चालवताना अनपेक्षित आउटपुट. आउटपुट \'%output\' होते.';
 $lang['exif_extension'] = 'EXIF विस्तार';
 $lang['archiver_utility'] = 'आर्कायव्हर युटिलिटी';
-$lang['zipcommand_deprecated'] = '$zipcommand वापरणे जुने झाले आहे आणि $collection_download व $collection_download_settings ने बदलले गेले आहे.';
-$lang['zipcommand_overridden'] = 'परंतु कृपया लक्षात घ्या की $zipcommand परिभाषित आणि अधिलेखित आहे.';
 $lang['lastscheduledtaskexection'] = 'शेवटची नियोजित कार्य अंमलबजावणी (दिवस)';
 $lang['shouldbeormore'] = 'किंवा त्याहून अधिक असावे';
 $lang['config_file'] = '(कॉन्फिग: %file)';
@@ -3461,3 +3459,6 @@ $lang['annotate_annotations_and_comments_label'] = 'टिप्पण्या 
 $lang['processing_preview_source'] = 'संसाधन [resource]: [width] × [height] प्रतिमेमधून पूर्वावलोकने तयार करत आहे';
 $lang['processing_preview_tiles'] = 'संसाधन [resource]: [done] पैकी [total] पूर्वावलोकन टाइल्स तयार केल्या';
 $lang['processing_created_preview'] = 'संसाधन [resource]: पूर्वावलोकन \'[name]\' तयार केले';
+
+$lang['contact_sheet_pdf_failed'] = 'संपर्क पत्रक तयार करू शकले नाही, कृपया आपल्या सिस्टम प्रशासकाशी संपर्क साधा.';
+$lang['language-te'] = 'Telugu';

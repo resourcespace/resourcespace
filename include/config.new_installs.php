@@ -12,8 +12,6 @@ This provides a mechanism for enabling new features for new installations withou
 // Set imagemagick default for new installs to expect the newer version with the sRGB bug fixed.
 $imagemagick_colorspace = "sRGB";
 
-$contact_link=false;
-
 $stemming=true;
 $case_insensitive_username=true;
 $user_pref_user_management_notifications=true;

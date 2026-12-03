@@ -148,6 +148,7 @@ $lang['cm_external_title'] = 'Consent form title';
 $lang['cm_external_organisation'] = 'Organisation name';
 $lang['cm_external_wording'] = 'Full consent wording, permitted usage and restrictions';
 $lang['cm_external_privacy'] = 'Privacy policy information';
+$lang['cm_external_https_required'] = 'Ask your administrator to configure an HTTPS base URL for external consent.';
 $lang['cm_external_duration'] = 'Consent duration explanation';
 $lang['cm_external_template_enabled'] = 'Template enabled for new requests';
 $lang['cm_external_duplicate'] = 'Duplicate template';

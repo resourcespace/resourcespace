@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Táto požiadavka už neprijíma súhlas.
 $lang["cm_external_status_withdrawn"] = 'Stiahnutý';
 $lang["cm_external_withdrawn_record"] = 'Súhlas bol stiahnutý. Tento záznam je uchovaný ako historický dôkaz a nie je aktívnym súhlasom. Stiahnutie zaznamenané:';
 $lang["cm_external_status_active"] = 'Aktívny';
+$lang['cm_external_https_required'] = 'Požiadajte svojho správcu, aby nakonfiguroval základnú URL adresu HTTPS pre externý súhlas.';

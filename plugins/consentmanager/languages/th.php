@@ -220,3 +220,5 @@ $lang["cm_external_withdrawn_record"] = 'ความยินยอมถูก
 $lang["cm_external_status_active"] = 'ใช้งานอยู่';
 $lang['plugin-consentmanager-title'] = 'ตัวจัดการความยินยอม';
 $lang['plugin-consentmanager-desc'] = 'เพิ่มความสามารถในการจัดการความยินยอมที่ได้รับจากบุคคลที่ปรากฏในไฟล์สื่อของคุณ';
+
+$lang['cm_external_https_required'] = 'โปรดขอให้ผู้ดูแลระบบของคุณตั้งค่า URL พื้นฐาน HTTPS สำหรับการยินยอมภายนอก';

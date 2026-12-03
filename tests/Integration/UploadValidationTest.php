@@ -167,8 +167,11 @@ it('accepts legacy completion and validates the size when either upload field is
         'session_autologout' => false,
         'upload_then_edit' => true,
         'CSRF_enabled' => true,
+        'debug_log' => false,
     ]);
 
+    $user_param = ['i', $user];
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM `error_log` WHERE `user` = ?', $user_param));
     $target_dir = get_temp_dir() . '/tus/upload_' . hash('sha256', $upload_session . $GLOBALS['scramble_key']);
     expect(mkdir($target_dir, 0700, true))->toBeTrue();
     $fixtures->onCleanup(static fn () => rcRmdir($target_dir));
@@ -201,7 +204,9 @@ it('accepts legacy completion and validates the size when either upload field is
     expect($result['status'])->toBe($success)
         ->and($staged)->not->toBeFile();
 
+    $errors = ps_query('SELECT page, message, details FROM `error_log` WHERE `user` = ?', $user_param);
     if ($success) {
+        expect($errors)->toBe([]);
         expect($resources)->toBe([(int) $result['id']]);
         if ($expected_state !== null) {
             expect((int) get_resource_data($result['id'], false)['archive'])->toBe($expected_state);
@@ -210,6 +215,10 @@ it('accepts legacy completion and validates the size when either upload field is
         expect($original)->toBeFile()->and(hash_file('sha256', $original))->toBe(hash_file('sha256', $image));
     } else {
         expect($result['error'])->toBe(126)->and($resources)->toBe([]);
+        expect($errors)->toHaveCount(1)
+            ->and($errors[0]['page'])->toBe('upload_batch')
+            ->and($errors[0]['message'])->toBe($result['message'])
+            ->and($errors[0]['details'])->toContain('Error 126', $filename, 'Expected size:', 'Actual size:');
     }
 })->with([
     'active resource creator' => [[], true, 's,g,c,e0,f*', 0],

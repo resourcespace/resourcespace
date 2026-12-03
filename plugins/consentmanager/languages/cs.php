@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Tento požadavek již nepřijímá souhla
 $lang["cm_external_status_withdrawn"] = 'Staženo';
 $lang["cm_external_withdrawn_record"] = 'Souhlas byl stažen. Tento záznam je uchován jako historický důkaz a není aktivním souhlasem. Stažení zaznamenáno:';
 $lang["cm_external_status_active"] = 'Aktivní';
+$lang['cm_external_https_required'] = 'Požádejte svého správce o nastavení základní URL HTTPS pro externí souhlas.';

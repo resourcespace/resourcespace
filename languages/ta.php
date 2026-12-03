@@ -1535,8 +1535,6 @@ $lang['php_extension_not_enabled'] = 'PHP நீட்டிப்பு [extens
 $lang['execution_failed'] = '%command கட்டளை இயக்கும்போது எதிர்பாராத வெளியீடு. வெளியீடு \'%output\'.';
 $lang['exif_extension'] = 'EXIF நீட்டிப்பு';
 $lang['archiver_utility'] = 'அர்கைவர் பயன்பாடு';
-$lang['zipcommand_deprecated'] = '$zipcommand பயன்படுத்துவது பழையது, அதை $collection_download மற்றும் $collection_download_settings மாற்றியமைத்துள்ளன.';
-$lang['zipcommand_overridden'] = 'ஆனால் கவனிக்கவும் $zipcommand வரையறுக்கப்பட்டு மீறப்பட்டுள்ளது.';
 $lang['lastscheduledtaskexection'] = 'கடைசி திட்டமிடப்பட்ட பணியின் செயல்பாடு (நாட்கள்)';
 $lang['shouldbeormore'] = 'குறைந்தது ? அல்லது அதற்கு மேல் இருக்க வேண்டும்';
 $lang['config_file'] = '(கட்டமைப்பு: %file)';
@@ -3460,3 +3458,6 @@ $lang['annotate_annotations_and_comments_label'] = 'குறிப்புக�
 $lang['processing_preview_source'] = 'வளம் [resource]: [width] × [height] படத்திலிருந்து முன்னோட்டங்களை உருவாக்குகிறது';
 $lang['processing_preview_tiles'] = 'வளம் [resource]: [total] முன்னோட்ட துண்டுகளில் [done] உருவாக்கப்பட்டது';
 $lang['processing_created_preview'] = 'வளம் [resource]: \'[name]\' முன்னோட்டை உருவாக்கியது';
+
+$lang['contact_sheet_pdf_failed'] = 'தொடர்பு பட்டியலை உருவாக்க முடியவில்லை, தயவுசெய்து உங்கள் கணினி நிர்வாகியை தொடர்பு கொள்ளவும்.';
+$lang['language-te'] = 'தெலுங்கு';

@@ -220,3 +220,5 @@ $lang["cm_external_withdrawn_record"] = 'رضامندی واپس لے لی گئ�
 $lang["cm_external_status_active"] = 'فعال';
 $lang['plugin-consentmanager-title'] = 'رضامندی مینیجر';
 $lang['plugin-consentmanager-desc'] = 'آپ کے میڈیا فائلوں میں شامل موضوعات کی دی گئی رضامندی کو منظم کرنے کی صلاحیت شامل کرتا ہے۔';
+
+$lang['cm_external_https_required'] = 'اپنے منتظم سے کہیں کہ بیرونی رضامندی کے لیے HTTPS بیس URL ترتیب دیں۔';

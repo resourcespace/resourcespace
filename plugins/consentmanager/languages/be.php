@@ -219,3 +219,5 @@ $lang["cm_external_withdrawn_record"] = 'Згода была адклікана.
 $lang["cm_external_status_active"] = 'Актыўна';
 $lang['plugin-consentmanager-title'] = 'Кіраванне згодамі';
 $lang['plugin-consentmanager-desc'] = 'Дадае магчымасць кіраваць згодамі асоб, якія прысутнічаюць у вашых медыяфайлах.';
+
+$lang['cm_external_https_required'] = 'Папрасіце ў адміністратара наладзіць базавы URL HTTPS для знешняй згоды.';

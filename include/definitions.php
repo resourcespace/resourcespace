@@ -953,6 +953,7 @@ $languages["sk"] = "Slovenčina"; # Slovak
 $languages["sv"] = "Svenska"; # Swedish
 $languages["sw"] = "Kiswahili"; # Swahili
 $languages["ta"] = "தமிழ்"; # Tamil
+$languages["te"] = "తెలుగు"; # Telugu
 $languages["th"] = "ภาษาไทย"; # Thai
 $languages["tl"] = "Filipino"; # Filipino
 $languages["tr"] = "Türkçe"; # Turkish

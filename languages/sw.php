@@ -1532,8 +1532,6 @@ $lang['php_extension_not_enabled'] = 'Ugani wa PHP [extension] haujawezeshwa';
 $lang['execution_failed'] = 'Matokeo yasiyotarajiwa wakati wa kutekeleza amri ya %command. Matokeo yalikuwa \'%output\'.';
 $lang['exif_extension'] = 'ugani wa EXIF';
 $lang['archiver_utility'] = 'Huduma ya kuhifadhi';
-$lang['zipcommand_deprecated'] = 'Kutumia $zipcommand imepitwa na wakati na imebadilishwa na $collection_download na $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Lakini tafadhali kumbuka kwamba $zipcommand imefafanuliwa na imezidishwa.';
 $lang['lastscheduledtaskexection'] = 'Utekelezaji wa mwisho wa kazi iliyopangwa (siku)';
 $lang['executecronphp'] = 'Kulingana kwa umuhimu hakutakuwa na ufanisi na ripoti za barua pepe za mara kwa mara hazitatumwa. Hakikisha <a href=\'../batch/cron.php\'>batch/cron.php</a> inatekelezwa angalau mara moja kwa siku kupitia kazi ya cron au sawa.';
 $lang['shouldbeormore'] = 'inapaswa kuwa ? au zaidi';
@@ -3401,3 +3399,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Maelezo na maoni';
 $lang['processing_preview_source'] = 'Rasilimali [resource]: Inazalisha mapitio kutoka kwa picha ya [width] × [height]';
 $lang['processing_preview_tiles'] = 'Rasilimali [resource]: Imetengeneza vipande [done] kati ya [total] vya mapitio';
 $lang['processing_created_preview'] = 'Rasilimali [resource]: Imetengeneza mapitio \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Haikuweza kutengeneza karatasi ya mawasiliano, Tafadhali wasiliana na msimamizi wa mfumo wako.';
+$lang['language-te'] = 'Telugu';

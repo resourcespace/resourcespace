@@ -219,3 +219,5 @@ $lang["cm_external_withdrawn_record"] = 'Persetujuan telah ditarik balik. Rekod 
 $lang["cm_external_status_active"] = 'Aktif';
 $lang['plugin-consentmanager-title'] = 'Pengurus Persetujuan';
 $lang['plugin-consentmanager-desc'] = 'Menambah keupayaan untuk mengurus persetujuan yang diberikan oleh subjek yang terdapat dalam fail media anda.';
+
+$lang['cm_external_https_required'] = 'Minta pentadbir anda untuk mengkonfigurasi URL asas HTTPS bagi persetujuan luaran.';

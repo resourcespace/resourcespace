@@ -40,7 +40,8 @@ by default. New requests snapshot these details and the option at creation. Orig
 asset downloads are off by default. At least one signature method must be enabled.
 Email and the normal ResourceSpace cron job must be configured. If TLS terminates
 at a proxy, its trusted server configuration must mark HTTPS requests for PHP;
-recipient requests are redirected to HTTPS and insecure POSTs are rejected.
+set the application base URL to its canonical HTTPS address before issuing links.
+With this configuration, recipient requests are redirected to HTTPS and insecure POSTs are rejected.
 
 Optional recipient identity verification is reserved for a future implementation.
 Setting `$consentmanager_external_verification = true` fails closed: requests are
@@ -171,8 +172,8 @@ node plugins/consentmanager/tests/browser/run.cjs
 Tests use the standard `rs_test_db` and refuse to overwrite an existing database.
 Do not run them concurrently with another suite using that database. Test storage
 is isolated under `/tmp`, cleaned on shutdown. `--cleanup` removes only a database
-identified by this test's own fixture user after an interrupted run. Browser tests
-require the existing Playwright installation, Chromium, OpenSSL, FFmpeg and `pdftotext`; they use a local
+identified by this test's own fixture user after an interrupted run. PDF assertions require `pdftotext`. Browser tests
+require the existing Playwright installation, Chromium, OpenSSL and FFmpeg; they use a local
 HTTPS proxy and no external email service.
 
 Known limits:

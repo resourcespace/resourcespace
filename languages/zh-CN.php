@@ -1456,8 +1456,6 @@ $lang['php_extension_not_enabled'] = 'PHP扩展[extension]未启用。';
 $lang['execution_failed'] = '执行 %command 命令时出现意外输出。输出为 \'%output\'。';
 $lang['exif_extension'] = 'EXIF扩展';
 $lang['archiver_utility'] = '归档工具';
-$lang['zipcommand_deprecated'] = '使用 $zipcommand 已被弃用，现已被 $collection_download 和 $collection_download_settings 替代。';
-$lang['zipcommand_overridden'] = '但请注意，$zipcommand已被定义并覆盖。';
 $lang['lastscheduledtaskexection'] = '上次计划任务执行（天）';
 $lang['executecronphp'] = '相关性匹配将无效，定期的电子邮件报告也将不会发送。请确保通过 cron 作业或类似方式每天至少执行一次<a href=\'../batch/cron.php\'>batch/cron.php</a>。';
 $lang['shouldbeormore'] = '应该是？或更大';
@@ -3477,3 +3475,6 @@ $lang['annotate_annotations_and_comments_label'] = '注释和评论';
 $lang['processing_preview_source'] = '资源 [resource]：正在从 [width] × [height] 图像生成预览';
 $lang['processing_preview_tiles'] = '资源 [resource]：已创建 [done] / [total] 预览切片';
 $lang['processing_created_preview'] = '资源 [resource]：已创建预览“[name]”';
+
+$lang['contact_sheet_pdf_failed'] = '无法生成联系单，请联系系统管理员。';
+$lang['language-te'] = '泰卢固语';

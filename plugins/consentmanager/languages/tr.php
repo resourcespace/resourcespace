@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Bu istek artık onay kabul etmiyor. Yeni 
 $lang["cm_external_status_withdrawn"] = 'Geri çekildi';
 $lang["cm_external_withdrawn_record"] = 'Onay geri çekildi. Bu kayıt tarihi kanıt olarak saklanır ve aktif onay değildir. Geri çekme kaydedildi:';
 $lang["cm_external_status_active"] = 'Aktif';
+$lang['cm_external_https_required'] = 'Dış onay için HTTPS tabanlı bir URL yapılandırması yapması için yöneticinizle iletişime geçin.';

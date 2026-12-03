@@ -1566,8 +1566,6 @@ $lang['php_extension_not_enabled'] = 'La extensión de PHP [extension] no está 
 $lang['execution_failed'] = 'Salida inesperada al ejecutar el comando %command. La salida fue \'%output\'.';
 $lang['exif_extension'] = 'Extensión EXIF';
 $lang['archiver_utility'] = 'Utilidad de archivado';
-$lang['zipcommand_deprecated'] = 'El uso de $zipcommand está obsoleto y ha sido reemplazado por $collection_download y $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Pero por favor tenga en cuenta que $zipcommand está definido y anulado.';
 $lang['lastscheduledtaskexection'] = 'Última ejecución programada de tarea (días)';
 $lang['executecronphp'] = 'La coincidencia de relevancia no será efectiva y los informes periódicos por correo electrónico no se enviarán. Asegúrese de que <a href=\'../batch/cron.php\'>batch/cron.php</a> se ejecute al menos una vez al día a través de un trabajo cron o similar.';
 $lang['shouldbeormore'] = '¿debería ser? o mayor';
@@ -3465,3 +3463,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Anotaciones y comentarios';
 $lang['processing_preview_source'] = 'Recurso [resource]: Generando vistas previas desde una imagen de [width] × [height]';
 $lang['processing_preview_tiles'] = 'Recurso [resource]: Creadas [done] de [total] baldosas de vista previa';
 $lang['processing_created_preview'] = 'Recurso [resource]: Vista previa creada \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'No se pudo generar la hoja de contacto. Por favor, contacte con el administrador del sistema.';
+$lang['language-te'] = 'Telugu';

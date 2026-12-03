@@ -220,3 +220,5 @@ $lang["cm_external_withdrawn_record"] = 'Ridhaa imeondolewa. Rekodi hii inahifad
 $lang["cm_external_status_active"] = 'Hai';
 $lang['plugin-consentmanager-title'] = 'Msimamizi wa Idhini';
 $lang['plugin-consentmanager-desc'] = 'Inaongeza uwezo wa kusimamia idhini iliyotolewa na wahusika waliopo katika faili zako za vyombo vya habari.';
+
+$lang['cm_external_https_required'] = 'Muombe msimamizi wako kusanidi URL ya msingi ya HTTPS kwa idhini ya nje.';

@@ -1,6 +1,43 @@
 <?php
 
 /**
+ * Record an application error in the database with the current user, if available.
+ *
+ * @param string $page Page or component reporting the error.
+ * @param string $note Error message.
+ * @param string|null $details Additional diagnostic context.
+ * @return bool Whether the error was recorded. Failures are reported to the PHP error log.
+ */
+function log_error(string $page, string $note, ?string $details = null): bool
+{
+    global $db, $userref, $use_error_exception;
+
+    if (!isset($db['read_write'])) {
+        error_log('Unable to record an application error in the database.');
+        return false;
+    }
+
+    $previous_error_exception = $use_error_exception ?? null;
+    $previous_connection_mode = db_get_connection_mode();
+    $use_error_exception = true;
+    db_clear_connection_mode();
+    try {
+        ps_query(
+            'INSERT INTO `error_log` (`date`, `user`, page, message, details) VALUES (NOW(), ?, ?, ?, ?)',
+            ['i', $userref ?? null, 's', $page, 's', $note, 's', $details],
+            reconnect: false
+        );
+        return true;
+    } catch (Throwable) {
+        error_log('Unable to record an application error in the database.');
+        return false;
+    } finally {
+        $use_error_exception = $previous_error_exception;
+        db_set_connection_mode($previous_connection_mode);
+    }
+}
+
+/**
 * Log activity in the system (e.g user deleted a user)
 *
 * @param string  $note                  Notes/comments regarding this activity

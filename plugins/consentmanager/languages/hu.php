@@ -219,3 +219,5 @@ $lang["cm_external_withdrawn_record"] = 'A hozzájárulást visszavonták. Ez a 
 $lang["cm_external_status_active"] = 'Aktív';
 $lang['plugin-consentmanager-title'] = 'Hozzájárulás-kezelő';
 $lang['plugin-consentmanager-desc'] = 'Lehetővé teszi a médiáidban szereplő személyek által adott hozzájárulások kezelését.';
+
+$lang['cm_external_https_required'] = 'Kérje meg rendszergazdáját, hogy állítson be HTTPS alap URL-t a külső hozzájáruláshoz.';

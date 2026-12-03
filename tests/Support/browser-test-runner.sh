@@ -14,7 +14,11 @@ while [[ $# -gt 0 ]]; do
                 echo "--env requires an environment assignment in NAME=value format." >&2
                 exit 2
             fi
-            PEST_ENV+=("$2")
+            if [[ "$2" == RS_BROWSER_PORT=* ]]; then
+                export "$2"
+            else
+                PEST_ENV+=("$2")
+            fi
             shift 2
             ;;
         --nosetup)
@@ -67,6 +71,8 @@ cleanup() {
     exit "$exit_code"
 }
 
+SERVER_ADDRESS=$(php -r 'require "include/test_functions.php"; echo get_test_browser_address();')
+
 trap cleanup EXIT
 
 mkdir -p tests/.runtime
@@ -81,7 +87,7 @@ export RS_TEST_MODE=1
 SERVER_LOG=tests/.runtime/php-server.log
 SERVER_TOKEN=$(php -r 'echo bin2hex(random_bytes(32));')
 # Tests rewrite config.test.php between cases; the server should always execute the current file contents (no caching)
-RS_BROWSER_SERVER_TOKEN="$SERVER_TOKEN" php -d opcache.enable=0 -S 127.0.0.1:8081 -t . tests/Support/browser-server-router.php > "$SERVER_LOG" 2>&1 &
+RS_BROWSER_SERVER_TOKEN="$SERVER_TOKEN" php -d opcache.enable=0 -S "$SERVER_ADDRESS" -t . tests/Support/browser-server-router.php > "$SERVER_LOG" 2>&1 &
 
 SERVER_PID=$!
 
@@ -92,7 +98,7 @@ startup_failure() {
     exit 1
 }
 
-echo "Waiting for the PHP test server on port 8081 (log file $SERVER_LOG)"
+echo "Waiting for the PHP test server at $SERVER_ADDRESS (log file $SERVER_LOG)"
 startup_deadline=$((SECONDS + 10))
 while true; do
     if ! kill -0 "$SERVER_PID" 2>/dev/null; then

@@ -1535,8 +1535,6 @@ $lang['php_extension_not_enabled'] = 'PHP uzantısı [extension] etkin değil';
 $lang['execution_failed'] = '%command komutu çalıştırılırken beklenmeyen çıktı. Çıktı \'%output\' idi.';
 $lang['exif_extension'] = 'EXIF uzantısı';
 $lang['archiver_utility'] = 'Arşivleme aracı';
-$lang['zipcommand_deprecated'] = '$zipcommand kullanımı artık önerilmemektedir ve $collection_download ve $collection_download_settings ile değiştirilmiştir.';
-$lang['zipcommand_overridden'] = 'Ancak lütfen $zipcommand\'in tanımlandığını ve geçersiz kılındığını unutmayın.';
 $lang['lastscheduledtaskexection'] = 'Son planlanmış görev yürütme (gün)';
 $lang['executecronphp'] = 'Alaka eşleştirme etkili olmayacak ve periyodik e-posta raporları gönderilmeyecek. <a href=\'../batch/cron.php\'>batch/cron.php</a>\'nin bir cron işi veya benzeri ile günde en az bir kez çalıştırıldığından emin olun.';
 $lang['shouldbeormore'] = '? veya daha büyük olmalı';
@@ -3399,3 +3397,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Notlar ve yorumlar';
 $lang['processing_preview_source'] = 'Kaynak [resource]: [width] × [height] boyutundaki bir resimden önizlemeler oluşturuluyor';
 $lang['processing_preview_tiles'] = 'Kaynak [resource]: [total] önizleme karosundan [done] oluşturuldu';
 $lang['processing_created_preview'] = 'Kaynak [resource]: \'[name]\' önizlemesi oluşturuldu';
+
+$lang['contact_sheet_pdf_failed'] = 'İletişim sayfası oluşturulamadı, Lütfen sistem yöneticinizle iletişime geçin.';
+$lang['language-te'] = 'Telugu';

@@ -1500,8 +1500,6 @@ $lang['php_extension_not_enabled'] = 'PHP-extensie [extension] is niet ingeschak
 $lang['execution_failed'] = 'Onverwachte uitvoer bij het uitvoeren van het %command-commando. De uitvoer was \'%output\'.';
 $lang['exif_extension'] = 'EXIF-extensie';
 $lang['archiver_utility'] = 'Archiver hulpprogramma';
-$lang['zipcommand_deprecated'] = 'Het gebruik van $zipcommando is verouderd en vervangen door $collection_download en $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Maar let op dat $zipcommand gedefinieerd en overschreven is.';
 $lang['lastscheduledtaskexection'] = 'Laatste geplande taakuitvoering (dagen)';
 $lang['executecronphp'] = 'Relevantie matching zal niet effectief zijn en periodieke e-mailrapporten zullen niet worden verzonden. Zorg ervoor dat <a href=\'../batch/cron.php\'>batch/cron.php</a> ten minste één keer per dag wordt uitgevoerd via een cron job of iets soortgelijks.';
 $lang['shouldbeormore'] = 'Moet zijn ≥ of groter';
@@ -3448,3 +3446,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Annotaties & opmerkingen';
 $lang['processing_preview_source'] = 'Materiaal [resource]: Voorbeelden genereren van een afbeelding van [width] × [height]';
 $lang['processing_preview_tiles'] = 'Materiaal [resource]: [done] van [total] voorbeeldtegels aangemaakt';
 $lang['processing_created_preview'] = 'Materiaal [resource]: Voorbeeld \'[name]\' aangemaakt';
+
+$lang['contact_sheet_pdf_failed'] = 'Het contactblad kon niet worden gegenereerd. Neem contact op met uw systeembeheerder.';
+$lang['language-te'] = 'Telugu';

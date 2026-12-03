@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Этот запрос больше не �
 $lang["cm_external_status_withdrawn"] = 'Отозвано';
 $lang["cm_external_withdrawn_record"] = 'Согласие было отозвано. Эта запись сохраняется как историческое доказательство и не является активным согласием. Отзыв зафиксирован:';
 $lang["cm_external_status_active"] = 'Активно';
+$lang['cm_external_https_required'] = 'Попросите администратора настроить базовый URL HTTPS для внешнего согласия.';

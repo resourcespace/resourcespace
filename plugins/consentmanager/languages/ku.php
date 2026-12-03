@@ -219,3 +219,5 @@ $lang["cm_external_withdrawn_record"] = 'ڕازیبوون وەرگیراوە. ئ
 $lang["cm_external_status_active"] = 'چالاک';
 $lang['plugin-consentmanager-title'] = 'بەڕێوەبەری ڕێگەدان';
 $lang['plugin-consentmanager-desc'] = 'توانای بەڕێوەبردنی ڕێگەدانەکان بۆ ئەو کەسانەی لە ناو فایلە میدیایەکانتدا دیاریکراون زیاد دەکات.';
+
+$lang['cm_external_https_required'] = 'Ji rêveberê xwe bixwazin ku URL-ya bingehîn a HTTPS ji bo razîbûna derve saz bike.';

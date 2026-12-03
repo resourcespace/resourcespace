@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Permintaan ini tidak lagi menerima perset
 $lang["cm_external_status_withdrawn"] = 'Ditarik';
 $lang["cm_external_withdrawn_record"] = 'Persetujuan telah ditarik. Rekaman ini disimpan sebagai bukti historis dan bukan persetujuan aktif. Penarikan dicatat:';
 $lang["cm_external_status_active"] = 'Aktif';
+$lang['cm_external_https_required'] = 'Minta administrator Anda untuk mengonfigurasi URL dasar HTTPS untuk persetujuan eksternal.';

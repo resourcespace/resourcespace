@@ -1165,8 +1165,6 @@ $lang['php_extension_not_enabled'] = 'Rozszerzenie PHP [extension] nie jest wł�
 $lang['execution_failed'] = 'Nieoczekiwane wyjście podczas wykonywania polecenia %command. Wyjście to \'%output\'.';
 $lang['exif_extension'] = 'Rozszerzenie EXIF';
 $lang['archiver_utility'] = 'Narzędzie archiwizacji';
-$lang['zipcommand_deprecated'] = 'Używanie $zipcommand jest przestarzałe i zostało zastąpione przez $collection_download i $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Ale proszę zauważyć, że $zipcommand jest zdefiniowany i nadpisany.';
 $lang['lastscheduledtaskexection'] = 'Ostatnie wykonanie zaplanowanego zadania (dni)';
 $lang['executecronphp'] = 'Dopasowanie istotności nie będzie skuteczne, a okresowe raporty e-mail nie zostaną wysłane. Upewnij się, że <a href=\'../batch/cron.php\'>batch/cron.php</a> jest wykonywany co najmniej raz dziennie za pomocą zadania cron lub podobnego.';
 $lang['shouldbeormore'] = 'powinno być ? lub większe';
@@ -3459,3 +3457,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Adnotacje i komentarze';
 $lang['processing_preview_source'] = 'Zasób [resource]: Generowanie podglądów z obrazu o wymiarach [width] × [height]';
 $lang['processing_preview_tiles'] = 'Zasób [resource]: Utworzono [done] z [total] kafelków podglądu';
 $lang['processing_created_preview'] = 'Zasób [resource]: Utworzono podgląd \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Nie można wygenerować arkusza kontaktowego, skontaktuj się z administratorem systemu.';
+$lang['language-te'] = 'Telugu';

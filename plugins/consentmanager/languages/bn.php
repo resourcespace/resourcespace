@@ -220,3 +220,5 @@ $lang["cm_external_withdrawn_record"] = 'সম্মতি প্রত্য�
 $lang["cm_external_status_active"] = 'সক্রিয়';
 $lang['plugin-consentmanager-title'] = 'সম্মতি ব্যবস্থাপক';
 $lang['plugin-consentmanager-desc'] = 'আপনার মিডিয়া ফাইলগুলিতে প্রদর্শিত বিষয়গুলির প্রদত্ত সম্মতি পরিচালনার ক্ষমতা যোগ করে।';
+
+$lang['cm_external_https_required'] = 'আপনার প্রশাসকের কাছে অনুরোধ করুন বাহ্যিক সম্মতির জন্য একটি HTTPS বেস URL কনফিগার করতে।';

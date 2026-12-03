@@ -220,3 +220,5 @@ $lang['cm_external_portal_title'] = 'संमती विनंती';
 $lang['cm_external_include_requester'] = 'संमती PDF मध्ये विनंती करणारा आणि विनंतीची तारीख/वेळ समाविष्ट करा';
 $lang['cm_external_requested_by'] = 'विनंती करणारा';
 $lang['cm_external_requested_at'] = 'विनंती सुरू केली';
+
+$lang['cm_external_https_required'] = 'आपल्या प्रशासकाला बाह्य संमतीसाठी HTTPS बेस URL कॉन्फिगर करण्यास सांगा.';

@@ -1556,8 +1556,6 @@ $lang['php_extension_not_enabled'] = 'Расширэнне PHP [extension] не 
 $lang['execution_failed'] = 'Непрадбачаны вынік пры выкананні каманды %command. Вынік быў \'%output\'.';
 $lang['exif_extension'] = 'EXIF пашырэнне';
 $lang['archiver_utility'] = 'Утыліта архіватара';
-$lang['zipcommand_deprecated'] = 'Выкарыстанне $zipcommand знята з выкарыстання і заменена на $collection_download і $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Але, калі ласка, звярніце ўвагу, што $zipcommand вызначаны і перапісаны.';
 $lang['lastscheduledtaskexection'] = 'Апошняе запланаванае выкананне задачы (дні)';
 $lang['executecronphp'] = 'Супадзенне па рэлевацыі не будзе эфектыўным, і перыядычныя справаздачы па электроннай пошце не будуць адпраўлены. Пераканайцеся, што <a href=\'../batch/cron.php\'>batch/cron.php</a> выконваецца як мінімум раз у дзень праз задачу cron або падобную.';
 $lang['shouldbeormore'] = 'павінна быць ? або больш';
@@ -3392,3 +3390,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Анатацыі і каме
 $lang['processing_preview_source'] = 'Рэсурс [resource]: Стварэнне папярэдніх праглядаў з выявы памерам [width] × [height]';
 $lang['processing_preview_tiles'] = 'Рэсурс [resource]: Створана [done] з [total] папярэдніх праглядаў';
 $lang['processing_created_preview'] = 'Рэсурс [resource]: Створаны папярэдні прагляд \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Не ўдалося стварыць кантактны ліст, калі ласка, звярніцеся да адміністратара сістэмы.';
+$lang['language-te'] = 'Telugu';

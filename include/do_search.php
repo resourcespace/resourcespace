@@ -68,7 +68,7 @@ function do_search(
     global $sql, $order, $select, $sql_join, $sql_filter, $orig_order, $usergroup,
         $userref,$k, $DATE_FIELD_TYPES,$stemming, $usersearchfilter, $userpermissions, $usereditfilter, $userdata,
         $lang, $baseurl, $internal_share_access, $config_separators, $date_field, $noadd, $wildcard_always_applied,
-        $index_contributed_by, $max_results, $config_search_for_number,
+        $index_contributed_by, $config_search_for_number,
         $category_tree_search_use_and_logic, $date_field, $FIXED_LIST_FIELD_TYPES, $userderestrictfilter;
 
     if (!is_a($select, "PreparedStatementQuery")) {

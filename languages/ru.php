@@ -1538,8 +1538,6 @@ $lang['php_extension_not_enabled'] = 'Расширение PHP [extension] не 
 $lang['execution_failed'] = 'Неожиданный вывод при выполнении команды %command. Вывод был \'%output\'.';
 $lang['exif_extension'] = 'Расширение EXIF';
 $lang['archiver_utility'] = 'Утилита архивации';
-$lang['zipcommand_deprecated'] = 'Использование $zipcommand устарело и заменено на $collection_download и $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Но обратите внимание, что $zipcommand определен и переопределен.';
 $lang['lastscheduledtaskexection'] = 'Последнее выполнение запланированной задачи (дней)';
 $lang['executecronphp'] = 'Сопоставление по релевантности не будет работать, и периодические отчеты по электронной почте не будут отправляться. Убедитесь, что <a href=\'../batch/cron.php\'>batch/cron.php</a> выполняется хотя бы раз в день через задание cron или аналогичное.';
 $lang['shouldbeormore'] = 'Должно быть больше или равно ?';
@@ -3472,3 +3470,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Аннотации и ком
 $lang['processing_preview_source'] = 'Объект [resource]: Генерация превью из изображения размером [width] × [height]';
 $lang['processing_preview_tiles'] = 'Объект [resource]: Создано [done] из [total] плиток превью';
 $lang['processing_created_preview'] = 'Объект [resource]: Создано превью \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Не удалось создать контактный лист. Пожалуйста, свяжитесь с вашим системным администратором.';
+$lang['language-te'] = 'Телугу';

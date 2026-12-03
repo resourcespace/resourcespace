@@ -3949,7 +3949,7 @@ function update_collection_user($collection, $newuser)
 */
 function compile_collection_actions(array $collection_data, $top_actions, $resource_data = array())
 {
-    global $baseurl_short, $lang, $k, $userrequestmode, $zipcommand, $collection_download, $archiver_path,
+    global $baseurl_short, $lang, $k, $userrequestmode, $use_zip_extension, $collection_download, $archiver_path,
            $manage_collections_share_link, $allow_share, $enable_collection_copy,
            $manage_collections_remove_link, $userref, $collection_purge, $result,
            $order_by, $sort, $archive, $contact_sheet_link_on_collection_bar,
@@ -4046,26 +4046,21 @@ function compile_collection_actions(array $collection_data, $top_actions, $resou
     }
 
     // Download option
-    if ($min_access == 0) {
-        if ($download_usage && ( isset($zipcommand) || $GLOBALS['use_zip_extension'] || ( isset($archiver_path) && isset($collection_download_settings) ) ) && $collection_download && $count_result > 0) {
-            $download_url = generateURL($baseurl_short . "pages/download_usage.php", $urlparams);
-            $data_attribute['url'] = generateURL($baseurl_short . "pages/terms.php", $urlparams, array("url" => $download_url));
-            $options[$o]['value'] = 'download_collection';
-            $options[$o]['label'] = $lang['action-download'];
-            $options[$o]['data_attr'] = $data_attribute;
-            $options[$o]['category'] = ACTIONGROUP_RESOURCE;
-            $options[$o]['order_by'] = 20;
-            $o++;
-        } elseif ((isset($zipcommand) || $GLOBALS['use_zip_extension'] || ( isset($archiver_path) && isset($collection_download_settings) ) ) && $collection_download && $count_result > 0) {
-            $download_url = generateURL($baseurl_short . "pages/collection_download.php", $urlparams);
-            $data_attribute['url'] = generateURL($baseurl_short . "pages/terms.php", $urlparams, array("url" => $download_url));
-            $options[$o]['value'] = 'download_collection';
-            $options[$o]['label'] = $lang['action-download'];
-            $options[$o]['data_attr'] = $data_attribute;
-            $options[$o]['category'] = ACTIONGROUP_RESOURCE;
-            $options[$o]['order_by'] = 20;
-            $o++;
-        }
+    if (
+        $min_access == 0
+        && $collection_download
+        && $count_result > 0
+        && ($use_zip_extension || isset($archiver_path, $collection_download_settings))
+    ) {
+        $download_page = $download_usage ? 'pages/download_usage.php' : 'pages/collection_download.php';
+        $download_url = generateURL($baseurl_short . $download_page, $urlparams);
+        $data_attribute['url'] = generateURL($baseurl_short . 'pages/terms.php', $urlparams, ['url' => $download_url]);
+        $options[$o]['value'] = 'download_collection';
+        $options[$o]['label'] = $lang['action-download'];
+        $options[$o]['data_attr'] = $data_attribute;
+        $options[$o]['category'] = ACTIONGROUP_RESOURCE;
+        $options[$o]['order_by'] = 20;
+        $o++;
     }
 
     // Upload to collection

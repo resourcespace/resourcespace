@@ -27,3 +27,31 @@ function get_consent_file_path($ref)
 
     return $storagedir . "/consent_files/" . $ref . "_" . md5($scramble_key . $ref) . ".bin";
 }
+
+/**
+ * Return the attachment filename for an authorised download.
+ *
+ * @param int $consent Consent record reference.
+ * @param int|null $resource Linked resource when downloading from a resource page.
+ * @return string|null Filename, or null for an inaccessible or missing attachment.
+ */
+function consentmanager_download_filename(int $consent, ?int $resource): ?string
+{
+    $sql = 'SELECT c.file AS value FROM consent c';
+    $params = ['i', $consent];
+    if ($resource !== null) {
+        if ($resource <= 0 || !consentmanager_check_write($resource)) {
+            return null;
+        }
+        $sql .= ' JOIN resource_consent rc ON rc.consent = c.ref AND rc.resource = ?';
+        $params = ['i', $resource, 'i', $consent];
+    } elseif (consentmanager_external_immutable($consent)) {
+        if (!consentmanager_check_read()) {
+            return null;
+        }
+    } elseif (!checkperm('a') && !checkperm('cm')) {
+        return null;
+    }
+
+    return ps_value($sql . ' WHERE c.ref = ?', $params, null);
+}

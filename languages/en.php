@@ -1796,8 +1796,6 @@ $lang["php_extension_not_enabled"] = "PHP extension [extension] is not enabled";
 $lang["execution_failed"] = "Unexpected output when executing %command command. Output was '%output'.";  # %command and %output will be replaced, e.g. Execution failed; unexpected output when executing convert command. Output was '[stdout]'.
 $lang["exif_extension"] = "EXIF extension";
 $lang["archiver_utility"] = "Archiver utility";
-$lang["zipcommand_deprecated"] = "Using \$zipcommand is deprecated and replaced by \$collection_download and \$collection_download_settings.";
-$lang["zipcommand_overridden"] = "But please note that \$zipcommand is defined and overridden.";
 $lang["lastscheduledtaskexection"] = "Last scheduled task execution (days)";
 $lang["executecronphp"] = "Relevance matching will not be effective and periodic e-mail reports will not be sent. Ensure <a href='../batch/cron.php'>batch/cron.php</a> is executed at least once daily via a cron job or similar.";
 $lang["shouldbeormore"] = "should be ? or greater"; # E.g. should be 200M or greater
@@ -3565,6 +3563,7 @@ $lang["language-sk"] = "Slovak";
 $lang["language-sv"] = "Swedish";
 $lang["language-sw"] = "Swahili";
 $lang["language-ta"] = "Tamil";
+$lang["language-te"] = "Telugu";
 $lang["language-tl"] = "Filipino";
 $lang["language-th"] = "Thai";
 $lang["language-tr"] = "Turkish";

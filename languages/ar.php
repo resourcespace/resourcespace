@@ -1493,8 +1493,6 @@ $lang['php_extension_not_enabled'] = 'لا يتم تمكين امتداد PHP [e
 $lang['execution_failed'] = 'الناتج غير المتوقع عند تنفيذ أمر %command. كان الناتج \'%output\'.';
 $lang['exif_extension'] = 'امتداد EXIF';
 $lang['archiver_utility'] = 'أداة الأرشفة';
-$lang['zipcommand_deprecated'] = 'استخدام $zipcommand قد تم إهماله واستبداله بـ $collection_download و $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'ولكن يرجى ملاحظة أن $zipcommand معرف ومستبدل.';
 $lang['lastscheduledtaskexection'] = 'تنفيذ المهمة المجدولة الأخير (أيام)';
 $lang['executecronphp'] = 'لن يكون التطابق ذو الصلة فعالًا ولن يتم إرسال تقارير البريد الإلكتروني الدورية. تأكد من تنفيذ <a href=\'../batch/cron.php\'>batch/cron.php</a> مرة واحدة على الأقل يوميًا عبر cron job أو شيء مماثل.';
 $lang['shouldbeormore'] = 'يجب أن يكون أكبر من ؟';
@@ -3492,3 +3490,6 @@ $lang['annotate_annotations_and_comments_label'] = 'التعليقات والت�
 $lang['processing_preview_source'] = 'المورد [resource]: جاري إنشاء معاينات من صورة بحجم [width] × [height]';
 $lang['processing_preview_tiles'] = 'المورد [resource]: تم إنشاء [done] من أصل [total] بلاطات المعاينة';
 $lang['processing_created_preview'] = 'المورد [resource]: تم إنشاء المعاينة \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'تعذر إنشاء ورقة الاتصال، يرجى الاتصال بمسؤول النظام الخاص بك.';
+$lang['language-te'] = 'تيلجو';

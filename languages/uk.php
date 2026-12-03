@@ -1537,8 +1537,6 @@ $lang['php_extension_not_enabled'] = 'Розширення PHP [extension] не 
 $lang['execution_failed'] = 'Неочікуваний результат при виконанні команди %command. Вивід був \'%output\'.';
 $lang['exif_extension'] = 'Розширення EXIF';
 $lang['archiver_utility'] = 'Утиліта архіватора';
-$lang['zipcommand_deprecated'] = 'Використання $zipcommand застаріло і замінено на $collection_download та $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Але зверніть увагу, що $zipcommand визначено та перевизначено.';
 $lang['lastscheduledtaskexection'] = 'Останнє виконання запланованого завдання (дні)';
 $lang['executecronphp'] = 'Відповідність за релевантністю не буде ефективною, і періодичні звіти електронною поштою не будуть надсилатися. Переконайтеся, що <a href=\'../batch/cron.php\'>batch/cron.php</a> виконується принаймні раз на день за допомогою cron-завдання або подібного.';
 $lang['shouldbeormore'] = 'має бути ? або більше';
@@ -3393,3 +3391,7 @@ $lang['annotate_annotations_and_comments_label'] = 'Анотації та ком
 $lang['processing_preview_source'] = 'Ресурс [resource]: Генерація попередніх переглядів із зображення розміром [width] × [height]';
 $lang['processing_preview_tiles'] = 'Ресурс [resource]: Створено [done] із [total] плиток попереднього перегляду';
 $lang['processing_created_preview'] = 'Ресурс [resource]: Створено попередній перегляд \'[name]\'';
+
+$lang['language-te'] = 'Телугу';
+
+$lang['contact_sheet_pdf_failed'] = 'Не вдалося створити контактний лист. Будь ласка, зверніться до адміністратора системи.';

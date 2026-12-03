@@ -3,6 +3,24 @@
 use Montala\ResourceSpace\CommandPlaceholderArg;
 
 /**
+ * Get the loopback address and port shared by the Pest browser server and its clients.
+ *
+ * @return string Server address suitable for PHP's -S option.
+ * @throws InvalidArgumentException If RS_BROWSER_PORT is outside the TCP port range.
+ */
+function get_test_browser_address(): string
+{
+    $port = getenv('RS_BROWSER_PORT');
+    if ($port === false || $port === '') {
+        $port = 8081;
+    } elseif (filter_var($port, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 65535]]) === false) {
+        throw new InvalidArgumentException('RS_BROWSER_PORT must be an integer between 1 and 65535.');
+    }
+
+    return '127.0.0.1:' . (int) $port;
+}
+
+/**
  * Append or clear test configuration overrides.
  *
  * The configuration is appended to the test environment configuration file in between its special markers. This can be

@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'このリクエストは同意を受け�
 $lang["cm_external_status_withdrawn"] = '撤回済み';
 $lang["cm_external_withdrawn_record"] = '同意は撤回されました。この記録は履歴証拠として保持されており、アクティブな同意ではありません。撤回記録：';
 $lang["cm_external_status_active"] = '有効';
+$lang['cm_external_https_required'] = '管理者に外部同意用のHTTPSベースURLを設定するよう依頼してください。';

@@ -1140,8 +1140,6 @@ $lang['noblockedbrowsingoffilestore'] = 'Katalogen ’filestore’ är inte bloc
 $lang['execution_failed'] = 'Ett oväntat svar gavs när %command exekverades. Svaret var: \'%output\'.';
 $lang['exif_extension'] = 'Exif-utökning';
 $lang['archiver_utility'] = 'Arkiveringsverktyg';
-$lang['zipcommand_deprecated'] = '$zipcommand bör inte längre användas. Använd istället $collection_download och $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Notera dock att $zipcommand är definierat men åsidosatt.';
 $lang['lastscheduledtaskexection'] = 'Senaste körning av schemalagda aktiviteter (dagar)';
 $lang['executecronphp'] = 'Sökningar efter liknande material kommer inte att fungera som de ska och schemalagda e-postrapporter kommer inte att skickas. Se till att <a href=\'../batch/cron.php\'>’batch/cron.php’</a> körs åtminstone en gång per dag som ett cron-jobb eller liknande.';
 $lang['shouldbeormore'] = 'Bör vara ? eller mer';
@@ -3483,3 +3481,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Anteckningar och kommentarer
 $lang['processing_preview_source'] = 'Material [resource]: Skapar förhandsvisningar från en bild på [width] × [height]';
 $lang['processing_preview_tiles'] = 'Material [resource]: Skapat [done] av [total] förhandsvisningsrutor';
 $lang['processing_created_preview'] = 'Material [resource]: Skapad förhandsvisning \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Kontaktbladet kunde inte genereras. Vänligen kontakta din systemadministratör.';
+$lang['language-te'] = 'Telugu';

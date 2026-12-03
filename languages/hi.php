@@ -1537,8 +1537,6 @@ $lang['php_extension_not_enabled'] = 'PHP एक्सटेंशन [extension
 $lang['execution_failed'] = '%command कमांड निष्पादित करते समय अप्रत्याशित आउटपुट। आउटपुट था \'%output\'.';
 $lang['exif_extension'] = 'EXIF विस्तार';
 $lang['archiver_utility'] = 'आर्काइव उपयोगिता';
-$lang['zipcommand_deprecated'] = '$zipcommand का उपयोग अब अप्रचलित है और इसे $collection_download और $collection_download_settings द्वारा प्रतिस्थापित किया गया है।';
-$lang['zipcommand_overridden'] = 'लेकिन कृपया ध्यान दें कि $zipcommand परिभाषित और अधिलेखित है।';
 $lang['lastscheduledtaskexection'] = 'अंतिम अनुसूचित कार्य निष्पादन (दिन)';
 $lang['executecronphp'] = 'प्रासंगिकता मिलान प्रभावी नहीं होगा और आवधिक ई-मेल रिपोर्ट नहीं भेजी जाएगी। सुनिश्चित करें कि <a href=\'../batch/cron.php\'>batch/cron.php</a> को कम से कम एक बार दैनिक रूप से क्रोन जॉब या समान के माध्यम से निष्पादित किया जाए।';
 $lang['shouldbeormore'] = 'होना चाहिए ? या अधिक';
@@ -3408,3 +3406,6 @@ $lang['annotate_annotations_and_comments_label'] = 'टिप्पणिया�
 $lang['processing_preview_source'] = 'संसाधन [resource]: [width] × [height] छवि से पूर्वावलोकन बना रहा है';
 $lang['processing_preview_tiles'] = 'संसाधन [resource]: [total] पूर्वावलोकन टाइलों में से [done] बनाए गए';
 $lang['processing_created_preview'] = 'संसाधन [resource]: पूर्वावलोकन \'[name]\' बनाया गया';
+
+$lang['contact_sheet_pdf_failed'] = 'संपर्क पत्रक उत्पन्न नहीं किया जा सका, कृपया अपने सिस्टम व्यवस्थापक से संपर्क करें।';
+$lang['language-te'] = 'तेलुगु';

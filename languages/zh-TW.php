@@ -1689,8 +1689,6 @@ $lang['php_extension_not_enabled'] = 'PHP 擴充功能 [extension] 未啟用';
 $lang['execution_failed'] = '執行 %command 指令時發生意外輸出。輸出為 \'%output\'。';
 $lang['exif_extension'] = 'EXIF 擴充功能';
 $lang['archiver_utility'] = '壓縮工具';
-$lang['zipcommand_deprecated'] = '使用 $zipcommand 已過時，改由 $collection_download 和 $collection_download_settings 取代。';
-$lang['zipcommand_overridden'] = '但請注意 $zipcommand 已被定義並覆寫。';
 $lang['lastscheduledtaskexection'] = '最後排程任務執行時間（天）';
 $lang['executecronphp'] = '相關性匹配將無法生效，且週期性電子郵件報告將不會寄送。請確保透過排程工作或類似方式，每日至少執行一次 <a href=\'..\\/batch\\/cron.php\'>batch\\/cron.php</a>。';
 $lang['shouldbeormore'] = '應為 ? 或更大';
@@ -3389,3 +3387,6 @@ $lang['annotate_annotations_and_comments_label'] = '註解與評論';
 $lang['processing_preview_source'] = '資源 [resource]：正在從 [width] × [height] 影像產生預覽';
 $lang['processing_preview_tiles'] = '資源 [resource]：已建立 [done] / [total] 預覽切片';
 $lang['processing_created_preview'] = '資源 [resource]：已建立預覽「[name]」';
+
+$lang['contact_sheet_pdf_failed'] = '無法生成聯絡表，請聯絡您的系統管理員。';
+$lang['language-te'] = '泰盧固語';

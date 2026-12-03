@@ -1516,8 +1516,6 @@ $lang['php_extension_not_enabled'] = 'L\'extension PHP [extension] n\'est pas ac
 $lang['execution_failed'] = 'Sortie inattendue lors de l\'exécution de la commande %command. La sortie était \'%output\'.';
 $lang['exif_extension'] = 'Extension EXIF';
 $lang['archiver_utility'] = 'Utilitaire d\'archivage';
-$lang['zipcommand_deprecated'] = 'L\'utilisation de $zipcommand est obsolète et remplacée par $collection_download et $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Mais veuillez noter que $zipcommand est défini et remplacé.';
 $lang['lastscheduledtaskexection'] = 'Dernière exécution de tâche planifiée (jours)';
 $lang['executecronphp'] = 'La correspondance de pertinence ne sera pas efficace et les rapports périodiques par e-mail ne seront pas envoyés. Assurez-vous que <a href=\'../batch/cron.php\'>batch/cron.php</a> est exécuté au moins une fois par jour via une tâche cron ou similaire.';
 $lang['shouldbeormore'] = 'Doit être ? ou supérieur';
@@ -3462,3 +3460,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Annotations et commentaires'
 $lang['processing_preview_source'] = 'Ressource [resource] : Génération des aperçus à partir d’une image de [width] × [height]';
 $lang['processing_preview_tiles'] = 'Ressource [resource] : Création de [done] sur [total] vignettes d’aperçu';
 $lang['processing_created_preview'] = 'Ressource [resource] : Aperçu créé \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'La feuille de contact n\'a pas pu être générée, veuillez contacter votre administrateur système.';
+$lang['language-te'] = 'Telugu';

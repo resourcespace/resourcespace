@@ -219,3 +219,5 @@ $lang["cm_external_withdrawn_record"] = '同意已被撤回。此紀錄作為歷
 $lang["cm_external_status_active"] = '有效';
 $lang['plugin-consentmanager-title'] = '同意管理器';
 $lang['plugin-consentmanager-desc'] = '新增管理媒體檔案中主體同意權的功能。';
+
+$lang['cm_external_https_required'] = '請聯絡管理員設定用於外部同意的HTTPS基底URL。';

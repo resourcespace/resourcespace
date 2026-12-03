@@ -1,0 +1,7 @@
+Application errors recorded in the database.
+ref,int(11),
+date,datetime,Date and time the message was logged
+user,int(11),User reference or NULL when no user is available
+page,varchar(255),Page or component that reported the error
+message,longtext,Error note
+details,longtext,Additional diagnostic context

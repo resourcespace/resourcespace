@@ -1485,8 +1485,6 @@ $lang['noblockedbrowsingoffilestore'] = 'Filopbevaringsmappen ser ud til at vær
 $lang['php_extension_not_enabled'] = 'PHP-udvidelsen [extension] er ikke aktiveret';
 $lang['execution_failed'] = 'Uventet output ved udførelse af %command kommando. Output var \'%output\'.';
 $lang['exif_extension'] = 'EXIF-udvidelse';
-$lang['zipcommand_deprecated'] = 'Brug af $zipcommand er forældet og erstattet af $collection_download og $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Men bemærk venligst, at $zipcommand er defineret og overskrevet.';
 $lang['lastscheduledtaskexection'] = 'Seneste planlagte opgaveudførelse (dage)';
 $lang['executecronphp'] = 'Relevansmatching vil ikke være effektiv, og periodiske e-mail-rapporter vil ikke blive sendt. Sørg for, at <a href=\'../batch/cron.php\'>batch/cron.php</a> køres mindst én gang dagligt via en cron-job eller lignende.';
 $lang['shouldbeormore'] = 'skal være ? eller større';
@@ -3455,3 +3453,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Annotationer og kommentarer'
 $lang['processing_preview_source'] = 'Ressource [resource]: Genererer forhåndsvisninger fra et billede på [width] × [height]';
 $lang['processing_preview_tiles'] = 'Ressource [resource]: Oprettet [done] af [total] forhåndsvisningsfliser';
 $lang['processing_created_preview'] = 'Ressource [resource]: Oprettet forhåndsvisning \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Kontaktarket kunne ikke genereres. Kontakt venligst din systemadministrator.';
+$lang['language-te'] = 'Telugu';

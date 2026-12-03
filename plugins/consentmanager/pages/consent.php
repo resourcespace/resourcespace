@@ -15,13 +15,20 @@ if (!function_exists('consentmanager_external_enabled') || !consentmanager_exter
     exit;
 }
 
+try {
+    $portal_url = consentmanager_external_portal_url();
+} catch (RuntimeException $e) {
+    http_response_code(503);
+    exit(escape($lang['cm_external_https_required']));
+}
+
 $token = getval('token', '');
 if ((empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] === 'off') && (int) ($_SERVER['SERVER_PORT'] ?? 0) !== 443) {
     if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
         http_response_code(403);
         exit;
     }
-    redirect(generateURL(consentmanager_external_portal_url(), $_GET));
+    redirect(generateURL($portal_url, $_GET));
 }
 $error = '';
 $declined = false;
@@ -72,7 +79,7 @@ try {
         }
         if (!$declined) {
             // POST/redirect/GET prevents accidental repeated form revisions on refresh.
-            redirect(generateURL(consentmanager_external_portal_url(), ['token' => $token]));
+            redirect(generateURL($portal_url, ['token' => $token]));
         }
     } elseif ($action === 'pdf') {
         $bytes = consentmanager_external_document($token, getval('signed', '') === '1', (int) getval('revision', 0));

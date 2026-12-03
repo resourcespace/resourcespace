@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Cette demande n\'accepte plus de consente
 $lang["cm_external_status_withdrawn"] = 'Retiré';
 $lang["cm_external_withdrawn_record"] = 'Le consentement a été retiré. Cet enregistrement est conservé comme preuve historique et ne constitue pas un consentement actif. Retrait enregistré :';
 $lang["cm_external_status_active"] = 'Actif';
+$lang['cm_external_https_required'] = 'Demandez à votre administrateur de configurer une URL de base HTTPS pour le consentement externe.';

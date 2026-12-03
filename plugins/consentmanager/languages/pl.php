@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'To żądanie nie akceptuje już zgody. Ut
 $lang["cm_external_status_withdrawn"] = 'Wycofane';
 $lang["cm_external_withdrawn_record"] = 'Zgoda została wycofana. Ten rekord jest przechowywany jako dowód historyczny i nie stanowi aktywnej zgody. Wycofanie zarejestrowane:';
 $lang["cm_external_status_active"] = 'Aktywne';
+$lang['cm_external_https_required'] = 'Poproś administratora o skonfigurowanie podstawowego adresu URL HTTPS dla zewnętrznej zgody.';

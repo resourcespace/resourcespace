@@ -636,7 +636,7 @@ function HookSimplesamlAllReplaceheadernav1anon()
         return false;
     }
 
-    global $baseurl, $lang, $contact_link, $simplesaml_prefer_standard_login, $simplesaml_site_block, $simplesaml_allow_standard_login, $simplesaml_login;
+    global $baseurl, $lang, $simplesaml_prefer_standard_login, $simplesaml_site_block, $simplesaml_allow_standard_login, $simplesaml_login;
 
     // Don't show any link if signed in via SAML already and standard logins have been disabled
     if (!$simplesaml_allow_standard_login && !$simplesaml_login && simplesaml_is_authenticated()) {

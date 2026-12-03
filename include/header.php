@@ -321,6 +321,7 @@ $page_title = get_page_title($pagename, pluginname());
                     </div>
 
                 <?php
+                $show_admin_menu = false;
                 if (
                     isset($username)
                     && !in_array($pagename, $not_authenticated_pages)
@@ -351,7 +352,8 @@ $page_title = get_page_title($pagename, pluginname());
                                 <?php
                             }
                         } else {
-                            if (checkperm("t") && ($useracceptedterms == 1 || !$terms_login)) { ?>
+                            $show_admin_menu = checkperm("t") && ($useracceptedterms == 1 || !$terms_login);
+                            if ($show_admin_menu) { ?>
                                 <a
                                     id="admin-menu-toggle"
                                     class="get-menu-content"
@@ -417,7 +419,7 @@ $page_title = get_page_title($pagename, pluginname());
                 </div>
 
 
-                <?php if (checkperm("t") && ($useracceptedterms == 1 || !$terms_login)) { ?>
+                <?php if ($show_admin_menu) { ?>
                     <?php include __DIR__ . "/admin_megamenu.php"; ?>
                 <?php } ?>
 

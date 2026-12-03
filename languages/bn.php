@@ -1541,8 +1541,6 @@ $lang['php_extension_not_enabled'] = 'PHP এক্সটেনশন [extension
 $lang['execution_failed'] = '%command কমান্ডটি কার্যকর করার সময় অপ্রত্যাশিত আউটপুট। আউটপুট ছিল \'%output\'.';
 $lang['exif_extension'] = 'EXIF এক্সটেনশন';
 $lang['archiver_utility'] = 'আর্কাইভার ইউটিলিটি';
-$lang['zipcommand_deprecated'] = '$zipcommand ব্যবহার করা অপ্রচলিত এবং $collection_download এবং $collection_download_settings দ্বারা প্রতিস্থাপিত হয়েছে।';
-$lang['zipcommand_overridden'] = 'তবে দয়া করে লক্ষ্য করুন যে $zipcommand সংজ্ঞায়িত এবং ওভাররাইড করা হয়েছে।';
 $lang['lastscheduledtaskexection'] = 'সর্বশেষ নির্ধারিত কাজের সম্পাদন (দিন)';
 $lang['executecronphp'] = 'প্রাসঙ্গিকতা মেলানো কার্যকর হবে না এবং পর্যায়ক্রমিক ই-মেইল রিপোর্ট পাঠানো হবে না। নিশ্চিত করুন <a href=\'../batch/cron.php\'>batch/cron.php</a> যেন প্রতিদিন অন্তত একবার ক্রন জব বা অনুরূপ মাধ্যমে কার্যকর হয়।';
 $lang['shouldbeormore'] = 'হওয়া উচিত ? বা তার বেশি';
@@ -3393,3 +3391,6 @@ $lang['annotate_annotations_and_comments_label'] = 'অ্যানোটেশ�
 $lang['processing_preview_source'] = 'রিসোর্স [resource]: [width] × [height] মাপের একটি ছবি থেকে প্রিভিউ তৈরি করা হচ্ছে';
 $lang['processing_preview_tiles'] = 'রিসোর্স [resource]: [total] প্রিভিউ টাইলের মধ্যে [done] তৈরি হয়েছে';
 $lang['processing_created_preview'] = 'রিসোর্স [resource]: প্রিভিউ \'[name]\' তৈরি হয়েছে';
+
+$lang['contact_sheet_pdf_failed'] = 'কন্টাক্ট শীট তৈরি করা যায়নি, অনুগ্রহ করে আপনার সিস্টেম প্রশাসকের সাথে যোগাযোগ করুন।';
+$lang['language-te'] = 'টেলুগু';

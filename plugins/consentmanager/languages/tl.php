@@ -219,3 +219,5 @@ $lang["cm_external_withdrawn_record"] = 'Inalis na ang pahintulot. Ang rekord na
 $lang["cm_external_status_active"] = 'Aktibo';
 $lang['plugin-consentmanager-title'] = 'Tagapamahala ng Pahintulot';
 $lang['plugin-consentmanager-desc'] = 'Nagdaragdag ng kakayahan upang pamahalaan ang pahintulot na ibinigay ng mga paksa na tampok sa iyong mga media file.';
+
+$lang['cm_external_https_required'] = 'Hilingin sa iyong administrador na i-configure ang isang HTTPS base URL para sa panlabas na pahintulot.';

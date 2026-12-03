@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'Această solicitare nu mai acceptă consi
 $lang["cm_external_status_withdrawn"] = 'Retras';
 $lang["cm_external_withdrawn_record"] = 'Consimțământul a fost retras. Această înregistrare este păstrată ca dovadă istorică și nu reprezintă un consimțământ activ. Retragerea înregistrată:';
 $lang["cm_external_status_active"] = 'Activ';
+$lang['cm_external_https_required'] = 'Rugați administratorul să configureze o adresă URL de bază HTTPS pentru consimțământ extern.';

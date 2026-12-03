@@ -1521,8 +1521,6 @@ $lang['php_extension_not_enabled'] = 'A PHP kiterjesztés [extension] nincs enge
 $lang['execution_failed'] = 'Váratlan kimenet a %command parancs végrehajtásakor. A kimenet: \'%output\'.';
 $lang['exif_extension'] = 'EXIF kiterjesztés';
 $lang['archiver_utility'] = 'Archiver segédprogram';
-$lang['zipcommand_deprecated'] = 'A $zipcommand használata elavult, és a $collection_download és a $collection_download_settings váltotta fel.';
-$lang['zipcommand_overridden'] = 'De kérlek, vedd figyelembe, hogy a $zipcommand definiálva van és felül van írva.';
 $lang['lastscheduledtaskexection'] = 'Utolsó ütemezett feladat végrehajtás (napok)';
 $lang['executecronphp'] = 'A relevancia egyeztetés nem lesz hatékony, és időszakos e-mail jelentések nem lesznek küldve. Biztosítsd, hogy a <a href=\'../batch/cron.php\'>batch/cron.php</a> legalább naponta egyszer végrehajtásra kerüljön egy cron feladat vagy hasonló segítségével.';
 $lang['shouldbeormore'] = 'kellene ? vagy nagyobb';
@@ -3394,3 +3392,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Megjegyzések és hozzászó
 $lang['processing_preview_source'] = 'Erőforrás [resource]: Előnézetek készítése egy [width] × [height] képből';
 $lang['processing_preview_tiles'] = 'Erőforrás [resource]: Elkészült [done] / [total] előnézeti csempe';
 $lang['processing_created_preview'] = 'Erőforrás [resource]: Elkészült előnézet \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'A kontaktlap nem generálható, kérjük, lépjen kapcsolatba a rendszergazdával.';
+$lang['language-te'] = 'Telugu';

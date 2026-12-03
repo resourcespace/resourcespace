@@ -220,3 +220,4 @@ $lang["cm_external_request_closed"] = 'هذا الطلب لم يعد يقبل ا
 $lang["cm_external_status_withdrawn"] = 'تم السحب';
 $lang["cm_external_withdrawn_record"] = 'تم سحب الموافقة. يتم الاحتفاظ بهذا السجل كدليل تاريخي وليس موافقة نشطة. تم تسجيل السحب:';
 $lang["cm_external_status_active"] = 'نشط';
+$lang['cm_external_https_required'] = 'اطلب من المسؤول تكوين عنوان URL أساسي HTTPS للموافقة الخارجية.';

@@ -1600,8 +1600,6 @@ $lang["php_extension_not_enabled"] = 'پێکەوەکردنی PHP [extension] چ�
 $lang["execution_failed"] = 'هەڵەی نەگەرەکی کەوتنە سەر %command. ئەنجامەکە بوو \'%output\'.';
 $lang["exif_extension"] = 'پێکەوەکردنی EXIF';
 $lang["archiver_utility"] = 'کارەساتی ئەڕشیڤەر';
-$lang["zipcommand_deprecated"] = 'بەکاربردنی $zipcommand پێشنیار نەکراوە و لە شوێنەکەدا لە $collection_download و $collection_download_settings بەکار دەهێنرێت.';
-$lang["zipcommand_overridden"] = 'بەڵام تکایە سەرنج بدە کە $zipcommand دیاری کراوە و لەسەرەوە دەکرێت.';
 $lang["lastscheduledtaskexection"] = 'کەوتنە سەر کارە سەرەکییەکان کە پێشتر دیاری کراوە (ڕۆژەکان)';
 $lang["executecronphp"] = 'پەیوەندیدانی پێویست بەکار ناهێنێت و ڕاپۆرتەکانی ئیمەیڵی کە پێویستە بەردەوام بکرێن. دڵنیابە کە <a href=\'..\\/batch\\/cron.php\'>batch\\/cron.php<\\/a> لە کاتی هەر رۆژێک بە شێوەیەکی کەم جار بەکار دەهێنرێت لە ڕێگەی کارەساتی cron یان وەک ئەوە.';
 $lang["shouldbeormore"] = 'پێویستە ? یان زیاتر بێت';
@@ -3387,3 +3385,6 @@ $lang['annotate_annotations_and_comments_label'] = 'تێبینی و لێدوان
 $lang['processing_preview_source'] = 'سەرچاوە [resource]: دروستکردنی پێشبینینەکان لە وێنەی [width] × [height]';
 $lang['processing_preview_tiles'] = 'سەرچاوە [resource]: دروستکردنی [done] لە [total] تایلە پێشبینینەکان';
 $lang['processing_created_preview'] = 'سەرچاوە [resource]: پێشبینینی \'[name]\' دروستکرا';
+
+$lang['contact_sheet_pdf_failed'] = 'پەڕگەی پەیوەندیدار ناتوانرێت دروست بکرێت، تکایە پەیوەندی بە بەڕێوەبەرە سیستەمەکەت بکە.';
+$lang['language-te'] = 'Telugu';

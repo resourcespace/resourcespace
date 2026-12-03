@@ -1587,8 +1587,6 @@ $lang['php_extension_not_enabled'] = 'PHP දිගුව [extension] සක්�
 $lang['execution_failed'] = '%command විධානය ක්‍රියාත්මක කිරීමේදී අපේක්ෂිත නොවන ප්‍රතිදානයක් ලැබුණි. ප්‍රතිදානය \'%output\' විය.';
 $lang['exif_extension'] = 'EXIF දිගුව';
 $lang['archiver_utility'] = 'සංරක්ෂක උපකරණය';
-$lang['zipcommand_deprecated'] = '$zipcommand භාවිතය අත්හැරී $collection_download සහ $collection_download_settings විසින් ප්‍රතිස්ථාපිත විය.';
-$lang['zipcommand_overridden'] = 'නමුත් කරුණාකර සලකන්න $zipcommand නිර්වචනය කර ඇති අතර අධිකාරි කර ඇත.';
 $lang['lastscheduledtaskexection'] = 'අවසන් නියමිත කාර්ය ක්‍රියාත්මක කිරීම (දින)';
 $lang['shouldbeormore'] = '? හෝ ඉහළ විය යුතුය';
 $lang['config_file'] = '(සැකසුම: %file)';
@@ -3463,3 +3461,6 @@ $lang['annotate_annotations_and_comments_label'] = 'සටහන් සහ අ�
 $lang['processing_preview_source'] = 'සම්පත [resource]: [width] × [height] රූපයකින් පෙරදසුන් ජනනය කිරීම';
 $lang['processing_preview_tiles'] = 'සම්පත [resource]: පෙරදසුන් ටයිල් [done] / [total] නිර්මාණය කරන ලදි';
 $lang['processing_created_preview'] = 'සම්පත [resource]: පෙරදසුන \'[name]\' නිර්මාණය කරන ලදි';
+
+$lang['contact_sheet_pdf_failed'] = 'සම්බන්ධතා පත්‍රිකාව ජනනය කළ නොහැකි විය, කරුණාකර ඔබගේ පද්ධති පරිපාලකයා අමතන්න.';
+$lang['language-te'] = 'තෙළుగు';

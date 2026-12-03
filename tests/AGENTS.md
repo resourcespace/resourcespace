@@ -78,7 +78,8 @@ Guidelines with `composer test:unit -- --filter=BrandGuidelinesTest`.
 
 The browser runner provisions the environment, starts its own PHP server at
 `127.0.0.1:8081`, checks readiness and stops that server on exit. It cleans up on
-success and preserves the environment on failure. Server diagnostics are in
+success and preserves the environment on failure. To use a different port, run
+`RS_BROWSER_PORT=8091 composer test:browser`. Server diagnostics are in
 `tests/.runtime/php-server.log`; check for sensitive data before sharing logs.
 
 Use `--nosetup` only after confirming that a suitable test environment exists.

@@ -220,3 +220,5 @@ $lang["cm_external_withdrawn_record"] = 'ਸਹਿਮਤੀ ਵਾਪਸ ਲੈ 
 $lang["cm_external_status_active"] = 'ਸਰਗਰਮ';
 $lang['plugin-consentmanager-title'] = 'ਸਹਿਮਤੀ ਪ੍ਰਬੰਧਕ';
 $lang['plugin-consentmanager-desc'] = 'ਤੁਹਾਡੇ ਮੀਡੀਆ ਫਾਈਲਾਂ ਵਿੱਚ ਦਰਸਾਏ ਗਏ ਵਿਸ਼ਿਆਂ ਵੱਲੋਂ ਦਿੱਤੀ ਗਈ ਸਹਿਮਤੀ ਨੂੰ ਪ੍ਰਬੰਧਿਤ ਕਰਨ ਦੀ ਸਮਰੱਥਾ ਜੋੜਦਾ ਹੈ।';
+
+$lang['cm_external_https_required'] = 'ਆਪਣੇ ਪ੍ਰਸ਼ਾਸਕ ਨੂੰ ਬਾਹਰੀ ਸਹਿਮਤੀ ਲਈ HTTPS ਬੇਸ URL ਸੰਰਚਿਤ ਕਰਨ ਲਈ ਕਹੋ।';

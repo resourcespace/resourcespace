@@ -7,7 +7,9 @@ if (PHP_SAPI !== 'cli' || empty($argv[1]) || !extension_loaded('curl')) {
     exit(1);
 }
 
-$request = curl_init('http://127.0.0.1:8081/__rs_browser_ready');
+require_once dirname(__DIR__, 2) . '/include/test_functions.php';
+
+$request = curl_init('http://' . get_test_browser_address() . '/__rs_browser_ready');
 curl_setopt_array($request, [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_CONNECTTIMEOUT_MS => 250,

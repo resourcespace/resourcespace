@@ -1536,8 +1536,6 @@ $lang['php_extension_not_enabled'] = 'PHP توسیع [extension] فعال نہی
 $lang['execution_failed'] = '%command کمانڈ کو چلاتے وقت غیر متوقع آؤٹ پٹ۔ آؤٹ پٹ \'%output\' تھا۔';
 $lang['exif_extension'] = 'ایکس آئی ایف توسیع';
 $lang['archiver_utility'] = 'آرکائیور یوٹیلیٹی';
-$lang['zipcommand_deprecated'] = '$zipcommand کا استعمال متروک ہو چکا ہے اور اس کی جگہ $collection_download اور $collection_download_settings نے لے لی ہے۔';
-$lang['zipcommand_overridden'] = 'لیکن براہ کرم نوٹ کریں کہ $zipcommand کی وضاحت کی گئی ہے اور اسے اووررائیڈ کیا گیا ہے۔';
 $lang['lastscheduledtaskexection'] = 'آخری شیڈول شدہ کام کی تکمیل (دن)';
 $lang['executecronphp'] = 'موزونیت کی مطابقت مؤثر نہیں ہوگی اور وقفے وقفے سے ای میل رپورٹس نہیں بھیجی جائیں گی۔ یقینی بنائیں کہ <a href=\'../batch/cron.php\'>batch/cron.php</a> کو کم از کم روزانہ ایک بار کرون جاب یا اسی طرح کے ذریعے چلایا جائے۔';
 $lang['shouldbeormore'] = 'ہونا چاہیے ؟ یا زیادہ';
@@ -3402,3 +3400,6 @@ $lang['annotate_annotations_and_comments_label'] = 'تشریحات اور تبص
 $lang['processing_preview_source'] = 'وسیلہ [resource]: [width] × [height] تصویر سے پیش نظارے تیار کیے جا رہے ہیں';
 $lang['processing_preview_tiles'] = 'وسیلہ [resource]: [total] پیش نظارے کے ٹائلز میں سے [done] بنائے گئے';
 $lang['processing_created_preview'] = 'وسیلہ [resource]: پیش نظارہ \'[name]\' بنایا گیا';
+
+$lang['contact_sheet_pdf_failed'] = 'رابطہ شیٹ تیار نہیں کی جا سکی، براہ کرم اپنے نظام کے منتظم سے رابطہ کریں۔';
+$lang['language-te'] = 'تلگو';

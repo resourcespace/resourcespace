@@ -1551,8 +1551,6 @@ $lang['php_extension_not_enabled'] = 'Sambungan PHP [extension] tidak diaktifkan
 $lang['execution_failed'] = 'Keluaran yang tidak dijangka semasa melaksanakan arahan %command. Keluaran adalah \'%output\'.';
 $lang['exif_extension'] = 'Sambungan EXIF';
 $lang['archiver_utility'] = 'Utiliti Arkiver';
-$lang['zipcommand_deprecated'] = 'Menggunakan $zipcommand adalah tidak disarankan dan digantikan dengan $collection_download dan $collection_download_settings.';
-$lang['zipcommand_overridden'] = 'Tetapi sila ambil perhatian bahawa $zipcommand telah ditakrifkan dan ditimpa.';
 $lang['lastscheduledtaskexection'] = 'Pelaksanaan tugas yang dijadualkan terakhir (hari)';
 $lang['executecronphp'] = 'Padanan relevansi tidak akan berkesan dan laporan e-mel berkala tidak akan dihantar. Pastikan <a href=\'../batch/cron.php\'>batch/cron.php</a> dilaksanakan sekurang-kurangnya sekali sehari melalui tugas cron atau yang serupa.';
 $lang['shouldbeormore'] = 'seharusnya ? atau lebih besar';
@@ -3390,3 +3388,6 @@ $lang['annotate_annotations_and_comments_label'] = 'Anotasi & komen';
 $lang['processing_preview_source'] = 'Sumber [resource]: Menjana pratonton daripada imej [width] × [height]';
 $lang['processing_preview_tiles'] = 'Sumber [resource]: Telah mencipta [done] daripada [total] jubin pratonton';
 $lang['processing_created_preview'] = 'Sumber [resource]: Telah mencipta pratonton \'[name]\'';
+
+$lang['contact_sheet_pdf_failed'] = 'Lembaran kenalan tidak dapat dijana, Sila hubungi pentadbir sistem anda.';
+$lang['language-te'] = 'Telugu';
