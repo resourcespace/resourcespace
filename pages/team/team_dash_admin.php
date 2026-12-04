@@ -189,7 +189,7 @@ include "../../include/header.php";
                         title:'<?php echo escape($lang["dashtiledelete"]); ?>',
                         modal: true,
                         resizable: false,
-                        dialogClass: 'delete-dialog no-close',
+                        classes: {'ui-dialog': 'ui-corner-all delete-dialog no-close'},
                         buttons: {
                             "<?php echo escape($lang['confirmdefaultdashtiledelete']); ?>": function() {
                                 jQuery(this).dialog("close");
@@ -207,7 +207,7 @@ include "../../include/header.php";
                     title:'<?php echo escape($lang["dashtiledelete"]); ?>',
                     modal: true,
                     resizable: false,
-                    dialogClass: 'confirm-dialog no-close',
+                    classes: {'ui-dialog': 'ui-corner-all confirm-dialog no-close'},
                     buttons: {
                         "<?php echo escape($lang['confirmdefaultdashtiledelete']); ?>": function() {processTileChange(tile,true); jQuery(this).dialog( "close" );},
                         "<?php echo escape($lang['cancel']); ?>":  function() { jQuery(".tilecheck[value="+tile+"]").prop('checked', true); jQuery(this).dialog('close'); }

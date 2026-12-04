@@ -11,7 +11,7 @@
 | `manual` | Visual judgement, a native desktop feature or an external action still needs a manual check. |
 | `context` | Heading, setup text or cross-reference. |
 
-Of **791 actionable rows**, **637 (80.5%)** have full or partial automated evidence. 315 are fully verified and 322 are partial. The baseline was 525/791 (66.4%). The 80% threshold is 633 rows. Of the 112 newly covered rows, 103 cite Pest integration tests and nine cite Chromium tests for the CSV wizard and message selection.
+Of **791 actionable rows**, **642 (81.2%)** have full or partial automated evidence. **354 (44.8%)** are fully verified and 288 are partial. On 24 November the catalogue recorded 315 fully verified and 322 partial scenarios.
 
 ## Coverage by area
 
@@ -32,23 +32,23 @@ The checkout's standalone Playwright workflow runs the example spec against the 
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1 | 2 | 0 | 1 | 0 | 5 |
 | 2 | 37 | 0 | 3 | 1 | 3 |
-| 3 | 6 | 0 | 10 | 0 | 0 |
-| 4 | 27 | 0 | 43 | 15 | 0 |
-| 5 | 22 | 0 | 35 | 11 | 0 |
+| 3 | 13 | 0 | 3 | 0 | 0 |
+| 4 | 36 | 0 | 35 | 14 | 0 |
+| 5 | 29 | 0 | 31 | 8 | 0 |
 | 6 | 4 | 0 | 27 | 6 | 0 |
 | 7 | 17 | 0 | 19 | 12 | 1 |
-| 8 | 58 | 0 | 49 | 6 | 1 |
+| 8 | 67 | 0 | 41 | 5 | 1 |
 | 9 | 15 | 0 | 15 | 7 | 1 |
 | 10 | 7 | 0 | 7 | 8 | 1 |
-| 11 | 73 | 0 | 61 | 23 | 30 |
+| 11 | 75 | 0 | 59 | 23 | 30 |
 | 12 | 6 | 0 | 1 | 3 | 0 |
 | 13 | 8 | 0 | 4 | 4 | 0 |
 | 14 | 3 | 0 | 3 | 0 | 0 |
 | 15 | 2 | 0 | 2 | 1 | 0 |
 | 16 | 4 | 0 | 4 | 0 | 1 |
 | 17 | 0 | 0 | 0 | 0 | 1 |
-| 18 | 2 | 0 | 2 | 0 | 0 |
-| 19 | 6 | 0 | 9 | 2 | 0 |
+| 18 | 3 | 0 | 1 | 0 | 0 |
+| 19 | 10 | 0 | 5 | 2 | 0 |
 | 20 | 1 | 0 | 2 | 0 | 0 |
 | 21 | 4 | 0 | 3 | 0 | 1 |
 | 22 | 1 | 0 | 5 | 2 | 0 |
@@ -69,9 +69,9 @@ Headings and setup rows are listed in the CSV and excluded from these totals.
 
 | Layer | Rows with cited evidence | Verified existing | Verified new | Partially verified |
 | --- | ---: | ---: | ---: | ---: |
-| browser | 112 | 47 | 41 | 24 |
+| browser | 124 | 47 | 55 | 22 |
 | environment matrix | 2 | 0 | 1 | 1 |
-| integration | 523 | 0 | 226 | 296 |
+| integration | 516 | 0 | 251 | 264 |
 | manual | 0 | 0 | 0 | 0 |
 | unit | 1 | 0 | 0 | 1 |
 

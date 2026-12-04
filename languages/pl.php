@@ -3460,3 +3460,51 @@ $lang['processing_created_preview'] = 'Zasób [resource]: Utworzono podgląd \'[
 
 $lang['contact_sheet_pdf_failed'] = 'Nie można wygenerować arkusza kontaktowego, skontaktuj się z administratorem systemu.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Cała konfiguracja';
+
+$lang['job_filter_active_and_failed'] = 'Aktywne i nieudane';
+$lang['download_log_csv'] = 'Pobierz CSV';
+$lang['log_export_ready'] = 'Eksport dziennika jest gotowy do pobrania.';
+$lang['log_export_access_changed'] = 'Eksport dziennika [jobnumber] został zatrzymany, ponieważ zmieniły się uprawnienia Twojego konta lub dziennika. Jeśli nadal masz dostęp, poproś o nowy eksport.';
+$lang['log_export_worker_account'] = 'Eksport dziennika [jobnumber] nie powiódł się, ponieważ pracownik używał innego konta niż serwer WWW. Poproś administratora o uruchomienie pracownika jako konto usługi sieciowej.';
+$lang['log_export_file_unreadable'] = 'Plik CSV dla eksportu dziennika [jobnumber] istnieje, ale serwer WWW nie może go odczytać. Poproś administratora o sprawdzenie właściciela i uprawnień.';
+$lang['log_export_storage_failed'] = 'Eksport dziennika [jobnumber] nie powiódł się, ponieważ pracownik nie mógł utworzyć pliku CSV w katalogu pobierania. Poproś administratora o sprawdzenie dostępu do zapisu i uruchomienie pracownika jako konto usługi sieciowej.';
+$lang['log_export_failed'] = 'Nie można przygotować eksportu dziennika.';
+$lang['log_export_limit'] = 'Ten eksport przekracza limit natychmiastowego pobierania. Wybierz krótszy zakres dat lub poproś administratora o włączenie zadań w tle.';
+$lang['log_export_dates'] = 'Wprowadź prawidłowy zakres dat. Data końcowa musi być równa lub późniejsza niż data początkowa.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Przeglądaj przesłane partie w trybie Edytuj jako arkusz';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Dotyczy sytuacji, gdy metadane są dodawane po przesłaniu. Pojedyncze zasoby i partie przekraczające limit Edytuj jako arkusz otwierają się w standardowym edytorze.';
+$lang['edit_as_sheet'] = 'Edytuj jako arkusz';
+$lang['systemconfig_collection_sheet_page_size'] = 'Rozmiar strony w trybie Edytuj jako arkusz (zasoby)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Maksymalny rozmiar kolekcji dla trybu Edytuj jako arkusz';
+$lang['sheet_skipped'] = 'Pominięto zasoby, ponieważ nie można ich edytować lub wyświetlić: [count].';
+$lang['sheet_no_editable_resources'] = 'W tej kolekcji nie ma zasobów, które możesz edytować.';
+$lang['sheet_limit'] = 'Ta kolekcja przekracza limit Edytuj jako arkusz wynoszący [count]. Użyj opcji Edytuj wszystkie zasoby, jeśli jest dostępna.';
+$lang['sheet_bulk_limit'] = 'Opcja Ustaw dla wszystkich obsługuje kolekcje do [count] zasobów. Dla większych kolekcji użyj opcji Edytuj wszystkie zasoby, jeśli jest dostępna.';
+$lang['sheet_bulk_unavailable'] = 'Opcja Ustaw dla wszystkich wymaga dostępu do edycji każdego zasobu w kolekcji.';
+$lang['sheet_bulk_no_targets'] = 'Żaden inny zasób w tej kolekcji nie używa tego pola.';
+$lang['sheet_bulk_field_unavailable'] = 'To pole nie może być edytowane dla zasobu [resource].';
+$lang['sheet_locked_resources'] = 'Zasoby zablokowane przez innych użytkowników ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Dodatkowe zablokowane zasoby: [count].';
+$lang['sheet_bulk_saving'] = 'Aktualizowanie kolekcji. Proszę czekać na przetworzenie wszystkich zasobów.';
+$lang['sheet_cell_unavailable'] = 'To pole nie może być edytowane dla tego zasobu.';
+$lang['sheet_resource_unavailable'] = 'Ten zasób nie może być edytowany z tego arkusza.';
+$lang['sheet_read_only'] = 'Edycja jest niedostępna, gdy system jest w trybie tylko do odczytu.';
+$lang['sheet_finish_upload_review'] = 'Zakończ przegląd przesłanych plików';
+$lang['sheet_review_one_at_a_time'] = 'Przeglądaj po jednym zasobie naraz';
+$lang['sheet_edit_field'] = 'Edytuj [field] w zasobie [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Edytuj [field] w zasobie [resource] w nowej karcie';
+$lang['sheet_saving'] = 'Zapisywanie…';
+$lang['sheet_saved'] = 'Zapisano';
+$lang['sheet_set_all'] = 'Ustaw dla wszystkich?';
+$lang['sheet_set_all_confirm_single'] = 'Zastąpić istniejącą wartość w 1 innym zasobie używającym tego pola?';
+$lang['sheet_set_all_confirm'] = 'Zastąpić istniejącą wartość w [count] innych zasobach używających tego pola, w tym na innych stronach?';
+$lang['sheet_set_all_complete'] = 'Pole zaktualizowane we wszystkich pasujących zasobach w kolekcji.';
+$lang['sheet_failed'] = 'Nie zapisano. Sprawdź wartość i spróbuj ponownie.';
+
+$lang['mcp_consent_title'] = 'Połącz z ResourceSpace';
+$lang['mcp_client_identity'] = 'Tożsamość klienta:';
+$lang['mcp_redirect_host'] = 'Powrót do:';
+$lang['mcp_consent_text'] = 'Czy zezwolić %client na wyszukiwanie, przeglądanie metadanych oraz pobieranie oryginałów i alternatyw zgodnie z Twoimi uprawnieniami w ResourceSpace?';

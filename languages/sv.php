@@ -3484,3 +3484,51 @@ $lang['processing_created_preview'] = 'Material [resource]: Skapad förhandsvisn
 
 $lang['contact_sheet_pdf_failed'] = 'Kontaktbladet kunde inte genereras. Vänligen kontakta din systemadministratör.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'All konfiguration';
+
+$lang['job_filter_active_and_failed'] = 'Aktiva och misslyckade';
+$lang['download_log_csv'] = 'Ladda ner CSV';
+$lang['log_export_ready'] = 'Din loggexport är klar för nedladdning.';
+$lang['log_export_access_changed'] = 'Loggexport [jobnumber] stoppades eftersom ditt konto eller loggtillstånd ändrades. Begär en ny export om du fortfarande har åtkomst.';
+$lang['log_export_worker_account'] = 'Loggexport [jobnumber] misslyckades eftersom arbetaren använde ett annat konto än webbservern. Be en administratör köra arbetaren som webbserverns konto.';
+$lang['log_export_file_unreadable'] = 'CSV-filen för loggexport [jobnumber] finns, men webbservern kan inte läsa den. Be en administratör kontrollera ägarskap och behörigheter.';
+$lang['log_export_storage_failed'] = 'Loggexport [jobnumber] misslyckades eftersom arbetaren inte kunde skapa CSV-filen i nedladdningsmappen. Be en administratör kontrollera skrivbehörighet och köra arbetaren som webbserverns konto.';
+$lang['log_export_failed'] = 'Loggexporten kunde inte förberedas.';
+$lang['log_export_limit'] = 'Denna export överskrider gränsen för omedelbar nedladdning. Välj ett kortare datumintervall eller be en administratör aktivera bakgrundsjobb.';
+$lang['log_export_dates'] = 'Ange ett giltigt datumintervall. Slutdatum måste vara samma eller efter startdatum.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Granska uppladdade batchar i Redigera som tabell';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Gäller när metadata läggs till efter uppladdning. Enskilda resurser och batchar över gränsen för Redigera som tabell öppnas i standardredigeraren.';
+$lang['edit_as_sheet'] = 'Redigera som tabell';
+$lang['systemconfig_collection_sheet_page_size'] = 'Sidstorlek för Redigera som tabell (resurser)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Maximal samlingsstorlek för Redigera som tabell';
+$lang['sheet_skipped'] = 'Resurser utelämnade eftersom de inte kan redigeras eller visas: [count].';
+$lang['sheet_no_editable_resources'] = 'Det finns inga resurser du kan redigera i denna samling.';
+$lang['sheet_limit'] = 'Denna samling överskrider gränsen för Redigera som tabell på [count]. Använd Redigera alla resurser när det är tillgängligt.';
+$lang['sheet_bulk_limit'] = 'Funktionen Sätt för alla stöder samlingar med upp till [count] resurser. För större samlingar, använd Redigera alla resurser när det är tillgängligt.';
+$lang['sheet_bulk_unavailable'] = 'Funktionen Sätt för alla kräver redigeringsåtkomst till varje resurs i samlingen.';
+$lang['sheet_bulk_no_targets'] = 'Inga andra resurser i denna samling använder detta fält.';
+$lang['sheet_bulk_field_unavailable'] = 'Detta fält kan inte redigeras på resurs [resource].';
+$lang['sheet_locked_resources'] = 'Resurser låsta av andra användare ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Ytterligare låsta resurser: [count].';
+$lang['sheet_bulk_saving'] = 'Uppdaterar samlingen. Vänta tills alla resurser har bearbetats.';
+$lang['sheet_cell_unavailable'] = 'Detta fält kan inte redigeras för denna resurs.';
+$lang['sheet_resource_unavailable'] = 'Denna resurs kan inte redigeras från detta blad.';
+$lang['sheet_read_only'] = 'Redigering är inte tillgänglig medan systemet är i skrivskyddat läge.';
+$lang['sheet_finish_upload_review'] = 'Avsluta granskning av uppladdningar';
+$lang['sheet_review_one_at_a_time'] = 'Granska en resurs i taget';
+$lang['sheet_edit_field'] = 'Redigera [field] på resurs [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Redigera [field] på resurs [resource] i en ny flik';
+$lang['sheet_saving'] = 'Sparar…';
+$lang['sheet_saved'] = 'Sparad';
+$lang['sheet_set_all'] = 'Ange för alla?';
+$lang['sheet_set_all_confirm_single'] = 'Ersätt det befintliga värdet på 1 annan resurs som använder detta fält?';
+$lang['sheet_set_all_confirm'] = 'Ersätt det befintliga värdet på [count] andra resurser som använder detta fält, inklusive eventuella på andra sidor?';
+$lang['sheet_set_all_complete'] = 'Fältet uppdaterades på alla matchande resurser i samlingen.';
+$lang['sheet_failed'] = 'Ej sparad. Kontrollera värdet och försök igen.';
+
+$lang['mcp_consent_title'] = 'Anslut till ResourceSpace';
+$lang['mcp_client_identity'] = 'Klientidentitet:';
+$lang['mcp_redirect_host'] = 'Återgå till:';
+$lang['mcp_consent_text'] = 'Tillåt %client att söka, visa metadata och ladda ner original och alternativ med dina ResourceSpace-behörigheter?';

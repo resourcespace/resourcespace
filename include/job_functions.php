@@ -129,7 +129,7 @@ function job_queue_delete($ref)
  * Gets a list of offline jobs
  *
  * @param  string $type         Job type, can be a comma separated list of job types
- * @param  string $status       Job status - see definitions.php
+ * @param  int|string $status   Job status, -1 for all, or JOB_FILTER_ACTIVE_AND_FAILED.
  * @param  int    $user         Job user
  * @param  string $job_code     Unique job code
  * @param  string $job_order_by Column to order by - default is priority
@@ -174,7 +174,10 @@ function job_queue_get_jobs(
         $parameters = array_merge($parameters, ps_param_fill($exclude_types, 's'));
     }
 
-    if ((int)$status > -1) {
+    if ((int) $status === JOB_FILTER_ACTIVE_AND_FAILED) {
+        $condition[] = 'j.status IN (?, ?)';
+        array_push($parameters, 'i', STATUS_ACTIVE, 'i', STATUS_ERROR);
+    } elseif ((int)$status > -1) {
         $condition[] = " status = ? ";
         $parameters = array_merge($parameters, array("i",(int)$status));
     }
@@ -354,7 +357,12 @@ function job_queue_run_job($job, $clear_process_lock): string
         job_queue_update($jobref, $job_data, STATUS_ERROR);
         return 'Error';
     }
-    setup_user($jobuserdata);
+    // Start each job with the same plugin list and hook dispatch context as a fresh request.
+    $GLOBALS['plugins'] = get_global_plugin_names();
+    $GLOBALS['hook_cache'] = [];
+    if ($job_type !== 'log_export') {
+        setup_user($jobuserdata);
+    }
     $job_success_text = $job["success_text"];
     $job_failure_text = $job["failure_text"];
 
@@ -395,7 +403,7 @@ function job_queue_run_job($job, $clear_process_lock): string
 
         // Include plugins for this job user's group
         $group_plugins = ps_query("SELECT name, config, config_json, disable_group_select FROM plugins WHERE inst_version >= 0 AND disable_group_select = 0 AND find_in_set(?,enabled_groups) ORDER BY priority", array("i",$jobuserdata["usergroup"]), "plugins");
-        foreach ($group_plugins as $group_plugin) {
+        foreach (filter_available_plugins($group_plugins) as $group_plugin) {
             include_plugin_config($group_plugin['name'], $group_plugin['config'], $group_plugin['config_json']);
             register_plugin($group_plugin['name']);
             register_plugin_language($group_plugin['name']);
@@ -442,6 +450,7 @@ function get_job_type_priority($type = "")
             case 'create_download_file':
             case 'config_export':
             case 'csv_metadata_export':
+            case 'log_export':
                 return JOB_PRIORITY_USER;
                 break;
 

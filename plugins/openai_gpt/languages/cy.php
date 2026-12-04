@@ -42,3 +42,6 @@ $lang["ollama_endpoint"] = 'Ollama endpoint i\'w ddefnyddio (e.e. http://[IP]:11
 
 $lang['plugin-openai_gpt-title'] = 'Prosesu metaddata OpenAI/Ollama';
 $lang['plugin-openai_gpt-desc'] = 'Prosesu awtomataidd o fetadata a delweddau gan ddefnyddio AI.';
+
+$lang['openai_gpt_image_search'] = 'Defnyddiwch chwilio delweddau OpenAI uwch';
+$lang['openai_gpt_image_search_help'] = 'Pan fydd y mewnbwn prosesu AI yn y ddelwedd rhagolwg, mae OpenAI yn chwilio’r we am ddelweddau sy’n cyfateb. Mae’r cyfatebiaethau hyn yn darparu cyd-destun sy’n helpu i adnabod lleoedd, nodweddion a chynhyrchion penodol yn fwy manwl. Mae swydd all-lein yn llenwi’r maes hwn ar ôl uwchlwytho, felly ni fydd y metadata yn ymddangos ar unwaith. Mae’r broses yn gofyn am y ciw swyddi all-lein a’i weithiwr wedi’i drefnu.';

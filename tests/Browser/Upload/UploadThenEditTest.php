@@ -7,6 +7,7 @@ use Montala\ResourceSpace\Tests\Support\Browser\BrowserPage;
 use Montala\ResourceSpace\Tests\Support\Browser\EditPage;
 use Montala\ResourceSpace\Tests\Support\Browser\UiElementSelector;
 use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
+use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 
 $upload_fixture = new class () {
     public string $refineMetadataTitleSelector;
@@ -15,6 +16,7 @@ $upload_fixture = new class () {
 
 beforeAll(fn () => setTestConfiguration(<<<'PHP'
     $upload_then_edit = true;
+    $upload_review_in_sheet = false;
 PHP));
 
 afterAll(fn () => setTestConfiguration(''));
@@ -22,6 +24,88 @@ afterAll(fn () => setTestConfiguration(''));
 beforeEach(function () use ($upload_fixture): void {
     $upload_fixture->refineMetadataTitleSelector = "#CentralSpace #mainform input[name='field_{$GLOBALS['view_title_field']}']";
 });
+
+test('opens the sheet only for eligible upload review batches', function (
+    int $count,
+    string $override,
+    bool $expects_sheet
+): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    setTestConfiguration('');
+    setTestConfiguration('$upload_then_edit = true; ' . $override);
+    $fixtures = new IntegrationFixtures();
+    try {
+        if ($expects_sheet) {
+            $required = $fixtures->field('Upload review credit');
+            expect(save_resource_type_field(
+                $required,
+                array_intersect_key(get_resource_type_field_columns(), ['required' => true]),
+                ['required' => 1]
+            ))->toBeTrue();
+        }
+        $page = (new EditPage($this->loginAsAdmin()->click(UiElementSelector::HeaderUploadButton->value)))
+            ->waitForAjax()
+            ->addFileToUppy(testFixture('Images/image_1.jpg'));
+        if ($count > 1) {
+            $page->addFileToUppy(testFixture('Images/simple_with_embedded_metadata.jpg'));
+        }
+        if ($expects_sheet) {
+            $page->uploadAndWaitFor('#CollectionSheet')
+                ->assertPathIs('/pages/collection_sheet.php')
+                ->assertScript("document.querySelectorAll('#CollectionSheet tbody tr').length === {$count}")
+                ->assertPresent('button:text-is("Review one resource at a time")')
+                ->click('.sheet-finish-review')
+                ->assertSeeIn('.sheet-progress', 'Upload review credit');
+            $refs = $page->script(<<<'JS'
+                Array.from(document.querySelectorAll('#CollectionSheet tbody tr'),
+                    row => Number(row.querySelector('.sheet-cell').dataset.resource))
+                JS);
+            $review_collection = (int) $page->script("new URL(location.href).searchParams.get('ref')");
+            expect($refs)->toHaveCount($count)
+                ->and(get_collection_resources($review_collection, $refs))->toEqualCanonicalizing($refs);
+            foreach ($refs as $ref) {
+                $page->assertSeeIn('.sheet-progress', 'Resource ID ' . $ref);
+                $title = (int) $GLOBALS['view_title_field'];
+                foreach ([$required => 'Test credit', $title => 'Reviewed title'] as $field => $value) {
+                    $cell = ".sheet-cell[data-resource='{$ref}'][data-field='{$field}']";
+                    $page->click($cell . ' .sheet-edit');
+                    $page->getPage()->page()->locator($cell . ' input[name="field_' . $field . '"]')->fill($value);
+                    $page->click($cell . ' .sheet-save')->assertSeeIn($cell . ' .sheet-status', 'Saved');
+                }
+            }
+            $token_name = encode_js_value($GLOBALS['CSRF_token_identifier']);
+            $status = $page->script(<<<JS
+                (async () => {
+                    const url = new URL(location.href);
+                    url.searchParams.set('sheet_finish', '1');
+                    url.searchParams.set('ajax', 'true');
+                    const invalid = new URLSearchParams({[{$token_name}]: 'invalid'});
+                    return [
+                        (await fetch(url)).status,
+                        (await fetch(url, {method: 'POST'})).status,
+                        (await fetch(url, {method: 'POST', body: invalid})).status,
+                    ];
+                })()
+                JS);
+            expect($status)->toBe([405, 400, 400]);
+            $page->click('.sheet-finish-review')->waitForAjax()->assertPathIs('/pages/search.php');
+            expect(get_collection_resources($review_collection, $refs))->toBe([]);
+        } else {
+            $page->uploadAndWaitFor('#CentralSpace #mainform')
+                ->assertPathIs('/pages/edit.php')
+                ->assertQueryStringHas('upload_review_mode', '1');
+        }
+    } finally {
+        $fixtures->cleanUp();
+        setTestConfiguration('');
+        setTestConfiguration('$upload_then_edit = true; $upload_review_in_sheet = false;');
+    }
+})->with([
+    'default for a batch' => [2, '', true],
+    'single resource' => [1, '', false],
+    'above the sheet limit' => [2, '$collection_sheet_max_resources = 1;', false],
+    'setting disabled' => [2, '$upload_review_in_sheet = false;', false],
+]);
 
 test('upload page is displayed when files are uploaded before setting metadata', function (): void {
     /** @var ResourceSpaceBrowserTestCase $this */
@@ -381,9 +465,7 @@ test('queues uploads from the file input and from a drop onto the dashboard', fu
     $page->assertPathIs('/pages/upload_batch.php');
     $dashboard = '.uppy-Dashboard-inner';
     $page->assertVisible($dashboard . ' .uppy-Dashboard-browse');
-    $page->page()->locator($dashboard . ' input[type=file]')->first()->setInputFiles(
-        testFixture('Images/image_1.jpg')
-    );
+    (new BrowserPage($page))->addFileToUppy(testFixture('Images/image_1.jpg'), $dashboard . ' input[type=file]');
     $page->assertVisible($dashboard . ' .uppy-Dashboard-Item-name:has-text("image_1.jpg")');
 
     $drop_url = encode_js_value($this->browserUrl('/tests/Fixtures/Files/Images/simple_with_embedded_metadata.jpg'));

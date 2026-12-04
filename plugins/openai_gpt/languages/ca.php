@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = 'El proveïdor ha estat bloquejat en la 
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Model d\'Ollama a utilitzar (per exemple, \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Punt final d\'Ollama a utilitzar (p. ex. http://[IP]:11434/v1/chat/completions';
+
+$lang['openai_gpt_image_search'] = 'Utilitza la cerca avançada d’imatges d’OpenAI';
+$lang['openai_gpt_image_search_help'] = 'Quan l’entrada de processament d’IA és la imatge de previsualització, OpenAI cerca a la web imatges que coincideixin. Aquestes coincidències proporcionen context que ajuda a identificar llocs, punts de referència i productes específics amb més precisió. Una tasca fora de línia omple aquest camp després de la càrrega, per la qual cosa les metadades no apareixeran immediatament. El processament requereix la cua de tasques fora de línia i el seu treballador programat.';

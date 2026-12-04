@@ -3392,3 +3392,51 @@ $lang['processing_created_preview'] = 'Yaman [resource]: Nalikha ang preview na 
 
 $lang['contact_sheet_pdf_failed'] = 'Hindi mabuo ang contact sheet, Mangyaring kontakin ang iyong system administrator.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Lahat ng pagsasaayos';
+
+$lang['job_filter_active_and_failed'] = 'Aktibo at nabigo';
+$lang['download_log_csv'] = 'I-download ang CSV';
+$lang['log_export_ready'] = 'Handa na ang iyong pag-export ng log para i-download.';
+$lang['log_export_access_changed'] = 'Ang pag-export ng log [jobnumber] ay huminto dahil nagbago ang iyong account o mga pahintulot sa log. Humiling ng bagong export kung mayroon ka pa ring access.';
+$lang['log_export_worker_account'] = 'Nabigo ang pag-export ng log [jobnumber] dahil ang worker ay gumamit ng ibang account mula sa web server. Humiling sa isang administrador na patakbuhin ang worker bilang account ng web service.';
+$lang['log_export_file_unreadable'] = 'Umiiral ang CSV para sa pag-export ng log [jobnumber], ngunit hindi ito mabasa ng web server. Humiling sa isang administrador na suriin ang pagmamay-ari at mga pahintulot nito.';
+$lang['log_export_storage_failed'] = 'Nabigo ang pag-export ng log [jobnumber] dahil hindi makalikha ang worker ng CSV sa direktoryo ng pag-download. Humiling sa isang administrador na suriin ang write access at patakbuhin ang worker bilang account ng web service.';
+$lang['log_export_failed'] = 'Hindi maihanda ang pag-export ng log.';
+$lang['log_export_limit'] = 'Lumalampas ang export na ito sa limitasyon ng agarang pag-download. Pumili ng mas maikling saklaw ng petsa o humiling sa isang administrador na paganahin ang mga background na trabaho.';
+$lang['log_export_dates'] = 'Maglagay ng wastong saklaw ng petsa. Ang petsa ng pagtatapos ay dapat nasa o pagkatapos ng petsa ng pagsisimula.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Suriin ang mga na-upload na batch sa I-edit bilang sheet';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Nalalapat kapag idinagdag ang metadata pagkatapos ng pag-upload. Ang mga indibidwal na yaman at mga batch na lampas sa limitasyon ng I-edit bilang sheet ay magbubukas sa karaniwang editor.';
+$lang['edit_as_sheet'] = 'I-edit bilang sheet';
+$lang['systemconfig_collection_sheet_page_size'] = 'Laki ng pahina para sa I-edit bilang sheet (mga yaman)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Pinakamataas na laki ng koleksyon para sa I-edit bilang sheet';
+$lang['sheet_skipped'] = 'Mga yamang hindi isinama dahil hindi maaaring i-edit o ipakita: [count].';
+$lang['sheet_no_editable_resources'] = 'Walang mga yamang maaari mong i-edit sa koleksyong ito.';
+$lang['sheet_limit'] = 'Lumalampas ang koleksyong ito sa limitasyon ng I-edit bilang sheet na [count]. Gamitin ang I-edit lahat ng yaman kapag magagamit.';
+$lang['sheet_bulk_limit'] = 'Sinusuportahan ng Itakda para sa lahat ang mga koleksyon hanggang sa [count] na yaman. Para sa mas malalaking koleksyon, gamitin ang I-edit lahat ng yaman kapag magagamit.';
+$lang['sheet_bulk_unavailable'] = 'Nangangailangan ang Itakda para sa lahat ng access sa pag-edit sa bawat yaman sa koleksyon.';
+$lang['sheet_bulk_no_targets'] = 'Walang ibang yamang sa koleksyong ito ang gumagamit ng field na ito.';
+$lang['sheet_bulk_field_unavailable'] = 'Hindi maaaring i-edit ang field na ito sa yamang [resource].';
+$lang['sheet_locked_resources'] = 'Mga yamang naka-lock ng ibang mga gumagamit ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Karagdagang naka-lock na mga yaman: [count].';
+$lang['sheet_bulk_saving'] = 'Ina-update ang koleksyon. Mangyaring maghintay habang pinoproseso ang lahat ng yaman.';
+$lang['sheet_cell_unavailable'] = 'Hindi maaaring i-edit ang field na ito para sa yamang ito.';
+$lang['sheet_resource_unavailable'] = 'Hindi maaaring i-edit ang yamang ito mula sa sheet na ito.';
+$lang['sheet_read_only'] = 'Hindi magagamit ang pag-edit habang ang sistema ay nasa read-only mode.';
+$lang['sheet_finish_upload_review'] = 'Tapusin ang pagsusuri ng mga upload';
+$lang['sheet_review_one_at_a_time'] = 'Suriin ang isang yamang bawat pagkakataon';
+$lang['sheet_edit_field'] = 'I-edit ang [field] sa yamang [resource]';
+$lang['sheet_edit_field_new_tab'] = 'I-edit ang [field] sa yamang [resource] sa bagong tab';
+$lang['sheet_saving'] = 'Nagsi-save…';
+$lang['sheet_saved'] = 'Nai-save';
+$lang['sheet_set_all'] = 'Itakda para sa lahat?';
+$lang['sheet_set_all_confirm_single'] = 'Palitan ang umiiral na halaga sa 1 pang yamang gumagamit ng field na ito?';
+$lang['sheet_set_all_confirm'] = 'Palitan ang umiiral na halaga sa [count] pang mga yamang gumagamit ng field na ito, kabilang ang sa ibang mga pahina?';
+$lang['sheet_set_all_complete'] = 'Na-update ang field sa lahat ng tumutugmang mga yaman sa koleksyon.';
+$lang['sheet_failed'] = 'Hindi nai-save. Suriin ang halaga at subukang muli.';
+
+$lang['mcp_consent_title'] = 'Kumonekta sa ResourceSpace';
+$lang['mcp_client_identity'] = 'Pagkakakilanlan ng kliyente:';
+$lang['mcp_redirect_host'] = 'Bumalik sa:';
+$lang['mcp_consent_text'] = 'Pahintulutan ba ang %client na maghanap, tingnan ang metadata, at i-download ang mga orihinal at alternatibo gamit ang iyong mga pahintulot sa ResourceSpace?';

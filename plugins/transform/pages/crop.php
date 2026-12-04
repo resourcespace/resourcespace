@@ -264,7 +264,7 @@ if ($saveaction != '' && enforcePostRequest(false))
 
     $imgactions["repage"] = $cropper_use_repage;
 
-    // Get values from jcrop selection
+    // Get values from crop selection
     $width       = getval('width',0,true);
     $height      = getval('height',0,true);
     $xcoord      = getval('xcoord',0,true);
@@ -291,7 +291,7 @@ if ($saveaction != '' && enforcePostRequest(false))
         $verb = $lang['cropped'];   
 
         $imgactions["crop"]        = true;
-        // Get jCrop selection info
+        // Get crop selection info
         $imgactions["xcoord"]      = $xcoord;
         $imgactions["ycoord"]      = $ycoord;
         $imgactions["height"]      = $height;
@@ -534,9 +534,6 @@ if ((int) $resource["has_image"] !== RESOURCE_PREVIEWS_NONE)
         error_alert($lang['noimagefound']);
         exit();
         }
-    $origpresizes = try_getimagesize($crop_pre_file);
-    $origprewidth = $origpresizes[0];
-    $origpreheight = $origpresizes[1];
     }
 else
     {
@@ -599,7 +596,7 @@ renderBreadcrumbs($links_trail);
 <div id="cropdiv">
     <div id='cropimgdiv' onmouseover='unfocus_widths();' >
         
-        <div id='crop_imgholder'>
+        <div id="crop_imgholder" style="width: <?php echo (int) $cropwidth; ?>px; height: <?php echo (int) $cropheight; ?>px;">
             <img alt="" src="<?php echo $crop_pre_url . "&v=" . time(); ?>" id='cropimage' />
         </div>
     </div>
@@ -609,108 +606,63 @@ renderBreadcrumbs($links_trail);
         {
         ?>
         <script>
-        function onEndCrop( coords )
-            {
-            document.imagetools_form.xcoord.value=coords.x;
-            document.imagetools_form.ycoord.value=coords.y;
-            document.imagetools_form.width.value=coords.w;
-            document.imagetools_form.height.value=coords.h;
+        var cropper = null;
+        var restoreCrop = false;
+        var selection = null;
+        var tfactions = [];
+
+        function writeCrop(data) {
+            const form = document.imagetools_form;
+            form.xcoord.value = data.x;
+            form.ycoord.value = data.y;
+            form.width.value = data.width;
+            form.height.value = data.height;
+        }
+
+        function attachCropper(data = null) {
+            const form = document.imagetools_form;
+            form.lastWidthSetting.value = form.new_width.value;
+            form.lastHeightSetting.value = form.new_height.value;
+            const ratio = Number(form.new_width.value) / Number(form.new_height.value);
+            if (cropper) {
+                cropper.setAspectRatio(Number.isFinite(ratio) && ratio > 0 ? ratio : NaN);
+                return;
             }
-
-        var jcrop_api;
-
-            /**
-             * A little manager that allows us to reset the options dynamically
-             */
-            var CropManager = {
-                /**
-                 * Holds the current Cropper.Img object
-                 * @var obj
-                 */
-                curCrop: null,
-                                        
-                /** 
-                 * Attaches/resets the image cropper
-                 *
-                 * @access private
-                 * @param obj Event object
-                 * @return void
-                 */
-                attachCropper: function( e ) {
-
-                    document.imagetools_form.lastWidthSetting.value = document.getElementById('new_width').value;
-                    document.imagetools_form.lastHeightSetting.value = document.getElementById('new_height').value;
-                    
-                    this.removeCropper();
-                    //console.log("attaching cropper");
-                    this.curCrop = jQuery('#cropimage').Jcrop(
-                        {
-                        onRelease: onEndCrop ,
-                        onChange: onEndCrop ,
-                        onSelect: onEndCrop ,
-                        aspectRatio: jQuery('#new_width').val()/jQuery('#new_height').val()
-                        },
-                        function()
-                            {
-                            jcrop_api = this;
-                            jcrop_active=true;
-                            }
-                    );
-    
-                    if( e != null ) Event.stop( e );
-                },
-                
-                /**
-                 * Removes the cropper
-                 *
-                 * @access public
-                 * @return void
-                 */
-                removeCropper: function() {
-                    if( this.curCrop != null ) {
-                        this.curCrop = null;
+            cropper = new Cropper(document.getElementById('cropimage'), {
+                viewMode: 1,
+                aspectRatio: Number.isFinite(ratio) && ratio > 0 ? ratio : NaN,
+                autoCrop: false,
+                movable: false,
+                rotatable: false,
+                scalable: false,
+                zoomable: false,
+                toggleDragModeOnDblclick: false,
+                checkOrientation: false,
+                minContainerWidth: 0,
+                minContainerHeight: 0,
+                ready() {
+                    if (data && data.width && data.height) {
+                        this.cropper.crop().setData(data);
                     }
-                    },
-                
-                /**
-                 * Resets the cropper, either re-setting or re-applying
-                 *
-                 * @access public
-                 * @return void
-                 */
-                resetCropper: function() {
-                    this.attachCropper();
+                },
+                crop() {
+                    writeCrop(this.cropper.getData(true));
                 }
-            };
+            });
+        }
 
-            // Set defaults
-            clear_jcrop();
-            
+        function removeCropper() {
+            cropper.destroy();
+            cropper = null;
+            writeCrop({x: 0, y: 0, width: 0, height: 0});
+        }
+
             function unfocus_widths()
                 {
                 document.getElementById('new_width').blur();
                 document.getElementById('new_height').blur();
                 }
 
-            function clear_jcrop()
-                {
-                imgheight = <?php echo (int)$cropheight ?>;
-                imgwidth  = <?php echo (int)$cropwidth?>;
-                tfactions = [];
-                rotated   = false;
-                flippedx  = false;
-                flippedy  = false;
-                imgloadinprogress = false;
-                if (typeof curCoords !== "undefined")
-                    {
-                    delete curCoords;
-                    }
-                if(typeof jcrop_active != 'undefined' && jcrop_active)
-                    {
-                    delete jcrop_active;
-                    }
-                }
-            
             function evaluate_values()
                 {
                 // do we need to redraw the cropper?
@@ -724,7 +676,7 @@ renderBreadcrumbs($links_trail);
                     }
                 else
                     {
-                    CropManager.attachCropper();
+                    attachCropper();
                     return true;
                     }
                 }
@@ -746,10 +698,10 @@ renderBreadcrumbs($links_trail);
 
         function check_cropper_selection()
             {
-            if(typeof jcrop_active != 'undefined' && jcrop_active)
+            if (cropper)
                 {
-                var curCoords = jcrop_api.tellSelect();
-                if(curCoords.w === 0 && curCoords.h === 0)
+                const data = cropper.getData(true);
+                if (!data.width || !data.height)
                     {
                     styledalert('<?php echo escape($lang['error']) ?>','<?php echo escape($lang['error_crop_invalid']) ?>');
                     return false;
@@ -781,46 +733,26 @@ renderBreadcrumbs($links_trail);
             {
             console.log('cropReload');
 
-            // Get current settings
-            imgheight = jQuery('#cropimage').height();
-            imgwidth = jQuery('#cropimage').width();
-            jcropreload = false;
-            flippedx = false;
-            flippedy = false;
-            rotated = false;
-            lastaction = (tfactions.length > 0 ? tfactions[tfactions.length - 1] : "");
-
-            console.log("before load imgheight " + imgheight);
-            console.log("before load imgwidth " + imgwidth); 
-            if(typeof jcrop_active != 'undefined' && jcrop_active)
-                {
-                // Disable cropper but record co-ordinates
-                curCoords = jcrop_api.tellSelect();
-                jcrop_api.destroy();
-                console.log('killed jcrop');
-                jcrop_active=false;
-                jcropreload = true;
-                }
-            if(action=="reset")
-                {
+            const image = document.getElementById('cropimage');
+            restoreCrop = Boolean(cropper);
+            selection = cropper ? cropper.getData(true) : null;
+            if (cropper) {
+                removeCropper();
+            }
+            if (action === 'reset') {
                 tfactions = [];
-                imgheight = <?php echo $origpreheight ?>;
-                imgwidth = <?php echo $origprewidth ?>;
-                document.imagetools_form.lastWidthSetting.value = "";
-                document.imagetools_form.lastHeightSetting.value ="";
-                document.imagetools_form.gamma.value = "50";
-                jcropreload = cropper_always;
-                console.log("jcropreload " + jcropreload);
+                selection = null;
+                restoreCrop = cropper_always;
+                document.imagetools_form.lastWidthSetting.value = '';
+                document.imagetools_form.lastHeightSetting.value = '';
+                document.imagetools_form.gamma.value = '50';
                 jQuery('#croptools').hide();
-                }
-            else if(action == "rotate")
-                {
-                console.log("last action: " + lastaction);
+            } else if (action === 'rotate') {
                 // If last action was also rotation just change the value
+                const lastaction = tfactions[tfactions.length - 1] || '';
                 if(lastaction.substring(0,1) == "r")
                     {
-                    lastrotation = parseInt(lastaction.substring(1));
-                    newrotation = lastrotation + 90;
+                    const newrotation = Number(lastaction.substring(1)) + 90;
                     if (newrotation == 360)
                         {
                         tfactions.pop();
@@ -835,31 +767,31 @@ renderBreadcrumbs($links_trail);
                     tfactions.push("r90");
                     console.log("standard rotate");  
                     }
-                // Set the width to height and vice-versa so that new co-ordinates can be calculated
-                imgheight = jQuery('#cropimage').width();
-                imgwidth  = jQuery('#cropimage').height();
-                rotated=true;
+                if (selection && slideshow_edit) {
+                    selection.x = 0;
+                    selection.y = 0;
+                } else if (selection) {
+                    selection = {
+                        x: image.naturalHeight - selection.y - selection.height,
+                        y: selection.x,
+                        width: selection.height,
+                        height: selection.width
+                    };
+                    const width = jQuery('#new_width').val();
+                    jQuery('#new_width').val(jQuery('#new_height').val());
+                    jQuery('#new_height').val(width);
                 }
-            else if(action == "flipx")
-                {
-                tfactions.push("x"); 
-                imgheight = jQuery('#cropimage').height();
-                imgwidth = jQuery('#cropimage').width();
-                if(jcropreload)
-                    {
-                    flippedx = true;
-                    }
+            } else if (action === 'flipx') {
+                tfactions.push('x');
+                if (selection) {
+                    selection.x = image.naturalWidth - selection.x - selection.width;
                 }
-            else if(action == "flipy")
-                {
-                tfactions.push("y"); 
-                imgheight = jQuery('#cropimage').height();
-                imgwidth = jQuery('#cropimage').width();
-                if(jcropreload)
-                    {
-                    flippedy = true;
-                    }
+            } else if (action === 'flipy') {
+                tfactions.push('y');
+                if (selection) {
+                    selection.y = image.naturalHeight - selection.y - selection.height;
                 }
+            }
 
             // Update form input
             jQuery("#tfactions").val(tfactions.join());
@@ -871,7 +803,7 @@ renderBreadcrumbs($links_trail);
                 ajax: true,
                 <?php echo generateAjaxToken('crop_reload'); ?>
                 };
-            cropdate = new Date();
+            const previewVersion = Date.now();
             CentralSpaceShowProcessing();
             jQuery.ajax({
                 type: 'POST',
@@ -882,7 +814,7 @@ renderBreadcrumbs($links_trail);
                     if (data.message.trim() == "SUCCESS")
                         {
                         console.log('Replacing image');
-                        jQuery('#cropimage').attr('src','<?php echo $crop_pre_url ?>&' + cropdate/1000);
+                        jQuery('#cropimage').attr('src','<?php echo $crop_pre_url ?>&' + previewVersion);
                         }
                     },
                 error: function (err) {
@@ -892,107 +824,24 @@ renderBreadcrumbs($links_trail);
                 }); 
             }
         
-        jQuery('#cropimage').on("load", function() 
-            {
+        jQuery('#cropimage').on('load', function () {
+            jQuery('#crop_imgholder').width(this.naturalWidth).height(this.naturalHeight);
             CentralSpaceHideProcessing();
-            console.log("cropimage loaded");
-            if(typeof imgwidth === "undefined")
-                {
-                console.log("getting new size");
-                imgheight = jQuery('#cropimage').height();
-                imgwidth = jQuery('#cropimage').width();
-                }
-
-            // console.log("afterload imgheight " + imgheight);
-            // console.log("afterload imgwidth " + imgwidth);
-            
-            // Adjust padding and image to match new size
-            lpad = imgheight > imgwidth ? ((imgheight-imgwidth)/2) : 0;
-            tpad = imgwidth > imgheight ? ((imgwidth-imgheight)/2) : 0;
-            jQuery('#crop_imgholder').css("padding-left",lpad);
-            jQuery('#crop_imgholder').css("padding-top",tpad);
-            jQuery('#cropimage').height(imgheight);
-            jQuery('#cropimage').width(imgwidth);
-            // re-attach cropper if we have saved co-ordinates
-            if (typeof jcropreload !== "undefined" && jcropreload==true && typeof curCoords !== "undefined")
-                {
-                // Get current preview image co-ordinates
-                curx = curCoords["x"];
-                cury = curCoords["y"];
-                curx2 = curCoords["x2"];
-                cury2 = curCoords["y2"];
-                // Transform based on action
-                if (typeof flippedx !== "undefined" && flippedx==true)
-                    {
-                    newx = imgwidth - curx2;
-                    newy = cury;
-                    newx2 = imgwidth - curx;
-                    newy2 = cury2;
-                    }
-                else if (typeof flippedy !== "undefined" && flippedy==true)
-                    {
-                    newx = curx;
-                    newy = imgheight - cury2;
-                    newx2 = curx2;
-                    newy2 = imgheight - cury;
-                    }
-                else if (typeof rotated !== "undefined" && rotated==true)
-                    {
-                    if(!slideshow_edit)
-                        {
-                        newx = imgwidth - cury2;
-                        newy = curx;
-                        newx2 = imgwidth - cury;
-                        newy2 = curx2;
-                        neww = jQuery('#new_width').val();
-                        newh = jQuery('#new_height').val();
-                        jQuery('#new_width').val(newh);
-                        jQuery('#new_height').val(neww);
-                        }
-                    else if(slideshow_edit)
-                        {
-                        curw = curx2 - curx;
-                        curh = cury2 - cury;
-                        newx = 0;
-                        newy = 0;
-                        newx2 = curw;
-                        newy2 = curh;
-                        if(newx2 > imgheight)
-                            {
-                            newx2 = imgheight;
-                            }
-                        if(newy2 > imgwidth)
-                            {
-                            newy = imgwidth - curheight;
-                            }
-                        }
-                    }
-                else
-                    {
-                    // Same as before
-                    newx = curx;
-                    newy = cury;
-                    newx2 = curx2;
-                    newy2 = cury2;
-                    }
-
-                CropManager.attachCropper();
-                console.log('Re-adding selection jcrop_api.setSelect([' + newx + ',' + newy + ',' + newx2 + ',' + newy2 + ']);');
-                jcrop_api.setSelect([newx,newy,newx2,newy2]);
-                }            
-            });
-            
+            if (restoreCrop) {
+                restoreCrop = false;
+                attachCropper(selection);
+            }
+        });
 
         function toggleCropper()
             {
-            if(typeof jcrop_active != 'undefined' && jcrop_active)
+            if (cropper)
                 {
-                jcrop_api.destroy();
-                jcrop_active=false;
+                removeCropper();
                 }
             else
                 {
-                CropManager.attachCropper();
+                attachCropper();
                 }
             }
 
@@ -1036,9 +885,9 @@ renderBreadcrumbs($links_trail);
                         jQuery('#new_width').val('<?php echo (int)$sswidth; ?>');
                         jQuery('#new_height').val('<?php echo (int)$ssheight; ?>');
                         jQuery('#size_preset_select').val('');
-                        if(typeof jcrop_active == 'undefined' || !jcrop_active)
+                        if (!cropper)
                             {
-                            CropManager.attachCropper();
+                            attachCropper();
                             }
                         evaluate_values();
                         cropper_always=true;
@@ -1072,9 +921,11 @@ renderBreadcrumbs($links_trail);
         else
             {
             ?> 
-            jQuery('#new_width').val('<?php echo (int)$sswidth; ?>');
-            jQuery('#new_height').val('<?php echo (int)$ssheight; ?>');
-            CropManager.attachCropper();
+            jQuery(function () {
+                jQuery('#new_width').val('<?php echo (int)$sswidth; ?>');
+                jQuery('#new_height').val('<?php echo (int)$ssheight; ?>');
+                attachCropper();
+            });
             cropper_always=true;
             slideshow_edit=true;
             <?php

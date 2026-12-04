@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = '제공자가 전역 구성에서 잠겼
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Ollama 모델 사용 (예: \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Ollama 엔드포인트 사용 (예: http://[IP]:11434/v1/chat/completions)';
+
+$lang['openai_gpt_image_search'] = '고급 OpenAI 이미지 검색 사용';
+$lang['openai_gpt_image_search_help'] = 'AI 처리 입력이 미리보기 이미지일 때 OpenAI는 웹에서 일치하는 이미지를 검색합니다. 이러한 일치는 특정 장소, 랜드마크 및 제품을 보다 정확하게 식별하는 데 도움이 되는 컨텍스트를 제공합니다. 업로드 후 오프라인 작업이 이 필드를 채우므로 메타데이터가 즉시 표시되지 않습니다. 처리는 오프라인 작업 대기열과 예약된 작업자가 필요합니다.';

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
@@ -92,4 +93,46 @@ it('queries the combined activity log by user, table, notes and record reference
     $GLOBALS['lang']['collectionlog-' . LOG_CODE_COLLECTION_ADDED_RESOURCE] = 'Quote " and apostrophe \' and &';
     expect($get('Fixture collection'))->toHaveCount(4)
         ->and(array_column($get('Fixture collection'), 'operation'))->toContain('Quote " and apostrophe \' and &');
+});
+
+it('shows only matching system log notes across inclusive calendar boundaries', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $admin = $fixtures->user('log_calendar_' . generateRandomTestID(12), 3);
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM activity_log WHERE user = ?', ['i', $admin]));
+    $events = [
+        '2024-02-28 23:59:59' => $id . ' before',
+        '2024-02-29 00:00:00' => $id . ' first',
+        '2024-02-29 12:00:00' => 'Unrelated note',
+        '2024-03-01 23:59:59' => $id . ' last',
+        '2024-03-02 00:00:00' => $id . ' after',
+    ];
+    foreach ($events as $date => $note) {
+        log_activity($note, LOG_CODE_CREATED, null, 'user', 'ref', $admin, user: $admin);
+        ps_query('UPDATE activity_log SET logged = ? WHERE user = ? AND note = ?', [
+            's', $date, 'i', $admin, 's', $note,
+        ]);
+    }
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $headers = $server->signInFixtureUser($admin);
+    $base = '/pages/admin/admin_system_log.php?';
+    $filters = ['from' => '2024-02-29', 'to' => '2024-03-01', 'table' => 'user',
+        'table_reference' => $admin, 'log_search' => $id];
+    $response = $server->request($base . http_build_query($filters), headers: $headers);
+    expect($response['status'])->toBe(200);
+    $dom = new DOMDocument();
+    $dom->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($dom);
+    $notes = $xpath->query('//table[contains(@class,"ListviewStyle")]//tr/td[4]');
+    expect(array_map(static fn (DOMNode $cell) => trim($cell->textContent), iterator_to_array($notes)))
+        ->toBe([$id . ' last', $id . ' first']);
+    foreach (['from', 'to', 'log_search'] as $key) {
+        expect($xpath->evaluate('string(//form[descendant::button]//input[@name="' . $key . '"]/@value)'))
+            ->toBe($filters[$key]);
+    }
+    foreach (['2023-02-29', '2024-03-02'] as $invalid_start) {
+        $bad = $server->request($base . http_build_query(['from' => $invalid_start] + $filters), headers: $headers);
+        expect($bad['status'])->toBe(400);
+    }
 });

@@ -42,3 +42,6 @@ $lang["ollama_endpoint"] = 'Tumia mwisho wa Ollama (k.m. http://[IP]:11434/v1/ch
 
 $lang['plugin-openai_gpt-title'] = 'Usindikaji wa metadata wa OpenAI/Ollama';
 $lang['plugin-openai_gpt-desc'] = 'Usindikaji wa moja kwa moja wa metadata na picha kwa kutumia AI.';
+
+$lang['openai_gpt_image_search'] = 'Tumia utafutaji wa picha wa OpenAI wa hali ya juu';
+$lang['openai_gpt_image_search_help'] = 'Wakati AI inapotumia picha ya awali kama ingizo, OpenAI huita picha zinazolingana mtandaoni. Picha hizi zinazolingana hutoa muktadha unaosaidia kubaini maeneo maalum, alama za kihistoria na bidhaa kwa usahihi zaidi. Kazi isiyo mtandaoni hujaza sehemu hii baada ya kupakia, hivyo metadata haitatokea mara moja. Usindikaji unahitaji foleni ya kazi isiyo mtandaoni na mfanyakazi wake aliye pangwa.';

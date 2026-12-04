@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
+use Montala\ResourceSpace\Tests\Support\Browser\BrowserPage;
 use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 
 $message = null;
@@ -40,6 +41,7 @@ test('the header message popup opens the original message and marks it read', fu
 
     $browser->locator('#message-detail h2 a')->click(['noWaitAfter' => true]);
     $browser->locator($item)->waitFor(['state' => 'visible']);
+    (new BrowserPage($page))->waitForAjax();
     expect((int) ps_value(
         'SELECT seen AS value FROM user_message WHERE message = ? AND user = ?',
         ['i', $message, 'i', $admin],

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResourceSpace results</title>
+<style>
+    :root { color-scheme: light dark; font: 1rem system-ui, sans-serif; }
+    body { margin: 0; }
+    main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: .65rem; }
+    article { display: grid; align-content: start; gap: .4rem; padding: .5rem; border: 1px solid GrayText; border-radius: .5rem; }
+    button { font: inherit; cursor: pointer; }
+    button[aria-pressed="true"] { outline: 2px solid Highlight; }
+    img { display: block; width: 100%; height: 7rem; object-fit: contain; }
+    p { margin: .5rem 0; }
+</style>
+<main aria-label="ResourceSpace results"></main>
+<p role="status"></p>
+<script>
+'use strict';
+const cards = document.querySelector('main');
+const status = document.querySelector('[role=status]');
+let sequence = 0;
+const pending = new Map();
+function request(method, params) {
+    const id = ++sequence;
+    return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+            pending.delete(id);
+            reject(new Error('The chat did not respond.'));
+        }, 30000);
+        pending.set(id, message => {
+            clearTimeout(timer);
+            if (message.error) reject(new Error(message.error.message));
+            else resolve(message.result);
+        });
+        parent.postMessage({jsonrpc: '2.0', id, method, params}, '*');
+    });
+}
+function button(label, action) {
+    const control = document.createElement('button');
+    control.textContent = label;
+    control.onclick = async () => {
+        control.disabled = true;
+        try { await action(); }
+        catch (error) { status.textContent = error.message; }
+        finally { control.disabled = false; }
+    };
+    return control;
+}
+async function remember(text, fileId, image) {
+    if (window.openai?.setWidgetState) {
+        await window.openai.setWidgetState({modelContent: text, privateContent: {fileId}, imageIds: image ? [fileId] : []});
+    } else {
+        await request('ui/update-model-context', {content: [{type: 'text', text}]});
+    }
+}
+function render(result) {
+    const data = result.structuredContent || {};
+    cards.replaceChildren();
+    status.textContent = '';
+    for (const row of data.resources || []) {
+        const card = document.createElement('article');
+        const title = row.title || 'Resource ' + row.ref;
+        const select = button(title, async () => {
+            await remember('Selected ResourceSpace resource ' + row.ref + ': ' + title);
+            cards.querySelectorAll('[aria-pressed]').forEach(item => item.setAttribute('aria-pressed', String(item === select)));
+            status.textContent = 'Selected ' + title;
+        });
+        select.setAttribute('aria-pressed', 'false');
+        const block = result.content?.[row.thumbnail_content_index];
+        if (block?.type === 'image' && ['image/jpeg','image/png','image/webp','image/gif'].includes(block.mimeType)) {
+            const image = document.createElement('img');
+            image.alt = '';
+            image.src = 'data:' + block.mimeType + ';base64,' + block.data;
+            select.prepend(image);
+        }
+        card.append(select);
+        if (row.width && row.height) card.append(document.createTextNode(row.width + ' × ' + row.height));
+        if (row.url && /^https?:\/\//.test(row.url)) {
+            card.append(button('Open in ResourceSpace', async () => {
+                if (window.openai?.openExternal) window.openai.openExternal({href: row.url});
+                else await request('ui/open-link', {url: row.url});
+            }));
+        }
+        cards.append(card);
+    }
+    if (Array.isArray(data.resources) && !data.resources.length) status.textContent = 'No matching resources.';
+    if (data.resource_types || data.options) {
+        const list = document.createElement('ul');
+        for (const entry of [...(data.resource_types || []), ...(data.fields || []), ...(data.options || [])]) {
+            const li = document.createElement('li');
+            li.textContent = (entry.title || entry.name) + ' (' + entry.ref + ')';
+            list.append(li);
+        }
+        cards.append(list);
+    }
+    if (!data.name || !data.ref) return;
+    status.textContent = data.name;
+    if (!window.openai?.uploadFile || data.size > data.attachment_limit) {
+        if (data.resource_url) cards.append(button('Open in ResourceSpace', async () => {
+            if (window.openai?.openExternal) window.openai.openExternal({href: data.resource_url});
+            else await request('ui/open-link', {url: data.resource_url});
+        }));
+        return;
+    }
+    cards.append(button('Use file in ChatGPT', async () => {
+        const args = {ref: data.ref, delivery: 'attachment'};
+        if (data.alternative > 0) args.alternative = data.alternative;
+        const transfer = window.openai.callTool
+            ? await window.openai.callTool('download_resource', args)
+            : await request('tools/call', {name: 'download_resource', arguments: args});
+        const encoded = transfer._meta?.fileData;
+        if (typeof encoded !== 'string') throw new Error(transfer.content?.[0]?.text || 'File unavailable.');
+        const bytes = Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
+        const file = new File([bytes], data.name, {type: data.mimeType});
+        const {fileId} = await window.openai.uploadFile(file, {library: true});
+        if (!fileId) throw new Error('ChatGPT could not attach the file.');
+        await remember('Selected ResourceSpace file ' + data.name + ', resource ' + data.ref + ', ChatGPT file ID ' + fileId,
+            fileId, data.mimeType.startsWith('image/'));
+        status.textContent = 'Added ' + data.name + ' to ChatGPT.';
+    }));
+}
+window.addEventListener('message', event => {
+    if (event.source !== parent || event.data?.jsonrpc !== '2.0') return;
+    const message = event.data;
+    if (message.method === 'ui/notifications/tool-result') render(message.params);
+    else if (pending.has(message.id)) {
+        pending.get(message.id)(message);
+        pending.delete(message.id);
+    }
+});
+request('ui/initialize', {appInfo: {name: 'ResourceSpace', version: '1'}, appCapabilities: {}, protocolVersion: '2026-01-26'})
+    .then(() => parent.postMessage({jsonrpc: '2.0', method: 'ui/notifications/initialized', params: {}}, '*'))
+    .catch(() => {
+        if (window.openai?.toolOutput) render({structuredContent: window.openai.toolOutput});
+    });
+</script>
+</html>

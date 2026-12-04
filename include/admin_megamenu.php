@@ -305,108 +305,15 @@ if (checkperm("t")) {
                     </button>
                 </div>
                 <ul class="admin-menu-links">
-                    <li title="<?php echo escape($lang['systemconfig-tooltip']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigGeneralSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-globe"></i>
-                            <span><?php echo escape($lang['systemconfig_general']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['userpreference_user_interface']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigUserInterfaceSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-users-round"></i>
-                            <span><?php echo escape($lang['userpreference_user_interface']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['annotate_annotations_and_comments_label']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigAnnotationsSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-square-pen"></i>
-                            <span><?php echo escape($lang['annotate_annotations_and_comments_label']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['watermark_header']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigWatermarkSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-image-plus"></i>
-                            <span><?php echo escape($lang['watermark_header']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['languageselection-tooltip']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigMultilingualSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-languages"></i>
-                            <span><?php echo escape($lang['languageselection']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['searchcapability']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigSearchSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-zoom-in"></i>
-                            <span><?php echo escape($lang['searchcapability']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['systemconfig_navigation']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigNavigationSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-monitor-cog"></i>
-                            <span><?php echo escape($lang['systemconfig_navigation']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['collections']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigCollectionSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-folder"></i>
-                            <span><?php echo escape($lang['collections']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['actions']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigActionsSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-square-check"></i>
-                            <span><?php echo escape($lang['actions']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['systemconfig_sharing']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigSharingSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-share-2"></i>
-                            <span><?php echo escape($lang['systemconfig_sharing']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['metadata']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigMetadataSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-form"></i>
-                            <span><?php echo escape($lang['metadata']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['systemconfig_resource_view']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigResourceViewSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-wallpaper"></i>
-                            <span><?php echo escape($lang['systemconfig_resource_view']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['systemconfig_uploading']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigUploadingSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-upload"></i>
-                            <span><?php echo escape($lang['systemconfig_uploading']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['systemconfig_downloads']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigDownloadsSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-download"></i>
-                            <span><?php echo escape($lang['systemconfig_downloads']); ?></span>
-                        </a>
-                    </li>                    
-                    <li title="<?php echo escape($lang['systemconfig_user_accounts']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigUserAccountsSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-user-round"></i>
-                            <span><?php echo escape($lang['systemconfig_user_accounts']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['systemconfig_security']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigSecuritySection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-key-round"></i>
-                            <span><?php echo escape($lang['systemconfig_security']); ?></span>
-                        </a>
-                    </li>
-                    <li title="<?php echo escape($lang['systemconfig_debug']); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/admin/admin_system_config.php?section=SystemConfigDebugSection" onclick="return CentralSpaceLoad(this,true);" >
-                            <i aria-hidden="true" class="icon-bug-off"></i>
-                            <span><?php echo escape($lang['systemconfig_debug']); ?></span>
-                        </a>
-                    </li>
+                    <?php foreach (system_config_sections() as $config_section_id => [$config_section_label, $config_section_icon]) { ?>
+                        <li>
+                            <a href="<?php echo escape(generateURL($baseurl_short . 'pages/admin/admin_system_config.php', ['section' => $config_section_id])); ?>"
+                                onclick="return CentralSpaceLoad(this, true);">
+                                <i aria-hidden="true" class="<?php echo escape($config_section_icon); ?>"></i>
+                                <span><?php echo escape($lang[$config_section_label]); ?></span>
+                            </a>
+                        </li>
+                    <?php } ?>
                 </ul>
             </div>
         <?php } ?>

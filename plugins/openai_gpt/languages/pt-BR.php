@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = 'O provedor foi bloqueado na configuraç
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Modelo de Ollama a ser utilizado (por exemplo, \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Ponto de extremidade Ollama a ser usado (por exemplo, http://[IP]:11434/v1/chat/completions)';
+
+$lang['openai_gpt_image_search'] = 'Use a pesquisa avançada de imagens OpenAI';
+$lang['openai_gpt_image_search_help'] = 'Quando a entrada de processamento da IA é a imagem de visualização, a OpenAI pesquisa na web por imagens correspondentes. Essas correspondências fornecem contexto que ajuda a identificar locais, pontos de referência e produtos específicos com mais precisão. Um trabalho offline preenche este campo após o upload, portanto, os metadados não aparecerão imediatamente. O processamento requer a fila de trabalhos offline e seu trabalhador agendado.';

@@ -1,2 +1,3 @@
 openai_gpt_prompt,text,YES,,,
 openai_gpt_input_field,int(11),YES,,,
+openai_gpt_image_search,tinyint(1),NO,,0,

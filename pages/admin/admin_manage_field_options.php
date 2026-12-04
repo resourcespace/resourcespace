@@ -31,14 +31,6 @@ $import_export_parent = getval('import_export_parent', null);
 
 $filter_by_name = unescape(getval('filter_by_name', ''));
 
-$chosencsslink = '<link type="text/css" rel="stylesheet" href="' . $baseurl_short . 'lib/chosen/chosen.min.css"></link>';
-$chosenjslink = '<script type="text/javascript" src="' . $baseurl_short . 'lib/chosen/chosen.jquery.min.js"></script>';
-
-if (!$ajax) {
-    $headerinsert .= $chosencsslink;
-    $headerinsert .= $chosenjslink;
-}
-
 $new_node_record_form_action = generateURL("{$baseurl}/pages/admin/admin_manage_field_options.php", ['field' => $field]);
 $activation_action_label_for = fn(array $node): string => node_is_active($node)
     ? $lang['userpreference_disable_option']
@@ -429,10 +421,6 @@ if ($offset > $count_nodes || $offset < 0) {
 
 include '../../include/header.php';
 
-if ($ajax) {
-    echo $chosencsslink;
-    echo $chosenjslink;
-}
 ?>
 
 <div class="BasicsBox">
@@ -677,50 +665,33 @@ if ($ajax) {
     // Render a new node record form when we don't have any node set in the database
     if ($field_data['type'] == 7 && !$tree_nodes) {
         render_new_node_record($new_node_record_form_action, true);
-        ?>
-        <script>
-            jQuery('.node_parent_chosen_selector').chosen({});
-        </script>
-        <?php
     }
     ?>
 </div><!-- end of BasicBox -->
 
 <script>
-    jQuery(document).on('focus', '[id*="_parent_select_chosen"]', function() {  
-        fill_select(jQuery(this).parent().find('select'));
-    });
-
-
-    jQuery('#CentralSpace .BasicsBox table').find('select').each(function(i, ele){load_parent(jQuery(ele))});
-
-    function fill_select(node_element) {
-        let total_nodes = node_element.find('option').length
-        //Skip the select if there are already options in the list, should be 2 by default 'Select Parent' and the parent node.
-        if(total_nodes > 2) {return;}
-        if(total_nodes == 2) {node_element.children().last().remove()}
-
-        //Get the node master list that was genereated on page load
-        let node_list = jQuery('#node_master_list').clone();
-        node_list.children().appendTo(node_element);
-
-        //Find and select the parent node from the dropdown list
-        node_element.find('[value="'+ node_element.attr('parent_node') +'"]').attr('selected', true)
-
-        //Get node ref from element id
-        let id_parts = node_element.attr('id').split('_');
-        //Hide the node in its own dropdown
-        node_element.find('option[value="'+id_parts[2]+'"]').hide();
-        node_element.trigger('chosen:updated');
-    }
-
-    function load_parent(node_element) {
-        //Don't need to add the parent if the node already has options
-        if (node_element.find('option').length != 1) {return;}
-        let parent = node_element.attr('parent_node');
-        if (parent != '') {
-            jQuery('#master_node_' + node_element.attr('parent_node')).clone().attr('selected', true).appendTo(node_element);
-        }
+    function initParentSelectors() {
+        jQuery('.node-parent-selector:not(.select2-hidden-accessible)').each(function () {
+            const select = jQuery(this);
+            if (this.name === 'option_parent') {
+                const parent = jQuery('#master_node_' + select.attr('parent_node'));
+                if (parent.length) {
+                    select.append(new Option(parent.text().trim(), parent.val(), true, true));
+                }
+                select.one('select2:opening', function () {
+                    const value = select.val();
+                    const self = this.id.split('_')[2];
+                    select.children().slice(1).remove();
+                    jQuery('#node_master_list option').each(function () {
+                        if (this.value !== self) {
+                            select.append(new Option(this.text, this.value));
+                        }
+                    });
+                    select.val(value).trigger('change.select2');
+                });
+            }
+            select.select2({width: 'resolve'});
+        });
     }
 
     function AddNode(parent) {
@@ -771,18 +742,12 @@ if ($ajax) {
                     new_node_parent_children.before(response);
                 }
 
-                if (new_option_parent_val == 0) {
-                    jQuery('#CentralSpace .BasicsBox table').find('select').each(function(i, ele){load_parent(jQuery(ele))});
-                } else {
-                    jQuery('#node_' + new_option_parent_val + '_children').find('select').each(function(i, ele){load_parent(jQuery(ele))});
-                }
-
                 initial_new_option_name = new_option_name.val();
 
                 new_option_name.val('');
-                new_option_parent.val(parent);
+                new_option_parent.val(parent || '').trigger('change.select2');
 
-                jQuery('.node_parent_chosen_selector').chosen({});
+                initParentSelectors();
 
                 <?php if (FIELD_TYPE_CATEGORY_TREE == $field_data['type']) { ?>
                     // Reload parent selectors to contain the new value
@@ -940,8 +905,7 @@ if ($ajax) {
         jQuery.post(post_url, post_data, function(response) {
             if (typeof response !== 'undefined') {
                 node_children.html(response);
-                node_children.find('select').each(function(i,ele){load_parent(jQuery(ele))});
-                jQuery('.node_parent_chosen_selector').chosen({});
+                initParentSelectors();
 
                 jQuery(table_node).data('toggleNodeMode', 'ex');
                 jQuery(toggle_button).attr('src', '<?php echo $baseurl_short; ?>gfx/interface/node_ex.gif');
@@ -980,39 +944,31 @@ if ($ajax) {
         document.getElementById(filter_form_id).submit();
     }
 
-    jQuery('.node_parent_chosen_selector').chosen({});
+    initParentSelectors();
 
     <?php if (FIELD_TYPE_CATEGORY_TREE == $field_data['type']) { ?>
         // Update all parent selectors so that all of them have the same nodes as valid options
-        jQuery('#CentralSpace').on('reloadParentSelectors', function (e, node_id, node_name) {
+        jQuery('#CentralSpace').off('reloadParentSelectors.nodeParents').on('reloadParentSelectors.nodeParents', function (e, node_id, node_name) {
             if (typeof node_id === 'undefined') {
                 return false;
             }
 
-            var delete_option_name = false;
-            if (typeof node_name === 'undefined') {
-                // this means the node_ref came from a delete action so remove option from select
-                delete_option_name = true;
+            const master = jQuery('#node_master_list');
+            const existing = master.children().filter(function () { return this.value === String(node_id); });
+            existing.remove();
+            if (node_name !== undefined) {
+                master.append(jQuery(new Option(node_name, node_id)).attr('id', 'master_node_' + node_id));
             }
-
-            jQuery('.node_parent_chosen_selector').each(function (index, element) {
-                if (delete_option_name) {
-                    jQuery(element).find("option[value='" + node_id + "']").remove();
-                    return true;
+            jQuery('.node-parent-selector').each(function () {
+                const select = jQuery(this);
+                if (node_name === undefined) {
+                    select.children().filter(function () { return this.value === String(node_id); }).remove();
+                } else if (this.id !== 'node_option_' + node_id + '_parent_select'
+                    && !Array.from(this.options).some(option => option.value === String(node_id))) {
+                    select.append(new Option(node_name, node_id));
                 }
-
-                // Example of ID from jQuery(element)[0].id
-                // node_option_413_parent_select
-                current_node_id = jQuery(element)[0].id.substring(12).substring(0, jQuery(element)[0].id.indexOf('_') - 1);
-
-                if (current_node_id != '' && current_node_id == node_id) {
-                    return true;
-                }
-
-                jQuery(element).append('<option value="' + node_id + '">' + node_name + '</option>');
+                select.trigger('change.select2');
             });
-
-            jQuery('.node_parent_chosen_selector').trigger("chosen:updated");
         });
 
         <?php

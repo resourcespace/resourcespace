@@ -3,36 +3,39 @@ include "../include/boot.php";
 include "../include/authenticate.php";
 
 $offset = getval("offset", 0, true);
-$ref = getval("ref", "", true);
+$ref = getval("ref", "", false, "is_int_loose");
 
 # Check access
 if (!collection_readable($ref)) {
     exit($lang["no_access_to_collection"]);
 }
 
+$colinfo = get_collection($ref);
+if (!$colinfo || !can_view_collection_log($colinfo)) {
+    exit(escape($lang['error-permissiondenied']));
+}
+$colname = i18n_get_collection_name($colinfo);
+
 if ((!is_numeric($offset)) || ($offset < 0)) {
     $offset = 0;
 }
 
 # pager
-$per_page = getval("per_page_list_log", get_per_page_cookie(), true);
+$per_page = max(1, (int) getval("per_page_list_log", get_per_page_cookie(), true));
 set_per_page_cookie($per_page);
 
+$date_range = log_date_range();
+if ($date_range === null) {
+    error_alert($lang['log_export_dates'], true, 400);
+    exit;
+}
 include "../include/header.php";
-$log     = get_collection_log($ref, $offset + $per_page);
+$log     = get_collection_log($ref, $per_page, $date_range, $offset);
 $results = $log["total"];
 $log     = $log["data"];
 $totalpages = ceil($results / $per_page);
 $curpage = floor($offset / $per_page) + 1;
-$url = $baseurl . "/pages/collection_log.php?ref=" . escape($ref);
-
-# Fetch and translate collection name
-$colinfo = get_collection($ref);
-$colname = i18n_get_collection_name($colinfo);
-
-if (!can_view_collection_log($colinfo)) {
-    exit($lang['error-permissiondenied']);
-}
+$url = generateURL($baseurl . "/pages/collection_log.php", ["ref" => $ref] + $date_range);
 
 if (!checkperm("b")) {
     # Add selection link to collection name.
@@ -49,6 +52,11 @@ if (!checkperm("b")) {
     </h1>
 
     <?php
+    render_log_filters(
+        ["scope" => "collection", "ref" => $ref] + $date_range,
+        $baseurl_short . 'pages/collection_log.php',
+        ['context' => getval('context', '')]
+    );
     $intro = text("introtext");
     if ($intro != "") {
         ?>
@@ -111,43 +119,43 @@ if (!checkperm("b")) {
             </tr>
 
             <?php
-            for ($n = $offset; (($n < count($log)) && ($n < ($offset + $per_page))); $n++) {
-                if (!isset($lang["collectionlog-" . $log[$n]["type"]])) {
-                    $lang["collectionlog-" . $log[$n]["type"]] = "";
+            foreach ($log as $entry) {
+                if (!isset($lang["collectionlog-" . $entry["type"]])) {
+                    $lang["collectionlog-" . $entry["type"]] = "";
                 }
                 ?>
                 <!--List Item-->
                 <tr>
-                    <td><?php echo escape(nicedate($log[$n]["date"], true, true, true)) ?></td>
-                    <td><?php echo escape((string) $log[$n]["fullname"])?></td>
+                    <td><?php echo escape(nicedate($entry["date"], true, true, true)) ?></td>
+                    <td><?php echo escape((string) $entry["fullname"])?></td>
                     <td>
                         <?php
-                        echo escape($lang["collectionlog-" . $log[$n]["type"]]) ;
-                        if ($log[$n]["notes"] != "") {
+                        echo escape($lang["collectionlog-" . $entry["type"]]) ;
+                        if ($entry["notes"] != "") {
                             ##  notes field contains user IDs, collection references and /or standard texts
                             ##  Translate the standard texts
                             $standard = array('#all_users', '#new_resource');
                             $translated   = array($lang["all_users"], $lang["new_resource"]);
-                            $newnotes = " - " . str_replace($standard, $translated, $log[$n]["notes"]);
+                            $newnotes = " - " . str_replace($standard, $translated, $entry["notes"]);
                             echo escape($newnotes);
                         }
                         ?>
                     </td>
                     <td>
-                        <?php if ($log[$n]['resource'] != 0) { ?>
-                            <a onClick="return CentralSpaceLoad(this,true);" href='<?php echo $baseurl_short?>pages/view.php?ref=<?php echo urlencode($log[$n]["resource"]) ?>'>
-                                <?php echo $log[$n]["resource"]; ?>
+                        <?php if ($entry['resource'] != 0) { ?>
+                            <a onClick="return CentralSpaceLoad(this,true);" href='<?php echo $baseurl_short?>pages/view.php?ref=<?php echo urlencode($entry["resource"]) ?>'>
+                                <?php echo $entry["resource"]; ?>
                             </a>
                         <?php } ?>
                     </td>
                     <td>
-                        <?php if ($log[$n]['resource'] != 0) { ?>
-                            <a onClick="return CentralSpaceLoad(this,true);" href='<?php echo $baseurl_short?>pages/view.php?ref=<?php echo urlencode($log[$n]["resource"]) ?>'>
-                                <?php echo i18n_get_translated($log[$n]["title"])?>
+                        <?php if ($entry['resource'] != 0) { ?>
+                            <a onClick="return CentralSpaceLoad(this,true);" href='<?php echo $baseurl_short?>pages/view.php?ref=<?php echo urlencode($entry["resource"]) ?>'>
+                                <?php echo i18n_get_translated($entry["title"])?>
                             </a>
                         <?php } ?>
                     </td>
-                    <?php hook("log_extra_columns_row", "", array($log[$n], $colinfo)); ?>
+                    <?php hook("log_extra_columns_row", "", array($entry, $colinfo)); ?>
                 </tr> 
             <?php } ?>
         </table>

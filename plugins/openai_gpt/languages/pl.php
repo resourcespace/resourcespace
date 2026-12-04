@@ -43,3 +43,6 @@ $lang["ollama_model"] = 'Model Ollama do użycia (np. \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Proszę przetłumaczyć: Ollama endpoint to use (np. http://[IP]:11434/v1/chat/completions
 
 Ollama endpoint do użycia (np. http://[IP]:11434/v1/chat/completions';
+
+$lang['openai_gpt_image_search'] = 'Użyj zaawansowanego wyszukiwania obrazów OpenAI';
+$lang['openai_gpt_image_search_help'] = 'Gdy wejściem do przetwarzania AI jest obraz podglądu, OpenAI przeszukuje internet w poszukiwaniu pasujących obrazów. Dopasowania te dostarczają kontekst, który pomaga dokładniej zidentyfikować konkretne miejsca, zabytki i produkty. Zadanie offline wypełnia to pole po przesłaniu, więc metadane nie pojawią się od razu. Przetwarzanie wymaga kolejki zadań offline i zaplanowanego pracownika.';

@@ -3425,3 +3425,52 @@ $lang['processing_created_preview'] = 'Risorsa [resource]: Anteprima creata \'[n
 
 $lang['contact_sheet_pdf_failed'] = 'La scheda contatti non può essere generata, si prega di contattare l\'amministratore di sistema.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Tutta la configurazione';
+
+$lang['job_filter_active_and_failed'] = 'Attivi e falliti';
+$lang['download_log_csv'] = 'Scarica CSV';
+$lang['log_export_ready'] = 'Il tuo export del log è pronto per il download.';
+$lang['log_export_access_changed'] = 'L\'export del log [jobnumber] è stato interrotto perché il tuo account o i permessi del log sono cambiati. Richiedi un nuovo export se hai ancora accesso.';
+$lang['log_export_worker_account'] = 'L\'export del log [jobnumber] è fallito perché il worker ha usato un account diverso dal server web. Chiedi a un amministratore di eseguire il worker come account del servizio web.';
+$lang['log_export_file_unreadable'] = 'Il CSV per l\'export del log [jobnumber] esiste, ma il server web non può leggerlo. Chiedi a un amministratore di controllare proprietà e permessi.';
+$lang['log_export_storage_failed'] = 'L\'export del log [jobnumber] è fallito perché il worker non ha potuto creare il CSV nella directory di download. Chiedi a un amministratore di verificare i permessi di scrittura ed eseguire il worker come account del servizio web.';
+$lang['log_export_failed'] = 'L\'export del log non può essere preparato.';
+$lang['log_export_limit'] = 'Questo export supera il limite di download immediato. Seleziona un intervallo di date più breve o chiedi a un amministratore di abilitare i processi in background.';
+$lang['log_export_dates'] = 'Inserisci un intervallo di date valido. La data di fine deve essere uguale o successiva alla data di inizio.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Revisiona i batch caricati in Modifica come tabella';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Si applica quando i metadati vengono aggiunti dopo il caricamento. Risorse singole e batch oltre il limite Modifica come tabella si aprono nell\'editor standard.';
+$lang['edit_as_sheet'] = 'Modifica come tabella';
+$lang['systemconfig_collection_sheet_page_size'] = 'Dimensione pagina Modifica come tabella (risorse)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Dimensione massima della collezione per Modifica come tabella';
+$lang['sheet_skipped'] = 'Risorse omesse perché non possono essere modificate o visualizzate: [count].';
+$lang['sheet_no_editable_resources'] = 'Non ci sono risorse modificabili in questa collezione.';
+$lang['sheet_limit'] = 'Questa collezione supera il limite Modifica come tabella di [count]. Usa Modifica tutte le risorse quando disponibile.';
+$lang['sheet_bulk_limit'] = 'Imposta per tutti supporta collezioni fino a [count] risorse. Per collezioni più grandi, usa Modifica tutte le risorse quando disponibile.';
+$lang['sheet_bulk_unavailable'] = 'Imposta per tutti richiede l\'accesso di modifica a ogni risorsa nella collezione.';
+$lang['sheet_bulk_no_targets'] = 'Nessun\'altra risorsa in questa collezione utilizza questo campo.';
+$lang['sheet_bulk_field_unavailable'] = 'Questo campo non può essere modificato sulla risorsa [resource].';
+$lang['sheet_locked_resources'] = 'Risorse bloccate da altri utenti ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Risorse bloccate aggiuntive: [count].';
+$lang['sheet_bulk_saving'] = 'Aggiornamento della collezione. Attendere che tutte le risorse siano elaborate.';
+$lang['sheet_cell_unavailable'] = 'Questo campo non può essere modificato per questa risorsa.';
+$lang['sheet_resource_unavailable'] = 'Questa risorsa non può essere modificata da questa tabella.';
+$lang['sheet_read_only'] = 'La modifica non è disponibile mentre il sistema è in modalità sola lettura.';
+$lang['sheet_finish_upload_review'] = 'Termina la revisione dei caricamenti';
+$lang['sheet_review_one_at_a_time'] = 'Revisiona una risorsa alla volta';
+$lang['sheet_edit_field'] = 'Modifica [field] sulla risorsa [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Modifica [field] sulla risorsa [resource] in una nuova scheda';
+$lang['sheet_saving'] = 'Salvataggio…';
+$lang['sheet_saved'] = 'Salvato';
+$lang['sheet_set_all'] = 'Impostare per tutti?';
+$lang['sheet_set_all_confirm_single'] = 'Sostituire il valore esistente su 1 altra risorsa che utilizza questo campo?';
+$lang['sheet_set_all_confirm'] = 'Sostituire il valore esistente su [count] altre risorse che utilizzano questo campo, comprese quelle in altre pagine?';
+$lang['sheet_set_all_complete'] = 'Campo aggiornato su tutte le risorse corrispondenti nella collezione.';
+
+$lang['sheet_failed'] = 'Non salvato. Controlla il valore e riprova.';
+
+$lang['mcp_consent_title'] = 'Connetti a ResourceSpace';
+$lang['mcp_client_identity'] = 'Identità client:';
+$lang['mcp_redirect_host'] = 'Torna a:';
+$lang['mcp_consent_text'] = 'Consentire a %client di cercare, visualizzare i metadati e scaricare originali e alternative utilizzando i permessi di ResourceSpace?';

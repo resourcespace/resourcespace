@@ -3391,3 +3391,51 @@ $lang['processing_created_preview'] = 'Sumber [resource]: Telah mencipta pratont
 
 $lang['contact_sheet_pdf_failed'] = 'Lembaran kenalan tidak dapat dijana, Sila hubungi pentadbir sistem anda.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Semua konfigurasi';
+
+$lang['job_filter_active_and_failed'] = 'Aktif dan gagal';
+$lang['download_log_csv'] = 'Muat turun CSV';
+$lang['log_export_ready'] = 'Eksport log anda sudah sedia untuk dimuat turun.';
+$lang['log_export_access_changed'] = 'Eksport log [jobnumber] dihentikan kerana akaun atau kebenaran log anda telah berubah. Mohon eksport baru jika anda masih mempunyai akses.';
+$lang['log_export_worker_account'] = 'Eksport log [jobnumber] gagal kerana pekerja menggunakan akaun berbeza daripada pelayan web. Minta pentadbir menjalankan pekerja sebagai akaun perkhidmatan web.';
+$lang['log_export_file_unreadable'] = 'CSV untuk eksport log [jobnumber] wujud, tetapi pelayan web tidak dapat membacanya. Minta pentadbir menyemak pemilikan dan kebenaran fail tersebut.';
+$lang['log_export_storage_failed'] = 'Eksport log [jobnumber] gagal kerana pekerja tidak dapat mencipta CSV dalam direktori muat turun. Minta pentadbir menyemak akses tulis dan jalankan pekerja sebagai akaun perkhidmatan web.';
+$lang['log_export_failed'] = 'Eksport log tidak dapat disediakan.';
+$lang['log_export_limit'] = 'Eksport ini melebihi had muat turun segera. Pilih julat tarikh yang lebih pendek atau minta pentadbir mengaktifkan kerja latar belakang.';
+$lang['log_export_dates'] = 'Masukkan julat tarikh yang sah. Tarikh tamat mesti sama dengan atau selepas tarikh mula.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Semak kumpulan yang dimuat naik dalam Edit sebagai helaian';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Digunakan apabila metadata ditambah selepas muat naik. Sumber tunggal dan kumpulan melebihi had Edit sebagai helaian dibuka dalam penyunting standard.';
+$lang['edit_as_sheet'] = 'Edit sebagai helaian';
+$lang['systemconfig_collection_sheet_page_size'] = 'Saiz halaman Edit sebagai helaian (sumber)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Saiz maksimum koleksi untuk Edit sebagai helaian';
+$lang['sheet_skipped'] = 'Sumber diabaikan kerana tidak boleh diedit atau dipaparkan: [count].';
+$lang['sheet_no_editable_resources'] = 'Tiada sumber yang anda boleh edit dalam koleksi ini.';
+$lang['sheet_limit'] = 'Koleksi ini melebihi had Edit sebagai helaian sebanyak [count]. Gunakan Edit semua sumber apabila tersedia.';
+$lang['sheet_bulk_limit'] = 'Set untuk semua menyokong koleksi sehingga [count] sumber. Untuk koleksi yang lebih besar, gunakan Edit semua sumber apabila tersedia.';
+$lang['sheet_bulk_unavailable'] = 'Set untuk semua memerlukan akses edit ke setiap sumber dalam koleksi.';
+$lang['sheet_bulk_no_targets'] = 'Tiada sumber lain dalam koleksi ini menggunakan medan ini.';
+$lang['sheet_bulk_field_unavailable'] = 'Medan ini tidak boleh diedit pada sumber [resource].';
+$lang['sheet_locked_resources'] = 'Sumber dikunci oleh pengguna lain ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Sumber terkunci tambahan: [count].';
+$lang['sheet_bulk_saving'] = 'Mengemas kini koleksi. Sila tunggu semua sumber diproses.';
+$lang['sheet_cell_unavailable'] = 'Medan ini tidak boleh diedit untuk sumber ini.';
+$lang['sheet_resource_unavailable'] = 'Sumber ini tidak boleh diedit dari helaian ini.';
+$lang['sheet_read_only'] = 'Penyuntingan tidak tersedia semasa sistem dalam mod baca sahaja.';
+$lang['sheet_finish_upload_review'] = 'Selesai menyemak muat naik';
+$lang['sheet_review_one_at_a_time'] = 'Semak satu sumber pada satu masa';
+$lang['sheet_edit_field'] = 'Edit [field] pada sumber [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Edit [field] pada sumber [resource] dalam tab baru';
+$lang['sheet_saving'] = 'Menyimpan…';
+$lang['sheet_saved'] = 'Disimpan';
+$lang['sheet_set_all'] = 'Tetapkan untuk semua?';
+$lang['sheet_set_all_confirm_single'] = 'Gantikan nilai sedia ada pada 1 sumber lain yang menggunakan medan ini?';
+$lang['sheet_set_all_confirm'] = 'Gantikan nilai sedia ada pada [count] sumber lain yang menggunakan medan ini, termasuk mana-mana pada halaman lain?';
+$lang['sheet_set_all_complete'] = 'Medan dikemas kini pada semua sumber yang sepadan dalam koleksi.';
+$lang['sheet_failed'] = 'Tidak disimpan. Semak nilai dan cuba lagi.';
+
+$lang['mcp_consent_title'] = 'Sambung ke ResourceSpace';
+$lang['mcp_client_identity'] = 'Identiti klien:';
+$lang['mcp_redirect_host'] = 'Kembali ke:';
+$lang['mcp_consent_text'] = 'Benarkan %client mencari, melihat metadata dan memuat turun asal dan alternatif menggunakan kebenaran ResourceSpace anda?';

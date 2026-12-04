@@ -189,6 +189,9 @@ define('STATUS_COMPLETE', 2);
 define('STATUS_INPROGRESS', 3);
 define('STATUS_ERROR', 5);
 
+// Combined filter in Manage Offline Jobs. This is never stored as a job status.
+define('JOB_FILTER_ACTIVE_AND_FAILED', -2);
+
 // ------------------------- JOB PRIORITY CODES -------------------------
 define('JOB_PRIORITY_IMMEDIATE', 0);
 define('JOB_PRIORITY_USER', 1);
@@ -302,8 +305,8 @@ $permitted_html_tags =  array(
 $permitted_html_attributes = array('id', 'class', 'style');
 
 // Standard paths (e.g libraries)
-$jquery_path = "/lib/js/jquery-3.6.0.min.js";
-$jquery_ui_path = "/lib/js/jquery-ui-1.13.2.min.js";
+$jquery_path = "/lib/js/jquery-4.1.0.min.js";
+$jquery_ui_path = "/lib/js/jquery-ui-1.14.2.min.js";
 const LIB_OPENSEADRAGON = '/lib/openseadragon';
 
 // Define dropdown action categories
@@ -372,6 +375,10 @@ $FEATURED_COLLECTION_BG_IMG_SELECTION_OPTIONS = array(
     "manual" => 100,
 );
 define("THEME_IMAGES_NUMBER", 3);
+// Bound synchronous metadata work in Edit as sheet.
+define('COLLECTION_SHEET_MAX_PAGE_SIZE', 200);
+define('COLLECTION_SHEET_MAX_BULK', 200);
+
 $COLLECTION_PUBLIC_TYPES = array(COLLECTION_TYPE_PUBLIC, COLLECTION_TYPE_FEATURED);
 
 // ----------------------------------------------

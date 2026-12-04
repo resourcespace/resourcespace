@@ -176,55 +176,28 @@ function licensemanager_get_all_licenses(string $findtext = "", string $license_
         return false;
     }
 
-    $sql = "select " . columns_in('license', null, 'licensemanager') . " from license";
-    
-    $where_sql = "";
+    $where = [];
     $params = [];
+    $order = 'ref';
 
-    $orderby_sql = "";
-
-    if ($findtext != "") {
-        $where_sql    = "where description like CONCAT('%', ?, '%') or holder like CONCAT('%', ?, '%') or license_usage like CONCAT('%', ?, '%')";
+    if ($findtext !== '') {
+        $where[] = "(description LIKE CONCAT('%', ?, '%') OR holder LIKE CONCAT('%', ?, '%') OR license_usage LIKE CONCAT('%', ?, '%'))";
         $params = ['s', $findtext, 's', $findtext, 's', $findtext];
     }
 
-    // All - no filter on licenses
-    // Active - any that haven't expired yet or have no date set
-    // Expiring - any that have an expiry date within $license_expiry_notification_days days
-    // Expired - any that the expiry date has been passed
     if ($license_status == 'expired') {
-        
-        if ($where_sql == "") {
-            $where_sql = " where";
-        }
-        
-        $where_sql .= " expires < CURDATE()";
-        $orderby_sql = " order by expires desc, ref";        
-
+        $where[] = 'expires < CURDATE()';
+        $order = 'expires DESC, ref';
     } elseif ($license_status == 'expiring') {
-
-        if ($where_sql == "") {
-            $where_sql = " where";
-        }
-        
-        $where_sql .= " expires >= CURDATE() AND expires <= CURDATE() + INTERVAL ? DAY";
+        $where[] = 'expires >= CURDATE() AND expires <= CURDATE() + INTERVAL ? DAY';
         array_push($params, 'i', $license_expiry_notification_days);
-        $orderby_sql = " order by expires asc, ref";
-
+        $order = 'expires ASC, ref';
     } elseif ($license_status == 'active') {
-        
-        if ($where_sql == "") {
-            $where_sql = " where";
-        }
-
-        $where_sql .= " expires >= CURDATE() OR expires is NULL";
-        $orderby_sql = " order by ref";
-
-    } else {
-        $orderby_sql = " order by ref";
+        $where[] = '(expires >= CURDATE() OR expires IS NULL)';
     }
 
-    return ps_query($sql . $where_sql . $orderby_sql, $params);
+    return ps_query('SELECT ' . columns_in('license', null, 'licensemanager') . ' FROM license'
+     . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY ' . $order, $params);
 }
 
 /**

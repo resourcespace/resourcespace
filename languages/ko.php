@@ -3403,3 +3403,52 @@ $lang['processing_created_preview'] = '리소스 [resource]: 미리보기 \'[nam
 
 $lang['contact_sheet_pdf_failed'] = '연락처 시트를 생성할 수 없습니다. 시스템 관리자에게 문의하십시오.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = '모든 구성';
+
+$lang['job_filter_active_and_failed'] = '활성 및 실패';
+$lang['download_log_csv'] = 'CSV 다운로드';
+$lang['log_export_ready'] = '로그 내보내기가 다운로드할 준비가 되었습니다.';
+$lang['log_export_access_changed'] = '로그 내보내기 [jobnumber]가 계정 또는 로그 권한 변경으로 중지되었습니다. 여전히 액세스 권한이 있으면 새 내보내기를 요청하세요.';
+$lang['log_export_worker_account'] = '로그 내보내기 [jobnumber]가 실패했습니다. 작업자가 웹 서버와 다른 계정을 사용했습니다. 관리자가 웹 서비스 계정으로 작업자를 실행하도록 요청하세요.';
+$lang['log_export_file_unreadable'] = '로그 내보내기 [jobnumber]의 CSV 파일이 존재하지만 웹 서버에서 읽을 수 없습니다. 관리자가 소유권과 권한을 확인하도록 요청하세요.';
+$lang['log_export_storage_failed'] = '로그 내보내기 [jobnumber]가 실패했습니다. 작업자가 다운로드 디렉터리에 CSV를 생성할 수 없습니다. 관리자가 쓰기 권한을 확인하고 작업자를 웹 서비스 계정으로 실행하도록 요청하세요.';
+$lang['log_export_failed'] = '로그 내보내기를 준비할 수 없습니다.';
+$lang['log_export_limit'] = '이 내보내기는 즉시 다운로드 한도를 초과합니다. 더 짧은 날짜 범위를 선택하거나 관리자가 백그라운드 작업을 활성화하도록 요청하세요.';
+$lang['log_export_dates'] = '유효한 날짜 범위를 입력하세요. 종료 날짜는 시작 날짜와 같거나 이후여야 합니다.';
+
+$lang['systemconfig_upload_review_in_sheet'] = '시트로 편집에서 업로드된 배치 검토';
+$lang['systemconfig_upload_review_in_sheet_help'] = '업로드 후 메타데이터가 추가될 때 적용됩니다. 시트로 편집 제한을 초과하는 단일 리소스 및 배치는 표준 편집기에서 열립니다.';
+$lang['edit_as_sheet'] = '시트로 편집';
+$lang['systemconfig_collection_sheet_page_size'] = '시트로 편집 페이지 크기(리소스)';
+$lang['systemconfig_collection_sheet_max_resources'] = '시트로 편집 최대 컬렉션 크기';
+$lang['sheet_skipped'] = '편집하거나 표시할 수 없어 생략된 리소스: [count].';
+$lang['sheet_no_editable_resources'] = '이 컬렉션에는 편집할 수 있는 리소스가 없습니다.';
+$lang['sheet_limit'] = '이 컬렉션은 시트로 편집 제한 [count]를 초과합니다. 사용 가능한 경우 모든 리소스 편집을 사용하세요.';
+$lang['sheet_bulk_limit'] = '모두 설정은 최대 [count] 리소스 컬렉션을 지원합니다. 더 큰 컬렉션의 경우 사용 가능한 경우 모든 리소스 편집을 사용하세요.';
+$lang['sheet_bulk_unavailable'] = '모두 설정은 컬렉션의 모든 리소스에 대한 편집 액세스가 필요합니다.';
+$lang['sheet_bulk_no_targets'] = '이 컬렉션의 다른 리소스는 이 필드를 사용하지 않습니다.';
+$lang['sheet_bulk_field_unavailable'] = '이 필드는 리소스 [resource]에서 편집할 수 없습니다.';
+$lang['sheet_locked_resources'] = '다른 사용자가 잠근 리소스 ([count]): [refs].';
+$lang['sheet_more_locked'] = '추가 잠긴 리소스: [count].';
+$lang['sheet_bulk_saving'] = '컬렉션을 업데이트하는 중입니다. 모든 리소스가 처리될 때까지 기다려 주세요.';
+$lang['sheet_cell_unavailable'] = '이 리소스에 대해 이 필드를 편집할 수 없습니다.';
+$lang['sheet_resource_unavailable'] = '이 리소스는 이 시트에서 편집할 수 없습니다.';
+$lang['sheet_read_only'] = '시스템이 읽기 전용 모드일 때는 편집할 수 없습니다.';
+$lang['sheet_finish_upload_review'] = '업로드 검토 완료';
+$lang['sheet_review_one_at_a_time'] = '한 번에 하나의 리소스 검토';
+
+$lang['sheet_edit_field'] = '리소스 [resource]의 [field] 편집';
+$lang['sheet_edit_field_new_tab'] = '새 탭에서 리소스 [resource]의 [field] 편집';
+$lang['sheet_saving'] = '저장 중…';
+$lang['sheet_saved'] = '저장됨';
+$lang['sheet_set_all'] = '모두에 설정하시겠습니까?';
+$lang['sheet_set_all_confirm_single'] = '이 필드를 사용하는 다른 1개의 리소스에 기존 값을 교체하시겠습니까?';
+$lang['sheet_set_all_confirm'] = '이 필드를 사용하는 다른 [count]개의 리소스(다른 페이지 포함)에 기존 값을 교체하시겠습니까?';
+$lang['sheet_set_all_complete'] = '컬렉션 내 모든 일치하는 리소스에 필드가 업데이트되었습니다.';
+$lang['sheet_failed'] = '저장되지 않았습니다. 값을 확인하고 다시 시도하세요.';
+
+$lang['mcp_consent_title'] = 'ResourceSpace에 연결';
+$lang['mcp_client_identity'] = '클라이언트 ID:';
+$lang['mcp_redirect_host'] = '다음으로 돌아가기:';
+$lang['mcp_consent_text'] = '%client가 ResourceSpace 권한을 사용하여 검색, 메타데이터 보기 및 원본과 대체 파일 다운로드를 할 수 있도록 허용하시겠습니까?';

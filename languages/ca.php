@@ -3441,3 +3441,52 @@ $lang['processing_created_preview'] = 'Material [resource]: Previsualització cr
 
 $lang['contact_sheet_pdf_failed'] = 'No s\'ha pogut generar la fitxa de contacte. Si us plau, contacteu amb l\'administrador del sistema.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Tota la configuració';
+
+$lang['job_filter_active_and_failed'] = 'Actius i fallits';
+$lang['download_log_csv'] = 'Descarregar CSV';
+$lang['log_export_ready'] = 'L\'exportació del registre està preparada per descarregar.';
+$lang['log_export_access_changed'] = 'L\'exportació del registre [jobnumber] s\'ha aturat perquè el teu compte o permisos de registre han canviat. Sol·licita una nova exportació si encara tens accés.';
+$lang['log_export_worker_account'] = 'L\'exportació del registre [jobnumber] ha fallat perquè el treballador ha utilitzat un compte diferent del servidor web. Demana a un administrador que executi el treballador amb el compte del servei web.';
+$lang['log_export_file_unreadable'] = 'El CSV per a l\'exportació del registre [jobnumber] existeix, però el servidor web no pot llegir-lo. Demana a un administrador que comprovi la propietat i els permisos.';
+$lang['log_export_storage_failed'] = 'L\'exportació del registre [jobnumber] ha fallat perquè el treballador no ha pogut crear el CSV al directori de descàrrega. Demana a un administrador que comprovi l\'accés d\'escriptura i que executi el treballador amb el compte del servei web.';
+$lang['log_export_failed'] = 'No s\'ha pogut preparar l\'exportació del registre.';
+$lang['log_export_limit'] = 'Aquesta exportació supera el límit de descàrrega immediata. Selecciona un interval de dates més curt o demana a un administrador que habiliti treballs en segon pla.';
+$lang['log_export_dates'] = 'Introdueix un interval de dates vàlid. La data final ha de ser igual o posterior a la data d\'inici.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Revisar lots pujats a Edita com a full';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'S\'aplica quan s\'afegeix metadades després de la pujada. Els recursos individuals i els lots que superen el límit d\'Edita com a full s\'obren a l\'editor estàndard.';
+$lang['edit_as_sheet'] = 'Edita com a full';
+$lang['systemconfig_collection_sheet_page_size'] = 'Mida de pàgina d\'Edita com a full (recursos)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Mida màxima de la col·lecció per a Edita com a full';
+
+$lang['sheet_skipped'] = 'S\'han omès recursos perquè no es poden editar ni mostrar: [count].';
+$lang['sheet_no_editable_resources'] = 'No hi ha recursos que puguis editar en aquesta col·lecció.';
+$lang['sheet_limit'] = 'Aquesta col·lecció supera el límit d\'Editar com a full de [count]. Utilitza Editar tots els recursos quan estigui disponible.';
+$lang['sheet_bulk_limit'] = 'Establir per a tots admet col·leccions de fins a [count] recursos. Per a col·leccions més grans, utilitza Editar tots els recursos quan estigui disponible.';
+$lang['sheet_bulk_unavailable'] = 'Establir per a tots requereix accés d\'edició a cada recurs de la col·lecció.';
+$lang['sheet_bulk_no_targets'] = 'Cap altre recurs d\'aquesta col·lecció utilitza aquest camp.';
+$lang['sheet_bulk_field_unavailable'] = 'Aquest camp no es pot editar al recurs [resource].';
+$lang['sheet_locked_resources'] = 'Recursos bloquejats per altres usuaris ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Recursos bloquejats addicionals: [count].';
+$lang['sheet_bulk_saving'] = 'S\'està actualitzant la col·lecció. Espera que es processin tots els recursos.';
+$lang['sheet_cell_unavailable'] = 'Aquest camp no es pot editar per a aquest recurs.';
+$lang['sheet_resource_unavailable'] = 'Aquest recurs no es pot editar des d\'aquest full.';
+$lang['sheet_read_only'] = 'L\'edició no està disponible mentre el sistema està en mode només lectura.';
+$lang['sheet_finish_upload_review'] = 'Finalitza la revisió de les càrregues';
+$lang['sheet_review_one_at_a_time'] = 'Revisa un recurs a la vegada';
+$lang['sheet_edit_field'] = 'Edita [field] al recurs [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Edita [field] al recurs [resource] en una nova pestanya';
+$lang['sheet_saving'] = 'Guardant…';
+$lang['sheet_saved'] = 'Guardat';
+$lang['sheet_set_all'] = 'Establir per a tots?';
+$lang['sheet_set_all_confirm_single'] = 'Vols substituir el valor existent en 1 altre recurs que utilitza aquest camp?';
+$lang['sheet_set_all_confirm'] = 'Vols substituir el valor existent en [count] altres recursos que utilitzen aquest camp, inclosos els d\'altres pàgines?';
+$lang['sheet_set_all_complete'] = 'Camp actualitzat en tots els recursos coincidents de la col·lecció.';
+$lang['sheet_failed'] = 'No s\'ha guardat. Comprova el valor i torna-ho a provar.';
+
+$lang['mcp_consent_title'] = 'Connecta amb ResourceSpace';
+$lang['mcp_client_identity'] = 'Identitat del client:';
+$lang['mcp_redirect_host'] = 'Torna a:';
+$lang['mcp_consent_text'] = 'Permetre a %client cercar, veure metadades i descarregar originals i alternatives utilitzant els permisos de ResourceSpace?';

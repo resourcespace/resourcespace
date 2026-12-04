@@ -18,13 +18,12 @@
         "capslockstate-jquery-plugin#1.2.1": "github:nosilleg/capslockstate-jquery-plugin#1.2.1",
         "chart.js": "^4.5.1",
         "chartjs-adapter-date-fns": "^3.0.0",
-        "chosen-js": "^1.8.7",
+        "cropperjs": "1.6.2",
         "date-fns": "^2.30.0",
         "dompurify": "^3.4.8",
         "heatmap.js": "^2.0.5",
-        "jcrop": "github:tapmodo/Jcrop#v0.9.15",
-        "jquery": "^3.6.0",
-        "jquery-ui": "1.13.2",
+        "jquery": "4.1.0",
+        "jquery-ui": "1.14.2",
         "jquery-ui-touch-punch": "0.2.3",
         "jquery-validation": "^1.22.0",
         "jstree": "^3.3.17",
@@ -35,7 +34,7 @@
         "leaflet.markercluster": "^1.5.3",
         "lightbox2": "^2.11.5",
         "openseadragon": "^2.4.2",
-        "select2": "4.1.0-rc.0",
+        "select2": "4.1.0",
         "tinymce": "^7.9.3",
         "toastify-js": "^1.12.0",
         "uppy": "4.12.2",
@@ -59,6 +58,7 @@
         "postinstall": "pnpm run build:dependencies"
     },
     "devDependencies": {
+        "@modelcontextprotocol/sdk": "^1.32.2",
         "esbuild": "0.28.2",
         "playwright": "^1.59.1"
     }

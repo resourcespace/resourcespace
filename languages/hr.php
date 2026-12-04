@@ -3467,3 +3467,53 @@ $lang['processing_created_preview'] = 'Resurs [resource]: Kreiran pregled \'[nam
 
 $lang['contact_sheet_pdf_failed'] = 'Kontaktni list nije moguće generirati, molimo kontaktirajte svog sistemskog administratora.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Sva konfiguracija';
+
+$lang['job_filter_active_and_failed'] = 'Aktivni i neuspješni';
+$lang['download_log_csv'] = 'Preuzmi CSV';
+$lang['log_export_ready'] = 'Vaš izvoz zapisa spreman je za preuzimanje.';
+$lang['log_export_access_changed'] = 'Izvoz zapisa [jobnumber] zaustavljen je jer su se promijenili vaši račun ili dozvole za zapise. Zatražite novi izvoz ako još uvijek imate pristup.';
+$lang['log_export_worker_account'] = 'Izvoz zapisa [jobnumber] nije uspio jer je radnik koristio drugi račun od web poslužitelja. Zamolite administratora da pokrene radnika kao račun web usluge.';
+$lang['log_export_file_unreadable'] = 'CSV za izvoz zapisa [jobnumber] postoji, ali ga web poslužitelj ne može pročitati. Zamolite administratora da provjeri vlasništvo i dozvole.';
+$lang['log_export_storage_failed'] = 'Izvoz zapisa [jobnumber] nije uspio jer radnik nije mogao stvoriti CSV u direktoriju za preuzimanje. Zamolite administratora da provjeri pristup za pisanje i pokrene radnika kao račun web usluge.';
+$lang['log_export_failed'] = 'Izvoz zapisa nije se mogao pripremiti.';
+$lang['log_export_limit'] = 'Ovaj izvoz premašuje ograničenje za neposredno preuzimanje. Odaberite kraći vremenski raspon ili zamolite administratora da omogući pozadinske zadatke.';
+$lang['log_export_dates'] = 'Unesite valjani vremenski raspon. Završni datum mora biti isti ili nakon početnog datuma.';
+
+$lang['sheet_limit'] = 'Ova kolekcija premašuje ograničenje Uredi kao tablicu od [count]. Koristite Uredi sve resurse kada je dostupno.';
+$lang['sheet_bulk_limit'] = 'Postavi za sve podržava kolekcije do [count] resursa. Za veće kolekcije koristite Uredi sve resurse kada je dostupno.';
+$lang['sheet_bulk_unavailable'] = 'Postavi za sve zahtijeva pristup za uređivanje svakog resursa u kolekciji.';
+$lang['sheet_bulk_no_targets'] = 'Nema drugih resursa u ovoj kolekciji koji koriste ovo polje.';
+$lang['sheet_bulk_field_unavailable'] = 'Ovo polje se ne može uređivati na resursu [resource].';
+$lang['sheet_locked_resources'] = 'Resursi zaključani od strane drugih korisnika ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Dodatni zaključani resursi: [count].';
+$lang['sheet_bulk_saving'] = 'Ažuriranje kolekcije. Molimo pričekajte da se svi resursi obrade.';
+$lang['sheet_cell_unavailable'] = 'Ovo polje se ne može uređivati za ovaj resurs.';
+$lang['sheet_resource_unavailable'] = 'Ovaj resurs se ne može uređivati iz ove tablice.';
+$lang['sheet_read_only'] = 'Uređivanje nije dostupno dok je sustav u načinu samo za čitanje.';
+$lang['sheet_finish_upload_review'] = 'Završi pregled prijenosa';
+$lang['sheet_review_one_at_a_time'] = 'Pregledaj jedan resurs odjednom';
+$lang['sheet_edit_field'] = 'Uredi [field] na resursu [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Uredi [field] na resursu [resource] u novoj kartici';
+$lang['sheet_saving'] = 'Spremanje…';
+$lang['sheet_saved'] = 'Spremljeno';
+$lang['sheet_set_all'] = 'Postaviti za sve?';
+$lang['sheet_set_all_confirm_single'] = 'Zamijeniti postojeću vrijednost na 1 drugom resursu koji koristi ovo polje?';
+$lang['sheet_set_all_confirm'] = 'Zamijeniti postojeću vrijednost na [count] drugim resursima koji koriste ovo polje, uključujući i one na drugim stranicama?';
+$lang['sheet_set_all_complete'] = 'Polje je ažurirano na svim odgovarajućim resursima u kolekciji.';
+$lang['sheet_failed'] = 'Nije spremljeno. Provjerite vrijednost i pokušajte ponovno.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Pregledajte učitane serije u načinu Uredi kao tablicu';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Primjenjuje se kada se metapodaci dodaju nakon učitavanja. Pojedinačni resursi i serije veće od ograničenja Uredi kao tablicu otvaraju se u standardnom uređivaču.';
+$lang['edit_as_sheet'] = 'Uredi kao tablicu';
+$lang['systemconfig_collection_sheet_page_size'] = 'Veličina stranice za Uredi kao tablicu (resursi)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Maksimalna veličina kolekcije za Uredi kao tablicu';
+$lang['sheet_skipped'] = 'Resursi izostavljeni jer se ne mogu uređivati ili prikazati: [count].';
+$lang['sheet_no_editable_resources'] = 'Nema resursa koje možete uređivati u ovoj kolekciji.';
+
+$lang['mcp_consent_title'] = 'Poveži se s ResourceSpaceom';
+$lang['mcp_client_identity'] = 'Identitet klijenta:';
+$lang['mcp_redirect_host'] = 'Vrati se na:';
+
+$lang['mcp_consent_text'] = 'Dopuštate li %client pretraživanje, pregled metapodataka i preuzimanje originala i alternativa koristeći vaša ResourceSpace dopuštenja?';

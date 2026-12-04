@@ -75,7 +75,7 @@ $page_title = get_page_title($pagename, pluginname());
 
         <title id="page-title"><?php echo escape($page_title); ?></title>
 
-        <link rel="icon" type="image/png" href="<?php echo get_favicon_url(); ?>" />
+        <link rel="icon" type="image/png" href="<?php echo escape(get_favicon_url()); ?>" />
 
         <!-- Load jQuery and jQueryUI -->
         <script src="<?php echo $baseurl . $jquery_path; ?>?css_reload_key=<?php echo $css_reload_key; ?>"></script>
@@ -88,7 +88,6 @@ $page_title = get_page_title($pagename, pluginname());
         <?php } ?>
 
         <script type="text/javascript" src="<?php echo $baseurl; ?>/lib/js/jquery.tshift.min.js"></script>
-        <script type="text/javascript" src="<?php echo $baseurl; ?>/lib/js/jquery-periodical-updater.js"></script>
 
         <?php if ($contact_sheet) { ?>
             <script type="text/javascript" src="<?php echo $baseurl; ?>/js/contactsheet.js"></script>
@@ -373,28 +372,40 @@ $page_title = get_page_title($pagename, pluginname());
                                 <?php
                             }
                             ?>
-                            <a class="get-menu-content" href="<?php echo $baseurl; ?>/pages/user/user_messages_quick.php" onclick="ModalClose(); return ModalLoad(this, true, false, 'rightnarrow');" title="<?php echo escape(text('mymessages-tooltip')); ?>">
-                                <span class="wrap-icon" aria-hidden="true">
-                                    <?php render_icon_wrapper_component(Icon::Mail); ?>
-                                    <span class="MessageCountPill Pill"></span>
-                                </span>
-                            </a>
-                            <a class="get-menu-content" href="<?php echo $baseurl; ?>/pages/user/user_home.php" onclick="ModalClose(); return ModalLoad(this, true, true, 'right');" alt="<?php echo escape($lang['myaccount']); ?>" title="<?php echo escape($lang['myaccount']); ?>">
-                                <span class="wrap-icon" aria-hidden="true">
-                                    <?php
-                                    $user_profile_image = get_profile_image($userref, false);
-
-                                    if ($user_profile_image != "") {
-                                        ?>
-                                        <img src="<?php echo sanitise_url($user_profile_image); ?>" id="UserProfileImage" class="ProfileImage" alt="<?php echo escape(text('profile_image')); ?>">
+                            <div class="menu messages-menu" data-menu>
+                                <a class="get-menu-content" data-menu-trigger aria-expanded="false"
+                                    aria-controls="messages-menu-panel" aria-label="<?php echo escape(text('mymessages-tooltip')); ?>"
+                                    href="<?php echo $baseurl; ?>/pages/user/user_messages_quick.php"
+                                    title="<?php echo escape(text('mymessages-tooltip')); ?>">
+                                    <span class="wrap-icon" aria-hidden="true">
+                                        <?php render_icon_wrapper_component(Icon::Mail); ?>
+                                        <span class="MessageCountPill Pill"></span>
+                                    </span>
+                                </a>
+                                <div id="messages-menu-panel" class="menu-panel" data-menu-panel data-menu-load hidden></div>
+                            </div>
+                            <div class="menu user-menu" data-menu>
+                                <a class="get-menu-content" id="user-menu-toggle" data-menu-trigger aria-expanded="false"
+                                    aria-controls="user-menu-panel" aria-label="<?php echo escape($lang['myaccount']); ?>"
+                                    href="<?php echo $baseurl; ?>/pages/user/user_home.php"
+                                    title="<?php echo escape($lang['myaccount']); ?>">
+                                    <span class="wrap-icon" aria-hidden="true">
                                         <?php
-                                    } else {
-                                        render_icon_wrapper_component(Icon::User);
-                                    }
-                                    ?> 
-                                    <span class="UserMenuCountPill Pill"></span>
-                                </span>
-                            </a>
+                                        $user_profile_image = get_profile_image($userref, false);
+
+                                        if ($user_profile_image != "") {
+                                            ?>
+                                            <img src="<?php echo sanitise_url($user_profile_image); ?>" id="UserProfileImage" class="ProfileImage" alt="<?php echo escape(text('profile_image')); ?>">
+                                            <?php
+                                        } else {
+                                            render_icon_wrapper_component(Icon::User);
+                                        }
+                                        ?>
+                                        <span class="UserMenuCountPill Pill"></span>
+                                    </span>
+                                </a>
+                                <div id="user-menu-panel" class="menu-panel" data-menu-panel data-menu-load hidden></div>
+                            </div>
                             <?php
                             if (
                                 (

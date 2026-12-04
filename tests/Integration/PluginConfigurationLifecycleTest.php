@@ -35,6 +35,17 @@ it('preserves plugin settings across activation changes', function () use (&$fix
     $config = ['label' => 'Café 日本語', 'enabled' => true, 'values' => ['first', 'second'], 'count' => 42];
     expect(set_plugin_config($name, $config) && get_plugin_config($name) === $config)->toBeTrue('Plugin config round trip failed');
     expect(is_plugin_activated($name) && in_array($name, array_column(get_active_plugins(), 'name')))->toBeTrue('Active plugin missing from registry');
+    $registration = $directory . '/' . $name . '.yaml';
+    $manifest = file_get_contents($registration);
+    expect(unlink($registration) && rmdir($directory))->toBeTrue();
+    expect(is_plugin_activated($name))->toBeFalse()
+        ->and(array_column(get_active_plugins(), 'name'))->not->toContain($name)
+        ->and(register_group_access_plugins(1, [], false))->not->toContain($name)
+        ->and(is_plugin_activated($name, false))->toBeTrue()
+        ->and(get_plugin_config($name))->toBe($config);
+    expect(mkdir($directory) && file_put_contents($registration, $manifest) !== false)->toBeTrue();
+    expect(is_plugin_activated($name))->toBeTrue()
+        ->and(array_column(get_active_plugins(), 'name'))->toContain($name);
     deactivate_plugin($name);
     expect(!is_plugin_activated($name) && !in_array($name, array_column(get_active_plugins(), 'name')))->toBeTrue('Deactivated plugin still active');
     expect(get_plugin_config($name) === $config)->toBeTrue('Deactivation lost plugin configuration');

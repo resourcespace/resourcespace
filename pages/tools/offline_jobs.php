@@ -28,7 +28,8 @@ SYNOPSIS
     php /path/to/pages/tools/offline_jobs.php [OPTIONS...]
 
 DESCRIPTION
-    Used to run ResourceSpace offline jobs. Normally triggered by a cron entry/scheduled task.
+    Run ResourceSpace offline jobs as the web service account so both the worker and the
+    web application can access private download files. Normally triggered by cron or a scheduled task.
 
 OPTIONS SUMMARY
 
@@ -114,6 +115,7 @@ if ($offline_job_queue) {
         "collection_download",
         "create_download_file",
         "csv_metadata_export",
+        "log_export",
         );
 
     $worker_lock_prefix = 'offlinejobs_';

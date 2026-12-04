@@ -3395,3 +3395,52 @@ $lang['processing_created_preview'] = 'Tài nguyên [resource]: Đã tạo bản
 
 $lang['contact_sheet_pdf_failed'] = 'Không thể tạo bảng liên hệ, vui lòng liên hệ với quản trị hệ thống của bạn.';
 $lang['language-te'] = 'Tiếng Telugu';
+
+$lang['all_configuration'] = 'Tất cả cấu hình';
+
+$lang['job_filter_active_and_failed'] = 'Đang hoạt động và thất bại';
+$lang['download_log_csv'] = 'Tải CSV';
+$lang['log_export_ready'] = 'Xuất nhật ký của bạn đã sẵn sàng để tải xuống.';
+$lang['log_export_access_changed'] = 'Xuất nhật ký [jobnumber] đã dừng vì tài khoản hoặc quyền truy cập nhật ký của bạn đã thay đổi. Yêu cầu xuất mới nếu bạn vẫn có quyền truy cập.';
+$lang['log_export_worker_account'] = 'Xuất nhật ký [jobnumber] thất bại vì công nhân sử dụng tài khoản khác với máy chủ web. Yêu cầu quản trị viên chạy công nhân dưới tài khoản dịch vụ web.';
+$lang['log_export_file_unreadable'] = 'CSV cho xuất nhật ký [jobnumber] tồn tại, nhưng máy chủ web không thể đọc được. Yêu cầu quản trị viên kiểm tra quyền sở hữu và quyền truy cập của nó.';
+$lang['log_export_storage_failed'] = 'Xuất nhật ký [jobnumber] thất bại vì công nhân không thể tạo CSV trong thư mục tải xuống. Yêu cầu quản trị viên kiểm tra quyền ghi và chạy công nhân dưới tài khoản dịch vụ web.';
+$lang['log_export_failed'] = 'Không thể chuẩn bị xuất nhật ký.';
+$lang['log_export_limit'] = 'Xuất này vượt quá giới hạn tải xuống ngay lập tức. Chọn phạm vi ngày ngắn hơn hoặc yêu cầu quản trị viên bật các công việc nền.';
+$lang['log_export_dates'] = 'Nhập phạm vi ngày hợp lệ. Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.';
+
+$lang['sheet_set_all'] = 'Đặt cho tất cả?';
+$lang['sheet_set_all_confirm_single'] = 'Thay thế giá trị hiện tại trên 1 tài nguyên khác sử dụng trường này?';
+$lang['sheet_set_all_confirm'] = 'Thay thế giá trị hiện tại trên [count] tài nguyên khác sử dụng trường này, bao gồm cả những tài nguyên trên các trang khác?';
+$lang['sheet_set_all_complete'] = 'Trường đã được cập nhật trên tất cả tài nguyên phù hợp trong bộ sưu tập.';
+$lang['sheet_failed'] = 'Không lưu được. Kiểm tra giá trị và thử lại.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Xem lại các lô tải lên trong Chỉnh sửa dưới dạng bảng';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Áp dụng khi thêm siêu dữ liệu sau khi tải lên. Các tài nguyên đơn lẻ và các lô vượt quá giới hạn Chỉnh sửa dưới dạng bảng sẽ mở trong trình chỉnh sửa tiêu chuẩn.';
+$lang['edit_as_sheet'] = 'Chỉnh sửa dưới dạng bảng';
+$lang['systemconfig_collection_sheet_page_size'] = 'Kích thước trang chỉnh sửa dưới dạng bảng (tài nguyên)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Kích thước bộ sưu tập tối đa cho Chỉnh sửa dưới dạng bảng';
+$lang['sheet_skipped'] = 'Các tài nguyên bị bỏ qua vì không thể chỉnh sửa hoặc hiển thị: [count].';
+$lang['sheet_no_editable_resources'] = 'Không có tài nguyên nào bạn có thể chỉnh sửa trong bộ sưu tập này.';
+$lang['sheet_limit'] = 'Bộ sưu tập này vượt quá giới hạn Chỉnh sửa dưới dạng bảng là [count]. Sử dụng Chỉnh sửa tất cả tài nguyên khi có sẵn.';
+$lang['sheet_bulk_limit'] = 'Đặt cho tất cả hỗ trợ các bộ sưu tập lên đến [count] tài nguyên. Đối với các bộ sưu tập lớn hơn, sử dụng Chỉnh sửa tất cả tài nguyên khi có sẵn.';
+$lang['sheet_bulk_unavailable'] = 'Đặt cho tất cả yêu cầu quyền chỉnh sửa trên mọi tài nguyên trong bộ sưu tập.';
+$lang['sheet_bulk_no_targets'] = 'Không có tài nguyên nào khác trong bộ sưu tập này sử dụng trường này.';
+$lang['sheet_bulk_field_unavailable'] = 'Trường này không thể chỉnh sửa trên tài nguyên [resource].';
+$lang['sheet_locked_resources'] = 'Tài nguyên bị khóa bởi người dùng khác ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Thêm tài nguyên bị khóa: [count].';
+$lang['sheet_bulk_saving'] = 'Đang cập nhật bộ sưu tập. Vui lòng đợi tất cả tài nguyên được xử lý.';
+$lang['sheet_cell_unavailable'] = 'Trường này không thể chỉnh sửa cho tài nguyên này.';
+$lang['sheet_resource_unavailable'] = 'Tài nguyên này không thể chỉnh sửa từ bảng này.';
+$lang['sheet_read_only'] = 'Chỉnh sửa không khả dụng khi hệ thống ở chế độ chỉ đọc.';
+$lang['sheet_finish_upload_review'] = 'Hoàn tất xem xét các tệp tải lên';
+$lang['sheet_review_one_at_a_time'] = 'Xem xét từng tài nguyên một';
+$lang['sheet_edit_field'] = 'Chỉnh sửa [field] trên tài nguyên [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Chỉnh sửa [field] trên tài nguyên [resource] trong tab mới';
+$lang['sheet_saving'] = 'Đang lưu…';
+$lang['sheet_saved'] = 'Đã lưu';
+
+$lang['mcp_consent_title'] = 'Kết nối với ResourceSpace';
+$lang['mcp_client_identity'] = 'Nhận dạng khách hàng:';
+$lang['mcp_redirect_host'] = 'Quay lại:';
+$lang['mcp_consent_text'] = 'Cho phép %client tìm kiếm, xem siêu dữ liệu và tải xuống bản gốc cũng như các phiên bản thay thế bằng quyền ResourceSpace của bạn?';

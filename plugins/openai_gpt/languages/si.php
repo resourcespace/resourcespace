@@ -42,3 +42,6 @@ $lang['plugin-openai_gpt-desc'] = 'AI භාවිතයෙන් මූලා�
 $lang['ollama_endpoint'] = 'Ollama අවසන් ලිපිනය භාවිතා කරන්න (උදාහරණයක් ලෙස http://[IP]:11434/v1/chat/completions';
 
 $lang['openai_gpt_api_key'] = 'OpenAI API යතුර. ඔබේ API යතුර <a href=\'https://openai.com/api\' target=\'_blank\' >https://openai.com/api</a> වෙතින් ලබා ගන්න';
+
+$lang['openai_gpt_image_search'] = 'උසස් OpenAI රූප සෙවීම භාවිතා කරන්න';
+$lang['openai_gpt_image_search_help'] = 'AI සැකසුම් ආදානය ලෙස පෙරදසුනේ රූපය වන විට, OpenAI වෙබ් අඩවියෙන් සමාන රූප සෙවීම සිදු කරයි. මෙම සමානතා විශේෂ ස්ථාන, සංකේත හා නිෂ්පාදන නිවැරදිව හඳුනා ගැනීමට උපකාරී වන පරිදි පසුබැසීම සපයයි. උඩුගත කිරීමෙන් පසු මෙම ක්ෂේත්‍රය නිශ්ක්‍රිය කාර්යයක් පිරවීම නිසා මූලාශ්‍ර දත්ත වහාම පෙන්වන්නේ නැත. සැකසුම සඳහා නිශ්ක්‍රිය කාර්ය මාලාව සහ එහි නියමිත කාර්ය මණ්ඩලය අවශ්‍ය වේ.';

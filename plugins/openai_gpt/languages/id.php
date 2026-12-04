@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = 'Penyedia telah dikunci dalam konfiguras
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Model Ollama yang akan digunakan (misalnya \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Harap terjemahkan: Ollama endpoint yang digunakan (misalnya http://[IP]:11434/v1/chat/completions';
+
+$lang['openai_gpt_image_search'] = 'Gunakan pencarian gambar OpenAI tingkat lanjut';
+$lang['openai_gpt_image_search_help'] = 'Saat input pemrosesan AI adalah gambar pratinjau, OpenAI mencari web untuk gambar yang cocok. Kecocokan ini memberikan konteks yang membantu mengidentifikasi tempat, landmark, dan produk tertentu dengan lebih akurat. Pekerjaan offline mengisi bidang ini setelah unggahan, sehingga metadata tidak akan muncul segera. Pemrosesan memerlukan antrean pekerjaan offline dan pekerja terjadwalnya.';

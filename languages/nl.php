@@ -3449,3 +3449,52 @@ $lang['processing_created_preview'] = 'Materiaal [resource]: Voorbeeld \'[name]\
 
 $lang['contact_sheet_pdf_failed'] = 'Het contactblad kon niet worden gegenereerd. Neem contact op met uw systeembeheerder.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Alle configuraties';
+
+$lang['job_filter_active_and_failed'] = 'Actief en mislukt';
+$lang['download_log_csv'] = 'Download CSV';
+$lang['log_export_ready'] = 'Uw logexport is klaar om te downloaden.';
+$lang['log_export_access_changed'] = 'Logexport [jobnumber] gestopt omdat uw account of logrechten zijn gewijzigd. Vraag een nieuwe export aan als u nog toegang heeft.';
+$lang['log_export_worker_account'] = 'Logexport [jobnumber] mislukt omdat de worker een ander account gebruikte dan de webserver. Vraag een beheerder om de worker als de webservice-account te laten draaien.';
+$lang['log_export_file_unreadable'] = 'De CSV voor logexport [jobnumber] bestaat, maar de webserver kan deze niet lezen. Vraag een beheerder om de eigendom en rechten te controleren.';
+$lang['log_export_storage_failed'] = 'Logexport [jobnumber] mislukt omdat de worker de CSV niet kon aanmaken in de downloadmap. Vraag een beheerder om schrijfrechten te controleren en de worker als webservice-account te laten draaien.';
+$lang['log_export_failed'] = 'De logexport kon niet worden voorbereid.';
+$lang['log_export_limit'] = 'Deze export overschrijdt de limiet voor directe downloads. Kies een kortere datumbereik of vraag een beheerder om achtergrondtaken in te schakelen.';
+$lang['log_export_dates'] = 'Voer een geldig datumbereik in. De einddatum moet gelijk aan of na de startdatum zijn.';
+
+$lang['systemconfig_collection_sheet_max_resources'] = 'Maximale collectie grootte voor Bewerken als sheet';
+$lang['sheet_skipped'] = 'Bronnen weggelaten omdat ze niet bewerkt of weergegeven kunnen worden: [count].';
+$lang['sheet_no_editable_resources'] = 'Er zijn geen bronnen die u kunt bewerken in deze collectie.';
+$lang['sheet_limit'] = 'Deze collectie overschrijdt de limiet voor Bewerken als sheet van [count]. Gebruik Bewerken van alle bronnen wanneer beschikbaar.';
+$lang['sheet_bulk_limit'] = 'Instellen voor alle ondersteunt collecties tot [count] bronnen. Voor grotere collecties, gebruik Bewerken van alle bronnen wanneer beschikbaar.';
+$lang['sheet_bulk_unavailable'] = 'Instellen voor alle vereist bewerkingsrechten voor elke bron in de collectie.';
+$lang['sheet_bulk_no_targets'] = 'Geen andere bronnen in deze collectie gebruiken dit veld.';
+$lang['sheet_bulk_field_unavailable'] = 'Dit veld kan niet worden bewerkt op bron [resource].';
+$lang['sheet_locked_resources'] = 'Bronnen vergrendeld door andere gebruikers ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Extra vergrendelde bronnen: [count].';
+$lang['sheet_bulk_saving'] = 'De collectie wordt bijgewerkt. Wacht alstublieft tot alle bronnen verwerkt zijn.';
+$lang['sheet_cell_unavailable'] = 'Dit veld kan niet worden bewerkt voor deze bron.';
+$lang['sheet_resource_unavailable'] = 'Deze bron kan niet worden bewerkt vanuit dit sheet.';
+$lang['sheet_read_only'] = 'Bewerken is niet beschikbaar terwijl het systeem in alleen-lezen modus staat.';
+$lang['sheet_finish_upload_review'] = 'Beoordeling van uploads afronden';
+$lang['sheet_review_one_at_a_time'] = 'Beoordeel één bron tegelijk';
+$lang['sheet_edit_field'] = 'Bewerk [field] op bron [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Bewerk [field] op bron [resource] in een nieuw tabblad';
+$lang['sheet_saving'] = 'Bezig met opslaan…';
+$lang['sheet_saved'] = 'Opgeslagen';
+$lang['sheet_set_all'] = 'Voor alle instellen?';
+$lang['sheet_set_all_confirm_single'] = 'Vervang de bestaande waarde op 1 andere bron die dit veld gebruikt?';
+$lang['sheet_set_all_confirm'] = 'Vervang de bestaande waarde op [count] andere bronnen die dit veld gebruiken, inclusief die op andere pagina\'s?';
+$lang['sheet_set_all_complete'] = 'Veld bijgewerkt op alle overeenkomende bronnen in de collectie.';
+$lang['sheet_failed'] = 'Niet opgeslagen. Controleer de waarde en probeer het opnieuw.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Geüploade batches beoordelen in Bewerken als sheet';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Van toepassing wanneer metadata wordt toegevoegd na upload. Enkele bronnen en batches boven de limiet van Bewerken als sheet openen in de standaardeditor.';
+$lang['edit_as_sheet'] = 'Bewerken als sheet';
+$lang['systemconfig_collection_sheet_page_size'] = 'Paginagrootte Bewerken als sheet (bronnen)';
+
+$lang['mcp_consent_title'] = 'Verbinden met ResourceSpace';
+$lang['mcp_client_identity'] = 'Clientidentiteit:';
+$lang['mcp_redirect_host'] = 'Terug naar:';
+$lang['mcp_consent_text'] = 'Toestaan dat %client zoekt, metadata bekijkt en originelen en alternatieven downloadt met uw ResourceSpace-machtigingen?';

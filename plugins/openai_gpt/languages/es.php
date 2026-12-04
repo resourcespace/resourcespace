@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = 'El proveedor ha sido bloqueado en la co
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Modelo de Ollama a utilizar (por ejemplo, \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Punto final de Ollama a usar (por ejemplo, http://[IP]:11434/v1/chat/completions';
+
+$lang['openai_gpt_image_search'] = 'Usar búsqueda avanzada de imágenes de OpenAI';
+$lang['openai_gpt_image_search_help'] = 'Cuando la entrada de procesamiento de IA es la imagen previa, OpenAI busca en la web imágenes coincidentes. Estas coincidencias proporcionan contexto que ayuda a identificar lugares, puntos de referencia y productos específicos con mayor precisión. Un trabajo fuera de línea llena este campo después de la carga, por lo que los metadatos no aparecerán inmediatamente. El procesamiento requiere la cola de trabajos fuera de línea y su trabajador programado.';

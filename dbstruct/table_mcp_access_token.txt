@@ -1,0 +1,5 @@
+token_hash,varchar(64),NO,PRI,,
+user,int(11),NO,MUL,,
+client_id,text,NO,,,
+session_hash,varchar(64),NO,,,
+expires,int(11),NO,MUL,,

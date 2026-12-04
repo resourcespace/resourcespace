@@ -2,7 +2,10 @@
 
 include "../../include/boot.php";
 include "../../include/authenticate.php";
-include "../../include/header.php";
+$menu_only = getval('menu_only', '') === 'true';
+if (!$menu_only) {
+    include "../../include/header.php";
+}
 
 if (isset($anonymous_login) && $anonymous_login == $username) {
     die($lang["error-permissions-login"]);
@@ -222,12 +225,11 @@ message_get($messages, $userref, true, true, "DESC", "created", 10);
                 }
 
                 jQuery('#messages-list').fadeOut(200, function() {
-                    jQuery('#message-detail').fadeIn(200, function() {
-                        jQuery.post(
-                            '<?php echo $baseurl; ?>/pages/ajax/message.php?ajax=true&seen=' + ref,
-                            {<?php echo generateAjaxToken('seen_message'); ?>}
-                        );
-                    });
+                    jQuery('#message-detail').fadeIn(200);
+                    jQuery.post(
+                        '<?php echo $baseurl; ?>/pages/ajax/message.php?ajax=true&seen=' + ref,
+                        {<?php echo generateAjaxToken('seen_message'); ?>}
+                    );
                 });
 
             }
@@ -246,6 +248,10 @@ message_get($messages, $userref, true, true, "DESC", "created", 10);
         
     }
 
+    jQuery('#messages-list').closest('[data-menu-panel]').one('menuclosing', function () {
+        clearInterval(interval_id);
+        interval_id = null;
+    });
     jQuery(document).ready(function () {
         quick_message_poll(true);
     });
@@ -254,4 +260,6 @@ message_get($messages, $userref, true, true, "DESC", "created", 10);
 
 <?php
 
-include "../../include/footer.php";
+if (!$menu_only) {
+    include "../../include/footer.php";
+}

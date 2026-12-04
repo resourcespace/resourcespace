@@ -691,7 +691,7 @@ foreach ($resource_types as $resource_type) {
 }
 
 // Convert workflow states
-if (is_plugin_activated('rse_workflow')) {
+if (is_plugin_activated('rse_workflow', false)) {
     $workflow_states = ps_query("SELECT ref, name, icon FROM archive_states WHERE icon IS NOT NULL");
     foreach ($workflow_states as $workflow_state) {
         $icon_name = substr($workflow_state["icon"], strrpos($workflow_state["icon"], ' ') + 1);

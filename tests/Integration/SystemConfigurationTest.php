@@ -178,7 +178,8 @@ it('saves system configuration through the admin form and applies typed override
     }
 
     $path = '/pages/admin/admin_system_config.php';
-    $page = $server->request($path, headers: $headers[$admin]);
+    $section_url = static fn(string $section): string => $path . '?section=SystemConfig' . $section . 'Section';
+    $page = $server->request($section_url('Search'), headers: $headers[$admin]);
     expect($page['status'])->toBe(200);
     $token = LocalTestServer::hiddenFields($page['body'], '//form[@id="SearchSystemPages"]');
     expect($token)->toHaveKey($GLOBALS['CSRF_token_identifier']);
@@ -187,12 +188,14 @@ it('saves system configuration through the admin form and applies typed override
         $document->loadHTML($body, LIBXML_NOERROR | LIBXML_NOWARNING);
         return new DOMXPath($document);
     };
+    $section_page = static fn(string $section): DOMXPath =>
+        $rendered($server->request($section_url($section), headers: $headers[$admin])['body']);
     $xpath = $rendered($page['body']);
     expect($xpath->evaluate('count(//input[@id="simple_search_date"][@checked])'))->toBe(0.0)
-        ->and($xpath->evaluate('count(//input[@id="resource_share_expire_never"][@checked])'))->toBe(1.0)
-        ->and($xpath->evaluate('string(//input[@id="resource_share_expire_days"]/@value)'))->toBe('150')
-        ->and($xpath->evaluate('count(//*[@id="relate_on_upload_default"])'))->toBe(0.0)
-        ->and($xpath->evaluate('count(//*[@id="user_account_auto_creation_usergroup"])'))->toBe(0.0);
+        ->and($section_page('Sharing')->evaluate('count(//input[@id="resource_share_expire_never"][@checked])'))->toBe(1.0)
+        ->and($section_page('Sharing')->evaluate('string(//input[@id="resource_share_expire_days"]/@value)'))->toBe('150')
+        ->and($section_page('Uploading')->evaluate('count(//*[@id="relate_on_upload_default"])'))->toBe(0.0)
+        ->and($section_page('UserAccounts')->evaluate('count(//*[@id="user_account_auto_creation_usergroup"])'))->toBe(0.0);
 
     $payload = static fn(string $name, string $value): array => [
         'ajax' => 'true',
@@ -201,8 +204,21 @@ it('saves system configuration through the admin form and applies typed override
         'autosave_option_value' => $value,
     ];
     $admin_headers = $headers[$admin];
-    $save = static function (string $name, string $value) use ($server, $path, $admin_headers, $payload, $token): bool {
-        $response = $server->request($path, $payload($name, $value) + $token, $admin_headers);
+    $save = static function (string $name, string $value) use ($server, $section_url, $admin_headers, $payload, $token): bool {
+        $section = match ($name) {
+            'relate_on_upload', 'relate_on_upload_default', 'show_status_and_access_on_upload', 'replace_resource_preserve_option', 'replace_resource_preserve_default' => 'Uploading',
+            'allow_smart_collections', 'themes_in_my_collections' => 'Collection',
+            'user_account_auto_creation', 'registration_group_select', 'user_account_auto_creation_usergroup' => 'UserAccounts',
+            'download_summary', 'download_usage', 'download_usage_email', 'usage_comment_blank' => 'Downloads',
+            'resource_share_expire_never', 'external_share_view_as_internal', 'resource_share_expire_days', 'resource_share_expire_days_default' => 'Sharing',
+            'simple_search_date', 'list_view_status_column' => 'Search',
+            'view_resource_collections', 'disable_geocoding' => 'ResourceView',
+            'tabs_on_edit', 'portrait_landscape_field' => 'Metadata',
+            'public_collections_top_nav', 'mycontributions_link' => 'Navigation',
+            'colour_theme' => 'UserInterface',
+            'download_filename_format' => 'General',
+        };
+        $response = $server->request($section_url($section), $payload($name, $value) + $token, $admin_headers);
         expect($response['status'])->toBe(200);
         return json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR)['success'];
     };
@@ -211,13 +227,13 @@ it('saves system configuration through the admin form and applies typed override
         string $version
     ) use (
         $server,
-        $path,
+        $section_url,
         $admin_headers,
         $payload,
         $token
     ): array {
         $response = $server->request(
-            $path,
+            $section_url('Downloads'),
             $payload('download_usage_options', json_encode(
                 $options + ['order' => array_keys($options['active'])],
                 JSON_THROW_ON_ERROR
@@ -234,13 +250,13 @@ it('saves system configuration through the admin form and applies typed override
         string $current_version
     ) use (
         $server,
-        $path,
+        $section_url,
         $admin_headers,
         $payload,
         $token
     ): array {
         $response = $server->request(
-            $path,
+            $section_url('Search'),
             $payload($name, $value) + $token + ['autosave_option_version' => $current_version],
             $admin_headers
         );
@@ -268,8 +284,8 @@ it('saves system configuration through the admin form and applies typed override
         ->toBeTrue();
     $empty = $save_field_list('thumbs_display_fields', '', $thumbs_version);
     expect($empty['success'])->toBeTrue();
-    $version = $xpath->evaluate('string(//input[@id="download_usage_options"]/@data-option-version)');
-    expect(json_decode($xpath->evaluate('string(//input[@id="download_usage_options"]/@value)'), true))
+    $version = $section_page('Downloads')->evaluate('string(//input[@id="download_usage_options"]/@data-option-version)');
+    expect(json_decode($section_page('Downloads')->evaluate('string(//input[@id="download_usage_options"]/@value)'), true))
         ->toBe(['active' => ['Print', 'Web'], 'retired' => [], 'order' => [0, 1]]);
     $options_update = [
         'active' => [2 => str_repeat('Exhibition ', 22) . '2026', 0 => 'Printed "edition" \\ archive'],
@@ -279,6 +295,8 @@ it('saves system configuration through the admin form and applies typed override
     expect($save_usage_options($options_update, $version)['success'])->toBeFalse();
 
     $change = $payload('simple_search_date', '1');
+    $wrong_section = $server->request($section_url('General'), $change + $token, $headers[$admin]);
+    expect(json_decode($wrong_section['body'], true)['success'])->toBeFalse();
     $invalid_token = [$GLOBALS['CSRF_token_identifier'] => 'invalid'];
     $get_request = $server->request($path . '?' . http_build_query($change), headers: $headers[$admin]);
     expect($get_request['status'])->toBe(405)
@@ -437,12 +455,12 @@ it('saves system configuration through the admin form and applies typed override
         ->and($save('user_account_auto_creation_usergroup', $group . 'e0'))->toBeFalse()
         ->and($save('resource_share_expire_days_default', '121'))->toBeFalse()
         ->and($save('resource_share_expire_days', '0'))->toBeFalse();
-    $xpath = $rendered($server->request($path, headers: $headers[$admin])['body']);
+    $xpath = $section_page('Search');
     expect($xpath->evaluate('count(//input[@id="simple_search_date"][@checked])'))->toBe(1.0)
-        ->and($xpath->evaluate('count(//input[@id="relate_on_upload_default"][@checked])'))->toBe(1.0)
-        ->and($xpath->evaluate('string(//select[@id="portrait_landscape_field"]/option[@selected]/@value)'))
+        ->and($section_page('Uploading')->evaluate('count(//input[@id="relate_on_upload_default"][@checked])'))->toBe(1.0)
+        ->and($section_page('Metadata')->evaluate('string(//select[@id="portrait_landscape_field"]/option[@selected]/@value)'))
         ->toBe((string) $orientation)
-        ->and($xpath->evaluate('string(//select[@id="user_account_auto_creation_usergroup"]/option[@selected]/@value)'))
+        ->and($section_page('UserAccounts')->evaluate('string(//select[@id="user_account_auto_creation_usergroup"]/option[@selected]/@value)'))
         ->toBe((string) $group);
 
     expect($save('portrait_landscape_field', ''))->toBeTrue();
@@ -455,7 +473,7 @@ it('saves system configuration through the admin form and applies typed override
     ]);
     expect($save('simple_search_date', '0'))->toBeFalse()
         ->and($save('usage_comment_blank', '0'))->toBeFalse();
-    $xpath = $rendered($server->request($path, headers: $headers[$admin])['body']);
+    $xpath = $section_page('Search');
     expect($xpath->evaluate('count(//*[@id="simple_search_date"])'))->toBe(0.0);
     $GLOBALS['system_config_hide'] = ['simple_search_date'];
     $GLOBALS['simple_search_date'] = false;
@@ -486,7 +504,8 @@ it('uploads a site branding asset and renders the configured file', function (st
         'storagedir' => $root, 'storageurl' => $storage, 'user_pref_appearance' => 'light',
     ]);
     $headers = $server->signInFixtureUser($fixtures->user('brandasset' . $id, 3));
-    $path = '/pages/admin/admin_system_config.php';
+    $path = '/pages/admin/admin_system_config.php?section='
+        . ($setting === 'watermark' ? 'SystemConfigWatermarkSection' : 'SystemConfigUserInterfaceSection');
     $form = $server->request($path, headers: $headers);
     $fields = LocalTestServer::hiddenFields($form['body'], "//*[@id='question_{$setting}']/form");
     expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);

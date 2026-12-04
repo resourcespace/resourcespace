@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = 'Der Anbieter wurde in der globalen Konf
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Ollama-Modell zur Verwendung (z.B. \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Ollama-Endpunkt zur Verwendung (z.B. http://[IP]:11434/v1/chat/completions';
+
+$lang['openai_gpt_image_search'] = 'Verwenden Sie die erweiterte OpenAI-Bildsuche';
+$lang['openai_gpt_image_search_help'] = 'Wenn die KI-Verarbeitungseingabe das Vorschaubild ist, durchsucht OpenAI das Web nach passenden Bildern. Diese Übereinstimmungen liefern Kontext, der hilft, bestimmte Orte, Sehenswürdigkeiten und Produkte genauer zu identifizieren. Ein Offline-Job füllt dieses Feld nach dem Hochladen aus, sodass die Metadaten nicht sofort angezeigt werden. Die Verarbeitung erfordert die Offline-Job-Warteschlange und deren geplanten Arbeiter.';

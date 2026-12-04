@@ -19,7 +19,7 @@ it('filters system configuration and personal preferences by label and stored ch
     $user = $fixtures->user('configsearch' . generateRandomTestID(12), 3);
     $session = generateSecureKey(32);
     ps_query('UPDATE user SET approved = 1, session = ?, last_active = NOW() WHERE ref = ?', ['s', $session, 'i', $user]);
-    $system_settings = ['upload_then_edit' => true, 'no_welcometext' => true];
+    $system_settings = ['upload_then_edit' => true, 'upload_review_in_sheet' => false, 'upload_add_to_new_collection' => true];
     $fixtures->onCleanup(static function () use ($user): void {
         ps_query('DELETE FROM user_preferences WHERE user = ?', ['i', $user]);
         clear_query_cache('preferences');
@@ -46,7 +46,7 @@ it('filters system configuration and personal preferences by label and stored ch
     $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
     $headers = $server->sessionHeaders($session);
     foreach ([
-        '/pages/admin/admin_system_config.php' => ['no_welcometext', 'searchbyday', '1'],
+        '/pages/admin/admin_system_config.php?section=SystemConfigUploadingSection' => ['upload_add_to_new_collection', 'upload_collection_name_required', '1'],
         '/pages/user/user_preferences.php' => ['retina_mode', 'retina_mode', '0'],
     ] as $path => [$unrelated, $unmodified, $upload_value]) {
         $all = $server->request($path, headers: $headers);
@@ -69,6 +69,19 @@ it('filters system configuration and personal preferences by label and stored ch
         expect($xpath->evaluate('count(//select[@name="upload_then_edit"])'))->toBe(1.0)
             ->and($xpath->evaluate('count(//select[@name="' . $unrelated . '"])'))->toBe(1.0)
             ->and($xpath->evaluate('count(//input[@name="clear_search"])'))->toBe(0.0);
+        if ($path === '/pages/admin/admin_system_config.php') {
+            $setting = '//div[@id="SystemConfigUploadingSection"]//select[@name="upload_review_in_sheet"]';
+            expect($xpath->evaluate('string(' . $setting . '/option[@selected]/@value)'))->toBe('0');
+            $saved = $server->request($path, $form + [
+                'ajax' => 'true',
+                'autosave' => 'true',
+                'autosave_option_name' => 'upload_review_in_sheet',
+                'autosave_option_value' => '1',
+            ], $headers);
+            expect(json_decode($saved['body'], true)['success'])->toBeTrue()
+                ->and(get_config_option([], 'upload_review_in_sheet', $stored))->toBeTrue()
+                ->and($stored)->toBe('1');
+        }
 
         $modified = $server->request($path, $form + ['filter' => '', 'only_modified' => 'yes'], $headers);
         expect($modified['status'])->toBe(200);

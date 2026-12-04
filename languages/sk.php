@@ -3485,3 +3485,52 @@ $lang['processing_created_preview'] = 'Zdroj [resource]: Vytvorený náhľad \'[
 
 $lang['contact_sheet_pdf_failed'] = 'Nepodarilo sa vygenerovať kontaktný list. Kontaktujte svojho systémového správcu.';
 $lang['language-te'] = 'Telugčina';
+
+$lang['all_configuration'] = 'Všetky nastavenia';
+
+$lang['job_filter_active_and_failed'] = 'Aktívne a zlyhané';
+$lang['download_log_csv'] = 'Stiahnuť CSV';
+$lang['log_export_ready'] = 'Export protokolu je pripravený na stiahnutie.';
+$lang['log_export_access_changed'] = 'Export protokolu [jobnumber] bol zastavený, pretože sa zmenil váš účet alebo oprávnenia protokolu. Ak máte stále prístup, požiadajte o nový export.';
+$lang['log_export_worker_account'] = 'Export protokolu [jobnumber] zlyhal, pretože pracovník použil iný účet ako webový server. Požiadajte správcu, aby spustil pracovníka ako účet webovej služby.';
+$lang['log_export_file_unreadable'] = 'CSV pre export protokolu [jobnumber] existuje, ale webový server ho nemôže prečítať. Požiadajte správcu, aby skontroloval vlastníctvo a oprávnenia.';
+$lang['log_export_storage_failed'] = 'Export protokolu [jobnumber] zlyhal, pretože pracovník nemohol vytvoriť CSV v adresári na stiahnutie. Požiadajte správcu, aby skontroloval prístup na zápis a spustil pracovníka ako účet webovej služby.';
+$lang['log_export_failed'] = 'Export protokolu sa nepodarilo pripraviť.';
+$lang['log_export_limit'] = 'Tento export prekračuje limit okamžitého stiahnutia. Vyberte kratší dátumový rozsah alebo požiadajte správcu o povolenie pozadových úloh.';
+$lang['log_export_dates'] = 'Zadajte platný dátumový rozsah. Koncový dátum musí byť rovný alebo neskorší ako počiatočný dátum.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Prehľad nahraných dávok v režime Upraviť ako tabuľku';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Platí, keď sa po nahraní pridávajú metadáta. Jednotlivé zdroje a dávky nad limitom Upraviť ako tabuľku sa otvárajú v štandardnom editore.';
+$lang['edit_as_sheet'] = 'Upraviť ako tabuľku';
+$lang['systemconfig_collection_sheet_page_size'] = 'Veľkosť stránky Upraviť ako tabuľku (zdroje)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Maximálna veľkosť zbierky pre Upraviť ako tabuľku';
+$lang['sheet_skipped'] = 'Zdroje vynechané, pretože ich nie je možné upraviť alebo zobraziť: [count].';
+$lang['sheet_no_editable_resources'] = 'V tejto zbierke nie sú žiadne zdroje, ktoré môžete upraviť.';
+$lang['sheet_limit'] = 'Táto zbierka prekračuje limit Upraviť ako tabuľku [count]. Použite Upraviť všetky zdroje, ak je k dispozícii.';
+$lang['sheet_bulk_limit'] = 'Funkcia Nastaviť pre všetky podporuje zbierky do [count] zdrojov. Pre väčšie zbierky použite Upraviť všetky zdroje, ak je k dispozícii.';
+$lang['sheet_bulk_unavailable'] = 'Nastaviť pre všetky vyžaduje prístup na úpravu ku každému zdroju v zbierke.';
+$lang['sheet_bulk_no_targets'] = 'Žiadne iné zdroje v tejto zbierke nepoužívajú toto pole.';
+$lang['sheet_bulk_field_unavailable'] = 'Toto pole nie je možné upraviť pre zdroj [resource].';
+$lang['sheet_locked_resources'] = 'Zdroje uzamknuté inými používateľmi ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Ďalšie uzamknuté zdroje: [count].';
+
+$lang['sheet_bulk_saving'] = 'Aktualizuje sa zbierka. Počkajte, prosím, kým budú spracované všetky zdroje.';
+$lang['sheet_cell_unavailable'] = 'Toto pole nie je možné upraviť pre tento zdroj.';
+$lang['sheet_resource_unavailable'] = 'Tento zdroj nie je možné upraviť z tohto hárka.';
+$lang['sheet_read_only'] = 'Úpravy nie sú dostupné, keď je systém v režime iba na čítanie.';
+$lang['sheet_finish_upload_review'] = 'Dokončiť kontrolu nahraných súborov';
+$lang['sheet_review_one_at_a_time'] = 'Kontrolovať jeden zdroj naraz';
+$lang['sheet_edit_field'] = 'Upraviť [field] na zdroji [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Upraviť [field] na zdroji [resource] v novej karte';
+$lang['sheet_saving'] = 'Ukladanie…';
+$lang['sheet_saved'] = 'Uložené';
+$lang['sheet_set_all'] = 'Nastaviť pre všetky?';
+$lang['sheet_set_all_confirm_single'] = 'Nahradiť existujúcu hodnotu na 1 inom zdroji, ktorý používa toto pole?';
+$lang['sheet_set_all_confirm'] = 'Nahradiť existujúcu hodnotu na [count] ďalších zdrojoch, ktoré používajú toto pole, vrátane tých na iných stranách?';
+$lang['sheet_set_all_complete'] = 'Pole bolo aktualizované na všetkých zodpovedajúcich zdrojoch v zbierke.';
+$lang['sheet_failed'] = 'Neuložené. Skontrolujte hodnotu a skúste to znova.';
+
+$lang['mcp_consent_title'] = 'Pripojiť sa k ResourceSpace';
+$lang['mcp_client_identity'] = 'Identita klienta:';
+$lang['mcp_redirect_host'] = 'Návrat na:';
+$lang['mcp_consent_text'] = 'Povoliť %client vyhľadávať, zobrazovať metadáta a sťahovať originály a alternatívy s použitím vašich oprávnení v ResourceSpace?';

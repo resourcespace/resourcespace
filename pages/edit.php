@@ -174,22 +174,9 @@ if ($upload_review_mode)
             } else {
                 $defaultarchivestate = get_default_archive_state();
             }
-            $redirectparams = array(
-                "search"=>"!contributions" . $userref,
-                "order_by"=>"resourceid",
-                "sort"=>"DESC",
-                "archive"=>$defaultarchivestate,
-                "refreshcollectionframe"=>"true",
-                "resetlockedfields"=>"true",
-                "collection_add"=>$collection_add
-                );
-                
-            if ($defaultarchivestate == -2 && checkperm("e-1"))
-                {
-                $redirectparams["promptsubmit"] = 'true';
-                }
-            
-            $url = $redirecturl != "" ? $redirecturl : generateURL($baseurl . "/pages/search.php",$redirectparams);
+            $url = $redirecturl !== ''
+                ? $redirecturl
+                : get_upload_review_complete_url((int) $defaultarchivestate, $collection_add);
             }
         redirect($url);
         exit();
@@ -714,61 +701,8 @@ if ((getval("autosave","")!="") || (getval("tweak","")=="" && getval("submitted"
                                 copyRelatedResources($lastedited, $ref);
                                 }
                                 
-                            // Check for any missing fields
-                            $exemptfields =array();
-                            foreach($fields as $field)
-                                {
-                                $fielderror = false;
-                                if($field['required'] == 1
-                                    && $field['hide_when_uploading'] != 1
-                                    && !checkperm('F' . $field["ref"])
-                                    && ($field["global"] == 1 
-                                        || in_array($resource["resource_type"],explode(",",$field["resource_types"])))
-                                    )
-                                    {
-                                    $displaycondition = check_display_condition(0, $field, $fields, false, $ref);
-                                    if($displaycondition)
-                                        {
-                                        if(in_array($field['type'], $FIXED_LIST_FIELD_TYPES))
-                                            {
-                                            $field_nodes = get_resource_nodes($ref, $field['ref']);                        
-                                            if(count($field_nodes) == 0)
-                                                {
-                                                $fielderror = true;  
-                                                }
-                                            }
-                                        else
-                                            {
-                                            if (trim(strip_leading_comma($field["value"]) == ''))
-                                                {
-                                                $fielderror = true;  
-                                                }
-                                            }
-                                        }
-                                    }
-                                    
-                                # Also check for regular expression match
-                                if (
-                                    strlen(trim((string)$field["regexp_filter"])) >= 1
-                                    && trim((string) $field["value"]) !== ""
-                                ) {
-                                    global $regexp_slash_replace;
-                                    if (preg_match("#^" . str_replace($regexp_slash_replace, '\\', $field["regexp_filter"]) . "$#", (string) $field["value"], $matches) <= 0) {
-                                        $fielderror = true;
-                                    }
-                                }
-                                
-                                if($fielderror)
-                                    {
-                                    $field_visibility_status=getval("field_".$field['ref']."_displayed","");
-                                    # Register an error only if the empty required field was actually displayed
-                                    if ($field_visibility_status=="block")
-                                        {
-                                        $auto_next_errors[$field['ref']] = i18n_get_translated($field['title']) . ": {$lang['requiredfield']}";
-                                        }
-                                    }
-                                }
-                            
+                            $auto_next_errors = upload_review_field_errors($resource);
+
                             // If no errors, remove from collection and continue
                             if(count($auto_next_errors) == 0)
                                 {
@@ -1157,7 +1091,7 @@ jQuery(document).ready(function()
                         {
                         for (var i in saveresult['checksums']) 
                             {
-                            if (jQuery.isNumeric(i))
+                            if (isNumericValue(i))
                               {
                               jQuery("#field_" + i + "_checksum").val(saveresult['checksums'][i]);
                               }
@@ -1249,7 +1183,7 @@ jQuery(document).ready(function()
                         {
                         for (var i in saveresult['checksums']) 
                             {
-                            if (jQuery.isNumeric(i))
+                            if (isNumericValue(i))
                                  {
                                  jQuery("#field_" + i + "_checksum").val(saveresult['checksums'][i]);
                                  }
@@ -2009,6 +1943,8 @@ if($tabs_on_edit)
 #  -----------------------------  Draw fields ---------------------------
 $tabcount = 0;
 $last_tab_drawn = 0;
+$sheet_field = (int) getval('sheet_field', 0, true);
+$sheet_question = null;
 foreach($fields as $n => $field)
     {
     if(!(is_field_displayed($field)) || ($field['geomapping'] > 0 && $multiple))
@@ -2043,7 +1979,10 @@ foreach($fields as $n => $field)
     node_field_options_override($field);
     if(in_array($field['resource_type_field'], $edit_valid_fields))
         {
-        display_field($n, $field, $newtab, $modal); 
+        display_field($n, $field, $newtab, $modal);
+        if (!$multiple && $sheet_field > 0 && $sheet_field === (int) $field['ref']) {
+            $sheet_question = ['id' => 'question_' . $n . '_' . $use, 'tab' => max(0, $tabcount - 1)];
+        }
         }
     }
 
@@ -2057,6 +1996,28 @@ foreach($fields as $n => $field)
         <?php
         }
 
+
+if ($sheet_question !== null) {
+    ?>
+    <script>
+        jQuery(function () {
+            requestAnimationFrame(function () {
+                const question = document.getElementById(<?php echo encode_js_value($sheet_question['id']); ?>);
+                if (!question) {
+                    return;
+                }
+                <?php if ($tabs_on_edit) { ?>
+                    SelectMetaTab(<?php echo (int) $ref; ?>,
+                        <?php echo (int) $sheet_question['tab']; ?>, <?php echo encode_js_value($modal); ?>);
+                <?php } ?>
+                question.scrollIntoView({block: 'center'});
+                const input = jQuery(question).find(':input:visible').first()[0];
+                input?.focus({preventScroll: true});
+            });
+        });
+    </script>
+    <?php
+}
 
 # Add required_fields_exempt so it is submitted with POST
 echo " <input type=hidden name=\"exemptfields\" id=\"exemptfields\" value=\"" . implode(",",$required_fields_exempt) . "\">";

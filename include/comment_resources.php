@@ -51,8 +51,7 @@
             jQuery("#CommentsContainer").load(
                 baseurl_short + "pages/ajax/comments_handler.php?ref=<?php echo $ref;?>", 
                 function() {
-                if (jQuery.type(jQuery(window.location.hash)[0])!=="undefined")             
-                    jQuery(window.location.hash)[0].scrollIntoView();
+                document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
                 }                       
             );  
         });         

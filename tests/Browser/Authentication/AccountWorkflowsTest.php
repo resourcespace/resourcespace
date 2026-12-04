@@ -58,9 +58,13 @@ test('changing group permissions hides the denied resource type and metadata fie
     $visible = $fixtures->resource(1, 0);
     $hidden = $fixtures->resource(2, 0);
     $field = $fixtures->field('Group visibility test field', 0, FIELD_TYPE_TEXT_BOX_SINGLE_LINE);
+    $allowed = $fixtures->field('Individually granted field', 0, FIELD_TYPE_TEXT_BOX_SINGLE_LINE);
+    $readonly = $fixtures->field('Read-only field', 0, FIELD_TYPE_TEXT_BOX_SINGLE_LINE);
     $secret = 'Private value ' . $suffix;
     $errors = [];
-    expect(update_field($visible, $field, $secret, $errors))->toBeTrue();
+    expect(update_field($visible, $field, $secret, $errors))->toBeTrue()
+        ->and(update_field($visible, $allowed, 'Permitted ' . $suffix, $errors))->toBeTrue()
+        ->and(update_field($visible, $readonly, 'Read-only ' . $suffix, $errors))->toBeTrue();
 
     $visible_url = generateURL($this->browserUrl('/pages/view.php'), ['ref' => $visible]);
     $hidden_url = generateURL($this->browserUrl('/pages/view.php'), ['ref' => $hidden]);
@@ -76,7 +80,7 @@ test('changing group permissions hides the denied resource type and metadata fie
     $admin_browser = new BrowserPage($admin);
     $group_url = generateURL($this->browserUrl('/pages/admin/admin_group_management_edit.php'), ['ref' => $group]);
     $permissions_input = '#mainform textarea[name=permissions]';
-    $permissions = "s,g,f*,T2,f-{$field}";
+    $permissions = "s,g,e0,T2,f{$allowed},f{$readonly},F*,F-{$allowed}";
     $admin_browser->openAndWaitFor($group_url, $permissions_input);
     $admin->fill($permissions_input, $permissions);
     $admin->page()->locator('#mainform input[name=buttonsave]')->click(['noWaitAfter' => true]);
@@ -87,7 +91,12 @@ test('changing group permissions hides the denied resource type and metadata fie
     $reader = $this->loginAs($username, $password);
     $browser = new BrowserPage($reader);
     $browser->openAndWaitFor($visible_url, '#ResourceDownloadOptions');
-    $reader->assertDontSee($secret);
+    $reader->assertDontSee($secret)->assertSee('Permitted ' . $suffix)->assertSee('Read-only ' . $suffix);
+    $edit = generateURL($this->browserUrl('/pages/edit.php'), ['ref' => $visible]);
+    $browser->openAndWaitFor($edit, '#field_' . $allowed);
+    $reader->assertValue('#field_' . $allowed, 'Permitted ' . $suffix)
+        ->assertNotPresent("input[name=field_{$readonly}]:enabled")->assertNotPresent("#field_{$field}");
+
     $reader->page()->goto($hidden_url, ['waitUntil' => 'domcontentloaded']);
     $reader->assertNotPresent('#ResourceDownloadOptions');
 });

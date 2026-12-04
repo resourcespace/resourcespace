@@ -246,7 +246,11 @@ function setup_user(array $userdata)
         $GLOBALS['actions_notify_states'] = $user_actions_notify_states;
     }
 
-    $plugins = register_group_access_plugins($usergroup, $plugins);
+    $user_plugins = register_group_access_plugins($usergroup, $plugins);
+    if ($plugins !== $user_plugins) {
+        $GLOBALS['hook_cache'] = [];
+    }
+    $plugins = $user_plugins;
     hook('after_setup_user');
     return true;
 }
@@ -1938,7 +1942,7 @@ function check_access_key($resources, $key, $checkcollection = true, $is_categor
         if ($emulate_plugins_set !== true) {
             global $plugins;
             $enabled_plugins = (ps_query("SELECT name,enabled_groups, config, config_json FROM plugins WHERE inst_version>=0 AND length(enabled_groups)>0  ORDER BY priority"));
-            foreach ($enabled_plugins as $plugin) {
+            foreach (filter_available_plugins($enabled_plugins) as $plugin) {
                 $s = explode(",", $plugin['enabled_groups']);
                 if (in_array($usergroup, $s)) {
                     include_plugin_config($plugin['name'], $plugin['config'], $plugin['config_json']);
@@ -3192,7 +3196,7 @@ function emulate_user($user, $usergroup = "")
         # Load any plugins specific to the group of the sharing user, but only once as may be checking multiple keys
         if ($emulate_plugins_set !== true) {
             $enabled_plugins = (ps_query("SELECT name, enabled_groups, config, config_json FROM plugins WHERE inst_version >= 0 AND length(enabled_groups) > 0 ORDER BY priority"));
-            foreach ($enabled_plugins as $plugin) {
+            foreach (filter_available_plugins($enabled_plugins) as $plugin) {
                 $s = explode(",", $plugin['enabled_groups']);
                 if (in_array($usergroup, $s) && !in_array($plugin['name'], $plugins)) {
                     include_plugin_config($plugin['name'], $plugin['config'], $plugin['config_json']);

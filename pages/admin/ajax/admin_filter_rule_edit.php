@@ -26,8 +26,6 @@ $saveurl = generateURL($baseurl . "/pages/admin/admin_filter_edit.php", $savepar
 
 ?>
 
-<script src="<?php echo $baseurl_short ?>lib/chosen/chosen.jquery.min.js" type="text/javascript"></script>
-<link rel="stylesheet" href="<?php echo $baseurl_short ?>lib/chosen/chosen.min.css">
 
 <div class="BasicsBox">
     <h1><?php echo escape($lang["filter_rule_add"]); ?></h1>
@@ -79,7 +77,7 @@ $saveurl = generateURL($baseurl . "/pages/admin/admin_filter_edit.php", $savepar
                                 <?php if (in_array($option["ref"], explode(',', $filter_line["nodes"]))) {
                                     echo "selected";
                                 } ?>>
-                                <?php echo $option["name"]; ?>
+                                <?php echo escape($option["name"]); ?>
                             </option>
                             <?php
                         }
@@ -141,15 +139,15 @@ $saveurl = generateURL($baseurl . "/pages/admin/admin_filter_edit.php", $savepar
 
 <script>
 function addFilterRuleItem() {
-    jQuery('.filter_rule_nodes').chosen('destroy');
-    lastrow = jQuery('.filter_rule_question').last();
-    newq = lastrow.clone();
-    console.log(lastrow.attr('row'));
-    newq.children('#filter_rule_field').val(0);
-    newq.children('.filter_rule_node_condition').val(0);
-    newq.children('.filter_rule_nodes').val('');
-    lastrow.after(newq);
-    jQuery('.filter_rule_nodes').chosen('');
+    const lastRow = jQuery('.filter_rule_question').last();
+    const nodes = lastRow.children('.filter_rule_nodes');
+    nodes.select2('destroy');
+    const row = lastRow.clone();
+    row.children('[name="filter_rule_field"], .filter_rule_node_condition').val('0');
+    row.children('.filter_rule_nodes').empty();
+    lastRow.after(row);
+    nodes.add(row.children('.filter_rule_nodes')).select2({dropdownParent: jQuery('#modal')});
+    return false;
 }
     
 function processFilterRules() {
@@ -174,27 +172,24 @@ function processFilterRules() {
 }
 
 function updateFieldOptions(question) {
-    jQuery(question).children('.filter_rule_nodes').html('');
-    jQuery('.filter_rule_nodes').chosen('destroy');
-    selectedField =  jQuery(question).children('#filter_rule_field').val();
+    const nodes = jQuery(question).children('.filter_rule_nodes').empty().trigger('change.select2');
+    const field = jQuery(question).children('[name="filter_rule_field"]');
+    const selectedField = field.val();
 
     var post_data = {
         'ref': selectedField,
         'nodeinfo':true
     };
 
-    api("get_field_options", post_data, function(response) {
-        if (response != false) {
-            nodeselect =  jQuery(question).children('.filter_rule_nodes');
-
-            jQuery.each(response, function () {
-                nodeselect.append(jQuery('<option>', { 
-                    value: this.ref,
-                    text : this.name 
-                }));
-            });
-
-            jQuery('.filter_rule_nodes').chosen();
+    api(
+        "get_field_options",
+        post_data,
+        function (response) {
+            if (response && field.val() === selectedField) {
+                jQuery.each(response, function () {
+                    nodes.append(new Option(this.name, this.ref));
+                });
+                nodes.trigger('change.select2');
             }
         },
         <?php echo generate_csrf_js_object('get_field_options'); ?>
@@ -203,6 +198,6 @@ function updateFieldOptions(question) {
 }
 
 jQuery(document).ready(function(){
-        jQuery('.filter_rule_nodes').chosen();
+    jQuery('.filter_rule_nodes').select2({dropdownParent: jQuery('#modal')});
 });
 </script>

@@ -119,6 +119,32 @@ it('saves linked welcome content and renders the full, shortened and hidden home
         ->and($xpath->evaluate('normalize-space(' . $panel . '/p)'))->toBe($opening . ' Browse information ' . $closing)
         ->and($xpath->evaluate('string(' . $panel . '/p/a/@href)'))->toBe($help);
 
+    $editor = '/pages/admin/admin_content_edit.php?page=home&name=welcometitle';
+    $edit = $server->request($editor, headers: $headers);
+    $form = LocalTestServer::hiddenFields($edit['body'], '//form[@id="mainform"]');
+    $selection = ['editlanguage' => 'fr', 'editgroup' => (string) $group];
+    $switched = $server->request($editor, ['langswitch' => 'yes'] + $selection + $form, $headers);
+    expect($switched['status'])->toBe(200);
+    $form = LocalTestServer::hiddenFields($switched['body'], '//form[@id="mainform"]');
+    $translated = 'Bienvenue ' . $suffix;
+    $saved = $server->request($editor, ['save' => 'yes', 'text' => $translated] + $selection + $form, $headers);
+    expect($saved['status'])->toBe(200);
+    $outsider = $server->signInFixtureUser($fixtures->user('otherwelcome' . $suffix, 3));
+    $audiences = [
+        ['fr', $headers, $translated], ['en', $headers, $heading], ['fr', $outsider, null],
+    ];
+    foreach ($audiences as [$locale, $session_headers, $expected]) {
+        $view = $server->request('/pages/home.php?language=' . $locale, headers: $session_headers);
+        expect($view['status'])->toBe(200);
+        $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $actual = (new DOMXPath($document))->evaluate('normalize-space(' . $panel . '/h1)');
+        if ($expected === null) {
+            expect($actual)->not->toBeEmpty()->not->toContain($suffix);
+        } else {
+            expect($actual)->toBe($expected);
+        }
+    }
+
     $server->configure(['welcometext_trim' => 45]);
     $short_home = $server->request('/pages/home.php', headers: $headers);
     expect($short_home['status'])->toBe(200);

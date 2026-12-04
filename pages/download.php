@@ -41,7 +41,7 @@ if ($ref > 0 && ($download_temp_key !== '' || $override_temp_key !== '')) {
 }
 
 // External access support (authenticate only if no key provided, or if invalid access key provided)
-if (!$valid_key && ('' == $k || !check_access_key(getval('ref', '', true), $k)) && getval("slideshow", 0, true) <= 0) {
+if (!defined('RS_MCP_DOWNLOAD') && !$valid_key && ('' == $k || !check_access_key(getval('ref', '', true), $k)) && getval("slideshow", 0, true) <= 0) {
     include __DIR__ . '/../include/authenticate.php';
 }
 
@@ -290,6 +290,9 @@ if ('' != $userfiledownload) {
 debug("PAGES/DOWNLOAD.PHP: Preparing to download/ stream file '{$path}'");
 if (!file_exists($path)) {
     debug("PAGES/DOWNLOAD.PHP: File does not exist!");
+    if (defined('RS_MCP_RPC_ID')) {
+        mcp_tool_error(RS_MCP_RPC_ID, 'File unavailable.');
+    }
     http_response_code(404);
     exit($lang['downloadfile_nofile']);
 }
@@ -316,6 +319,11 @@ if (
         $filename = get_download_filename($ref, $size, $alternative, $ext);
 }
 
+if (defined('RS_MCP_RPC_ID')) {
+    $mcp_result = mcp_file_result($filename, get_mime_type($path)[0], (int) $file_size, $file_handle);
+    // A link is counted when the client retrieves its contents.
+    $log_download = !isset($mcp_result['isError']) && ($file_size <= MCP_INLINE_FILE_LIMIT || isset($mcp_result['_meta']['fileData']));
+}
 if ($log_download) {
     // Log this activity (download only, not preview)
     daily_stat('Resource download', $ref);
@@ -332,104 +340,107 @@ if ($log_download) {
     }
 }
 
-// Set appropriate headers for attachment or streamed file
-if (isset($filename)) {
-    header("Content-Disposition: attachment; filename=\"{$filename}\"");
-    debug("PAGES/DOWNLOAD.PHP: Set header for attachment file");
+if (isset($mcp_result)) {
+    $total_to_send = $log_download ? $file_size : 0;
 } else {
-    header("Content-Disposition: inline; filename=\"download.{$ext}\"");
-    header('Content-Transfer-Encoding: binary');
-    debug("PAGES/DOWNLOAD.PHP: Set header for streamed file");
-}
-
-// We declare the downloaded content mime type
-$mime = get_mime_type($path)[0];
-header("Content-Type: {$mime}");
-header('X-Content-Type-Options: nosniff');
-
-debug("PAGES/DOWNLOAD.PHP: Set MIME type to '{$mime}'");
-
-// Check if http_range is sent by browser (or download manager)
-$range_requested = false;
-if (isset($_SERVER['HTTP_RANGE']) && strpos($_SERVER['HTTP_RANGE'], "=") !== false) { # Check it's set and also contains the expected = delimiter
-    debug("PAGES/DOWNLOAD.PHP: HTTP_RANGE is set to '{$_SERVER['HTTP_RANGE']}'");
-
-    list($size_unit, $range_orig) = explode('=', $_SERVER['HTTP_RANGE'], 2);
-
-    if ('bytes' == $size_unit) {
-        /* Multiple ranges could be specified at the same time, but for simplicity only serve the first range
-        http://tools.ietf.org/id/draft-ietf-http-range-retrieval-00.txt
-
-        IMPORTANT: If multiple ranges are not specified, PHP can return an error for "Undefined offset: 1",
-        so we pad the array with an empty string */
-        list($range, $extra_ranges) = array_pad(explode(',', $range_orig, 2), 2, '');
-        $range_requested = true;
+    // Set appropriate headers for attachment or streamed file
+    if (isset($filename)) {
+        header("Content-Disposition: attachment; filename=\"{$filename}\"");
+        debug("PAGES/DOWNLOAD.PHP: Set header for attachment file");
     } else {
-        debug("PAGES/DOWNLOAD.PHP: Requested range was not valid");
-
-        header('HTTP/1.1 416 Requested Range Not Satisfiable');
-        header("Content-Range: */{$file_size}");
-        exit();
+        header("Content-Disposition: inline; filename=\"download.{$ext}\"");
+        header('Content-Transfer-Encoding: binary');
+        debug("PAGES/DOWNLOAD.PHP: Set header for streamed file");
     }
-} else {
-    debug("PAGES/DOWNLOAD.PHP: HTTP_RANGE is not set!");
 
-    $range = '';
-}
+    // We declare the downloaded content mime type
+    $mime = get_mime_type($path)[0];
+    header("Content-Type: {$mime}");
+    header('X-Content-Type-Options: nosniff');
 
-debug("PAGES/DOWNLOAD.PHP: \$range = {$range}");
+    debug("PAGES/DOWNLOAD.PHP: Set MIME type to '{$mime}'");
 
-// Figure out download piece from range (if set)
-list($seek_start, $seek_end) = array_pad(explode('-', $range, 2), 2, '');
+    // Check if http_range is sent by browser (or download manager)
+    $range_requested = false;
+    if (isset($_SERVER['HTTP_RANGE']) && strpos($_SERVER['HTTP_RANGE'], "=") !== false) { # Check it's set and also contains the expected = delimiter
+        debug("PAGES/DOWNLOAD.PHP: HTTP_RANGE is set to '{$_SERVER['HTTP_RANGE']}'");
 
-// Set start and end based on range (if set), else set defaults
-// also check for invalid ranges.
-$seek_end   = (empty($seek_end)) ? ($file_size - 1) : min(abs(intval($seek_end)), ($file_size - 1));
-$seek_start = (empty($seek_start) || $seek_end < abs(intval($seek_start))) ? 0 : max(abs(intval($seek_start)), 0);
+        list($size_unit, $range_orig) = explode('=', $_SERVER['HTTP_RANGE'], 2);
 
-debug("PAGES/DOWNLOAD.PHP: \$seek_start = {$seek_start}");
-debug("PAGES/DOWNLOAD.PHP: \$seek_end = {$seek_end}");
+        if ('bytes' == $size_unit) {
+            /* Multiple ranges could be specified at the same time, but for simplicity only serve the first range
+            http://tools.ietf.org/id/draft-ietf-http-range-retrieval-00.txt
 
-// Only send partial content header if downloading a piece of the file (IE workaround)
-if (0 < $seek_start || $seek_end < ($file_size - 1)) {
-    header('HTTP/1.1 206 Partial Content');
-    header("Content-Range: bytes {$seek_start}-{$seek_end}/{$file_size}");
-    header('Content-Length: ' . ($seek_end - $seek_start + 1));
+            IMPORTANT: If multiple ranges are not specified, PHP can return an error for "Undefined offset: 1",
+            so we pad the array with an empty string */
+            list($range, $extra_ranges) = array_pad(explode(',', $range_orig, 2), 2, '');
+            $range_requested = true;
+        } else {
+            debug("PAGES/DOWNLOAD.PHP: Requested range was not valid");
 
-    debug("PAGES/DOWNLOAD.PHP: Content-Range: bytes {$seek_start}-{$seek_end}/{$file_size}");
-    debug('PAGES/DOWNLOAD.PHP: Content-Length: ' . ($seek_end - $seek_start + 1));
+            header('HTTP/1.1 416 Requested Range Not Satisfiable');
+            header("Content-Range: */{$file_size}");
+            exit();
+        }
+    } else {
+        debug("PAGES/DOWNLOAD.PHP: HTTP_RANGE is not set!");
 
-    $total_to_send = $seek_end - $seek_start + 1;
-} else {
-    header("Content-Length: {$file_size}");
-    if ($range_requested) {
-        // Safari seems to require this
+        $range = '';
+    }
+
+    debug("PAGES/DOWNLOAD.PHP: \$range = {$range}");
+
+    // Figure out download piece from range (if set)
+    list($seek_start, $seek_end) = array_pad(explode('-', $range, 2), 2, '');
+
+    // Set start and end based on range (if set), else set defaults
+    // also check for invalid ranges.
+    $seek_end   = (empty($seek_end)) ? ($file_size - 1) : min(abs(intval($seek_end)), ($file_size - 1));
+    $seek_start = (empty($seek_start) || $seek_end < abs(intval($seek_start))) ? 0 : max(abs(intval($seek_start)), 0);
+
+    debug("PAGES/DOWNLOAD.PHP: \$seek_start = {$seek_start}");
+    debug("PAGES/DOWNLOAD.PHP: \$seek_end = {$seek_end}");
+
+    // Only send partial content header if downloading a piece of the file (IE workaround)
+    if (0 < $seek_start || $seek_end < ($file_size - 1)) {
+        header('HTTP/1.1 206 Partial Content');
         header("Content-Range: bytes {$seek_start}-{$seek_end}/{$file_size}");
+        header('Content-Length: ' . ($seek_end - $seek_start + 1));
+
+        debug("PAGES/DOWNLOAD.PHP: Content-Range: bytes {$seek_start}-{$seek_end}/{$file_size}");
+        debug('PAGES/DOWNLOAD.PHP: Content-Length: ' . ($seek_end - $seek_start + 1));
+
+        $total_to_send = $seek_end - $seek_start + 1;
+    } else {
+        header("Content-Length: {$file_size}");
+        if ($range_requested) {
+            // Safari seems to require this
+            header("Content-Range: bytes {$seek_start}-{$seek_end}/{$file_size}");
+        }
+        debug("PAGES/DOWNLOAD.PHP: Content-Length: {$file_size}");
+
+        $total_to_send = $file_size;
     }
-    debug("PAGES/DOWNLOAD.PHP: Content-Length: {$file_size}");
 
-    $total_to_send = $file_size;
-}
+    header('Accept-Ranges: bytes');
 
-header('Accept-Ranges: bytes');
+    set_time_limit(0);
 
-set_time_limit(0);
+    $sent = (0 == fseek($file_handle, $seek_start) ? $seek_start : 0);
 
-$sent = (0 == fseek($file_handle, $seek_start) ? $seek_start : 0);
+    while ($sent < $file_size) {
+        echo fread($file_handle, $download_chunk_size);
 
-while ($sent < $file_size) {
-    echo fread($file_handle, $download_chunk_size);
+        ob_flush();
+        flush();
 
-    ob_flush();
-    flush();
+        $sent += $download_chunk_size;
 
-    $sent += $download_chunk_size;
-
-    if (0 != connection_status()) {
-        break;
+        if (0 != connection_status()) {
+            break;
+        }
     }
 }
-
 fclose($file_handle);
 
 
@@ -448,4 +459,7 @@ if (isset($download_extra)) {
     hook('beforedownloadresourceexit', '', array($download_extra));
 }
 
+if (isset($mcp_result)) {
+    mcp_json(['jsonrpc' => '2.0', 'id' => RS_MCP_RPC_ID, 'result' => $mcp_result]);
+}
 exit();

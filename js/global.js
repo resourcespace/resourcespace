@@ -378,15 +378,6 @@ function CentralSpaceLoad (anchor,scrolltop,modal,keep_fragment = true)
             // Add global trash bin:
             CentralSpace.append(global_trash_html);
             CentralSpace.trigger('prepareDragDrop');
-
-            // Add Chosen dropdowns, if configured
-            if (typeof chosen_config !== 'undefined' && chosen_config['#CentralSpace select']!=='undefined')
-                {
-                jQuery('#CentralSpace select').each(function()
-                    {
-                    ChosenDropdownInit(this, '#CentralSpace select');
-                    });
-                }
         }
     });
 
@@ -526,15 +517,6 @@ function CentralSpacePost (form, scrolltop, modal, update_history, container_id)
 
         // Reset scroll prevention flag
         preventautoscroll = false;
-
-        // Add Chosen dropdowns, if configured
-        if (typeof chosen_config !== 'undefined' && chosen_config['#CentralSpace select']!=='undefined')
-            {
-            jQuery('#CentralSpace select').each(function()
-                {
-                ChosenDropdownInit(this, '#CentralSpace select');
-                });
-            }
 
         return false;
         })
@@ -1080,7 +1062,7 @@ function styledalert(title,text,minwidth){
         title: title,
         resizable: false,
         minWidth: minwidth,
-        dialogClass: 'no-close',
+        classes: {'ui-dialog': 'ui-corner-all no-close'},
         modal: true,
         maxHeight:500,
         buttons: [{
@@ -1120,26 +1102,11 @@ jQuery(document).ready(function()
         })
     });
 
-function ChosenDropdownInit(elem, selector)
-    {
-    if(typeof chosen_config!=='undefined')
-        {
-        css_width = jQuery(elem).css("width").replace("px","");
-        css_boxsixing = jQuery(elem).css("box-sizing");
-        if(css_boxsixing=='border-box')
-            {
-            css_padding_left = jQuery(elem).css("padding-left").replace("px","");
-            css_padding_right = jQuery(elem).css("padding-right").replace("px","");
-            css_width_total = (parseInt(css_width)+parseInt(css_padding_left)+parseInt(css_padding_right))+"px";
-            }
-        else
-            {
-            css_width_total = css_width;
-            }
-        chosen_config[selector]['width']=css_width_total;
-        jQuery(elem).chosen(chosen_config[selector]);
-        }
-    }
+// Date controls and metadata keys can supply either a number or a numeric string.
+function isNumericValue(value) {
+    return (typeof value === 'number' || (typeof value === 'string' && value.trim() !== ''))
+        && Number.isFinite(Number(value));
+}
 
 function array_diff(array_1, array_2)
     {

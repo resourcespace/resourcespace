@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
@@ -155,4 +156,37 @@ it('applies workflow, ownership and resource-type edit permissions', function ()
     expect(get_edit_access($own_active))->toBeTrue()
         ->and(get_edit_access($other_active))->toBeTrue()
         ->and(get_edit_access($other_pending))->toBeTrue();
+});
+
+it('offers only permitted access levels when editing an open resource', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $resource = $fixtures->resource(1, 0);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'custom_access' => true]);
+    $cases = [
+        ['v', [0, 1, 2, 3]],
+        ['v,ea0', []],
+        ['v,ea1', [0, 2, 3]],
+        ['v,ea2', [0, 1, 3]],
+        ['v,ea3', [0, 1, 2]],
+        ['ea3', [0, 1]],
+    ];
+    foreach ($cases as $index => [$permissions, $expected]) {
+        $group = $fixtures->group("Access {$index} {$id}", 's,g,e0,f*,' . $permissions);
+        $user = $fixtures->user("editaccess{$index}{$id}", $group);
+        $edit = $server->request('/pages/edit.php?ref=' . $resource, headers: $server->signInFixtureUser($user));
+        expect($edit['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($edit['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        expect($xpath->evaluate('count(//*[@id="access"])'))->toBe(1.0);
+        $options = $xpath->query('//select[@id="access"]/option');
+        $values = array_map(static fn (DOMElement $option) => (int) $option->getAttribute('value'),
+            iterator_to_array($options));
+        expect($values)->toBe($expected);
+        if ($expected === []) {
+            expect($xpath->evaluate('normalize-space(//label[@id="access"])'))->toBe($GLOBALS['lang']['access0']);
+        }
+    }
 });

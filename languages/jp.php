@@ -3464,3 +3464,51 @@ $lang['processing_created_preview'] = 'リソース [resource]： プレビュ�
 
 $lang['contact_sheet_pdf_failed'] = 'コンタクトシートを生成できませんでした。システム管理者にお問い合わせください。';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'すべての設定';
+
+$lang['job_filter_active_and_failed'] = 'アクティブおよび失敗';
+$lang['download_log_csv'] = 'CSVをダウンロード';
+$lang['log_export_ready'] = 'ログエクスポートの準備ができました。ダウンロードしてください。';
+$lang['log_export_access_changed'] = 'ログエクスポート[jobnumber]は、アカウントまたはログの権限が変更されたため停止されました。アクセス権がある場合は、新しいエクスポートをリクエストしてください。';
+$lang['log_export_worker_account'] = 'ログエクスポート[jobnumber]は、ワーカーがウェブサーバーとは異なるアカウントを使用したため失敗しました。管理者に依頼して、ワーカーをウェブサービスアカウントとして実行してください。';
+$lang['log_export_file_unreadable'] = 'ログエクスポート[jobnumber]のCSVは存在しますが、ウェブサーバーが読み取れません。管理者に所有権と権限を確認してもらってください。';
+$lang['log_export_storage_failed'] = 'ログエクスポート[jobnumber]は、ワーカーがダウンロードディレクトリにCSVを作成できなかったため失敗しました。管理者に書き込みアクセスを確認し、ワーカーをウェブサービスアカウントとして実行するよう依頼してください。';
+$lang['log_export_failed'] = 'ログエクスポートを準備できませんでした。';
+$lang['log_export_limit'] = 'このエクスポートは即時ダウンロードの制限を超えています。より短い日付範囲を選択するか、管理者にバックグラウンドジョブを有効にしてもらってください。';
+$lang['log_export_dates'] = '有効な日付範囲を入力してください。終了日は開始日と同じかそれ以降でなければなりません。';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'シートとして編集でアップロードバッチを確認';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'アップロード後にメタデータが追加される場合に適用されます。シートとして編集の制限を超える単一リソースおよびバッチは標準エディターで開きます。';
+$lang['edit_as_sheet'] = 'シートとして編集';
+$lang['systemconfig_collection_sheet_page_size'] = 'シートとして編集のページサイズ（リソース数）';
+$lang['systemconfig_collection_sheet_max_resources'] = 'シートとして編集の最大コレクションサイズ';
+$lang['sheet_skipped'] = '編集または表示できないため省略されたリソース: [count]。';
+$lang['sheet_no_editable_resources'] = 'このコレクションには編集可能なリソースがありません。';
+$lang['sheet_limit'] = 'このコレクションはシートとして編集の制限 [count] を超えています。利用可能な場合はすべてのリソースを編集を使用してください。';
+$lang['sheet_bulk_limit'] = 'すべてに設定は最大 [count] リソースのコレクションをサポートします。より大きなコレクションの場合は、利用可能な場合すべてのリソースを編集を使用してください。';
+$lang['sheet_bulk_unavailable'] = 'すべてに設定にはコレクション内のすべてのリソースの編集アクセスが必要です。';
+$lang['sheet_bulk_no_targets'] = 'このコレクションの他のリソースはこのフィールドを使用していません。';
+$lang['sheet_bulk_field_unavailable'] = 'このフィールドはリソース [resource] で編集できません。';
+$lang['sheet_locked_resources'] = '他のユーザーによってロックされたリソース ([count]): [refs]。';
+$lang['sheet_more_locked'] = '追加のロックされたリソース: [count]。';
+$lang['sheet_bulk_saving'] = 'コレクションを更新しています。すべてのリソースの処理が完了するまでお待ちください。';
+$lang['sheet_cell_unavailable'] = 'このリソースのこのフィールドは編集できません。';
+$lang['sheet_resource_unavailable'] = 'このリソースはこのシートから編集できません。';
+$lang['sheet_read_only'] = 'システムが読み取り専用モードの間は編集できません。';
+$lang['sheet_finish_upload_review'] = 'アップロードの確認を終了';
+$lang['sheet_review_one_at_a_time'] = '一度に1つのリソースを確認';
+$lang['sheet_edit_field'] = 'リソース [resource] の [field] を編集';
+$lang['sheet_edit_field_new_tab'] = '新しいタブでリソース [resource] の [field] を編集';
+$lang['sheet_saving'] = '保存中…';
+$lang['sheet_saved'] = '保存されました';
+$lang['sheet_set_all'] = 'すべてに設定しますか？';
+$lang['sheet_set_all_confirm_single'] = 'このフィールドを使用している他の1つのリソースの既存の値を置き換えますか？';
+$lang['sheet_set_all_confirm'] = 'このフィールドを使用している他の[count]のリソース（他のページのものも含む）の既存の値を置き換えますか？';
+$lang['sheet_set_all_complete'] = 'コレクション内のすべての該当リソースでフィールドが更新されました。';
+$lang['sheet_failed'] = '保存されませんでした。値を確認して再試行してください。';
+
+$lang['mcp_consent_title'] = 'ResourceSpaceに接続';
+$lang['mcp_client_identity'] = 'クライアントID：';
+$lang['mcp_redirect_host'] = '戻る先：';
+$lang['mcp_consent_text'] = '%clientがResourceSpaceの権限を使用して検索、メタデータの閲覧、オリジナルおよび代替ファイルのダウンロードを行うことを許可しますか？';

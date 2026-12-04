@@ -42,3 +42,6 @@ $lang["ollama_endpoint"] = 'Sila terjemahkan: Titik akhir Ollama untuk digunakan
 
 $lang['plugin-openai_gpt-title'] = 'Pemprosesan metadata OpenAI/Ollama';
 $lang['plugin-openai_gpt-desc'] = 'Pemprosesan automatik metadata dan imej menggunakan AI.';
+
+$lang['openai_gpt_image_search'] = 'Gunakan carian imej OpenAI lanjutan';
+$lang['openai_gpt_image_search_help'] = 'Apabila input pemprosesan AI adalah imej pratonton, OpenAI mencari imej yang sepadan di web. Padanan ini menyediakan konteks yang membantu mengenal pasti tempat, mercu tanda dan produk tertentu dengan lebih tepat. Tugas luar talian mengisi medan ini selepas muat naik, jadi metadata tidak akan muncul serta-merta. Pemprosesan memerlukan barisan tugas luar talian dan pekerja yang dijadualkan.';

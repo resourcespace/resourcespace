@@ -3456,3 +3456,52 @@ $lang['processing_created_preview'] = 'Ressource [resource]: Oprettet forhåndsv
 
 $lang['contact_sheet_pdf_failed'] = 'Kontaktarket kunne ikke genereres. Kontakt venligst din systemadministrator.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Alle konfiguration';
+
+$lang['job_filter_active_and_failed'] = 'Aktive og mislykkede';
+$lang['download_log_csv'] = 'Download CSV';
+$lang['log_export_ready'] = 'Din logeksport er klar til download.';
+$lang['log_export_access_changed'] = 'Logeksport [jobnumber] blev stoppet, fordi din konto eller logtilladelser ændrede sig. Anmod om en ny eksport, hvis du stadig har adgang.';
+$lang['log_export_worker_account'] = 'Logeksport [jobnumber] mislykkedes, fordi arbejderen brugte en anden konto end webserveren. Bed en administrator om at køre arbejderen som webservicekontoen.';
+$lang['log_export_file_unreadable'] = 'CSV-filen til logeksport [jobnumber] findes, men webserveren kan ikke læse den. Bed en administrator om at kontrollere ejerskab og tilladelser.';
+$lang['log_export_storage_failed'] = 'Logeksport [jobnumber] mislykkedes, fordi arbejderen ikke kunne oprette CSV-filen i downloadmappen. Bed en administrator om at kontrollere skriveadgang og køre arbejderen som webservicekontoen.';
+$lang['log_export_failed'] = 'Logeksporten kunne ikke forberedes.';
+$lang['log_export_limit'] = 'Denne eksport overskrider grænsen for øjeblikkelig download. Vælg et kortere datointerval, eller bed en administrator om at aktivere baggrundsopgaver.';
+$lang['log_export_dates'] = 'Indtast et gyldigt datointerval. Slutdatoen skal være på eller efter startdatoen.';
+
+$lang['sheet_finish_upload_review'] = 'Afslut gennemgang af uploads';
+$lang['sheet_review_one_at_a_time'] = 'Gennemgå én ressource ad gangen';
+$lang['sheet_edit_field'] = 'Rediger [field] på ressource [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Rediger [field] på ressource [resource] i en ny fane';
+$lang['sheet_saving'] = 'Gemmer…';
+$lang['sheet_saved'] = 'Gemt';
+$lang['sheet_set_all'] = 'Anvend for alle?';
+$lang['sheet_set_all_confirm_single'] = 'Erstat den eksisterende værdi på 1 anden ressource, der bruger dette felt?';
+$lang['sheet_set_all_confirm'] = 'Erstat den eksisterende værdi på [count] andre ressourcer, der bruger dette felt, inklusive eventuelle på andre sider?';
+$lang['sheet_set_all_complete'] = 'Felt opdateret på alle matchende ressourcer i samlingen.';
+$lang['sheet_failed'] = 'Ikke gemt. Kontroller værdien og prøv igen.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Gennemgå uploadede batches i Rediger som ark';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Gælder, når metadata tilføjes efter upload. Enkelte ressourcer og batches over Rediger som ark-grænsen åbnes i standardeditoren.';
+$lang['edit_as_sheet'] = 'Rediger som ark';
+$lang['systemconfig_collection_sheet_page_size'] = 'Side størrelse for Rediger som ark (ressourcer)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Maksimal samlingsstørrelse for Rediger som ark';
+$lang['sheet_skipped'] = 'Ressourcer udeladt, fordi de ikke kan redigeres eller vises: [count].';
+$lang['sheet_no_editable_resources'] = 'Der er ingen ressourcer, du kan redigere i denne samling.';
+$lang['sheet_limit'] = 'Denne samling overskrider Rediger som ark-grænsen på [count]. Brug Rediger alle ressourcer, når det er tilgængeligt.';
+$lang['sheet_bulk_limit'] = 'Indstil for alle understøtter samlinger på op til [count] ressourcer. For større samlinger skal du bruge Rediger alle ressourcer, når det er tilgængeligt.';
+$lang['sheet_bulk_unavailable'] = 'Indstil for alle kræver redigeringsadgang til hver ressource i samlingen.';
+$lang['sheet_bulk_no_targets'] = 'Ingen andre ressourcer i denne samling bruger dette felt.';
+$lang['sheet_bulk_field_unavailable'] = 'Dette felt kan ikke redigeres på ressourcen [resource].';
+$lang['sheet_locked_resources'] = 'Ressourcer låst af andre brugere ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Yderligere låste ressourcer: [count].';
+$lang['sheet_bulk_saving'] = 'Opdaterer samlingen. Vent venligst, mens alle ressourcer behandles.';
+$lang['sheet_cell_unavailable'] = 'Dette felt kan ikke redigeres for denne ressource.';
+$lang['sheet_resource_unavailable'] = 'Denne ressource kan ikke redigeres fra dette ark.';
+$lang['sheet_read_only'] = 'Redigering er ikke tilgængelig, mens systemet er i skrivebeskyttet tilstand.';
+
+$lang['mcp_consent_title'] = 'Forbind til ResourceSpace';
+$lang['mcp_client_identity'] = 'Klientidentitet:';
+$lang['mcp_redirect_host'] = 'Vend tilbage til:';
+$lang['mcp_consent_text'] = 'Tillad %client at søge, se metadata og downloade originaler og alternativer ved brug af dine ResourceSpace-tilladelser?';

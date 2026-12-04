@@ -40,3 +40,6 @@ $lang['plugin-openai_gpt-desc'] = 'AI वापरून मेटाडेट�
 
 $lang['openai_gpt_api_key'] = 'OpenAI API की. तुमची API की <a href=\'https://openai.com/api\' target=\'_blank\' >https://openai.com/api</a> वरून मिळवा';
 $lang['ollama_endpoint'] = 'वापरण्यासाठी Ollama एन्डपॉइंट (उदा. http://[IP]:11434/v1/chat/completions';
+
+$lang['openai_gpt_image_search'] = 'प्रगत OpenAI प्रतिमा शोध वापरा';
+$lang['openai_gpt_image_search_help'] = 'जेव्हा AI प्रक्रिया इनपुट प्रीव्ह्यू प्रतिमा असते, तेव्हा OpenAI जुळणाऱ्या प्रतिमा शोधण्यासाठी वेबवर शोध घेतो. हे जुळणारे संदर्भ प्रदान करतात जे विशिष्ट ठिकाणे, स्थळे आणि उत्पादने अधिक अचूक ओळखण्यास मदत करतात. अपलोडनंतर एक ऑफलाइन काम हे क्षेत्र भरते, त्यामुळे मेटाडेटा लगेच दिसणार नाही. प्रक्रियेसाठी ऑफलाइन कामांची रांग आणि त्याचा नियोजित कार्यकर्ता आवश्यक आहे.';

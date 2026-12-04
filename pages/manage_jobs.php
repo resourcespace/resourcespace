@@ -9,11 +9,12 @@ if ($job_user != $userref && !checkperm('a')) {
     $job_user = $userref;
 }
 
-$job_status     = getval("job_status", STATUS_ACTIVE, true);
+$job_status     = (int) getval("job_status", JOB_FILTER_ACTIVE_AND_FAILED, false, "is_int_loose");
+$combined_view = $job_status === JOB_FILTER_ACTIVE_AND_FAILED;
 $job_type       = getval("job_type", "");
-$job_orderby    = getval("job_orderby", "priority");
+$job_orderby    = getval("job_orderby", $combined_view ? "status" : "priority");
 $job_boost      = getval("job_boost", 0, true);
-$job_sort       = (strtoupper(getval("job_sort", "ASC")) == "DESC") ? "DESC" : "ASC";
+$job_sort       = (strtoupper(getval("job_sort", $combined_view ? "DESC" : "ASC")) == "DESC") ? "DESC" : "ASC";
 $job_find       = getval("job_find", "");
 
 if (!checkperm('a') || $job_user == $userref) {
@@ -184,7 +185,9 @@ for ($n = 0; $n < $jobcount; $n++) {
                 && $jobs[$n]["start_date"] < date("Y-m-d H:i:s", time() - 24 * 60 * 60)
             )
         ) {
-            $tablejob["alerticon"] = "icon-triangle-alert";
+            $tablejob["alerticon"] = $jobs[$n]["status"] == STATUS_ERROR
+                ? "icon-triangle-alert job-error-pill"
+                : "icon-triangle-alert";
             $tablejob["alerticontitle"] = $lang["job_status_error"];
         }
 
@@ -329,8 +332,10 @@ include '../include/header.php';
             <div class="Question" id="QuestionJobStatus">
                 <label for="job_status"><?php echo escape($lang["job_filter_status"]); ?></label>
                 <select class="stdwidth" id="job_status" name="job_status">
+                    <option value="<?php echo JOB_FILTER_ACTIVE_AND_FAILED; ?>" <?php echo $combined_view ? 'selected' : ''; ?>>
+                        <?php echo escape($lang['job_filter_active_and_failed']); ?>
+                    </option>
                     <?php
-                    // Not filtered by default when searching, add option to filter by month
                     echo "<option " .  ($job_status == -1 ? " selected" : "") . " value='-1'>" . escape($lang["all"]) . "</option>\n";
                     foreach (array(0,1,2,3,5) as $status) {
                         echo "<option " .  ($status == $job_status ? " selected" : "") . " value=\"" .  $status . "\">" . escape($lang["job_status_" . $status]) . "</option>\n";

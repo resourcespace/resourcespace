@@ -327,29 +327,41 @@ if ($preview && isset($imagemagick_path)) {
 // Create a resource based on this PDF file or download it?
 $PDF_filename = i18n_get_collection_name($collectiondata) . '.pdf';
 if ($contact_sheet_resource && enforcePostRequest(getval("ajax", false))) {
-    $new_resource = create_resource($contact_sheet_resource_type, get_default_archive_state(), -1, $lang["createdfromcontactsheet"]);
+    try {
+        $new_resource = create_resource($contact_sheet_resource_type, get_default_archive_state(), -1, $lang["createdfromcontactsheet"]);
 
-    update_field($new_resource, 8, i18n_get_collection_name($collectiondata) . ' ' . nicedate(date('Y-m-d H:i:s'), $contact_sheet_date_include_time, $contact_sheet_date_wordy));
-    update_field($new_resource, $filename_field, "{$new_resource}.pdf");
+        update_field($new_resource, 8, i18n_get_collection_name($collectiondata) . ' ' . nicedate(date('Y-m-d H:i:s'), $contact_sheet_date_include_time, $contact_sheet_date_wordy));
+        update_field($new_resource, $filename_field, "{$new_resource}.pdf");
 
-    // Relate all resources in collection to the new contact sheet resource
-    relate_to_collection($new_resource, $collection);
+        // Relate all resources in collection to the new contact sheet resource
+        relate_to_collection($new_resource, $collection);
 
-    ps_query("UPDATE resource SET file_extension = 'pdf' WHERE ref = ?", array("i",$new_resource));
+        ps_query("UPDATE resource SET file_extension = 'pdf' WHERE ref = ?", array("i",$new_resource));
 
-    // Create the file in the new resource folder:
-    $path = get_resource_path($new_resource, true, '', true, 'pdf');
-    if (isset($batch_pdf)) {
-        copy($batch_pdf, $path);
-    } else {
-        $html2pdf->Output($path, 'F');
+        // Create the file in the new resource folder:
+        $path = get_resource_path($new_resource, true, '', true, 'pdf');
+        if (!isset($batch_pdf)) {
+            $html2pdf->Output($path, 'F');
+        } elseif (!copy($batch_pdf, $path)) {
+            throw new RuntimeException('Could not copy the contact sheet PDF to the new resource.');
+        }
+    } finally {
+        if (isset($batch_pdf) && is_file($batch_pdf)) {
+            unlink($batch_pdf);
+        }
     }
 
     // Create thumbnails and redirect browser to the new contact sheet resource
     create_previews($new_resource, true, 'pdf');
     redirect("{$baseurl_short}pages/view.php?ref={$new_resource}");
 } elseif (isset($batch_pdf)) {
-    stream_contact_sheet($batch_pdf, $PDF_filename);
+    try {
+        stream_contact_sheet($batch_pdf, $PDF_filename);
+    } finally {
+        if (is_file($batch_pdf)) {
+            unlink($batch_pdf);
+        }
+    }
 } else {
     $html2pdf->output($PDF_filename);
 }

@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = 'Palveluntarjoaja on lukittu globaalissa
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Ollama-malli käytettäväksi (esim. \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Ollama-päätepiste, jota käytetään (esim. http://[IP]:11434/v1/chat/completions';
+
+$lang['openai_gpt_image_search'] = 'Käytä kehittynyttä OpenAI-kuvahakua';
+$lang['openai_gpt_image_search_help'] = 'Kun tekoälyn käsittelysyötteenä on esikatselukuva, OpenAI etsii verkosta vastaavia kuvia. Nämä osumat tarjoavat kontekstia, joka auttaa tunnistamaan tarkemmin tiettyjä paikkoja, maamerkkejä ja tuotteita. Offline-tehtävä täyttää tämän kentän latauksen jälkeen, joten metatiedot eivät näy heti. Käsittely vaatii offline-tehtäväjonon ja sen ajoitetun työntekijän.';

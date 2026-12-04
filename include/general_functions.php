@@ -6104,13 +6104,13 @@ function get_favicon_url(): string
         $header_favicon = 'gfx/interface/favicon.png';
     }
 
-    $favicon = "{$baseurl}/{$header_favicon}";
-
-    if (strpos($header_favicon, '[storage_url]') !== false) {
-        $favicon = str_replace('[storage_url]', $storageurl, $header_favicon);
+    if (str_contains($header_favicon, '[storage_url]')) {
+        return str_replace('[storage_url]', $storageurl, $header_favicon);
     }
-
-    return $favicon;
+    if (preg_match('~^https?://~i', $header_favicon)) {
+        return $header_favicon;
+    }
+    return "{$baseurl}/{$header_favicon}";
 }
 
 /**

@@ -632,6 +632,71 @@ function update_hitcount($ref)
 }
 
 /**
+ * Calculate the edit-conflict checksum used by metadata forms and autosaves.
+ *
+ * @param array $field Metadata field, including its type and unmodified value.
+ * @param array $nodes Selected node IDs for fixed lists and date ranges.
+ */
+function get_resource_field_checksum(array $field, array $nodes = []): string
+{
+    global $FIXED_LIST_FIELD_TYPES, $DATE_FIELD_TYPES;
+
+    if (in_array($field['type'], $FIXED_LIST_FIELD_TYPES) || $field['type'] == FIELD_TYPE_DATE_RANGE) {
+        sort($nodes);
+        return md5(implode(',', $nodes));
+    }
+
+    $value = (string) ($field['value'] ?? '');
+    return md5(in_array($field['type'], $DATE_FIELD_TYPES) ? $value : trim(preg_replace('/\s\s+/', ' ', $value)));
+}
+
+/**
+ * Validate saved metadata before releasing a resource from upload review.
+ *
+ * @param array $resource Resource data for a resource the reviewer may edit.
+ * @return array Field errors keyed by field reference.
+ */
+function upload_review_field_errors(array $resource): array
+{
+    global $lang, $regexp_slash_replace, $display_check_data, $upload_review_mode, $use, $ref, $FIXED_LIST_FIELD_TYPES;
+
+    $previous = [$display_check_data, $upload_review_mode, $use, $ref, $GLOBALS['resource'] ?? null];
+    $display_check_data = null;
+    $upload_review_mode = true;
+    $use = $ref = (int) $resource['ref'];
+    $GLOBALS['resource'] = $resource;
+    try {
+        $fields = get_resource_field_data($ref, false, !hook('customgetresourceperms'));
+        $errors = [];
+        foreach ($fields as $index => $field) {
+            $pattern = trim((string) $field['regexp_filter']);
+            if (
+                (!$field['required'] && $pattern === '')
+                || !is_field_displayed($field)
+                || !check_display_condition($index, $field, $fields, false, $ref, true)
+            ) {
+                continue;
+            }
+            $value = trim(strip_leading_comma((string) $field['value']));
+            $missing = $field['required'] && (in_array($field['type'], $FIXED_LIST_FIELD_TYPES)
+                ? get_resource_nodes($ref, $field['ref']) === []
+                : $value === '');
+            if ($missing) {
+                $errors[$field['ref']] = i18n_get_translated($field['title']) . ': ' . $lang['requiredfield'];
+            } elseif ($pattern !== '' && $value !== '') {
+                $regexp = '#^' . str_replace($regexp_slash_replace, '\\', $field['regexp_filter']) . '$#';
+                if (preg_match($regexp, (string) $field['value']) !== 1) {
+                    $errors[$field['ref']] = i18n_get_translated($field['title']) . ': ' . $lang['information-regexp_fail'];
+                }
+            }
+        }
+        return $errors;
+    } finally {
+        [$display_check_data, $upload_review_mode, $use, $ref, $GLOBALS['resource']] = $previous;
+    }
+}
+
+/**
  * Save resource data
  *
  * IMPORTANT: inactive nodes should be left alone (don't add/remove) except when processing fixed list field types that
@@ -640,9 +705,10 @@ function update_hitcount($ref)
  * @param int $ref
  * @param bool $multi
  * @param string|int $autosave_field
+ * @param bool $persisted_conditions Use saved dependencies when submitting a single sheet cell.
  * @return true|array List of errors if unsuccessful, true otherwise
  */
-function save_resource_data($ref, $multi, $autosave_field = "")
+function save_resource_data($ref, $multi, $autosave_field = "", bool $persisted_conditions = false)
 {
     debug_function_call("save_resource_data", func_get_args());
     # Save all submitted data for resource $ref.
@@ -726,7 +792,7 @@ function save_resource_data($ref, $multi, $autosave_field = "")
                 // Check if resource field data has been changed between form being loaded and submitted
                 $post_cs = getval("field_" . $fields[$n]['ref'] . "_checksum", "");
                 sort($current_field_nodes);
-                $current_cs = md5(implode(",", $current_field_nodes));
+                $current_cs = get_resource_field_checksum($fields[$n], $current_field_nodes);
                 if ($check_edit_checksums && $post_cs != "" && $post_cs != $current_cs) {
                     $errors[$fields[$n]["ref"]] = i18n_get_translated($fields[$n]['title']) . ': ' . $lang["save-conflict-error"];
                     continue;
@@ -892,7 +958,7 @@ function save_resource_data($ref, $multi, $autosave_field = "")
                         // Check if resource field data has been changed between form being loaded and submitted
                         $post_cs = getval("field_" . $fields[$n]['ref'] . "_checksum", "");
                         sort($current_field_nodes);
-                        $current_cs = md5(implode(",", $current_field_nodes));
+                        $current_cs = get_resource_field_checksum($fields[$n], $current_field_nodes);
                     if ($check_edit_checksums && $post_cs != "" && $post_cs != $current_cs) {
                         $errors[$fields[$n]["ref"]] = i18n_get_translated($fields[$n]['title']) . ': ' . $lang["save-conflict-error"];
                         continue;
@@ -950,7 +1016,7 @@ function save_resource_data($ref, $multi, $autosave_field = "")
 
                     // Check if resource field data has been changed between form being loaded and submitted
                     $post_cs = getval("field_" . $fields[$n]['ref'] . "_checksum", "");
-                    $current_cs = md5((string)$fields[$n]['value']);
+                    $current_cs = get_resource_field_checksum($fields[$n]);
                     if ($check_edit_checksums && $post_cs != "" && $post_cs != $current_cs) {
                         $errors[$fields[$n]["ref"]] = i18n_get_translated($fields[$n]['title']) . ': ' . $lang["save-conflict-error"];
                         continue;
@@ -962,7 +1028,6 @@ function save_resource_data($ref, $multi, $autosave_field = "")
 
                     # Set the value exactly as sent.
                     $val = getval("field_" . $fields[$n]["ref"], "");
-                    $rawval = getval("field_" . $fields[$n]["ref"], "");
                     # Check if resource field data has been changed between form being loaded and submitted
                     # post_cs is the checksum of the data when it was loaded from the database
                     # current_cs is the checksum of the data on the database now
@@ -970,20 +1035,26 @@ function save_resource_data($ref, $multi, $autosave_field = "")
                     # if our new data yields a different checksum, then we know the new value represents a change
                     # the new checksum for the new value of a field is stored in $new_checksums[$fields[$n]['ref']]
                     $post_cs = getval("field_" . $fields[$n]['ref'] . "_checksum", "");
-                    $current_cs = md5(trim(preg_replace('/\s\s+/', ' ', (string) $fields[$n]['value'])));
+                    $current_cs = get_resource_field_checksum($fields[$n]);
 
                     if ($check_edit_checksums && $post_cs != "" && $post_cs != $current_cs) {
                         $errors[$fields[$n]["ref"]] = i18n_get_translated($fields[$n]['title']) . ': ' . $lang["save-conflict-error"];
                         continue;
                     }
 
-                    if ($fields[$n]['type'] == FIELD_TYPE_TEXT_BOX_FORMATTED_AND_TINYMCE
-                        && html_entity_decode($val, ENT_NOQUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8') !== strip_tags_and_attributes($val, array("a"), array("href","target","rel","title"))) {
-                        $errors[$fields[$n]["ref"]] = i18n_get_translated($fields[$n]['title']) . ': ' . $lang["save-error-invalid"];
-                        continue;
+                    if ($fields[$n]['type'] == FIELD_TYPE_TEXT_BOX_FORMATTED_AND_TINYMCE) {
+                        // Form submissions use CRLF. The HTML parser normalises paragraph breaks to LF.
+                        $val = str_replace("\r\n", "\n", $val);
+                        $sanitised = strip_tags_and_attributes($val, ['a'], ['href', 'target', 'rel', 'title']);
+                        $decoded = html_entity_decode($val, ENT_NOQUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8');
+                        if ($decoded !== $sanitised) {
+                            $errors[$fields[$n]['ref']] = i18n_get_translated($fields[$n]['title'])
+                                . ': ' . $lang['save-error-invalid'];
+                            continue;
+                        }
                     }
 
-                    $new_checksums[$fields[$n]['ref']] = md5(trim(preg_replace('/\s\s+/', ' ', $rawval)));
+                    $new_checksums[$fields[$n]['ref']] = md5(trim(preg_replace('/\s\s+/', ' ', $val)));
                     $updated_resources[$ref][$fields[$n]['ref']][] = $val; // To pass to hook
                 }
 
@@ -1146,7 +1217,7 @@ function save_resource_data($ref, $multi, $autosave_field = "")
 
             if (
                 $fields[$n]['required'] == 1
-                && check_display_condition($n, $fields[$n], $fields, false, $ref)
+                && check_display_condition($n, $fields[$n], $fields, false, $ref, $persisted_conditions)
                 && (
                     // Required node field with no nodes submitted is a candidate for error
                     (in_array($fields[$n]['type'], $FIXED_LIST_FIELD_TYPES) && count($ui_selected_node_values) == 0)
@@ -3938,9 +4009,11 @@ function resource_log($resource, $type, $field, $notes = "", $fromvalue = "", $t
  * @param  array  $filters     List of filters to include in the where clause. The key of the array is linked to the
  *                             available columns in the sql statement so they must match!
  *
+ * @param ?array $date_range Optional inclusive date bounds.
+ * @param int $offset Number of matching events to skip.
  * @return array
  */
-function get_resource_log($resource, $fetchrows = -1, array $filters = array())
+function get_resource_log($resource, $fetchrows = -1, array $filters = array(), ?array $date_range = null, int $offset = 0)
 {
     // Logs can sometimes contain confidential information and the user
     // looking at them must have admin permissions set
@@ -3954,9 +4027,41 @@ function get_resource_log($resource, $fetchrows = -1, array $filters = array())
         return array();
     }
 
-    $extrafields = hook('get_resource_log_extra_fields');
-    $extrafields = is_a($extrafields, PreparedStatementQuery::class) ? $extrafields : new PreparedStatementQuery();
+    $range = $date_range === null ? null : log_date_condition('r.date', $date_range);
+    $sql_query = resource_log_query($resource, $filters, $range);
+    $count_query = null;
+    // Common filters use only log-table columns. Avoid grouping wide joined rows for the pager count.
+    if (array_diff(array_keys($filters), ['r.type', 'r.usageoption', 'r.ref']) === []) {
+        $count_query = resource_log_query($resource, $filters, $range, true);
+    }
+    $log = sql_limit_with_total_count($sql_query, $fetchrows, $offset, false, $count_query);
 
+    for ($n = 0; $n < count($log['data']); $n++) {
+        if ($fetchrows != -1 && $log['data'][$n] == 0) {
+            continue;
+        }
+
+        $log['data'][$n]['title'] = lang_or_i18n_get_translated($log['data'][$n]['title'], 'fieldtitle-');
+    }
+
+    return $log;
+}
+
+/**
+ * Build a resource log query after the caller has authorised the requested scope.
+ *
+ * @param mixed $resource Resource ID or an empty value for existing filtered API queries.
+ * @param array $filters Trusted column names and their required values.
+ * @param ?PreparedStatementQuery $restriction Additional prepared date and cursor conditions.
+ * @param bool $refs_only Build a lightweight reference query for log-table filters.
+ * @return PreparedStatementQuery Log rows ordered by descending reference.
+ */
+function resource_log_query(
+    $resource,
+    array $filters,
+    ?PreparedStatementQuery $restriction = null,
+    bool $refs_only = false
+): PreparedStatementQuery {
     // Create filter SQL
     $filterarr = array();
     $params = [];
@@ -3965,12 +4070,22 @@ function get_resource_log($resource, $fetchrows = -1, array $filters = array())
         $params = array_merge($params, ['i', $resource]);
     }
     foreach ($filters as $column => $filter_value) {
-        $filterarr[] = trim($column) . "= ?";
+        $filterarr[] = ($column === "r.type" ? "BINARY r.type" : trim($column)) . "= ?";
         $params = array_merge($params, ['s', $filter_value]);
+    }
+    if ($restriction !== null) {
+        $filterarr[] = $restriction->sql;
+        $params = array_merge($params, $restriction->parameters);
     }
     $sql_filter = "WHERE " . implode(" AND ", $filterarr);
 
-    $sql_query = new PreparedStatementQuery(
+    if ($refs_only) {
+        return new PreparedStatementQuery("SELECT r.ref FROM resource_log AS r {$sql_filter}", $params);
+    }
+    $extrafields = hook('get_resource_log_extra_fields');
+    $extrafields = $extrafields instanceof PreparedStatementQuery ? $extrafields : new PreparedStatementQuery();
+
+    return new PreparedStatementQuery(
         "SELECT r.ref,
                         r.resource,
                         r.alt_ref,
@@ -3998,18 +4113,6 @@ function get_resource_log($resource, $fetchrows = -1, array $filters = array())
                ORDER BY r.ref DESC",
         array_merge($extrafields->parameters, $params)
     );
-
-    $log = sql_limit_with_total_count($sql_query, $fetchrows, 0);
-
-    for ($n = 0; $n < count($log['data']); $n++) {
-        if ($fetchrows != -1 && $log['data'][$n] == 0) {
-            continue;
-        }
-
-        $log['data'][$n]['title'] = lang_or_i18n_get_translated($log['data'][$n]['title'], 'fieldtitle-');
-    }
-
-    return $log;
 }
 
 function get_resource_type_name($type)

@@ -1419,7 +1419,7 @@ function render_delete_dialog_JS($all_users = false)
         autoOpen: true,
         modal: true,
         resizable: false,
-        dialogClass: 'delete-dialog no-close',
+        classes: {'ui-dialog': 'ui-corner-all delete-dialog no-close'},
         buttons: {
             "<?php echo escape($lang['confirmdashtiledelete']); ?>": function() {deleteDashTile(usertileid); jQuery(this).dialog( "close" );},
             <?php if ($all_users) { ?>

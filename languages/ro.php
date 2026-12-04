@@ -3452,3 +3452,52 @@ $lang['processing_created_preview'] = 'Resursă [resource]: Previzualizare creat
 
 $lang['contact_sheet_pdf_failed'] = 'Fișa de contact nu a putut fi generată. Vă rugăm să contactați administratorul sistemului.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Toată configurația';
+
+$lang['job_filter_active_and_failed'] = 'Active și eșuate';
+$lang['download_log_csv'] = 'Descarcă CSV';
+$lang['log_export_ready'] = 'Exportul jurnalului este gata pentru descărcare.';
+$lang['log_export_access_changed'] = 'Exportul jurnalului [jobnumber] a fost oprit deoarece contul sau permisiunile jurnalului dvs. s-au schimbat. Solicitați un nou export dacă aveți în continuare acces.';
+$lang['log_export_worker_account'] = 'Exportul jurnalului [jobnumber] a eșuat deoarece lucrătorul a folosit un cont diferit de cel al serverului web. Rugați un administrator să ruleze lucrătorul ca contul serviciului web.';
+$lang['log_export_file_unreadable'] = 'CSV-ul pentru exportul jurnalului [jobnumber] există, dar serverul web nu îl poate citi. Rugați un administrator să verifice proprietatea și permisiunile acestuia.';
+$lang['log_export_storage_failed'] = 'Exportul jurnalului [jobnumber] a eșuat deoarece lucrătorul nu a putut crea CSV-ul în directorul de descărcare. Rugați un administrator să verifice accesul la scriere și să ruleze lucrătorul ca contul serviciului web.';
+$lang['log_export_failed'] = 'Exportul jurnalului nu a putut fi pregătit.';
+$lang['log_export_limit'] = 'Acest export depășește limita de descărcare imediată. Selectați un interval de date mai scurt sau rugați un administrator să activeze joburile în fundal.';
+$lang['log_export_dates'] = 'Introduceți un interval de date valid. Data de sfârșit trebuie să fie egală sau ulterioară datei de început.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Revizuie loturile încărcate în Editare ca foaie';
+
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Se aplică când metadatele sunt adăugate după încărcare. Resursele individuale și loturile peste limita Editare ca tabel deschid editorul standard.';
+$lang['edit_as_sheet'] = 'Editează ca tabel';
+$lang['systemconfig_collection_sheet_page_size'] = 'Dimensiunea paginii pentru Editare ca tabel (resurse)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Dimensiunea maximă a colecției pentru Editare ca tabel';
+$lang['sheet_skipped'] = 'Resurse omise deoarece nu pot fi editate sau afișate: [count].';
+$lang['sheet_no_editable_resources'] = 'Nu există resurse pe care să le puteți edita în această colecție.';
+$lang['sheet_limit'] = 'Această colecție depășește limita Editare ca tabel de [count]. Folosiți Editare toate resursele când este disponibil.';
+$lang['sheet_bulk_limit'] = 'Set pentru toate suportă colecții de până la [count] resurse. Pentru colecții mai mari, folosiți Editare toate resursele când este disponibil.';
+$lang['sheet_bulk_unavailable'] = 'Set pentru toate necesită acces de editare pentru fiecare resursă din colecție.';
+$lang['sheet_bulk_no_targets'] = 'Nicio altă resursă din această colecție nu folosește acest câmp.';
+$lang['sheet_bulk_field_unavailable'] = 'Acest câmp nu poate fi editat pe resursa [resource].';
+$lang['sheet_locked_resources'] = 'Resurse blocate de alți utilizatori ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Resurse blocate suplimentar: [count].';
+$lang['sheet_bulk_saving'] = 'Se actualizează colecția. Vă rugăm să așteptați procesarea tuturor resurselor.';
+$lang['sheet_cell_unavailable'] = 'Acest câmp nu poate fi editat pentru această resursă.';
+$lang['sheet_resource_unavailable'] = 'Această resursă nu poate fi editată din acest tabel.';
+$lang['sheet_read_only'] = 'Editarea nu este disponibilă în timp ce sistemul este în modul doar citire.';
+$lang['sheet_finish_upload_review'] = 'Finalizează revizuirea încărcărilor';
+$lang['sheet_review_one_at_a_time'] = 'Revizuiește o resursă pe rând';
+$lang['sheet_edit_field'] = 'Editează [field] pe resursa [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Editează [field] pe resursa [resource] într-o filă nouă';
+$lang['sheet_saving'] = 'Se salvează…';
+$lang['sheet_saved'] = 'Salvat';
+$lang['sheet_set_all'] = 'Setează pentru toate?';
+$lang['sheet_set_all_confirm_single'] = 'Înlocuiește valoarea existentă pe 1 altă resursă care folosește acest câmp?';
+$lang['sheet_set_all_confirm'] = 'Înlocuiește valoarea existentă pe [count] alte resurse care folosesc acest câmp, inclusiv cele de pe alte pagini?';
+$lang['sheet_set_all_complete'] = 'Câmpul a fost actualizat pe toate resursele corespunzătoare din colecție.';
+$lang['sheet_failed'] = 'Nu a fost salvat. Verificați valoarea și încercați din nou.';
+
+$lang['mcp_consent_title'] = 'Conectare la ResourceSpace';
+$lang['mcp_client_identity'] = 'Identitatea clientului:';
+$lang['mcp_redirect_host'] = 'Întoarceți-vă la:';
+$lang['mcp_consent_text'] = 'Permiteți %client să caute, să vizualizeze metadatele și să descarce originale și alternative folosind permisiunile dvs. ResourceSpace?';

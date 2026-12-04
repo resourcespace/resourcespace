@@ -9,8 +9,7 @@ final class ResourceTypesPage extends BrowserPage
     public function open(): self
     {
         $this->page
-            ->click('#header-container .actions .get-menu-content:first-of-type')
-            ->click('li[title="System setup area"] a')
+            ->click('#admin-menu-toggle')
             ->click('li[title="Create and configure resource types"] a')
             ->assertPathIs('/pages/admin/admin_resource_types.php');
 

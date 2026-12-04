@@ -243,6 +243,7 @@ if($collection_add == "new" && ($processupload  || !$upload_then_edit))
         }
     }
 
+$sheet_review_url = '';
 if($external_upload)
     {
     $rs_session = get_rs_session_id(true);
@@ -289,6 +290,10 @@ elseif ($upload_then_edit && $replace == "" && $replace_resource == "")
         $redirecturl = generateURL($baseurl . '/pages/search.php', array('search' => '!collection' . $collection_add));
     }
 
+    if ($upload_review_in_sheet && $k === '' && ($redirecturl === '' || is_internal_url($redirecturl))) {
+        $sheet_review_url = generateURL($baseurl . '/pages/collection_sheet.php', ['ref' => $upload_review_col]);
+    }
+
     $redirecturl = generateURL(
         "{$baseurl}/pages/edit.php",
         array(
@@ -304,6 +309,7 @@ elseif ($upload_then_edit && $replace == "" && $replace_resource == "")
 # If uploading alternative file, redirect to the resource rather than search results.
 if($alternative != "")
     {
+    $sheet_review_url = '';
     $searchparams = get_search_params();
     $redirecturl = generateURL("{$baseurl}/pages/view.php", array_merge(['ref' => $alternative],$searchparams));
     }
@@ -311,6 +317,7 @@ if($alternative != "")
 $modify_redirecturl=hook('modify_redirecturl');
 if($modify_redirecturl!==false)
     {
+    $sheet_review_url = '';
     $redirecturl=$modify_redirecturl;
     }
 
@@ -1919,6 +1926,27 @@ function base64encode(str) {
   }));
 }
 
+function uploadCompletionDestination(fallback) {
+    <?php if ($sheet_review_url !== '') { ?>
+    const uploadedCount = new Set(resource_keys).size;
+    if (uploadedCount > 1 && uploadedCount <= <?php echo collection_sheet_resource_limit(); ?>) {
+        const review = new URL(redirurl, window.location.href);
+        const editor = new URL(<?php echo encode_js_value($baseurl . '/pages/edit.php'); ?>);
+        if (review.origin === editor.origin && review.pathname === editor.pathname
+            && review.searchParams.get('upload_review_mode') === '1') {
+            const sheet = new URL(<?php echo encode_js_value($sheet_review_url); ?>);
+            for (const parameter of ['collection_add', 'redirecturl']) {
+                if (review.searchParams.has(parameter)) {
+                    sheet.searchParams.set(parameter, review.searchParams.get(parameter));
+                }
+            }
+            return sheet.href;
+        }
+    }
+    <?php } ?>
+    return fallback;
+}
+
 function postUploadActions()
     {
     if(((rscompleted.length + processerrors.length + Object.keys(processafter).length) == count) && process_alts && processafter.length > 0)
@@ -2008,7 +2036,7 @@ function postUploadActions()
         if(!upRedirBlock)
             { 
             <?php hook('postUploadActions_before_csl_redirurl_js'); ?>
-            CentralSpaceLoad(redirurl,true);
+            CentralSpaceLoad(uploadCompletionDestination(redirurl), true);
             }
         <?php
         }
@@ -2085,7 +2113,7 @@ function postUploadActions()
             modal: true,
             width: 400,
             resizable: false,
-            dialogClass: 'no-close',
+            classes: {'ui-dialog': 'ui-corner-all no-close'},
             buttons: {
                 <?php
                 // Echo the redirecturl directly as it has either been built via generateURL or it's already escaped
@@ -2093,7 +2121,7 @@ function postUploadActions()
                     {
                     echo "'" . escape($lang['upload_process_successful']) . "' : function() {
                         jQuery(this).dialog('close');
-                        CentralSpaceLoad('" . $redirecturl . "',true);
+                        CentralSpaceLoad(uploadCompletionDestination(" . encode_js_value($redirecturl) . "), true);
                     },";
                     }
                 echo "'" . escape($lang['upload_view_log']) . "' : function() {
@@ -2300,7 +2328,8 @@ hook("upload_page_top");
     <!-- Continue button, hidden unless errors are encountered so that user can view log before continuing -->
     <div class="BasicsBox" >
         <input name="continue" id="upload_continue" type="button" style="display: none;" value="&nbsp;&nbsp;<?php echo escape($lang['continue']); ?>&nbsp;&nbsp;"
-            onclick="return CentralSpaceLoad('<?php echo $redirecturl; ?>',true);">
+            onclick="return CentralSpaceLoad(uploadCompletionDestination(
+                <?php echo escape(encode_js_value($redirecturl)); ?>), true);">
     </div>
     <?php hook("upload_page_bottom"); ?>
 </div><!-- End of main-content -->

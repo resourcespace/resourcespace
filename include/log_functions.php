@@ -210,9 +210,94 @@ function resource_log_last_rows($minref = 0, $days = 7, $maxrecords = 0, array $
 */
 function get_activity_log($search, $offset, $rows, array $where_statements, $table, $table_reference, $count = false)
 {
-    $where_activity_log_statement = $where_statements['activity_log'];
-    $where_resource_log_statement = $where_statements['resource_log'];
-    $where_collection_log_statement = $where_statements['collection_log'];
+    if ($count && $search === '' && trim($table) === '') {
+        // Only the source tables are needed for an exact date/user count.
+        $counts = [];
+        $parameters = [];
+        foreach (['activity_log', 'resource_log', 'collection_log'] as $name) {
+            $condition = $where_statements[$name];
+            if (!$condition instanceof PreparedStatementQuery) {
+                break;
+            }
+            $counts[] = "SELECT COUNT(*) AS matches FROM {$name} WHERE {$condition->sql} TRUE";
+            $parameters = array_merge($parameters, $condition->parameters);
+        }
+        if (count($counts) === 3) {
+            $counts_sql = implode(' UNION ALL ', $counts);
+            return (int) ps_value("SELECT SUM(matches) AS value FROM ({$counts_sql}) AS counts", $parameters, 0);
+        }
+    }
+    $candidate_limit = !$count && $search === '' && trim($table) === '' && $rows !== null && $rows >= 0
+        ? (int) $offset + (int) $rows : null;
+    $queries = activity_log_source_queries($search, $where_statements, $candidate_limit);
+    $parts = [];
+    $parameters = [];
+    foreach ($queries as $query) {
+        $query = activity_log_table_filter($query, $table, $table_reference);
+        if ($count) {
+            $parts[] = "SELECT COUNT(*) AS matches FROM ({$query->sql}) AS events";
+        } else {
+            // A source cannot contribute rows beyond offset + page size to the combined page.
+            $source_limit = $rows === null || $rows < 0 ? '' : sql_limit(0, (int) $offset + (int) $rows);
+            $parts[] = "({$query->sql} ORDER BY datetime DESC, event_ref DESC {$source_limit})";
+        }
+        $parameters = array_merge($parameters, $query->parameters);
+    }
+    $union = implode(' UNION ALL ', $parts);
+    if ($count) {
+        return (int) ps_value("SELECT SUM(matches) AS value FROM ({$union}) AS counts", $parameters, 0);
+    }
+    $limit = sql_limit($offset, $rows);
+    return ps_query("SELECT * FROM ({$union}) AS page_rows ORDER BY datetime DESC, source, event_ref DESC {$limit}", $parameters);
+}
+
+/**
+ * Apply the selected entity filter before sorting or counting an activity log source.
+ *
+ * @param PreparedStatementQuery $query One source of activity records.
+ * @param string $table Selected entity type, or empty for all.
+ * @param mixed $ref Optional entity reference.
+ * @return PreparedStatementQuery Restricted source query.
+ */
+function activity_log_table_filter(PreparedStatementQuery $query, string $table, $ref): PreparedStatementQuery
+{
+    if (trim($table) === '') {
+        return $query;
+    }
+    $query = new PreparedStatementQuery(
+        "SELECT * FROM ({$query->sql}) AS events WHERE events.`table` = ?",
+        array_merge($query->parameters, ['s', $table])
+    );
+    if (is_numeric($ref) && $ref > 0) {
+        $query = $query->withStatement(new PreparedStatementQuery(' AND events.table_reference = ?', ['i', $ref]));
+    }
+    return $query;
+}
+
+/**
+ * Build the individual SELECTs used by the combined activity screen and CSV export.
+ *
+ * @param string $search Search term from the activity screen.
+ * @param array $where_statements Trusted predicates by log table, ending in AND.
+ * @param ?int $candidate_limit Maximum candidates per source when all filters apply to the base table.
+ * @return array<string,PreparedStatementQuery> One statement per log source.
+ */
+function activity_log_source_queries(string $search, array $where_statements, ?int $candidate_limit = null): array
+{
+    $sources = [];
+    $conditions = [];
+    foreach (['activity_log' => 'logged', 'resource_log' => 'date', 'collection_log' => 'date'] as $name => $date) {
+        $condition = $where_statements[$name];
+        $sources[$name] = $name;
+        if ($candidate_limit !== null && $condition instanceof PreparedStatementQuery) {
+            // Resolve the page from the indexed log table before joining users, fields or collections.
+            $sources[$name] = "(SELECT * FROM {$name} WHERE {$condition->sql} TRUE
+                ORDER BY {$date} DESC, ref DESC LIMIT ?) AS {$name}";
+            $conditions[$name] = new PreparedStatementQuery('', array_merge($condition->parameters, ['i', $candidate_limit]));
+        } else {
+            $conditions[$name] = $condition instanceof PreparedStatementQuery ? $condition : new PreparedStatementQuery($condition);
+        }
+    }
 
     $log_codes = array_values(LOG_CODE_get_all());
     $col_when_statements = $res_when_statements = "";
@@ -242,14 +327,19 @@ function get_activity_log($search, $offset, $rows, array $where_statements, $tab
         $res_log_codes_processed[] = $log_code;
     }
 
-    $count_statement_start = "";
-    $count_statement_end = "";
+    $queries = [];
 
     $sql_query = new PreparedStatementQuery();
 
     $sql_query->sql  = "
                     SELECT
                         `activity_log`.`logged` AS 'datetime',
+                        'activity' AS source,
+                        `activity_log`.ref AS event_ref,
+                        `activity_log`.`log_code` AS event_code,
+                        NULL AS field_ref,
+                        NULL AS collection_ref,
+                        NULL AS usageoption,
                         `user`.`username` AS 'user',
                         CASE BINARY(`activity_log`.`log_code`) " . $res_when_statements . $col_when_statements . " ELSE `activity_log`.`log_code` END AS 'operation',
                         `activity_log`.`note` AS 'notes',
@@ -261,11 +351,11 @@ function get_activity_log($search, $offset, $rows, array $where_statements, $tab
                         `activity_log`.`remote_table`AS 'table',
                         `activity_log`.`remote_column` AS 'column',
                         `activity_log`.`remote_ref` AS 'table_reference'
-                   FROM `activity_log`
+                   FROM {$sources['activity_log']}
         LEFT OUTER JOIN `user` ON `activity_log`.`user`=`user`.`ref`
                   WHERE
-                    {$where_activity_log_statement}";
-    $sql_query->parameters = array_merge($sql_query->parameters, array_merge($res_when_parameters, $col_when_parameters));
+                    {$conditions['activity_log']->sql}";
+    $sql_query->parameters = array_merge($sql_query->parameters, array_merge($res_when_parameters, $col_when_parameters), $conditions['activity_log']->parameters);
 
     $search_block =
                        "`activity_log`.`ref` LIKE ?
@@ -281,14 +371,23 @@ function get_activity_log($search, $offset, $rows, array $where_statements, $tab
                         OR ? LIKE (CASE BINARY(`activity_log`.`log_code`)";
 
 
-    $sql_query->sql .=  "(" . $search_block . " " . $res_when_statements . $col_when_statements . " ELSE `activity_log`.`log_code` END) )";
-    $sql_query->parameters = array_merge($sql_query->parameters, ps_fill_param_array($search_block, "%{$search}%", 's'), array_merge($res_when_parameters, $col_when_parameters));
+    if ($search === '') {
+        $sql_query->sql .= 'TRUE';
+    } else {
+        $sql_query->sql .=  "(" . $search_block . " " . $res_when_statements . $col_when_statements . " ELSE `activity_log`.`log_code` END) )";
+        $sql_query->parameters = array_merge($sql_query->parameters, ps_fill_param_array($search_block, "%{$search}%", 's'), array_merge($res_when_parameters, $col_when_parameters));
+    }
 
-    $sql_query->sql .=
-                  "UNION
-
-                 SELECT
+    $queries['activity'] = $sql_query;
+    $sql_query = new PreparedStatementQuery();
+    $sql_query->sql = "SELECT
                         `resource_log`.`date` AS 'datetime',
+                        'resource' AS source,
+                        `resource_log`.ref AS event_ref,
+                        `resource_log`.`type` AS event_code,
+                        resource_log.resource_type_field AS field_ref,
+                        NULL AS collection_ref,
+                        resource_log.usageoption AS usageoption,
                         `user`.`username` AS 'user',
                         CASE BINARY(`resource_log`.`type`) {$res_when_statements} ELSE `resource_log`.`type` END AS 'operation',
                         `resource_log`.`notes` AS 'notes',
@@ -300,14 +399,14 @@ function get_activity_log($search, $offset, $rows, array $where_statements, $tab
                         'resource' AS 'table',
                         'ref' AS 'column',
                         `resource_log`.`resource` AS 'table_reference'
-                   FROM `resource_log`
+                   FROM {$sources['resource_log']}
         LEFT OUTER JOIN `user` ON `resource_log`.`user`=`user`.`ref`
         LEFT OUTER JOIN `resource_type_field` ON `resource_log`.`resource_type_field`=`resource_type_field`.`ref`
                   WHERE
-                        {$where_resource_log_statement}";
-    $sql_query->parameters = array_merge($sql_query->parameters, $res_when_parameters);
+                        {$conditions['resource_log']->sql}";
+    $sql_query->parameters = array_merge($sql_query->parameters, $res_when_parameters, $conditions['resource_log']->parameters);
 
-        $search_block =
+    $search_block =
                           "`resource_log`.`ref` LIKE ?
                             OR `resource_log`.`date` LIKE ?
                             OR `user`.`username` LIKE ?
@@ -318,15 +417,24 @@ function get_activity_log($search, $offset, $rows, array $where_statements, $tab
                             OR `resource_log`.`resource` LIKE ?
                             OR ? LIKE (CASE BINARY(`resource_log`.`type`)";
 
-    $sql_query->sql .= "(" . $search_block . " {$res_when_statements} ELSE `resource_log`.`type` END) )";
-    $sql_query->parameters = array_merge($sql_query->parameters, ps_fill_param_array($search_block, "%{$search}%", 's'), $res_when_parameters);
+    if ($search === '') {
+        $sql_query->sql .= 'TRUE';
+    } else {
+        $sql_query->sql .= "(" . $search_block . " {$res_when_statements} ELSE `resource_log`.`type` END) )";
+        $sql_query->parameters = array_merge($sql_query->parameters, ps_fill_param_array($search_block, "%{$search}%", 's'), $res_when_parameters);
+    }
 
 
-    $sql_query->sql .=
-                  "UNION
-
-                 SELECT
+    $queries['resource'] = $sql_query;
+    $sql_query = new PreparedStatementQuery();
+    $sql_query->sql = "SELECT
                         `collection_log`.`date` AS 'datetime',
+                        'collection' AS source,
+                        `collection_log`.ref AS event_ref,
+                        `collection_log`.`type` AS event_code,
+                        NULL AS field_ref,
+                        collection_log.collection AS collection_ref,
+                        NULL AS usageoption,
                         `user`.`username` AS 'user',
                         CASE BINARY(`collection_log`.`type`) {$col_when_statements} ELSE `collection_log`.`type` END AS 'operation',
                         `collection_log`.`notes` AS 'notes',
@@ -338,12 +446,12 @@ function get_activity_log($search, $offset, $rows, array $where_statements, $tab
                         if(`collection_log`.`resource` IS NULL,'collection','resource') AS 'table',
                         'ref' AS 'column',
                         if(`collection_log`.`resource` IS NULL,`collection_log`.`collection`,`collection_log`.`resource`) AS 'table_reference'
-                   FROM `collection_log`
+                   FROM {$sources['collection_log']}
         LEFT OUTER JOIN `user` ON `collection_log`.`user`=`user`.`ref`
         LEFT OUTER JOIN `collection` ON `collection_log`.`collection`=`collection`.`ref`
                   WHERE
-                        {$where_collection_log_statement}";
-    $sql_query->parameters = array_merge($sql_query->parameters, $col_when_parameters);
+                        {$conditions['collection_log']->sql}";
+    $sql_query->parameters = array_merge($sql_query->parameters, $col_when_parameters, $conditions['collection_log']->parameters);
 
     $search_block =
                            "`collection_log`.`collection` LIKE ?
@@ -354,33 +462,15 @@ function get_activity_log($search, $offset, $rows, array $where_statements, $tab
                             OR `user`.`username` LIKE ?
                             OR ? LIKE (CASE BINARY(`collection_log`.`type`)";
 
-    $sql_query->sql .= "(" . $search_block . " {$col_when_statements} ELSE `collection_log`.`type` END) )";
-    $sql_query->parameters = array_merge($sql_query->parameters, ps_fill_param_array($search_block, "%{$search}%", 's'), $col_when_parameters);
-
-    $sql_query->sql .= "ORDER BY `datetime` DESC";
-
-    # Wrap the query as a subquery within a table selection if necessary
-    if (trim($table) !== '') {
-        $sql_query->sql = "SELECT * FROM ({$sql_query->sql}) AS `logs` WHERE `logs`.`table` = ? ";
-        $sql_query->parameters = array_merge($sql_query->parameters, ['s', $table]);
-
-        if (is_numeric($table_reference) && $table_reference > 0) {
-            $sql_query->sql .= "AND `logs`.`table_reference` = ?";
-            $sql_query->parameters = array_merge($sql_query->parameters, ['i', $table_reference]);
-        }
-    }
-
-    $limit = sql_limit($offset, $rows);
-
-    if ($count) {
-        $count_statement_start = "SELECT COUNT(*) AS value FROM (";
-        $count_statement_end = ") AS count_select";
-        $sql_query->sql = $count_statement_start . $sql_query->sql . $count_statement_end;
-        return ps_value($sql_query->sql, $sql_query->parameters, 0);
+    if ($search === '') {
+        $sql_query->sql .= 'TRUE';
     } else {
-        $sql_query->sql .= " " . $limit;
-        return ps_query($sql_query->sql, $sql_query->parameters);
+        $sql_query->sql .= "(" . $search_block . " {$col_when_statements} ELSE `collection_log`.`type` END) )";
+        $sql_query->parameters = array_merge($sql_query->parameters, ps_fill_param_array($search_block, "%{$search}%", 's'), $col_when_parameters);
     }
+
+    $queries['collection'] = $sql_query;
+    return $queries;
 }
 
 /**
@@ -537,4 +627,78 @@ function daily_stat_past_month_by_activity(string $activity_type): int
         AND DATEDIFF(NOW(), CONCAT(`year`, '-', LPAD(`month`, 2, '0'), '-', LPAD(`day`, 2, '0'))) <= 30;"
         , array('s', $activity_type), 0);
         // Note - limit to this month and last month before the concat to get the exact period; ensures not performing the concat on a large set of data.
+}
+
+/**
+ * Determine whether the download-only resource history is available.
+ *
+ * @param int $ref Target resource.
+ * @param string $type Requested event filter.
+ * @return bool Whether the limited download view may bypass log administration permission.
+ */
+function can_view_download_log(int $ref, string $type): bool
+{
+    return $ref > 0 && $type === LOG_CODE_DOWNLOADED && in_array(get_resource_access($ref), [0, 1]);
+}
+
+/**
+ * Read the inclusive range shared by log screens and CSV downloads.
+ * An explicitly empty bound is open-ended.
+ *
+ * @return array|null Selected dates or null if the input is invalid.
+ */
+function log_date_range(): ?array
+{
+    $today = new DateTimeImmutable('today');
+    $from = getval('from', $today->modify('-30 days')->format('Y-m-d'));
+    $to = getval('to', $today->format('Y-m-d'));
+    if (($from !== '' && !validateDatetime($from, 'Y-m-d'))
+        || ($to !== '' && (!validateDatetime($to, 'Y-m-d') || $from > $to))) {
+        return null;
+    }
+    return ['from' => $from, 'to' => $to];
+}
+
+/**
+ * Build indexable date conditions for a trusted log date column.
+ *
+ * @param string $column Internal SQL column, never a request parameter.
+ * @param array $range Validated inclusive date bounds.
+ * @return PreparedStatementQuery Bound date predicates.
+ */
+function log_date_condition(string $column, array $range): PreparedStatementQuery
+{
+    $query = new PreparedStatementQuery('1 = 1');
+    if ($range['from'] !== '') {
+        $query = $query->withStatement(new PreparedStatementQuery(" AND {$column} >= ?", ['s', $range['from']]));
+    }
+    if ($range['to'] !== '') {
+        $query = $query->withStatement(new PreparedStatementQuery(
+            " AND {$column} <= ?",
+            ['s', $range['to'] . ' 23:59:59']
+        ));
+    }
+    return $query;
+}
+
+/**
+ * Build shared system log restrictions for both the screen and exports.
+ *
+ * @param array $filters Selected user and date range from the system log.
+ * @return array<string,PreparedStatementQuery> Prefix predicates keyed by log table.
+ */
+function system_log_conditions(array $filters): array
+{
+    $conditions = [];
+    foreach (['activity_log' => 'logged', 'resource_log' => 'date', 'collection_log' => 'date'] as $table => $column) {
+        $query = new PreparedStatementQuery();
+        if (!checkperm('a') || $filters['actasuser'] > 0) {
+            $query = new PreparedStatementQuery("{$table}.user = ? AND ", ['i', $filters['actasuser']]);
+        }
+        $conditions[$table] = $query->withStatement(
+            log_date_condition("{$table}.{$column}", $filters),
+            new PreparedStatementQuery(' AND ')
+        );
+    }
+    return $conditions;
 }

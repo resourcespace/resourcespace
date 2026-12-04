@@ -7,13 +7,19 @@
  * @param array     $target_field       Target metadata field array from get_resource_type_field()
  * @param array     $values             Array of strings from the field currently being processed
  * @param string    $file               Path to image file. If provided will use this file instead of metadata values
- * 
+ * @param bool $run_image_search Whether to execute the search in this offline process.
+ *
  * @return bool|array                    Array indicating success/failure 
- *                                      True if update successful, false if invalid field or no data returned
+ *                                      True for a successful update or queued update, false on failure.
  * 
  */
-function openai_gpt_update_field($resources,array $target_field,array $values, string $file="")
-    {
+function openai_gpt_update_field(
+    $resources,
+    array $target_field,
+    array $values,
+    string $file = "",
+    bool $run_image_search = false
+) {
     global $valid_ai_field_types, $FIXED_LIST_FIELD_TYPES,$language, $defaultlanguage, $openai_gpt_message_input_JSON, 
     $openai_gpt_message_output_json, $openai_gpt_message_text, $openai_gpt_processed, $openai_gpt_api_key,$openai_gpt_model,
     $openai_gpt_temperature,$openai_gpt_example_json_user,$openai_gpt_example_json_assistant,$openai_gpt_example_text_user,
@@ -81,9 +87,30 @@ function openai_gpt_update_field($resources,array $target_field,array $values, s
         }
     }
 
+    $image_search = $file !== '' && openai_gpt_image_search_enabled($target_field);
+    if ($image_search && !$run_image_search) {
+        foreach ($resources as $resource) {
+            $owner = $GLOBALS['userref'] ?? 0;
+            if ($owner <= 0) {
+                $owner = get_resource_data($resource)['created_by'] ?? 0;
+            }
+            $job = $owner > 0
+                ? job_queue_add('openai_image_search', [
+                    'resource' => (int) $resource,
+                    'field' => (int) $target_field['ref'],
+                ], $owner)
+                : false;
+            $results[$resource] = is_positive_int_loose($job) || $job === $lang['job_queue_duplicate_message'];
+        }
+        return $results;
+    }
+
     $valid_response = false;
     if (trim($file) != "") {
         $file_data = file_get_contents($file);
+        if ($file_data === false) {
+            return false;
+        }
         $file_data_base64 = base64_encode($file_data);
                                
         
@@ -94,7 +121,9 @@ function openai_gpt_update_field($resources,array $target_field,array $values, s
         $messages = [];
         $messages[] = ["role" => "system", "content" => $system_message];
 
-        if ($provider == "ollama") {
+        if ($image_search) {
+            $response = openai_gpt_search_image($file_data_base64, $system_message, $target_field, $return_json);
+        } elseif ($provider == "ollama") {
             $messages[] = [
                 "role" => "user",
                 "content" => [
@@ -168,31 +197,33 @@ function openai_gpt_update_field($resources,array $target_field,array $values, s
    
     
 
-    // Determine endpoint, api key and model to use
-    if ($provider == "ollama") {
-        $endpoint = isset($ollama_hide_endpoint) ? $ollama_hide_endpoint : $ollama_endpoint;
-        // No API key required for Ollama at the moment
-        $api_key = "";
-        $model = isset($ollama_model_override) ? $ollama_model_override : $ollama_model;
-    } else {
-        // OpenAI
-        $endpoint = $openai_gpt_endpoint;
-        $api_key = $openai_gpt_api_key;
+    if (!$image_search) {
+        // Determine endpoint, api key and model to use
+        if ($provider == "ollama") {
+            $endpoint = isset($ollama_hide_endpoint) ? $ollama_hide_endpoint : $ollama_endpoint;
+            // No API key required for Ollama at the moment
+            $api_key = "";
+            $model = isset($ollama_model_override) ? $ollama_model_override : $ollama_model;
+        } else {
+            // OpenAI
+            $endpoint = $openai_gpt_endpoint;
+            $api_key = $openai_gpt_api_key;
 
-        if (trim($api_key) == "") {
-            debug("openai_gpt error - missing API key for OpenAI");
+            if (trim($api_key) == "") {
+                debug("openai_gpt error - missing API key for OpenAI");
+            }
+
+            // Can't use old model since move to chat API
+            $model = trim($openai_gpt_model) == "text-davinci-003" ? $openai_gpt_fallback_model : $openai_gpt_model;
+            if (isset($openai_gpt_model_override)) {
+                $model = $openai_gpt_model_override;
+            }
         }
 
-        // Can't use old model since move to chat API
-        $model = trim($openai_gpt_model) == "text-davinci-003" ? $openai_gpt_fallback_model : $openai_gpt_model; 
-        if (isset($openai_gpt_model_override)) {
-            $model = $openai_gpt_model_override;
-        }
+        debug("openai_gpt - sending $provider request prompt " . json_encode($messages));
+
+        $response = openai_gpt_generate_completions($endpoint, $api_key, $model, $messages, $openai_gpt_temperature, $openai_gpt_max_tokens);
     }
-
-    debug("openai_gpt - sending $provider request prompt " . json_encode($messages));
-    
-    $response = openai_gpt_generate_completions($endpoint, $api_key, $model, $messages, $openai_gpt_temperature, $openai_gpt_max_tokens);
 
     if (trim($response) != "") {
         debug("response from openai_gpt_generate_completions() : " . $response);
@@ -442,4 +473,137 @@ function openai_gpt_get_provider(): string
 
     return (isset($openai_gpt_provider_override) && $openai_gpt_provider_override) ? $openai_gpt_provider_override : $openai_gpt_provider;
 
+}
+
+/** @return bool Whether this installation can offer offline OpenAI image search. */
+function openai_gpt_image_search_available(): bool
+{
+    return !empty($GLOBALS['openai_gpt_allow_image_search']) && openai_gpt_get_provider() === 'openai';
+}
+
+/**
+ * @param array $field Target field configuration.
+ * @return bool Whether this field uses the preview and hosted image search.
+ */
+function openai_gpt_image_search_enabled(array $field): bool
+{
+    return openai_gpt_image_search_available()
+        && (int) ($field['openai_gpt_input_field'] ?? 0) === -1
+        && !empty($field['openai_gpt_image_search']);
+}
+
+/**
+ * Request one field value using hosted image and text search. Record billed token usage.
+ *
+ * @param string $image Base64-encoded JPEG preview.
+ * @param string $instructions Field output and language instructions.
+ * @param array $field Target field with the administrator's prompt.
+ * @param bool $keywords Whether the field expects a list of values.
+ * @return string Field text or a JSON list for the existing metadata writer, or empty on failure.
+ */
+function openai_gpt_search_image(string $image, string $instructions, array $field, bool $keywords): string
+{
+    global $openai_gpt_api_key, $openai_gpt_image_search_model, $ai_endpoint_connect_timeout, $userref;
+
+    if ($openai_gpt_api_key === '' || $image === '') {
+        return '';
+    }
+    $value_schema = $keywords ? ['type' => 'array', 'items' => ['type' => 'string']] : [
+        'type' => 'string',
+        'description' => 'The finished metadata in plain text. Use line breaks for paragraphs and plain URLs for links. '
+            . 'Do not use Markdown or HTML formatting.',
+    ];
+    $request = [
+        'model' => $GLOBALS['openai_gpt_model_override'] ?? $openai_gpt_image_search_model,
+        'instructions' => $instructions
+            . ' Compare visual details with web image results. Avoid unsupported identifications.',
+        'input' => [['role' => 'user', 'content' => [
+            ['type' => 'input_text', 'text' => $field['openai_gpt_prompt']],
+            ['type' => 'input_image', 'image_url' => 'data:image/jpeg;base64,' . $image, 'detail' => 'high'],
+        ]]],
+        'reasoning' => ['effort' => 'high'],
+        'tools' => [[
+            'type' => 'web_search',
+            'search_content_types' => ['image', 'text'],
+            'image_settings' => ['max_results' => 8, 'caption' => true],
+            'search_context_size' => 'high',
+        ]],
+        'tool_choice' => 'required',
+        'max_tool_calls' => 8,
+        'include' => ['web_search_call.results'],
+        'max_output_tokens' => 16000,
+        'store' => false,
+        'text' => ['format' => [
+            'type' => 'json_schema',
+            'name' => 'metadata_field',
+            'strict' => true,
+            'schema' => [
+                'type' => 'object',
+                'properties' => ['value' => $value_schema],
+                'required' => ['value'],
+                'additionalProperties' => false,
+            ],
+        ]],
+    ];
+    $curl = curl_init($GLOBALS['openai_gpt_responses_endpoint']);
+    curl_setopt_array($curl, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $openai_gpt_api_key],
+        CURLOPT_POSTFIELDS => json_encode($request, JSON_THROW_ON_ERROR),
+        CURLOPT_CONNECTTIMEOUT => $ai_endpoint_connect_timeout,
+        CURLOPT_TIMEOUT => 600,
+    ]);
+    $body = curl_exec($curl);
+    $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    if ($body === false || $status !== 200) {
+        debug('OpenAI image search failed (HTTP ' . $status . ', cURL ' . curl_errno($curl) . ')');
+        return '';
+    }
+    $response = json_decode($body, true);
+    if (isset($response['usage']['total_tokens'])) {
+        daily_stat('OpenAI Token Usage', $userref, (int) $response['usage']['total_tokens']);
+    }
+    return openai_gpt_image_search_value(is_array($response) ? $response : [], $keywords);
+}
+
+/**
+ * @param array $response Decoded Responses API result.
+ * @param bool $keywords Whether the field expects a list of values.
+ * @return string Field value, or empty if the search or field output was incomplete.
+ */
+function openai_gpt_image_search_value(array $response, bool $keywords): string
+{
+    if (($response['status'] ?? '') !== 'completed') {
+        return '';
+    }
+    $found_image = false;
+    $text = '';
+    foreach ($response['output'] ?? [] as $item) {
+        if ($item['type'] === 'web_search_call' && ($item['status'] ?? '') === 'completed') {
+            $found_image = $found_image || in_array('image_result', array_column($item['results'] ?? [], 'type'), true);
+        } elseif ($item['type'] === 'message') {
+            foreach ($item['content'] ?? [] as $part) {
+                if ($part['type'] !== 'output_text') {
+                    return '';
+                }
+                $text .= $part['text'];
+            }
+        }
+    }
+    $value = json_decode($text, true)['value'] ?? null;
+    if (!$found_image) {
+        return '';
+    }
+    if (!$keywords) {
+        return is_string($value) ? trim($value) : '';
+    }
+    if (!is_array($value) || !array_is_list($value) || $value === []) {
+        return '';
+    }
+    foreach ($value as $keyword) {
+        if (!is_string($keyword) || trim($keyword) === '') {
+            return '';
+        }
+    }
+    return json_encode($value, JSON_THROW_ON_ERROR);
 }

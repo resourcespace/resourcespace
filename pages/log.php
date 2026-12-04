@@ -2,27 +2,21 @@
 include "../include/boot.php";
 include "../include/authenticate.php";
 
-$ref = getval("ref", "", true);
+$ref = getval("ref", "", false, "is_int_loose");
 $k = getval("k", "");
 $modal = (getval("modal", "") == "true");
 
 $filter_by_type = trim(getval("filter_by_type", ""));
 $filter_by_usageoption = getval("filter_by_usageoption", null, true);
+$date_range = log_date_range();
+if ($date_range === null) {
+    error_alert($lang['log_export_dates'], true, 400);
+    exit;
+}
 $filter_url_params = array(
     "filter_by_type" => $filter_by_type,
     "filter_by_usageoption" => $filter_by_usageoption,
-);
-
-// Logs can sometimes contain confidential information and the user looking at them must have admin permissions set.
-// Some log records can be viewed by all users. Ensure access control by allowing only white listed log codes to bypass
-// permissions checks.
-$safe_log_codes = array(LOG_CODE_DOWNLOADED);
-$resource_access = get_resource_access($ref);
-$bypass_permission_check = in_array($filter_by_type, $safe_log_codes) && in_array($resource_access, array(0, 1));
-
-if (!checkperm('v') && !$bypass_permission_check) {
-    die($lang['log-adminpermissionsrequired']);
-}
+) + $date_range;
 
 # fetch the current search (for finding simlar matches)
 $search = getval("search", "");
@@ -42,9 +36,9 @@ if (substr($order_by, 0, 5) == "field") {
 }
 
 $sort = getval("sort", $default_sort_direction);
-$offset = getval("offset", 0, true);
+$offset = max(0, (int) getval("offset", 0, true));
 $per_page = getval("per_page", get_per_page_cookie(), true);
-$per_page = ($per_page == 0) ? $default_perpage_list : $per_page;
+$per_page = $per_page > 0 ? (int) $per_page : $default_perpage_list;
 set_per_page_cookie($per_page);
 // When filtering by download records only the table output will be slightly different, showing only the following columns:
 // date, user, usage option and usage reason
@@ -95,6 +89,11 @@ if ($go != "") {
     if ($k != "" && !check_access_key($ref, $k)) {
         $ref = $origref;
     } # cancel the move.
+}
+
+$bypass_permission_check = can_view_download_log((int) $ref, $filter_by_type);
+if (!checkperm('v') && !$bypass_permission_check) {
+    exit(escape($lang['log-adminpermissionsrequired']));
 }
 
 $url_params = array(
@@ -179,7 +178,11 @@ include "../include/header.php";
     </div>
 
     <?php
-    $fetchrows = $offset + $per_page;
+    render_log_filters(
+        ["scope" => "resource", "ref" => $ref] + $filter_url_params,
+        $baseurl_short . 'pages/log.php',
+        ['modal' => $modal ? 'true' : 'false', 'context' => getval('context', ''), 'search_go' => ''] + $url_params
+    );
     $filters = array();
 
     if ($filter_by_type != "") {
@@ -191,9 +194,9 @@ include "../include/header.php";
     }
 
     if ($bypass_permission_check) {
-        $log = bypass_permissions(array("v"), "get_resource_log", array($ref, $fetchrows, $filters));
+        $log = bypass_permissions(array("v"), "get_resource_log", array($ref, $per_page, $filters, $date_range, $offset));
     } else {
-        $log = get_resource_log($ref, $fetchrows, $filters);
+        $log = get_resource_log($ref, $per_page, $filters, $date_range, $offset);
     }
 
     # Calculate pager vars.
@@ -231,31 +234,31 @@ include "../include/header.php";
         "data" => array()
     );
 
-    for ($n = $offset; (($n < count($log)) && ($n < ($offset + $per_page))); $n++) {
+    foreach ($log as $entry) {
         $logentry = array();
-        $logentry["date"] = nicedate($log[$n]["date"], true, true, true);
+        $logentry["date"] = nicedate($entry["date"], true, true, true);
 
-        if (!isset($lang["log-" . $log[$n]["type"]])) {
-            $lang["log-" . $log[$n]["type"]] = "";
+        if (!isset($lang["log-" . $entry["type"]])) {
+            $lang["log-" . $entry["type"]] = "";
         }
 
-        $logusertext = $log[$n]["access_key"] != "" ?
-            ($lang["externalusersharing"] . ": " . $log[$n]["access_key"] . " " . $lang["viauser"] . " " . (empty($log[$n]["shared_by"]) ? $log[$n]["fullname"] : $log[$n]["shared_by"]))
-            : (trim((string) $log[$n]["fullname"]) !== "" ? $log[$n]["fullname"] : $lang["system_user_default"]);
-        $logentry["user"] = hook("userdisplay", "", array($log[$n])) ? "" : $logusertext;
+        $logusertext = $entry["access_key"] != "" ?
+            ($lang["externalusersharing"] . ": " . $entry["access_key"] . " " . $lang["viauser"] . " " . (empty($entry["shared_by"]) ? $entry["fullname"] : $entry["shared_by"]))
+            : (trim((string) $entry["fullname"]) !== "" ? $entry["fullname"] : $lang["system_user_default"]);
+        $logentry["user"] = hook("userdisplay", "", array($entry)) ? "" : $logusertext;
 
         if ($filter_dld_records_only) {
-            $usage_id = $log[$n]['usageoption'];
+            $usage_id = $entry['usageoption'];
             $usage_label = $download_usage_options[$usage_id] ?? $download_usage_options_retired[$usage_id] ?? null;
             if ($usage_id >= 0 && $usage_label !== null) {
                 $logentry['usage'] = nl2br(escape(i18n_get_translated($usage_label)));
             }
-            $logentry["usagemedium"]  = escape($log[$n]["notes"]);
+            $logentry["usagemedium"]  = escape($entry["notes"]);
             $tabledata["data"][] = $logentry;
         } else {
-            $logentry["action"]     = escape($lang["log-" . $log[$n]["type"]] . " " . $log[$n]["notes"]);
-            $logentry["field"]      = escape($log[$n]["title"]);
-            $logentry["rowlink"]    = generateURL("{$baseurl_short}pages/log_entry.php", array_merge($url_params, $filter_url_params), array("ref" => $log[$n]["ref"]));
+            $logentry["action"]     = escape($lang["log-" . $entry["type"]] . " " . $entry["notes"]);
+            $logentry["field"]      = escape($entry["title"]);
+            $logentry["rowlink"]    = generateURL("{$baseurl_short}pages/log_entry.php", array_merge($url_params, $filter_url_params), array("ref" => $entry["ref"]));
             $tabledata["data"][] = $logentry;
         }
     }

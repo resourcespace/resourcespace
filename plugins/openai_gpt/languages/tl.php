@@ -42,3 +42,6 @@ $lang["ollama_endpoint"] = 'Ollama endpoint na gagamitin (hal. http://[IP]:11434
 
 $lang['plugin-openai_gpt-title'] = 'Pagproseso ng metadata ng OpenAI/Ollama';
 $lang['plugin-openai_gpt-desc'] = 'Awtomatikong pagproseso ng metadata at mga imahe gamit ang AI.';
+
+$lang['openai_gpt_image_search'] = 'Gamitin ang advanced na OpenAI image search';
+$lang['openai_gpt_image_search_help'] = 'Kapag ang input ng AI processing ay ang preview na larawan, naghahanap ang OpenAI sa web para sa mga katugmang larawan. Ang mga tugmang ito ay nagbibigay ng konteksto na tumutulong upang mas tumpak na matukoy ang mga partikular na lugar, palatandaan, at produkto. Pinupunan ng offline na trabaho ang patlang na ito pagkatapos ng pag-upload, kaya hindi agad lalabas ang metadata. Nangangailangan ang pagproseso ng offline job queue at ang naka-iskedyul na worker nito.';

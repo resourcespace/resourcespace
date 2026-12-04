@@ -3470,3 +3470,51 @@ $lang['processing_created_preview'] = 'Ressource [resource]: Vorschau \'[name]\'
 
 $lang['contact_sheet_pdf_failed'] = 'Das Kontaktblatt konnte nicht erstellt werden. Bitte wenden Sie sich an Ihren Systemadministrator.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Alle Konfiguration';
+
+$lang['job_filter_active_and_failed'] = 'Aktiv und fehlgeschlagen';
+$lang['download_log_csv'] = 'CSV herunterladen';
+$lang['log_export_ready'] = 'Ihr Log-Export ist zum Download bereit.';
+$lang['log_export_access_changed'] = 'Log-Export [jobnumber] wurde gestoppt, da sich Ihr Konto oder die Log-Berechtigungen geändert haben. Fordern Sie einen neuen Export an, wenn Sie weiterhin Zugriff haben.';
+$lang['log_export_worker_account'] = 'Log-Export [jobnumber] ist fehlgeschlagen, da der Worker ein anderes Konto als der Webserver verwendet hat. Bitten Sie einen Administrator, den Worker als Webdienstkonto auszuführen.';
+$lang['log_export_file_unreadable'] = 'Die CSV-Datei für den Log-Export [jobnumber] existiert, kann aber vom Webserver nicht gelesen werden. Bitten Sie einen Administrator, Eigentum und Berechtigungen zu überprüfen.';
+$lang['log_export_storage_failed'] = 'Log-Export [jobnumber] ist fehlgeschlagen, da der Worker die CSV im Download-Verzeichnis nicht erstellen konnte. Bitten Sie einen Administrator, Schreibzugriff zu prüfen und den Worker als Webdienstkonto auszuführen.';
+$lang['log_export_failed'] = 'Der Log-Export konnte nicht vorbereitet werden.';
+$lang['log_export_limit'] = 'Dieser Export überschreitet das Limit für sofortigen Download. Wählen Sie einen kürzeren Datumsbereich oder bitten Sie einen Administrator, Hintergrundjobs zu aktivieren.';
+$lang['log_export_dates'] = 'Geben Sie einen gültigen Datumsbereich ein. Das Enddatum muss gleich oder nach dem Startdatum liegen.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Hochgeladene Chargen in \'Als Tabelle bearbeiten\' überprüfen';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Gilt, wenn Metadaten nach dem Upload hinzugefügt werden. Einzelressourcen und Chargen über dem Limit für \'Als Tabelle bearbeiten\' öffnen sich im Standard-Editor.';
+$lang['edit_as_sheet'] = 'Als Tabelle bearbeiten';
+$lang['systemconfig_collection_sheet_page_size'] = 'Seitengröße für \'Als Tabelle bearbeiten\' (Ressourcen)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Maximale Sammlungsgröße für \'Als Tabelle bearbeiten\'';
+$lang['sheet_skipped'] = 'Ressourcen ausgelassen, da sie nicht bearbeitet oder angezeigt werden können: [count].';
+$lang['sheet_no_editable_resources'] = 'Es gibt keine Ressourcen, die Sie in dieser Sammlung bearbeiten können.';
+$lang['sheet_limit'] = 'Diese Sammlung überschreitet das Limit für \'Als Tabelle bearbeiten\' von [count]. Verwenden Sie \'Alle Ressourcen bearbeiten\', wenn verfügbar.';
+$lang['sheet_bulk_limit'] = '\'Für alle festlegen\' unterstützt Sammlungen mit bis zu [count] Ressourcen. Für größere Sammlungen verwenden Sie \'Alle Ressourcen bearbeiten\', wenn verfügbar.';
+$lang['sheet_bulk_unavailable'] = '\'Für alle festlegen\' erfordert Bearbeitungszugriff auf jede Ressource in der Sammlung.';
+$lang['sheet_bulk_no_targets'] = 'Keine anderen Ressourcen in dieser Sammlung verwenden dieses Feld.';
+$lang['sheet_bulk_field_unavailable'] = 'Dieses Feld kann bei Ressource [resource] nicht bearbeitet werden.';
+$lang['sheet_locked_resources'] = 'Von anderen Benutzern gesperrte Ressourcen ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Weitere gesperrte Ressourcen: [count].';
+$lang['sheet_bulk_saving'] = 'Sammlung wird aktualisiert. Bitte warten Sie, bis alle Ressourcen verarbeitet sind.';
+$lang['sheet_cell_unavailable'] = 'Dieses Feld kann für diese Ressource nicht bearbeitet werden.';
+$lang['sheet_resource_unavailable'] = 'Diese Ressource kann nicht über diese Tabelle bearbeitet werden.';
+$lang['sheet_read_only'] = 'Die Bearbeitung ist nicht verfügbar, während das System im Nur-Lese-Modus ist.';
+$lang['sheet_finish_upload_review'] = 'Überprüfung der Uploads abschließen';
+$lang['sheet_review_one_at_a_time'] = 'Eine Ressource nach der anderen überprüfen';
+$lang['sheet_edit_field'] = '[field] bei Ressource [resource] bearbeiten';
+$lang['sheet_edit_field_new_tab'] = '[field] bei Ressource [resource] in einem neuen Tab bearbeiten';
+$lang['sheet_saving'] = 'Speichere…';
+$lang['sheet_saved'] = 'Gespeichert';
+$lang['sheet_set_all'] = 'Für alle festlegen?';
+$lang['sheet_set_all_confirm_single'] = 'Den vorhandenen Wert bei 1 weiterer Ressource, die dieses Feld verwendet, ersetzen?';
+$lang['sheet_set_all_confirm'] = 'Den vorhandenen Wert bei [count] weiteren Ressourcen, die dieses Feld verwenden, einschließlich aller auf anderen Seiten, ersetzen?';
+$lang['sheet_set_all_complete'] = 'Feld bei allen passenden Ressourcen in der Sammlung aktualisiert.';
+$lang['sheet_failed'] = 'Nicht gespeichert. Überprüfen Sie den Wert und versuchen Sie es erneut.';
+
+$lang['mcp_consent_title'] = 'Mit ResourceSpace verbinden';
+$lang['mcp_client_identity'] = 'Client-Identität:';
+$lang['mcp_redirect_host'] = 'Zurück zu:';
+$lang['mcp_consent_text'] = 'Erlauben Sie %client, mit Ihren ResourceSpace-Berechtigungen zu suchen, Metadaten anzusehen und Originale sowie Alternativen herunterzuladen?';

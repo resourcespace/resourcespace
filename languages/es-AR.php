@@ -3451,3 +3451,53 @@ $lang['processing_created_preview'] = 'Recurso [resource]: Vista previa creada \
 
 $lang['contact_sheet_pdf_failed'] = 'No se pudo generar la hoja de contacto. Por favor, contacte con el administrador del sistema.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Toda la configuración';
+
+$lang['job_filter_active_and_failed'] = 'Activos y fallidos';
+$lang['download_log_csv'] = 'Descargar CSV';
+$lang['log_export_ready'] = 'Su exportación de registro está lista para descargar.';
+$lang['log_export_access_changed'] = 'La exportación de registro [jobnumber] se detuvo porque su cuenta o permisos de registro cambiaron. Solicite una nueva exportación si aún tiene acceso.';
+$lang['log_export_worker_account'] = 'La exportación de registro [jobnumber] falló porque el trabajador usó una cuenta diferente a la del servidor web. Pida a un administrador que ejecute el trabajador como la cuenta del servicio web.';
+$lang['log_export_file_unreadable'] = 'El CSV para la exportación de registro [jobnumber] existe, pero el servidor web no puede leerlo. Pida a un administrador que revise su propiedad y permisos.';
+$lang['log_export_storage_failed'] = 'La exportación de registro [jobnumber] falló porque el trabajador no pudo crear el CSV en el directorio de descargas. Pida a un administrador que verifique el acceso de escritura y ejecute el trabajador como la cuenta del servicio web.';
+$lang['log_export_failed'] = 'No se pudo preparar la exportación de registro.';
+$lang['log_export_limit'] = 'Esta exportación excede el límite de descarga inmediata. Seleccione un rango de fechas más corto o pida a un administrador que habilite trabajos en segundo plano.';
+$lang['log_export_dates'] = 'Ingrese un rango de fechas válido. La fecha de finalización debe ser igual o posterior a la fecha de inicio.';
+
+$lang['edit_as_sheet'] = 'Editar como hoja';
+$lang['systemconfig_collection_sheet_page_size'] = 'Tamaño de página para Editar como hoja (recursos)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Tamaño máximo de colección para Editar como hoja';
+$lang['sheet_skipped'] = 'Recursos omitidos porque no pueden ser editados o mostrados: [count].';
+$lang['sheet_no_editable_resources'] = 'No hay recursos que puedas editar en esta colección.';
+$lang['sheet_limit'] = 'Esta colección supera el límite de Editar como hoja de [count]. Usa Editar todos los recursos cuando esté disponible.';
+$lang['sheet_bulk_limit'] = 'Establecer para todos soporta colecciones de hasta [count] recursos. Para colecciones más grandes, usa Editar todos los recursos cuando esté disponible.';
+$lang['sheet_bulk_unavailable'] = 'Establecer para todos requiere acceso de edición a cada recurso en la colección.';
+$lang['sheet_bulk_no_targets'] = 'Ningún otro recurso en esta colección usa este campo.';
+$lang['sheet_bulk_field_unavailable'] = 'Este campo no puede ser editado en el recurso [resource].';
+$lang['sheet_locked_resources'] = 'Recursos bloqueados por otros usuarios ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Recursos bloqueados adicionales: [count].';
+$lang['sheet_bulk_saving'] = 'Actualizando la colección. Por favor espera a que todos los recursos sean procesados.';
+$lang['sheet_cell_unavailable'] = 'Este campo no puede ser editado para este recurso.';
+$lang['sheet_resource_unavailable'] = 'Este recurso no puede ser editado desde esta hoja.';
+$lang['sheet_read_only'] = 'La edición no está disponible mientras el sistema está en modo solo lectura.';
+$lang['sheet_finish_upload_review'] = 'Finalizar revisión de cargas';
+$lang['sheet_review_one_at_a_time'] = 'Revisar un recurso a la vez';
+$lang['sheet_edit_field'] = 'Editar [field] en el recurso [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Editar [field] en el recurso [resource] en una nueva pestaña';
+$lang['sheet_saving'] = 'Guardando…';
+$lang['sheet_saved'] = 'Guardado';
+$lang['sheet_set_all'] = '¿Establecer para todos?';
+$lang['sheet_set_all_confirm_single'] = '¿Reemplazar el valor existente en 1 recurso más que usa este campo?';
+$lang['sheet_set_all_confirm'] = '¿Reemplazar el valor existente en [count] recursos más que usan este campo, incluyendo los de otras páginas?';
+$lang['sheet_set_all_complete'] = 'Campo actualizado en todos los recursos coincidentes en la colección.';
+$lang['sheet_failed'] = 'No guardado. Verifica el valor e intenta nuevamente.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Revisar lotes subidos en Editar como hoja';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Se aplica cuando se agregan metadatos después de la carga. Recursos individuales y lotes que superan el límite de Editar como hoja se abren en el editor estándar.';
+
+$lang['mcp_redirect_host'] = 'Volver a:';
+$lang['mcp_consent_text'] = '¿Permitir que %client busque, vea metadata y descargue originales y alternativas usando tus permisos de ResourceSpace?';
+
+$lang['mcp_consent_title'] = 'Conectar con ResourceSpace';
+$lang['mcp_client_identity'] = 'Identidad del cliente:';

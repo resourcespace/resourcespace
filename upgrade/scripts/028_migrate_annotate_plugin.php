@@ -1,6 +1,6 @@
 <?php
 
-if (!is_plugin_activated('annotate')) {
+if (!is_plugin_activated('annotate', false)) {
     set_sysvar(SYSVAR_UPGRADE_PROGRESS_SCRIPT, 'Annotate plugin is disabled. Skipping...');
     return;
 }

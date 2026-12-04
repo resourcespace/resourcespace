@@ -1,0 +1,804 @@
+<?php
+
+include '../include/boot.php';
+include '../include/authenticate.php';
+
+$ref = (int) getval('ref', 0, true);
+$k = getval('k', '');
+$internal_share_access = internal_share_access();
+$open_editor = getval('sheet_edit', '') !== '';
+$set_all = getval('sheet_set_all', '') !== '';
+$save_cell = getval('sheet_save', '') !== '';
+if (getval('sheet_finish', '') !== '') {
+    enforcePostRequest(true);
+    $response = finish_collection_sheet_review($ref, getval('collection_add', ''), getval('redirecturl', ''));
+    http_response_code($response['status']);
+    header('Content-Type: application/json');
+    exit(json_encode($response['data']));
+}
+$resources = get_collection_sheet_resources($ref, $member_count);
+if ($resources === false) {
+    http_response_code(403);
+    $message = $system_read_only ? $lang['sheet_read_only'] : $lang['no_access_to_collection'];
+    if (!$open_editor && ($save_cell || $set_all)) {
+        header('Content-Type: application/json');
+        exit(json_encode(['errors' => [$message]]));
+    }
+    if ($open_editor) {
+        header('Content-Type: text/plain; charset=UTF-8');
+        exit($message);
+    }
+    exit(escape($message));
+}
+
+if ($open_editor) {
+    $resource_ref = (int) getval('resource', 0, true);
+    $field_ref = (int) getval('field', 0, true);
+    $result = get_collection_sheet_editor($resources, $resource_ref, $field_ref);
+    if ($result['status'] !== 200) {
+        http_response_code($result['status']);
+        header('Content-Type: text/plain; charset=UTF-8');
+        exit($result['message']);
+    }
+
+    $ref = $use = $resource_ref;
+    $resource = $result['resource'];
+    resource_type_config_override($resource['resource_type']);
+    $field = $result['field'];
+    $multiple = $is_template = $upload_review_mode = $blank_edit_template = $collapsible_sections = false;
+    $edit_autosave = !in_array((int) $field['type'], [FIELD_TYPE_CATEGORY_TREE, FIELD_TYPE_DATE_RANGE], true);
+    $check_edit_checksums = true;
+    $errors = $save_errors = $locked_fields = [];
+    $copyfrom = '';
+    $lastglobal = false;
+    $fields = [$field];
+    $all_selected_nodes = get_resource_nodes($ref);
+    node_field_options_override($field);
+    header('Content-Type: text/html; charset=UTF-8');
+    ?>
+    <form class="sheet-editor" method="post">
+        <?php generateFormToken('collection_sheet'); ?>
+        <?php display_field(0, $field); ?>
+        <?php if (!$edit_autosave || in_array((int) $field['type'], $TEXT_FIELD_TYPES, true)) { ?>
+            <button class="sheet-save" type="submit"><?php echo escape($lang['save']); ?></button>
+        <?php } ?>
+    </form>
+    <?php
+    exit();
+}
+
+if ($save_cell || $set_all) {
+    enforcePostRequest(true);
+    $response = $set_all
+        ? set_collection_sheet_field_for_all($ref, $resources)
+        : save_collection_sheet_cell($resources);
+    http_response_code($response['status']);
+    header('Content-Type: application/json');
+    echo json_encode($response['data']);
+    exit();
+}
+
+$sheet_url = $baseurl_short . 'pages/collection_sheet.php';
+$sheet_params = ['ref' => $ref, 'k' => $k];
+$upload_review = collection_sheet_is_upload_review($ref);
+if ($upload_review) {
+    $collection_add = getval('collection_add', '');
+    $return_url = getval('redirecturl', '');
+    $return_url = is_internal_url($return_url) ? $return_url : '';
+    $review_params = ['collection_add' => $collection_add, 'redirecturl' => $return_url];
+    $sheet_params += $review_params;
+    $review_url = generateURL($baseurl_short . 'pages/edit.php', ['upload_review_mode' => 1] + $review_params);
+    if ($member_count < 2 || count($resources) !== $member_count) {
+        if (getval('ajax', '') === '') {
+            redirect($review_url);
+        }
+        ?>
+        <script>CentralSpaceLoad(<?php echo encode_js_value($review_url); ?>, true);</script>
+        <?php
+        return;
+    }
+}
+$batch_url = generateURL($baseurl_short . 'pages/edit.php', [
+    'ref' => $ref,
+    'collection' => $ref,
+    'search' => '!collection' . $ref,
+    'editsearchresults' => 'true',
+]);
+include '../include/header.php';
+
+if ($resources === []) {
+    $too_large = $member_count > collection_sheet_resource_limit();
+    ?>
+    <p><?php echo escape($too_large
+        ? str_replace('[count]', (string) collection_sheet_resource_limit(), $lang['sheet_limit'])
+        : $lang['sheet_no_editable_resources']); ?></p>
+    <?php if ($too_large) { ?>
+        <p><a href="<?php echo escape($batch_url); ?>"><?php echo escape($lang['edit_all_resources']); ?></a></p>
+    <?php } ?>
+    <?php
+    include '../include/footer.php';
+    return;
+}
+
+$sheet = get_collection_sheet_data($resources, (int) getval('offset', 0, true));
+$columns = $sheet['columns'];
+$sheet_pager = $sheet['pager'];
+$skipped = max(0, $member_count - count($resources));
+$bulk_available = $member_count > 1 && $member_count <= COLLECTION_SHEET_MAX_BULK && $skipped === 0;
+?>
+<section id="collection-sheet-panel">
+    <div class="sheet-scroll" tabindex="0" aria-label="<?php echo escape($lang['edit_as_sheet']); ?>">
+        <table id="CollectionSheet">
+            <thead>
+                <tr>
+                    <th scope="col"><?php echo escape($lang['resourceid']); ?></th>
+                    <?php foreach ($columns as $title) { ?>
+                        <th scope="col"><?php echo escape($title); ?></th>
+                    <?php } ?>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($sheet['rows'] as $resource_ref => $cells) {
+                    $locked = isset($sheet['locks'][$resource_ref]);
+                    $edit_url = generateURL($baseurl_short . 'pages/edit.php', ['ref' => $resource_ref]);
+                    $view_url = generateURL($baseurl_short . 'pages/view.php', ['ref' => $resource_ref]);
+                    ?>
+                    <tr>
+                        <th scope="row">
+                            <a class="sheet-resource-link"
+                               href="<?php echo escape($locked ? $view_url : $edit_url); ?>">
+                                <?php echo (int) $resource_ref; ?>
+                                <?php if ($sheet['thumbnails'][$resource_ref] !== '') { ?>
+                                    <img class="sheet-thumbnail"
+                                         src="<?php echo escape(sanitise_url($sheet['thumbnails'][$resource_ref])); ?>"
+                                         <?php if (!empty($sheet['hover_previews'][$resource_ref])) { ?>
+                                             data-sheet-preview-src="<?php echo escape(sanitise_url(
+                                                 $sheet['hover_previews'][$resource_ref]
+                                             )); ?>"
+                                         <?php } ?>
+                                         alt="" loading="lazy">
+                                <?php } ?>
+                            </a>
+                            <?php if ($locked) { ?>
+                                <div class="sheet-lock"><?php echo escape($sheet['locks'][$resource_ref]); ?></div>
+                            <?php } ?>
+                        </th>
+                        <?php foreach ($columns as $id => $title) {
+                            $field = $cells[$id] ?? null;
+                            if ($locked || !$field) {
+                                $reason = $locked ? $sheet['locks'][$resource_ref] : $lang['sheet_cell_unavailable'];
+                                ?>
+                                <td class="sheet-unavailable" title="<?php echo escape($reason); ?>">
+                                    <span class="ui-helper-hidden-accessible"><?php echo escape($reason); ?></span>
+                                </td>
+                                <?php
+                                continue;
+                            }
+                            $label_key = $field['editable'] ? 'sheet_edit_field' : 'sheet_edit_field_new_tab';
+                            $label = strtr($lang[$label_key], [
+                                '[field]' => $title,
+                                '[resource]' => (string) $resource_ref,
+                            ]);
+                            $bulk_targets = $bulk_available ? max(0, ($sheet['bulk_counts'][$id] ?? 0) - 1) : 0;
+                            ?>
+                            <td>
+                                <div class="sheet-cell"
+                                     data-resource="<?php echo (int) $resource_ref; ?>"
+                                     data-field="<?php echo (int) $id; ?>"
+                                     data-bulk-targets="<?php echo $bulk_targets; ?>">
+                                    <div class="sheet-preview"><?php echo $field['preview']; ?></div>
+                                    <?php if ($field['editable']) { ?>
+                                        <button type="button" class="sheet-edit"
+                                                aria-label="<?php echo escape($label); ?>"
+                                                title="<?php echo escape($label); ?>">
+                                            <i class="icon-square-pen" aria-hidden="true"></i>
+                                        </button>
+                                    <?php } else { ?>
+                                        <?php
+                                        $field_url = generateURL($baseurl_short . 'pages/edit.php', [
+                                            'ref' => $resource_ref,
+                                            'sheet_field' => $id,
+                                        ]);
+                                        ?>
+                                        <a href="<?php echo escape($field_url); ?>" class="sheet-full-edit"
+                                           target="_blank" rel="noopener"
+                                           aria-label="<?php echo escape($label); ?>"
+                                           title="<?php echo escape($label); ?>">
+                                            <i class="icon-square-pen" aria-hidden="true"></i>
+                                        </a>
+                                    <?php } ?>
+                                    <span class="sheet-status" role="status"></span>
+                                </div>
+                            </td>
+                        <?php } ?>
+                    </tr>
+                <?php } ?>
+            </tbody>
+        </table>
+    </div>
+    <?php if ($upload_review || $sheet_pager['total'] > 1) { ?>
+        <div class="sheet-toolbar">
+            <?php if ($upload_review) { ?>
+                <div class="sheet-review-actions">
+                    <button type="button" class="sheet-finish-review">
+                        <?php echo escape($lang['sheet_finish_upload_review']); ?>
+                    </button>
+                    <button type="button" class="sheet-review-secondary" data-url="<?php echo escape($review_url); ?>">
+                        <?php echo escape($lang['sheet_review_one_at_a_time']); ?>
+                    </button>
+                </div>
+            <?php } ?>
+            <?php if ($sheet_pager['total'] > 1) { ?>
+                <nav aria-label="<?php echo escape($lang['jumptopage']); ?>">
+                    <?php pager(false, true, [
+                        'curpage' => $sheet_pager['current'],
+                        'totalpages' => $sheet_pager['total'],
+                        'offset' => $sheet_pager['offset'],
+                        'per_page' => $sheet_pager['per_page'],
+                        'url' => $sheet_url,
+                        'url_params' => $sheet_params,
+                        'confirm_page_change' => 'if (!window.collectionSheetCanLeave()) { return false; }',
+                    ]); ?>
+                </nav>
+            <?php } ?>
+        </div>
+    <?php } ?>
+    <p class="sheet-progress" role="status" hidden></p>
+    <?php if ($skipped > 0) { ?>
+        <p class="sheet-notice">
+            <?php echo escape(str_replace('[count]', (string) $skipped, $lang['sheet_skipped'])); ?>
+        </p>
+        <p class="sheet-notice"><?php echo escape($lang['sheet_bulk_unavailable']); ?></p>
+    <?php } elseif ($member_count > COLLECTION_SHEET_MAX_BULK) { ?>
+        <p class="sheet-notice">
+            <?php echo escape(str_replace('[count]', (string) COLLECTION_SHEET_MAX_BULK, $lang['sheet_bulk_limit'])); ?>
+            <a href="<?php echo escape($batch_url); ?>"><?php echo escape($lang['edit_all_resources']); ?></a>
+        </p>
+    <?php } ?>
+    <img class="sheet-hover-preview" popover="manual" alt="" aria-hidden="true">
+</section>
+<style>
+#UICenter:has(#collection-sheet-panel) {
+    container-type: size;
+    overflow: hidden;
+    background: var(--colour-surface-50);
+}
+body:has(.collection-bar-holder.state-thumbs) #UICenter:has(#collection-sheet-panel) {
+    height: calc(var(--uicenter-height)
+        - var(--sheet-expanded-bar-height, calc(var(--actions-height) + var(--thumbs-height))));
+}
+#UICenter:has(#collection-sheet-panel) #CentralSpaceContainer { margin-bottom: 0; }
+#UICenter:has(#collection-sheet-panel) #CentralSpace { min-height: 0; vertical-align: top; }
+#collection-sheet-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100cqh;
+}
+body:has(.collection-bar-holder.state-closed) #collection-sheet-panel {
+    height: calc(100cqh - var(--toggle-height));
+}
+body:has(#collection-sheet-panel) .collection-bar-holder:is(.state-actions, .state-thumbs)
+    > .collection-bar-toggle-button {
+    position: relative;
+    transform: translateY(calc(var(--toggle-height) + var(--space-16)));
+    margin-left: var(--space-16);
+    border-radius: var(--space-4);
+}
+body:has(#collection-sheet-panel) .collection-bar-holder:is(.state-actions, .state-thumbs)
+    > .collection-bar-actions-section {
+    padding-inline-start: calc(var(--toggle-height) + 2 * var(--space-16));
+}
+#collection-sheet-panel > :not(.sheet-scroll) { flex: none; }
+.sheet-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--space-12);
+    margin-block: var(--space-12);
+    padding-inline: var(--space-16);
+}
+.sheet-review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin-inline-end: auto;
+}
+.sheet-review-actions button { margin: 0; }
+.sheet-review-actions .sheet-review-secondary {
+    background: var(--colour-surface-50);
+    border: 1px solid var(--colour-brand-primary-default);
+    box-shadow: none;
+    color: var(--colour-brand-primary-dark);
+}
+.sheet-review-actions .sheet-review-secondary:is(:hover, :focus-visible) {
+    background: var(--colour-brand-primary-light);
+}
+.sheet-progress:not([hidden]), .sheet-notice {
+    margin: 0;
+    padding: var(--space-8) var(--space-16);
+    overflow-wrap: anywhere;
+}
+.sheet-progress[data-state="error"] {
+    max-height: 25vh;
+    overflow-y: auto;
+    white-space: pre-line;
+    color: var(--colour-feedback-error-dark);
+}
+.sheet-toolbar .TopInpageNavRight {
+    position: static;
+    display: block;
+    margin: 0;
+}
+.sheet-scroll {
+    flex: 1 1 0;
+    overflow: auto;
+    max-width: 100%;
+    min-height: 0;
+}
+.sheet-scroll::-webkit-scrollbar { width: 12px; height: 12px; }
+.sheet-scroll::-webkit-scrollbar-track, .sheet-scroll::-webkit-scrollbar-corner {
+    background: var(--colour-surface-100);
+}
+.sheet-scroll::-webkit-scrollbar-thumb {
+    background: var(--colour-surface-500);
+    border: 2px solid var(--colour-surface-100);
+    border-radius: var(--space-8);
+}
+@supports not selector(::-webkit-scrollbar) {
+    .sheet-scroll { scrollbar-color: var(--colour-surface-500) var(--colour-surface-100); }
+}
+#CollectionSheet {
+    --sheet-gridline: var(--colour-surface-400);
+    --sheet-header: var(--colour-surface-300);
+    --sheet-selection: var(--colour-brand-primary-default);
+
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 100%;
+    width: max-content;
+    background: var(--colour-surface-50);
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+#CollectionSheet > :is(thead, tbody) > tr > :is(th, td) {
+    border: 0;
+    border-block-end: 1px solid var(--sheet-gridline);
+    border-inline-end: 1px solid var(--sheet-gridline);
+    padding: var(--space-4) var(--space-8);
+    vertical-align: top;
+    text-align: start;
+}
+#CollectionSheet > thead > tr > th {
+    position: sticky;
+    top: 0;
+    background: var(--sheet-header);
+    border-block-end-color: var(--colour-surface-500);
+    padding-block: var(--space-8);
+    font-size: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    z-index: 2;
+}
+#CollectionSheet > :is(thead, tbody) > tr > th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    border-inline-end-color: var(--colour-surface-500);
+    z-index: 1;
+}
+#CollectionSheet > thead > tr > th:first-child { z-index: 3; }
+#CollectionSheet > tbody > tr > th { background: var(--colour-surface-200); }
+#CollectionSheet > tbody > tr:has(> td .sheet-cell:focus-within) > th {
+    background: var(--colour-brand-primary-light);
+}
+#CollectionSheet > tbody > tr > td:has(> .sheet-cell:hover) { background: var(--colour-surface-100); }
+#CollectionSheet > tbody > tr > td:has(> .sheet-cell:focus-within, > .sheet-cell > .sheet-editor) {
+    box-shadow: inset 0 0 0 2px var(--sheet-selection);
+    background: var(--colour-brand-primary-lightest);
+}
+#CollectionSheet td.sheet-unavailable { background: var(--colour-surface-200); }
+.sheet-resource-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: var(--space-24);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.sheet-thumbnail { display: block; max-width: var(--space-48); max-height: var(--space-48); }
+.sheet-hover-preview {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    max-width: calc(100vw - 2 * var(--space-8));
+    border: 1px solid var(--colour-surface-200);
+    border-radius: var(--space-4);
+    box-shadow: var(--effect-style-elevation-level-1-shadow);
+    pointer-events: none;
+}
+.sheet-lock { max-width: 140px; overflow-wrap: anywhere; }
+.sheet-cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-12);
+    width: 200px;
+    min-height: var(--space-24);
+}
+.sheet-preview {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 4.2em;
+    overflow: hidden;
+}
+.sheet-preview:has(p) { white-space: normal; }
+.sheet-preview p { margin: 0; padding: 0; }
+.sheet-preview :is(img, table) { max-width: 100%; }
+.sheet-edit, .sheet-full-edit {
+    align-self: start;
+    margin: 0;
+    padding: var(--space-4);
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    color: var(--colour-brand-primary-default);
+    cursor: pointer;
+}
+.sheet-edit:is(:hover, :focus-visible), .sheet-full-edit:is(:hover, :focus-visible) {
+    background: var(--colour-brand-primary-light);
+}
+.sheet-cell > :is(.sheet-editor, .sheet-status) { grid-column: 1 / -1; }
+.sheet-cell:has(.sheet-editor) { width: min(400px, 75vw); }
+.sheet-editor { min-width: 0; }
+.sheet-editor .Question { border: 0; padding: 0; margin: 0; }
+.sheet-editor .Question > label { float: none; width: auto; display: block; }
+.sheet-editor :is(.stdwidth, .dynamickeywords, textarea) {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+#CollectionSheet .sheet-editor .FormHelp { clear: both; margin-left: 0; }
+.sheet-editor .Question .Fixed:has(.CategoryBox), .sheet-editor .CategoryBox {
+    box-sizing: border-box;
+    width: 100%;
+}
+.sheet-editor .Fixed > .jstree { overflow-x: auto; }
+.sheet-editor .FormHelpInner { width: auto; max-width: 100%; overflow-wrap: anywhere; }
+.sheet-save { margin-top: var(--space-8); }
+.sheet-editor .customFieldset { min-inline-size: 0; }
+.sheet-editor .customFieldset > table { display: block; }
+.sheet-editor .customFieldset > table > tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+    align-items: start;
+    gap: var(--space-4) var(--space-12);
+}
+.sheet-editor .customFieldset > table > tbody > tr { display: contents; }
+.sheet-editor .customFieldset > table > tbody > tr > td {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+}
+.sheet-editor .customFieldset input[type="checkbox"] {
+    flex: none;
+    margin: 0;
+}
+.sheet-editor .customFieldset .customFieldLabel {
+    float: none;
+    max-width: 100%;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.sheet-status { display: block; overflow-wrap: anywhere; }
+.sheet-cell[data-state="saved"] .sheet-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-12);
+    margin-bottom: var(--space-8);
+}
+.sheet-saved {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+.sheet-saved .icon-check { color: var(--colour-feedback-success-default); }
+.sheet-status .sheet-set-all {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: var(--colour-brand-primary-default);
+    font-size: inherit;
+    margin: 0;
+    padding: var(--space-4);
+}
+.sheet-status .sheet-set-all:is(:hover, :focus-visible) { text-decoration: underline; }
+.sheet-cell[data-state="error"] { outline: 2px solid #c33; }
+</style>
+<script>
+jQuery(function ($) {
+    const panel = $('#collection-sheet-panel');
+    const table = panel.find('#CollectionSheet');
+    const progress = panel.find('.sheet-progress');
+    const center = panel[0]?.closest('#UICenter');
+    const collection = document.getElementById('CollectionDiv');
+    if (center && collection) {
+        const resize = new ResizeObserver(() => {
+            if (!panel[0].isConnected) {
+                resize.disconnect();
+                return;
+            }
+            const bar = collection.querySelector('.collection-bar-holder');
+            const toggle = bar?.querySelector('.collection-bar-toggle-button');
+            if (toggle) {
+                const height = bar.getBoundingClientRect().height - toggle.getBoundingClientRect().height;
+                center.style.setProperty('--sheet-expanded-bar-height', height + 'px');
+            }
+        });
+        resize.observe(collection);
+        resize.observe(panel[0]);
+    }
+    const url = <?php echo encode_js_value(generateURL($sheet_url, $sheet_params)); ?>;
+    const tokenName = <?php echo encode_js_value($CSRF_token_identifier); ?>;
+    const token = <?php echo encode_js_value(generateCSRFToken($usersession, 'collection_sheet')); ?>;
+    const messages = <?php echo encode_js_value([
+        'saving' => $lang['sheet_saving'],
+        'saved' => $lang['sheet_saved'],
+        'failed' => $lang['sheet_failed'],
+        'setAll' => $lang['sheet_set_all'],
+        'confirmSingle' => $lang['sheet_set_all_confirm_single'],
+        'confirmAll' => $lang['sheet_set_all_confirm'],
+        'bulkSaving' => $lang['sheet_bulk_saving'],
+        'bulkSaved' => $lang['sheet_set_all_complete'],
+    ]); ?>;
+    let pending = false;
+    let bulkSaving = false;
+    let activeCell = null;
+    let finishEditing = false;
+
+    const editorValues = form => form.find(':input').not('[name$="_selector"], [name$="_checksum"]').serialize();
+    const closeEditor = () => {
+        if (!activeCell) {
+            return;
+        }
+        // Removing a focused control may fire its blur autosave during teardown.
+        const cell = activeCell;
+        activeCell = null;
+        finishEditing = false;
+        cell.find('.sheet-editor textarea[id]').each(function () {
+            window.tinymce?.get(this.id)?.remove();
+        });
+        cell.find('.sheet-editor').remove();
+        cell.find('.sheet-edit, .sheet-preview').show();
+    };
+    const requestErrors = xhr => Object.values(xhr?.responseJSON?.errors || {});
+    const hasUnsavedValues = () => {
+        const form = activeCell?.find('.sheet-editor');
+        return form?.length && editorValues(form) !== form.data('saved-values');
+    };
+    window.collectionSheetCanLeave = () => !panel[0]?.isConnected || (!pending && !hasUnsavedValues());
+    panel.on('click', '.sheet-review-actions button[data-url]', function () {
+        if (window.collectionSheetCanLeave()) {
+            CentralSpaceLoad(this.dataset.url, true);
+        }
+    });
+    panel.on('click', '.sheet-finish-review', function () {
+        if (!window.collectionSheetCanLeave()) {
+            return;
+        }
+        pending = true;
+        table.prop('inert', true);
+        progress.attr('data-state', 'saving').prop('hidden', false).text(messages.saving);
+        $.post(url, {sheet_finish: 1, ajax: 'true', [tokenName]: token}, null, 'json')
+            .done(result => {
+                pending = false;
+                CentralSpaceLoad(result.url, true);
+            })
+            .fail(xhr => progress.attr('data-state', 'error').text(requestErrors(xhr).join('\n') || messages.failed))
+            .always(() => {
+                pending = false;
+                table.prop('inert', false);
+            });
+    });
+    panel[0]?.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' && event.target.matches('.JumpTo') && !window.collectionSheetCanLeave()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    }, true);
+    panel.find('.sheet-scroll').scrollLeft(0);
+
+    const hoverPreview = panel.find('.sheet-hover-preview')[0];
+    if (hoverPreview?.showPopover) {
+        const thumbnailSelector = '.sheet-thumbnail[data-sheet-preview-src]';
+        let hoveredThumbnail = null;
+        let hoverTimer;
+        const hidePreview = () => {
+            clearTimeout(hoverTimer);
+            hoveredThumbnail = null;
+            hoverPreview.hidePopover();
+        };
+        table.on('pointerenter', thumbnailSelector, function (event) {
+            if (event.originalEvent?.pointerType === 'touch') {
+                return;
+            }
+            hidePreview();
+            const thumbnail = this;
+            hoveredThumbnail = thumbnail;
+            hoverTimer = window.setTimeout(async () => {
+                if (!thumbnail.isConnected) {
+                    return;
+                }
+                hoverPreview.src = thumbnail.dataset.sheetPreviewSrc;
+                try {
+                    await hoverPreview.decode();
+                } catch {
+                    return;
+                }
+                if (hoveredThumbnail !== thumbnail || !thumbnail.isConnected) {
+                    return;
+                }
+                const gap = 8;
+                const bounds = panel[0].getBoundingClientRect();
+                const bottom = Math.min(bounds.bottom, window.innerHeight);
+                hoverPreview.style.maxHeight = Math.max(1, bottom - bounds.top - 2 * gap) + 'px';
+                hoverPreview.showPopover();
+                const thumb = thumbnail.getBoundingClientRect();
+                const {width, height} = hoverPreview.getBoundingClientRect();
+                hoverPreview.style.left = (thumb.right + width + 2 * gap <= window.innerWidth
+                    ? thumb.right + gap : Math.max(gap, thumb.left - width - gap)) + 'px';
+                hoverPreview.style.top = Math.max(bounds.top + gap, Math.min(thumb.top, bottom - height - gap)) + 'px';
+            }, 1000);
+        }).on('pointerleave', thumbnailSelector, hidePreview);
+        panel.find('.sheet-scroll').on('scroll', hidePreview);
+    }
+
+    table.on('click', '.sheet-edit', function (event) {
+        event.preventDefault();
+        if (!window.collectionSheetCanLeave()) {
+            return;
+        }
+        const cell = $(this).closest('.sheet-cell');
+        closeEditor();
+        activeCell = cell;
+        pending = true;
+        $.get(url, {sheet_edit: 1, resource: cell.data('resource'), field: cell.data('field')})
+            .done(function (html) {
+                cell.find('.sheet-edit, .sheet-preview').hide();
+                cell.find('.sheet-status').empty().before(html);
+                $(function () {
+                    const form = cell.find('.sheet-editor');
+                    form.data('saved-values', editorValues(form));
+                    form.find(':input:visible').first().trigger('focus');
+                });
+            }).fail(function (xhr) {
+                if (xhr.status === 403) {
+                    cell.find('.sheet-edit').prop('disabled', true);
+                }
+                cell.find('.sheet-status').text(xhr.status === 403 ? xhr.responseText : messages.failed);
+            }).always(function () { pending = false; });
+    });
+
+    window.AutoSave = function (field) {
+        if (pending || !activeCell?.[0].isConnected || Number(field) !== Number(activeCell.data('field'))) {
+            return;
+        }
+        const cell = activeCell;
+        const form = cell.find('.sheet-editor');
+        const submittedValues = editorValues(form);
+        const data = form.serializeArray();
+        data.push(
+            {name: 'sheet_save', value: 1},
+            {name: 'resource', value: cell.data('resource')},
+            {name: 'field', value: field},
+            {name: 'ajax', value: 'true'}
+        );
+        let saved = false;
+        pending = true;
+        cell.attr('data-state', 'saving').find('.sheet-status').text(messages.saving);
+        $.ajax({url, method: 'POST', data, dataType: 'json'})
+            .done(function (result) {
+                const errors = Object.values(result.errors || {});
+                if (errors.length) {
+                    cell.attr('data-state', 'error').find('.sheet-status').text(errors.join('; '));
+                    return;
+                }
+                saved = true;
+                form.find('[name="field_' + field + '_checksum"]').val(result.checksum);
+                form.data('saved-values', submittedValues);
+                cell.attr({'data-state': 'saved', 'data-checksum': result.checksum});
+                cell.find('.sheet-preview').html(DOMPurify.sanitize(result.preview));
+                const savedLabel = $('<span>', {class: 'sheet-saved'}).append(
+                    $('<i>', {class: 'icon-check', 'aria-hidden': 'true'}),
+                    $('<span>').text(messages.saved)
+                );
+                const status = cell.find('.sheet-status').empty().append(savedLabel);
+                if (cell.data('bulk-targets') > 0) {
+                    status.append($('<button>', {type: 'button', class: 'sheet-set-all', text: messages.setAll}));
+                }
+            }).fail(function (xhr) {
+                const errors = requestErrors(xhr);
+                if (xhr.status === 403) {
+                    closeEditor();
+                    cell.find('.sheet-edit').prop('disabled', true);
+                }
+                cell.attr('data-state', 'error').find('.sheet-status').text(errors.join('; ') || messages.failed);
+            }).always(function () {
+                pending = false;
+                if (saved && hasUnsavedValues()) {
+                    window.AutoSave(field);
+                } else if (saved && finishEditing) {
+                    closeEditor();
+                    cell.find('.sheet-edit').trigger('focus');
+                }
+            });
+    };
+
+    // A pointer click on Save should submit the current draft without starting a blur autosave first.
+    table.on('pointerdown', '.sheet-save', function (event) {
+        event.preventDefault();
+    });
+    table.on('submit', '.sheet-editor', function (event) {
+        event.preventDefault();
+        if (!this.querySelector('.sheet-save')) {
+            return;
+        }
+        finishEditing = true;
+        $(this).find('textarea[id]').each(function () {
+            window.tinymce?.get(this.id)?.save();
+        });
+        if (hasUnsavedValues()) {
+            window.AutoSave($(this).closest('.sheet-cell').data('field'));
+        } else if (!pending) {
+            const cell = activeCell;
+            closeEditor();
+            cell?.find('.sheet-edit').trigger('focus');
+        }
+    });
+    table.on('click', '.sheet-set-all', function () {
+        const cell = $(this).closest('.sheet-cell');
+        const targets = cell.data('bulk-targets');
+        const confirmation = targets === 1 ? messages.confirmSingle : messages.confirmAll.replace('[count]', targets);
+        if (!window.collectionSheetCanLeave() || !window.confirm(confirmation)) {
+            return;
+        }
+        const field = cell.data('field');
+        const checksum = 'field_' + field + '_checksum';
+        const data = {
+            sheet_set_all: 1,
+            ajax: 'true',
+            resource: cell.data('resource'),
+            field,
+            [tokenName]: token,
+            [checksum]: cell.attr('data-checksum'),
+        };
+        pending = bulkSaving = true;
+        table.attr('aria-busy', 'true').prop('inert', true);
+        progress.attr('data-state', 'saving').text(messages.bulkSaving).prop('hidden', false);
+        $.ajax({url, method: 'POST', data, dataType: 'json'})
+            .done(function (result) {
+                const errors = Object.values(result.errors || {});
+                progress.attr('data-state', errors.length ? 'error' : 'saved')
+                    .text(errors.join('; ') || messages.bulkSaved);
+                if (!errors.length) {
+                    pending = false;
+                    CentralSpaceLoad(window.location.href, true);
+                }
+            }).fail(function (xhr) {
+                progress.attr('data-state', 'error').text(requestErrors(xhr).join('; ') || messages.failed);
+            }).always(function () {
+                pending = bulkSaving = false;
+                table.removeAttr('aria-busy').prop('inert', false);
+            });
+    });
+    $(window).off('beforeunload.collectionSheet').on('beforeunload.collectionSheet', function (event) {
+        if (bulkSaving || !window.collectionSheetCanLeave()) {
+            event.preventDefault();
+            event.originalEvent.returnValue = '';
+        }
+    });
+});
+</script>
+<?php include '../include/footer.php';

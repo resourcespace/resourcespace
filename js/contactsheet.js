@@ -19,11 +19,6 @@ var contactsheet_previewimage_prefix = "";
                 success: function(response)
                     {
                     $(this).rsContactSheet('refresh', response, collection, filename_uid);
-
-                    if(typeof chosen_config !== 'undefined' && chosen_config['#CentralSpace select'] !== 'undefined')
-                        {
-                        $('#CentralSpace select').trigger('chosen:updated');
-                        }
                     },
                 beforeSend: function(response) {loadIt();}
                 });

@@ -2292,7 +2292,7 @@ function display_field($n, $field, $newtab=false,$modal=false)
             debug(sprintf('$field_nodes = %s', json_encode($field_nodes)));
             if(!$multiple && getval("copyfrom","") == "" && getval('metadatatemplate', '') == "" && $check_edit_checksums)
                 {
-                echo "<input id='field_" . (int) $field['ref']  . "_checksum' name='" . "field_" . (int) $field['ref']  . "_checksum' type='hidden' value='" . md5(implode(",",$field_nodes)) . "'>";
+                echo "<input id='field_" . (int) $field['ref']  . "_checksum' name='" . "field_" . (int) $field['ref']  . "_checksum' type='hidden' value='" . get_resource_field_checksum($field, $field_nodes) . "'>";
                 echo "<input id='field_" . (int) $field['ref']  . "_currentval' name='" . "field_" . (int) $field['ref']  . "_currentval' type='hidden' value='" . implode(",",$field_nodes) . "'>";
                 }
             }
@@ -2307,11 +2307,11 @@ function display_field($n, $field, $newtab=false,$modal=false)
             $field_nodes = array_column($field['node_options'], 'ref');
             sort($field_nodes);         
             debug(sprintf('$field_nodes = %s', json_encode($field_nodes)));
-            echo "<input id='field_" . (int) $field['ref']  . "_checksum' name='" . "field_" . (int) $field['ref']  . "_checksum' type='hidden' value='" . md5(implode(",",$field_nodes)) . "'>";
+            echo "<input id='field_" . (int) $field['ref']  . "_checksum' name='" . "field_" . (int) $field['ref']  . "_checksum' type='hidden' value='" . get_resource_field_checksum($field, $field_nodes) . "'>";
             }
         elseif(!$multiple && getval("copyfrom","")=="" && getval('metadatatemplate', '') == "" && $check_edit_checksums)
             {
-            echo "<input id='field_" . (int) $field['ref']  . "_checksum' name='" . "field_" . (int) $field['ref']  . "_checksum' type='hidden' value='" . md5(trim(preg_replace('/\s\s+/', ' ', (string) $field['value']))) . "'>";
+            echo "<input id='field_" . (int) $field['ref']  . "_checksum' name='" . "field_" . (int) $field['ref']  . "_checksum' type='hidden' value='" . get_resource_field_checksum($field) . "'>";
             }
         elseif ($field['type'] === FIELD_TYPE_DATE && $GLOBALS['use_native_input_for_date_field'])
             {
@@ -2731,12 +2731,12 @@ function render_date_range_field($name,$value,$forsearch=true,$autoupdate=false,
                 let day   = jQuery('[name=<?php echo escape($name); ?>_start-d]').val().trim();
                 let month = jQuery('[name=<?php echo escape($name); ?>_start-m]').val().trim();
                 let year  = jQuery('[name=<?php echo escape($name); ?>_start-y]').val().trim(); 
-                if (year != "" && !jQuery.isNumeric(year))
+                if (year != "" && !isNumericValue(year))
                     {
                     styledalert(<?php echo "'" . escape($lang["error"]) . "','" . escape($lang["invalid_date_generic"]) . "'" ?>);
                     jQuery(this).val(jQuery.data(this, 'current'));
                     }
-                if(jQuery.isNumeric(year) && jQuery.isNumeric(day) && jQuery.isNumeric(month)){
+                if(isNumericValue(year) && isNumericValue(day) && isNumericValue(month)){
                     //format date string into yyyy-mm-dd
                     let date_string = year + '-' + month + '-' + day;
                     //get a timestamp from the date string and then convert that back to yyyy-mm-dd
@@ -2753,12 +2753,12 @@ function render_date_range_field($name,$value,$forsearch=true,$autoupdate=false,
                 let day   = jQuery('[name=<?php echo escape($name); ?>_end-d]').val().trim();
                 let month = jQuery('[name=<?php echo escape($name); ?>_end-m]').val().trim();
                 let year  = jQuery('[name=<?php echo escape($name); ?>_end-y]').val().trim();
-                if (year != "" && !jQuery.isNumeric(year))
+                if (year != "" && !isNumericValue(year))
                     {
                     styledalert(<?php echo "'" . escape($lang["error"]) . "','" . escape($lang["invalid_date_generic"]) . "'" ?>);
                     jQuery(this).val(jQuery.data(this, 'current'));
                     }
-                if(jQuery.isNumeric(year) && jQuery.isNumeric(day) && jQuery.isNumeric(month)){
+                if(isNumericValue(year) && isNumericValue(day) && isNumericValue(month)){
                     //format date string into yyyy-mm-dd
                     let date_string = year + '-' + month + '-' + day;
                     //get a timestamp from the date string and then convert that back to yyyy-mm-dd
@@ -4000,9 +4000,10 @@ function render_csrf_data_attributes($ident)
 * @param  boolean   $render_js      Set to TRUE to render the client side code for checking display conditions or FALSE otherwise
 * @param  integer   $resource_ref   Resource reference for which the display condition applies
 * 
+* @param bool $persisted_only Evaluate parent values from storage for a partial form or review.
 * @return boolean Returns TRUE if no display condition or if field should be displayed or FALSE if field should not be displayed.
 */
-function check_display_condition($n, array $field, array $fields, $render_js, int $resource_ref)
+function check_display_condition($n, array $field, array $fields, $render_js, int $resource_ref, bool $persisted_only = false)
     {
     debug_function_call(__FUNCTION__, [$n, $field['ref'], ['ignored on purpose - too verbose'], $render_js]);
     global $required_fields_exempt, $blank_edit_template, $ref, $use, $FIXED_LIST_FIELD_TYPES;
@@ -4025,7 +4026,7 @@ function check_display_condition($n, array $field, array $fields, $render_js, in
     global $display_check_data;
     if(!is_array($display_check_data))
         {
-        $display_check_data = get_resource_field_data($use,false,false);
+        $display_check_data = get_resource_field_data($persisted_only ? $resource_ref : $use,false,false);
         debug('Loaded $display_check_data');
         }
 
@@ -4080,13 +4081,13 @@ function check_display_condition($n, array $field, array $fields, $render_js, in
                 $scriptconditions[$condref]['valid'] = array();
 
                 // Use submitted values if field was shown and user has edit access to it
-                if(getval("field_" . $fields[$n]['ref'] . "_displayed","") == "block" && metadata_field_edit_access($fields[$n]['ref']))
+                if(!$persisted_only && getval("field_" . $fields[$n]['ref'] . "_displayed","") == "block" && metadata_field_edit_access($fields[$n]['ref']))
                     {
                     $v = $ui_selected_node_values;
                     }
                 else
                     {
-                    $v = trim_array(get_resource_nodes($ref, $display_check_data[$cf]['ref']));
+                    $v = trim_array(get_resource_nodes($persisted_only ? $resource_ref : $ref, $display_check_data[$cf]['ref']));
                     }
 
                 // If blank edit template is used, on upload form the dependent fields should be hidden
@@ -4646,13 +4647,15 @@ function display_field_data(array $field,$valueonly=false,$fixedwidth=452)
         }
     }
 
-/*
-* Helper function for display_field to generate html for fixed list fields, rendering them as a series of pills with search links
-*
-* @param array $node Array of nodes to display
-*/
-function render_fixed_list_as_pills($nodes):string 
-{ 
+/**
+ * Render selected fixed-list values using the standard metadata pill style.
+ *
+ * @param array $nodes Node names, with references if linking to search.
+ * @param bool $link Link each pill to a search for that node.
+ * @return string HTML for the selected values.
+ */
+function render_fixed_list_as_pills($nodes, bool $link = true): string
+{
     global $baseurl;
     $display_html = "";
     if (count($nodes) > 0) {
@@ -4661,10 +4664,15 @@ function render_fixed_list_as_pills($nodes):string
             $nodedata["name"] = preg_replace_callback('/[^a-zA-Z0-9]/u', function($matches) {
                 return $matches[0] . "\u{200B}";
             }, $nodedata["name"]);
-            $search_url = generateURL($baseurl . '/pages/search.php', ['search' => NODE_TOKEN_PREFIX . $nodedata['ref']]);
-            $display_html .= "<a href=\"{$search_url}\" onclick=\"CentralSpaceLoad(this)\">";
-            $display_html .= "<div class=\"fixedlistnodepill\">" . escape($nodedata["name"]) . "</div>";
-            $display_html .= "</a>";
+            if ($link) {
+                $search_url = generateURL($baseurl . '/pages/search.php', [
+                    'search' => NODE_TOKEN_PREFIX . $nodedata['ref'],
+                ]);
+                $display_html .= '<a href="' . escape($search_url) . '" onclick="CentralSpaceLoad(this)">';
+                $display_html .= '<div class="fixedlistnodepill">' . escape($nodedata['name']) . '</div></a>';
+            } else {
+                $display_html .= '<span class="fixedlistnodepill">' . escape($nodedata['name']) . '</span> ';
+            }
         }
         return "<div>" . $display_html . "</div>";
     }
@@ -8222,4 +8230,85 @@ function get_smart_fc_branch_trail(int $node, int $tree_node_level, array $field
         }
     }
     return $branch_trail;
+}
+
+/**
+ * Render the CSV download form with the filters of the current log view.
+ *
+ * @param array $filters Scope and current filter values.
+ * @return void
+ */
+function render_log_export_form(array $filters): void
+{
+    global $lang, $baseurl_short, $k;
+    if (is_anonymous_user() || !empty($k)) {
+        return;
+    }
+    ?>
+    <form method="post" action="<?php echo escape($baseurl_short . 'pages/log_export.php'); ?>">
+        <?php generateFormToken('log_export'); ?>
+        <?php foreach ($filters as $name => $value) {
+            if ($value !== null) { ?>
+                <input type="hidden" name="<?php echo escape($name); ?>" value="<?php echo escape($value); ?>">
+            <?php }
+        } ?>
+        <button type="submit" class="log-download-button">
+            <span class="icon-download" aria-hidden="true"></span>
+            <span><?php echo escape($lang['download_log_csv']); ?></span>
+        </button>
+    </form>
+    <?php
+}
+
+/**
+ * Display one main filter bar and download the applied selection.
+ *
+ * @param array $filters Validated active scope and filters.
+ * @param string $url Log view URL.
+ * @param array $navigation Navigation parameters retained when applying filters.
+ * @param array $tables Available system log table names.
+ * @return void
+ */
+function render_log_filters(array $filters, string $url, array $navigation = [], array $tables = []): void
+{
+    global $lang;
+    $hidden = $navigation + array_diff_key($filters, array_flip(['from', 'to', 'log_search']));
+    if ($tables && !$filters['table_reference']) {
+        unset($hidden['table']);
+    }
+    $modal = ($navigation['modal'] ?? '') === 'true' || ($navigation['context'] ?? '') === 'Modal';
+    ?>
+    <div class="log-filter-bar">
+        <form class="log-filter-fields" method="get" action="<?php echo escape($url); ?>"
+            onsubmit="return <?php echo $modal ? 'ModalLoad' : 'CentralSpaceLoad'; ?>(this.action + '?' + jQuery(this).serialize(), true);">
+            <?php foreach ($hidden as $key => $value) {
+                if ($value !== null) { ?>
+                    <input type="hidden" name="<?php echo escape($key); ?>" value="<?php echo escape($value); ?>">
+                <?php }
+            } ?>
+            <?php foreach (['from' => 'fromdate', 'to' => 'todate'] as $key => $label) { ?>
+                <label>
+                    <?php echo escape($lang[$label]); ?>
+                    <input type="date" name="<?php echo escape($key); ?>" value="<?php echo escape($filters[$key]); ?>">
+                </label>
+            <?php } ?>
+            <?php if ($tables && !$filters['table_reference']) { ?>
+                <select name="table" aria-label="<?php echo escape($lang['filter_by_table']); ?>">
+                    <option value=""><?php echo escape($lang['filter_by_table']); ?></option>
+                    <?php foreach ($tables as $table) { ?>
+                        <option value="<?php echo escape($table); ?>" <?php echo $filters['table'] === $table ? 'selected' : ''; ?>>
+                            <?php echo escape($table); ?>
+                        </option>
+                    <?php } ?>
+                </select>
+            <?php } ?>
+            <?php if (isset($filters['log_search'])) { ?>
+                <input type="text" name="log_search" aria-label="<?php echo escape($lang['searchbutton']); ?>"
+                    placeholder="<?php echo escape($lang['searchbutton']); ?>" value="<?php echo escape($filters['log_search']); ?>">
+            <?php } ?>
+            <button type="submit"><?php echo escape($lang['filterbutton']); ?></button>
+        </form>
+        <?php render_log_export_form($filters); ?>
+    </div>
+    <?php
 }

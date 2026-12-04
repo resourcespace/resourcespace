@@ -214,10 +214,11 @@ class BrowserPage
      * IMPORTANT: This only adds the file to Uppy's queue, it doesn't start the upload.
      *
      * @param string $path Absolute path to the local file fixture
+     * @param string|null $input_selector File input to exercise through its native change event
      *
      * @throws RuntimeException If the file doesn't exist or can't be read
      */
-    public function addFileToUppy(string $path): static
+    public function addFileToUppy(string $path, ?string $input_selector = null): static
     {
         if (!is_file($path) || !is_readable($path)) {
             throw new RuntimeException("Missing/Unable to read the upload file fixture: {$path}");
@@ -228,6 +229,7 @@ class BrowserPage
             throw new RuntimeException("Failed to get contents of the upload file fixture: {$path}");
         }
 
+        $selector = json_encode($input_selector, JSON_THROW_ON_ERROR);
         $base64 = json_encode(base64_encode($contents), JSON_THROW_ON_ERROR);
         $filename = json_encode(basename($path), JSON_THROW_ON_ERROR);
         $mimeType = json_encode(get_mime_type($path, file_based_detection: false)[0], JSON_THROW_ON_ERROR);
@@ -241,6 +243,15 @@ class BrowserPage
                 const binary = atob({$base64});
                 const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
                 const file = new File([bytes], {$filename}, {type: {$mimeType}});
+
+                if ({$selector} !== null) {
+                    const input = document.querySelector({$selector});
+                    const transfer = new DataTransfer();
+                    transfer.items.add(file);
+                    input.files = transfer.files;
+                    input.dispatchEvent(new Event('change', {bubbles: true}));
+                    return;
+                }
 
                 uppy.addFile({
                     name: file.name,

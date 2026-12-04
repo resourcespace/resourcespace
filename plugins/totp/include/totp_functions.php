@@ -118,9 +118,8 @@ function TOTP_increase_tries(int $user_ref): void
 function TOTP_saml_authenticate(): bool
 {
     global $totp_saml;
-    $inst_version = ps_value("SELECT inst_version AS value FROM plugins WHERE name = ?", ["s", "simplesaml"], '');
 
-    if ($totp_saml && is_numeric($inst_version)) {
+    if ($totp_saml && is_plugin_activated('simplesaml')) {
         return simplesaml_is_authenticated();
     }
     return false;

@@ -42,3 +42,6 @@ $lang["ollama_endpoint"] = '要使用的 Ollama 端點（例如 http://[IP]:1143
 
 $lang['plugin-openai_gpt-title'] = 'OpenAI/Ollama 元資料處理';
 $lang['plugin-openai_gpt-desc'] = '使用人工智慧自動處理元資料和影像。';
+
+$lang['openai_gpt_image_search'] = '使用進階 OpenAI 圖像搜尋';
+$lang['openai_gpt_image_search_help'] = '當 AI 處理輸入為預覽圖像時，OpenAI 會在網路上搜尋匹配的圖像。這些匹配提供上下文，有助於更準確地識別特定地點、地標和產品。上傳後，離線工作會填寫此欄位，因此元資料不會立即顯示。處理需要離線工作佇列及其排程的工作者。';

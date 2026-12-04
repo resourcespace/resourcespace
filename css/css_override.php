@@ -366,14 +366,6 @@ if (isset($user_pref_appearance) && !(isset($high_contrast_mode) && $high_contra
         .InfoTable {
             background: #404040;
         }
-        /* Chosen library */
-        .chosen-container, .chosen-container-multi .chosen-choices {
-            background-color: #545454 !important;
-            background-image: none !important;
-        }
-        .chosen-container-active .chosen-choices li.search-field input[type=text] {
-            color: white !important;
-        }
         /* Selection collection link */
         .SelectionCollectionLink, .SelectionCollectionLink:link, .SelectionCollectionLink:visited, .MessageBox {
             color: white; 

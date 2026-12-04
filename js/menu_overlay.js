@@ -39,6 +39,7 @@ ResourceSpace.Modules.MenuOverlay = (() => {
     const overlay = document.getElementById('menu-overlay');
     const templateMenuCloseBtn = document.getElementById('menu-overlay-close-button');
     let openMenu = null;
+    let contentRequest = null;
     const mq_mobile = ResourceSpace.media.max('tablet');
 
     function init() {
@@ -52,29 +53,38 @@ ResourceSpace.Modules.MenuOverlay = (() => {
             const menu = e.target.closest('[data-menu]');
             if (!menu) return;
 
-            // If needed to allow clicks within the menu panel, consider separating out some of the logic to a
-            // different listener (more specific like the panel itself).
-            const openBtn = menu.querySelector('[data-menu-trigger]');
-            const closeBtn = menu.querySelector('[data-menu-trigger-close]');
-            const trigger = e.target === openBtn || e.target === closeBtn
-                ? e.target
-                : e.target.closest('[data-menu-panel]');
-
-            if (!trigger) return;
-
-            // e.preventDefault(); // IMPORTANT: commented to allow external links in the primary navigation to continue
-            // working. If we need to use this, consider adding some logic to cater for both cases.
-            toggle(menu);
+            const trigger = e.target.closest('[data-menu-trigger]');
+            if (trigger) {
+                if (trigger.matches('a') && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
+                e.preventDefault();
+                toggle(menu);
+            } else if (e.target.closest('[data-menu-trigger-close]')) {
+                close(menu);
+                menu.querySelector('[data-menu-trigger]')?.focus();
+            } else if (e.target.closest('[data-menu-panel] a[href]:not([href="#"])')) {
+                close(menu);
+            }
         });
 
         // Close on Escape
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && openMenu) close(openMenu);
+            if (e.key === 'Escape' && openMenu) {
+                const trigger = openMenu.querySelector('[data-menu-trigger]');
+                close(openMenu);
+                trigger?.focus();
+            }
         });
 
         // Close when clicking on the overlay
         overlay.addEventListener('click', () => {
             if (openMenu) close(openMenu);
+        });
+
+        mq_mobile.addEventListener('change', () => {
+            if (!openMenu) return;
+            ResourceSpace.Modules.Header.updateMenuOverlay(mq_mobile.matches, true);
+            openMenu.querySelector('[data-menu-trigger-close]')?.remove();
+            if (mq_mobile.matches) openMenu.appendChild(templateMenuCloseBtn.content.cloneNode(true));
         });
 
         // Reposition on resize/scroll
@@ -91,14 +101,6 @@ ResourceSpace.Modules.MenuOverlay = (() => {
             const panel = openMenu.querySelector('[data-menu-panel]');
             if (trigger && panel && !panel.hidden) positionPanel(trigger, panel);
         }, true);
-    }
-
-    function showOverlay() {
-        overlay.hidden = false;
-    }
-
-    function hideOverlay() {
-        overlay.hidden = true;
     }
 
     function setExpanded(menu, expanded) {
@@ -129,14 +131,15 @@ ResourceSpace.Modules.MenuOverlay = (() => {
         }
         top = Math.max(margin, Math.min(top, vh - panel.offsetHeight - margin));
 
-        panel.style.top = `${top}px`;
-        panel.style.left = `${left}px`;
+        panel.style.setProperty('--menu-panel-top', `${top}px`);
+        panel.style.setProperty('--menu-panel-left', `${left}px`);
     }
 
     function open(menu) {
         console.debug('Open menu (%o)', menu);
 
         ResourceSpace.Modules.Header?.closeAdminMenu?.();
+        ResourceSpace.Modules.Header?.closeSearchPanel?.();
 
         if (openMenu && openMenu !== menu) {
             close(openMenu);
@@ -146,46 +149,59 @@ ResourceSpace.Modules.MenuOverlay = (() => {
         const panel = menu.querySelector('[data-menu-panel]');
         if (!trigger || !panel) return;
 
-        // Make the panel measurable before positioning
-        panel.hidden = false;
-        menu.classList.add('is-open');
-        showOverlay();
+        openMenu = menu;
+        ResourceSpace.Modules.Header.updateMenuOverlay(mq_mobile.matches, true);
         setExpanded(menu, true);
-
         if (mq_mobile.matches) {
-            const closeBtn = templateMenuCloseBtn.content.cloneNode(true);
-            menu.appendChild(closeBtn);
+            menu.appendChild(templateMenuCloseBtn.content.cloneNode(true));
         }
 
-        // Ensure layout has panel dimensions
-        requestAnimationFrame(() => {
+        function reveal() {
+            panel.hidden = false;
+            panel.inert = false;
             positionPanel(trigger, panel);
+            // Measure the closed style before applying the opening transition.
+            panel.getBoundingClientRect();
+            menu.classList.add('is-open');
+            panel.querySelector('[role="menuitem"], a[href]')?.focus({preventScroll: true});
+        }
 
-            // Focus the first item for keyboard users
-            const firstItem = panel.querySelector('[role="menuitem"]');
-            if (firstItem) {
-                firstItem.focus({ preventScroll: true });
-            }
-        });
-
-        openMenu = menu;
+        if (panel.hasAttribute('data-menu-load')) {
+            panel.setAttribute('aria-busy', 'true');
+            contentRequest = jQuery.get(trigger.href, {menu_only: 'true'})
+                .done(content => {
+                    jQuery(panel).html(content);
+                    reveal();
+                    if (typeof update_count_pills === 'function') update_count_pills();
+                })
+                .fail((xhr, status) => {
+                    if (status !== 'abort') window.location.assign(trigger.href);
+                })
+                .always(() => panel.removeAttribute('aria-busy'));
+        } else {
+            reveal();
+        }
     }
 
     function close(menu) {
         console.debug('Close menu (%o)', menu);
 
         const panel = menu.querySelector('[data-menu-panel]');
+        contentRequest?.abort();
+        contentRequest = null;
         if (panel) {
-            panel.hidden = true;
+            jQuery(panel).trigger('menuclosing');
+            panel.inert = true;
         }
 
         menu.classList.remove('is-open');
-        hideOverlay();
+        if (panel) {
+            ResourceSpace.Modules.Header.hideAfterTransition(panel, () => !menu.classList.contains('is-open'));
+        }
+        ResourceSpace.Modules.Header.updateMenuOverlay(mq_mobile.matches, false);
         setExpanded(menu, false);
 
-        if (mq_mobile.matches) {
-            menu.querySelector('[data-menu-trigger-close]')?.remove();
-        }
+        menu.querySelector('[data-menu-trigger-close]')?.remove();
 
         if (openMenu === menu) {
             openMenu = null;
@@ -193,7 +209,7 @@ ResourceSpace.Modules.MenuOverlay = (() => {
     }
 
     function toggle(menu) {
-        if (menu.classList.contains('is-open')) {
+        if (openMenu === menu) {
             close(menu);
         } else {
             open(menu);

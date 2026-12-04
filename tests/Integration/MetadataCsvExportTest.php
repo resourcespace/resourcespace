@@ -3,12 +3,11 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
-
-require_once RESOURCESPACE_BASE_PATH . '/include/csv_export_functions.php';
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures(['userpermissions', 'hidden_fields_cache']);
+    $fixtures = new IntegrationFixtures();
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
@@ -52,18 +51,31 @@ it('exports the selected resources with the correct metadata and field visibilit
             $nodes
         ))];
     }
-    $GLOBALS['userpermissions'][] = 'f-' . $hidden;
-    $GLOBALS['hidden_fields_cache'] = null;
-    $path = get_temp_dir(false) . '/metadata_' . $id . '.csv';
-    $fixtures->onCleanup(static function () use ($path): void {
-        if (is_file($path)) {
-            unlink($path);
-        }
-    });
-    $results = do_search('!list' . implode(':', array_keys($rows)));
-    expect(generateResourcesMetadataCSV(array_column($results, 'ref'), $personal_only, $all_fields, $path))->toBeTrue();
-
-    $handle = fopen($path, 'rb');
+    $group = $fixtures->group('CSV readers ' . $id, "s,g,f*,f-{$hidden}");
+    $user = $fixtures->user('csv_' . $id, $group);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'offline_job_queue' => false]);
+    $session = $server->signInFixtureUser($user);
+    $search = '!list' . implode(':', array_keys($rows));
+    $results = $server->request('/pages/search.php?' . http_build_query(['search' => $search]), headers: $session);
+    expect($results['status'])->toBe(200);
+    $document = new DOMDocument();
+    $document->loadHTML($results['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $url = (new DOMXPath($document))->evaluate('string(//option[@value="csv_export_results_metadata"]/@data-url)');
+    expect($url)->toStartWith('/pages/csv_export_results_metadata.php?');
+    $form = $server->request($url, headers: $session);
+    expect($form['status'])->toBe(200);
+    $selector = '//form[contains(@action,"csv_export_results_metadata.php")]';
+    $fields = LocalTestServer::hiddenFields($form['body'], $selector);
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $download = $server->request('/pages/csv_export_results_metadata.php', [
+        'submit' => 'true', 'personaldata' => $personal_only ? 'true' : '', 'allavailable' => $all_fields ? 'true' : '',
+    ] + $fields, $session);
+    expect($download['status'])->toBe(200)->and($download['headers']['content-disposition'])->toContain('.csv');
+    $handle = fopen('php://temp', 'w+b');
+    fwrite($handle, $download['body']);
+    rewind($handle);
     expect($handle)->toBeResource();
     try {
         $headers = fgetcsv($handle, escape: '');

@@ -189,7 +189,7 @@ if ($date_d_m_y) {
             let year_formatted="";
                 if (year != "" && year!=undefined) {
                     let year_is_valid=false;
-                    if (jQuery.isNumeric(year)) {
+                    if (isNumericValue(year)) {
                         if (year >=-9999 && year <=9999) {
                             year_is_valid=true;
                             // Refresh year to ensure it is in the correct format yyyy or -yyyy
@@ -210,9 +210,9 @@ if ($date_d_m_y) {
                 year =jQuery('#'+field_ref+'-y').val();
 
             // Partial date viability check  
-            let year_numeric=jQuery.isNumeric(year);
-            let month_numeric=jQuery.isNumeric(month);
-            let day_numeric=jQuery.isNumeric(day);
+            let year_numeric=isNumericValue(year);
+            let month_numeric=isNumericValue(month);
+            let day_numeric=isNumericValue(day);
             let date_is_valid=true;
 
             if (year_numeric) {

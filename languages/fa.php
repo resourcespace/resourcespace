@@ -3406,3 +3406,51 @@ $lang['processing_created_preview'] = 'منبع [resource]: پیش‌نمایش 
 
 $lang['contact_sheet_pdf_failed'] = 'برگه تماس قابل تولید نیست، لطفاً با مدیر سیستم خود تماس بگیرید.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'تمام پیکربندی';
+
+$lang['job_filter_active_and_failed'] = 'فعال و ناموفق';
+$lang['download_log_csv'] = 'دانلود CSV';
+$lang['log_export_ready'] = 'صادرات گزارش شما آماده دانلود است.';
+$lang['log_export_access_changed'] = 'صادرات گزارش [jobnumber] متوقف شد زیرا حساب کاربری یا دسترسی‌های گزارش شما تغییر کرده است. اگر هنوز دسترسی دارید، درخواست صادرات جدید دهید.';
+$lang['log_export_worker_account'] = 'صادرات گزارش [jobnumber] ناموفق بود زیرا کارگر از حسابی متفاوت با سرور وب استفاده کرده است. از مدیر بخواهید کارگر را با حساب سرویس وب اجرا کند.';
+$lang['log_export_file_unreadable'] = 'فایل CSV برای صادرات گزارش [jobnumber] وجود دارد، اما سرور وب نمی‌تواند آن را بخواند. از مدیر بخواهید مالکیت و مجوزها را بررسی کند.';
+$lang['log_export_storage_failed'] = 'صادرات گزارش [jobnumber] ناموفق بود زیرا کارگر نتوانست CSV را در دایرکتوری دانلود ایجاد کند. از مدیر بخواهید دسترسی نوشتن را بررسی کند و کارگر را با حساب سرویس وب اجرا کند.';
+$lang['log_export_failed'] = 'صادرات گزارش قابل آماده‌سازی نبود.';
+$lang['log_export_limit'] = 'این صادرات از حد دانلود فوری فراتر رفته است. بازه زمانی کوتاه‌تری انتخاب کنید یا از مدیر بخواهید کارهای پس‌زمینه را فعال کند.';
+$lang['log_export_dates'] = 'یک بازه زمانی معتبر وارد کنید. تاریخ پایان باید برابر یا بعد از تاریخ شروع باشد.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'بررسی دسته‌های بارگذاری شده در ویرایش به صورت جدول';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'این گزینه زمانی اعمال می‌شود که فراداده پس از بارگذاری اضافه شود. منابع تکی و دسته‌هایی که بیش از حد مجاز ویرایش به صورت جدول باشند، در ویرایشگر استاندارد باز می‌شوند.';
+$lang['edit_as_sheet'] = 'ویرایش به صورت جدول';
+$lang['systemconfig_collection_sheet_page_size'] = 'اندازه صفحه ویرایش به صورت جدول (منابع)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'حداکثر اندازه مجموعه برای ویرایش به صورت جدول';
+$lang['sheet_skipped'] = 'منابع حذف شده زیرا قابل ویرایش یا نمایش نیستند: [count].';
+$lang['sheet_no_editable_resources'] = 'هیچ منبعی در این مجموعه وجود ندارد که بتوانید ویرایش کنید.';
+$lang['sheet_limit'] = 'این مجموعه از حد مجاز ویرایش به صورت جدول [count] فراتر رفته است. در صورت امکان از ویرایش همه منابع استفاده کنید.';
+$lang['sheet_bulk_limit'] = 'تنظیم برای همه از مجموعه‌هایی با حداکثر [count] منبع پشتیبانی می‌کند. برای مجموعه‌های بزرگ‌تر، در صورت امکان از ویرایش همه منابع استفاده کنید.';
+$lang['sheet_bulk_unavailable'] = 'تنظیم برای همه نیاز به دسترسی ویرایش به هر منبع در مجموعه دارد.';
+$lang['sheet_bulk_no_targets'] = 'هیچ منبع دیگری در این مجموعه از این فیلد استفاده نمی‌کند.';
+$lang['sheet_bulk_field_unavailable'] = 'این فیلد در منبع [resource] قابل ویرایش نیست.';
+$lang['sheet_locked_resources'] = 'منابع قفل شده توسط کاربران دیگر ([count]): [refs].';
+$lang['sheet_more_locked'] = 'منابع قفل شده اضافی: [count].';
+$lang['sheet_bulk_saving'] = 'در حال به‌روزرسانی مجموعه. لطفاً منتظر بمانید تا همه منابع پردازش شوند.';
+$lang['sheet_cell_unavailable'] = 'این فیلد برای این منبع قابل ویرایش نیست.';
+$lang['sheet_resource_unavailable'] = 'این منبع را نمی‌توان از این جدول ویرایش کرد.';
+$lang['sheet_read_only'] = 'ویرایش در حالی که سیستم در حالت فقط خواندنی است، در دسترس نیست.';
+$lang['sheet_finish_upload_review'] = 'اتمام بررسی بارگذاری‌ها';
+$lang['sheet_review_one_at_a_time'] = 'بررسی یک منبع در هر بار';
+$lang['sheet_edit_field'] = 'ویرایش [field] در منبع [resource]';
+$lang['sheet_edit_field_new_tab'] = 'ویرایش [field] در منبع [resource] در یک تب جدید';
+$lang['sheet_saving'] = 'در حال ذخیره…';
+$lang['sheet_saved'] = 'ذخیره شد';
+$lang['sheet_set_all'] = 'تنظیم برای همه؟';
+$lang['sheet_set_all_confirm_single'] = 'مقدار موجود در 1 منبع دیگر که از این فیلد استفاده می‌کند جایگزین شود؟';
+$lang['sheet_set_all_confirm'] = 'مقدار موجود در [count] منبع دیگر که از این فیلد استفاده می‌کنند، از جمله منابع در صفحات دیگر، جایگزین شود؟';
+$lang['sheet_set_all_complete'] = 'فیلد در تمام منابع مطابق در مجموعه به‌روزرسانی شد.';
+$lang['sheet_failed'] = 'ذخیره نشد. مقدار را بررسی کرده و دوباره تلاش کنید.';
+
+$lang['mcp_consent_title'] = 'اتصال به ResourceSpace';
+$lang['mcp_client_identity'] = 'شناسه مشتری:';
+$lang['mcp_redirect_host'] = 'بازگشت به:';
+$lang['mcp_consent_text'] = 'آیا اجازه می‌دهید %client با استفاده از مجوزهای ResourceSpace شما جستجو، مشاهده فراداده و دانلود نسخه‌های اصلی و جایگزین را انجام دهد؟';

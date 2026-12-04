@@ -6,6 +6,7 @@ ResourceSpace.Modules.Header = (() => {
     const updateCssHeaderVarsObserver = new ResizeObserver(updateCssHeaderVars);
     let updateCssHeaderVarsInProgress = false;
     let adminMenuLastSectionTrigger = null;
+    const isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 
     function init() {
         if (!header) return;
@@ -22,6 +23,7 @@ ResourceSpace.Modules.Header = (() => {
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeAdminMenu();
+                closeSearchPanel(true);
                 return;
             }
             trapAdminMenuFocus(e);
@@ -29,6 +31,23 @@ ResourceSpace.Modules.Header = (() => {
         makeStickyHeader(mq_mobile);
 
         updateCssHeaderVars();
+
+        if (isiOS && uiCenter) {
+            let uiCenterResizeTimer;
+
+            function updateUiCenterHeight() {
+                const { bottom } = header.getBoundingClientRect();
+                uiCenter.style.setProperty('--uicenter-height', `calc(100% - ${bottom}px)`);
+            }
+
+            const headerResizeObserver = new ResizeObserver(() => {
+                clearTimeout(uiCenterResizeTimer);
+                uiCenterResizeTimer = setTimeout(updateUiCenterHeight, 80);
+            });
+
+            updateUiCenterHeight();
+            headerResizeObserver.observe(header);
+        }
 
         header.addEventListener('click', (e) => {
 
@@ -99,6 +118,7 @@ ResourceSpace.Modules.Header = (() => {
             }
 
             if (background) {
+                ResourceSpace.Modules.MenuOverlay?.closeOpenMenu();
                 closeAdminMenu();
                 closeSearchPanel();
                 return;
@@ -208,6 +228,14 @@ ResourceSpace.Modules.Header = (() => {
         }
     }
 
+    // Wait for the current CSS transitions, including a transition reversed by a rapid second click.
+    function hideAfterTransition(panel, isClosed) {
+        const transitions = panel.getAnimations().map(animation => animation.finished);
+        Promise.allSettled(transitions).then(() => {
+            if (isClosed()) panel.hidden = true;
+        });
+    }
+
     function toggleSearchPanel(e) {
         const isEvent = e?.target;
 
@@ -219,43 +247,37 @@ ResourceSpace.Modules.Header = (() => {
         const target = isEvent ? e.target : e;
         const form = header.querySelector('form');
         const panel = document.getElementById('search-filters-panel');
-        const isOpen = form.classList.toggle('filters-open');
+        const isOpen = !form.classList.contains('filters-open');
+        if (isOpen) {
+            panel.hidden = false;
+            panel.getBoundingClientRect();
+        }
+        panel.inert = !isOpen;
+        form.classList.toggle('filters-open', isOpen);
         form.querySelector('.input-wrapper > button:last-of-type')
             .setAttribute('aria-expanded', String(isOpen));
 
         if (isOpen) {
+            ResourceSpace.Modules.MenuOverlay?.closeOpenMenu();
             closeAdminMenu();
-            panel.hidden = false;
-            jQuery('#search-panel-background').fadeIn('fast');
+            updateMenuOverlay(false, true);
 
             if (is_small_screen) {
                 target.classList.replace('icon-sliders-horizontal', 'icon-circle-x');
             }
         } else {
-            jQuery('#search-panel-background').fadeOut('fast');
-            panel.addEventListener(
-                'transitionend',
-                (event) => {
-                    if (event.propertyName !== 'opacity') return;
-
-                    if (!form.classList.contains('filters-open')) {
-                        panel.hidden = true;
-
-                        if (is_small_screen) {
-                            target.classList.replace('icon-circle-x', 'icon-sliders-horizontal');
-                        }
-                    }
-                },
-                { once: true }
-            );
+            updateMenuOverlay(false, false);
+            hideAfterTransition(panel, () => !form.classList.contains('filters-open'));
+            if (is_small_screen) target.classList.replace('icon-circle-x', 'icon-sliders-horizontal');
         }
     }
 
-    function closeSearchPanel() {
+    function closeSearchPanel(restoreFocus = false) {
         const openPanel = header.querySelector('.header-search-field .input-wrapper > button[aria-expanded="true"]');
 
         if (openPanel) {
             toggleSearchPanel(openPanel);
+            if (restoreFocus === true) openPanel.focus();
         }
     }
 
@@ -275,6 +297,7 @@ ResourceSpace.Modules.Header = (() => {
         }
 
         const isOpen = toggle.getAttribute('aria-expanded') !== 'true';
+        panel.inert = !isOpen;
 
         if (isOpen) {
             ResourceSpace.Modules.MenuOverlay?.closeOpenMenu();
@@ -287,16 +310,11 @@ ResourceSpace.Modules.Header = (() => {
                 closeButton.hidden = false;
             }
 
-            if (isMobile) {
-                panel.classList.add('admin-menu-open');
-                closeButton?.focus();
-            } else {
-                requestAnimationFrame(() => {
-                    panel.classList.add('admin-menu-open');
-                });
-            }
-            
-            updateAdminMenuOverlay(isMobile, true);
+            panel.getBoundingClientRect();
+            panel.classList.add('admin-menu-open');
+            if (isMobile) closeButton?.focus();
+
+            updateMenuOverlay(isMobile, true);
 
         } else {
             toggle.setAttribute('aria-expanded', 'false');
@@ -306,25 +324,9 @@ ResourceSpace.Modules.Header = (() => {
                 closeButton.hidden = true;
             }
 
-            updateAdminMenuOverlay(isMobile, false);
+            updateMenuOverlay(isMobile, false);
 
-            if (isMobile) {
-                panel.hidden = true;
-            } else {
-                panel.addEventListener(
-                    'transitionend',
-                    (event) => {
-                        if (event.propertyName !== 'opacity') {
-                            return;
-                        }
-
-                        if (toggle.getAttribute('aria-expanded') !== 'true') {
-                            panel.hidden = true;
-                        }
-                    },
-                    { once: true }
-                );
-            }
+            hideAfterTransition(panel, () => toggle.getAttribute('aria-expanded') !== 'true');
         }
     }
 
@@ -370,7 +372,7 @@ ResourceSpace.Modules.Header = (() => {
         const isOpen = toggle?.getAttribute('aria-expanded') === 'true';
 
         if (isOpen) {
-            updateAdminMenuOverlay(e.matches, true);
+            updateMenuOverlay(e.matches, true);
         }
 
         if (!e.matches) {
@@ -378,7 +380,7 @@ ResourceSpace.Modules.Header = (() => {
         }
     }
 
-    function updateAdminMenuOverlay(isMobile, isOpen) {
+    function updateMenuOverlay(isMobile, isOpen) {
         const menuOverlay = document.getElementById('menu-overlay');
         const searchBackground = jQuery('#search-panel-background');
 
@@ -457,12 +459,6 @@ ResourceSpace.Modules.Header = (() => {
             }
 
             searchBar_jq.replaceWith(newSearchBar_jq);
-
-            if (typeof chosen_config !== 'undefined' && typeof chosen_config['#SearchBox select'] !== 'undefined') {
-                jQuery('#SearchBox select').each(function() {
-                    ChosenDropdownInit(this, '#SearchBox select');
-                });
-            }
 
             handleResourceTypesFilter();
         });
@@ -633,6 +629,9 @@ ResourceSpace.Modules.Header = (() => {
     }
 
     return {
+        hideAfterTransition,
+        updateMenuOverlay,
+        closeSearchPanel,
         init: init,
         reloadSearchBar: reloadSearchBar,
         closeAdminMenu: closeAdminMenu,

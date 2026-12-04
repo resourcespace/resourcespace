@@ -253,7 +253,7 @@ function filterUsers(select_element)
         },
         dataType: "json",
         success: function(data) {
-            if(!jQuery.isArray(data) || !data.length ) {
+            if(!Array.isArray(data) || !data.length ) {
                 alert('There are no users assigned to the selected user group. Please select another user group.')
                 return false;
             }

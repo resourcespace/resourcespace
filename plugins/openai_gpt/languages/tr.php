@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = 'Sağlayıcı, küresel yapılandırmada
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Ollama modeli kullanılacak (örneğin \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Ollama kullanılacak uç nokta (ör. http://[IP]:11434/v1/chat/completions)';
+
+$lang['openai_gpt_image_search'] = 'Gelişmiş OpenAI görsel aramasını kullan';
+$lang['openai_gpt_image_search_help'] = 'AI işlem girdisi önizleme resmi olduğunda, OpenAI eşleşen görselleri webde arar. Bu eşleşmeler, belirli yerleri, simge yapıları ve ürünleri daha doğru tanımlamaya yardımcı olan bağlam sağlar. Yüklemeden sonra bu alan çevrimdışı bir görev tarafından doldurulur, bu nedenle meta veriler hemen görünmez. İşlem için çevrimdışı görev kuyruğu ve planlanmış çalışan gereklidir.';

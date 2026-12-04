@@ -3554,12 +3554,38 @@ function collection_log($collection, $type, $resource, $notes = "")
  *
  * @param  integer $collection
  * @param  integer $fetchrows   How many rows to fetch
+ * @param ?array $date_range Optional inclusive date bounds.
+ * @param int $offset Number of matching events to skip.
  * @return array
  */
-function get_collection_log($collection, $fetchrows = -1)
+function get_collection_log($collection, $fetchrows = -1, ?array $date_range = null, int $offset = 0)
 {
     debug_function_call("get_collection_log", func_get_args());
 
+    $restriction = new PreparedStatementQuery('c.collection = ?', ['i', $collection]);
+    if ($date_range !== null) {
+        $restriction = $restriction->withStatement(
+            new PreparedStatementQuery(' AND '),
+            log_date_condition('c.date', $date_range)
+        );
+    }
+    return sql_limit_with_total_count(
+        collection_log_query($restriction),
+        $fetchrows,
+        $offset,
+        false,
+        new PreparedStatementQuery("SELECT c.ref FROM collection_log AS c WHERE {$restriction->sql}", $restriction->parameters)
+    );
+}
+
+/**
+ * Build the collection history query, including plugin-provided columns.
+ *
+ * @param PreparedStatementQuery $restriction Collection, date and cursor predicates.
+ * @return PreparedStatementQuery Log rows ordered by descending reference.
+ */
+function collection_log_query(PreparedStatementQuery $restriction): PreparedStatementQuery
+{
     global $view_title_field;
 
     $extra_fields = hook("collection_log_extra_fields");
@@ -3567,7 +3593,7 @@ function get_collection_log($collection, $fetchrows = -1)
         $extra_fields = "";
     }
 
-    $log_query = new PreparedStatementQuery(
+    return new PreparedStatementQuery(
         "SELECT c.ref,
                         c.date,
                         u.username,
@@ -3580,12 +3606,10 @@ function get_collection_log($collection, $fetchrows = -1)
                    FROM collection_log AS c
         LEFT OUTER JOIN user AS u ON u.ref = c.user
         LEFT OUTER JOIN resource AS r ON r.ref = c.resource
-                  WHERE collection = ?
+                  WHERE {$restriction->sql}
                ORDER BY c.ref DESC",
-        array("i",$collection)
+        $restriction->parameters
     );
-
-    return sql_limit_with_total_count($log_query, $fetchrows, 0, false, null);
 }
 
 /**
@@ -4217,6 +4241,37 @@ function compile_collection_actions(array $collection_data, $top_actions, $resou
             $o++;
     }
 
+    if (
+        ($k === '' || $internal_share_access)
+        && !$system_read_only
+        && $count_result > 0
+        && get_collection_resources($collection_data['ref'], count_only: true) <= collection_sheet_resource_limit()
+    ) {
+        $allow_sheet_edit = $allow_multi_edit || count($resource_data) !== $count_result
+            || !isset($lastresource['ref']);
+        foreach ($resource_data as $candidate) {
+            if (
+                $allow_sheet_edit
+                || (isset($candidate['resource_type'], $candidate['ref'], $candidate['archive'])
+                    && collection_sheet_resource_editable($candidate))
+            ) {
+                $allow_sheet_edit = true;
+                break;
+            }
+        }
+        if ($allow_sheet_edit) {
+            $data_attribute['url'] = generateURL(
+                $baseurl_short . 'pages/collection_sheet.php',
+                ['ref' => $collection_data['ref']]
+            );
+            $options[$o]['value'] = 'edit_collection_as_sheet';
+            $options[$o]['label'] = $lang['edit_as_sheet'];
+            $options[$o]['data_attr'] = $data_attribute;
+            $options[$o]['category'] = ACTIONGROUP_EDIT;
+            $options[$o]['order_by'] = 125;
+            $o++;
+        }
+    }
 
     // Edit Previews
     if (($k == "" || $internal_share_access) && $count_result > 0 && !(checkperm('F*')) && ($userref == $collection_data['user'] || $collection_data['allow_changes'] == 1 || checkperm('h')) && $allow_multi_edit) {
@@ -7423,6 +7478,645 @@ function process_collection_download(array $dl_data): array
         "filename"  => $filename,
         "path"      => $zipfile,
         "completed" => $completed,
+    ];
+}
+
+
+/**
+ * Return metadata field types supported by inline collection sheet editing.
+ *
+ * @return int[] Metadata field type IDs supported by the sheet editor.
+ */
+function collection_sheet_field_types(): array
+{
+    return [
+        FIELD_TYPE_TEXT_BOX_SINGLE_LINE,
+        FIELD_TYPE_TEXT_BOX_MULTI_LINE,
+        FIELD_TYPE_CHECK_BOX_LIST,
+        FIELD_TYPE_DROP_DOWN_LIST,
+        FIELD_TYPE_DATE_AND_OPTIONAL_TIME,
+        FIELD_TYPE_TEXT_BOX_LARGE_MULTI_LINE,
+        FIELD_TYPE_TEXT_BOX_FORMATTED_AND_TINYMCE,
+        FIELD_TYPE_CATEGORY_TREE,
+        FIELD_TYPE_EXPIRY_DATE,
+        FIELD_TYPE_DYNAMIC_KEYWORDS_LIST,
+        FIELD_TYPE_DATE,
+        FIELD_TYPE_RADIO_BUTTONS,
+        FIELD_TYPE_WARNING_MESSAGE,
+        FIELD_TYPE_DATE_RANGE,
+    ];
+}
+
+/**
+ * Check whether a resource is eligible for sheet editing. Locks are presented separately.
+ *
+ * @param array $resource Resource data from a permitted collection search.
+ * @return bool True when the resource type and metadata can be edited.
+ */
+function collection_sheet_resource_editable(array $resource): bool
+{
+    return !checkperm('T' . $resource['resource_type'])
+        && !resource_file_readonly($resource['ref'])
+        && get_edit_access($resource['ref'], (int) $resource['archive'], $resource);
+}
+
+/**
+ * Get the configured upper limit for opening a collection in Edit as sheet.
+ *
+ * @return int Maximum collection membership accepted by the sheet.
+ */
+function collection_sheet_resource_limit(): int
+{
+    return max(1, (int) $GLOBALS['collection_sheet_max_resources']);
+}
+
+/**
+ * Check whether this is the signed-in user's private post-upload review collection.
+ *
+ * @param int $collection Collection reference.
+ * @return bool Whether to use the upload review workflow.
+ */
+function collection_sheet_is_upload_review(int $collection): bool
+{
+    global $userref, $k;
+
+    return (int) $userref > 0 && $collection === -(int) $userref && ($k ?? '') === '';
+}
+
+/**
+ * Validate all members of the current user's upload review batch before removing any from review.
+ *
+ * @param int $collection Review collection reference.
+ * @param string $collection_add Destination selected during upload (already populated by the uploader).
+ * @param string $return_url Optional internal completion URL.
+ * @return array HTTP status and response data containing either errors or the completion URL.
+ */
+function finish_collection_sheet_review(int $collection, string $collection_add, string $return_url): array
+{
+    global $lang;
+
+    $denied = ['status' => 403, 'data' => ['errors' => [$lang['sheet_resource_unavailable']]]];
+    if (!collection_sheet_is_upload_review($collection) || !collection_writeable($collection)) {
+        return $denied;
+    }
+    if (!db_begin_transaction(__FUNCTION__, true)) {
+        return ['status' => 500, 'data' => ['errors' => [$lang['sheet_failed']]]];
+    }
+    $committed = false;
+    try {
+        // Serialise completion requests and keep membership stable while validating this batch.
+        $members = ps_array(
+            'SELECT resource AS value FROM collection_resource WHERE collection = ? LIMIT ? FOR UPDATE',
+            ['i', $collection, 'i', collection_sheet_resource_limit() + 1]
+        );
+        if ($members === [] || count($members) > collection_sheet_resource_limit()) {
+            return $denied;
+        }
+        $resources = get_collection_sheet_resources($collection);
+        if (!$resources || array_diff($members, array_keys($resources)) || count($members) !== count($resources)) {
+            return $denied;
+        }
+        $current = get_resource_data_batch($members);
+        if (count($current) !== count($members)) {
+            return $denied;
+        }
+        $errors = [];
+        foreach ($current as $ref => $resource) {
+            $owner = collection_sheet_lock_owner($resource);
+            $issues = $owner ? [get_resource_lock_message($owner)] : upload_review_field_errors($resource);
+            if ($issues !== []) {
+                $errors[] = $lang['resourceid'] . ' ' . $ref . ': ' . implode('; ', $issues);
+            }
+        }
+        if ($errors !== []) {
+            return ['status' => 422, 'data' => ['errors' => $errors]];
+        }
+        foreach (array_keys($resources) as $ref) {
+            if (remove_resource_from_collection($ref, $collection) !== true) {
+                return $denied;
+            }
+        }
+        $committed = db_end_transaction(__FUNCTION__, true);
+        if (!$committed) {
+            return ['status' => 500, 'data' => ['errors' => [$lang['sheet_failed']]]];
+        }
+        $url = is_internal_url($return_url) && $return_url !== ''
+            ? $return_url : get_upload_review_complete_url((int) reset($resources)['archive'], $collection_add);
+        return ['status' => 200, 'data' => ['url' => $url]];
+    } finally {
+        if (!$committed) {
+            db_rollback_transaction(__FUNCTION__, true);
+        }
+    }
+}
+
+/**
+ * Build the standard destination after the signed-in user finishes upload review.
+ *
+ * @param int $archive Workflow state of the uploaded resources.
+ * @param string $collection_add Destination selected during upload.
+ * @return string Contributions URL, including the review prompt when applicable.
+ */
+function get_upload_review_complete_url(int $archive, string $collection_add): string
+{
+    global $baseurl, $userref;
+
+    $params = [
+        'search' => '!contributions' . $userref,
+        'order_by' => 'resourceid',
+        'sort' => 'DESC',
+        'archive' => $archive,
+        'refreshcollectionframe' => 'true',
+        'resetlockedfields' => 'true',
+        'collection_add' => $collection_add,
+    ];
+    if ($archive === -2 && checkperm('e-1')) {
+        $params['promptsubmit'] = 'true';
+    }
+    return generateURL($baseurl . '/pages/search.php', $params);
+}
+
+/**
+ * Return the editable, visible resources in a collection, including rows locked by other users.
+ *
+ * @param int      $collection   Collection reference.
+ * @param int|null $member_count Actual collection membership count.
+ * @return array|false Resource data keyed by reference, or false if the collection is inaccessible.
+ */
+function get_collection_sheet_resources(int $collection, ?int &$member_count = null): array|false
+{
+    global $system_read_only, $default_collection_sort, $k, $internal_share_access;
+    global $search_all_workflow_states, $usersearchfilter;
+
+    if ($system_read_only || (($k ?? '') !== '' && !$internal_share_access) || !collection_readable($collection)) {
+        return false;
+    }
+
+    $maximum = collection_sheet_resource_limit();
+    $member_count = (int) get_collection_resources($collection, count_only: true);
+    if ($member_count === 0 || $member_count > $maximum) {
+        return [];
+    }
+
+    // Match standard upload review when newly uploaded resources have no metadata for search filters yet.
+    $review = collection_sheet_is_upload_review($collection);
+    $previous = [$search_all_workflow_states, $usersearchfilter];
+    if ($review) {
+        $search_all_workflow_states = true;
+        $usersearchfilter = '';
+    }
+    try {
+        // Structured search results have no padded rows, and the SQL query only fetches a bounded number.
+        $search = do_search(
+            '!collection' . $collection,
+            order_by: $default_collection_sort,
+            fetchrows: [0, $maximum],
+            sort: 'ASC',
+            stats_logging: false
+        );
+    } finally {
+        if ($review) {
+            [$search_all_workflow_states, $usersearchfilter] = $previous;
+        }
+    }
+    if (!is_array($search)) {
+        return [];
+    }
+    $member_count = max($member_count, (int) ($search['total'] ?? 0));
+    if ($member_count > $maximum) {
+        return [];
+    }
+    $results = array_column(array_filter($search['data'] ?? $search, 'is_array'), null, 'ref');
+    $members = get_collection_resources($collection, array_keys($results));
+    $valid = array_intersect_key($results, array_fill_keys($members ?: [], true));
+    return array_filter($valid, collection_sheet_resource_editable(...));
+}
+
+/**
+ * Prepare sheet metadata using the same field visibility checks as the resource editor.
+ *
+ * @param int      $resource  Resource reference.
+ * @param int|null $field_ref Restrict preparation to a single field when given.
+ * @param bool     $preview   Keep only the compact cell data needed to display a row.
+ * @return array Metadata keyed by field reference.
+ */
+function get_collection_sheet_fields(int $resource, ?int $field_ref = null, bool $preview = false): array
+{
+    global $use, $display_check_data, $FIXED_LIST_FIELD_TYPES;
+
+    $previous = [$use, $display_check_data, $GLOBALS['ref'] ?? null, $GLOBALS['resource'] ?? null];
+    $use = $GLOBALS['ref'] = $resource;
+    $GLOBALS['resource'] = get_resource_data($resource);
+    $display_check_data = null;
+    try {
+        $fields = get_resource_field_data($resource, false, true, null, false, false, false, false);
+        $result = [];
+        $inline_types = collection_sheet_field_types();
+
+        foreach ($fields ?: [] as $index => $field) {
+            $id = (int) $field['ref'];
+            if (
+                ($field_ref !== null && $id !== $field_ref)
+                || !is_field_displayed($field)
+                || !check_display_condition($index, $field, $fields, false, $resource, true)
+            ) {
+                continue;
+            }
+
+            $field['editable'] = in_array((int) $field['type'], $inline_types, true)
+                && !hook('collection_sheet_requires_full_editor', '', [$id, (int) $GLOBALS['resource']['resource_type']]);
+            if ($preview) {
+                $field = [
+                    'title' => $field['title'],
+                    'editable' => $field['editable'],
+                    'preview' => collection_sheet_field_preview($field),
+                    'tab' => $field['tab'] ?? 1,
+                    'global' => $field['global'],
+                    'resource_types' => $field['resource_types'],
+                    'order_by' => $field['order_by'],
+                ];
+            } else {
+                $nodes = (in_array($field['type'], $FIXED_LIST_FIELD_TYPES) || (int) $field['type'] === FIELD_TYPE_DATE_RANGE)
+                    ? get_resource_nodes($resource, $id) : [];
+                $field['checksum'] = get_resource_field_checksum($field, $nodes);
+            }
+            $result[$id] = $field;
+        }
+        return $result;
+    } finally {
+        [$use, $display_check_data, $GLOBALS['ref'], $GLOBALS['resource']] = $previous;
+    }
+}
+
+/**
+ * Generate a bounded, HTML-safe preview without embedding editable values in the grid.
+ *
+ * @param array $field Field data from get_resource_field_data().
+ * @return string HTML for the sheet preview.
+ */
+function collection_sheet_field_preview(array $field): string
+{
+    global $FIXED_LIST_FIELD_TYPES;
+
+    if (in_array((int) $field['type'], $FIXED_LIST_FIELD_TYPES, true) && !empty($field['nodes_values'])) {
+        $values = $field['nodes_values'];
+        $nodes = array_map(
+            static fn(string $name): array => [
+                'name' => mb_strimwidth(i18n_get_translated($name), 0, 120, '…', 'UTF-8'),
+            ],
+            array_slice($values, 0, 20)
+        );
+        return render_fixed_list_as_pills($nodes, false) . (count($values) > 20 ? '…' : '');
+    }
+
+    $value = i18n_get_translated((string) ($field['value'] ?? ''));
+    if ((int) $field['type'] === FIELD_TYPE_TEXT_BOX_FORMATTED_AND_TINYMCE && $value !== strip_tags($value)) {
+        if (strlen($value) > 4000) {
+            // Bound the fragment before parsing. The sanitiser closes any open formatting tags.
+            $value = preg_replace('/<[^>]*$/s', '', mb_strcut($value, 0, 4000, 'UTF-8')) . '…';
+        }
+        return strip_tags_and_attributes($value, ['a'], ['href', 'target', 'rel', 'title']);
+    }
+    return escape(mb_strimwidth($value, 0, 500, '…', 'UTF-8'));
+}
+
+/**
+ * Return the lock owner when another user has locked the resource.
+ *
+ * @param array $resource Current resource data.
+ * @return int Lock owner, or zero when the current user can edit.
+ */
+function collection_sheet_lock_owner(array $resource): int
+{
+    global $userref;
+
+    $owner = (int) ($resource['lock_user'] ?? 0);
+    return $owner > 0 && $owner !== (int) $userref ? $owner : 0;
+}
+
+/**
+ * Authorise access to an inline editor using current permissions, membership and lock state.
+ *
+ * @param array $resources Visible collection resources keyed by reference.
+ * @param int $resource Resource reference.
+ * @param int $field Metadata field reference.
+ * @return array HTTP status with the field and resource on success, or a message on denial.
+ */
+function get_collection_sheet_editor(array $resources, int $resource, int $field): array
+{
+    global $lang;
+
+    $current = isset($resources[$resource]) ? get_resource_data($resource, false) : false;
+    if (!$current || !collection_sheet_resource_editable($current)) {
+        return ['status' => 403, 'message' => $lang['sheet_resource_unavailable']];
+    }
+    $owner = collection_sheet_lock_owner($current);
+    if ($owner > 0) {
+        return ['status' => 403, 'message' => get_resource_lock_message($owner)];
+    }
+    $metadata = get_collection_sheet_fields($resource, $field)[$field] ?? null;
+    if (!$metadata || !$metadata['editable']) {
+        return ['status' => 403, 'message' => $lang['sheet_cell_unavailable']];
+    }
+    return ['status' => 200, 'resource' => $current, 'field' => $metadata];
+}
+
+/**
+ * Save the submitted sheet cell through the standard metadata save pipeline.
+ *
+ * Reads the submitted resource, field, value and checksum from the request.
+ * Returns response data without emitting output.
+ *
+ * @param array $resources Editable resource data arrays for the collection.
+ *
+ * @return array{status: int, data: array{errors: array, checksum?: string, preview?: string}} HTTP status and JSON response data.
+ */
+function save_collection_sheet_cell(array $resources): array
+{
+    global $lang;
+
+    $resource = (int) getval('resource', 0, true);
+    $field = (int) getval('field', 0, true);
+    $editor = get_collection_sheet_editor($resources, $resource, $field);
+    if ($editor['status'] !== 200) {
+        return ['status' => $editor['status'], 'data' => ['errors' => [$editor['message']]]];
+    }
+    $metadata = $editor['field'];
+    // Pass only this cell to the standard editor's save pipeline.
+    $prefix = 'field_' . $field;
+    $keys = [$prefix, $prefix . '_checksum', $prefix . '-y', $prefix . '-m', $prefix . '-d', $prefix . '-h', $prefix . '-i'];
+    if ((int) $metadata['type'] === FIELD_TYPE_DATE_RANGE) {
+        foreach (['_start-y', '_start-m', '_start-d', '_end-y', '_end-m', '_end-d', '_edtf'] as $suffix) {
+            $keys[] = $prefix . $suffix;
+        }
+    }
+    if (getval($prefix . '_checksum', '') === '') {
+        return ['status' => 400, 'data' => ['errors' => [$lang['save-conflict-error']]]];
+    }
+    global $ref, $use, $display_check_data;
+    $previous = [$_POST, $ref, $use, $GLOBALS['resource'] ?? null, $display_check_data];
+    try {
+        $nodes = getval('nodes', [], false, 'is_array');
+        $_POST = array_intersect_key($_POST, array_flip($keys));
+        $_POST['nodes'] = [$field => $nodes[$field] ?? ''];
+        $_POST[$prefix . '_displayed'] = 'block';
+        $ref = $use = $resource;
+        $GLOBALS['resource'] = $editor['resource'];
+        $display_check_data = null;
+        $errors = save_resource_data($resource, false, $field, true);
+    } finally {
+        [$_POST, $ref, $use, $GLOBALS['resource'], $display_check_data] = $previous;
+    }
+    $saved = get_collection_sheet_fields($resource, $field)[$field] ?? $metadata;
+    return ['status' => 200, 'data' => [
+        'errors' => is_array($errors) ? $errors : [],
+        'checksum' => $saved['checksum'],
+        'preview' => collection_sheet_field_preview($saved),
+    ]];
+}
+
+/**
+ * Identify the collection resources that match a field's configured resource types.
+ *
+ * @param array $resources Current resource records keyed by reference.
+ * @param array $field Field metadata from get_collection_sheet_fields().
+ * @return array Matching resource records with their original keys.
+ */
+function collection_sheet_field_resources(array $resources, array $field): array
+{
+    if ($field['global']) {
+        return $resources;
+    }
+    $types = array_fill_keys(explode(',', $field['resource_types']), true);
+    return array_filter($resources, static fn(array $resource): bool => isset($types[$resource['resource_type']]));
+}
+
+/**
+ * Copy a saved sheet field to the other collection resources of applicable types.
+ * Preflight permissions and field availability before making changes.
+ * Unlike save_resource_data_multi(), this copies one persisted cell and checks each target's
+ * display conditions and checksum through save_resource_data() rather than applying batch edit modes.
+ */
+function set_collection_sheet_field_for_all(int $collection, array $resources): array
+{
+    global $lang, $FIXED_LIST_FIELD_TYPES, $DATE_FIELD_TYPES;
+
+    $source = (int) getval('resource', 0, true);
+    $field = (int) getval('field', 0, true);
+    $prefix = 'field_' . $field;
+    $source_checksum = getval($prefix . '_checksum', '');
+    $member_count = get_collection_resources($collection, count_only: true);
+    if ($member_count > COLLECTION_SHEET_MAX_BULK) {
+        $message = str_replace('[count]', (string) COLLECTION_SHEET_MAX_BULK, $lang['sheet_bulk_limit']);
+        return ['status' => 403, 'data' => ['errors' => [$message]]];
+    }
+    $resource_refs = array_column($resources, 'ref');
+    if (
+        !isset($resources[$source])
+        || count($resource_refs) !== $member_count
+        || get_collection_resources($collection, $resource_refs, count_only: true) !== $member_count
+    ) {
+        return ['status' => 403, 'data' => ['errors' => [$lang['sheet_bulk_unavailable']]]];
+    }
+
+    $editor = get_collection_sheet_editor($resources, $source, $field);
+    if ($editor['status'] !== 200) {
+        return ['status' => $editor['status'], 'data' => ['errors' => [$editor['message']]]];
+    }
+    $metadata = $editor['field'];
+    $current_resources = get_resource_data_batch($resource_refs);
+    if (count($current_resources) !== $member_count) {
+        return ['status' => 403, 'data' => ['errors' => [$lang['sheet_bulk_unavailable']]]];
+    }
+    $targets = collection_sheet_field_resources($current_resources, $metadata);
+    unset($targets[$source]);
+    if ($targets === []) {
+        return ['status' => 400, 'data' => ['errors' => [$lang['sheet_bulk_no_targets']]]];
+    }
+
+    $locks = [];
+    foreach ($targets as $ref => $resource) {
+        if (!collection_sheet_resource_editable($resource)) {
+            return ['status' => 403, 'data' => ['errors' => [$lang['sheet_bulk_unavailable']]]];
+        }
+        if (collection_sheet_lock_owner($resource)) {
+            $locks[] = $ref;
+        }
+    }
+    if ($locks !== []) {
+        $message = strtr($lang['sheet_locked_resources'], [
+            '[count]' => (string) count($locks),
+            '[refs]' => implode(', ', array_slice($locks, 0, 20)),
+        ]);
+        if (count($locks) > 20) {
+            $message .= ' ' . str_replace('[count]', (string) (count($locks) - 20), $lang['sheet_more_locked']);
+        }
+        return ['status' => 403, 'data' => ['errors' => [$message]]];
+    }
+
+    $checksums = [];
+    foreach (array_keys($targets) as $ref) {
+        $target = get_collection_sheet_fields($ref, $field)[$field] ?? null;
+        if (!$target || !$target['editable']) {
+            $message = str_replace('[resource]', (string) $ref, $lang['sheet_bulk_field_unavailable']);
+            return ['status' => 403, 'data' => ['errors' => [$message]]];
+        }
+        $checksums[$ref] = $target['checksum'];
+    }
+    if ($source_checksum === '' || $source_checksum !== $metadata['checksum']) {
+        return ['status' => 409, 'data' => ['errors' => [$lang['save-conflict-error']]]];
+    }
+
+    // Read the persisted source value, rather than trusting a value supplied by the browser.
+    $values = [$prefix => (string) ($metadata['value'] ?? '')];
+    if (in_array($metadata['type'], $FIXED_LIST_FIELD_TYPES)) {
+        $values['nodes'] = [$field => get_resource_nodes($source, $field)];
+    } elseif ((int) $metadata['type'] === FIELD_TYPE_DATE_RANGE) {
+        $dates = array_map('trim', explode(',', $values[$prefix]));
+        sort($dates, SORT_STRING);
+        foreach (['_start', '_end'] as $index => $bound) {
+            $parts = explode('-', $dates[$index] ?? '');
+            foreach (['y', 'm', 'd'] as $offset => $part) {
+                $values[$prefix . $bound . '-' . $part] = $parts[$offset] ?? '';
+            }
+        }
+    } elseif (in_array($metadata['type'], $DATE_FIELD_TYPES)) {
+        $parts = preg_split('/[- :]/', ltrim($values[$prefix], '-'));
+        if (str_starts_with($values[$prefix], '-')) {
+            $parts[0] = '-' . $parts[0];
+        }
+        foreach (['y', 'm', 'd', 'h', 'i'] as $index => $part) {
+            $values[$prefix . '-' . $part] = $parts[$index] ?? '';
+        }
+    }
+
+    $original_post = $_POST;
+    $errors = [];
+    try {
+        foreach ($checksums as $resource => $checksum) {
+            $_POST = $values + ['resource' => $resource, 'field' => $field, $prefix . '_checksum' => $checksum];
+            $response = save_collection_sheet_cell($resources);
+            foreach ($response['data']['errors'] as $error) {
+                $errors[] = $resource . ': ' . $error;
+            }
+        }
+    } finally {
+        $_POST = $original_post;
+    }
+    return ['status' => 200, 'data' => ['errors' => $errors]];
+}
+
+/**
+ * Resolve a standard preview for the sheet's thumbnail hover, using view-page watermark rules.
+ *
+ * @param array $resource Resource data for a visible sheet row.
+ * @return string The preview URL, or an empty string if unavailable to the viewer.
+ */
+function get_collection_sheet_hover_preview(array $resource): string
+{
+    global $access, $pagename;
+
+    $previous_access = $access;
+    $previous_pagename = $pagename;
+    $access = get_resource_access($resource);
+    $pagename = 'view';
+    try {
+        $preview = get_resource_preview($resource, ['pre'], $access, try_pulled_resource: false);
+        return $preview['url'] ?? '';
+    } finally {
+        $access = $previous_access;
+        $pagename = $previous_pagename;
+    }
+}
+
+/**
+ * Prepare sheet rows, ordered metadata columns and thumbnails for rendering.
+ *
+ * @param array $resources Editable resource data arrays for the collection.
+ * @param int   $offset    Index of the first resource to display; negative values are treated as zero.
+ * @param int|null $page_size Maximum number of resource rows to display; null uses the configured sheet page size.
+ *
+ * @return array Sheet rows, columns, bulk counts, thumbnail and preview URLs, locks and pagination settings.
+ */
+function get_collection_sheet_data(array $resources, int $offset, ?int $page_size = null): array
+{
+    global $view_title_field, $tabs_on_edit, $collection_sheet_page_size;
+
+    $page_size = min(COLLECTION_SHEET_MAX_PAGE_SIZE, max(1, $page_size ?? (int) $collection_sheet_page_size));
+    $totalpages = max(1, (int) ceil(count($resources) / $page_size));
+    $offset = min((int) floor(max(0, $offset) / $page_size), $totalpages - 1) * $page_size;
+    $pager = [
+        'offset' => $offset,
+        'per_page' => $page_size,
+        'current' => (int) ($offset / $page_size) + 1,
+        'total' => $totalpages,
+        'previous' => $offset > 0 ? $offset - $page_size : null,
+        'next' => $offset + $page_size < count($resources) ? $offset + $page_size : null,
+    ];
+    $rows = [];
+    $columns = [];
+    $column_fields = [];
+    $thumbnails = [];
+    $hover_previews = [];
+    $locks = [];
+    $lock_messages = [];
+    $page_resources = array_slice($resources, $offset, $page_size);
+    $current_resources = get_resource_data_batch(array_column($page_resources, 'ref'));
+    foreach ($page_resources as $resource) {
+        $ref = (int) $resource['ref'];
+        if (!isset($current_resources[$ref])) {
+            continue;
+        }
+        $preview = get_resource_preview($current_resources[$ref], ['thm']);
+        $thumbnails[$ref] = $preview['url'] ?? '';
+        if ($thumbnails[$ref] !== '') {
+            $hover_previews[$ref] = get_collection_sheet_hover_preview($current_resources[$ref]);
+        }
+        $owner = collection_sheet_lock_owner($current_resources[$ref]);
+        if ($owner > 0) {
+            $lock_messages[$owner] ??= get_resource_lock_message($owner);
+            $locks[$ref] = $lock_messages[$owner];
+        }
+        $cells = $owner === 0 ? get_collection_sheet_fields($ref, preview: true) : [];
+        foreach ($cells as $id => $field) {
+            $columns[$id] = $field['title'];
+            $column_fields[$id] = $field;
+        }
+        $rows[$resource['ref']] = $cells;
+    }
+    // Match the editor's configured tab and field order across all resource types,
+    // with the configured title field promoted to the first metadata column.
+    $tab_order = array_flip(array_keys(get_tab_name_options()));
+    uksort($columns, static function ($left, $right) use ($column_fields, $tab_order, $view_title_field, $tabs_on_edit) {
+        $sort_key = static function ($id) use ($column_fields, $tab_order, $view_title_field, $tabs_on_edit) {
+            $field = $column_fields[$id];
+            $tab = (int) ($field['tab'] ?? 1) ?: 1;
+            return [
+                (int) $id === (int) $view_title_field ? 0 : 1,
+                $tabs_on_edit ? ($tab_order[$tab] ?? $tab_order[1] ?? 0) : 0,
+                $tabs_on_edit ? 0 : -(int) $field['global'],
+                (int) $field['order_by'],
+                (int) $id,
+            ];
+        };
+        return $sort_key($left) <=> $sort_key($right);
+    });
+    $bulk_counts = [];
+    if (count($resources) <= COLLECTION_SHEET_MAX_BULK) {
+        foreach ($column_fields as $id => $field) {
+            if ($field['editable']) {
+                $bulk_counts[$id] = count(collection_sheet_field_resources($resources, $field));
+            }
+        }
+    }
+    return [
+        'rows' => $rows,
+        'columns' => $columns,
+        'bulk_counts' => $bulk_counts,
+        'thumbnails' => $thumbnails,
+        'hover_previews' => $hover_previews,
+        'locks' => $locks,
+        'pager' => $pager,
     ];
 }
 

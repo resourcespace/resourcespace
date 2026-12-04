@@ -13,20 +13,27 @@ global $valid_ai_field_types;
  * 
  */
 function HookOpenai_gptAllModifyresourcetypefieldcolumns($fieldcolumns)
-    {
+{
     global $lang, $valid_ai_field_types, $ref;
-    
-    $fielddata=get_resource_type_field($ref);
-    if(in_array($fielddata["type"],$valid_ai_field_types))
-        {
-        $addcolumns = [
-            'openai_gpt_prompt'        => array($lang['property-openai_gpt_prompt'],'',2,0),
-            'openai_gpt_input_field'   => array($lang['property-openai_gpt_input_field'],'',0,0),
-            ];    
-        return array_merge($fieldcolumns,$addcolumns);
-        }
-    return false;
+
+    $field = get_resource_type_field($ref);
+    if (!$field || !in_array($field['type'], $valid_ai_field_types)) {
+        return false;
     }
+
+    $ai_columns = [
+        'openai_gpt_prompt' => [$lang['property-openai_gpt_prompt'], '', 2, 0],
+        'openai_gpt_input_field' => [$lang['property-openai_gpt_input_field'], '', 0, 0],
+    ];
+    if (openai_gpt_image_search_available()) {
+        $ai_columns['openai_gpt_image_search'] = [
+            $lang['openai_gpt_image_search'], $lang['openai_gpt_image_search_help'], 1, 0,
+        ];
+    }
+
+    $position = array_search('read_only', array_keys($fieldcolumns), true) + 1;
+    return array_slice($fieldcolumns, 0, $position) + $ai_columns + array_slice($fieldcolumns, $position);
+}
 
 /**
  * Alter rendering of the new columns on the metadata field editing page

@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const dependencies = require('../package.json').dependencies;
 
 /**
  * Copy file/directory.
@@ -132,9 +133,14 @@ function globToRegExp(glob) {
 
 // Map sources to /lib (our explicit dependency contract)
 const files = [
-    { src: 'node_modules/jquery/dist/jquery.min.js', dest: 'lib/js/jquery-3.6.0.min.js' },
+    { src: 'node_modules/jquery/dist/jquery.min.js', dest: `lib/js/jquery-${dependencies.jquery}.min.js` },
     { src: 'node_modules/jquery/LICENSE.txt', dest: 'documentation/licenses/jquery.txt' },
-    { src: 'node_modules/jquery-ui/dist/jquery-ui.min.js', dest: 'lib/js/jquery-ui-1.13.2.min.js' },
+    { src: 'node_modules/jquery-ui/dist/jquery-ui.min.js', dest: `lib/js/jquery-ui-${dependencies['jquery-ui']}.min.js` },
+    {
+        src: 'node_modules/jquery-ui/dist/themes/smoothness',
+        dest: 'css/smoothness',
+        filter: { patterns: ['jquery-ui*.css', 'images/**'] }
+    },
     { src: 'node_modules/jquery-ui/LICENSE.txt', dest: 'documentation/licenses/jquery-ui.txt' },
     { src: 'node_modules/jquery-ui-touch-punch/jquery.ui.touch-punch.min.js', dest: 'lib/js/jquery.ui.touch-punch.min.js' },
     { src: 'node_modules/capslockstate-jquery-plugin#1.2.1/src/jquery.capslockstate.js', dest: 'lib/js/jquery.capslockstate.js' },
@@ -148,18 +154,6 @@ const files = [
         filter: { patterns: ['**/*.min.js', 'themes/**'] }
     },
     { src: 'node_modules/jstree/LICENSE-MIT', dest: 'documentation/licenses/jstree.txt' },
-    {
-        src: 'node_modules/chosen-js',
-        dest: 'lib/chosen',
-        filter: {
-            patterns: [
-                '**/*.png',
-                '**/*.min.*',
-                '!**/*proto.min.js',
-            ]
-        }
-    },
-    { src: 'node_modules/chosen-js/LICENSE.md', dest: 'documentation/licenses/chosen.txt' },
     { src: 'node_modules/dompurify/dist/purify.min.js', dest: 'lib/js/purify.min.js' },
     { src: 'node_modules/dompurify/dist/purify.min.js.map', dest: 'lib/js/purify.min.js.map' }, // not versioned, only helps devs
     { src: 'node_modules/dompurify/LICENSE', dest: 'documentation/licenses/DOMPurify.txt' },
@@ -271,11 +265,9 @@ const files = [
         dest: 'lib/leaflet_plugins/leaflet-markercluster-1.4.1',
         filter: { patterns: ['dist/leaflet.markercluster.js*', 'dist/*.css', 'MIT-LICENCE.txt'] }
     },
-    {
-        src: 'node_modules/jcrop',
-        dest: 'plugins/transform/lib/jcrop',
-        filter: { patterns: ['css/*.gif', 'css/*.min.css', 'js/jquery.Jcrop.min.js', 'MIT-LICENSE.txt'] }
-    },
+    { src: 'node_modules/cropperjs/dist/cropper.min.js', dest: 'plugins/transform/lib/cropper/cropper.min.js' },
+    { src: 'node_modules/cropperjs/dist/cropper.min.css', dest: 'plugins/transform/lib/cropper/cropper.min.css' },
+    { src: 'node_modules/cropperjs/LICENSE', dest: 'plugins/transform/licenses/cropperjs.txt' },
     { src: 'node_modules/select2/dist/js/select2.min.js', dest: 'lib/select2/select2.min.js' }, 
     { src: 'node_modules/select2/dist/css/select2.min.css', dest: 'lib/select2/select2.min.css' }, 
     { src: 'node_modules/select2/LICENSE.md', dest: 'lib/select2/LICENSE.md' }, 

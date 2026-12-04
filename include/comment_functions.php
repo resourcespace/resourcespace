@@ -521,10 +521,13 @@ function comments_notify_tagged($comment, $from_user, $resource = null, $collect
  * @param  int    $ref               Resource or collection ID.
  * @param  bool   $collection_mode   True if the $ref provided is a collection ID. False if $ref providing resource ID (default)
  * 
+ * @param int|null $limit Maximum number of comments, or null for the complete discussion.
+ * @param int $offset First comment to return when paginating.
+ * @param bool $omit_hidden Exclude removed messages while retaining their visible replies.
  * @return array  Array of comments sorted per $comments_flat_view. Empty array if user doesn't have permission to
  *                to view comments.
  */
-function get_comments_by_ref(int $ref, bool $collection_mode = false): array
+function get_comments_by_ref(int $ref, bool $collection_mode = false, ?int $limit = null, int $offset = 0, bool $omit_hidden = false): array
 {
     if (get_resource_access($ref) === RESOURCE_ACCESS_CONFIDENTIAL) {
         return array();
@@ -542,8 +545,11 @@ function get_comments_by_ref(int $ref, bool $collection_mode = false): array
     $sql_where = $collection_mode ? "c.collection_ref = ?" : "c.resource_ref = ?";
     $sql_values_where = array("i", $ref);
 
+    $page_sql = $limit === null ? '' : ' LIMIT ?, ?';
+    $page_params = $limit === null ? [] : ['i', $offset, 'i', $limit];
     if ($comments_flat_view) {
-        return ps_query("SELECT {$sql_columns}, 0 AS 'level' FROM {$sql_from} WHERE {$sql_where} ORDER BY c.created DESC", array_merge($sql_columns_values, $sql_values_where));
+        $sql_where .= $omit_hidden ? ' AND COALESCE(c.hide, 0) = 0' : '';
+        return ps_query("SELECT {$sql_columns}, 0 AS 'level' FROM {$sql_from} WHERE {$sql_where} ORDER BY c.created DESC, c.ref DESC{$page_sql}", array_merge($sql_columns_values, $sql_values_where, $page_params));
     }
 
     $comments_cte = "WITH RECURSIVE tree AS (
@@ -564,9 +570,9 @@ function get_comments_by_ref(int $ref, bool $collection_mode = false): array
     )
 
     SELECT ref, ref_parent, annotation, hide, created, body, website_url, email, username, user_ref, profile_image, responseToDateTime, `name`, responseToName, `level`
-    FROM tree ORDER BY `path` ASC, ref ASC;";
+    FROM tree " . ($omit_hidden ? "WHERE COALESCE(hide, 0) = 0 " : "") . "ORDER BY `path` ASC, ref ASC{$page_sql}";
 
-    return ps_query($comments_cte, array_merge($sql_columns_values, $sql_values_where, $sql_columns_values, array('i', $comments_responses_max_level)));
+    return ps_query($comments_cte, array_merge($sql_columns_values, $sql_values_where, $sql_columns_values, array('i', $comments_responses_max_level), $page_params));
 }
 
 

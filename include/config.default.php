@@ -1029,6 +1029,12 @@ $default_sort_direction = "DESC";
 // this is set to 'collection'
 $default_collection_sort = 'collection';
 
+// Number of resource rows per page when editing a collection as a sheet.
+$collection_sheet_page_size = 200;
+
+// Collections with more resources will not offer Edit as sheet.
+$collection_sheet_max_resources = 1000;
+
 // Options for number of results to display per page:
 $results_display_array = array(24, 48, 72, 120, 240);
 
@@ -1759,6 +1765,9 @@ $resource_type_extension_mapping = array(
 // Upload files first, then let users edit metadata and approve the resulting resources.
 $upload_then_edit = false;
 
+// Review eligible batches of uploaded resources in the collection sheet.
+$upload_review_in_sheet = true;
+
 // New upload mode that focuses on getting files into the filestore, then working off a queue for further processing
 // (metadata extract, preview creation, etc). requires $offline_job_queue=true;
 $upload_then_process = false;
@@ -2108,6 +2117,9 @@ $csv_export_add_original_size_url_column = false;
 // Maximum number of resources beyond which a CSV metadata export will force an offline job to be created (provided
 // that $offline_job_queue==true) Optional periodic report size parameters
 $metadata_export_offline_limit = 10000;
+// Maximum matching log entries for an immediate CSV download. Larger exports require the offline job queue.
+// Set to zero to queue every nonempty export.
+$log_export_offline_limit = 100000;
 
 // =============================================================================
 // Resource view, related resources and ratings
@@ -3095,6 +3107,16 @@ $api_log_excluded_usernames = [];
 // Number of hours before the access key for a URL obtained by the API call get_resource_path() expires. WARNING: This
 // should ideally not be set to an excessively high value in order to improve system security.
 $api_resource_path_expiry_hours = 24;
+
+// Optional OAuth client allowlist. An empty list enables public client metadata discovery when remote APIs are enabled.
+$mcp_clients = [];
+// Fixed-list fields available for MCP option discovery and filtering.
+// Null uses all visible, advanced-search fixed-list fields. An empty list disables option discovery.
+$mcp_search_filter_fields = null;
+// Optional field holding the indexed duration of an audio or video asset.
+$mcp_duration_field = null;
+// Metadata fields containing recorded licence, credit or expiry information.
+$mcp_rights_fields = [];
 
 // Allowlist of external services to give a user's API credentials to Each "url" can be a single URL (used
 // automatically) or an array of allowed callback URLs. For an array, callers must pass a "url" parameter to

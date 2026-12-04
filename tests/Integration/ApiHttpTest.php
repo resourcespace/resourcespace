@@ -225,4 +225,16 @@ it('uses the API URL and key displayed in the user profile to retrieve a resourc
     $result = $server->request(parse_url($endpoint, PHP_URL_PATH) . 'index.php?' . $query . '&sign=' . hash('sha256', $key . $query));
     expect($result['status'])->toBe(200)
         ->and((int) json_decode($result['body'], true, flags: JSON_THROW_ON_ERROR)['ref'])->toBe($ref);
+
+    $admin = '/pages/admin/admin_home.php';
+    $enabled = $server->request($admin, headers: $headers);
+    expect($enabled['status'])->toBe(200)->and($enabled['body'])->toContain('pages/api_test.php');
+    $server->configure(['baseurl' => $server->url, 'enable_remote_apis' => false, 'session_autologout' => false]);
+    $disabled = $server->request($admin, headers: $headers);
+    $profile = $server->request('/pages/user/user_profile_edit.php', headers: $headers);
+    expect($disabled['status'])->toBe(200)->and($disabled['body'])->not->toContain('pages/api_test.php')
+        ->and($profile['status'])->toBe(200);
+    // Compare booleans so diagnostics cannot print the key or the response containing it.
+    expect(str_contains($profile['body'], $key))->toBeFalse()
+        ->and(str_contains($profile['body'], 'class="show-hidden-btn"'))->toBeFalse();
 });

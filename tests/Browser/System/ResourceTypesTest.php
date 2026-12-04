@@ -145,14 +145,14 @@ test('the uploader accepts allowed resource type files and rejects other formats
     $jpg = testFixture('Images/image_1.jpg');
     $browser->openAndWaitFor($replacement_url($accepted), '.uppy-Dashboard');
     $file_input = '.uppy-Dashboard input[type=file]';
-    $page->page()->locator($file_input)->first()->setInputFiles($jpg);
+    $browser->addFileToUppy($jpg, $file_input);
     $page->assertScript('uppy.getFiles().length', 1);
     $browser->uploadAndWaitFor('#ResourceDownloadOptions');
     $original = get_resource_path($accepted, true, '', false, 'jpg');
     expect(hash_file('sha256', $original))->toBe(hash_file('sha256', $jpg));
 
     $browser->openAndWaitFor($replacement_url($rejected), '.uppy-Dashboard');
-    $page->page()->locator($file_input)->first()->setInputFiles(testFixture('Videos/short_5seconds.mp4'));
+    $browser->addFileToUppy(testFixture('Videos/short_5seconds.mp4'), $file_input);
     $page->click(UiElementSelector::UppyActionUploadButton->value);
     $page->assertScript('document.querySelector("#upload_log").value.includes("Invalid file type")');
     expect(get_resource_data($rejected, false)['file_extension'])->toBeEmpty();

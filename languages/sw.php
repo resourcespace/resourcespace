@@ -3402,3 +3402,52 @@ $lang['processing_created_preview'] = 'Rasilimali [resource]: Imetengeneza mapit
 
 $lang['contact_sheet_pdf_failed'] = 'Haikuweza kutengeneza karatasi ya mawasiliano, Tafadhali wasiliana na msimamizi wa mfumo wako.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Mipangilio yote';
+
+$lang['job_filter_active_and_failed'] = 'Inayoendelea na iliyoshindikana';
+$lang['download_log_csv'] = 'Pakua CSV';
+$lang['log_export_ready'] = 'Usafirishaji wako wa kumbukumbu uko tayari kupakuliwa.';
+$lang['log_export_access_changed'] = 'Usafirishaji wa kumbukumbu [jobnumber] umeacha kwa sababu akaunti yako au ruhusa za kumbukumbu zimebadilika. Omba usafirishaji mpya ikiwa bado una ruhusa.';
+$lang['log_export_worker_account'] = 'Usafirishaji wa kumbukumbu [jobnumber] umefaulu kwa sababu mfanyakazi alitumia akaunti tofauti na seva ya wavuti. Muombe msimamizi kuendesha mfanyakazi kama akaunti ya huduma ya wavuti.';
+$lang['log_export_file_unreadable'] = 'CSV ya usafirishaji wa kumbukumbu [jobnumber] ipo, lakini seva ya wavuti haiwezi kuisoma. Muombe msimamizi kuangalia umiliki na ruhusa zake.';
+$lang['log_export_storage_failed'] = 'Usafirishaji wa kumbukumbu [jobnumber] umefaulu kwa sababu mfanyakazi hakuweza kuunda CSV katika saraka ya kupakua. Muombe msimamizi kuangalia ruhusa za kuandika na kuendesha mfanyakazi kama akaunti ya huduma ya wavuti.';
+$lang['log_export_failed'] = 'Usafirishaji wa kumbukumbu haukuweza kuandaliwa.';
+$lang['log_export_limit'] = 'Usafirishaji huu unazidi kikomo cha kupakua mara moja. Chagua kipindi kifupi cha tarehe au muombe msimamizi kuwezesha kazi za nyuma.';
+$lang['log_export_dates'] = 'Ingiza kipindi halali cha tarehe. Tarehe ya mwisho lazima iwe sawa au baada ya tarehe ya kuanza.';
+
+$lang['sheet_no_editable_resources'] = 'Hakuna rasilimali unazoweza kuhariri katika mkusanyiko huu.';
+$lang['sheet_limit'] = 'Mkusanyiko huu unazidi kikomo cha Hariri kama karatasi cha [count]. Tumia Hariri rasilimali zote inapopatikana.';
+$lang['sheet_bulk_limit'] = 'Weka kwa wote huunga mkusanyiko wa rasilimali hadi [count]. Kwa mikusanyiko mikubwa zaidi, tumia Hariri rasilimali zote inapopatikana.';
+$lang['sheet_bulk_unavailable'] = 'Weka kwa wote inahitaji ruhusa ya kuhariri kila rasilimali katika mkusanyiko.';
+$lang['sheet_bulk_no_targets'] = 'Hakuna rasilimali nyingine katika mkusanyiko huu inayotumia uwanja huu.';
+$lang['sheet_bulk_field_unavailable'] = 'Uwanja huu hauwezi kuhaririwa kwenye rasilimali [resource].';
+$lang['sheet_locked_resources'] = 'Rasilimali zimefungwa na watumiaji wengine ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Rasilimali za ziada zilizofungwa: [count].';
+$lang['sheet_bulk_saving'] = 'Inasasisha mkusanyiko. Tafadhali subiri rasilimali zote kushughulikiwa.';
+$lang['sheet_cell_unavailable'] = 'Uwanja huu hauwezi kuhaririwa kwa rasilimali hii.';
+$lang['sheet_resource_unavailable'] = 'Rasilimali hii haiwezi kuhaririwa kutoka kwenye karatasi hii.';
+$lang['sheet_read_only'] = 'Uhariri haupatikani wakati mfumo uko katika hali ya kusoma tu.';
+$lang['sheet_finish_upload_review'] = 'Maliza kupitia upakiaji';
+$lang['sheet_review_one_at_a_time'] = 'Pitia rasilimali moja kwa wakati';
+$lang['sheet_edit_field'] = 'Hariri [field] kwenye rasilimali [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Hariri [field] kwenye rasilimali [resource] kwenye kichupo kipya';
+$lang['sheet_saving'] = 'Inahifadhi…';
+$lang['sheet_saved'] = 'Imehifadhiwa';
+$lang['sheet_set_all'] = 'Weka kwa wote?';
+$lang['sheet_set_all_confirm_single'] = 'Badilisha thamani iliyopo kwenye rasilimali 1 nyingine inayotumia uwanja huu?';
+$lang['sheet_set_all_confirm'] = 'Badilisha thamani iliyopo kwenye rasilimali [count] nyingine zinazotumia uwanja huu, ikiwa ni pamoja na zile kwenye kurasa nyingine?';
+$lang['sheet_set_all_complete'] = 'Uwanja umeboreshwa kwenye rasilimali zote zinazolingana katika mkusanyiko.';
+$lang['sheet_failed'] = 'Haikuokolewa. Angalia thamani na jaribu tena.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Kagua kundi zilizopakuliwa katika Hariri kama jedwali';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Inatumika wakati metadata inaongezwa baada ya kupakia. Rasilimali moja moja na makundi yaliyo juu ya kikomo cha Hariri kama jedwali hufunguliwa katika mhariri wa kawaida.';
+$lang['edit_as_sheet'] = 'Hariri kama jedwali';
+$lang['systemconfig_collection_sheet_page_size'] = 'Ukubwa wa ukurasa wa Hariri kama jedwali (rasilimali)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Ukubwa wa mkusanyiko wa juu kwa Hariri kama jedwali';
+$lang['sheet_skipped'] = 'Rasilimali zimeachwa nje kwa sababu haziwezi kuhaririwa au kuonyeshwa: [count].';
+
+$lang['mcp_consent_title'] = 'Unganisha na ResourceSpace';
+$lang['mcp_client_identity'] = 'Utambulisho wa mteja:';
+$lang['mcp_redirect_host'] = 'Rudi kwa:';
+$lang['mcp_consent_text'] = 'Ruhusu %client kutafuta, kuona metadata na kupakua asili na mbadala kwa kutumia ruhusa zako za ResourceSpace?';

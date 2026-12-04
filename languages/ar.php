@@ -3493,3 +3493,51 @@ $lang['processing_created_preview'] = 'المورد [resource]: تم إنشاء 
 
 $lang['contact_sheet_pdf_failed'] = 'تعذر إنشاء ورقة الاتصال، يرجى الاتصال بمسؤول النظام الخاص بك.';
 $lang['language-te'] = 'تيلجو';
+
+$lang['all_configuration'] = 'كل التكوين';
+
+$lang['job_filter_active_and_failed'] = 'نشط وفشل';
+$lang['download_log_csv'] = 'تحميل CSV';
+$lang['log_export_ready'] = 'تصدير السجل الخاص بك جاهز للتحميل.';
+$lang['log_export_access_changed'] = 'توقف تصدير السجل [jobnumber] لأن حسابك أو أذونات السجل تغيرت. اطلب تصديرًا جديدًا إذا كنت لا تزال تملك الوصول.';
+$lang['log_export_worker_account'] = 'فشل تصدير السجل [jobnumber] لأن العامل استخدم حسابًا مختلفًا عن خادم الويب. اطلب من المسؤول تشغيل العامل كحساب خدمة الويب.';
+$lang['log_export_file_unreadable'] = 'ملف CSV لتصدير السجل [jobnumber] موجود، لكن خادم الويب لا يمكنه قراءته. اطلب من المسؤول التحقق من الملكية والأذونات.';
+$lang['log_export_storage_failed'] = 'فشل تصدير السجل [jobnumber] لأن العامل لم يتمكن من إنشاء CSV في دليل التنزيل. اطلب من المسؤول التحقق من صلاحيات الكتابة وتشغيل العامل كحساب خدمة الويب.';
+$lang['log_export_failed'] = 'تعذر إعداد تصدير السجل.';
+$lang['log_export_limit'] = 'هذا التصدير يتجاوز حد التنزيل الفوري. اختر نطاق تاريخ أقصر أو اطلب من المسؤول تمكين الوظائف الخلفية.';
+$lang['log_export_dates'] = 'أدخل نطاق تاريخ صالح. يجب أن يكون تاريخ الانتهاء في نفس يوم أو بعد تاريخ البدء.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'مراجعة الدُفعات المُحمّلة في التحرير كجدول';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'يُطبق عند إضافة بيانات وصفية بعد التحميل. الموارد الفردية والدُفعات التي تتجاوز حد التحرير كجدول تُفتح في المحرر القياسي.';
+$lang['edit_as_sheet'] = 'تحرير كجدول';
+$lang['systemconfig_collection_sheet_page_size'] = 'حجم صفحة التحرير كجدول (الموارد)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'الحد الأقصى لحجم المجموعة للتحرير كجدول';
+$lang['sheet_skipped'] = 'تم استبعاد الموارد لأنها لا يمكن تحريرها أو عرضها: [count].';
+$lang['sheet_no_editable_resources'] = 'لا توجد موارد يمكنك تحريرها في هذه المجموعة.';
+$lang['sheet_limit'] = 'تتجاوز هذه المجموعة حد التحرير كجدول وهو [count]. استخدم تحرير كل الموارد عند التوفر.';
+$lang['sheet_bulk_limit'] = 'الإعداد للجميع يدعم المجموعات التي تصل إلى [count] موارد. للمجموعات الأكبر، استخدم تحرير كل الموارد عند التوفر.';
+$lang['sheet_bulk_unavailable'] = 'الإعداد للجميع يتطلب صلاحية التحرير لكل مورد في المجموعة.';
+$lang['sheet_bulk_no_targets'] = 'لا توجد موارد أخرى في هذه المجموعة تستخدم هذا الحقل.';
+$lang['sheet_bulk_field_unavailable'] = 'لا يمكن تحرير هذا الحقل على المورد [resource].';
+$lang['sheet_locked_resources'] = 'الموارد المقفلة من قبل مستخدمين آخرين ([count]): [refs].';
+$lang['sheet_more_locked'] = 'موارد مقفلة إضافية: [count].';
+$lang['sheet_bulk_saving'] = 'جارٍ تحديث المجموعة. يرجى الانتظار حتى تتم معالجة جميع الموارد.';
+$lang['sheet_cell_unavailable'] = 'لا يمكن تحرير هذا الحقل لهذا المورد.';
+$lang['sheet_resource_unavailable'] = 'لا يمكن تحرير هذا المورد من هذا الجدول.';
+$lang['sheet_read_only'] = 'التحرير غير متاح أثناء وضع النظام للقراءة فقط.';
+$lang['sheet_finish_upload_review'] = 'إنهاء مراجعة التحميلات';
+$lang['sheet_review_one_at_a_time'] = 'راجع موردًا واحدًا في كل مرة';
+$lang['sheet_edit_field'] = 'تحرير [field] على المورد [resource]';
+$lang['sheet_edit_field_new_tab'] = 'تحرير [field] على المورد [resource] في تبويب جديد';
+$lang['sheet_saving'] = 'جارٍ الحفظ…';
+$lang['sheet_saved'] = 'تم الحفظ';
+$lang['sheet_set_all'] = 'تعيين للجميع؟';
+$lang['sheet_set_all_confirm_single'] = 'هل تستبدل القيمة الحالية على مورد آخر واحد يستخدم هذا الحقل؟';
+$lang['sheet_set_all_confirm'] = 'هل تستبدل القيمة الحالية على [count] موارد أخرى تستخدم هذا الحقل، بما في ذلك أي موارد في صفحات أخرى؟';
+$lang['sheet_set_all_complete'] = 'تم تحديث الحقل على جميع الموارد المطابقة في المجموعة.';
+$lang['sheet_failed'] = 'لم يتم الحفظ. تحقق من القيمة وحاول مرة أخرى.';
+
+$lang['mcp_consent_title'] = 'الاتصال بـ ResourceSpace';
+$lang['mcp_client_identity'] = 'هوية العميل:';
+$lang['mcp_redirect_host'] = 'العودة إلى:';
+$lang['mcp_consent_text'] = 'هل تسمح لـ %client بالبحث، عرض بيانات التعريف وتنزيل النسخ الأصلية والبدائل باستخدام أذونات ResourceSpace الخاصة بك؟';

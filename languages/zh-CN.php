@@ -3478,3 +3478,51 @@ $lang['processing_created_preview'] = '资源 [resource]：已创建预览“[na
 
 $lang['contact_sheet_pdf_failed'] = '无法生成联系单，请联系系统管理员。';
 $lang['language-te'] = '泰卢固语';
+
+$lang['all_configuration'] = '所有配置';
+
+$lang['job_filter_active_and_failed'] = '活动和失败';
+$lang['download_log_csv'] = '下载 CSV';
+$lang['log_export_ready'] = '您的日志导出已准备好下载。';
+$lang['log_export_access_changed'] = '日志导出 [jobnumber] 已停止，因为您的账户或日志权限发生了变化。如果您仍有访问权限，请请求新的导出。';
+$lang['log_export_worker_account'] = '日志导出 [jobnumber] 失败，因为工作进程使用了与网络服务器不同的账户。请管理员以网络服务账户身份运行工作进程。';
+$lang['log_export_file_unreadable'] = '日志导出 [jobnumber] 的 CSV 文件存在，但网络服务器无法读取。请管理员检查其所有权和权限。';
+$lang['log_export_storage_failed'] = '日志导出 [jobnumber] 失败，因为工作进程无法在下载目录中创建 CSV 文件。请管理员检查写入权限，并以网络服务账户身份运行工作进程。';
+$lang['log_export_failed'] = '日志导出无法准备。';
+$lang['log_export_limit'] = '此导出超过即时下载限制。请选择较短的日期范围或请管理员启用后台任务。';
+$lang['log_export_dates'] = '请输入有效的日期范围。结束日期必须在开始日期之后或相同。';
+
+$lang['systemconfig_upload_review_in_sheet'] = '在“以表格编辑”中审核上传批次';
+$lang['systemconfig_upload_review_in_sheet_help'] = '当上传后添加元数据时适用。单个资源和超过“以表格编辑”限制的批次将在标准编辑器中打开。';
+$lang['edit_as_sheet'] = '以表格编辑';
+$lang['systemconfig_collection_sheet_page_size'] = '以表格编辑页面大小（资源数）';
+$lang['systemconfig_collection_sheet_max_resources'] = '以表格编辑的最大收藏夹大小';
+$lang['sheet_skipped'] = '因无法编辑或显示而省略的资源：[count]。';
+$lang['sheet_no_editable_resources'] = '此收藏夹中没有可编辑的资源。';
+$lang['sheet_limit'] = '此收藏夹超过“以表格编辑”限制的 [count]。请在可用时使用“编辑所有资源”。';
+$lang['sheet_bulk_limit'] = '“为所有设置”支持最多 [count] 资源的收藏夹。对于更大的收藏夹，请在可用时使用“编辑所有资源”。';
+$lang['sheet_bulk_unavailable'] = '“为所有设置”需要对收藏夹中的每个资源都有编辑权限。';
+$lang['sheet_bulk_no_targets'] = '此收藏夹中没有其他资源使用此字段。';
+$lang['sheet_bulk_field_unavailable'] = '此字段无法编辑资源 [resource]。';
+$lang['sheet_locked_resources'] = '被其他用户锁定的资源（[count]）：[refs]。';
+$lang['sheet_more_locked'] = '额外锁定的资源：[count]。';
+$lang['sheet_bulk_saving'] = '正在更新收藏夹。请等待所有资源处理完成。';
+$lang['sheet_cell_unavailable'] = '此字段无法编辑此资源。';
+$lang['sheet_resource_unavailable'] = '无法从此表格编辑此资源。';
+$lang['sheet_read_only'] = '系统处于只读模式时无法编辑。';
+$lang['sheet_finish_upload_review'] = '完成上传审核';
+$lang['sheet_review_one_at_a_time'] = '一次审核一个资源';
+$lang['sheet_edit_field'] = '编辑资源 [resource] 的 [field]';
+$lang['sheet_edit_field_new_tab'] = '在新标签页编辑资源 [resource] 的 [field]';
+$lang['sheet_saving'] = '正在保存…';
+$lang['sheet_saved'] = '已保存';
+$lang['sheet_set_all'] = '为所有设置？';
+$lang['sheet_set_all_confirm_single'] = '替换使用此字段的另一个资源上的现有值？';
+$lang['sheet_set_all_confirm'] = '替换使用此字段的其他 [count] 个资源上的现有值，包括其他页面上的？';
+$lang['sheet_set_all_complete'] = '字段已在收藏夹中所有匹配资源上更新。';
+$lang['sheet_failed'] = '未保存。请检查值并重试。';
+
+$lang['mcp_consent_title'] = '连接到 ResourceSpace';
+$lang['mcp_client_identity'] = '客户端身份：';
+$lang['mcp_redirect_host'] = '返回至：';
+$lang['mcp_consent_text'] = '允许 %client 使用您的 ResourceSpace 权限搜索、查看元数据并下载原件及替代文件吗？';

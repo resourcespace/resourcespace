@@ -915,9 +915,6 @@ input[type="number"].NumberSearchWidth {width:80px; margin: 0 10px;}
 .CollectionResourceAlign {width:110px;height:90px;text-align: center;vertical-align: middle;}
 .CollectionPanelShell .nopreview {font-size:60px;}
 
-/* Chosen support - General */
-.chosen-container .chosen-results li {word-wrap: normal;}
-
 /*Right Search Box layout*/
 #SearchBox .PopupCategoryTree {display: none; text-align: left; z-index: 999; padding: 5px; background: none; overflow-x: scroll;}
 
@@ -1241,7 +1238,7 @@ table.TableArray:not(:first-of-type) {margin-top: 5px;}
     background-position: 14px 0;
     background-repeat: repeat-y;
 }
-.node_parent_chosen_selector {
+.node-parent-selector {
     width: 200px;
 }
 
@@ -2121,6 +2118,17 @@ div.video-js {margin:auto;}
     color: initial;
 }
 .DropdownActionsLabel {display:inline-block;}
+
+.JobTable .job-error-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-24);
+    height: var(--space-20);
+    border-radius: var(--space-60);
+    background: var(--colour-feedback-error-default);
+    color: var(--colour-global-white);
+}
 
 /* Messaging */
 span.Pill {
@@ -3776,9 +3784,10 @@ div.slide:not([style]) {
 }
 
 .menu-panel {
-    position: fixed; /* IMPORTANT: we actually position with JS using viewport coords */
-    /* Left is normally managed by JS (see MenuOverlay module) but in this case we want to control its left & right
-    boundaries to make it stretch (while having some "space" on the sides. On bigger screens this is unset. */
+    /* Desktop panels follow their trigger. Responsive panels can override these coordinates. */
+    position: fixed;
+    left: var(--menu-panel-left);
+    top: var(--menu-panel-top);
     right: var(--space-16);
     z-index: 1001; /* On top of the #menu-overlay */
     min-width: 15rem;
@@ -3790,16 +3799,15 @@ div.slide:not([style]) {
     border: 1px solid rgba(0,0,0,.12);
     border-radius: var(--space-4);
     box-shadow: 0 4px 8px 8px rgba(0, 0, 0, 0.10);
-    transform: translateY(-2px);
+    transform: translateY(-12px);
     opacity: 0;
     pointer-events: none;
-    transition: opacity .12s ease, transform .12s ease;
 }
 
-button[data-menu-trigger-close] {
-    position: fixed;
-    right: 16px;
-    z-index: 1001; /* On top of the #menu-overlay */
+#header-container .menu .menu-panel[hidden],
+#admin-menu-panel[hidden],
+.header-search-field #search-filters-panel[hidden] {
+    display: none;
 }
 
 /* JS will toggle .is-open on the .menu */
@@ -3813,6 +3821,69 @@ button[data-menu-trigger-close] {
 .menu-item:focus,
 .menu-item:active { 
     background: var(--colour-surface-300);
+}
+
+/* Account dropdown, aligned to the avatar by MenuOverlay. */
+.messages-menu .menu-panel,
+.user-menu .menu-panel {
+    right: auto;
+    width: min(19rem, calc(100vw - var(--space-32)));
+    max-height: calc(100dvh - var(--js-header-container-bottom) - var(--space-16));
+    overflow-y: auto;
+    padding: 0;
+}
+
+.messages-menu .menu-panel {
+    width: min(27.5rem, calc(100vw - var(--space-32)));
+}
+
+.user-menu-links ul {
+    list-style: none;
+    margin: 0;
+    padding: var(--space-8) 0;
+}
+
+.user-menu-links ul + ul {
+    border-top: 1px solid var(--colour-surface-400);
+}
+
+.user-menu-links li {
+    margin: 0;
+    padding: 0;
+}
+
+.user-menu-links a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding: var(--space-8) var(--space-12);
+    color: var(--colour-typography-900);
+    font-size: .875rem;
+    text-decoration: none;
+}
+
+.user-menu-links a:hover, .user-menu-links a:focus-visible {
+    background: var(--colour-surface-300);
+}
+
+.user-menu-links i {
+    font-size: 1.125rem;
+}
+
+.user-menu-links br {
+    display: none;
+}
+
+.menu-panel,
+#admin-menu-panel,
+.header-search-field #search-filters-panel {
+    transition: opacity .22s ease, transform .22s ease, visibility .22s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu-panel, #admin-menu-panel, .header-search-field #search-filters-panel {
+        transition-duration: 0s !important;
+    }
 }
 
 /* Input fields */
@@ -4383,10 +4454,6 @@ header.LoginHeader {
     opacity: 0;
     visibility: hidden;
     transform: translateY(-12px);
-    transition:
-        opacity 0.22s ease,
-        transform 0.22s ease,
-        visibility 0.22s ease;
     background: var(--colour-surface-100);
     border-bottom: 1px solid var(--colour-surface-400);
     box-sizing: border-box;
@@ -4549,7 +4616,8 @@ header.LoginHeader {
     font-weight: 400;
 }
 
-#admin-menu-content .Pill:not(:empty) {
+#admin-menu-content .Pill:not(:empty),
+.user-menu-links .Pill:not(:empty) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -4975,7 +5043,8 @@ options in the body so to target the one specifically for the header we had to u
     text-underline-position: from-font;
 }
 
-#header-container .primary-navigation > button {
+#header-container .primary-navigation > button,
+#header-container [data-menu-trigger-close] {
     display: flex;
     width: 48px;
     height: 48px;
@@ -5018,14 +5087,16 @@ options in the body so to target the one specifically for the header we had to u
     font-weight: unset;
 }
 
-#header-container .actions > .primary-navigation button {
+#header-container .actions > .primary-navigation button,
+#header-container .actions [data-menu-trigger-close] {
     border-radius: var(--space-4);
     background: var(--colour-surface-200);
     color: var(--colour-surface-800);
     font-weight: unset;
 }
 
-#header-container .actions > .primary-navigation button:hover {
+#header-container .actions > .primary-navigation button:hover,
+#header-container .actions [data-menu-trigger-close]:hover {
     background: var(--colour-surface-700);
     color: var(--colour-surface-50);
 }
@@ -6790,7 +6861,8 @@ body:has(.collection-bar-holder.state-thumbs) #UICenter {
         padding: 0;
     }
 
-    #admin-menu-close {
+    #admin-menu-close,
+    button[data-menu-trigger-close] {
         position: fixed;
         top: calc(var(--js-header-actions-bottom) - var(--space-48));
         right: var(--space-16);
@@ -6892,7 +6964,8 @@ body:has(.collection-bar-holder.state-thumbs) #UICenter {
         z-index: 1;
     }    
 
-    #admin-menu-panel {
+    #admin-menu-panel,
+    .user-menu .menu-panel {
         top: calc(var(--js-header-actions-bottom) + var(--space-6));
         display: block;
         bottom: unset;
@@ -6905,7 +6978,6 @@ body:has(.collection-bar-holder.state-thumbs) #UICenter {
         box-shadow: var(--effect-style-elevation-level-1-shadow);
         background: var(--colour-surface-200);
         z-index: 1001;
-        transition: none;
         padding: 0;
     }
 
@@ -7068,4 +7140,31 @@ body:has(.collection-bar-holder.state-thumbs) #UICenter {
 
 #storage-test-results table {
     width: auto;
+}
+
+.log-filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-8);
+}
+
+.log-filter-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+}
+
+.log-filter-bar .log-download-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-6);
+}
+
+.log-download-button .icon-download {
+    width: 1em;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
 }

@@ -3395,3 +3395,51 @@ $lang['processing_created_preview'] = 'Erőforrás [resource]: Elkészült előn
 
 $lang['contact_sheet_pdf_failed'] = 'A kontaktlap nem generálható, kérjük, lépjen kapcsolatba a rendszergazdával.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Az összes konfiguráció';
+
+$lang['job_filter_active_and_failed'] = 'Aktív és sikertelen';
+$lang['download_log_csv'] = 'CSV letöltése';
+$lang['log_export_ready'] = 'A naplóexport készen áll a letöltésre.';
+$lang['log_export_access_changed'] = 'A(z) [jobnumber] naplóexport leállt, mert a fiókja vagy a naplóhozzáférési jogosultságai megváltoztak. Kérjen új exportot, ha még mindig hozzáférése van.';
+$lang['log_export_worker_account'] = 'A(z) [jobnumber] naplóexport sikertelen volt, mert a munkás más fiókot használt, mint a webszerver. Kérje meg a rendszergazdát, hogy futtassa a munkást a webszolgáltatás fiókjaként.';
+$lang['log_export_file_unreadable'] = 'A(z) [jobnumber] naplóexport CSV-je létezik, de a webszerver nem tudja olvasni. Kérje meg a rendszergazdát, hogy ellenőrizze a tulajdonjogot és az engedélyeket.';
+$lang['log_export_storage_failed'] = 'A(z) [jobnumber] naplóexport sikertelen volt, mert a munkás nem tudta létrehozni a CSV-t a letöltési könyvtárban. Kérje meg a rendszergazdát, hogy ellenőrizze az írási jogosultságot, és futtassa a munkást a webszolgáltatás fiókjaként.';
+$lang['log_export_failed'] = 'A naplóexport előkészítése nem sikerült.';
+$lang['log_export_limit'] = 'Ez az export meghaladja a közvetlen letöltési korlátot. Válasszon rövidebb dátumtartományt, vagy kérje meg a rendszergazdát, hogy engedélyezze a háttérfeladatokat.';
+$lang['log_export_dates'] = 'Adjon meg érvényes dátumtartományt. A befejező dátumnak a kezdő dátumon vagy azután kell lennie.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Feltöltött csomagok áttekintése a Táblázatos szerkesztésben';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Alkalmazandó, ha a metaadatokat a feltöltés után adják hozzá. Az egyedi erőforrások és a Táblázatos szerkesztés korlátját meghaladó csomagok a szabványos szerkesztőben nyílnak meg.';
+$lang['edit_as_sheet'] = 'Táblázatos szerkesztés';
+$lang['systemconfig_collection_sheet_page_size'] = 'Táblázatos szerkesztés oldalméret (erőforrások)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Maximális gyűjteményméret Táblázatos szerkesztéshez';
+$lang['sheet_skipped'] = 'Az alábbi erőforrások nem szerkeszthetők vagy nem jeleníthetők meg: [count].';
+$lang['sheet_no_editable_resources'] = 'Nincsenek szerkeszthető erőforrások ebben a gyűjteményben.';
+$lang['sheet_limit'] = 'Ez a gyűjtemény meghaladja a Táblázatos szerkesztés [count] korlátját. Használja a Minden erőforrás szerkesztése funkciót, ha elérhető.';
+$lang['sheet_bulk_limit'] = 'A Mindenre beállítás legfeljebb [count] erőforrásból álló gyűjteményekhez támogatott. Nagyobb gyűjtemények esetén használja a Minden erőforrás szerkesztése funkciót, ha elérhető.';
+$lang['sheet_bulk_unavailable'] = 'A Mindenre beállítás megköveteli a szerkesztési jogosultságot a gyűjtemény minden erőforrásához.';
+$lang['sheet_bulk_no_targets'] = 'Nincs más erőforrás ebben a gyűjteményben, amely ezt a mezőt használná.';
+$lang['sheet_bulk_field_unavailable'] = 'Ez a mező nem szerkeszthető a(z) [resource] erőforráson.';
+$lang['sheet_locked_resources'] = 'Más felhasználók által zárolt erőforrások ([count]): [refs].';
+$lang['sheet_more_locked'] = 'További zárolt erőforrások: [count].';
+$lang['sheet_bulk_saving'] = 'A gyűjtemény frissítése folyamatban. Kérjük, várjon, amíg az összes erőforrás feldolgozásra kerül.';
+$lang['sheet_cell_unavailable'] = 'Ez a mező nem szerkeszthető ennél az erőforrásnál.';
+$lang['sheet_resource_unavailable'] = 'Ez az erőforrás nem szerkeszthető ebből a táblázatból.';
+$lang['sheet_read_only'] = 'A rendszer csak olvasható módban van, a szerkesztés nem elérhető.';
+$lang['sheet_finish_upload_review'] = 'Fejezze be a feltöltések áttekintését';
+$lang['sheet_review_one_at_a_time'] = 'Egyszerre egy erőforrást tekintsen át';
+$lang['sheet_edit_field'] = 'Szerkessze a(z) [field] mezőt a(z) [resource] erőforráson';
+$lang['sheet_edit_field_new_tab'] = 'Szerkessze a(z) [field] mezőt a(z) [resource] erőforráson új lapon';
+$lang['sheet_saving'] = 'Mentés…';
+$lang['sheet_saved'] = 'Mentve';
+$lang['sheet_set_all'] = 'Beállítás mindegyikhez?';
+$lang['sheet_set_all_confirm_single'] = 'Kicseréli a meglévő értéket 1 másik erőforráson, amely ezt a mezőt használja?';
+$lang['sheet_set_all_confirm'] = 'Kicseréli a meglévő értéket [count] másik erőforráson, amelyek ezt a mezőt használják, beleértve azokat is, amelyek más oldalakon vannak?';
+$lang['sheet_set_all_complete'] = 'A mező frissítve lett az összes megfelelő erőforráson a gyűjteményben.';
+$lang['sheet_failed'] = 'Nem mentve. Ellenőrizze az értéket, és próbálja újra.';
+
+$lang['mcp_consent_title'] = 'Csatlakozás a ResourceSpace-hez';
+$lang['mcp_client_identity'] = 'Ügyfélazonosító:';
+$lang['mcp_redirect_host'] = 'Visszatérés ide:';
+$lang['mcp_consent_text'] = 'Engedélyezi, hogy a %client a ResourceSpace jogosultságait használva keressen, megtekintse a metaadatokat és letöltse az eredeti és alternatív fájlokat?';

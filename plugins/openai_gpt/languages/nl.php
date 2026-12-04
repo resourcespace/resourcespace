@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = 'De provider is vergrendeld in de global
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Ollama-model om te gebruiken (bijv. \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Ollama-eindpunt om te gebruiken (bijv. http://[IP]:11434/v1/chat/completions';
+
+$lang['openai_gpt_image_search'] = 'Gebruik geavanceerde OpenAI-beeldzoekfunctie';
+$lang['openai_gpt_image_search_help'] = 'Wanneer de AI-verwerkingsinvoer de voorbeeldafbeelding is, zoekt OpenAI op het web naar overeenkomende afbeeldingen. Deze overeenkomsten bieden context die helpt bij het nauwkeuriger identificeren van specifieke plaatsen, bezienswaardigheden en producten. Een offline taak vult dit veld na upload in, dus de metadata verschijnen niet direct. Verwerking vereist de offline takenwachtrij en de geplande werker.';

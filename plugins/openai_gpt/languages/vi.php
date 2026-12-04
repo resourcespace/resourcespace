@@ -42,3 +42,6 @@ $lang["ollama_endpoint"] = 'Điểm cuối Ollama để sử dụng (ví dụ ht
 
 $lang['plugin-openai_gpt-title'] = 'Xử lý siêu dữ liệu OpenAI/Ollama';
 $lang['plugin-openai_gpt-desc'] = 'Xử lý tự động siêu dữ liệu và hình ảnh bằng AI.';
+
+$lang['openai_gpt_image_search'] = 'Sử dụng tìm kiếm hình ảnh OpenAI nâng cao';
+$lang['openai_gpt_image_search_help'] = 'Khi đầu vào xử lý AI là hình ảnh xem trước, OpenAI tìm kiếm trên web các hình ảnh phù hợp. Những kết quả này cung cấp ngữ cảnh giúp xác định chính xác hơn các địa điểm, điểm mốc và sản phẩm cụ thể. Một công việc ngoại tuyến sẽ điền trường này sau khi tải lên, vì vậy siêu dữ liệu sẽ không xuất hiện ngay lập tức. Việc xử lý yêu cầu hàng đợi công việc ngoại tuyến và công nhân được lên lịch của nó.';

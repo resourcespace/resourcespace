@@ -3390,3 +3390,52 @@ $lang['processing_created_preview'] = '資源 [resource]：已建立預覽「[na
 
 $lang['contact_sheet_pdf_failed'] = '無法生成聯絡表，請聯絡您的系統管理員。';
 $lang['language-te'] = '泰盧固語';
+
+$lang['all_configuration'] = '所有設定';
+
+$lang['job_filter_active_and_failed'] = '活動和失敗';
+$lang['download_log_csv'] = '下載 CSV';
+$lang['log_export_ready'] = '您的日誌匯出已準備好下載。';
+$lang['log_export_access_changed'] = '日誌匯出 [jobnumber] 已停止，因為您的帳戶或日誌權限已變更。如果您仍有存取權限，請請求新的匯出。';
+$lang['log_export_worker_account'] = '日誌匯出 [jobnumber] 失敗，因為工作程序使用了與網頁伺服器不同的帳戶。請管理員以網頁服務帳戶身份執行工作程序。';
+$lang['log_export_file_unreadable'] = '日誌匯出 [jobnumber] 的 CSV 檔案存在，但網頁伺服器無法讀取。請管理員檢查其擁有權和權限。';
+$lang['log_export_storage_failed'] = '日誌匯出 [jobnumber] 失敗，因為工作程序無法在下載目錄中建立 CSV 檔案。請管理員檢查寫入權限，並以網頁服務帳戶身份執行工作程序。';
+$lang['log_export_failed'] = '無法準備日誌匯出。';
+$lang['log_export_limit'] = '此匯出超過即時下載限制。請選擇較短的日期範圍或請管理員啟用背景工作。';
+$lang['log_export_dates'] = '請輸入有效的日期範圍。結束日期必須在開始日期之後或相同。';
+
+$lang['sheet_resource_unavailable'] = '此資源無法從此工作表編輯。';
+$lang['sheet_read_only'] = '系統處於唯讀模式，無法編輯。';
+$lang['sheet_finish_upload_review'] = '完成檢視上傳項目';
+$lang['sheet_review_one_at_a_time'] = '一次檢視一個資源';
+$lang['sheet_edit_field'] = '編輯資源 [resource] 的 [field]';
+$lang['sheet_edit_field_new_tab'] = '在新分頁編輯資源 [resource] 的 [field]';
+$lang['sheet_saving'] = '儲存中…';
+$lang['sheet_saved'] = '已儲存';
+$lang['sheet_set_all'] = '套用至全部？';
+$lang['sheet_set_all_confirm_single'] = '是否取代使用此欄位的其他 1 個資源上的現有值？';
+$lang['sheet_set_all_confirm'] = '是否取代使用此欄位的其他 [count] 個資源上的現有值，包括其他頁面上的？';
+$lang['sheet_set_all_complete'] = '欄位已更新於集合中所有符合條件的資源。';
+$lang['sheet_failed'] = '未儲存。請檢查數值後再試一次。';
+
+$lang['systemconfig_upload_review_in_sheet'] = '在「以表格編輯」中檢視上傳批次';
+$lang['systemconfig_upload_review_in_sheet_help'] = '當上傳後新增的元資料時適用。單一資源及超過「以表格編輯」限制的批次會在標準編輯器中開啟。';
+$lang['edit_as_sheet'] = '以表格編輯';
+$lang['systemconfig_collection_sheet_page_size'] = '以表格編輯頁面大小（資源數）';
+$lang['systemconfig_collection_sheet_max_resources'] = '以表格編輯的最大收藏大小';
+$lang['sheet_skipped'] = '因無法編輯或顯示而略過的資源：[count]。';
+$lang['sheet_no_editable_resources'] = '此收藏中沒有您可以編輯的資源。';
+$lang['sheet_limit'] = '此收藏超過「以表格編輯」的限制 [count]。可用時請使用「編輯所有資源」。';
+$lang['sheet_bulk_limit'] = '「為所有設定」支援最多 [count] 資源的收藏。對於較大的收藏，請在可用時使用「編輯所有資源」。';
+$lang['sheet_bulk_unavailable'] = '「為所有設定」需要對收藏中的每個資源都有編輯權限。';
+$lang['sheet_bulk_no_targets'] = '此收藏中沒有其他資源使用此欄位。';
+$lang['sheet_bulk_field_unavailable'] = '此欄位無法編輯資源 [resource]。';
+$lang['sheet_locked_resources'] = '被其他使用者鎖定的資源（[count]）：[refs]。';
+$lang['sheet_more_locked'] = '額外鎖定的資源：[count]。';
+$lang['sheet_bulk_saving'] = '正在更新收藏。請等待所有資源處理完成。';
+$lang['sheet_cell_unavailable'] = '此欄位無法編輯此資源。';
+
+$lang['mcp_consent_title'] = '連接至 ResourceSpace';
+$lang['mcp_client_identity'] = '用戶端身份：';
+$lang['mcp_redirect_host'] = '返回至：';
+$lang['mcp_consent_text'] = '允許 %client 使用您的 ResourceSpace 權限搜尋、檢視資料與下載原始檔及替代檔嗎？';

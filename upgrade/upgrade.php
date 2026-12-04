@@ -152,7 +152,7 @@ if ($cli) {
         echo "Upgrade complete" . PHP_EOL;
 } else {
     echo PHP_EOL . "Upgrade complete. Please wait for redirect<br />
-	<script src=\"" . $baseurl . "/lib/js/jquery-3.6.0.min.js?css_reload_key=" . $css_reload_key . "\"></script>
+	<script src=\"" . $baseurl . $jquery_path . "?css_reload_key=" . $css_reload_key . "\"></script>
 	<script>
 	jQuery(document).ready(function () {
 		setTimeout(function () {

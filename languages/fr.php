@@ -3463,3 +3463,51 @@ $lang['processing_created_preview'] = 'Ressource [resource] : Aperçu créé \'[
 
 $lang['contact_sheet_pdf_failed'] = 'La feuille de contact n\'a pas pu être générée, veuillez contacter votre administrateur système.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Toute la configuration';
+
+$lang['job_filter_active_and_failed'] = 'Actifs et échoués';
+$lang['download_log_csv'] = 'Télécharger CSV';
+$lang['log_export_ready'] = 'Votre exportation de journal est prête à être téléchargée.';
+$lang['log_export_access_changed'] = 'L\'exportation de journal [jobnumber] a été arrêtée car votre compte ou vos permissions de journal ont changé. Demandez une nouvelle exportation si vous avez toujours accès.';
+$lang['log_export_worker_account'] = 'L\'exportation de journal [jobnumber] a échoué car le travailleur a utilisé un compte différent de celui du serveur web. Demandez à un administrateur d\'exécuter le travailleur en tant que compte du service web.';
+$lang['log_export_file_unreadable'] = 'Le CSV pour l\'exportation de journal [jobnumber] existe, mais le serveur web ne peut pas le lire. Demandez à un administrateur de vérifier sa propriété et ses permissions.';
+$lang['log_export_storage_failed'] = 'L\'exportation de journal [jobnumber] a échoué car le travailleur n\'a pas pu créer le CSV dans le répertoire de téléchargement. Demandez à un administrateur de vérifier l\'accès en écriture et d\'exécuter le travailleur en tant que compte du service web.';
+$lang['log_export_failed'] = 'L\'exportation du journal n\'a pas pu être préparée.';
+$lang['log_export_limit'] = 'Cette exportation dépasse la limite de téléchargement immédiat. Sélectionnez une plage de dates plus courte ou demandez à un administrateur d\'activer les tâches en arrière-plan.';
+$lang['log_export_dates'] = 'Entrez une plage de dates valide. La date de fin doit être égale ou postérieure à la date de début.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Examiner les lots téléchargés dans Modifier en tableau';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'S\'applique lorsque des métadonnées sont ajoutées après le téléchargement. Les ressources individuelles et les lots dépassant la limite Modifier en tableau s\'ouvrent dans l\'éditeur standard.';
+$lang['edit_as_sheet'] = 'Modifier en tableau';
+$lang['systemconfig_collection_sheet_page_size'] = 'Taille de page Modifier en tableau (ressources)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Taille maximale de la collection pour Modifier en tableau';
+$lang['sheet_skipped'] = 'Ressources omises car elles ne peuvent pas être modifiées ou affichées : [count].';
+$lang['sheet_no_editable_resources'] = 'Il n\'y a aucune ressource modifiable dans cette collection.';
+$lang['sheet_limit'] = 'Cette collection dépasse la limite Modifier en tableau de [count]. Utilisez Modifier toutes les ressources si disponible.';
+$lang['sheet_bulk_limit'] = 'La fonction Tout définir prend en charge les collections jusqu\'à [count] ressources. Pour les collections plus grandes, utilisez Modifier toutes les ressources si disponible.';
+$lang['sheet_bulk_unavailable'] = 'Tout définir nécessite un accès en modification à chaque ressource de la collection.';
+$lang['sheet_bulk_no_targets'] = 'Aucune autre ressource dans cette collection n\'utilise ce champ.';
+$lang['sheet_bulk_field_unavailable'] = 'Ce champ ne peut pas être modifié sur la ressource [resource].';
+$lang['sheet_locked_resources'] = 'Ressources verrouillées par d\'autres utilisateurs ([count]) : [refs].';
+$lang['sheet_more_locked'] = 'Ressources verrouillées supplémentaires : [count].';
+$lang['sheet_bulk_saving'] = 'Mise à jour de la collection. Veuillez patienter pendant le traitement de toutes les ressources.';
+$lang['sheet_cell_unavailable'] = 'Ce champ ne peut pas être modifié pour cette ressource.';
+$lang['sheet_resource_unavailable'] = 'Cette ressource ne peut pas être modifiée depuis ce tableau.';
+$lang['sheet_read_only'] = 'La modification est indisponible pendant que le système est en mode lecture seule.';
+$lang['sheet_finish_upload_review'] = 'Terminer l\'examen des téléchargements';
+$lang['sheet_review_one_at_a_time'] = 'Examiner une ressource à la fois';
+$lang['sheet_edit_field'] = 'Modifier [field] sur la ressource [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Modifier [field] sur la ressource [resource] dans un nouvel onglet';
+$lang['sheet_saving'] = 'Enregistrement…';
+$lang['sheet_saved'] = 'Enregistré';
+$lang['sheet_set_all'] = 'Définir pour tous ?';
+$lang['sheet_set_all_confirm_single'] = 'Remplacer la valeur existante sur 1 autre ressource utilisant ce champ ?';
+$lang['sheet_set_all_confirm'] = 'Remplacer la valeur existante sur [count] autres ressources utilisant ce champ, y compris celles sur d\'autres pages ?';
+$lang['sheet_set_all_complete'] = 'Champ mis à jour sur toutes les ressources correspondantes dans la collection.';
+$lang['sheet_failed'] = 'Non enregistré. Vérifiez la valeur et réessayez.';
+
+$lang['mcp_consent_title'] = 'Connexion à ResourceSpace';
+$lang['mcp_client_identity'] = 'Identité du client :';
+$lang['mcp_redirect_host'] = 'Retour à :';
+$lang['mcp_consent_text'] = 'Autoriser %client à rechercher, consulter les métadonnées et télécharger les originaux et alternatives selon vos permissions ResourceSpace ?';

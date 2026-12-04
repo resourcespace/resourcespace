@@ -258,6 +258,8 @@ function get_node($ref, array &$returned_node, $cache = true)
 * @param  boolean  $exact_match                 When $name is supplied, match the exact name only instead of returning
 *                                               matches containing the $name string.
 *
+* @param bool $active_only Restrict results to active options before applying pagination.
+* @param bool $all_parents Return a flat page from every level when no parent is supplied.
 * @return array
 */
 function get_nodes(
@@ -269,7 +271,9 @@ function get_nodes(
     $name = '',
     $use_count = false,
     $order_by_translated_name = false,
-    $exact_match = false
+    $exact_match = false,
+    bool $active_only = false,
+    bool $all_parents = false
 ) {
     global $FIXED_LIST_FIELD_TYPES;
     debug_function_call("get_nodes", func_get_args());
@@ -330,7 +334,7 @@ function get_nodes(
         $use_count_sql = ",(SELECT count(resource) FROM resource_node WHERE resource_node.resource > 0 AND resource_node.node = node.ref) AS use_count";
     }
 
-    $parent_sql = is_null($parent) ? ($recursive ? "TRUE" : "parent IS NULL") : ("parent = ?");
+    $parent_sql = is_null($parent) ? (($recursive || $all_parents) ? "TRUE" : "parent IS NULL") : ("parent = ?");
     if (strpos($parent_sql, "?") !== false) {
         $parameters[] = "i";
         $parameters[] = $parent;
@@ -367,7 +371,7 @@ function get_nodes(
         FROM node 
         WHERE 
         " . $filter_by_resource_type_field . $filter_by_name . "
-        AND " . $parent_sql . "
+        AND " . $parent_sql . ($active_only ? " AND active = 1" : "") . "
         ORDER BY " . $order_by . ", ref ASC
         " . $limit;
 
@@ -378,7 +382,7 @@ function get_nodes(
     // No need to recurse if no parent was specified as we already have all nodes
     if ($recursive && (int)$parent > 0) {
         foreach ($nodes as $node) {
-            foreach (get_nodes($resource_type_field, $node['ref'], true) as $sub_node) {
+            foreach (get_nodes($resource_type_field, $node['ref'], true, active_only: $active_only) as $sub_node) {
                 array_push($nodes, $sub_node);
             }
         }
@@ -652,7 +656,7 @@ function render_new_node_record($form_action, bool $is_tree, $parent = 0, $node_
                     <input type="text" name="new_option_name" form="new_node_<?php echo (int) $parent; ?>_option" value="">
                 </td>
                 <td>
-                    <select class="node_parent_chosen_selector" name="new_option_parent" form="new_node_<?php echo (int) $parent; ?>_option">
+                    <select class="node-parent-selector" name="new_option_parent" form="new_node_<?php echo (int) $parent; ?>_option">
                         <option value="">Select parent</option>
                         <?php foreach ($parent_node_options as $node) {
                             $selected = '';
@@ -824,7 +828,7 @@ function draw_tree_node_table(
                     >
                 </td>
                 <td>
-                    <select id="node_option_<?php echo $ref_escaped; ?>_parent_select" parent_node="<?php echo (int) $parent; ?>" class="node_parent_chosen_selector" name="option_parent" form="option_<?php echo $ref_escaped; ?>">
+                    <select id="node_option_<?php echo $ref_escaped; ?>_parent_select" parent_node="<?php echo (int) $parent; ?>" class="node-parent-selector" name="option_parent" form="option_<?php echo $ref_escaped; ?>">
                         <option value="">Select parent</option>
                     </select>
                 </td>

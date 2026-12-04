@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = 'プロバイダーはグローバル設
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Ollamaモデルの使用 (例: \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Ollama エンドポイントの使用 (例: http://[IP]:11434/v1/chat/completions';
+
+$lang['openai_gpt_image_search'] = '高度なOpenAI画像検索を使用する';
+$lang['openai_gpt_image_search_help'] = 'AI処理の入力がプレビュー画像の場合、OpenAIはウェブ上で一致する画像を検索します。これらの一致は、特定の場所、ランドマーク、製品をより正確に識別するためのコンテキストを提供します。アップロード後にオフラインジョブがこのフィールドを埋めるため、メタデータはすぐには表示されません。処理にはオフラインジョブキューとそのスケジュールされたワーカーが必要です。';

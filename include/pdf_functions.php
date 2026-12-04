@@ -403,36 +403,27 @@ function write_batched_contact_sheet(int $collection, string $pdfunite, array $b
     global $username, $scramble_key, $userref;
     $unique_key = generateSecureKey(32);
     $filename_uid   = generateUserFilenameUID($userref);
+    $complete = false;
 
     $tmpdir = get_temp_dir();
-    if(!is_dir("$tmpdir/contactsheets")) {
-        // If it does not exist, create it.
-        mkdir("$tmpdir/contactsheets", 0777);
-    }
-
-    $directory = "$tmpdir/contactsheets";
 
     $parts = [];
-    $output = $directory . '/contactsheet_' . $collection . '_' . md5($username . $filename_uid . $scramble_key . $unique_key) . '.pdf';
+    $output = $tmpdir . '/contactsheet_' . $collection . '_' . md5($username . $filename_uid . $scramble_key . $unique_key) . '.pdf';
     $placeholders['page_offset'] = 0;
 
     try {
         if (isset($placeholders['contact_sheet_footer'])) {
-            if ($single) {
-                $placeholders['total_pages'] = array_sum(array_map('count', $batches));
-            } else {
-                foreach ($batches as $batch) {
-                    $html2pdf = render_contact_sheet($template, array_merge($placeholders, ['resources' => $batch]), $pdf_properties, false);
-                    $placeholders['page_offset'] += $html2pdf->pdf->getNumPages();
-                    unset($html2pdf);
-                }
-                $placeholders['total_pages'] = $placeholders['page_offset'];
-                $placeholders['page_offset'] = 0;
+            foreach ($batches as $batch) {
+                $html2pdf = render_contact_sheet($template, array_merge($placeholders, ['resources' => $batch]), $pdf_properties, false);
+                $placeholders['page_offset'] += $html2pdf->pdf->getNumPages();
+                unset($html2pdf);
             }
+            $placeholders['total_pages'] = $placeholders['page_offset'];
+            $placeholders['page_offset'] = 0;
         }
 
         foreach ($batches as $batch) {
-            $part = $directory . '/contactsheet_'. $collection . '_' . md5($username . $filename_uid . $scramble_key . $unique_key) . '_part_' . count($parts). '.pdf';
+            $part = $tmpdir . '/contactsheet_'. $collection . '_' . md5($username . $filename_uid . $scramble_key . $unique_key) . '_part_' . count($parts). '.pdf';
             $parts[] = $part;
             $html2pdf = render_contact_sheet($template, array_merge($placeholders, ['resources' => $batch]), $pdf_properties, false);
             $page_count = $html2pdf->pdf->getNumPages();
@@ -459,12 +450,17 @@ function write_batched_contact_sheet(int $collection, string $pdfunite, array $b
             }
         }
 
+        $complete = true;
         return $output;
     } finally {
         foreach ($parts as $part) {
             if (is_file($part)) {
                 unlink($part);
             }
+        }
+
+        if (!$complete && is_file($output)) {
+            unlink($output);
         }
     }
 }

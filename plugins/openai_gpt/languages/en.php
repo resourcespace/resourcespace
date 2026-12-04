@@ -45,3 +45,6 @@ $lang["openai_gpt_provider_override"] = "The provider has been locked in global 
 $lang["ollama_name"] = "Ollama";
 $lang["ollama_model"] = "Ollama model to use (e.g. 'gemma3:12b')";
 $lang["ollama_endpoint"] = "Ollama endpoint to use (e.g http://[IP]:11434/v1/chat/completions";
+
+$lang['openai_gpt_image_search'] = 'Use advanced OpenAI image search';
+$lang['openai_gpt_image_search_help'] = 'When the AI processing input is the preview image, OpenAI searches the web for matching images. These matches provide context that helps identify specific places, landmarks and products more accurately. An offline job fills this field after upload, so the metadata will not appear immediately. Processing requires the offline job queue and its scheduled worker.';

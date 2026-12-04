@@ -898,7 +898,7 @@ if(getval("promptsubmit","")!= "" && getval("archive","")=="-2" && checkperm("e-
                                     modal: true,
                                     width: 400,
                                     resizable: false,
-                                    dialogClass: 'no-close',
+                                    classes: {'ui-dialog': 'ui-corner-all no-close'},
                                     buttons: {
                                         "<?php echo escape($lang['action_submit_review']); ?>": function() {
                                                 jQuery.ajax({

@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = 'Pružatelj je zaključan u globalnoj ko
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Ollama model za korištenje (npr. \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Ollama krajnja točka za korištenje (npr. http://[IP]:11434/v1/chat/completions';
+
+$lang['openai_gpt_image_search'] = 'Koristite napredno OpenAI pretraživanje slika';
+$lang['openai_gpt_image_search_help'] = 'Kada je AI ulaz za obradu pregledna slika, OpenAI pretražuje web za odgovarajućim slikama. Ti podudari pružaju kontekst koji pomaže u preciznijem prepoznavanju specifičnih mjesta, znamenitosti i proizvoda. Offline zadatak popunjava ovo polje nakon učitavanja, tako da metapodaci neće odmah biti vidljivi. Obrada zahtijeva red čekanja offline zadataka i njegovog zakazanog radnika.';

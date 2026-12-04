@@ -5,6 +5,19 @@ declare(strict_types=1);
 use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
 use Montala\ResourceSpace\Tests\Support\Browser\BrowserPage;
 
+it('links the Resource View breadcrumb directly to Configuration', function (): void {
+    $browser = new BrowserPage($this->loginAsAdmin());
+    $browser->openAndWaitFor(
+        $this->browserUrl('/pages/admin/admin_system_config.php?section=SystemConfigResourceViewSection'),
+        '#SystemConfigResourceViewSection'
+    );
+    $browser->assertNotPresent('.SearchBreadcrumbs a[href$="/admin/admin_home.php"]')
+        ->assertSeeIn('.SearchBreadcrumbs a', 'Configuration')
+        ->click('.SearchBreadcrumbs a[href$="/admin/admin_system_config.php"]')
+        ->assertVisible('#CentralSpace .admin-page-link-grid')
+        ->assertPathIs('/pages/admin/admin_system_config.php');
+});
+
 it('autosaves a checkbox and refreshes its dependent setting', function (): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $browser = (new BrowserPage($this->loginAsAdmin()))
@@ -14,12 +27,12 @@ it('autosaves a checkbox and refreshes its dependent setting', function (): void
         ]);
     $page = $browser->getPage();
     $browser_page = $page->page();
-    $section = $browser_page->locator('h3:has(+ #SystemConfigUploadingSection)');
+    $browser_page->locator('.admin-page-link-grid a[href*="SystemConfigUploadingSection"]')->click();
+    $page->assertSee('Configuration')->assertNotPresent('#applicationname');
     $option = $browser_page->locator('#replace_resource_preserve_option');
     $dependent = $browser_page->locator('#replace_resource_preserve_default');
 
     $option->waitFor(['state' => 'attached']);
-    $section->click();
     $page->assertNotChecked('#replace_resource_preserve_option');
     $dependent->waitFor(['state' => 'detached']);
     $option->check();
@@ -46,8 +59,7 @@ it('edits download usage options without reloading System Configuration', functi
     $editor_selector = '#question_download_usage_options';
     $editor = $browser_page->locator($editor_selector);
 
-    $option->waitFor(['state' => 'attached']);
-    $browser_page->locator('h3:has(+ #SystemConfigDownloadsSection)')->click();
+    $browser_page->locator('.admin-page-link-grid a[href*="SystemConfigDownloadsSection"]')->click();
     $editor->waitFor(['state' => 'hidden']);
     $page->script('window.downloadUsageOriginalPage = true');
     $option->check();
@@ -115,7 +127,7 @@ it('adds, reorders and removes metadata fields using the search field pickers', 
         ]);
     $page = $browser->getPage();
     $browser_page = $page->page();
-    $browser_page->locator('h3:has(+ #SystemConfigSearchSection)')->click();
+    $browser_page->locator('.admin-page-link-grid a[href*="SystemConfigSearchSection"]')->click();
     foreach (CONFIG_SEARCH_FIELD_LISTS as $setting) {
         $picker = $browser_page->locator("#question_{$setting} select[data-option-value]");
         $picker->first()->waitFor(['state' => 'visible']);

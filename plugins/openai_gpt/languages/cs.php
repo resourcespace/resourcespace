@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = 'Poskytovatel byl uzamčen v globální 
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Model Ollama k použití (např. \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Ollama endpoint k použití (např. http://[IP]:11434/v1/chat/completions';
+
+$lang['openai_gpt_image_search'] = 'Použijte pokročilé vyhledávání obrázků OpenAI';
+$lang['openai_gpt_image_search_help'] = 'Když je vstupem pro zpracování AI náhledový obrázek, OpenAI vyhledává na webu odpovídající obrázky. Tyto shody poskytují kontext, který pomáhá přesněji identifikovat konkrétní místa, památky a produkty. Offline úloha vyplní toto pole po nahrání, takže metadata se neobjeví okamžitě. Zpracování vyžaduje frontu offline úloh a její plánovaného pracovníka.';

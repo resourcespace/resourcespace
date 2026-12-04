@@ -3451,3 +3451,53 @@ $lang['processing_created_preview'] = 'Resurssi [resource]: Luotu esikatselu \'[
 
 $lang['contact_sheet_pdf_failed'] = 'Yhteystietolomaketta ei voitu luoda. Ota yhteyttä järjestelmänvalvojaasi.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Kaikki asetukset';
+
+$lang['job_filter_active_and_failed'] = 'Aktiiviset ja epäonnistuneet';
+$lang['download_log_csv'] = 'Lataa CSV';
+$lang['log_export_ready'] = 'Lokin vientisi on valmis ladattavaksi.';
+$lang['log_export_access_changed'] = 'Lokin vienti [jobnumber] pysäytettiin, koska tilisi tai lokin käyttöoikeudet muuttuivat. Pyydä uusi vienti, jos sinulla on edelleen pääsy.';
+$lang['log_export_worker_account'] = 'Lokin vienti [jobnumber] epäonnistui, koska työntekijä käytti eri tiliä kuin verkkopalvelin. Pyydä ylläpitäjää suorittamaan työntekijä verkkopalvelintilinä.';
+$lang['log_export_file_unreadable'] = 'CSV lokin vientiä varten [jobnumber] on olemassa, mutta verkkopalvelin ei voi lukea sitä. Pyydä ylläpitäjää tarkistamaan omistajuus ja käyttöoikeudet.';
+$lang['log_export_storage_failed'] = 'Lokin vienti [jobnumber] epäonnistui, koska työntekijä ei voinut luoda CSV:tä latauskansioon. Pyydä ylläpitäjää tarkistamaan kirjoitusoikeudet ja suorittamaan työntekijä verkkopalvelintilinä.';
+$lang['log_export_failed'] = 'Lokin vientiä ei voitu valmistella.';
+$lang['log_export_limit'] = 'Tämä vienti ylittää välittömän latauksen rajan. Valitse lyhyempi aikaväli tai pyydä ylläpitäjää ottamaan taustatyöt käyttöön.';
+$lang['log_export_dates'] = 'Anna kelvollinen päivämääräväli. Loppupäivämäärän on oltava sama tai myöhempi kuin aloituspäivämäärä.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Tarkista ladatut erät Muokkaa taulukkona -tilassa';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Soveltuu, kun metatietoja lisätään latauksen jälkeen. Yksittäiset resurssit ja erät, jotka ylittävät Muokkaa taulukkona -rajan, avautuvat tavallisessa editorissa.';
+$lang['edit_as_sheet'] = 'Muokkaa taulukkona';
+$lang['systemconfig_collection_sheet_page_size'] = 'Muokkaa taulukkona -sivun koko (resurssit)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Suurin kokoelmakoko Muokkaa taulukkona -toiminnolle';
+$lang['sheet_skipped'] = 'Resurssit jätetty pois, koska niitä ei voi muokata tai näyttää: [count].';
+$lang['sheet_no_editable_resources'] = 'Tässä kokoelmassa ei ole resursseja, joita voit muokata.';
+$lang['sheet_limit'] = 'Tämä kokoelma ylittää Muokkaa taulukkona -rajan [count]. Käytä Muokkaa kaikkia resursseja, kun se on saatavilla.';
+$lang['sheet_bulk_limit'] = 'Aseta kaikille tukee kokoelmia, joissa on enintään [count] resurssia. Suuremmille kokoelmille käytä Muokkaa kaikkia resursseja, kun se on saatavilla.';
+$lang['sheet_bulk_unavailable'] = 'Aseta kaikille vaatii muokkausoikeuden jokaiseen kokoelman resurssiin.';
+$lang['sheet_bulk_no_targets'] = 'Tässä kokoelmassa ei ole muita resursseja, jotka käyttäisivät tätä kenttää.';
+$lang['sheet_bulk_field_unavailable'] = 'Tätä kenttää ei voi muokata resurssissa [resource].';
+$lang['sheet_locked_resources'] = 'Toisten käyttäjien lukitsemat resurssit ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Lisää lukittuja resursseja: [count].';
+$lang['sheet_bulk_saving'] = 'Päivitetään kokoelmaa. Odota, että kaikki resurssit käsitellään.';
+$lang['sheet_cell_unavailable'] = 'Tätä kenttää ei voi muokata tässä resurssissa.';
+$lang['sheet_resource_unavailable'] = 'Tätä resurssia ei voi muokata tästä taulukosta.';
+$lang['sheet_read_only'] = 'Muokkaus ei ole käytettävissä, kun järjestelmä on vain luku -tilassa.';
+$lang['sheet_finish_upload_review'] = 'Viimeistele latausten tarkistus';
+$lang['sheet_review_one_at_a_time'] = 'Tarkista yksi resurssi kerrallaan';
+$lang['sheet_edit_field'] = 'Muokkaa kenttää [field] resurssissa [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Muokkaa kenttää [field] resurssissa [resource] uudessa välilehdessä';
+$lang['sheet_saving'] = 'Tallennetaan…';
+
+$lang['sheet_saved'] = 'Tallennettu';
+$lang['sheet_set_all'] = 'Aseta kaikille?';
+$lang['sheet_set_all_confirm_single'] = 'Korvataanko olemassa oleva arvo yhdellä muulla tällä kentällä käyttävällä resurssilla?';
+$lang['sheet_set_all_confirm'] = 'Korvataanko olemassa oleva arvo [count] muulla tällä kentällä käyttävällä resurssilla, mukaan lukien muut sivut?';
+$lang['sheet_set_all_complete'] = 'Kenttä päivitetty kaikissa kokoelman vastaavissa resursseissa.';
+$lang['sheet_failed'] = 'Ei tallennettu. Tarkista arvo ja yritä uudelleen.';
+
+$lang['mcp_consent_title'] = 'Yhdistä ResourceSpaceen';
+$lang['mcp_client_identity'] = 'Asiakkaan tunniste:';
+$lang['mcp_redirect_host'] = 'Palaa kohteeseen:';
+
+$lang['mcp_consent_text'] = 'Sallitko %client käyttää ResourceSpace-oikeuksiasi hakemiseen, metatietojen katseluun ja alkuperäisten sekä vaihtoehtoisten tiedostojen lataamiseen?';

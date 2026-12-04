@@ -41,3 +41,6 @@ $lang["ollama_endpoint"] = 'Ollama végpont használata (pl. http://[IP]:11434/v
 
 $lang['plugin-openai_gpt-title'] = 'OpenAI/Ollama metaadat-feldolgozás';
 $lang['plugin-openai_gpt-desc'] = 'Metaadatok és képek automatikus feldolgozása MI segítségével.';
+
+$lang['openai_gpt_image_search'] = 'Használjon fejlett OpenAI képkutatást';
+$lang['openai_gpt_image_search_help'] = 'Amikor az AI feldolgozási bemenet az előnézeti kép, az OpenAI a weben keres hasonló képeket. Ezek a találatok kontextust adnak, amely segít pontosabban azonosítani konkrét helyeket, nevezetességeket és termékeket. Egy offline folyamat tölti ki ezt a mezőt feltöltés után, így a metaadatok nem jelennek meg azonnal. A feldolgozáshoz szükséges az offline feladat sor és az ütemezett munkás.';

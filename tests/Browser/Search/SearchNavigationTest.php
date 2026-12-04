@@ -161,6 +161,25 @@ test('keeps shift and page selections when switching search layouts and can clea
     $browser->click('#ClearSelectedResourcesBtn')->waitForAjax();
     $page->assertNotPresent('#EditSelectedResourcesBtn')->assertNotPresent('#ClearSelectedResourcesBtn');
     expect(get_collection_resources($selection))->toBeEmpty();
+
+    $browser->openAndWaitFor(generateURL($search_url, $search_parameters), "#ResourceShell{$first}");
+    foreach ([$first, $second] as $ref) {
+        $page->page()->locator("label:has(input#check{$ref})")->click(['noWaitAfter' => true]);
+        $browser->waitForAjax();
+    }
+    $page->assertSeeIn($count, '2');
+    $browser->click('#EditSelectedResourcesBtn');
+    $page->page()->locator('#editmultipleresources')->waitFor(['state' => 'visible']);
+    $page->assertSeeIn('#mainform .BasicsBoxLeft', str_replace('%number', '2', $GLOBALS['lang']['resources_selected-2']));
+    $title_field = (int) $GLOBALS['view_title_field'];
+    $old_title = get_data_by_field($third, $title_field);
+    $title = 'Edited selection ' . generateRandomTestID(12);
+    $page->check("[name=editthis_field_{$title_field}]")->fill("#field_{$title_field}", $title);
+    $page->script('window.confirm = () => true');
+    $browser->click('#edit_save_button')->waitForAjax();
+    expect(get_data_by_field($first, $title_field))->toBe($title)
+        ->and(get_data_by_field($second, $title_field))->toBe($title)
+        ->and(get_data_by_field($third, $title_field))->toBe($old_title);
 });
 
 test('switches between resource metadata and featured collection criteria on Advanced Search', function (): void {
@@ -191,4 +210,36 @@ test('switches between resource metadata and featured collection criteria on Adv
     $page->page()->locator($checkbox)->uncheck();
     $page->assertVisible($resources);
     $page->page()->locator($collections)->waitFor(['state' => 'hidden']);
+});
+
+test('search card deletion requires confirmation for both archive and permanent deletion', function () use (
+    &$fixtures,
+): void {
+    setTestConfiguration('$resource_deletion_state = 3; $thumbs_default = "actions";');
+    $ref = $fixtures->resource(1, 0, file_extension: 'txt');
+    $untouched = $fixtures->resource(1, 0);
+    $file = get_resource_path($ref, true, '', true, 'txt');
+    expect(file_put_contents($file, 'Search deletion'))->toBe(15);
+    $page = $this->loginAsAdmin();
+    $browser = new BrowserPage($page);
+    $card = "#ResourceShell{$ref}";
+    foreach ([0, 3] as $archive) {
+        $search = generateURL($this->browserUrl('/pages/search.php'), [
+            'search' => '!list' . $ref, 'archive' => $archive, 'display' => 'thumbs',
+        ]);
+        $browser->openAndWaitFor($search, $card)->click($card . ' .resource-card-action-menu');
+        $delete = $card . ' [data-action="delete"]';
+        $confirm = $card . ' [data-action="confirm-delete"]';
+        $page->assertSeeIn($delete, $GLOBALS['lang'][$archive === 0 ? 'action-delete' : 'action-delete_permanently']);
+        $browser->click($delete);
+        $page->assertVisible($confirm);
+        expect((int) get_resource_data($ref, false)['archive'])->toBe($archive)->and(is_file($file))->toBeTrue();
+        $browser->click($confirm)->waitForAjax();
+        if ($archive === 0) {
+            expect((int) get_resource_data($ref, false)['archive'])->toBe(3)->and(is_file($file))->toBeTrue();
+        } else {
+            expect(get_resource_data($ref, false))->toBeFalse()->and(is_file($file))->toBeFalse();
+        }
+    }
+    expect((int) get_resource_data($untouched, false)['archive'])->toBe(0);
 });

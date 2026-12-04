@@ -83,6 +83,11 @@ it('creates only eligible core previews on upload and completes them in the work
     $jobs = job_queue_get_jobs('create_previews', STATUS_ACTIVE, $user);
     expect($jobs)->toHaveCount(1)
         ->and(json_decode($jobs[0]['job_data'], true, flags: JSON_THROW_ON_ERROR)['resource'])->toBe($resource);
+    $link = '/pages/job_details.php?job=' . $jobs[0]['ref'];
+    $list = '/pages/manage_jobs.php?' . http_build_query(['job_user' => $user, 'job_type' => $type]);
+    $active = $server->request($list . '&job_status=' . STATUS_ACTIVE, headers: $headers);
+    expect($active['status'])->toBe(200)->and($active['body'])->toContain($link);
+
     $run_job($jobs[0]['ref'], ['previews_allow_enlarge' => true, 'image_alternatives' => []]);
     foreach ([...$sizes, 'lpr'] as $size) {
         expect($exists($size))->toBeTrue($size);
@@ -269,7 +274,12 @@ it('queues a download and delivers the requested content through the completion 
         $submission = ['collection' => $collection, 'size' => 'original', 'submitted' => 'true'];
     } else {
         $search = '!list' . $resource;
-        $form_url = '/pages/csv_export_results_metadata.php?' . http_build_query(['search' => $search, 'count' => 1]);
+        $results = $server->request('/pages/search.php?' . http_build_query(['search' => $search]), headers: $headers);
+        expect($results['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($results['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $form_url = (new DOMXPath($document))->evaluate('string(//option[@value="csv_export_results_metadata"]/@data-url)');
+        expect($form_url)->toStartWith('/pages/csv_export_results_metadata.php?');
         $form_selector = '//form[contains(@action, "csv_export_results_metadata.php")]';
         $submission = ['search' => $search, 'count' => 1, 'process_offline' => '1', 'submit' => 'true'];
     }
@@ -290,11 +300,20 @@ it('queues a download and delivers the requested content through the completion 
         expect($job_data['search'])->toBe($search);
     }
 
+    $link = '/pages/job_details.php?job=' . $jobs[0]['ref'];
+    $list = '/pages/manage_jobs.php?' . http_build_query(['job_user' => $user, 'job_type' => $type]);
+    $active = $server->request($list . '&job_status=' . STATUS_ACTIVE, headers: $headers);
+    expect($active['status'])->toBe(200)->and($active['body'])->toContain($link);
+
     $run_job($jobs[0]['ref'], [
         'download_filename_format' => '%resource.%extension',
         'use_zip_extension' => true,
         'collection_download_original' => true,
     ]);
+    $active = $server->request($list . '&job_status=' . STATUS_ACTIVE, headers: $headers);
+    $complete = $server->request($list . '&job_status=' . STATUS_COMPLETE, headers: $headers);
+    expect($active['status'])->toBe(200)->and($active['body'])->not->toContain($link)
+        ->and($complete['status'])->toBe(200)->and($complete['body'])->toContain($link);
     $inbox = [];
     expect(message_get($inbox, $user))->toBeTrue();
     expect($inbox)->toHaveCount(1);

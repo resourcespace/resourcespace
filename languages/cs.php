@@ -3394,3 +3394,52 @@ $lang['processing_created_preview'] = 'Zdroj [resource]: Vytvořen náhled \'[na
 
 $lang['contact_sheet_pdf_failed'] = 'Kontaktní list nelze vygenerovat, kontaktujte prosím správce systému.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Veškerá konfigurace';
+
+$lang['job_filter_active_and_failed'] = 'Aktivní a neúspěšné';
+$lang['download_log_csv'] = 'Stáhnout CSV';
+$lang['log_export_ready'] = 'Export protokolu je připraven ke stažení.';
+$lang['log_export_access_changed'] = 'Export protokolu [jobnumber] byl zastaven, protože se změnil váš účet nebo oprávnění k protokolu. Pokud máte stále přístup, požádejte o nový export.';
+$lang['log_export_worker_account'] = 'Export protokolu [jobnumber] selhal, protože pracovník použil jiný účet než webový server. Požádejte správce, aby spustil pracovníka jako účet webové služby.';
+$lang['log_export_file_unreadable'] = 'CSV pro export protokolu [jobnumber] existuje, ale webový server jej nemůže přečíst. Požádejte správce, aby zkontroloval vlastnictví a oprávnění.';
+$lang['log_export_storage_failed'] = 'Export protokolu [jobnumber] selhal, protože pracovník nemohl vytvořit CSV v adresáři pro stahování. Požádejte správce, aby zkontroloval přístup pro zápis a spustil pracovníka jako účet webové služby.';
+$lang['log_export_failed'] = 'Export protokolu nelze připravit.';
+$lang['log_export_limit'] = 'Tento export překračuje limit okamžitého stažení. Vyberte kratší časové období nebo požádejte správce o povolení pozadí úloh.';
+$lang['log_export_dates'] = 'Zadejte platné časové období. Konečné datum musí být stejné nebo pozdější než počáteční datum.';
+
+$lang['sheet_set_all_confirm'] = 'Nahradit existující hodnotu u dalších [count] zdrojů, které toto pole používají, včetně těch na jiných stránkách?';
+$lang['sheet_set_all_complete'] = 'Pole bylo aktualizováno u všech odpovídajících zdrojů v kolekci.';
+$lang['sheet_failed'] = 'Uložení se nezdařilo. Zkontrolujte hodnotu a zkuste to znovu.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Kontrola nahraných dávkových souborů v režimu Úprava jako tabulka';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Platí, když jsou metadata přidána po nahrání. Jednotlivé zdroje a dávky nad limit Úpravy jako tabulka se otevírají ve standardním editoru.';
+$lang['edit_as_sheet'] = 'Upravit jako tabulku';
+$lang['systemconfig_collection_sheet_page_size'] = 'Velikost stránky Úpravy jako tabulka (zdroje)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Maximální velikost kolekce pro Úpravu jako tabulka';
+$lang['sheet_skipped'] = 'Zdroje vynechány, protože je nelze upravit nebo zobrazit: [count].';
+$lang['sheet_no_editable_resources'] = 'V této kolekci nejsou žádné zdroje, které byste mohli upravovat.';
+$lang['sheet_limit'] = 'Tato kolekce překračuje limit Úpravy jako tabulka [count]. Použijte Úpravu všech zdrojů, pokud je k dispozici.';
+$lang['sheet_bulk_limit'] = 'Nastavení pro všechny podporuje kolekce až do [count] zdrojů. Pro větší kolekce použijte Úpravu všech zdrojů, pokud je k dispozici.';
+$lang['sheet_bulk_unavailable'] = 'Nastavení pro všechny vyžaduje přístup k úpravám ke každému zdroji v kolekci.';
+$lang['sheet_bulk_no_targets'] = 'Žádné další zdroje v této kolekci nepoužívají toto pole.';
+$lang['sheet_bulk_field_unavailable'] = 'Toto pole nelze upravit u zdroje [resource].';
+$lang['sheet_locked_resources'] = 'Zdroje uzamčené jinými uživateli ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Další uzamčené zdroje: [count].';
+$lang['sheet_bulk_saving'] = 'Aktualizace kolekce. Počkejte prosím, až budou všechny zdroje zpracovány.';
+$lang['sheet_cell_unavailable'] = 'Toto pole nelze u tohoto zdroje upravit.';
+$lang['sheet_resource_unavailable'] = 'Tento zdroj nelze upravovat z této tabulky.';
+$lang['sheet_read_only'] = 'Úpravy nejsou dostupné, když je systém v režimu pouze pro čtení.';
+$lang['sheet_finish_upload_review'] = 'Dokončit kontrolu nahraných souborů';
+$lang['sheet_review_one_at_a_time'] = 'Kontrolovat jeden zdroj najednou';
+$lang['sheet_edit_field'] = 'Upravit [field] u zdroje [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Upravit [field] u zdroje [resource] v nové záložce';
+$lang['sheet_saving'] = 'Ukládání…';
+$lang['sheet_saved'] = 'Uloženo';
+$lang['sheet_set_all'] = 'Nastavit pro všechny?';
+$lang['sheet_set_all_confirm_single'] = 'Nahradit existující hodnotu u 1 dalšího zdroje, který toto pole používá? ';
+
+$lang['mcp_consent_title'] = 'Připojit k ResourceSpace';
+$lang['mcp_client_identity'] = 'Identita klienta:';
+$lang['mcp_redirect_host'] = 'Vrátit se na:';
+$lang['mcp_consent_text'] = 'Povolit %client vyhledávat, zobrazovat metadata a stahovat originály a alternativy s využitím vašich oprávnění v ResourceSpace?';

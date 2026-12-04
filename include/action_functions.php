@@ -62,7 +62,7 @@ function get_user_actions($countonly = false, $type = "", $order_by = "date", $s
                 GROUP BY rl.resource
             )
             SELECT 
-                lsc.date `date`,
+                COALESCE(lsc.date, resources.creation_date) `date`,
                 resources.ref `ref`,
                 resources.created_by `user`,
                 {$generated_title_field} `description`,

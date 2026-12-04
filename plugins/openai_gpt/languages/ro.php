@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = 'Furnizorul a fost blocat în configura�
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Model Ollama de utilizat (de exemplu, \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Vă rugăm să traduceți: Endpointul Ollama de utilizat (de exemplu http://[IP]:11434/v1/chat/completions';
+
+$lang['openai_gpt_image_search'] = 'Folosește căutarea avansată de imagini OpenAI';
+$lang['openai_gpt_image_search_help'] = 'Când intrarea pentru procesarea AI este imaginea de previzualizare, OpenAI caută pe web imagini potrivite. Aceste potriviri oferă context care ajută la identificarea mai precisă a locurilor, reperelor și produselor specifice. Un proces offline completează acest câmp după încărcare, astfel metadatele nu vor apărea imediat. Procesarea necesită coada de sarcini offline și lucrătorul programat al acesteia.';

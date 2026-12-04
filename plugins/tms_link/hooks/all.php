@@ -146,3 +146,15 @@ function HookTms_linkAllMegamenu_error_admin()
     
     return false;
 }
+
+/**
+ * Route identifier changes through the edit page that validates and imports mapped metadata.
+ *
+ * @param int $field Metadata field reference.
+ * @param int $resource_type Resource type being edited.
+ * @return bool Whether the full editor is required.
+ */
+function HookTms_linkAllCollection_sheet_requires_full_editor(int $field, int $resource_type): bool
+{
+    return tms_link_is_rs_uid_field($field, $resource_type);
+}

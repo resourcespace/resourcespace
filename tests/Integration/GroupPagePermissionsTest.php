@@ -76,3 +76,34 @@ it('allows a search-enabled group to find an indexed resource and hides the sear
         }
     }
 });
+
+it('changes the account password through the form only after current password and confirmation match', function () use (
+    &$fixtures,
+): void {
+    $suffix = generateRandomTestID(12);
+    $name = 'changeown' . $suffix;
+    $group = $fixtures->group('Change password ' . $suffix, 's,g');
+    $user = $fixtures->user($name, $group);
+    $old = 'Previous!' . $suffix . '1';
+    $new = 'Updated!' . $suffix . '2';
+    expect(save_user($user, ['fullname' => 'Password fixture', 'password' => $old, 'approved' => 1]))->toBeTrue();
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'allow_password_change' => true, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($user);
+    $path = '/pages/user/user_change_password.php';
+    $form = $server->request($path, headers: $headers);
+    expect($form['status'])->toBe(200);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[contains(@action,"user_change_password.php")]');
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $attempts = [[$new, $new, false], [$old, $old, false], [$old, $new, true]];
+    foreach ($attempts as [$current, $confirmation, $accepted]) {
+        $response = $server->request($path, $fields + [
+            'currentpassword' => $current, 'password' => $new, 'password2' => $confirmation, 'save' => 'yes',
+        ], $headers);
+        $hash = ps_value('SELECT password AS value FROM user WHERE ref = ?', ['i', $user], '');
+        expect($response['status'])->toBe($accepted ? 302 : 200)
+            ->and(rs_password_verify($new, $hash, ['username' => $name]))->toBe($accepted)
+            ->and(rs_password_verify($old, $hash, ['username' => $name]))->toBe(!$accepted);
+    }
+});

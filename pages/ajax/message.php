@@ -438,7 +438,6 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
                         click: function() {
                         jQuery( this ).dialog( "close" );
                         }}],
-            dialogClass: 'message',
             width: (jQuery(window).width() <= 1280) ? jQuery(window).width()*0.7 : 600,
             maxHeight: jQuery(window).height()*0.8,
             draggable: true,
@@ -451,7 +450,7 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
                 jQuery("#modal_dialog").removeClass('message_dialog');
                 jQuery.get('<?php echo $baseurl; ?>/pages/ajax/message.php?ajax=true&seen=' + ref);
                 },
-            dialogClass: 'no-close'
+            classes: {'ui-dialog': 'ui-corner-all no-close'}
             });
                 
         }

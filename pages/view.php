@@ -450,8 +450,7 @@ if ($k!="" && !$internal_share_access) {$edit_access=0;}
                     jQuery("#CommentsContainer").load(
                     "../pages/ajax/comments_handler.php?ref=<?php echo $ref; ?>", 
                     function() {
-                    if (jQuery.type(jQuery(window.location.hash)[0])!=="undefined")             
-                        jQuery(window.location.hash)[0].scrollIntoView();
+                    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
                     }                       
                 );  
                 }
@@ -1588,7 +1587,7 @@ if ($metadata_report && isset($exiftool_path) && ($k=="" || $internal_share_acce
                     }
 
                 // if report has already been generated, just show it
-                if(jQuery.trim(jQuery(this).html()).length > 0)
+                if(jQuery(this).html().trim().length > 0)
                     {
                     return true;
                     }

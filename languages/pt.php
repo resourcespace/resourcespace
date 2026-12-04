@@ -3460,3 +3460,52 @@ $lang['processing_created_preview'] = 'Recurso [resource]: Pré-visualização \
 
 $lang['contact_sheet_pdf_failed'] = 'A folha de contactos não pôde ser gerada. Por favor, contacte o administrador do sistema.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Toda a configuração';
+
+$lang['job_filter_active_and_failed'] = 'Ativos e falhados';
+$lang['download_log_csv'] = 'Descarregar CSV';
+$lang['log_export_ready'] = 'A sua exportação de registos está pronta para descarregar.';
+$lang['log_export_access_changed'] = 'A exportação de registos [jobnumber] foi interrompida porque a sua conta ou permissões de registo mudaram. Solicite uma nova exportação se ainda tiver acesso.';
+$lang['log_export_worker_account'] = 'A exportação de registos [jobnumber] falhou porque o trabalhador usou uma conta diferente do servidor web. Peça a um administrador para executar o trabalhador como a conta do serviço web.';
+$lang['log_export_file_unreadable'] = 'O CSV para a exportação de registos [jobnumber] existe, mas o servidor web não consegue lê-lo. Peça a um administrador para verificar a propriedade e permissões.';
+$lang['log_export_storage_failed'] = 'A exportação de registos [jobnumber] falhou porque o trabalhador não conseguiu criar o CSV no diretório de descarregamento. Peça a um administrador para verificar o acesso de escrita e executar o trabalhador como a conta do serviço web.';
+$lang['log_export_failed'] = 'A exportação de registos não pôde ser preparada.';
+$lang['log_export_limit'] = 'Esta exportação excede o limite de descarregamento imediato. Selecione um intervalo de datas mais curto ou peça a um administrador para ativar trabalhos em segundo plano.';
+$lang['log_export_dates'] = 'Introduza um intervalo de datas válido. A data final deve ser igual ou posterior à data inicial.';
+
+$lang['sheet_bulk_unavailable'] = 'Definir para todos requer acesso de edição a todos os recursos na coleção.';
+$lang['sheet_bulk_no_targets'] = 'Nenhum outro recurso nesta coleção usa este campo.';
+$lang['sheet_bulk_field_unavailable'] = 'Este campo não pode ser editado no recurso [resource].';
+$lang['sheet_locked_resources'] = 'Recursos bloqueados por outros usuários ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Recursos bloqueados adicionais: [count].';
+$lang['sheet_bulk_saving'] = 'Atualizando a coleção. Por favor, aguarde o processamento de todos os recursos.';
+$lang['sheet_cell_unavailable'] = 'Este campo não pode ser editado para este recurso.';
+$lang['sheet_resource_unavailable'] = 'Este recurso não pode ser editado nesta planilha.';
+$lang['sheet_read_only'] = 'A edição não está disponível enquanto o sistema está em modo somente leitura.';
+$lang['sheet_finish_upload_review'] = 'Concluir revisão dos uploads';
+$lang['sheet_review_one_at_a_time'] = 'Revisar um recurso por vez';
+$lang['sheet_edit_field'] = 'Editar [field] no recurso [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Editar [field] no recurso [resource] em uma nova aba';
+$lang['sheet_saving'] = 'Salvando…';
+$lang['sheet_saved'] = 'Salvo';
+$lang['sheet_set_all'] = 'Definir para todos?';
+$lang['sheet_set_all_confirm_single'] = 'Substituir o valor existente em 1 outro recurso que usa este campo?';
+$lang['sheet_set_all_confirm'] = 'Substituir o valor existente em [count] outros recursos que usam este campo, incluindo os de outras páginas?';
+$lang['sheet_set_all_complete'] = 'Campo atualizado em todos os recursos correspondentes na coleção.';
+$lang['sheet_failed'] = 'Não salvo. Verifique o valor e tente novamente.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Revisar lotes enviados em Editar como planilha';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Aplica-se quando metadados são adicionados após o upload. Recursos individuais e lotes acima do limite Editar como planilha abrem no editor padrão.';
+$lang['edit_as_sheet'] = 'Editar como planilha';
+$lang['systemconfig_collection_sheet_page_size'] = 'Tamanho da página em Editar como planilha (recursos)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Tamanho máximo da coleção para Editar como planilha';
+$lang['sheet_skipped'] = 'Recursos omitidos porque não podem ser editados ou exibidos: [count].';
+$lang['sheet_no_editable_resources'] = 'Não há recursos que você possa editar nesta coleção.';
+$lang['sheet_limit'] = 'Esta coleção excede o limite Editar como planilha de [count]. Use Editar todos os recursos quando disponível.';
+$lang['sheet_bulk_limit'] = 'Definir para todos suporta coleções de até [count] recursos. Para coleções maiores, use Editar todos os recursos quando disponível.';
+
+$lang['mcp_consent_title'] = 'Conectar ao ResourceSpace';
+$lang['mcp_client_identity'] = 'Identidade do cliente:';
+$lang['mcp_redirect_host'] = 'Retornar para:';
+$lang['mcp_consent_text'] = 'Permitir que %client pesquise, visualize metadados e baixe originais e alternativas usando suas permissões do ResourceSpace?';

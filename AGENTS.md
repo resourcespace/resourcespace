@@ -58,6 +58,11 @@ Do not modify installation-specific `include/config.php` or runtime data as a su
 
 ## Design and compatibility
 
+- Use International English (British spelling) for project-owned names and internal language, including
+  filenames, identifiers, comments, documentation and English UI text. For example, use `authorise`,
+  `initialise` and `colour`. Keep the exact spelling required by protocols, third-party APIs and
+  existing public contracts, such as OAuth's `authorization_endpoint`.
+
 - Keep solutions simple. Reuse existing technology; avoid new libraries, frameworks, speculative
   abstractions, and unused extension points. Keep functions, pages, and scripts focused.
 - Always use existing ResourceSpace functions where possible, including standard helpers for

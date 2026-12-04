@@ -865,17 +865,25 @@ function tms_link_encode_modules_mappings()
     return base64_encode(serialize($GLOBALS['tms_link_modules_saved_mappings']));
     }
     
-function tms_link_is_rs_uid_field($field_ref)
-    {
-    $tms_rs_uid_field_index = array_search($field_ref, array_column(tms_link_get_modules_mappings(), 'rs_uid_field'));
-
-    if($tms_rs_uid_field_index === false)
-        {
-        return false;
+/**
+ * Check whether a field is configured as a TMS identifier.
+ *
+ * @param int|string $field_ref Metadata field reference.
+ * @param int|null $resource_type Optionally restrict to modules applicable to this resource type.
+ * @return bool Whether a configured module uses this identifier.
+ */
+function tms_link_is_rs_uid_field($field_ref, ?int $resource_type = null)
+{
+    foreach (tms_link_get_modules_mappings() as $module) {
+        if (
+            $module['rs_uid_field'] == $field_ref
+            && ($resource_type === null || in_array($resource_type, $module['applicable_resource_types']))
+        ) {
+            return true;
         }
-    
-    return true;
     }
+    return false;
+}
 
 /**
  * Split string identifier values on commas with optional whitespace for multiple tms object IDs

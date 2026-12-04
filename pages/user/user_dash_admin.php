@@ -122,7 +122,7 @@ include "../../include/header.php";
                     title:'<?php echo escape($lang["dashtiledelete"]); ?>',
                     modal: true,
                     resizable: false,
-                    dialogClass: 'confirm-dialog no-close',
+                    classes: {'ui-dialog': 'ui-corner-all confirm-dialog no-close'},
                     buttons: {
                         "<?php echo escape($lang['confirmdashtiledelete']); ?>": function() {processTileChange(tile); jQuery(this).dialog( "close" );CentralSpaceLoad(window.location.href);},
                         "<?php echo escape($lang['cancel']); ?>":  function() { jQuery(".tilecheck[value="+tile+"]").prop('checked', true); jQuery(this).dialog('close'); }

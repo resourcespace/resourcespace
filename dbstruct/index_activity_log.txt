@@ -1,0 +1,3 @@
+activity_log,0,PRIMARY,1,ref,A,,,,,BTREE,,
+activity_log,1,logged,1,logged,A,,,,YES,BTREE,,
+activity_log,1,remote_table,1,remote_table,A,,,,YES,BTREE,,

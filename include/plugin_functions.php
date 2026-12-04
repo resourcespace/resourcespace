@@ -344,14 +344,33 @@ function set_plugin_config($plugin_name, $config)
  * Check if a plugin is activated.
  *
  * @param   string  $name Name of plugin to check
+ * @param bool $require_files Whether the plugin must be present on disk. Migrations can check historical activation.
  * @return  bool    Returns true if plugin is activated.
  */
-function is_plugin_activated(string $name): bool
+function is_plugin_activated(string $name, bool $require_files = true): bool
 {
+    if ($require_files && get_plugin_path($name) === false) {
+        return false;
+    }
+
     $activated = ps_query("SELECT name FROM plugins WHERE name = ? and inst_version IS NOT NULL", array("s", $name), "plugins");
     return is_array($activated) && count($activated) > 0;
 }
 
+
+/**
+ * Keep plugin records whose directories exist in either supported plugin location.
+ *
+ * @param array $records Plugin records containing a name field, in caller-defined order.
+ * @return array The available records in the same order, indexed from zero.
+ */
+function filter_available_plugins(array $records): array
+{
+    return array_values(array_filter(
+        $records,
+        static fn(array $plugin): bool => get_plugin_path($plugin['name']) !== false
+    ));
+}
 
 /**
  * Get active plugins
@@ -360,7 +379,11 @@ function is_plugin_activated(string $name): bool
  */
 function get_active_plugins()
 {
-    return ps_query('SELECT name, enabled_groups, config, config_json FROM plugins WHERE inst_version >= 0 ORDER BY priority, name', array(), 'plugins');
+    return filter_available_plugins(ps_query(
+        'SELECT name, enabled_groups, config, config_json FROM plugins WHERE inst_version >= 0 ORDER BY priority, name',
+        [],
+        'plugins'
+    ));
 }
 
 /**
@@ -1581,16 +1604,19 @@ function get_plugin_path($plugin, $url = false)
 
     # Sanitise $plugin
     $plugin = safe_file_name($plugin);
+    if ($plugin === '') {
+        return false;
+    }
 
     # Standard location
     $pluginpath = __DIR__ . "/../plugins/" . $plugin;
-    if (file_exists($pluginpath)) {
+    if (is_dir($pluginpath)) {
         return $url ? $baseurl_short . "plugins/" . $plugin : $pluginpath;
     }
 
     # Filestore location
     $pluginpath = $storagedir . "/plugins/" . $plugin;
-    if (file_exists($pluginpath)) {
+    if (is_dir($pluginpath)) {
         return $url ? $storageurl . "/plugins/" . $plugin : $pluginpath;
     }
 
@@ -1662,34 +1688,59 @@ function plugin_decode_complex_configs(string $b64sc)
 }
 
 /**
+ * Check a plugin's group restriction, using null for the global bootstrap context.
+ *
+ * @param string|null $groups Comma-separated group references from the plugin registry.
+ * @param bool $global_only Whether the plugin manifest disables group selection.
+ * @param int|null $group Current user's group, or null before a user has been selected.
+ * @return bool Whether the plugin is available in this context.
+ */
+function plugin_enabled_for_group(?string $groups, bool $global_only, ?int $group): bool
+{
+    return $global_only || ($groups ?? '') === ''
+        || ($group !== null && in_array((string) $group, explode(',', $groups), true));
+}
+
+/**
+ * Return the global plugins a fresh request starts with, before setting up a user.
+ *
+ * @return string[] Plugin names in bootstrap order.
+ */
+function get_global_plugin_names(): array
+{
+    return array_column(array_filter(get_active_plugins(), static function (array $plugin): bool {
+        return plugin_enabled_for_group(
+            $plugin['enabled_groups'],
+            (bool) get_plugin_yaml($plugin['name'], false)['disable_group_select'],
+            null
+        );
+    }), 'name');
+}
+
+/**
  * Load group specific plugins and reorder plugins list
  *
  * @param  int   $usergroup Usergroup reference
  * @param  array $plugins   Enabled Plugins
+ * @param bool $register Load group configuration, hooks and languages. Set false to only resolve names.
  * @return array
  */
-function register_group_access_plugins(?int $usergroup = -1, array $plugins = []): array
+function register_group_access_plugins(?int $usergroup = -1, array $plugins = [], bool $register = true): array
 {
     # Load group specific plugins and reorder plugins list
-    $active_plugins = (ps_query("SELECT name,enabled_groups, config, config_json, disable_group_select FROM plugins WHERE inst_version >= 0 ORDER BY priority", array(), "plugins"));
+    $active_plugins = get_active_plugins();
 
     foreach ($active_plugins as $plugin) {
-        # Get Yaml
-        $py = "";
-        $py = get_plugin_yaml($plugin["name"], false);
-
-        # Check group access and applicable for this user in the group, only if group access is permitted as otherwise will have been processed already
-        if (!$py['disable_group_select'] && $plugin['enabled_groups'] != '') {
-            $s = explode(",", $plugin['enabled_groups']);
-            if (in_array($usergroup, $s)) {
-                include_plugin_config($plugin['name'], $plugin['config'], $plugin['config_json']);
-                register_plugin($plugin['name']);
-                register_plugin_language($plugin['name']);
-                $plugins[] = $plugin['name'];
-            }
-        } else {
-            $plugins[] = $plugin['name'];
+        $global_only = (bool) get_plugin_yaml($plugin['name'], false)['disable_group_select'];
+        if (!plugin_enabled_for_group($plugin['enabled_groups'], $global_only, $usergroup)) {
+            continue;
         }
+        if ($register && !plugin_enabled_for_group($plugin['enabled_groups'], $global_only, null)) {
+            include_plugin_config($plugin['name'], $plugin['config'], $plugin['config_json']);
+            register_plugin($plugin['name']);
+            register_plugin_language($plugin['name']);
+        }
+        $plugins[] = $plugin['name'];
     }
 
     return array_values(array_unique($plugins));
@@ -1705,7 +1756,7 @@ function register_group_access_plugins(?int $usergroup = -1, array $plugins = []
 function register_all_group_access_plugins(array $plugins): array
 {
     # Load group specific plugins and reorder plugins list
-    $active_plugins = (ps_query("SELECT name,enabled_groups, config, config_json, disable_group_select FROM plugins WHERE inst_version >= 0 ORDER BY priority", array(), "plugins"));
+    $active_plugins = get_active_plugins();
 
     foreach ($active_plugins as $plugin) {
         #Get Yaml

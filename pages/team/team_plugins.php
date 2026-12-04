@@ -36,6 +36,7 @@ if (isset($_REQUEST['activate']) && enforcePostRequest(false)) {
 $inst_plugins = ps_query('SELECT name, config_url, descrip, author, ' .
     'inst_version, update_url, info_url, enabled_groups, disable_group_select, title, icon ' .
     'FROM plugins WHERE inst_version>=0 order by name');
+$inst_plugins = filter_available_plugins($inst_plugins);
 
 /**
  * Ad hoc function for array_walk through plugins array.

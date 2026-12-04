@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
@@ -152,4 +153,58 @@ it('paginates search previews and returns matching thumbnail URLs and totals', f
         $assert_urls($results['data']);
     }
     expect($find('foo,5,'))->toBe('');
+});
+
+it('links search card actions to the selected resource and honours user and collection context', function () use (
+    &$fixtures,
+): void {
+    $id = generateRandomTestID(12);
+    $admin = $fixtures->user('cardadmin' . $id, 3);
+    $reader = $fixtures->user('cardreader' . $id, $fixtures->group('Card readers ' . $id, 's,g,f*,D'));
+    $ref = $fixtures->resource(1, 0);
+    $collection = $fixtures->collection($admin, 'Card collection ' . $id);
+    expect(add_resource_to_collection($ref, $collection))->toBeTrue();
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $settings = ['baseurl' => $server->url, 'collection_commenting' => true, 'session_autologout' => false];
+    $server->configure(['allow_share' => true] + $settings);
+    $owner = $server->signInFixtureUser($admin);
+    $viewer = $server->signInFixtureUser($reader);
+    $card = static function (string $search, array $headers) use ($server, $ref): DOMXPath {
+        $query = http_build_query(['search' => $search, 'display' => 'thumbs']);
+        $response = $server->request('/pages/search.php?' . $query, headers: $headers);
+        expect($response['status'])->toBe(200);
+        $doc = new DOMDocument();
+        $doc->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($doc);
+        expect($xpath->evaluate('count(//*[@id="ResourceShell' . $ref . '"])'))->toBe(1.0);
+        return $xpath;
+    };
+    $action = static fn (string $name): string => '//*[@id="ResourceShell' . $ref . '"]//*[@data-action="' . $name . '"]';
+    $search = '!list' . $ref;
+    $actions = $card($search, $owner);
+    expect($actions->evaluate('count(' . $action('collection-comment') . ')'))->toBe(0.0);
+    foreach (['edit' => 'mainform', 'share' => 'resourceshareform'] as $name => $form_id) {
+        $url = $actions->evaluate('string(' . $action($name) . '/@data-url)');
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $params);
+        expect((int) $params['ref'])->toBe($ref);
+        $target = $server->request(parse_url($url, PHP_URL_PATH) . '?' . http_build_query($params), headers: $owner);
+        expect($target['status'])->toBe(200)->and($target['body'])->toContain('id="' . $form_id . '"');
+    }
+    $restricted = $card($search, $viewer);
+    expect($restricted->evaluate('count(' . $action('edit') . ')'))->toBe(0.0)
+        ->and($restricted->evaluate('count(' . $action('delete') . ')'))->toBe(0.0);
+
+    $actions = $card('!collection' . $collection, $owner);
+    $url = $actions->evaluate('string(' . $action('collection-comment') . '/@data-url)');
+    expect($url)->toStartWith('/pages/collection_comment.php?');
+    $form = $server->request($url, headers: $owner);
+    expect($form['status'])->toBe(200);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[contains(@action,"collection_comment.php")]');
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $saved = $server->request($url, ['comment' => $id] + $fields, $owner);
+    expect($saved['status'])->toBe(302)->and(get_collection_resource_comment($ref, $collection)['comment'])->toBe($id);
+
+    $server->configure(['allow_share' => false] + $settings);
+    expect($card($search, $owner)->evaluate('count(' . $action('share') . ')'))->toBe(0.0);
 });

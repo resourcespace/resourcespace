@@ -134,7 +134,7 @@ if (count($arr_toprocess) > 0) {
                 continue;
             }
 
-            $updated = openai_gpt_update_field($resource, $targetfield_data, array(), $path_to_file);
+            $updated = openai_gpt_update_field($resource, $targetfield_data, [], $path_to_file, openai_gpt_image_search_enabled($targetfield_data));
             if (isset($updated[$resource])) {
                 $updated = $updated[$resource];
             }

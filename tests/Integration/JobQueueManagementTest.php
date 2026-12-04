@@ -2,12 +2,18 @@
 
 declare(strict_types=1);
 
+use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
+
+$fixtures = null;
 $jobs = [];
-afterEach(function () use (&$jobs): void {
+afterEach(function () use (&$jobs, &$fixtures): void {
     foreach ($jobs as $ref) {
         job_queue_delete($ref);
     }
     $jobs = [];
+    $fixtures?->cleanUp();
+    $fixtures = null;
 });
 
 it('deduplicates jobs and filters them by priority, due date and status', function () use (&$jobs): void {
@@ -38,4 +44,48 @@ it('deduplicates jobs and filters them by priority, due date and status', functi
     job_queue_delete($first);
     expect(job_queue_get_job($first))->toBe([])
         ->and(job_queue_get_jobs($type))->toHaveCount(1);
+});
+
+it('filters the rendered job list independently by owner, type and status', function () use (&$jobs, &$fixtures): void {
+    $fixtures = new IntegrationFixtures();
+    $id = generateRandomTestID(12);
+    $admin = $fixtures->user('jobs_admin_' . $id, 3);
+    $member = $fixtures->user('jobs_member_' . $id, 2);
+    $type = 'first_' . $id;
+    $other_type = 'second_' . $id;
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'offline_job_queue' => true, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($admin);
+
+    $fixtures_to_queue = [
+        [$admin, $type, STATUS_ACTIVE], [$member, $type, STATUS_ACTIVE],
+        [$admin, $other_type, STATUS_ACTIVE], [$admin, $type, STATUS_COMPLETE],
+    ];
+    foreach ($fixtures_to_queue as [$owner, $kind, $state]) {
+        $job = job_queue_add($kind, ['owner' => $owner, 'status' => $state], $owner);
+        expect($job)->toBeNumeric();
+        $jobs[] = (int) $job;
+        if ($state !== STATUS_ACTIVE) {
+            job_queue_update($job, [], $state);
+        }
+    }
+
+    $filters = [
+        [$admin, $type, STATUS_ACTIVE, [0]], [$member, $type, STATUS_ACTIVE, [1]],
+        [$admin, $other_type, STATUS_ACTIVE, [2]], [$admin, $type, STATUS_COMPLETE, [3]],
+        [0, $type, STATUS_ACTIVE, [0, 1]],
+    ];
+    foreach ($filters as [$owner, $kind, $state, $expected]) {
+        $query = http_build_query(['job_user' => $owner, 'job_type' => $kind, 'job_status' => $state]);
+        $response = $server->request('/pages/manage_jobs.php?' . $query, headers: $headers);
+        expect($response['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        foreach ($jobs as $index => $job) {
+            $url = $server->url . '/pages/job_details.php?job=' . $job;
+            expect($xpath->evaluate('boolean(//a[@href="' . $url . '"])'))->toBe(in_array($index, $expected, true));
+        }
+    }
 });

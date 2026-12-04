@@ -1387,7 +1387,7 @@ function config_generate_AutoSaveConfigOption_function($post_url)
             option_value = cast_to_digit_csv(jQuery('input[name="' + option_name + '[]"]:checked'));
         }
 
-        var post_url  = '<?php echo $post_url; ?>';
+        var post_url = <?php echo encode_js_value($post_url); ?>;
         var post_data = {
             ajax: true,
             autosave: true,
@@ -2346,16 +2346,16 @@ function get_resource_type_field_columns()
         'advanced_search'          => [$lang['property-enable_advanced_search'],'',1,1],
         'simple_search'            => [$lang['property-enable_simple_search'],'',1,1],
         'read_only'                => [$lang['property-read_only_field'], '', 1, 1],
-        'exiftool_field'           => [$lang['property-exiftool_field'],'',0,1],
-        'fits_field'               => [$lang['property-fits_field'], $lang['information-fits_field'], 0, 1],
-        'personal_data'            => [$lang['property-personal_data'],'',1,1],
-        'hide_when_uploading'      => [$lang['property-hide_when_uploading'],'',1,1],
-        'hide_when_restricted'     => [$lang['property-hide_when_restricted'],'',1,1],
         'help_text'                => [$lang['property-help_text'],'',2,1],
         'tooltip_text'             => [$lang['property-tooltip_text'],$lang['information-tooltip_text'],2,1],
         'tab'                      => [$lang['property-tab_name'], '', 0, 0],
         'partial_index'            => [$lang['property-enable_partial_indexing'],$lang['information-enable_partial_indexing'],1,1],
         'complete_index'           => [$lang['property-enable_complete_indexing'],$lang['information-enable_complete_indexing'],1,1],
+        'exiftool_field'           => [$lang['property-exiftool_field'],'',0,1],
+        'fits_field'               => [$lang['property-fits_field'], $lang['information-fits_field'], 0, 1],
+        'personal_data'            => [$lang['property-personal_data'],'',1,1],
+        'hide_when_uploading'      => [$lang['property-hide_when_uploading'],'',1,1],
+        'hide_when_restricted'     => [$lang['property-hide_when_restricted'],'',1,1],
         'iptc_equiv'               => [$lang['property-iptc_equiv'],'',0,1],
         'display_template'         => [$lang['property-display_template'],'',2,1],
         'display_condition'        => [$lang['property-display_condition'],$lang['information-display_condition'],2,1],
@@ -2448,8 +2448,9 @@ function config_add_fixed_input(string $label, string $value, string $helptext =
  *
  * @param  string  $filter          Value from getval("filter", "")
  * @param  string  $only_modified   Value from getval("only_modified", "no")
+ * @param  string  $action          URL to retain when submitting a section filter.
  */
-function render_config_filter_by_search(string $filter, string $only_modified): void
+function render_config_filter_by_search(string $filter, string $only_modified, string $action = ''): void
 {
     global $lang;
 
@@ -2461,7 +2462,7 @@ function render_config_filter_by_search(string $filter, string $only_modified): 
     }
 
     ?>
-    <form id="SearchSystemPages" class="inline_config_search" method="post" onsubmit="return CentralSpacePost(this);">
+    <form action="<?php echo escape($action); ?>" id="SearchSystemPages" class="inline_config_search" method="post" onsubmit="return CentralSpacePost(this);">
         <?php generateFormToken("system_config_search"); ?>
         <div>
             <input type="text" name="filter" id="configsearch" value="<?php echo escape($filter); ?>">
@@ -3142,4 +3143,32 @@ function config_save_search_field_list(string $name, string $value, string $vers
         return ['success' => false, 'message' => $lang['systemconfig_search_fields_job_pending']];
     }
     return ['success' => true, 'queued' => true, 'message' => $lang['systemconfig_search_fields_queued']];
+}
+
+/**
+ * Return the system configuration section IDs with their language keys and navigation icons.
+ *
+ * @return array<string, array{string, string}>
+ */
+function system_config_sections(): array
+{
+    return [
+        'SystemConfigGeneralSection' => ['systemconfig_general', 'icon-notebook-text'],
+        'SystemConfigUserInterfaceSection' => ['userpreference_user_interface', 'icon-users-round'],
+        'SystemConfigAnnotationsSection' => ['annotate_annotations_and_comments_label', 'icon-square-pen'],
+        'SystemConfigWatermarkSection' => ['watermark_header', 'icon-image-plus'],
+        'SystemConfigMultilingualSection' => ['systemconfig_multilingual', 'icon-languages'],
+        'SystemConfigSearchSection' => ['searchcapability', 'icon-zoom-in'],
+        'SystemConfigNavigationSection' => ['systemconfig_navigation', 'icon-monitor-cog'],
+        'SystemConfigCollectionSection' => ['collections', 'icon-folder'],
+        'SystemConfigActionsSection' => ['actions', 'icon-square-check'],
+        'SystemConfigSharingSection' => ['systemconfig_sharing', 'icon-share-2'],
+        'SystemConfigMetadataSection' => ['metadata', 'icon-form'],
+        'SystemConfigResourceViewSection' => ['systemconfig_resource_view', 'icon-wallpaper'],
+        'SystemConfigUploadingSection' => ['systemconfig_uploading', 'icon-upload'],
+        'SystemConfigDownloadsSection' => ['systemconfig_downloads', 'icon-download'],
+        'SystemConfigUserAccountsSection' => ['systemconfig_user_accounts', 'icon-user-round'],
+        'SystemConfigSecuritySection' => ['systemconfig_security', 'icon-key-round'],
+        'SystemConfigDebugSection' => ['systemconfig_debug', 'icon-bug-off'],
+    ];
 }

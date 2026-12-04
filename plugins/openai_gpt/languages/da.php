@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = 'Leverandøren er blevet låst i global 
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Ollama-model der skal bruges (f.eks. \'gemma3:12b\')';
 $lang["ollama_endpoint"] = 'Ollama endpoint der skal bruges (f.eks. http://[IP]:11434/v1/chat/completions';
+
+$lang['openai_gpt_image_search'] = 'Brug avanceret OpenAI billedsøgning';
+$lang['openai_gpt_image_search_help'] = 'Når AI-behandlingsinput er forhåndsvisningsbilledet, søger OpenAI på nettet efter matchende billeder. Disse matches giver kontekst, der hjælper med at identificere specifikke steder, vartegn og produkter mere præcist. Et offlinejob udfylder dette felt efter upload, så metadata vises ikke med det samme. Behandling kræver offlinejobkøen og dens planlagte arbejder.';

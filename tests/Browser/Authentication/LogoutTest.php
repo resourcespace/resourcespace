@@ -8,10 +8,16 @@ test('user can log out', function (): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $page = $this
         ->loginAsAdmin()
-        ->click('#header-container .actions .get-menu-content[title="My account"]')
+        ->click('#user-menu-toggle')
         ->assertNoJavaScriptErrors();
 
-    $page->page()->locator('#modal .TileNav a[href*="logout=true"]')
+    $panel = $page->page()->locator('#user-menu-panel');
+    $first_link = $panel->locator('a')->first();
+    $first_link->press('Escape');
+    $panel->waitFor(['state' => 'hidden']);
+    $page->assertVisible('#user-menu-toggle:focus')->click('#user-menu-toggle');
+
+    $page->page()->locator('#user-menu-panel a[href*="logout=true"]')
         ->click(['noWaitAfter' => true, 'timeout' => 15_000]);
     $page->page()->locator('#loginform input[name="username"]')->waitFor(['state' => 'visible', 'timeout' => 15_000]);
     $page->assertPathIs('/login.php');

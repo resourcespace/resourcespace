@@ -137,3 +137,52 @@ test('a visitor loses access when an administrator revokes a collection share', 
     $visitor->page()->goto($link, ['waitUntil' => 'domcontentloaded']);
     $visitor->assertNotPresent($resource_result);
 });
+
+test('search card membership controls stay in sync when switching collections and on mobile', function () use (
+    &$fixtures,
+): void {
+    setTestConfiguration('$thumbs_default = "actions";');
+    $user = (int) $GLOBALS['userref'];
+    $previous = (int) get_user($user)['current_collection'];
+    $fixtures->onCleanup(static fn () => set_user_collection($user, $previous));
+    $id = generateRandomTestID(12);
+    $first = $fixtures->collection($user, 'First ' . $id);
+    $second = $fixtures->collection($user, 'Second ' . $id);
+    set_user_collection($user, $first);
+    $ref = $fixtures->resource(1, 0);
+    $page = $this->loginAsAdmin();
+    $browser = new BrowserPage($page);
+    $card = "#CentralSpace #ResourceShell{$ref}";
+    $browser->openAndWaitFor($this->browserUrl('/pages/search.php?search=!list' . $ref), $card);
+    $page->script('window.confirm = () => true');
+    $state = static function (bool $in_collection) use ($page, $card): void {
+        $show = $in_collection ? 'remove' : 'add';
+        $hide = $in_collection ? 'add' : 'remove';
+        $classes = ['add' => 'addToCollection', 'remove' => 'removeFromCollection'];
+        foreach ([".{$classes[$show]}:not(.DisplayNone)", ".{$classes[$hide]}.DisplayNone",
+            "[data-action={$show}]:not(.DisplayNone)", "[data-action={$hide}].DisplayNone"] as $selector) {
+            $page->page()->locator($card . ' ' . $selector)->waitFor(['state' => 'attached']);
+        }
+    };
+    $state(false);
+    $browser->click($card . ' a.addToCollection')->waitForAjax();
+    $state(true);
+    expect(get_collection_resources($first))->toEqual([$ref]);
+
+    $page->page()->locator('#CollectionDiv select[name=collection]')->selectOption($second);
+    $browser->waitForAjax();
+    $state(false);
+    expect(get_collection_resources($second))->toBeEmpty();
+    $page->page()->setViewportSize(360, 780);
+    foreach (['add', 'remove'] as $action) {
+        $trigger = $card . ' .resource-card-action-menu';
+        $item = $card . ' [data-action=' . $action . ']';
+        if (!$page->page()->locator($item)->isVisible()) {
+            $browser->click($trigger);
+        }
+        $browser->click($item)->waitForAjax();
+        $state($action === 'add');
+        expect(get_collection_resources($second))->toEqual($action === 'add' ? [$ref] : []);
+    }
+    expect(get_collection_resources($first))->toEqual([$ref]);
+});

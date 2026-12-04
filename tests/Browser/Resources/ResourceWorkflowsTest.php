@@ -128,7 +128,9 @@ test('autosaves date parts and rejects an impossible date before switching to th
 
     $page->page()->locator("#field_{$date_time}-d")->selectOption('30');
     $alert = '.ui-dialog:visible';
-    $page->assertSeeIn($alert, $GLOBALS['lang']['invalid_date_generic']);
+    $page->assertSeeIn($alert, $GLOBALS['lang']['invalid_date_generic'])
+        ->assertMissing($alert . ' .ui-dialog-titlebar-close');
+    $page->click($alert . ' .ui-dialog-buttonpane button');
     expect(get_data_by_field($resource, $date_time))->toBe('2024-02-29 14:05');
 
     setTestConfiguration('$use_native_input_for_date_field = true;');
@@ -234,13 +236,13 @@ test('replacing an original regenerates its preview', function () use (&$fixture
     $replacement = testFixture('Images/simple_with_embedded_metadata.jpg');
 
     $page = $this->loginAsAdmin();
-    $url = generateURL($this->browserUrl('/pages/upload_batch.php'), [
-        'ref' => $resource,
-        'replace_resource' => $resource,
-        'redirecturl' => generateURL($this->browserUrl('/pages/view.php'), ['ref' => $resource]),
-    ]);
-    (new BrowserPage($page))->openAndWaitFor($url, '.uppy-Dashboard');
-    (new BrowserPage($page))->addFileToUppy($replacement)->uploadAndWaitFor('#ResourceDownloadOptions');
+    $browser = new BrowserPage($page);
+    $url = generateURL($this->browserUrl('/pages/view.php'), ['ref' => $resource]);
+    $browser->openAndWaitFor($url, '#view_replace_link')->click('#view_replace_link');
+    $page->page()->locator('.uppy-Dashboard')->waitFor(['state' => 'visible']);
+    $browser->addFileToUppy($replacement)->uploadAndWaitFor('#ResourceDownloadOptions');
+    $page->page()->locator('.uppy-Dashboard')->waitFor(['state' => 'hidden']);
+    $page->assertPathIs('/pages/view.php');
 
     clearstatcache();
     expect(hash_file('sha256', $original))->toBe(hash_file('sha256', $replacement))
@@ -271,4 +273,68 @@ test('a deleted resource can be restored through its workflow status', function 
 
     (new BrowserPage($page))->openAndWaitFor($view, '#ResourceDownloadOptions');
     $page->assertPathIs('/pages/view.php');
+});
+
+test('conditional metadata controls follow checkbox changes on the resource edit page', function () use (
+    &$fixtures,
+): void {
+    $ref = $fixtures->resource(1, 0);
+    $parent = $fixtures->field('Season', 0, FIELD_TYPE_CHECK_BOX_LIST, 'testseason');
+    $qualifier = $fixtures->field('Audience', 1, FIELD_TYPE_CHECK_BOX_LIST, 'testaudience');
+    $winter = set_node(null, $parent, 'Winter', null, 10);
+    $summer = set_node(null, $parent, 'Summer', null, 20);
+    $staff = set_node(null, $qualifier, 'Staff', null, 10);
+    $conditions = [
+        'testseason=Winter',
+        'testseason=Winter|Summer',
+        'testseason=Winter;testaudience=Staff',
+    ];
+    $selectors = [];
+    foreach ($conditions as $index => $condition) {
+        $field = $fixtures->field("Conditional option {$index}", 1, FIELD_TYPE_CHECK_BOX_LIST);
+        $node = set_node(null, $field, 'Available', null, 10);
+        $columns = array_intersect_key(get_resource_type_field_columns(), ['display_condition' => true]);
+        expect(save_resource_type_field($field, $columns, ['display_condition' => $condition]))->toBeTrue();
+        $selectors[] = '#nodes_' . $node;
+    }
+
+    $page = $this->loginAsAdmin();
+    (new BrowserPage($page))->openAndWaitFor($this->browserUrl('/pages/edit.php?ref=' . $ref), "#nodes_{$winter}");
+    $check = static function (array $visible) use ($page, $selectors): void {
+        foreach ($selectors as $index => $selector) {
+            $option = $page->page()->locator($selector);
+            expect($option->count())->toBe(1);
+            $option->waitFor(['state' => $visible[$index] ? 'visible' : 'hidden']);
+        }
+    };
+    $check([false, false, false]);
+    $page->check("#nodes_{$summer}");
+    $check([false, true, false]);
+    $page->check("#nodes_{$winter}");
+    $check([true, true, false]);
+    $page->check("#nodes_{$staff}");
+    $check([true, true, true]);
+    $page->uncheck("#nodes_{$winter}");
+    $check([false, true, false]);
+    $page->uncheck("#nodes_{$summer}");
+    $check([false, false, false]);
+
+    $suffix = generateRandomTestID(12);
+    $group = $fixtures->group('Conditional reader ' . $suffix, "s,g,e0,f*,f-{$parent},F{$parent}");
+    $name = 'conditional' . $suffix;
+    $user = $fixtures->user($name, $group);
+    $password = 'Editor!' . $suffix;
+    $account = ['fullname' => 'Conditional editor', 'password' => $password, 'approved' => 1];
+    expect(save_user($user, $account))->toBeTrue();
+    expect(add_resource_nodes($ref, [$winter]))->toBeTrue();
+    $reader = $this->loginAs($name, $password);
+    $view = new BrowserPage($reader);
+    $edit = $this->browserUrl('/pages/edit.php?ref=' . $ref);
+    $view->openAndWaitFor($edit, $selectors[0]);
+    $reader->assertVisible($selectors[1])->assertNotPresent("#nodes_{$winter}");
+    delete_resource_nodes($ref, [$winter]);
+    $view->openAndWaitFor($edit, "#nodes_{$staff}");
+    $reader->assertNotPresent("#nodes_{$winter}");
+    $reader->page()->locator($selectors[0])->waitFor(['state' => 'hidden']);
+    $reader->page()->locator($selectors[1])->waitFor(['state' => 'hidden']);
 });

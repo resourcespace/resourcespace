@@ -3387,3 +3387,51 @@ $lang['processing_created_preview'] = 'Adnodd [resource]: Wedi creu rhagolwg \'[
 
 $lang['contact_sheet_pdf_failed'] = 'Ni ellir creuaf y daflen gyswllt, cysylltwch â gweinyddwr eich system os gwelwch yn dda.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Yr holl ffurfweddiad';
+
+$lang['job_filter_active_and_failed'] = 'Yn weithredol ac wedi methu';
+$lang['download_log_csv'] = 'Lawrlwytho CSV';
+$lang['log_export_ready'] = 'Mae eich allbwn log yn barod i\'w lawrlwytho.';
+$lang['log_export_access_changed'] = 'Mae allbwn log [jobnumber] wedi\'i atal oherwydd bod eich cyfrif neu ganiatâd log wedi newid. Gofynnwch am allbwn newydd os oes gennych fynediad o hyd.';
+$lang['log_export_worker_account'] = 'Mae allbwn log [jobnumber] wedi methu oherwydd bod y gweithiwr wedi defnyddio cyfrif gwahanol i\'r gweinydd gwe. Gofynnwch i weinyddwr redeg y gweithiwr fel cyfrif y gwasanaeth gwe.';
+$lang['log_export_file_unreadable'] = 'Mae\'r CSV ar gyfer allbwn log [jobnumber] yn bodoli, ond ni all y gweinydd gwe ei ddarllen. Gofynnwch i weinyddwr wirio ei berchnogaeth a\'i ganiatâdau.';
+$lang['log_export_storage_failed'] = 'Mae allbwn log [jobnumber] wedi methu oherwydd na all y gweithiwr greu\'r CSV yn y cyfeiriadur lawrlwytho. Gofynnwch i weinyddwr wirio mynediad ysgrifennu a rhedeg y gweithiwr fel cyfrif y gwasanaeth gwe.';
+$lang['log_export_failed'] = 'Ni ellir paratoi\'r allbwn log.';
+$lang['log_export_limit'] = 'Mae\'r allbwn hwn yn fwy na\'r terfyn lawrlwytho ar unwaith. Dewiswch ystod dyddiad byrrach neu ofynnwch i weinyddwr alluogi swyddi cefndir.';
+$lang['log_export_dates'] = 'Nodwch ystod dyddiad ddilys. Rhaid i\'r dyddiad gorffen fod ar neu ar ôl y dyddiad dechrau.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Adolygu swmpau a lwythwyd i fyny yn Golygu fel taflen';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Yn berthnasol pan ychwanegir metaddata ar ôl uwchlwytho. Mae adnoddau unigol a swmpau sy\'n fwy na\'r terfyn Golygu fel taflen yn agor yn y golygydd safonol.';
+$lang['edit_as_sheet'] = 'Golygu fel taflen';
+$lang['systemconfig_collection_sheet_page_size'] = 'Maint tudalen Golygu fel taflen (adnoddau)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Maint uchaf casgliad ar gyfer Golygu fel taflen';
+$lang['sheet_skipped'] = 'Adnoddau wedi\'u hepgor oherwydd na ellir eu golygu neu eu harddangos: [count].';
+$lang['sheet_no_editable_resources'] = 'Nid oes adnoddau y gallwch eu golygu yn y casgliad hwn.';
+$lang['sheet_limit'] = 'Mae\'r casgliad hwn yn fwy na\'r terfyn Golygu fel taflen o [count]. Defnyddiwch Golygu pob adnodd pan fydd ar gael.';
+$lang['sheet_bulk_limit'] = 'Mae Gosod i bawb yn cefnogi casgliadau hyd at [count] o adnoddau. Ar gyfer casgliadau mwy, defnyddiwch Golygu pob adnodd pan fydd ar gael.';
+$lang['sheet_bulk_unavailable'] = 'Mae Gosod i bawb yn gofyn am fynediad golygu i bob adnodd yn y casgliad.';
+$lang['sheet_bulk_no_targets'] = 'Nid oes adnoddau eraill yn y casgliad hwn sy\'n defnyddio\'r maes hwn.';
+$lang['sheet_bulk_field_unavailable'] = 'Ni ellir golygu\'r maes hwn ar adnodd [resource].';
+$lang['sheet_locked_resources'] = 'Adnoddau wedi\'u cloi gan ddefnyddwyr eraill ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Adnoddau cloi ychwanegol: [count].';
+$lang['sheet_bulk_saving'] = 'Yn diweddaru\'r casgliad. Arhoswch am i\'r holl adnoddau gael eu prosesu.';
+$lang['sheet_cell_unavailable'] = 'Ni ellir golygu\'r maes hwn ar gyfer yr adnodd hwn.';
+$lang['sheet_resource_unavailable'] = 'Ni ellir golygu\'r adnodd hwn o\'r daflen hon.';
+$lang['sheet_read_only'] = 'Nid yw golygu ar gael tra bod y system mewn modd darllen-yn-unig.';
+$lang['sheet_finish_upload_review'] = 'Gorffen adolygu uwchlwythiadau';
+$lang['sheet_review_one_at_a_time'] = 'Adolygu adnodd un ar y tro';
+$lang['sheet_edit_field'] = 'Golygu [field] ar adnodd [resource]';
+$lang['sheet_edit_field_new_tab'] = 'Golygu [field] ar adnodd [resource] mewn tab newydd';
+$lang['sheet_saving'] = 'Wrthi\'n cadw…';
+$lang['sheet_saved'] = 'Wedi\'i gadw';
+$lang['sheet_set_all'] = 'Gosod i bawb?';
+$lang['sheet_set_all_confirm_single'] = 'Ailosod y gwerth presennol ar 1 adnodd arall sy\'n defnyddio\'r maes hwn?';
+$lang['sheet_set_all_confirm'] = 'Ailosod y gwerth presennol ar [count] adnodd arall sy\'n defnyddio\'r maes hwn, gan gynnwys unrhyw rai ar dudalennau eraill?';
+$lang['sheet_set_all_complete'] = 'Diweddarwyd y maes ar bob adnodd cyfatebol yn y casgliad.';
+$lang['sheet_failed'] = 'Heb ei gadw. Gwiriwch y gwerth a cheisiwch eto.';
+
+$lang['mcp_consent_title'] = 'Cysylltu â ResourceSpace';
+$lang['mcp_client_identity'] = 'Hunaniaeth cleient:';
+$lang['mcp_redirect_host'] = 'Dychwelyd i:';
+$lang['mcp_consent_text'] = 'A wnewch ganiatáu i %client chwilio, gweld metaddata a lawrlwytho gwreiddiau a dewisiadau gan ddefnyddio eich hawliau ResourceSpace chi?';

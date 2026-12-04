@@ -10,7 +10,6 @@ if (!checkperm_user_edit($userref)) {
 $log_search = getval("log_search", "");
 $backurl = getval("backurl", "");
 $requesteduser = getval('actasuser', 0, true);
-$actasuser = $requesteduser === $userref ? $userref : $requesteduser;
 
 // Filter by a particular table and its reference
 $table = getval('table', '');
@@ -43,7 +42,7 @@ $tables_data = array(
 );
 
 // TODO: over time, these can be put under tables_data once we can use the referenced information (ie. if there is a function to do so - see examples above)
-$no_reference_data_tables = ps_array(
+$no_reference_data_tables = $table_reference > 0 ? [] : ps_array(
     '
         SELECT DISTINCT remote_table AS "value"
           FROM activity_log
@@ -53,78 +52,38 @@ $no_reference_data_tables = ps_array(
     ""
 );
 
-if (!checkperm('a') || $requesteduser == $actasuser && $requesteduser != 0) {
-    $log_tables_where_statements = array(
-        'activity_log' => "`activity_log`.`user`='{$actasuser}' AND ",
-        'resource_log' => "`resource_log`.`user`='{$actasuser}' AND ",
-        'collection_log' => "`collection_log`.`user`='{$actasuser}' AND ",
-    );
-} else {
-    // Admins see all user activity by default
-    $log_tables_where_statements = array(
-        'activity_log' => "TRUE AND ",
-        'resource_log' => "TRUE AND ",
-        'collection_log' => "TRUE AND ",
-    );
+$date_range = log_date_range();
+if ($date_range === null) {
+    error_alert($lang['log_export_dates'], true, 400);
+    exit;
 }
-
-// Add date restriction
-$curmonth   = date('m');
-$curyear    = date('Y');
-$logmonth   = getval("logmonth", ($log_search != "" ? "" : $curmonth), true);
-$logyear    = getval("logyear", ($log_search != "" ? "" : $curyear), true);
-
-// Add filtering if not searching
-if ($logmonth != 0 || $logyear != 0) {
-    $logmonth = (int)$logmonth;
-    $logyear = (int)$logyear;
-    $monthstart = $logmonth == 0 ? 1 : $logmonth;
-    $monthend = $logmonth == 0 ? 12 : $logmonth;
-    $datevals = " BETWEEN CAST('$logyear-$monthstart-01' AS DATETIME) 
-        AND CAST( CONCAT( LAST_DAY('$logyear-$monthend-01'),' 23:59:59') AS DATETIME) ";
-    $log_tables_where_statements['activity_log']    .= "(logged " . $datevals . ") AND ";
-    $log_tables_where_statements['resource_log']    .= "(date " . $datevals . ") AND ";
-    $log_tables_where_statements['collection_log']  .= "(date " . $datevals . ") AND ";
-}
+$log_filters = [
+    'scope' => 'system',
+    'log_search' => $log_search,
+    'actasuser' => (int) $requesteduser,
+    'table' => $table,
+    'table_reference' => (int) $table_reference,
+] + $date_range;
+$log_tables_where_statements = system_log_conditions($log_filters);
 
 // Paging functionality
 $url = generateURL(
     "{$baseurl_short}pages/admin/admin_system_log.php",
-    array(
-        'log_search' => $log_search,
-        'backurl' => $backurl,
-        'actasuser' => $requesteduser,
-        'table' => $table,
-        'table_reference' => $table_reference,
-        'logmonth' => $logmonth,
-        'logyear' => $logyear,
-    )
+    ['backurl' => $backurl] + $log_filters
 );
-$offset = (int) getval('offset', 0, true);
-$per_page = (int) getval('per_page_list', $default_perpage_list, true);
-$all_records = get_activity_log($log_search, null, null, $log_tables_where_statements, $table, $table_reference, true);
+$offset = max(0, (int) getval('offset', 0, true));
+$per_page = max(1, (int) getval('per_page_list', $default_perpage_list, true));
+$activity_log_records = get_activity_log($log_search, $offset, $per_page, $log_tables_where_statements, $table, $table_reference);
+$page_size = count($activity_log_records);
+$all_records = $page_size < $per_page && ($offset === 0 || $page_size > 0)
+    ? $offset + $page_size
+    : get_activity_log($log_search, null, null, $log_tables_where_statements, $table, $table_reference, true);
 $totalpages = ceil($all_records / $per_page);
 $curpage = floor($offset / $per_page) + 1;
 // End of paging functionality
 
 include "../../include/header.php";
 ?>
-
-<script>
-    jQuery(document).ready(function() {
-        jQuery('#logyear').change(function() {
-            if (jQuery(this).val() == 0) {
-                jQuery('#logmonth').val(0);
-            }
-        });
-
-        jQuery('#logmonth').change(function() {
-            if (jQuery(this).val()!=0 && jQuery('#logyear').val()==0) {
-                jQuery('#logyear').val(<?php echo $curyear?>);
-            }
-        });
-    });
-</script>
 
 <div class="BasicsBox">
     <?php
@@ -195,108 +154,14 @@ include "../../include/header.php";
 
     <h1><?php echo escape($title); ?></h1>
     <?php renderBreadcrumbs($links_trail); ?>
-    <h1>
-        <form class="ResultsFilterTopRight" method="get">
-            <input type="hidden" name="actasuser" value="<?php echo escape($actasuser); ?>">
-            <input type="hidden" name="backurl" value="<?php echo urlencode($backurl); ?>">
-            <input type="hidden" name="table" value="<?php echo escape($table); ?>">
-            <input type="hidden" name="table_reference" value="<?php echo escape($table_reference); ?>">
-            <input type="hidden" name="logyear" value="<?php echo escape($logyear); ?>">
-            <input type="hidden" name="logmonth" value="<?php echo escape($logmonth); ?>">
-            <input type="text" name="log_search" placeholder="<?php echo escape($log_search); ?>">
-            <input type="submit" name="searching" value="<?php echo escape($lang["searchbutton"]); ?>">
-            <?php if ($log_search != "") { ?>
-                <input type="submit" name="clear_search" value="<?php echo escape($lang["clearbutton"]); ?>">
-            <?php } ?>
-        </form>
-    </h1>
-
     <?php
-    $select_table_url = generateURL(
-        "{$baseurl_short}pages/admin/admin_system_log.php",
-        array(
-            'log_search' => $log_search,
-            'backurl' => $backurl,
-            'actasuser' => $requesteduser
-        )
+    render_log_filters(
+        $log_filters,
+        $baseurl_short . 'pages/admin/admin_system_log.php',
+        ['backurl' => $backurl],
+        array_unique(array_merge(array_keys($tables_data), $no_reference_data_tables))
     );
     ?>
-
-    <form id="TableFilterForm" method="get" action="<?php echo $select_table_url; ?>">
-        <?php generateFormToken('TableFilterForm'); ?>
-        <div class="Question" id="QuestionFilter">
-            <div class="SplitSearch">
-                <select class="SplitSearch" id="logmonth" name="logmonth">
-                    <?php
-                    // Not filtered by default when searching, add option to filter by month
-                    echo "<option " .  ($logmonth == "" ? " selected" : "") . " value='0'>" . escape($lang["anymonth"]) . "</option>\n";
-                    for ($m = 1; $m <= 12; $m++) {
-                        echo "<option " .  ($m == $logmonth ? " selected" : "") . " value=\"" .  sprintf("%02d", $m) . "\">" . escape($lang["months_list"][$m - 1]) . "</option>\n";
-                    }
-                    ?>
-                </select>    
-            </div>
-
-            <div class="SplitSearch" id="Questionyear">
-                <select class="SplitSearch" id="logyear" name="logyear">
-                    <?php
-                    // Not filtered by default when searching, add option to filter by month
-                    echo "<option " .  ($logyear == "" ? " selected" : "") . " value='0'>" . escape($lang["anyyear"]) . "</option>\n";
-                    for ($n = $curyear; $n >= $minyear; $n--) {
-                        echo "<option " .  ($n == $logyear ? " selected" : "") . " value=\"" .  $n . "\">" . $n . "</option>\n";
-                    }
-                    ?>
-                </select>
-            </div>
-
-            <?php if ($table_reference == "") { ?>
-                <select class="SplitSearch" name="table">
-                    <option value=""><?php echo escape($lang['filter_by_table']); ?></option>
-                    <?php foreach ($tables_data as $select_table => $select_table_data) { ?>
-                        <option
-                            value="<?php echo $select_table; ?>"
-                            <?php echo $select_table == $table ? " selected" : ""; ?>
-                        >
-                            <?php echo $select_table; ?>
-                        </option>
-                        <?php
-                    }
-
-                    foreach ($no_reference_data_tables as $no_reference_data_table) {
-                        if (!isset($tables_data[$no_reference_data_table])) { ?>
-                            <option
-                                value="<?php echo $no_reference_data_table; ?>"
-                                <?php echo $no_reference_data_table == $table ? " selected" : ""; ?>
-                            >
-                                <?php echo $no_reference_data_table; ?>
-                            </option>
-                            <?php
-                        }
-                    }
-                    ?>
-                </select>
-            <?php } else { ?>
-                <input type="hidden" name="table" value="<?php echo escape($table);?>">
-                <?php
-            }
-
-            if ($table_reference != '') {
-                ?>
-                <input type="hidden" name="table_reference" value="<?php echo escape($table_reference); ?>">
-                <?php
-            }
-
-            if ($log_search != '') {
-                ?>
-                <input type="hidden" name="log_search" value="<?php echo escape($log_search);?>">
-                <?php
-            }
-            ?>
-
-            <input type="button" id="datesubmit" class="searchbutton" value="<?php echo escape($lang['filterbutton']); ?>" onclick="return CentralSpacePost(document.getElementById('TableFilterForm'));">
-            <div class="clearerleft"></div>
-        </div>
-    </form>
 
     <div class="TopInpageNav">
         <div class="TopInpageNavLeft">&nbsp;</div>
@@ -328,7 +193,6 @@ include "../../include/header.php";
                 <?php
                 $original_permitted_html_tags = $permitted_html_tags;
                 $permitted_html_tags = array("html", "body");
-                $activity_log_records = get_activity_log($log_search, $offset, $per_page, $log_tables_where_statements, $table, $table_reference);
                 foreach ($activity_log_records as $record) {
                     ?>
                     <tr>

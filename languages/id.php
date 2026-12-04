@@ -3459,3 +3459,52 @@ $lang['processing_created_preview'] = 'Sumber daya [resource]: Membuat pratinjau
 
 $lang['contact_sheet_pdf_failed'] = 'Lembar kontak tidak dapat dibuat, Silakan hubungi administrator sistem Anda.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Semua konfigurasi';
+
+$lang['job_filter_active_and_failed'] = 'Aktif dan gagal';
+$lang['download_log_csv'] = 'Unduh CSV';
+$lang['log_export_ready'] = 'Ekspor log Anda siap untuk diunduh.';
+$lang['log_export_access_changed'] = 'Ekspor log [jobnumber] dihentikan karena akun atau izin log Anda berubah. Minta ekspor baru jika Anda masih memiliki akses.';
+$lang['log_export_worker_account'] = 'Ekspor log [jobnumber] gagal karena pekerja menggunakan akun berbeda dari server web. Minta administrator menjalankan pekerja sebagai akun layanan web.';
+$lang['log_export_file_unreadable'] = 'CSV untuk ekspor log [jobnumber] ada, tetapi server web tidak dapat membacanya. Minta administrator memeriksa kepemilikan dan izin.';
+$lang['log_export_storage_failed'] = 'Ekspor log [jobnumber] gagal karena pekerja tidak dapat membuat CSV di direktori unduhan. Minta administrator memeriksa akses tulis dan menjalankan pekerja sebagai akun layanan web.';
+$lang['log_export_failed'] = 'Ekspor log tidak dapat disiapkan.';
+$lang['log_export_limit'] = 'Ekspor ini melebihi batas unduhan langsung. Pilih rentang tanggal yang lebih pendek atau minta administrator mengaktifkan pekerjaan latar belakang.';
+$lang['log_export_dates'] = 'Masukkan rentang tanggal yang valid. Tanggal akhir harus sama dengan atau setelah tanggal mulai.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Tinjau batch yang diunggah dalam Edit sebagai sheet';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Berlaku saat metadata ditambahkan setelah unggahan. Sumber daya tunggal dan batch di atas batas Edit sebagai sheet dibuka di editor standar.';
+$lang['edit_as_sheet'] = 'Edit sebagai sheet';
+$lang['systemconfig_collection_sheet_page_size'] = 'Ukuran halaman Edit sebagai sheet (sumber daya)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Ukuran koleksi maksimum untuk Edit sebagai sheet';
+$lang['sheet_skipped'] = 'Sumber daya diabaikan karena tidak dapat diedit atau ditampilkan: [count].';
+$lang['sheet_no_editable_resources'] = 'Tidak ada sumber daya yang dapat Anda edit dalam koleksi ini.';
+$lang['sheet_limit'] = 'Koleksi ini melebihi batas Edit sebagai sheet sebesar [count]. Gunakan Edit semua sumber daya jika tersedia.';
+$lang['sheet_bulk_limit'] = 'Set untuk semua mendukung koleksi hingga [count] sumber daya. Untuk koleksi yang lebih besar, gunakan Edit semua sumber daya jika tersedia.';
+$lang['sheet_bulk_unavailable'] = 'Set untuk semua memerlukan akses edit ke setiap sumber daya dalam koleksi.';
+$lang['sheet_bulk_no_targets'] = 'Tidak ada sumber daya lain dalam koleksi ini yang menggunakan bidang ini.';
+$lang['sheet_bulk_field_unavailable'] = 'Bidang ini tidak dapat diedit pada sumber daya [resource].';
+$lang['sheet_locked_resources'] = 'Sumber daya terkunci oleh pengguna lain ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Sumber daya terkunci tambahan: [count].';
+$lang['sheet_bulk_saving'] = 'Memperbarui koleksi. Harap tunggu hingga semua sumber daya diproses.';
+$lang['sheet_cell_unavailable'] = 'Bidang ini tidak dapat diedit untuk sumber daya ini.';
+$lang['sheet_resource_unavailable'] = 'Sumber daya ini tidak dapat diedit dari sheet ini.';
+$lang['sheet_read_only'] = 'Pengeditan tidak tersedia saat sistem dalam mode baca-saja.';
+$lang['sheet_finish_upload_review'] = 'Selesaikan peninjauan unggahan';
+$lang['sheet_review_one_at_a_time'] = 'Tinjau satu sumber daya sekaligus';
+$lang['sheet_edit_field'] = 'Edit [field] pada sumber daya [resource]';
+
+$lang['sheet_edit_field_new_tab'] = 'Edit [field] pada aset [resource] di tab baru';
+$lang['sheet_saving'] = 'Menyimpan…';
+$lang['sheet_saved'] = 'Tersimpan';
+$lang['sheet_set_all'] = 'Tetapkan untuk semua?';
+$lang['sheet_set_all_confirm_single'] = 'Ganti nilai yang ada pada 1 aset lain yang menggunakan bidang ini?';
+$lang['sheet_set_all_confirm'] = 'Ganti nilai yang ada pada [count] aset lain yang menggunakan bidang ini, termasuk yang di halaman lain?';
+$lang['sheet_set_all_complete'] = 'Bidang diperbarui pada semua aset yang cocok dalam koleksi.';
+$lang['sheet_failed'] = 'Tidak tersimpan. Periksa nilai dan coba lagi.';
+
+$lang['mcp_consent_title'] = 'Terhubung ke ResourceSpace';
+$lang['mcp_client_identity'] = 'Identitas klien:';
+$lang['mcp_redirect_host'] = 'Kembali ke:';
+$lang['mcp_consent_text'] = 'Izinkan %client untuk mencari, melihat metadata, dan mengunduh asli serta alternatif menggunakan izin ResourceSpace Anda?';

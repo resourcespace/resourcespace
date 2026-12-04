@@ -41,3 +41,6 @@ $lang["openai_gpt_provider_override"] = '该提供者已在全局配置中锁定
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Ollama 模型使用（例如 \'gemma3:12b\'）';
 $lang["ollama_endpoint"] = 'Ollama 端点使用 (例如 http://[IP]:11434/v1/chat/completions)';
+
+$lang['openai_gpt_image_search'] = '使用高级 OpenAI 图像搜索';
+$lang['openai_gpt_image_search_help'] = '当 AI 处理输入为预览图像时，OpenAI 会在网络上搜索匹配的图像。这些匹配提供了上下文，有助于更准确地识别特定地点、地标和产品。上传后，离线任务会填充此字段，因此元数据不会立即显示。处理需要离线任务队列及其计划的工作者。';

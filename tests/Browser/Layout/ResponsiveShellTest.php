@@ -93,3 +93,46 @@ test('keeps dark-mode navigation and all collection bar states usable at 360 pix
     $page->page()->locator('.backtoresults .upLink')->waitFor(['state' => 'visible']);
     $assert_shell();
 });
+
+test('switches header menus on desktop and dismisses the account menu on mobile', function (): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    setTestConfiguration('$offline_job_queue = true;');
+    $page = $this->loginAsAdmin()->resize(1440, 900);
+    $page->click('#admin-menu-toggle')->assertVisible('#admin-menu-panel');
+    $page->click('#user-menu-toggle')->assertVisible('#user-menu-panel #profile_link');
+    $page->page()->locator('#admin-menu-panel')->waitFor(['state' => 'hidden']);
+
+    $page->assertScript(<<<'JS'
+        (() => {
+            const panel = document.querySelector('#user-menu-panel');
+            const pill = panel.querySelector('.FailedJobCountPill');
+            pill.textContent = '1';
+            const style = getComputedStyle(pill);
+            return panel.offsetWidth < innerWidth / 2 && pill.offsetWidth === pill.offsetHeight
+                && parseFloat(style.borderRadius) >= pill.offsetHeight / 2;
+        })()
+        JS);
+    $page->click('[aria-controls="messages-menu-panel"]')->assertVisible('#messages-menu-panel #messages-list');
+    $page->page()->locator('#user-menu-panel')->waitFor(['state' => 'hidden']);
+    $page->click('[aria-controls="messages-menu-panel"]');
+    $page->page()->locator('#messages-menu-panel')->waitFor(['state' => 'hidden']);
+
+    $page->resize(360, 780)->click('#user-menu-toggle')->assertVisible('#user-menu-panel #profile_link');
+    foreach ([360, 600] as $width) {
+        $page->resize($width, 780)->assertScript(<<<'JS'
+            (() => {
+                const panel = document.querySelector('#user-menu-panel').getBoundingClientRect();
+                const close = document.querySelector('.user-menu [data-menu-trigger-close]');
+                const standard = getComputedStyle(document.querySelector('#admin-menu-close'));
+                const style = getComputedStyle(close);
+                const gutter = parseFloat(standard.right);
+                return panel.left === gutter && panel.right === innerWidth - gutter && panel.bottom <= innerHeight
+                    && style.width === standard.width && style.height === standard.height
+                    && style.color === standard.color && style.backgroundColor === standard.backgroundColor;
+            })()
+            JS);
+    }
+    $page->click('.user-menu [data-menu-trigger-close]');
+    $page->page()->locator('#user-menu-panel')->waitFor(['state' => 'hidden']);
+    $page->assertVisible('#user-menu-toggle:focus')->assertNoJavaScriptErrors();
+});

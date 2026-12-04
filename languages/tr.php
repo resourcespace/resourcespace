@@ -3400,3 +3400,52 @@ $lang['processing_created_preview'] = 'Kaynak [resource]: \'[name]\' önizlemesi
 
 $lang['contact_sheet_pdf_failed'] = 'İletişim sayfası oluşturulamadı, Lütfen sistem yöneticinizle iletişime geçin.';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'Tüm yapılandırma';
+
+$lang['job_filter_active_and_failed'] = 'Aktif ve başarısız';
+$lang['download_log_csv'] = 'CSV İndir';
+$lang['log_export_ready'] = 'Log dışa aktarımınız indirilmeye hazır.';
+$lang['log_export_access_changed'] = 'Log dışa aktarımı [jobnumber], hesabınız veya log izinleriniz değiştiği için durduruldu. Hala erişiminiz varsa yeni bir dışa aktarım talep edin.';
+$lang['log_export_worker_account'] = 'Log dışa aktarımı [jobnumber] başarısız oldu çünkü çalışan, web sunucusundan farklı bir hesap kullandı. Bir yöneticiden çalışanı web hizmeti hesabı olarak çalıştırmasını isteyin.';
+$lang['log_export_file_unreadable'] = 'Log dışa aktarımı [jobnumber] için CSV mevcut ancak web sunucusu bunu okuyamıyor. Bir yöneticiden sahiplik ve izinleri kontrol etmesini isteyin.';
+$lang['log_export_storage_failed'] = 'Log dışa aktarımı [jobnumber] başarısız oldu çünkü çalışan, indirme dizininde CSV oluşturamadı. Bir yöneticiden yazma erişimini kontrol etmesini ve çalışanı web hizmeti hesabı olarak çalıştırmasını isteyin.';
+$lang['log_export_failed'] = 'Log dışa aktarımı hazırlanamadı.';
+$lang['log_export_limit'] = 'Bu dışa aktarım anlık indirme sınırını aşıyor. Daha kısa bir tarih aralığı seçin veya bir yöneticiden arka plan işleri etkinleştirmesini isteyin.';
+$lang['log_export_dates'] = 'Geçerli bir tarih aralığı girin. Bitiş tarihi, başlangıç tarihine eşit veya daha sonra olmalıdır.';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'Yığınları Düzenle olarak sayfada incele';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'Meta veriler yüklemeden sonra eklendiğinde geçerlidir. Tekil kaynaklar ve Düzenle olarak sayfa sınırını aşan yığınlar standart editörde açılır.';
+$lang['edit_as_sheet'] = 'Sayfa olarak düzenle';
+$lang['systemconfig_collection_sheet_page_size'] = 'Sayfa olarak düzenle sayfa boyutu (kaynaklar)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'Sayfa olarak düzenle için maksimum koleksiyon boyutu';
+$lang['sheet_skipped'] = 'Düzenlenemeyen veya görüntülenemeyen kaynaklar atlandı: [count].';
+$lang['sheet_no_editable_resources'] = 'Bu koleksiyonda düzenleyebileceğiniz kaynak yok.';
+$lang['sheet_limit'] = 'Bu koleksiyon, Sayfa olarak düzenle sınırı olan [count]\'i aşıyor. Mevcutsa Tüm kaynakları düzenle\'yi kullanın.';
+$lang['sheet_bulk_limit'] = 'Tümünü ayarla, en fazla [count] kaynaktan oluşan koleksiyonları destekler. Daha büyük koleksiyonlar için mevcutsa Tüm kaynakları düzenle\'yi kullanın.';
+$lang['sheet_bulk_unavailable'] = 'Tümünü ayarla, koleksiyondaki her kaynağı düzenleme erişimi gerektirir.';
+$lang['sheet_bulk_no_targets'] = 'Bu koleksiyondaki başka kaynaklar bu alanı kullanmıyor.';
+
+$lang['sheet_bulk_field_unavailable'] = 'Bu alan [resource] kaynağında düzenlenemez.';
+$lang['sheet_locked_resources'] = 'Diğer kullanıcılar tarafından kilitlenen kaynaklar ([count]): [refs].';
+$lang['sheet_more_locked'] = 'Ek kilitli kaynaklar: [count].';
+$lang['sheet_bulk_saving'] = 'Koleksiyon güncelleniyor. Lütfen tüm kaynakların işlenmesini bekleyin.';
+$lang['sheet_cell_unavailable'] = 'Bu alan bu kaynak için düzenlenemez.';
+$lang['sheet_resource_unavailable'] = 'Bu kaynak bu sayfadan düzenlenemez.';
+$lang['sheet_read_only'] = 'Sistem salt okunur moddayken düzenleme yapılamaz.';
+$lang['sheet_finish_upload_review'] = 'Yüklemeleri incelemeyi bitir';
+$lang['sheet_review_one_at_a_time'] = 'Bir seferde bir kaynağı incele';
+$lang['sheet_edit_field'] = '[resource] kaynağında [field] alanını düzenle';
+$lang['sheet_edit_field_new_tab'] = 'Yeni sekmede [resource] kaynağında [field] alanını düzenle';
+$lang['sheet_saving'] = 'Kaydediliyor…';
+$lang['sheet_saved'] = 'Kaydedildi';
+$lang['sheet_set_all'] = 'Hepsi için ayarla?';
+$lang['sheet_set_all_confirm_single'] = 'Bu alanı kullanan 1 diğer kaynaktaki mevcut değeri değiştirmek istiyor musunuz?';
+$lang['sheet_set_all_confirm'] = 'Bu alanı kullanan ve diğer sayfalardaki kaynaklar da dahil olmak üzere [count] diğer kaynaktaki mevcut değeri değiştirmek istiyor musunuz?';
+$lang['sheet_set_all_complete'] = 'Alan koleksiyondaki tüm eşleşen kaynaklarda güncellendi.';
+$lang['sheet_failed'] = 'Kaydedilmedi. Değeri kontrol edin ve tekrar deneyin.';
+
+$lang['mcp_consent_title'] = 'ResourceSpace\'e Bağlan';
+$lang['mcp_client_identity'] = 'İstemci kimliği:';
+$lang['mcp_redirect_host'] = 'Şuraya dön:';
+$lang['mcp_consent_text'] = '%client\'in ResourceSpace izinlerinizi kullanarak arama yapmasına, meta verileri görüntülemesine ve orijinalleri ile alternatifleri indirmesine izin verilsin mi?';

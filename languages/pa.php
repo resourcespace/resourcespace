@@ -3403,3 +3403,52 @@ $lang['processing_created_preview'] = 'ਸਰੋਤ [resource]: ਪ੍ਰੀਵ�
 
 $lang['contact_sheet_pdf_failed'] = 'ਸੰਪਰਕ ਪੱਤਰਕ ਬਣਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ, ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੇ ਸਿਸਟਮ ਐਡਮਿਨਿਸਟ੍ਰੇਟਰ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।';
 $lang['language-te'] = 'Telugu';
+
+$lang['all_configuration'] = 'ਸਾਰੀ ਸੰਰਚਨਾ';
+
+$lang['job_filter_active_and_failed'] = 'ਸਰਗਰਮ ਅਤੇ ਅਸਫਲ';
+$lang['download_log_csv'] = 'CSV ਡਾਊਨਲੋਡ ਕਰੋ';
+$lang['log_export_ready'] = 'ਤੁਹਾਡੀ ਲੌਗ ਐਕਸਪੋਰਟ ਡਾਊਨਲੋਡ ਲਈ ਤਿਆਰ ਹੈ।';
+$lang['log_export_access_changed'] = 'ਲੌਗ ਐਕਸਪੋਰਟ [jobnumber] ਰੁਕ ਗਿਆ ਕਿਉਂਕਿ ਤੁਹਾਡੇ ਖਾਤੇ ਜਾਂ ਲੌਗ ਅਧਿਕਾਰਾਂ ਵਿੱਚ ਬਦਲਾਅ ਆਇਆ ਹੈ। ਜੇ ਤੁਹਾਡੇ ਕੋਲ ਅਜੇ ਵੀ ਪਹੁੰਚ ਹੈ ਤਾਂ ਨਵੀਂ ਐਕਸਪੋਰਟ ਦੀ ਬੇਨਤੀ ਕਰੋ।';
+$lang['log_export_worker_account'] = 'ਲੌਗ ਐਕਸਪੋਰਟ [jobnumber] ਅਸਫਲ ਰਹੀ ਕਿਉਂਕਿ ਵਰਕਰ ਨੇ ਵੈੱਬ ਸਰਵਰ ਤੋਂ ਵੱਖਰਾ ਖਾਤਾ ਵਰਤਿਆ। ਪ੍ਰਸ਼ਾਸਕ ਨੂੰ ਕਹੋ ਕਿ ਵਰਕਰ ਨੂੰ ਵੈੱਬ ਸਰਵਿਸ ਖਾਤੇ ਵਜੋਂ ਚਲਾਏ।';
+$lang['log_export_file_unreadable'] = 'ਲੌਗ ਐਕਸਪੋਰਟ [jobnumber] ਲਈ CSV ਮੌਜੂਦ ਹੈ, ਪਰ ਵੈੱਬ ਸਰਵਰ ਇਸਨੂੰ ਪੜ੍ਹ ਨਹੀਂ ਸਕਦਾ। ਪ੍ਰਸ਼ਾਸਕ ਨੂੰ ਇਸਦੀ ਮਲਕੀਅਤ ਅਤੇ ਅਧਿਕਾਰਾਂ ਦੀ ਜਾਂਚ ਕਰਨ ਲਈ ਕਹੋ।';
+$lang['log_export_storage_failed'] = 'ਲੌਗ ਐਕਸਪੋਰਟ [jobnumber] ਅਸਫਲ ਰਹੀ ਕਿਉਂਕਿ ਵਰਕਰ ਡਾਊਨਲੋਡ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ CSV ਬਣਾਉਣ ਵਿੱਚ ਅਸਮਰੱਥ ਸੀ। ਪ੍ਰਸ਼ਾਸਕ ਨੂੰ ਲਿਖਣ ਦੀ ਪਹੁੰਚ ਦੀ ਜਾਂਚ ਕਰਨ ਅਤੇ ਵਰਕਰ ਨੂੰ ਵੈੱਬ ਸਰਵਿਸ ਖਾਤੇ ਵਜੋਂ ਚਲਾਉਣ ਲਈ ਕਹੋ।';
+$lang['log_export_failed'] = 'ਲੌਗ ਐਕਸਪੋਰਟ ਤਿਆਰ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕੀ।';
+$lang['log_export_limit'] = 'ਇਹ ਐਕਸਪੋਰਟ ਤੁਰੰਤ ਡਾਊਨਲੋਡ ਸੀਮਾ ਤੋਂ ਵੱਧ ਹੈ। ਛੋਟਾ ਮਿਆਦ ਚੁਣੋ ਜਾਂ ਪ੍ਰਸ਼ਾਸਕ ਨੂੰ ਬੈਕਗ੍ਰਾਊਂਡ ਜੌਬਸ ਚਾਲੂ ਕਰਨ ਲਈ ਕਹੋ।';
+$lang['log_export_dates'] = 'ਇੱਕ ਵੈਧ ਮਿਆਦ ਦਰਜ ਕਰੋ। ਅੰਤਮ ਤਾਰੀਖ ਸ਼ੁਰੂਆਤੀ ਤਾਰੀਖ ਦੇ ਬਰਾਬਰ ਜਾਂ ਬਾਅਦ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।';
+
+$lang['sheet_read_only'] = 'ਸਿਸਟਮ ਪੜ੍ਹਨ-ਕੇਵਲ ਮੋਡ ਵਿੱਚ ਹੈ, ਸੋ ਸੰਪਾਦਨ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।';
+$lang['sheet_finish_upload_review'] = 'ਅਪਲੋਡ ਦੀ ਸਮੀਖਿਆ ਖਤਮ ਕਰੋ';
+$lang['sheet_review_one_at_a_time'] = 'ਇੱਕ ਸਮੇਂ ਵਿੱਚ ਇੱਕ ਸਰੋਤ ਦੀ ਸਮੀਖਿਆ ਕਰੋ';
+$lang['sheet_edit_field'] = 'ਸਰੋਤ [resource] \'ਤੇ [field] ਸੰਪਾਦਿਤ ਕਰੋ';
+$lang['sheet_edit_field_new_tab'] = 'ਨਵੀਂ ਟੈਬ ਵਿੱਚ ਸਰੋਤ [resource] \'ਤੇ [field] ਸੰਪਾਦਿਤ ਕਰੋ';
+$lang['sheet_saving'] = 'ਸੰਭਾਲਿਆ ਜਾ ਰਿਹਾ ਹੈ…';
+$lang['sheet_saved'] = 'ਸੰਭਾਲਿਆ ਗਿਆ';
+$lang['sheet_set_all'] = 'ਸਭ ਲਈ ਸੈੱਟ ਕਰੋ?';
+$lang['sheet_set_all_confirm_single'] = 'ਕੀ ਤੁਸੀਂ ਇਸ ਫੀਲਡ ਨੂੰ ਵਰਤਣ ਵਾਲੇ 1 ਹੋਰ ਸਰੋਤ \'ਤੇ ਮੌਜੂਦਾ ਮੁੱਲ ਬਦਲਣਾ ਚਾਹੁੰਦੇ ਹੋ?';
+$lang['sheet_set_all_confirm'] = 'ਕੀ ਤੁਸੀਂ ਇਸ ਫੀਲਡ ਨੂੰ ਵਰਤਣ ਵਾਲੇ [count] ਹੋਰ ਸਰੋਤਾਂ \'ਤੇ ਮੌਜੂਦਾ ਮੁੱਲ ਬਦਲਣਾ ਚਾਹੁੰਦੇ ਹੋ, ਜਿਸ ਵਿੱਚ ਹੋਰ ਪੰਨਿਆਂ ਦੇ ਵੀ ਸ਼ਾਮਲ ਹਨ?';
+$lang['sheet_set_all_complete'] = 'ਸੰਗ੍ਰਹਿ ਵਿੱਚ ਸਾਰੇ ਮਿਲਦੇ-ਜੁਲਦੇ ਸਰੋਤਾਂ \'ਤੇ ਫੀਲਡ ਅਪਡੇਟ ਕੀਤਾ ਗਿਆ।';
+$lang['sheet_failed'] = 'ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ। ਮੁੱਲ ਦੀ ਜਾਂਚ ਕਰੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
+
+$lang['systemconfig_upload_review_in_sheet'] = 'ਅਪਲੋਡ ਕੀਤੀਆਂ ਬੈਚਾਂ ਨੂੰ ਸ਼ੀਟ ਵਜੋਂ ਸੰਪਾਦਿਤ ਕਰੋ';
+$lang['systemconfig_upload_review_in_sheet_help'] = 'ਜਦੋਂ ਮੈਟਾਡੇਟਾ ਅਪਲੋਡ ਤੋਂ ਬਾਅਦ ਜੋੜਿਆ ਜਾਂਦਾ ਹੈ ਤਾਂ ਲਾਗੂ ਹੁੰਦਾ ਹੈ। ਇਕੱਲੇ ਸਰੋਤ ਅਤੇ ਸ਼ੀਟ ਵਜੋਂ ਸੰਪਾਦਨ ਦੀ ਸੀਮਾ ਤੋਂ ਵੱਧ ਬੈਚ ਸਧਾਰਨ ਸੰਪਾਦਕ ਵਿੱਚ ਖੁਲਦੇ ਹਨ।';
+$lang['edit_as_sheet'] = 'ਸ਼ੀਟ ਵਜੋਂ ਸੰਪਾਦਿਤ ਕਰੋ';
+$lang['systemconfig_collection_sheet_page_size'] = 'ਸ਼ੀਟ ਵਜੋਂ ਸੰਪਾਦਨ ਪੰਨਾ ਆਕਾਰ (ਸਰੋਤ)';
+$lang['systemconfig_collection_sheet_max_resources'] = 'ਸ਼ੀਟ ਵਜੋਂ ਸੰਪਾਦਨ ਲਈ ਵੱਧ ਤੋਂ ਵੱਧ ਸੰਗ੍ਰਹਿ ਆਕਾਰ';
+$lang['sheet_skipped'] = 'ਸਰੋਤ ਛੱਡ ਦਿੱਤੇ ਗਏ ਕਿਉਂਕਿ ਉਹ ਸੰਪਾਦਿਤ ਜਾਂ ਦਿਖਾਏ ਨਹੀਂ ਜਾ ਸਕਦੇ: [count].';
+$lang['sheet_no_editable_resources'] = 'ਇਸ ਸੰਗ੍ਰਹਿ ਵਿੱਚ ਕੋਈ ਵੀ ਸਰੋਤ ਨਹੀਂ ਹੈ ਜਿਸਨੂੰ ਤੁਸੀਂ ਸੰਪਾਦਿਤ ਕਰ ਸਕੋ।';
+$lang['sheet_limit'] = 'ਇਹ ਸੰਗ੍ਰਹਿ ਸ਼ੀਟ ਵਜੋਂ ਸੰਪਾਦਨ ਦੀ ਸੀਮਾ [count] ਤੋਂ ਵੱਧ ਹੈ। ਜਦੋਂ ਉਪਲਬਧ ਹੋਵੇ ਤਾਂ ਸਾਰੇ ਸਰੋਤ ਸੰਪਾਦਿਤ ਕਰੋ ਵਰਤੋਂ।';
+$lang['sheet_bulk_limit'] = 'ਸਾਰੇ ਲਈ ਸੈੱਟ ਕਰਨ ਲਈ [count] ਸਰੋਤਾਂ ਤੱਕ ਦੇ ਸੰਗ੍ਰਹਿ ਦਾ ਸਮਰਥਨ ਕਰਦਾ ਹੈ। ਵੱਡੇ ਸੰਗ੍ਰਹਿ ਲਈ, ਜਦੋਂ ਉਪਲਬਧ ਹੋਵੇ ਤਾਂ ਸਾਰੇ ਸਰੋਤ ਸੰਪਾਦਿਤ ਕਰੋ ਵਰਤੋਂ।';
+$lang['sheet_bulk_unavailable'] = 'ਸਾਰੇ ਲਈ ਸੈੱਟ ਕਰਨ ਲਈ ਸੰਗ੍ਰਹਿ ਵਿੱਚ ਹਰ ਸਰੋਤ ਲਈ ਸੰਪਾਦਨ ਪਹੁੰਚ ਦੀ ਲੋੜ ਹੈ।';
+$lang['sheet_bulk_no_targets'] = 'ਇਸ ਸੰਗ੍ਰਹਿ ਵਿੱਚ ਹੋਰ ਕੋਈ ਸਰੋਤ ਇਸ ਫੀਲਡ ਨੂੰ ਵਰਤਦਾ ਨਹੀਂ।';
+$lang['sheet_bulk_field_unavailable'] = 'ਇਹ ਫੀਲਡ ਸਰੋਤ [resource] \'ਤੇ ਸੰਪਾਦਿਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।';
+$lang['sheet_locked_resources'] = 'ਹੋਰ ਉਪਭੋਗਤਾਵਾਂ ਵੱਲੋਂ ਲਾਕ ਕੀਤੇ ਸਰੋਤ ([count]): [refs].';
+$lang['sheet_more_locked'] = 'ਵਾਧੂ ਲਾਕ ਕੀਤੇ ਸਰੋਤ: [count].';
+$lang['sheet_bulk_saving'] = 'ਸੰਗ੍ਰਹਿ ਨੂੰ ਅਪਡੇਟ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ। ਸਾਰੇ ਸਰੋਤਾਂ ਦੇ ਪ੍ਰਕਿਰਿਆ ਹੋਣ ਦੀ ਪ੍ਰਤੀਖਾ ਕਰੋ।';
+$lang['sheet_cell_unavailable'] = 'ਇਸ ਸਰੋਤ ਲਈ ਇਹ ਫੀਲਡ ਸੰਪਾਦਿਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।';
+$lang['sheet_resource_unavailable'] = 'ਇਸ ਸਰੋਤ ਨੂੰ ਇਸ ਸ਼ੀਟ ਤੋਂ ਸੰਪਾਦਿਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।';
+
+$lang['mcp_consent_title'] = 'ResourceSpace ਨਾਲ ਜੁੜੋ';
+$lang['mcp_client_identity'] = 'ਕਲਾਇੰਟ ਪਹਿਚਾਣ:';
+$lang['mcp_redirect_host'] = 'ਵਾਪਸ ਜਾਓ:';
+$lang['mcp_consent_text'] = 'ਕੀ %client ਨੂੰ ਤੁਹਾਡੇ ResourceSpace ਅਧਿਕਾਰਾਂ ਨਾਲ ਖੋਜ ਕਰਨ, ਮੈਟਾਡੇਟਾ ਵੇਖਣ ਅਤੇ ਅਸਲ ਅਤੇ ਵਿਕਲਪ ਡਾਊਨਲੋਡ ਕਰਨ ਦੀ ਆਗਿਆ ਦੇਵੋ?';
