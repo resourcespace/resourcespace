@@ -46,64 +46,63 @@ function HookClipAllAddspecialsearch($search, $select, $sql_join, $sql_filter)
         return null;
     }
 
-    $clip_service_call = $clip_service_url . "/" . $function;
-    global $mysql_db;
+    if (isset($resource)) {
+        $start_time = microtime(true);
+        $results = clip_stored_image_matches((int) $resource, (int) $clip_results_limit_similar) ?? [];
+        $clip_query_time = round((microtime(true) - $start_time) * 1000);
+    } else {
+        $clip_service_call = $clip_service_url . "/" . $function;
+        global $mysql_db;
 
-    // Send search to Python service
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $clip_service_call);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        'Connection: keep-alive',
-        'Expect:' // Prevents "100-continue" delay
-    ]);
-
-
-    if ($function == "search" && !isset($resource) && !isset($ref)) {
-        curl_setopt($ch, CURLOPT_POSTFIELDS, [
-            'db' => $mysql_db,
-            'text' => $search,
-            'top_k' => $clip_results_limit_search
+        // Send search to Python service
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $clip_service_call);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Connection: keep-alive',
+            'Expect:' // Prevents "100-continue" delay
         ]);
-    }
-    if ($function == "search" && isset($resource)) {
-        curl_setopt($ch, CURLOPT_POSTFIELDS, [
-            'db' => $mysql_db,
-            'resource' => $resource,
-            'top_k' => $clip_results_limit_similar
-        ]);
-    }
-    if ($function == "search" && isset($ref)) {
-        curl_setopt($ch, CURLOPT_POSTFIELDS, [
-            'db' => $mysql_db,
-            'ref' => $ref,
-            'top_k' => $clip_results_limit_similar
-        ]);
-    }
-    if ($function == "duplicates") {
-        curl_setopt($ch, CURLOPT_POSTFIELDS, [
-            'db' => $mysql_db,
-            'threshold' => $clip_duplicate_cutoff
-        ]);
-    }
 
-    $start_time = microtime(true);
-    $response = curl_exec($ch);
-    $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $end_time = microtime(true);
-    $clip_query_time = round(($end_time - $start_time) * 1000);
-    unset($ch);
 
-    if ($http_code !== 200 || empty($response)) {
-        echo "Error from CLIP service (HTTP $http_code)\n";
-        exit(1);
-    }
+        if ($function == "search" && !isset($ref)) {
+            curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                'db' => $mysql_db,
+                'text' => $search,
+                'top_k' => $clip_results_limit_search
+            ]);
+        }
+        if ($function == "search" && isset($ref)) {
+            curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                'db' => $mysql_db,
+                'ref' => $ref,
+                'top_k' => $clip_results_limit_similar
+            ]);
+        }
+        if ($function == "duplicates") {
+            curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                'db' => $mysql_db,
+                'threshold' => $clip_duplicate_cutoff
+            ]);
+        }
 
-    $results = json_decode($response, true);
-    if (!is_array($results)) {
-        echo "Invalid response from CLIP service.\n";
-        exit(1);
+        $start_time = microtime(true);
+        $response = curl_exec($ch);
+        $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $end_time = microtime(true);
+        $clip_query_time = round(($end_time - $start_time) * 1000);
+        unset($ch);
+
+        if ($http_code !== 200 || empty($response)) {
+            echo "Error from CLIP service (HTTP $http_code)\n";
+            exit(1);
+        }
+
+        $results = json_decode($response, true);
+        if (!is_array($results)) {
+            echo "Invalid response from CLIP service.\n";
+            exit(1);
+        }
     }
 
     debug('clipsearch: ' . count($results) . ' results found for search phrase: "' . $search . '"');

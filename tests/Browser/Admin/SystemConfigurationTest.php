@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
 use Montala\ResourceSpace\Tests\Support\Browser\BrowserPage;
+use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 
 it('links the Resource View breadcrumb directly to Configuration', function (): void {
     $browser = new BrowserPage($this->loginAsAdmin());
@@ -18,7 +19,7 @@ it('links the Resource View breadcrumb directly to Configuration', function (): 
         ->assertPathIs('/pages/admin/admin_system_config.php');
 });
 
-it('autosaves a checkbox and refreshes its dependent setting', function (): void {
+it('autosaves a checkbox and toggles its dependent setting without reloading', function (): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $browser = (new BrowserPage($this->loginAsAdmin()))
         ->navigate($this->browserUrl('/pages/admin/admin_system_config.php'), [
@@ -34,13 +35,16 @@ it('autosaves a checkbox and refreshes its dependent setting', function (): void
 
     $option->waitFor(['state' => 'attached']);
     $page->assertNotChecked('#replace_resource_preserve_option');
-    $dependent->waitFor(['state' => 'detached']);
+    $dependent->waitFor(['state' => 'attached']);
+    $dependent->waitFor(['state' => 'hidden']);
+    $page->script('window.originalUploadSettingsPage = true');
     $option->check();
     $dependent->waitFor(['state' => 'visible', 'timeout' => 15000]);
     $page->assertChecked('#replace_resource_preserve_option');
 
     $option->uncheck();
-    $dependent->waitFor(['state' => 'detached', 'timeout' => 15000]);
+    $dependent->waitFor(['state' => 'hidden', 'timeout' => 15000]);
+    expect($page->script('window.originalUploadSettingsPage === true'))->toBeTrue();
     $page->assertNotChecked('#replace_resource_preserve_option');
 })->after(function (): void {
     remove_config_option(null, 'replace_resource_preserve_option');
@@ -150,4 +154,107 @@ it('adds, reorders and removes metadata fields using the search field pickers', 
     $browser_page->locator('#default_sort option[value="field12"]')->waitFor(['state' => 'detached']);
 })->after(function (): void {
     remove_config_option(null, 'sort_fields');
+});
+
+it('retains nested slideshow settings when either parent is switched off', function (): void {
+    $fixtures = new IntegrationFixtures();
+    try {
+        $fixtures->coreFeature('embedslideshow');
+        $field = $fixtures->field('Slide caption ' . generateRandomTestID(12));
+        expect(set_core_feature_options('embedslideshow', [
+            'embedslideshow_textfield' => true,
+            'embedslideshow_resourcedatatextfield' => $field,
+        ]))->toBeTrue();
+
+        $browser = new BrowserPage($this->loginAsAdmin());
+        $browser->openAndWaitFor(
+            $this->browserUrl('/pages/admin/admin_system_config.php?section=SystemConfigSharingSection'),
+            '#embedslideshow_resourcedatatextfield'
+        )->startAjaxTracking();
+        $page = $browser->getPage();
+        $browser_page = $page->page();
+        $caption = $browser_page->locator('#embedslideshow_resourcedatatextfield');
+        $text = $browser_page->locator('#embedslideshow_textfield');
+        $size = $browser_page->locator('#embedslideshow_dynamic_size');
+        $feature = $browser_page->locator('#core_feature_embedslideshow');
+        $page->script('window.originalSlideshowSettingsPage = true');
+
+        $text->uncheck();
+        $caption->waitFor(['state' => 'hidden']);
+        $size->waitFor(['state' => 'visible']);
+        $browser->waitForAjax();
+
+        $feature->uncheck();
+        $text->waitFor(['state' => 'hidden']);
+        $size->waitFor(['state' => 'hidden']);
+        $browser->waitForAjax();
+        $feature->check();
+        $text->waitFor(['state' => 'visible']);
+        $caption->waitFor(['state' => 'hidden']);
+        $size->waitFor(['state' => 'visible']);
+        $browser->waitForAjax();
+        $text->check();
+        $caption->waitFor(['state' => 'visible']);
+        $browser->waitForAjax();
+
+        expect($page->script("document.getElementById('embedslideshow_resourcedatatextfield').value"))->toBe((string) $field)
+            ->and($page->script('window.originalSlideshowSettingsPage === true'))->toBeTrue();
+        $saved = get_core_feature_options('embedslideshow');
+        expect((int) $saved['embedslideshow_resourcedatatextfield'])->toBe($field)
+            ->and($saved['embedslideshow_textfield'])->toBeTrue();
+    } finally {
+        $fixtures->cleanUp();
+    }
+});
+
+it('refreshes desktop and mobile navigation after saving public collections visibility', function (): void {
+    $setting = 'public_collections_top_nav';
+    $was_stored = get_config_option([], $setting, $previous);
+    try {
+        set_config_option(null, $setting, '0');
+        $browser = new BrowserPage($this->loginAsAdmin());
+        $browser->openAndWaitFor(
+            $this->browserUrl('/pages/admin/admin_system_config.php?section=SystemConfigNavigationSection'),
+            '#public_collections_top_nav'
+        );
+        $page = $browser->getPage();
+        $page->script('window.originalNavigationSettings = true');
+        $option = $page->page()->locator('#public_collections_top_nav');
+        $link = 'nav.primary-navigation a[href$="/collection_public.php"]';
+        $page->assertNotPresent($link);
+        $option->check();
+        foreach (['#header-container > ', '#header-container .actions > '] as $container) {
+            $page->page()->locator($container . $link)->waitFor(['state' => 'attached']);
+        }
+        $option->uncheck();
+        $page->page()->locator($link)->first()->waitFor(['state' => 'detached']);
+        $page->assertNotPresent($link);
+        expect($page->script('window.originalNavigationSettings === true'))->toBeTrue();
+    } finally {
+        if ($was_stored) {
+            set_config_option(null, $setting, $previous);
+        } else {
+            remove_config_option(null, $setting);
+        }
+    }
+});
+
+it('searches across sections from a category and clears back to the configuration index', function (): void {
+    $browser = new BrowserPage($this->loginAsAdmin());
+    $browser->openAndWaitFor(
+        $this->browserUrl('/pages/admin/admin_system_config.php?section=SystemConfigNavigationSection'),
+        '#configsearch'
+    );
+    $page = $browser->getPage();
+    $form = $page->page()->locator('#SearchSystemPages');
+    $form->locator('input[name="filter"]')->fill('relate_on_upload_default');
+    $form->locator('input[type="submit"]')->click();
+    $browser->assertVisible('#system-config-search-results')
+        ->assertNotPresent('.admin-page-link-grid');
+    foreach (['enable_related_resources', 'relate_on_upload', 'relate_on_upload_default'] as $name) {
+        $page->page()->locator('#system-config-search-results #' . $name)->waitFor(['state' => 'attached']);
+    }
+    $form->locator('input[name="clear_search"]')->click();
+    $browser->assertVisible('.admin-page-link-grid')
+        ->assertNotPresent('#system-config-search-results');
 });

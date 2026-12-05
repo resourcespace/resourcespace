@@ -787,6 +787,152 @@ function compile_search_actions($top_actions)
 }
 
 /**
+ * Restrict a native search to effective custom access before counting or paging it.
+ * The normal search joins rca and rca2 contain only non-confidential grants.
+ *
+ * @param array $types Resource types available to the search.
+ * @param string $mode Scope to edit checks, possible matches or confirmed matches.
+ * @param int[] $editable Confirmed edit exceptions for this search, limited to one batch.
+ * @return PreparedStatementQuery Additional AND condition for the native search.
+ */
+function search_custom_access_visibility(array $types, string $mode, array $editable = []): PreparedStatementQuery
+{
+    global $userref, $usergroup, $custom_access, $open_access_for_contributor;
+
+    $allowed = [];
+    $params = [];
+    if ($open_access_for_contributor) {
+        $allowed[] = 'r.created_by = ?';
+        $params = ['i', $userref];
+    }
+    $no_denial = 'NOT EXISTS (SELECT 1 FROM resource_custom_access d WHERE d.resource = r.ref
+        AND d.user = ? AND d.access = 2 AND (d.user_expires IS NULL OR d.user_expires > NOW()))';
+    $params = array_merge($params, ['i', $userref]);
+    if ($custom_access) {
+        $no_denial .= ' AND (rca2.access IS NOT NULL OR NOT EXISTS (SELECT 1 FROM resource_custom_access d
+            WHERE d.resource = r.ref AND d.usergroup = ? AND d.access = 2))';
+        array_push($params, 'i', $usergroup);
+    }
+    $allowed[] = '(' . $no_denial . ')';
+    $full = $custom_access ? '(r.access = 0 OR (r.access = 3 AND rca.access = 0))' : 'r.access IN (0, 3)';
+    $restricted = $custom_access ? '(r.access = 1 OR (r.access = 3 AND rca.access = 1))' : 'r.access = 1';
+    $scope = '';
+    $scope_params = [];
+    foreach ([
+        'resource_type' => array_filter(array_column($types, 'ref'), static fn ($id) => checkperm('X' . $id)),
+        'archive' => array_filter(get_workflow_states(), static fn ($id) => checkperm('rws' . $id)),
+    ] as $column => $ids) {
+        if ($ids !== []) {
+            $scope .= " AND r.{$column} NOT IN (" . ps_param_insert(count($ids)) . ')';
+            $scope_params = array_merge($scope_params, ps_param_fill($ids, 'i'));
+        }
+    }
+    $unconditional = implode(' OR ', $allowed);
+    if ($mode === 'candidates') {
+        // Only restricted rows whose visibility actually depends on the native edit check.
+        // COALESCE handles a missing contributor or custom group grant.
+        return checkperm('g')
+            ? new PreparedStatementQuery(" AND (NOT COALESCE(({$unconditional}), 0) AND {$restricted}{$scope})",
+                array_merge($params, $scope_params))
+            : new PreparedStatementQuery(' AND 1 = 0');
+    }
+    if (checkperm('g')) {
+        if ($mode === 'possible') {
+            $full = "({$full} OR {$restricted})";
+        } elseif ($editable !== []) {
+            $full = "({$full} OR ({$restricted} AND r.ref IN (" . ps_param_insert(count($editable)) . ')))';
+            $params = array_merge($params, ps_param_fill($editable, 'i'));
+        }
+        $allowed[] = "({$full}{$scope})";
+        $params = array_merge($params, $scope_params);
+    }
+    return new PreparedStatementQuery(' AND (' . implode(' OR ', $allowed) . ')', $params);
+}
+
+/**
+ * Apply native edit exceptions within the actual search population before logical pagination.
+ * Small exception sets keep native SQL paging. Larger sets are evaluated in bounded batches.
+ *
+ * @param array $args Original do_search arguments.
+ * @param mixed $fetchrows Requested native page or legacy row count.
+ * @return mixed Native search result.
+ */
+function search_page_with_custom_access(array $args, $fetchrows)
+{
+    $batch = 250;
+    $run = static function ($page, string $mode, array $editable = []) use ($args) {
+        $args[4] = $page;
+        if ($mode === 'candidates') {
+            // A probe needs rows even when the caller requested the final SQL.
+            $args[2] = 'resourceid';
+            $args[5] = 'asc';
+            $args[12] = false; // stats_logging
+            $args[13] = false; // return_refs_only
+            $args[15] = false; // returnsql
+        }
+        $args[20] = $mode;
+        $args[21] = $editable;
+        return do_search(...$args);
+    };
+    if (!checkperm('g')) {
+        return $run($fetchrows, 'confirmed');
+    }
+
+    // Count only scoped conflicts in PHP. The native engine counts ordinary hits.
+    $editable = [];
+    $editable_count = 0;
+    for ($cursor = 0; ; $cursor += $batch) {
+        $probe = $run([$cursor, $batch], 'candidates');
+        if (!is_array($probe) || !isset($probe['data'], $probe['total'])) {
+            return $run($fetchrows, 'confirmed');
+        }
+        foreach (get_resource_data_batch(array_column($probe['data'], 'ref')) as $ref => $row) {
+            if (get_edit_access($ref, (int) $row['archive'], $row)) {
+                $editable_count++;
+                if ($editable_count <= $batch) {
+                    $editable[] = $ref;
+                }
+            }
+        }
+        if (!$probe['data'] || $cursor + $batch >= $probe['total']) {
+            break;
+        }
+    }
+    if ($editable_count <= $batch) {
+        return $run($fetchrows, 'confirmed', $editable);
+    }
+    // A large set cannot fit in a bounded IN list. Count definite matches in SQL
+    // and read the native ordering only as far as the end of the requested visible page.
+    if ($args[15] ?? false) {
+        throw new DomainException('This search requires per-resource edit checks and cannot return a single SQL query.');
+    }
+    $definite = $run([0, 1], 'confirmed');
+    $total = $definite['total'] + $editable_count;
+    setup_search_chunks($fetchrows, $offset, $limit);
+    $rows = [];
+    $visible = 0;
+    for ($cursor = 0; $offset < $total && ($limit < 0 || count($rows) < $limit); $cursor += $batch) {
+        $result = $run([$cursor, $batch], 'possible');
+        get_resource_data_batch(array_column($result['data'], 'ref'));
+        foreach ($result['data'] as $row) {
+            if (!in_array((int) get_resource_access($row['ref']), [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)) {
+                continue;
+            }
+            if ($visible++ >= $offset) {
+                $rows[] = $row;
+                if (count($rows) === $limit) {
+                    break;
+                }
+            }
+        }
+        if (!$result['data'] || $cursor + $batch >= $result['total']) {
+            break;
+        }
+    }
+    return is_array($fetchrows) ? ['data' => $rows, 'total' => $total] : array_pad($rows, $total, 0);
+}
+
+/**
  * Constructs a SQL filter based on the provided search parameters.
  *
  * This function generates a prepared statement query that can be used to filter search results
@@ -1615,6 +1761,18 @@ function search_special($search, $sql_join, $fetchrows, $sql_prefix, $sql_suffix
 
                 $sql_filter_properties_and = $propertiessql->sql != "" ? " AND "  : "";
                 switch ($propertyname) {
+                    case 'created_start':
+                    case 'created_end':
+                    case 'modified_start':
+                    case 'modified_end':
+                        if (!validateDatetime($propertyval, 'Y-m-d')) {
+                            break;
+                        }
+                        $column = str_starts_with($propertyname, 'created') ? 'r.creation_date' : 'r.modified';
+                        $boundary = str_ends_with($propertyname, '_start') ? ' >= ?' : ' < DATE_ADD(?, INTERVAL 1 DAY)';
+                        $propertiessql->sql .= $sql_filter_properties_and . $column . $boundary;
+                        array_push($propertiessql->parameters, 's', $propertyval);
+                        break;
                     case "hmin":
                         $propertiessql->sql .= $sql_filter_properties_and . " rdim.height >= ?";
                         array_push($propertiessql->parameters, "i", $propertyval);

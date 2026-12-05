@@ -118,20 +118,27 @@ final class LocalTestServer
      * @param string $path Site-relative path and optional query string.
      * @param array<string, mixed>|null $post Fields for a form POST.
      * @param list<string> $headers Request headers such as the fixture session cookie.
-     * @return array{status: int, headers: array<string, string>, body: string}
+     * @return array{status: int, headers: array<string, string>, cookies: array<string, string>, body: string}
      */
     public function request(string $path, ?array $post = null, array $headers = []): array
     {
         $response_headers = [];
+        $cookies = [];
         $curl = curl_init($this->url . $path);
         curl_setopt_array($curl, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 10,
             CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_HEADERFUNCTION => static function ($curl, string $line) use (&$response_headers): int {
+            CURLOPT_HEADERFUNCTION => static function ($curl, string $line) use (&$response_headers, &$cookies): int {
                 $parts = explode(':', $line, 2);
                 if (count($parts) === 2) {
-                    $response_headers[strtolower($parts[0])] = trim($parts[1]);
+                    $name = strtolower($parts[0]);
+                    $response_headers[$name] = trim($parts[1]);
+                    if ($name === 'set-cookie') {
+                        $pair = explode(';', $response_headers[$name], 2)[0];
+                        [$cookie_name, $value] = explode('=', $pair, 2);
+                        $cookies[$cookie_name] = $value;
+                    }
                 }
                 return strlen($line);
             },
@@ -148,6 +155,7 @@ final class LocalTestServer
         return [
             'status' => (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE),
             'headers' => $response_headers,
+            'cookies' => $cookies,
             'body' => $body,
         ];
     }

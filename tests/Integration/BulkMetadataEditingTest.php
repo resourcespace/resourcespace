@@ -101,7 +101,7 @@ it('logs only changed option selections when bulk appending and removing', funct
 it('restores the prior bulk metadata value and preserves required fields when the prior value was blank', function (
     bool $fixed_list,
 ) use (&$fixtures): void {
-    require_once RESOURCESPACE_BASE_PATH . '/plugins/rse_version/hooks/all.php';
+    require_once RESOURCESPACE_BASE_PATH . '/include/rse_version/hooks/all.php';
     if (!in_array('rse_version', $GLOBALS['plugins'], true)) {
         $GLOBALS['plugins'][] = 'rse_version';
     }
@@ -190,7 +190,7 @@ it('allows incomplete metadata in the submission or deletion state but validates
 });
 
 it('honours the workflow destination’s required-field exemption', function () use (&$fixtures): void {
-    require_once dirname(__DIR__, 2) . '/plugins/rse_workflow/hooks/all.php';
+    require_once dirname(__DIR__, 2) . '/include/rse_workflow/hooks/all.php';
     if (!in_array('rse_workflow', $GLOBALS['plugins'], true)) {
         $GLOBALS['plugins'][] = 'rse_workflow';
     }

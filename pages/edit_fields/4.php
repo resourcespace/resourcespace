@@ -124,6 +124,10 @@ if ($date_d_m_y) {
 <script>
     jQuery(document).ready(function() {
         jQuery('[id^=<?php echo escape($name); ?>-]').on('change', function(event){
+            // The sheet validates the complete draft on Save or departure.
+            if (this.closest('.sheet-editor')) {
+                return;
+            }
             partsok = sufficientDateParts('<?php echo $name; ?>');
             if (partsok) {
                 datevalid = validate_date_field(event.target.id.split('-')[0]);
@@ -145,7 +149,16 @@ if ($date_d_m_y) {
     <?php
     if ($date_validation_js) {
         ?>
-        function validate_date_field(field_ref) {
+        function validate_date_field(field_ref, showError = true) {
+            const invalidDate = () => {
+                if (showError) {
+                    styledalert(
+                        <?php echo encode_js_value($lang['error']); ?>,
+                        <?php echo encode_js_value($lang['invalid_date_generic']); ?>
+                    );
+                }
+                return false;
+            };
             let day   = jQuery('#'+field_ref+'-d').val();
             let month = jQuery('#'+field_ref+'-m').val();
             let year  = jQuery('#'+field_ref+'-y').val(); 
@@ -165,8 +178,7 @@ if ($date_d_m_y) {
                     minute_is_valid=true;
                 }
                 if (!hour_is_valid || !minute_is_valid) {
-                    styledalert(<?php echo "'" . escape($lang["error"]) . "','" . escape($lang["invalid_date_generic"]) . "'" ?>);
-                    return false;
+                    return invalidDate();
                 }
 
             <?php
@@ -181,8 +193,7 @@ if ($date_d_m_y) {
                 month_is_valid=true;
             }
             if (!day_is_valid || !month_is_valid) {
-                styledalert(<?php echo "'" . escape($lang["error"]) . "','" . escape($lang["invalid_date_generic"]) . "'" ?>);
-                return false;
+                return invalidDate();
             }
 
             // The minimum viable non-blank date must have a valid year which can be CE or BCE
@@ -202,7 +213,7 @@ if ($date_d_m_y) {
                         }
                     }
                     if (!year_is_valid) {
-                        styledalert(<?php echo "'" . escape($lang["error"]) . "','" . escape($lang["invalid_date_generic"]) . "'" ?>);
+                        return invalidDate();
                     }
                 } else {
                     jQuery('#'+field_ref+'-y').val("");
@@ -235,7 +246,7 @@ if ($date_d_m_y) {
             }
             
             if (!date_is_valid) {
-                styledalert(<?php echo "'" . escape($lang["error"]) . "','" . escape($lang["invalid_date_generic"]) . "'" ?>);
+                return invalidDate();
             }
 
             // Fully entered date viability check  
@@ -247,13 +258,14 @@ if ($date_d_m_y) {
                     let date_entered_iso = year + '-' + month + '-' + day;
                     // When the whole date is entered then date object creation allows the presence of additional days 
                     let date_entered_obj = new Date(date_entered_iso);
-                    let date_viable_iso = "";
-                    date_viable_iso = date_entered_obj.toISOString().split('T')[0];
+                    if (Number.isNaN(date_entered_obj.getTime())) {
+                        return invalidDate();
+                    }
+                    const date_viable_iso = date_entered_obj.toISOString().split('T')[0];
                     // So an entered ISO date of 2021-02-30 will convert back into 2021-03-02
                     // If the entered ISO date matches its converted back counterpart then it's a viable date  
                     if (date_entered_iso !== date_viable_iso) {
-                        styledalert(<?php echo "'" . escape($lang["error"]) . "','" . escape($lang["invalid_date_generic"]) . "'" ?>);
-                        date_is_valid = false;
+                        return invalidDate();
                     }
                 }
             }

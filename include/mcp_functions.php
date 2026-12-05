@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/mcp_browse_functions.php';
 require_once __DIR__ . '/mcp_report_functions.php';
+require_once __DIR__ . '/mcp_management_functions.php';
 
 const MCP_GALLERY_URI = 'ui://resourcespace/gallery-v1.html';
 const MCP_ATTACHMENT_LIMIT = 8 * 1024 * 1024;
@@ -248,6 +249,10 @@ function mcp_authenticate(int|string|null $tool_call_id = null): void
                                 mcp_json(['error' => $message], 403);
                             }
                         }
+                        // Normal path resolution can move files during a filestore migration.
+                        // MCP may only read files already present in the current layout.
+                        $GLOBALS['migrating_scrambled'] = false;
+                        $GLOBALS['filestore_migrate'] = false;
                         return;
                     }
                 }
@@ -290,7 +295,7 @@ function mcp_tools(): array
              'offset' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 2147483647],
              'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 100]], [],
         ],
-        'get_resource' => ['View metadata and alternatives. Request preview=screen to inspect a stored preview without downloading the original.', ['ref' => $ref, 'preview' => ['type' => 'string', 'enum' => ['screen']],
+        'get_resource' => ['View technical properties, creation and modification dates, selected metadata and alternatives. Request preview=screen to inspect a stored preview without downloading the original.', ['ref' => $ref, 'preview' => ['type' => 'string', 'enum' => ['screen']],
                 'offset' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 2147483647],
                 'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 100]], ['ref']],
         'download_resource' => [
@@ -348,17 +353,42 @@ function mcp_tools(): array
         'access' => $integer + ['description' => 'Effective ResourceSpace access level.'],
         'workflow_state' => $integer, 'thumbnail_content_index' => $integer,
     ];
+    $definitions['get_resource'][1]['metadata_fields'] = $definitions['search_resources'][1]['metadata_fields'];
+    foreach (['min_width', 'max_width', 'min_height', 'max_height', 'contributor'] as $key) {
+        $definitions['search_resources'][1][$key] = $ref;
+    }
+    $definitions['search_resources'][1]['date_basis'] = ['type' => 'string', 'enum' => ['metadata', 'created', 'modified']];
+    $definitions['search_resources'][1]['extension'] = ['type' => 'string', 'maxLength' => 10];
+    $definitions['search_resources'][1]['options'] = ['type' => 'array', 'items' => $ref, 'maxItems' => 10];
     $search_params = $definitions['search_resources'][1];
     $extra_inputs = $search_params + ['ref' => $ref, 'collection' => $ref, 'parent' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 2147483647],
-        'size' => ['type' => 'string', 'enum' => ['thumbnail', 'screen']]];
+        'size' => ['type' => 'string', 'enum' => ['thumbnail', 'screen', 'large']],
+        'account' => $ref, 'group' => $ref, 'record' => $ref, 'page' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 2500],
+        'missing_fields' => ['type' => 'array', 'items' => $ref, 'maxItems' => 10], 'event' => ['type' => 'string', 'maxLength' => 5],
+        'refs' => ['type' => 'array', 'items' => $ref, 'maxItems' => 10]];
     $extra_descriptions = [
+        'similarity' => 'Visual, near-duplicate or recorded person match.',
+        'inspection' => 'Optional bounded storage inspection for authorised administrators.',
+        'access' => 'Effective resource access for the authenticated account.',
+        'association' => 'Select all records or globally unlinked records (administrator only).',
+        'condition' => 'Recorded inventory or data quality condition.', 'missing_fields' => 'All listed applicable fields must be empty.',
+        'date_basis' => 'Date to filter: configured metadata, resource creation or modification (as supported).', 'event' => 'Exact resource log event code.',
+        'refs' => 'One to ten resource references.', 'account' => 'Manageable user ID.', 'group' => 'User group ID.',
+        'record' => 'Specific record ID in this catalogue.', 'status' => 'Recorded status filter.',
+        'usage' => 'Select used or unused vocabulary in the visible population.', 'activity' => 'Include inactive options with administrative access.',
+        'metric' => 'Recorded event to count.', 'page' => 'One-based document page.', 'result' => 'Return records or grouped totals.',
+        'min_width' => 'Minimum original width in pixels.', 'min_height' => 'Minimum original height in pixels.',
+        'max_width' => 'Maximum original width in pixels.', 'max_height' => 'Maximum original height in pixels.',
+        'contributor' => 'Recorded contributor ID, when contributor display is enabled.', 'extension' => 'Original file extension.',
+        'options' => 'Require each of these visible node IDs, discovered using get_field_options.',
         'collection' => 'Accessible collection reference.',
         'parent' => 'Parent reference. Zero selects the root. Omit in option discovery to search every level.',
-        'size' => 'Use screen (default) for analysis or thumbnail for a smaller result.',
+        'size' => 'Use screen (default), large for the stored full screen rendition, or thumbnail.',
         'group_by' => 'Aggregate using the specified grouping.',
         'sort_by' => 'Order by resource frequency or by display value.',
     ];
-    foreach (mcp_extended_tools() as $name => [$description, $keys, $required, $output, $enums]) {
+    $management_tools = mcp_management_tools();
+    foreach (mcp_extended_tools() + $management_tools as $name => [$description, $keys, $required, $output, $enums]) {
         $properties = array_intersect_key($extra_inputs, array_flip($keys));
         foreach ($enums as $key => $choices) {
             $properties[$key] = ['type' => 'string', 'enum' => $choices];
@@ -397,6 +427,17 @@ function mcp_tools(): array
     ];
     $descriptions += $extra_descriptions;
     $outputs['get_resource']['creation_date'] = ['type' => ['string', 'null'], 'description' => 'Stored installation date and time.'];
+    $outputs['get_resource']['location'] = ['type' => 'object', 'properties' => [
+        'latitude' => ['type' => 'number'], 'longitude' => ['type' => 'number'],
+    ]];
+    $outputs['get_resource']['workflow_state'] = $integer;
+    $outputs['get_resource']['access'] = $integer;
+    $outputs['get_resources']['resources']['items']['properties'] = $outputs['get_resource'] + [
+        'status' => $string, 'original_status' => $string, 'integrity_failure_recorded' => ['type' => 'boolean'],
+        'recorded_checksum' => $string,
+    ];
+    $outputs['get_resource_log']['total'] = $integer;
+    $outputs['get_field_options']['options']['items']['properties']['active'] = ['type' => 'boolean'];
     $outputs['get_resource']['created_by'] = $string + ['description' => 'Visible contributor display name.'];
     foreach ($definitions as $name => [$description, $properties, $required]) {
         foreach (array_keys($properties) as $key) {
@@ -406,13 +447,18 @@ function mcp_tools(): array
                 $properties[$key]['description'] = 'Inclusive event date boundary (YYYY-MM-DD).';
             }
         }
+        if (isset($properties['date_from'], $properties['date_to']) && isset($management_tools[$name])) {
+            foreach (['date_from', 'date_to'] as $boundary) {
+                $properties[$boundary]['description'] = 'Inclusive YYYY-MM-DD boundary for the date described by this tool.';
+            }
+        }
         $tools[$name] = [
             'outputSchema' => ['type' => 'object', 'properties' => $outputs[$name]],
             'name' => $name, 'description' => $description,
             'inputSchema' => ['type' => 'object', 'properties' => $properties ?: (object) [], 'required' => $required, 'additionalProperties' => false],
             'securitySchemes' => $security_schemes,
             '_meta' => ['securitySchemes' => $security_schemes],
-            'annotations' => ['readOnlyHint' => true, 'destructiveHint' => false, 'openWorldHint' => false],
+            'annotations' => ['readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => $name !== 'download_resource', 'openWorldHint' => false],
         ];
     }
     foreach (['search_resources', 'download_resource'] as $name) {
@@ -471,7 +517,7 @@ function mcp_visible_resource(int $ref): array
     if (!in_array((int) get_resource_access($ref), [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)) {
         throw new DomainException('Resource unavailable.');
     }
-    $visible = do_search('!list' . $ref, fetchrows: [0, 1], stats_logging: false);
+    $visible = do_search('!list' . $ref, archive: (int) $row['archive'], fetchrows: [0, 1], stats_logging: false);
     if (!is_array($visible) || !in_array($ref, array_column($visible['data'] ?? [], 'ref'))) {
         throw new DomainException('Resource unavailable.');
     }
@@ -479,33 +525,57 @@ function mcp_visible_resource(int $ref): array
 }
 
 /**
- * Read a stored thumbnail through the search preview permission and watermark checks.
- * @param array $row Search result for the current user.
- * @param bool $screen Prefer the configured screen preview over the thumbnail.
- * @return array|null MCP image block, or null when no suitable thumbnail is available.
+ * Resolve an existing preview with the normal display context and access checks.
+ * @param array $row Visible resource data.
+ * @param array $sizes Ordered native preview size IDs.
+ * @param bool $screen Use the resource preview watermark policy.
+ * @param int $page One-based document page.
+ * @return array|null Native preview information for internal use only.
  */
-function mcp_preview_image(array $row, bool $screen = false): ?array
+function mcp_stored_preview(array $row, array $sizes, bool $screen, int $page): ?array
 {
-    global $access, $use_error_exception;
-
+    global $access, $pagename;
     if (isset($row['thm_url']) || checkperm('T' . $row['resource_type'])) {
         return null;
     }
     resource_type_config_override($row['resource_type']);
-    $access = get_resource_access($row['ref']);
-    if (!in_array((int) $access, [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)) {
+    $level = (int) get_resource_access($row['ref']);
+    if (
+        !in_array($level, [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)
+        || ($level === RESOURCE_ACCESS_RESTRICTED && $page > 1)
+    ) {
         return null;
     }
-    $preview = get_resource_preview($row, $screen ? ['pre', 'thm'] : ['thm'], (int) $access, try_pulled_resource: false);
-    if (empty($preview['path']) || !is_readable($preview['path'])) {
-        return null;
-    }
-
-    // Bound the response even if a site has unusually large thumbnail files.
-    $max_bytes = $screen ? 2 * 1024 * 1024 : 128 * 1024;
-    $previous = $use_error_exception ?? false;
-    $use_error_exception = true;
+    $previous_page = $pagename;
+    $previous_access = $access;
+    $previous_error = $GLOBALS['use_error_exception'] ?? false;
     try {
+        $pagename = $screen ? 'preview' : 'search';
+        $access = $level;
+        $preview = get_resource_preview($row, $sizes, $access, page: $page, try_pulled_resource: false);
+        return !empty($preview['path']) && is_readable($preview['path']) ? $preview : null;
+    } finally {
+        $pagename = $previous_page;
+        $access = $previous_access;
+        $GLOBALS['use_error_exception'] = $previous_error;
+    }
+}
+
+/** Read bounded image bytes from a stored, permission-checked thumbnail or screen preview. */
+function mcp_preview_image(array $row, bool $screen = false, int $page = 1, bool $large = false): ?array
+{
+    $sizes = $screen ? ['pre', 'thm'] : ['thm'];
+    if ($large) {
+        array_unshift($sizes, 'scr');
+    }
+    $preview = mcp_stored_preview($row, $sizes, $screen, $page);
+    if ($preview === null) {
+        return null;
+    }
+    $previous = $GLOBALS['use_error_exception'] ?? false;
+    try {
+        $max_bytes = $screen ? 2 * 1024 * 1024 : 128 * 1024;
+        $GLOBALS['use_error_exception'] = true;
         $bytes = file_get_contents($preview['path'], false, null, 0, $max_bytes + 1);
         if ($bytes === false || $bytes === '' || strlen($bytes) > $max_bytes) {
             return null;
@@ -516,10 +586,10 @@ function mcp_preview_image(array $row, bool $screen = false): ?array
         }
         return ['type' => 'image', 'mimeType' => $mime, 'data' => base64_encode($bytes)];
     } catch (Exception $e) {
-        debug('MCP: Unable to read thumbnail for resource ' . (int) $row['ref']);
+        debug('MCP: Unable to read preview for resource ' . (int) $row['ref']);
         return null;
     } finally {
-        $use_error_exception = $previous;
+        $GLOBALS['use_error_exception'] = $previous;
     }
 }
 
@@ -544,6 +614,10 @@ function mcp_search_fields(int $type): array
             'hierarchical' => (int) $field['type'] === FIELD_TYPE_CATEGORY_TREE,
             'multiple' => in_array($field['type'], [FIELD_TYPE_CHECK_BOX_LIST, FIELD_TYPE_CATEGORY_TREE, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST]),
             'predefined_options' => in_array($field['type'], $GLOBALS['FIXED_LIST_FIELD_TYPES']),
+            'has_display_condition' => !empty($field['display_condition']),
+            'validation_pattern' => checkperm('a') ? ($field['regexp_filter'] ?: null) : null,
+            'has_validation_rule' => !empty($field['regexp_filter']),
+            'read_only' => (bool) $field['read_only'],
             'search_syntax' => $field['name'] && $field['keywords_index'] ? $field['name'] . ':value' : null,
             'shortname' => $field['name'], 'type_id' => (int) $field['type'],
             'type' => $GLOBALS['lang'][$GLOBALS['field_types'][$field['type']]] ?? (string) $field['type'],
@@ -604,15 +678,41 @@ function mcp_search_expression(array $args, ?int $field, string $query): string
     if (isset($args['option'])) {
         $terms[] = NODE_TOKEN_PREFIX . $args['option'];
     }
+    foreach (array_unique($args['options'] ?? []) as $id) {
+        mcp_check_search_source(NODE_TOKEN_PREFIX . $id);
+        $terms[] = NODE_TOKEN_PREFIX . $id;
+    }
+    $properties = [];
+    $property_names = ['min_width' => 'wmin', 'max_width' => 'wmax', 'min_height' => 'hmin', 'max_height' => 'hmax',
+        'extension' => 'fext', 'contributor' => 'cu', 'orientation' => 'orientation'];
+    foreach ($property_names as $key => $code) {
+        if (isset($args[$key])) {
+            if ($key === 'extension' && !preg_match('/^[a-z0-9]{1,10}$/iD', $args[$key])) {
+                throw new DomainException('Supply a file extension without punctuation.');
+            }
+            if ($key === 'contributor' && !$GLOBALS['show_contributed_by']) {
+                throw new DomainException('Contributor search unavailable.');
+            }
+            $properties[$code] = $code . ':' . $args[$key];
+        }
+    }
+    if (isset($properties['orientation'])) {
+        $properties += ['wmin' => 'wmin:1', 'hmin' => 'hmin:1'];
+    }
     $range = '';
     foreach (['date_from' => 'start', 'date_to' => 'end'] as $key => $prefix) {
         if (isset($args[$key])) {
+            $basis = $args['date_basis'] ?? 'metadata';
             $date = preg_match('/^\d{4}-\d{2}-\d{2}$/D', $args[$key])
                 ? DateTimeImmutable::createFromFormat('!Y-m-d', $args[$key]) : false;
-            if (!$date || $date->format('Y-m-d') !== $args[$key] || !metadata_field_view_access($GLOBALS['date_field'])) {
+            if (!$date || $date->format('Y-m-d') !== $args[$key] || ($basis === 'metadata' && !metadata_field_view_access($GLOBALS['date_field']))) {
                 throw new DomainException('Invalid or unavailable metadata date.');
             }
-            $range .= $prefix . $args[$key];
+            if ($basis === 'metadata') {
+                $range .= $prefix . $args[$key];
+            } else {
+                $properties[$key] = $basis . '_' . $prefix . ':' . $args[$key];
+            }
         }
     }
     if ($range !== '') {
@@ -628,12 +728,12 @@ function mcp_search_expression(array $args, ?int $field, string $query): string
     if (isset($args['date_from'], $args['date_to']) && $args['date_from'] > $args['date_to']) {
         throw new DomainException('The end date precedes the start date.');
     }
-    if (str_starts_with(ltrim($query), '!') && (count($terms) > 1 || isset($args['orientation']))) {
+    if (str_starts_with(ltrim($query), '!') && (count($terms) > 1 || $properties)) {
         throw new DomainException('Use keywords with structured filters.');
     }
     $search = implode(', ', $terms);
-    if (isset($args['orientation'])) {
-        $search = '!propertiesorientation:' . $args['orientation'] . ';wmin:1;hmin:1' . ($search === '' ? '' : ' ,' . $search);
+    if ($properties) {
+        $search = '!properties' . implode(';', $properties) . ($search === '' ? '' : ' ,' . $search);
     }
     if (
         isset($args['workflow_state']) && ($GLOBALS['search_all_workflow_states'] || !empty($GLOBALS['archive_standard'])
@@ -810,25 +910,50 @@ function mcp_search_page(array $rows, int $total, array $requested = [], bool $i
 }
 
 /** Return viewable metadata and the alternative IDs belonging to this resource. */
-function mcp_get_resource(int $ref, int $offset = 0, ?int $limit = null): array
+function mcp_get_resource(int $ref, int $offset = 0, ?int $limit = null, ?array $requested = null): array
 {
     $row = mcp_visible_resource($ref);
     $restricted = (int) get_resource_access($ref) === RESOURCE_ACCESS_RESTRICTED;
     $fields = [];
     foreach (get_resource_field_data($ref) ?: [] as $field) {
         if (
-            (!$field['display_field'] && (int) $field['fref'] !== (int) $GLOBALS['view_title_field'])
+            ($requested !== null && !in_array((int) $field['fref'], $requested, true))
+            || (!$field['display_field'] && (int) $field['fref'] !== (int) $GLOBALS['view_title_field'])
             || ($restricted && $field['hide_when_restricted'])
         ) {
             continue;
         }
         $fields[] = ['field' => (int) $field['fref'], 'title' => $field['title'], 'value' => $field['value'] ?? ''];
+        if ((int) $field['fref'] === (int) $GLOBALS['filename_field'] && !empty($field['value'])) {
+            $filename = basename(str_replace('\\', '/', $field['value']));
+        }
     }
     $alternatives = [];
     foreach (api_get_alternative_files($ref) ?: [] as $alt) {
         $alternatives[] = array_intersect_key($alt, array_flip(['ref', 'name', 'description', 'file_extension', 'file_size']));
     }
-    $properties = ['creation_date' => $row['creation_date']];
+    $properties = array_filter(
+        array_intersect_key($row, array_flip(['file_extension', 'file_size', 'modified', 'file_modified'])),
+        static fn($value) => $value !== null
+    );
+    $mime = get_mime_types_by_extension((string) $row['file_extension']);
+    if ($mime) {
+        $properties['mime_types_by_extension'] = $mime;
+    }
+    $properties['creation_date'] = $row['creation_date'];
+    if (!$GLOBALS['disable_geocoding'] && is_numeric($row['geo_lat'] ?? null) && is_numeric($row['geo_long'] ?? null)) {
+        $properties['location'] = ['latitude' => (float) $row['geo_lat'], 'longitude' => (float) $row['geo_long']];
+    }
+    if (isset($filename)) {
+        $properties['original_filename'] = $filename;
+    }
+    $properties['workflow_state'] = (int) $row['archive'];
+    $properties['access'] = (int) get_resource_access($ref);
+    $dimensions = ps_query('SELECT width, height, page_count, resolution, unit FROM resource_dimensions
+        WHERE resource = ? AND preview_size IS NULL LIMIT 1', ['i', $ref]);
+    if ($dimensions) {
+        $properties['dimensions'] = array_filter($dimensions[0], static fn($value) => $value !== null);
+    }
     if ($GLOBALS['show_contributed_by'] && !empty($row['created_by'])) {
         $creator = get_user($row['created_by']);
         if (!empty($creator['fullname'])) {
@@ -838,6 +963,52 @@ function mcp_get_resource(int $ref, int $offset = 0, ?int $limit = null): array
     return $properties + ['ref' => $ref, 'resource_type' => (int) $row['resource_type'], 'metadata_total' => count($fields),
         'alternatives_total' => count($alternatives), 'metadata' => array_slice($fields, $offset, $limit),
         'alternatives' => array_slice($alternatives, $offset, $limit)];
+}
+
+/**
+ * Resolve a stored, downloadable audio or video preview using the view page's settings.
+ * @param array $resource Authorised resource data in its effective type configuration.
+ * @return array|null Internal download parameters, or null when policy or the file prevents delivery.
+ */
+function mcp_downloadable_media_preview(array $resource): ?array
+{
+    if ($GLOBALS['terms_download'] || $GLOBALS['download_usage'] || !empty($resource['is_transcoding'])) {
+        return null;
+    }
+    $ref = (int) $resource['ref'];
+    $original = strtolower((string) $resource['file_extension']);
+    if ($GLOBALS['mp3_player'] && $original !== 'mp3' && in_array($original, $GLOBALS['ffmpeg_audio_extensions'], true)) {
+        $size = '';
+        $extension = 'mp3';
+    } elseif (
+        $GLOBALS['flv_preview_downloadable'] && !$GLOBALS['video_preview_original'] && !empty($resource['has_image'])
+        && in_array($original, $GLOBALS['ffmpeg_supported_extensions'], true)
+    ) {
+        $size = 'pre';
+        $extension = strtolower($GLOBALS['ffmpeg_preview_extension']);
+        if (!in_array($extension, ['mp4', 'webm', 'ogv'], true)) {
+            return null;
+        }
+    } else {
+        return null;
+    }
+    if (!resource_download_allowed($ref, $size, $resource['resource_type'])) {
+        return null;
+    }
+    $previous_page = $GLOBALS['pagename'];
+    $previous_access = $GLOBALS['access'] ?? null;
+    try {
+        $GLOBALS['access'] = get_resource_access($ref);
+        $GLOBALS['pagename'] = 'preview';
+        if (check_use_watermark()) {
+            return null;
+        }
+    } finally {
+        $GLOBALS['pagename'] = $previous_page;
+        $GLOBALS['access'] = $previous_access;
+    }
+    $path = get_resource_path($ref, true, $size, false, $extension);
+    return is_file($path) && is_readable($path) ? ['size' => $size, 'ext' => $extension] : null;
 }
 
 /** Prepare only server-selected inputs for the normal download pipeline, including current policy and plugin hooks. */

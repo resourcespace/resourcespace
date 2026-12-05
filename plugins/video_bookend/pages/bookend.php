@@ -41,6 +41,7 @@ if(getval("submit", "") != "" && enforcePostRequest(false))
 
     $framerate_params = '-r ' . $video_properties['framerate'];
     
+    $bookend_clips = [];
     for($n = 1; $n <= 2; $n++)
         {
         $alt = getval("image{$n}", -1, true);
@@ -63,7 +64,7 @@ if(getval("submit", "") != "" && enforcePostRequest(false))
 
         if($alt != -1) 
             {
-            $path[$n] = "{$temp_dir}/video_bookend_temp_alt_{$alt}.mp4";
+            $bookend_clips[$n] = "{$temp_dir}/video_bookend_temp_alt_{$alt}.mp4";
 
             # We need to know if the extension is jpg or gif as the code differs
             # Each gif duration will differ; it will be the gif file duration, not 5 seconds set by ffmpeg
@@ -81,7 +82,7 @@ if(getval("submit", "") != "" && enforcePostRequest(false))
                     [
                         'image' => new CommandPlaceholderArg($image, 'is_valid_rs_path'),
                         'video_bookend_seconds' => new CommandPlaceholderArg($video_bookend_seconds, 'is_int_loose'),
-                        'path_n' => new CommandPlaceholderArg($path[$n], 'is_safe_basename'),
+                        'path_n' => new CommandPlaceholderArg($bookend_clips[$n], 'is_safe_basename'),
                     ]
                 );
                 }
@@ -93,7 +94,7 @@ if(getval("submit", "") != "" && enforcePostRequest(false))
                     false,
                     [
                         'image' => new CommandPlaceholderArg($image, 'is_valid_rs_path'),
-                        'path_n' => new CommandPlaceholderArg($path[$n], 'is_safe_basename'),
+                        'path_n' => new CommandPlaceholderArg($bookend_clips[$n], 'is_safe_basename'),
                     ]
                 );
                 }
@@ -107,9 +108,9 @@ if(getval("submit", "") != "" && enforcePostRequest(false))
     $myfile = fopen("{$temp_dir}/bookend_videos.txt", "w");
 
     $txt = "";
-    if(isset($path[1])) { $txt .= "file '$path[1]' \n"; }
+    if(isset($bookend_clips[1])) { $txt .= "file '$bookend_clips[1]' \n"; }
     $txt .= "file '$source_pre' \n";
-    if(isset($path[2])) { $txt .= "file '$path[2]' \n"; }
+    if(isset($bookend_clips[2])) { $txt .= "file '$bookend_clips[2]' \n"; }
     fwrite($myfile, $txt);
     fclose($myfile);
 

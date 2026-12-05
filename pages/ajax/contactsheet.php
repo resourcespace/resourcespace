@@ -33,11 +33,8 @@ $addfieldname      = getval('addfieldname', '');
 $force_watermark   = getval('force_watermark', '');
 $field_value_limit = getval('field_value_limit', 0, true);
 
-if ($force_watermark === 'true') {
-    $force_watermark = true;
-} elseif ($force_watermark === 'false') {
-    $force_watermark = false;
-}
+$force_watermark = $force_watermark === 'true'
+    || ($contact_sheet_force_watermarks && (!$contact_sheet_force_watermark_option || $force_watermark !== 'false'));
 
 // Check access
 if (!collection_readable($collection)) {
@@ -200,10 +197,7 @@ foreach ($results as $result_data) {
     }
 
     // Add the preview image
-    $use_watermark = $force_watermark;
-    if ('' == $use_watermark) {
-        $use_watermark = check_use_watermark();
-    }
+    $use_watermark = $force_watermark || check_use_watermark();
 
     // Determine the image path. If no file is found then do not continue.
     $img_path = dirname(__DIR__, 2) . "/gfx/no_preview/default.png";

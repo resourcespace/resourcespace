@@ -38,13 +38,16 @@ if ($filter_by_permissions) {
 }
 
 $group = get_usergroup($ref);
+if (!$group) {
+    http_response_code(404);
+    exit();
+}
 $selected_usergroup_permissions = explode(',', $group['permissions']);
 $enable_disable_options = array($lang['userpreference_disable_option'], $lang['userpreference_enable_option']);
-$yes_no_options = array($lang['no'], $lang['yes']);
 
 # Rendering of user group preferences area.
 if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
-    $page_def[] = config_add_html('<p>' . $lang["group_config_inherit"] . '</p>');
+    $page_def[] = config_add_html('<p>' . $lang["group_config_inherit_except_features"] . '</p>');
 } else {
     $page_def[] = config_add_html('<p>' . $lang["action-title_usergroup_override_detail"] . '</p>');
 
@@ -63,12 +66,11 @@ if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
         true
     );
     $page_def[] = config_add_single_select('thumbs_default', $lang['userpreference_thumbs_default_label'], array('show' => $lang['thumbnails_collection_bar'], 'actions' => $lang['minimal_collection_bar'], 'hide' => $lang['hide_collection_bar']), true, 300, '', true);
-    $page_def[] = config_add_boolean_select('basic_simple_search', $lang['userpreference_basic_simple_search_label'], $enable_disable_options, 300, '', true);
-    $page_def[] = config_add_boolean_select('hide_search_resource_types', $lang['userpreference_hide_search_resource_types'], $enable_disable_options, 300, '', true);
+    $page_def[] = config_add_boolean_select('hide_search_resource_types', $lang['userpreference_hide_search_resource_types'], title: '', autosave: true, checkbox: true);
     $page_def[] = config_add_single_select('upload_then_edit', $lang['upload_sequence'], array(true => $lang['upload_first_then_set_metadata'], false => $lang['set_metadata_then_upload']), true, 300, '', true);
-    $page_def[] = config_add_boolean_select('modal_default', $lang['userpreference_modal_default'], $enable_disable_options, 300, '', true);
-    $page_def[] = config_add_boolean_select('keyboard_navigation', $lang['userpreference_keyboard_navigation'], $enable_disable_options, 300, '', true);
-    $page_def[] = config_add_boolean_select('byte_prefix_mode_decimal', $lang['byte_prefix_mode_decimal'], $enable_disable_options, 300, '', true);
+    $page_def[] = config_add_boolean_select('modal_default', $lang['userpreference_modal_default'], title: '', autosave: true, checkbox: true);
+    $page_def[] = config_add_boolean_select('keyboard_navigation', $lang['userpreference_keyboard_navigation'], title: '', autosave: true, checkbox: true);
+    $page_def[] = config_add_boolean_select('byte_prefix_mode_decimal', $lang['byte_prefix_mode_decimal'], title: '', autosave: true, checkbox: true);
     $page_def[] = config_add_single_select('user_local_timezone', $lang['systemconfig_user_local_timezone'], timezone_identifiers_list(), false, 300, '', true);
     $page_def[] = config_add_html('</div>');
 
@@ -127,25 +129,25 @@ if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
 
     // System notifications section - used to disable system generated messages
     $page_def[] = config_add_html('<h3 class="CollapsibleSectionHead collapsed">' . $lang['mymessages'] . '</h3><div id="UsergroupMessageSection" class="CollapsibleSection">');
-    $page_def[] = config_add_boolean_select('user_pref_show_notifications', $lang['user_pref_show_notifications'], $enable_disable_options, 300, '', true);
-    $page_def[] = config_add_boolean_select('user_pref_resource_notifications', $lang['userpreference_resource_notifications'], $enable_disable_options, 300, '', true);
+    $page_def[] = config_add_boolean_select('user_pref_show_notifications', $lang['user_pref_show_notifications'], title: '', autosave: true, checkbox: true);
+    $page_def[] = config_add_boolean_select('user_pref_resource_notifications', $lang['userpreference_resource_notifications'], title: '', autosave: true, checkbox: true);
     if (in_array('a', $selected_usergroup_permissions)) {
-        $page_def[] = config_add_boolean_select('user_pref_system_management_notifications', $lang['userpreference_system_management_notifications'], $enable_disable_options, 300, '', true);
+        $page_def[] = config_add_boolean_select('user_pref_system_management_notifications', $lang['userpreference_system_management_notifications'], title: '', autosave: true, checkbox: true);
     }
     if (in_array('u', $selected_usergroup_permissions)) {
-        $page_def[] = config_add_boolean_select('user_pref_user_management_notifications', $lang['userpreference_user_management_notifications'], $enable_disable_options, 300, '', true);
+        $page_def[] = config_add_boolean_select('user_pref_user_management_notifications', $lang['userpreference_user_management_notifications'], title: '', autosave: true, checkbox: true);
     }
     if (in_array('R', $selected_usergroup_permissions)) {
-        $page_def[] = config_add_boolean_select('user_pref_resource_access_notifications', $lang['userpreference_resource_access_notifications'], $enable_disable_options, 300, '', true);
+        $page_def[] = config_add_boolean_select('user_pref_resource_access_notifications', $lang['userpreference_resource_access_notifications'], title: '', autosave: true, checkbox: true);
     }
     $page_def[] = config_add_html('</div>');
 
     // Email section, only show if user has got an email address
     if ($useremail != "") {
         $page_def[] = config_add_html('<h3 class="CollapsibleSectionHead collapsed">' . $lang['email'] . '</h3><div id="UsergroupEmailSection" class="CollapsibleSection">');
-        $page_def[] = config_add_boolean_select('email_user_notifications', $lang['userpreference_email_me_label'], $enable_disable_options, 300, '', true);
-        $page_def[] = config_add_boolean_select('email_and_user_notifications', $lang['user_pref_email_and_user_notifications'], $enable_disable_options, 300, '', true);
-        $page_def[] = config_add_boolean_select('user_pref_daily_digest', $lang['user_pref_daily_digest'], $enable_disable_options, 300, '', true);
+        $page_def[] = config_add_boolean_select('email_user_notifications', $lang['userpreference_email_me_label'], title: '', autosave: true, checkbox: true);
+        $page_def[] = config_add_boolean_select('email_and_user_notifications', $lang['user_pref_email_and_user_notifications'], title: '', autosave: true, checkbox: true);
+        $page_def[] = config_add_boolean_select('user_pref_daily_digest', $lang['user_pref_daily_digest'], title: '', autosave: true, checkbox: true);
         $page_def[] = config_add_html('</div>');
     }
 
@@ -161,16 +163,11 @@ if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
     if ($actions_on) {
         $page_def[] = config_add_html('<h3 class="CollapsibleSectionHead collapsed">' . $lang['actions_myactions'] . '</h3><div id="UsergroupActionSection" class="CollapsibleSection">');
         if (in_array('R', $selected_usergroup_permissions)) {
-            $page_def[] = config_add_boolean_select('actions_resource_requests', $lang['actions_resource_requests'], $enable_disable_options, 300, '', true);
+            $page_def[] = config_add_boolean_select('actions_resource_requests', $lang['actions_resource_requests'], title: '', autosave: true, checkbox: true);
         }
         if (in_array('u', $selected_usergroup_permissions)) {
-            $statesjs = "if(jQuery(this).val()==1){
-                            jQuery('#question_actions_approve_groups').slideDown();
-                            }
-                        else {
-                            jQuery('#question_actions_approve_groups').slideUp();
-                            }";
-            $page_def[] = config_add_boolean_select('actions_account_requests', $lang['actions_account_requests'], $enable_disable_options, 300, '', true, $statesjs);
+            $statesjs = "jQuery('#question_actions_approve_hide_groups').toggle(this.checked);";
+            $page_def[] = config_add_boolean_select('actions_account_requests', $lang['actions_account_requests'], title: '', autosave: true, on_change_js: $statesjs, checkbox: true);
             $page_def[] = config_add_checkbox_select('actions_approve_hide_groups', $lang['actions_approve_hide_groups'], get_usergroups(true, '', true), true, 300, 1, true, null, !$actions_account_requests);
         }
 
@@ -178,7 +175,7 @@ if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
         // Also only show this option if it is disabled
         get_config_option(['usergroup' => $ref], 'actions_resource_review', $legacy_resource_review, true);
         if (!$legacy_resource_review) {
-            $page_def[] = config_add_boolean_select('actions_resource_review', $lang['actions_resource_review'], $enable_disable_options, 300, '', true);
+            $page_def[] = config_add_boolean_select('actions_resource_review', $lang['actions_resource_review'], title: '', autosave: true, checkbox: true);
         }
         $page_def[] = config_add_checkbox_select('actions_notify_states', $lang['actions_notify_states'], $available_archive_states, true, 300, 1, true, null);
         $rtypes = get_resource_types();
@@ -186,7 +183,7 @@ if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
             $actionrestypes[$rtype["ref"]] = $rtype["name"];
         }
         $page_def[] = config_add_checkbox_select('actions_resource_types_hide', $lang['actions_resource_types_hide'], $actionrestypes, true, 300, 1, true, null);
-        $page_def[] = config_add_boolean_select('actions_modal', $lang['actions_modal'], $enable_disable_options, 300, '', true);
+        $page_def[] = config_add_boolean_select('actions_modal', $lang['actions_modal'], title: '', autosave: true, checkbox: true);
 
         $page_def[] = "AFTER_ACTIONS_MARKER"; // Added so that hook add_user_preference_page_def can locate this position in array
         $page_def[] = config_add_html('</div>');
@@ -196,25 +193,34 @@ if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
 
     // Featured Collection section
     $page_def[] = config_add_html('<h3 class="CollapsibleSectionHead collapsed">' . $lang['systemconfig_featured_collections'] . '</h3><div id="UsergroupFeaturedCollectionSection" class="CollapsibleSection">');
-    $page_def[] = config_add_boolean_select('enable_themes', $lang['systemconfig_enable_themes'], $yes_no_options, 420, '', true);
+    $page_def[] = config_add_boolean_select('enable_themes', $lang['systemconfig_enable_themes'], title: '', autosave: true, checkbox: true);
+    $page_def[] = config_add_html('</div>');
+}
+
+$feature_controls = config_core_feature_definitions(array_keys(CORE_FEATURES), $enable_disable_options, $group);
+if ($feature_controls !== []) {
+    $page_def[] = config_add_html('<h3 class="CollapsibleSectionHead collapsed">'
+        . escape($lang['core_feature_group_settings']) . '</h3><div id="UsergroupFeaturesSection" class="CollapsibleSection">');
+    array_push($page_def, ...$feature_controls);
     $page_def[] = config_add_html('</div>');
 }
 
 // Process autosaving requests
 // Note: $page_def must be defined by now in order to make sure we only save options that we've defined
 if ('true' === getval('ajax', '') && 'true' === getval('autosave', '')) {
+    enforcePostRequest(true);
     header('Content-Type: application/json');
 
     $response['success'] = true;
     $response['message'] = '';
 
-    $autosave_option_name  = getval('autosave_option_name', '');
-    $autosave_option_value = getval('autosave_option_value', '');
+    $autosave_option_name = $_POST['autosave_option_name'] ?? null;
+    $autosave_option_value = $_POST['autosave_option_value'] ?? null;
 
     // Search for the option name within our defined (allowed) options
     // if it is not there, error and don't allow saving it
-    $page_def_option_index = array_search($autosave_option_name, array_column($page_def, 1));
-    if (false === $page_def_option_index) {
+    $editable_controls = array_filter($page_def, static fn($control) => is_array($control) && $control[0] !== 'html');
+    if (!is_string($autosave_option_value) || !in_array($autosave_option_name, array_column($editable_controls, 1), true)) {
         $response['success'] = false;
         $response['message'] = $lang['systemconfig_option_not_allowed_error'];
 

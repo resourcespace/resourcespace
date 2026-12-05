@@ -17,7 +17,7 @@ afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
-test('uses the inline widgets, preserves checkbox focus and reports locks on every bulk target', function () use (
+test('uses the inline widgets, closes saved editors and reports locks on every bulk target', function () use (
     &$fixtures
 ): void {
     $source = $fixtures->resource(1, 0);
@@ -57,6 +57,12 @@ test('uses the inline widgets, preserves checkbox focus and reports locks on eve
     foreach (['Woman', 'Boy', 'Elderly', 'Group', 'Vehicle', 'Child', 'Family', 'Customer'] as $index => $choice) {
         expect(set_node(null, $checkbox, $choice, null, $index + 2))->toBeInt();
     }
+    $keywords = $options[FIELD_TYPE_DYNAMIC_KEYWORDS_LIST];
+    $additional_keywords = [];
+    for ($i = 1; $i <= 21; $i++) {
+        $additional_keywords[] = set_node(null, $keywords, 'Keyword ' . $i, null, $i + 1);
+    }
+    add_resource_nodes($source, $additional_keywords);
     $rich = $fixtures->field('Sheet rich text', 0, FIELD_TYPE_TEXT_BOX_FORMATTED_AND_TINYMCE);
     $long = $fixtures->field('Sheet extracted text', 0, FIELD_TYPE_TEXT_BOX_LARGE_MULTI_LINE);
     $rich_value = '<p>Edit <strong>Rich preview</strong></p><p>Second paragraph</p><p>'
@@ -71,6 +77,14 @@ test('uses the inline widgets, preserves checkbox focus and reports locks on eve
     $url = generateURL($this->browserUrl('/pages/collection_sheet.php'), ['ref' => $collection]);
     $cell = static fn (int $field): string => ".sheet-cell[data-resource='{$source}'][data-field='{$field}']";
     $page->openAndWaitFor($url, $cell($checkbox));
+    $page->assertSeeIn('.sheet-context', '3 resources')
+        ->assertScript("document.querySelector('.sheet-context a').href.includes('collection{$collection}')");
+    $first = $page->getPage()->page()->locator('#CollectionSheet [tabindex="0"]')->first();
+    $first->press('ArrowRight');
+    $page->assertScript(<<<'JS'
+        document.activeElement.matches('.sheet-edit')
+            && document.querySelectorAll('#CollectionSheet [tabindex="0"]').length === 1
+        JS);
     $thumb = '#CollectionSheet tbody tr:has(' . $cell($checkbox) . ') .sheet-thumbnail';
     $preview = '.sheet-hover-preview';
     $browser = $page->getPage()->page();
@@ -108,7 +122,7 @@ test('uses the inline widgets, preserves checkbox focus and reports locks on eve
     $browser->locator('#CollectionSheet thead th:first-child')->hover();
     $page->assertNotPresent($preview . ':popover-open');
     foreach ($options as $field) {
-        $page->assertVisible($cell($field) . ' .fixedlistnodepill');
+        $page->assertVisible($cell($field) . ' .fixedlistnodepill:first-child');
     }
     $page->assertSeeIn($cell($rich) . ' strong', 'Rich preview')
         ->assertScript("document.querySelector(" . encode_js_value($cell($long) . ' .sheet-preview')
@@ -126,7 +140,7 @@ test('uses the inline widgets, preserves checkbox focus and reports locks on eve
 
     $page->click($cell($rich) . ' .sheet-edit')
         ->assertVisible("#CentralSpace_field_{$rich}_ifr")
-        ->assertVisible($cell($rich) . ' .sheet-save');
+        ->assertNotPresent($cell($rich) . ' .sheet-save');
     $browser->waitForFunction("window.tinymce?.get('CentralSpace_field_{$rich}')?.initialized === true");
     $page->script(<<<JS
         (() => {
@@ -139,7 +153,7 @@ test('uses the inline widgets, preserves checkbox focus and reports locks on eve
             editor.execCommand('Bold');
         })()
         JS);
-    $page->click($cell($rich) . ' .sheet-save')
+    $page->click('#CollectionSheet thead th:first-child')
         ->assertSeeIn($cell($rich) . ' .sheet-preview strong:first-child', 'Edit');
     $page->openAndWaitFor($url, $cell($rich))
         ->assertSeeIn($cell($rich) . ' .sheet-preview strong:first-child', 'Edit');
@@ -153,7 +167,6 @@ test('uses the inline widgets, preserves checkbox focus and reports locks on eve
         })()
         JS);
     expect(get_data_by_field($source, $rich))->toContain('<p>Second paragraph</p>');
-    $keywords = $options[FIELD_TYPE_DYNAMIC_KEYWORDS_LIST];
     $keyword_input = $cell($keywords) . ' .sheet-editor input[name$="_selector"]';
     $page->click($cell($keywords) . ' .sheet-edit')->assertVisible($keyword_input);
     $selector = encode_js_value($keyword_input);
@@ -163,19 +176,29 @@ test('uses the inline widgets, preserves checkbox focus and reports locks on eve
             return input.getBoundingClientRect().right <= input.closest('td').getBoundingClientRect().right;
         })()
         JS);
-    $page->click($cell($keywords) . ' .sheet-editor .RemoveKeyword')
+    $page->getPage()->page()->locator($cell($keywords) . ' .sheet-editor .RemoveKeyword')->first()->click();
+    expect(get_resource_nodes($source, $keywords))->toHaveCount(22);
+    $page->assertVisible($keyword_input)->click($cell($keywords) . ' .sheet-save')
         ->assertSeeIn($cell($keywords) . ' .sheet-saved', 'Saved')
-        ->assertVisible($keyword_input)
+        ->assertNotPresent($keyword_input)
         ->assertNotPresent($cell($keywords) . ' .sheet-save');
-    expect(get_resource_nodes($source, $keywords))->toBe([]);
+    expect(get_resource_nodes($source, $keywords))->toHaveCount(21);
+    $keyword_cell = encode_js_value($cell($keywords));
+    $page->assertScript(<<<JS
+        (() => {
+            const cell = document.querySelector({$keyword_cell});
+            const preview = cell.querySelector('.sheet-preview').getBoundingClientRect();
+            const tags = [...cell.querySelectorAll('.fixedlistnodepill')];
+            return tags.length === 21 && tags.every(tag => {
+                const bounds = tag.getBoundingClientRect();
+                return bounds.height > 0 && bounds.top >= preview.top && bounds.bottom <= preview.bottom;
+            }) && preview.bottom <= cell.querySelector('.sheet-status').getBoundingClientRect().top;
+        })()
+        JS);
     $page->click($cell($checkbox) . ' .sheet-edit')
-        ->assertNotPresent($cell($keywords) . ' .sheet-editor');
+        ->assertNotPresent($cell($keywords) . ' .sheet-set-all')
+        ->assertNotPresent($cell($keywords) . ' .sheet-saved');
     $second_choice = $cell($checkbox) . ' .sheet-editor input[type=checkbox]';
-    $check = $page->getPage()->page()->locator($cell($checkbox) . ' .sheet-editor input[type=checkbox]')->last();
-    $check->press('Space');
-    $page->assertSeeIn($cell($checkbox) . ' .sheet-saved', 'Saved')
-        ->assertVisible($cell($checkbox) . ' .sheet-saved .icon-check')
-        ->assertNotPresent($cell($checkbox) . ' .sheet-save');
     $selector = encode_js_value($second_choice);
     $page->assertScript(<<<JS
         (() => {
@@ -193,28 +216,28 @@ test('uses the inline widgets, preserves checkbox focus and reports locks on eve
                 && Math.abs(nextRow.left - firstRow[0].left) <= 1;
         })()
         JS);
-    expect($page->script(
-        "document.activeElement === [...document.querySelectorAll(" . encode_js_value($second_choice) . ")].at(-1)"
-    ))->toBeTrue();
+    $checks = $browser->locator($second_choice);
+    $checks->first()->press('Space');
+    $checks->nth(1)->press('Space');
+    $checks->last()->press('Space');
+    expect(get_resource_nodes($source, $checkbox))->toHaveCount(1);
+    $page->click($cell($checkbox) . ' .sheet-save')
+        ->assertSeeIn($cell($checkbox) . ' .sheet-saved', 'Saved')
+        ->assertVisible($cell($checkbox) . ' .sheet-saved .icon-check')
+        ->assertNotPresent($cell($checkbox) . ' .sheet-editor');
     expect(get_resource_nodes($source, $checkbox))->toHaveCount(2);
-    $dropdown = $cell($options[FIELD_TYPE_DROP_DOWN_LIST]);
-    $page->click($dropdown . ' .sheet-edit')
-        ->assertNotPresent($cell($checkbox) . ' .sheet-editor')
-        ->assertVisible($cell($checkbox) . ' .sheet-preview')
-        ->assertVisible($dropdown . ' .sheet-editor');
-    $page->getPage()->page()->waitForFunction('window.collectionSheetCanLeave()');
-
-    $page->script('window.confirm = message => { window.sheetConfirmation = message; return true; }');
     $page->click($cell($checkbox) . ' .sheet-set-all')
+        ->assertSeeIn('.sheet-bulk-dialog', '2 other resources')
+        ->assertScript("document.activeElement.matches('.sheet-cancel')")
+        ->click('.sheet-add')
         ->assertSeeIn('.sheet-progress', 'Resources locked by other users (2)')
         ->assertScript("parseFloat(getComputedStyle(document.querySelector('.sheet-progress')).paddingLeft) >= 12");
-    expect($page->script('window.sheetConfirmation'))->toContain('2 other resources');
     foreach ($locked as $ref) {
         $page->assertSeeIn('.sheet-progress', (string) $ref);
         expect(get_resource_nodes($ref, $checkbox))->toBe([]);
         expect(update_resource_lock($ref, false))->toBeTrue();
     }
-    $page->startAjaxTracking()->click($cell($checkbox) . ' .sheet-set-all')->waitForAjax();
+    $page->click($cell($checkbox) . ' .sheet-set-all')->startAjaxTracking()->click('.sheet-replace')->waitForAjax();
     foreach ($locked as $ref) {
         expect(get_resource_nodes($ref, $checkbox))->toEqualCanonicalizing(get_resource_nodes($source, $checkbox));
     }
@@ -256,7 +279,9 @@ test('keeps paging outside the horizontal grid and hides the action above the co
                 const toolbar = document.querySelector('.sheet-toolbar').getBoundingClientRect();
                 const pager = document.querySelector('.sheet-toolbar .TopInpageNavRight').getBoundingClientRect();
                 const inset = parseFloat(getComputedStyle(document.querySelector('.sheet-toolbar')).paddingRight);
-                return inset >= 12 && Math.abs(grid.top - content.top) <= 1 && toolbar.top >= grid.bottom
+                const context = document.querySelector('.sheet-context').getBoundingClientRect();
+                return inset >= 12 && Math.abs(context.top - content.top) <= 1
+                    && Math.abs(grid.top - context.bottom) <= 1 && toolbar.top >= grid.bottom
                     && pager.height > 0 && pager.bottom <= toolbar.bottom && toolbar.bottom <= content.bottom;
             })()
             JS)
@@ -381,15 +406,28 @@ test('allows sheet edits in mixed collections while hiding and protecting denied
         ->assertNotPresent(".sheet-cell[data-resource='{$document}']")
         ->click($cell . ' .sheet-edit');
     $input = $page->getPage()->page()->locator($cell . ' .sheet-editor textarea[name="field_' . $allowed . '"]');
-    $input->fill('Allowed edit', ['timeout' => 12000]);
-    $page->click($cell . ' .sheet-save');
+    $input->fill('Discard this draft', ['timeout' => 12000]);
+    $input->press('Escape');
+    $page->assertNotPresent($cell . ' .sheet-editor')
+        ->assertDontSee('Discard this draft')
+        ->assertScript("document.activeElement.matches('.sheet-edit')")
+        ->click($cell . ' .sheet-edit');
+    $input->fill("Allowed edit\nSecond line");
+    $input->press('Control+Enter');
     $page->assertSeeIn($cell . ' .sheet-status', 'Saved')
         ->assertSeeIn($cell . ' .sheet-preview', 'Allowed edit')
         ->assertNotPresent($cell . ' .sheet-editor')
         ->assertNotPresent('.sheet-set-all');
-    expect(get_data_by_field($source, $allowed))->toBe('Allowed edit');
+    $page->assertScript("document.activeElement.matches('.sheet-edit')");
+    expect(get_data_by_field($source, $allowed))->toBe("Allowed edit\r\nSecond line");
 
     $page->click($cell . ' .sheet-edit')->assertVisible($cell . ' .sheet-editor');
+    $input->fill('Saved by leaving');
+    $input->press('Shift+Tab');
+    $page->assertSeeIn($cell . ' .sheet-preview', 'Saved by leaving')
+        ->assertNotPresent($cell . ' .sheet-editor')
+        ->assertScript("document.activeElement.matches('.sheet-context a')")
+        ->click($cell . ' .sheet-edit')->assertVisible($cell . ' .sheet-editor');
     $request_url = encode_js_value($sheet_url);
     $status = $page->script(<<<JS
         (async () => {
@@ -419,7 +457,8 @@ test('edits standard fields and sets a document field for matching resources onl
     $field = $fixtures->field('Sheet document field', 2);
     $category = $fixtures->field('Sheet category', 2, FIELD_TYPE_CATEGORY_TREE);
     $category_node = set_node(null, $category, 'Sheet category option', null, 1);
-    expect($category_node)->toBeInt();
+    $other_node = set_node(null, $category, 'Family, friends', null, 2);
+    expect($category_node)->toBeInt()->and($other_node)->toBeInt();
     $warning = $fixtures->field('Sheet warning', 2, FIELD_TYPE_WARNING_MESSAGE);
     $date_range = $fixtures->field('Sheet date range', 2, FIELD_TYPE_DATE_RANGE);
     $source = $fixtures->resource(2, 0);
@@ -453,21 +492,37 @@ test('edits standard fields and sets a document field for matching resources onl
     $page->click($cell($field) . ' .sheet-edit');
     $input = $page->getPage()->page()->locator($cell($field) . ' .sheet-editor input[name="field_' . $field . '"]');
     $input->fill('Documents only');
-    $page->click($cell($field) . ' .sheet-save')
+    $page->click('#CollectionSheet thead th:first-child')
         ->assertSeeIn($cell($field) . ' .sheet-status', 'Saved');
-    $page->script('window.confirm = message => { window.sheetConfirmation = message; return true; }');
     $page->click($cell($field) . ' .sheet-set-all');
-    expect($page->script('window.sheetConfirmation'))->toContain('1 other resource');
+    $page->assertSeeIn('.sheet-bulk-dialog .ui-dialog-title', '1 other resource')
+        ->assertSeeIn('.sheet-bulk-value', 'Documents only')->click('.sheet-replace');
     $page->assertSeeIn(".sheet-cell[data-resource='{$target}'][data-field='{$field}']", 'Documents only')
         ->assertNotPresent(".sheet-cell[data-resource='{$photo}'][data-field='{$field}']");
     expect(get_data_by_field($photo, $field))->toBe('');
 
+    $page->click($cell($field) . ' .sheet-edit');
+    $input->fill('');
+    $input->press('Enter');
+    $page->assertSeeIn($cell($field) . ' .sheet-status', 'Saved')
+        ->click($cell($field) . ' .sheet-set-all')
+        ->assertSeeIn('.sheet-bulk-dialog', 'Clear Sheet document field on 1 other resource?')
+        ->assertVisible('.sheet-clear')
+        ->click('.sheet-cancel');
+    expect(get_data_by_field($target, $field))->toBe('Documents only');
+    $page->click($cell($field) . ' .sheet-set-all')->startAjaxTracking()->click('.sheet-clear')->waitForAjax();
+    $page->getPage()->page()->waitForFunction(
+        'document.querySelector(' . encode_js_value(".sheet-cell[data-resource='{$target}'][data-field='{$field}'] .sheet-preview")
+        . ')?.textContent === ""'
+    );
+    expect(get_data_by_field($target, $field))->toBe('');
+
     $page->click($cell($warning) . ' .sheet-edit');
     $page->getPage()->page()->locator($cell($warning) . ' textarea')->fill('Check before use');
-    $page->click($cell($warning) . ' .sheet-save')
+    $page->click($cell($category) . ' .sheet-edit')
         ->assertSeeIn($cell($warning) . ' .sheet-preview', 'Check before use');
 
-    $page->click($cell($category) . ' .sheet-edit');
+    $page->assertVisible($cell($category) . ' .sheet-editor');
     $page->click($cell($category) . ' .CategoryBox + div a:first-child')
         ->assertVisible("#tree_{$category} [id='{$category_node}_anchor']");
     $page->assertScript(<<<JS
@@ -483,8 +538,12 @@ test('edits standard fields and sets a document field for matching resources onl
         JS);
     $page->click("#tree_{$category} [id='{$category_node}_anchor']")
         ->assertSeeIn($cell($category) . ' .CategoryBox', 'Sheet category option');
+    $page->click("#tree_{$category} [id='{$other_node}_anchor']");
+    $pills = encode_js_value($cell($category) . ' .sheet-preview .fixedlistnodepill');
+    $pill_text = "Array.from(document.querySelectorAll({$pills}), pill => pill.textContent.replaceAll('\u{200B}', ''))";
     $page->click($cell($category) . ' .sheet-save')
-        ->assertSeeIn($cell($category) . ' .sheet-preview', 'Sheet category option');
+        ->assertNotPresent($cell($category) . ' .sheet-editor')
+        ->assertScript($pill_text, ['Sheet category option', 'Family, friends']);
 
     $page->click($cell($date_range) . ' .sheet-edit');
     $browser = $page->getPage()->page();
@@ -493,12 +552,92 @@ test('edits standard fields and sets a document field for matching resources onl
     $page->click($cell($date_range) . ' .sheet-save')
         ->assertSeeIn($cell($date_range) . ' .sheet-preview', '2020')
         ->assertSeeIn($cell($date_range) . ' .sheet-preview', '2022');
-    $page->click($cell($date_range) . ' .sheet-set-all')
+    $page->click($cell($date_range) . ' .sheet-set-all')->click('.sheet-replace')
         ->assertSeeIn(".sheet-cell[data-resource='{$target}'][data-field='{$date_range}']", '2022');
     $page->openAndWaitFor($url, $cell($date_range))
         ->assertSeeIn($cell($warning), 'Check before use')
-        ->assertSeeIn($cell($category), 'Sheet category option')
+        ->assertScript($pill_text, ['Sheet category option', 'Family, friends'])
         ->click($cell($date_range) . ' .sheet-edit');
     expect($browser->locator("#field_{$date_range}_start-y")->inputValue())->toBe('2020')
         ->and($browser->locator("#field_{$date_range}_end-y")->inputValue())->toBe('2022');
+});
+
+test('keeps sheet date parts open and rejects invalid drafts on departure', function () use (&$fixtures): void {
+    setTestConfiguration('$use_native_input_for_date_field = false;');
+    $field = $fixtures->field('Sheet timestamp', 0, FIELD_TYPE_DATE_AND_OPTIONAL_TIME);
+    $resource = $fixtures->resource(1, 0);
+    $collection = $fixtures->collection((int) $GLOBALS['userref'], 'Sheet dates');
+    expect(add_resource_to_collection($resource, $collection))->toBeTrue()
+        ->and(update_field($resource, $field, '2026-01-31 08:15'))->toBeTrue();
+
+    /** @var ResourceSpaceBrowserTestCase $this */
+    $page = new BrowserPage($this->loginAsAdmin(visit($this->browserUrl('/login.php'))));
+    $cell = ".sheet-cell[data-field='{$field}']";
+    $page->openAndWaitFor(generateURL($this->browserUrl('/pages/collection_sheet.php'), ['ref' => $collection]), $cell)
+        ->click($cell . ' .sheet-edit')->assertVisible($cell . ' .sheet-save');
+    $browser = $page->getPage()->page();
+    $part = static fn(string $suffix) => $browser->locator("#field_{$field}-{$suffix}");
+    $part('m')->selectOption('02');
+    $page->click('#CollectionSheet thead th:first-child')
+        ->assertSeeIn($cell . ' .sheet-status', 'You have entered an invalid date');
+    expect(get_data_by_field($resource, $field))->toBe('2026-01-31 08:15');
+    $part('d')->selectOption('28');
+    $part('y')->fill('');
+    $page->click('#CollectionSheet thead th:first-child')
+        ->assertSeeIn($cell . ' .sheet-status', 'You have entered an invalid date');
+    expect(get_data_by_field($resource, $field))->toBe('2026-01-31 08:15');
+    $part('y')->fill('2026');
+    $part('h')->selectOption('12');
+    $part('i')->selectOption('45');
+    $page->click($cell . ' .sheet-save')->assertSeeIn($cell . ' .sheet-status', 'Saved')
+        ->assertNotPresent($cell . ' .sheet-editor');
+    expect(get_data_by_field($resource, $field))->toBe('2026-02-28 12:45');
+
+    $page->click($cell . ' .sheet-edit')->assertVisible($cell . ' .sheet-save');
+    $part('y')->fill('2028');
+    $part('d')->selectOption('29');
+    $page->click('#CollectionSheet thead th:first-child')->assertSeeIn($cell . ' .sheet-status', 'Saved')
+        ->assertNotPresent($cell . ' .sheet-editor');
+    expect(get_data_by_field($resource, $field))->toBe('2028-02-29 12:45');
+});
+
+test('keeps the active sheet cell and its resource reference readable in dark mode', function () use (&$fixtures): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    setTestConfiguration('$user_pref_appearance = "device";');
+    $source = $fixtures->resource(1, 0);
+    $field = $fixtures->field('Sheet contrast');
+    $collection = $fixtures->collection((int) $GLOBALS['userref'], 'Sheet contrast');
+    expect(add_resource_to_collection($source, $collection))->toBeTrue();
+    clear_query_cache('schema');
+
+    $login = visit($this->browserUrl('/login.php'))->inDarkMode();
+    $page = new BrowserPage($this->loginAsAdmin($login));
+    $cell = ".sheet-cell[data-field='{$field}']";
+    $page->openAndWaitFor(generateURL($this->browserUrl('/pages/collection_sheet.php'), ['ref' => $collection]), $cell)
+        ->click($cell . ' .sheet-edit')
+        ->assertVisible($cell . ' .sheet-editor input[type=text]');
+
+    $ratios = $page->script(<<<'JS'
+        (() => {
+            const cell = document.querySelector('.sheet-editor').closest('td');
+            const header = cell.parentElement.querySelector('th');
+            function luminance(colour) {
+                const [r, g, b] = colour.match(/[\d.]+/g).slice(0, 3).map(channel => {
+                    const value = Number(channel) / 255;
+                    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+                });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            }
+            function darkModeContrast(label, surface) {
+                return (luminance(getComputedStyle(label).color) + 0.05)
+                    / (luminance(getComputedStyle(surface).backgroundColor) + 0.05);
+            }
+            return [
+                darkModeContrast(cell.querySelector('label'), cell),
+                darkModeContrast(header.querySelector('.sheet-resource-link'), header)
+            ];
+        })()
+        JS);
+    expect($ratios[0])->toBeGreaterThanOrEqual(4.5)
+        ->and($ratios[1])->toBeGreaterThanOrEqual(4.5);
 });

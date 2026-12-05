@@ -70,7 +70,7 @@ it('applies plugin group selections saved through the Plugin Manager to five ins
     $fixtures->onCleanup($server->close(...));
     $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
     $headers = $server->sessionHeaders($session);
-    $plugins = ['refineresults', 'resource_usage', 'rss2', 'track_field_history', 'embedslideshow'];
+    $plugins = ['refineresults', 'resource_usage', 'rss2', 'direct_link', 'news'];
     $page = '/pages/team/team_plugins_groups.php';
 
     foreach ($plugins as $plugin) {

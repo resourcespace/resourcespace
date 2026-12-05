@@ -35,14 +35,14 @@ it('connects an OAuth MCP client to search, inspect and download accessible asse
             'baseurl' => $app->url, 'enable_remote_apis' => true,
             'header_favicon' => $app->url . '/gfx/titles/logo.png',
             'mcp_clients' => $discovery ? [] : ['pest-client' => ['name' => 'Test MCP client', 'url' => $callback]],
-            'watermark' => 'fixture', 'watermark_open' => false,
+            'disable_geocoding' => false, 'watermark' => 'fixture', 'watermark_open' => true, 'watermark_open_search' => false,
             'terms_download' => false, 'download_usage' => false, 'terms_login' => false,
             'use_db_transaction' => false, 'anonymous_login' => null, 'session_autologout' => false,
         ]);
         $ref = $fixtures->resource(1, 0);
         $private = $fixtures->resource(1, 0);
         put_resource_data($private, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]);
-        ps_query('UPDATE resource SET file_extension = ? WHERE ref = ?', ['s', 'txt', 'i', $ref]);
+        ps_query('UPDATE resource SET file_extension = ?, geo_lat = 51.5, geo_long = -1.2 WHERE ref = ?', ['s', 'txt', 'i', $ref]);
         update_field($ref, $GLOBALS['view_title_field'], $name);
         $blocked = $fixtures->resource(2, 0);
         update_field($blocked, $GLOBALS['view_title_field'], $name);
@@ -57,6 +57,7 @@ it('connects an OAuth MCP client to search, inspect and download accessible asse
         ps_query("UPDATE resource SET preview_extension = 'jpg', has_image = 1 WHERE ref = ?", ['i', $restricted]);
         // Only a clean thumbnail exists. A search requiring a watermark must omit it.
         copy($thumbnail, get_resource_path($restricted, true, 'thm', true, 'jpg'));
+        copy($thumbnail, get_resource_path($restricted, true, 'thm', page: 2, watermarked: true));
         $field = $fixtures->field("MCP metadata", 1);
         ps_query("UPDATE resource_type_field SET display_field = 1 WHERE ref = ?", ["i", $field]);
         update_field($ref, $field, $name);
@@ -73,14 +74,17 @@ it('connects an OAuth MCP client to search, inspect and download accessible asse
         ps_query('INSERT INTO resource_dimensions (resource, width, height) VALUES (?, 1000, 800)', ['i', $ref]);
         update_field($ref, $GLOBALS['date_field'], '2025-09-01');
         $screen = testFixture('Images/simple_with_embedded_metadata.jpg');
-        copy($screen, get_resource_path($ref, true, 'pre', true, 'jpg'));
+        copy($thumbnail, get_resource_path($ref, true, 'pre', true, 'jpg'));
+        copy($thumbnail, get_resource_path($blocked, true, 'pre', true, 'jpg'));
+        copy($screen, get_resource_path($ref, true, 'pre', watermarked: true));
+        copy($screen, get_resource_path($ref, true, 'thm', watermarked: true));
         $alt = (int) add_alternative_file($ref, 'Large alternative', '', 'alternative.txt', 'txt', 1048577);
         $original = 'Original MCP file';
         $large = str_repeat('a', 1048577);
         file_put_contents(get_resource_path($ref, true, '', true, 'txt'), $original);
         file_put_contents(get_resource_path($ref, true, '', true, 'txt', alternative: $alt), $large);
         $collection = $fixtures->collection($user, 'MCP collection ' . $id);
-        $review_group = $fixtures->group('MCP history ' . $id, 's,g,v,f*,f-' . $hidden . ',T' . $custom);
+        $review_group = $fixtures->group('MCP history ' . $id, 's,g,v,w,f*,f-' . $hidden . ',T' . $custom);
         $other = $fixtures->user('other' . $id, $review_group);
         $fixtures->onCleanup(static function () use ($other, $id): void {
             ps_query('DELETE FROM mcp_access_token WHERE user = ?', ['i', $other]);
@@ -113,17 +117,28 @@ it('connects an OAuth MCP client to search, inspect and download accessible asse
         $client = new Process(['node', __DIR__ . '/../Support/mcp-client.mjs']);
         $payload = compact('custom', 'custom_field', 'featured', 'fixture_comment', 'child', 'display', 'timestamp', 'collection', 'unshared', 'hidden', 'category', 'option', 'field', 'restricted', 'id', 'blocked', 'discovery', 'headers', 'callback', 'ref', 'alt', 'private', 'name', 'original')
             + ['server' => $app->url, 'digest' => hash('sha256', $large), 'screenDigest' => hash_file('sha256', $screen), 'thumbDigest' => hash_file('sha256', $thumbnail)];
+        // The SDK exercises the complete catalogue over separate authenticated HTTP requests.
+        $client->setTimeout(180);
         $client->setInput(json_encode($payload, JSON_THROW_ON_ERROR));
         $client->run();
         expect($client->getExitCode())->toBe(0, $client->getErrorOutput());
         expect($snapshot())->toBe($before);
-        $app->configure(['show_contributed_by' => false]);
+        $app->configure(['show_contributed_by' => false, 'watermark_open_search' => true]);
         $reviewer = new Process(['node', __DIR__ . '/../Support/mcp-client.mjs']);
         $reviewer->setInput(json_encode(['reviewer' => true, 'headers' => $app->signInFixtureUser($other)] + $payload, JSON_THROW_ON_ERROR));
         $reviewer->run();
         expect($reviewer->getExitCode())->toBe(0, $reviewer->getErrorOutput());
 
         $bearer = ['Authorization: Bearer ' . $client->getOutput()];
+        $audio = $fixtures->resource(1, 0);
+        ps_query("UPDATE resource SET file_extension = 'wav' WHERE ref = ?", ['i', $audio]);
+        $audio_file = testFixture('Audio/simple_short.mp3');
+        copy($audio_file, get_resource_path($audio, true, '', true, 'mp3'));
+        $media_url = '/api/mcp/file.php?ref=' . $audio . '&rendition=media';
+        expect($app->request($media_url, headers: $bearer)['status'])->toBe(404);
+        $app->configure(['watermark_open' => false, 'mp3_player' => true, 'ffmpeg_audio_extensions' => ['wav']]);
+        $response = $app->request($media_url, headers: $bearer);
+        expect($response['status'])->toBe(200)->and(hash('sha256', $response['body']))->toBe(hash_file('sha256', $audio_file));
         $file = '/api/mcp/file.php?ref=' . $ref;
         expect($app->request($file, headers: $bearer)['status'])->toBe(200);
         ps_query("UPDATE user SET session = '' WHERE ref = ?", ['i', $user]);

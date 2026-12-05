@@ -81,7 +81,7 @@ function load_plugins($plugins_dir)
 
     $dirh = opendir($plugins_dir);
     while (false !== ($file = readdir($dirh))) {
-        if (is_dir($plugins_dir . $file) && $file[0] != '.') {
+        if (is_dir($plugins_dir . $file) && $file[0] != '.' && !isset(CORE_FEATURES[$file])) {
             #Check if the plugin is already activated.
             $status = ps_query('SELECT inst_version, config FROM plugins WHERE name=?', array("s",$file));
             if ((count($status) == 0) || ($status[0]['inst_version'] == null)) {
@@ -193,31 +193,36 @@ include "../../include/header.php"; ?>
     })(jQuery);
 </script>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["pluginmanager"]); ?></h1>
-    <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["pluginmanager"]
-        )
-    );
-    renderBreadcrumbs($links_trail);
-    ?>
+<div class="page-title">
+    <div class="config-banner-content">
+        <div class="config-title-row">
+            <h1><?php echo escape($lang["pluginmanager"]); ?></h1>
+            <form id="SearchSystemPages" method="post" onsubmit="return CentralSpacePost(this);">
+                <?php generateFormToken("plugin_search"); ?>
+                <input type="text" name="find" id="pluginsearch" value="<?php echo escape($find); ?>"
+                    aria-label="<?php echo escape($lang["searchbutton"]); ?>">
+                <input type="submit" name="searching" value="<?php echo escape($lang["searchbutton"]); ?>">
+                <?php if ($searching) { ?>
+                    <input type="button" name="clear_search" value="<?php echo escape($lang["clearbutton"]); ?>"
+                        onclick="this.form.elements.find.value = ''; this.form.requestSubmit();">
+                <?php } ?>
+            </form>
+        </div>
+        <?php
+        renderBreadcrumbs([
+            ['title' => $lang["systemsetup"], 'href' => $baseurl_short . "pages/admin/admin_home.php", 'menu' => true],
+            ['title' => $lang["pluginmanager"]],
+        ]);
+        ?>
+    </div>
+</div>
 
-    <form id="SearchSystemPages" method="post" onSubmit="return CentralSpacePost(this);">
-        <?php generateFormToken("plugin_search"); ?>
-        <input type="text" name="find" id="pluginsearch" value="<?php echo escape($find); ?>">
-        <input type="submit" name="searching" value="<?php echo escape($lang["searchbutton"]); ?>">
-        <?php if ($searching) { ?>
-            <input type="button" name="clear_search" value="<?php echo escape($lang["clearbutton"]); ?>" onClick="jQuery('#pluginsearch').val('');CentralSpacePost(document.getElementById('SearchSystemPages'));">
-        <?php } ?>
-    </form>
+<form id="anc-post" method="post" action="<?php echo escape($baseurl_short); ?>pages/team/team_plugins.php">
+    <?php generateFormToken("anc_post"); ?>
+    <input type="hidden" id="anc-input" name="" value=""/>
+</form>
 
+<div class="main-content plugin-directory">
     <p>
         <?php
         echo escape($lang["plugins-headertext"]);
@@ -240,12 +245,8 @@ include "../../include/header.php"; ?>
                 RenderPlugin($plugin, isset($plugin["inst_version"]));
             }
             ?>
-            <form id="anc-post" method="post" action="<?php echo $baseurl_short; ?>pages/team/team_plugins.php">
-                <?php generateFormToken("anc_post"); ?>
-                <input type="hidden" id="anc-input" name="" value="" />
-            </form>
         </div>
-        </div> <!-- end of BasicBox -->
+        </div>
         <?php
         include "../../include/footer.php";
         exit();
@@ -348,11 +349,5 @@ include "../../include/header.php"; ?>
     ?>
 </div>
 
-<form id="anc-post" method="post" action="<?php echo $baseurl_short?>pages/team/team_plugins.php">
-    <?php generateFormToken("anc_post"); ?>
-    <input type="hidden" id="anc-input" name="" value=""/>
-</form>
-
 <?php
 include "../../include/footer.php";
-

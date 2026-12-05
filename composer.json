@@ -104,7 +104,7 @@
             "Composer\\Config::disableProcessTimeout",
             "@test:env:provision",
             "@putenv RS_TEST_MODE=1",
-            "@php -d auto_prepend_file=tests/Support/bootstrap-resourcespace-test-env.php vendor/bin/pest --testsuite=Integration",
+            "@php -d auto_prepend_file=tests/Support/bootstrap-resourcespace-test-env.php vendor/bin/pest --testsuite=Integration --log-events-text=php://stdout",
             "@test:env:cleanup",
             "@putenv RS_TEST_MODE"
         ],

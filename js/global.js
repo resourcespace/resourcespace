@@ -2053,23 +2053,13 @@ function updatePageTitle(pagename, pluginname = '') {
 }
 
 /**
- * Extracts the plugin name from a given URL.
+ * Extracts the plugin or core feature name from a page URL.
  * @param {string} url - The URL to extract the plugin name from.
  * @returns {string} The extracted plugin name or an empty string if not found.
  */
 function getPluginName(url) {
-    const pluginsIndex = url.indexOf('/plugins/');
-    
-    if (pluginsIndex !== -1) {
-        const startIndex = pluginsIndex + 9; // Length of '/plugins/'
-        const endIndex = url.indexOf('/', startIndex);
-        
-        if (endIndex !== -1) {
-            return url.substring(startIndex, endIndex);
-        }
-    }
-    
-    return '';
+    const match = url.match(/\/(?:plugins|features)\/([^/]+)\//);
+    return match ? match[1] : '';
 }
 
 const tile_graph_legend = {
@@ -2098,3 +2088,61 @@ const tile_graph_legend = {
         legendContainer.append(ul);
     }
 };
+
+// Keep searches shareable and restorable without putting the form's CSRF token in the URL.
+function searchSystemConfiguration(form) {
+    const url = new URL(form.action);
+    const filter = form.elements.filter.value.trim();
+    if (filter) url.searchParams.set('filter', filter);
+    if (form.elements.only_modified.checked) url.searchParams.set('only_modified', 'yes');
+    return CentralSpaceLoad(url.href, true);
+}
+
+// Config controllers can be checkboxes or selects with 0/1 values.
+function updateConfigDependants(controller, input) {
+    const scope = controller.closest('[data-config-fields]');
+    const dependants = Array.from(scope.querySelectorAll('[data-config-parent]'));
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180;
+    controller.dataset.configValue = input.type === 'checkbox' ? String(Number(input.checked)) : input.value;
+
+    function update(parent, visited) {
+        if (visited.has(parent)) {
+            return;
+        }
+        visited.add(parent);
+        for (const field of dependants) {
+            if (field.dataset.configParent !== parent.dataset.configName) {
+                continue;
+            }
+            const visible = !parent.disabled && parent.dataset.configValue === field.dataset.parentValue;
+            if (field.disabled === visible) {
+                field.disabled = !visible;
+                field.inert = !visible;
+                jQuery(field).stop(true, true)[visible ? 'slideDown' : 'slideUp'](duration);
+            }
+            if (field.hasAttribute('data-config-name')) {
+                update(field, visited);
+            }
+        }
+    }
+    update(controller, new Set());
+}
+
+function finishConfigParentSave(controller, input, success) {
+    input.disabled = false;
+    if (!success) {
+        if (input.type === 'checkbox') {
+            input.checked = controller.dataset.configValue === '1';
+        } else {
+            input.value = controller.dataset.configValue;
+        }
+    }
+    updateConfigDependants(controller, input);
+}
+
+jQuery(document).on('change', '[data-config-name] select, [data-config-name] input', function() {
+    const controller = this.closest('[data-config-name]');
+    if (!this.disabled && this.name === controller.dataset.configName) {
+        updateConfigDependants(controller, this);
+    }
+});

@@ -29,7 +29,9 @@ $savedconfigs = [
     'exiftool_path',
 ];
 foreach ($savedconfigs as $savedconfig) {
-    $saved[$savedconfig] = $GLOBALS[$savedconfig];
+    if (array_key_exists($savedconfig, $GLOBALS)) {
+        $saved[$savedconfig] = $GLOBALS[$savedconfig];
+    }
 }
 
 // Save existing $baseurl so tests will still use valid URLs

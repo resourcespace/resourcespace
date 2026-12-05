@@ -114,6 +114,8 @@ if ($use_selection_collection && isset($selection_collection_resource_set[$ref])
     }
 
     # thumbs_display_fields
+    $first_displayed_field = true; // Apply title styling to the first non-empty metadata field displayed.
+    
     for ($x = 0; $x < count($df); $x++) {
         if (!in_array($df[$x]['ref'], $thumbs_display_fields)) {
             continue;
@@ -132,10 +134,12 @@ if ($use_selection_collection && isset($selection_collection_resource_set[$ref])
             $value = $result[$n]['field' . $metadata_template_title_field];
         }
 
-        if ((isset($metadata_template_title_field) && $df[$x]['ref'] != $metadata_template_title_field) || !isset($metadata_template_title_field) && $value !== "") {
-
+        if (
+            $value !== ""
+            && (!isset($metadata_template_title_field) || $df[$x]['ref'] != $metadata_template_title_field)
+        ) {
             $field_class = "ResourceTypeField" . $df[$x]['ref'];
-            $field_class .= $x == 0 ? ' resource-card-title' : ' resource-card-field';
+            $field_class .= $first_displayed_field ? ' resource-card-title' : ' resource-card-field';
             $field_class .= in_array($df[$x]['ref'], $thumbs_display_extended_fields) ? ' multi-line' : '';
             
             ?>
@@ -144,7 +148,7 @@ if ($use_selection_collection && isset($selection_collection_resource_set[$ref])
                 title="<?php echo str_replace(array("\"","'"), "", escape(i18n_get_translated($value))); ?>"
             >
                 <?php
-                if ($x == 0) { // add link if necessary ?>
+                if ($first_displayed_field) { // add link if necessary ?>
                     <a 
                         href="<?php echo $url; ?>"  
                         onClick="return <?php echo $resource_view_modal ? "Modal" : "CentralSpace"; ?>Load(this,true);" 
@@ -157,12 +161,13 @@ if ($use_selection_collection && isset($selection_collection_resource_set[$ref])
                 } else {
                     echo escape(TidyList(i18n_get_translated($value)));
                 }
-                if ($x == 0) { // add link if necessary ?>
+                if ($first_displayed_field) { // add link if necessary ?>
                     </a>
                     <?php
                 } //end link ?>
             </div>
             <?php
+            $first_displayed_field = false;
         }
     }
         hook("icons");

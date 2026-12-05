@@ -67,8 +67,9 @@ it('renders expanded welcome content in the active language', function () use (&
     $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($document);
     $panel = '//div[contains(@class, "BasicsBoxHomeText")]//div[@class="BasicsBoxLeft"]';
+    $welcome_body = $panel . '/div[@class="welcome-text-content"]';
     expect($xpath->evaluate('normalize-space(' . $panel . '/h1)'))->toStartWith('Bienvenue dans ResourceSpace')
-        ->and($xpath->evaluate('normalize-space(' . $panel . '/p)'))
+        ->and($xpath->evaluate('normalize-space(' . $welcome_body . ')'))
         ->toBe("Le principal système de gestion des actifs numériques d'entreprise en open source.");
 });
 
@@ -115,9 +116,10 @@ it('saves linked welcome content and renders the full, shortened and hidden home
     $document->loadHTML($home['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($document);
     $panel = '//*[@id="HomeSiteTextInner"]';
+    $welcome_body = $panel . '/div[@class="welcome-text-content"]';
     expect($xpath->evaluate('normalize-space(' . $panel . '/h1)'))->toBe($heading)
-        ->and($xpath->evaluate('normalize-space(' . $panel . '/p)'))->toBe($opening . ' Browse information ' . $closing)
-        ->and($xpath->evaluate('string(' . $panel . '/p/a/@href)'))->toBe($help);
+        ->and($xpath->evaluate('normalize-space(' . $welcome_body . ')'))->toBe($opening . ' Browse information ' . $closing)
+        ->and($xpath->evaluate('string(' . $welcome_body . '//a/@href)'))->toBe($help);
 
     $editor = '/pages/admin/admin_content_edit.php?page=home&name=welcometitle';
     $edit = $server->request($editor, headers: $headers);
@@ -150,11 +152,16 @@ it('saves linked welcome content and renders the full, shortened and hidden home
     expect($short_home['status'])->toBe(200);
     $document->loadHTML($short_home['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($document);
-    expect($xpath->evaluate('normalize-space(' . $panel . '/p)'))->toContain($opening)->not->toContain($closing);
-    $read_more = $xpath->evaluate('string(' . $panel . '/p/a/@href)');
+    expect($xpath->evaluate('normalize-space(' . $welcome_body . ')'))->toContain($opening)->not->toContain($closing);
+    $read_more = $xpath->evaluate('string(' . $welcome_body . '//a/@href)');
     expect(parse_url($read_more, PHP_URL_PATH))->toBe('/pages/hometext.php');
     $complete = $server->request('/pages/hometext.php', headers: $headers);
-    expect($complete['status'])->toBe(200)->and($complete['body'])->toContain($opening, $closing);
+    expect($complete['status'])->toBe(200);
+    $document->loadHTML($complete['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $expanded_body = '//div[contains(@class, "BasicsBoxHomeText")]//div[@class="welcome-text-content"]';
+    expect($xpath->evaluate('normalize-space(' . $expanded_body . ')'))->toBe($opening . ' Browse information ' . $closing)
+        ->and($xpath->evaluate('string(' . $expanded_body . '//a/@href)'))->toBe($help);
 
     $server->configure(['no_welcometext' => true]);
     $hidden = $server->request('/pages/home.php', headers: $headers);

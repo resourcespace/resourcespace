@@ -243,3 +243,52 @@ test('search card deletion requires confirmation for both archive and permanent 
     }
     expect((int) get_resource_data($untouched, false)['archive'])->toBe(0);
 });
+
+test('an editor whose group prohibits deletion can edit the search result but cannot delete it', function () use (&$fixtures): void {
+    setTestConfiguration('$thumbs_default = "actions";');
+    $suffix = generateRandomTestID(16);
+    $group = $fixtures->group('Editor ' . $suffix, 's,g,f*,e0,D');
+    $username = 'editor' . $suffix;
+    $password = 'Editor!' . $suffix;
+    $user = $fixtures->user($username, $group);
+    expect(save_user($user, ['fullname' => 'Search editor', 'password' => $password, 'approved' => 1]))->toBeTrue();
+    $ref = $fixtures->resource(1, 0);
+    $page = $this->loginAs($username, $password, visit($this->browserUrl('/login.php')));
+    $card = "#ResourceShell{$ref}";
+    $browser = new BrowserPage($page);
+    $url = generateURL($this->browserUrl('/pages/search.php'), ['search' => '!list' . $ref, 'display' => 'thumbs']);
+    $browser->openAndWaitFor($url, $card)->click($card . ' .resource-card-action-menu');
+    $page->assertVisible($card . ' [data-action="edit"]')
+        ->assertNotPresent($card . ' [data-action="delete"]')
+        ->assertNotPresent($card . ' [data-action="confirm-delete"]');
+});
+
+test('normal and XL thumbnail titles honour the configured line limit', function () use (&$fixtures): void {
+    $ref = $fixtures->resource(1, 0);
+    $field = (int) $GLOBALS['view_title_field'];
+    $title = trim(str_repeat('Detailed catalogue description of an illustrated manuscript ', 12));
+    $errors = [];
+    expect(update_field($ref, $field, $title, $errors))->toBeTrue();
+    setTestConfiguration(<<<'CONFIG'
+        $xlthumbs = true;
+        $thumbs_display_fields = [$view_title_field];
+        $thumbs_display_extended_fields = [$view_title_field];
+        $thumbs_display_extended_field_lines = 2;
+        CONFIG);
+    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $browser = new BrowserPage($page);
+    foreach (['thumbs' => 'normal', 'xlthumbs' => 'xl'] as $display => $class) {
+        $card = "#ResourceShell{$ref}.{$class} .resource-card-title";
+        $browser->openAndWaitFor(generateURL($this->browserUrl('/pages/search.php'), [
+            'search' => '!list' . $ref, 'display' => $display,
+        ]), $card);
+        $metrics = $page->script('() => {
+            const title = document.querySelector(' . encode_js_value($card) . ');
+            const style = getComputedStyle(title);
+            return [style.webkitLineClamp, title.clientHeight, parseFloat(style.lineHeight), title.scrollHeight];
+        }');
+        expect($metrics[0])->toBe('2')
+            ->and(abs($metrics[1] - 2 * $metrics[2]))->toBeLessThan(2)
+            ->and($metrics[3])->toBeGreaterThan($metrics[1]);
+    }
+});

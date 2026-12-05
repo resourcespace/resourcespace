@@ -45,8 +45,9 @@ it('filters system configuration and personal preferences by label and stored ch
     $fixtures->onCleanup($server->close(...));
     $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
     $headers = $server->sessionHeaders($session);
+    $upload_section = '/pages/admin/admin_system_config.php?section=SystemConfigUploadingSection';
     foreach ([
-        '/pages/admin/admin_system_config.php?section=SystemConfigUploadingSection' => ['upload_add_to_new_collection', 'upload_collection_name_required', '1'],
+        $upload_section => ['upload_add_to_new_collection', 'upload_collection_name_required', '1'],
         '/pages/user/user_preferences.php' => ['retina_mode', 'retina_mode', '0'],
     ] as $path => [$unrelated, $unmodified, $upload_value]) {
         $all = $server->request($path, headers: $headers);
@@ -59,7 +60,7 @@ it('filters system configuration and personal preferences by label and stored ch
         $document->loadHTML($search['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
         $xpath = new DOMXPath($document);
         expect($xpath->evaluate('string(//select[@name="upload_then_edit"]/option[@selected]/@value)'))->toBe($upload_value)
-            ->and($xpath->evaluate('count(//select[@name="' . $unrelated . '"])'))->toBe(0.0)
+            ->and($xpath->evaluate('count(//input[@type="checkbox" and @name="' . $unrelated . '"])'))->toBe(0.0)
             ->and($xpath->evaluate('count(//input[@name="clear_search"])'))->toBe(1.0);
 
         $clear = $server->request($path, $form + ['filter' => '', 'only_modified' => 'no'], $headers);
@@ -67,19 +68,21 @@ it('filters system configuration and personal preferences by label and stored ch
         $document->loadHTML($clear['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
         $xpath = new DOMXPath($document);
         expect($xpath->evaluate('count(//select[@name="upload_then_edit"])'))->toBe(1.0)
-            ->and($xpath->evaluate('count(//select[@name="' . $unrelated . '"])'))->toBe(1.0)
+            ->and($xpath->evaluate('count(//input[@type="checkbox" and @name="' . $unrelated . '"])'))->toBe(1.0)
             ->and($xpath->evaluate('count(//input[@name="clear_search"])'))->toBe(0.0);
-        if ($path === '/pages/admin/admin_system_config.php') {
-            $setting = '//div[@id="SystemConfigUploadingSection"]//select[@name="upload_review_in_sheet"]';
-            expect($xpath->evaluate('string(' . $setting . '/option[@selected]/@value)'))->toBe('0');
+        if ($path === $upload_section) {
+            $setting = '//input[@type="checkbox" and @name="upload_review_in_sheet"]';
+            expect($xpath->query($setting)->length)->toBe(1)
+                ->and($xpath->query($setting . '[@checked]')->length)->toBe(0);
             $saved = $server->request($path, $form + [
                 'ajax' => 'true',
                 'autosave' => 'true',
                 'autosave_option_name' => 'upload_review_in_sheet',
                 'autosave_option_value' => '1',
             ], $headers);
-            expect(json_decode($saved['body'], true)['success'])->toBeTrue()
-                ->and(get_config_option([], 'upload_review_in_sheet', $stored))->toBeTrue()
+            expect(json_decode($saved['body'], true)['success'])->toBeTrue();
+            clear_query_cache('preferences');
+            expect(get_config_option([], 'upload_review_in_sheet', $stored))->toBeTrue()
                 ->and($stored)->toBe('1');
         }
 
@@ -88,9 +91,9 @@ it('filters system configuration and personal preferences by label and stored ch
         $document->loadHTML($modified['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
         $xpath = new DOMXPath($document);
         expect($xpath->evaluate('count(//select[@name="upload_then_edit"])'))->toBe(1.0)
-            ->and($xpath->evaluate('count(//select[@name="' . $unmodified . '"])'))->toBe(0.0);
+            ->and($xpath->evaluate('count(//input[@type="checkbox" and @name="' . $unmodified . '"])'))->toBe(0.0);
         if ($unrelated !== $unmodified) {
-            expect($xpath->evaluate('count(//select[@name="' . $unrelated . '"])'))->toBe(1.0);
+            expect($xpath->evaluate('count(//input[@type="checkbox" and @name="' . $unrelated . '"])'))->toBe(1.0);
         }
     }
 });

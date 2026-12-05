@@ -9,3 +9,5 @@ category: AI
 config_url: /plugins/faces/pages/setup.php
 info_url: https://www.resourcespace.com/knowledge-base/plugins/faces
 disable_group_select: 1
+mcp_field_settings: faces_tag_field
+mcp_hide_permission: faces-v

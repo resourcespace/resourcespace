@@ -830,6 +830,9 @@ function get_query_cache_location()
  */
 function clear_query_cache($cache)
 {
+    if ($cache === 'preferences') {
+        unset($GLOBALS['active_core_features']);
+    }
     global $query_cache_already_completed_this_time;
     if (!isset($query_cache_already_completed_this_time)) {
         $query_cache_already_completed_this_time = array();
@@ -881,10 +884,13 @@ function check_db_structs($verbose = false)
     // Check the structure of the core tables.
     CheckDBStruct("dbstruct", $verbose);
 
-    // Check the structure of all active plugins.
+    // Built-in features are included in the core schema.
     global $plugins;
-    foreach ($plugins as $plugin) {
-        CheckDBStruct("plugins/" . $plugin . "/dbstruct");
+    foreach (array_diff($plugins, array_keys(CORE_FEATURES)) as $plugin) {
+        $path = get_plugin_path($plugin);
+        if ($path !== false) {
+            CheckDBStruct($path . '/dbstruct');
+        }
     }
     hook("checkdbstruct");
 
@@ -1373,7 +1379,7 @@ function columns_in($table, $alias = null, $plugin = null, bool $return_list = f
 
     // Work through all enabled plugins and add any extended columns also (plugins can extend core tables in addition to defining their own)
 
-    foreach ($plugins as $plugin_entry) {
+    foreach (array_diff($plugins, array_keys(CORE_FEATURES)) as $plugin_entry) {
         $plugin_file = get_plugin_path($plugin_entry) . "/dbstruct/table_" . safe_file_name($table) . ".txt";
         if (file_exists($plugin_file)) {
             $plugin_file_contents = trim(file_get_contents($plugin_file));

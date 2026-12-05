@@ -17,8 +17,7 @@ include "../../include/header.php";
     $links_trail = array(
         array(
             'title' => $lang["teamcentre"],
-            'href'  => $baseurl_short . "pages/team/team_home.php",
-            'menu' =>  true
+            'href'  => $baseurl_short . "pages/team/team_home.php"
         ),
         array(
             'title' => $lang["specialdashtiles"],

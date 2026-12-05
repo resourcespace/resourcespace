@@ -187,10 +187,7 @@ it('uploads an original through the signed multipart API and preserves it on inv
     expect(hash_file('sha256', $original))->toBe(hash_file('sha256', $input))
         ->and(get_data_by_field($resource, $GLOBALS['filename_field']))->toBe('multipart.jpg');
 
-    if (!is_plugin_activated('rse_version')) {
-        expect(activate_plugin('rse_version'))->toBeTrue();
-        $fixtures->onCleanup(static fn () => deactivate_plugin('rse_version'));
-    }
+    $fixtures->coreFeature('rse_version');
 
     $invalid = tempnam(sys_get_temp_dir(), 'rs_empty_upload_');
     expect($invalid)->toBeString();
@@ -238,3 +235,28 @@ it('uses the API URL and key displayed in the user profile to retrieve a resourc
     expect(str_contains($profile['body'], $key))->toBeFalse()
         ->and(str_contains($profile['body'], 'class="show-hidden-btn"'))->toBeFalse();
 });
+
+it('enforces deletion permissions for editors through the resource API', function (
+    string $permissions,
+    bool $allowed,
+) use (&$fixtures, &$server): void {
+    $name = 'deleteuser' . generateRandomTestID(12);
+    $group = $fixtures->group($name, $permissions);
+    $user = $fixtures->user($name, $group);
+    ps_query('UPDATE user SET approved = 1 WHERE ref = ?', ['i', $user]);
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM api_log WHERE user = ?', ['s', $name]));
+    $ref = $fixtures->resource(1, 0);
+    $server->configure(['enable_remote_apis' => true, 'resource_deletion_state' => 3]);
+    $query = http_build_query(['user' => $name, 'function' => 'delete_resource', 'resource' => $ref]);
+    $signature = hash('sha256', get_api_key($name) . $query);
+    $response = $server->request('/api/index.php', [
+        'user' => $name, 'sign' => $signature, 'query' => $query . '&sign=' . $signature,
+    ]);
+    expect($response['status'])->toBe(200)
+        ->and(json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR))->toBe($allowed)
+        ->and((int) get_resource_data($ref, false)['archive'])->toBe($allowed ? 3 : 0);
+})->with([
+    'editor' => ['s,g,e0,f*', true],
+    'editor prohibited from deleting' => ['s,g,e0,f*,D', false],
+    'user without edit access' => ['s,g,f*', false],
+]);

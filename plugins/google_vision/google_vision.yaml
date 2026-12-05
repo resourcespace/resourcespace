@@ -9,3 +9,4 @@ config_url: /plugins/google_vision/pages/setup.php
 category: AI
 info_url: https://www.resourcespace.com/knowledge-base/plugins/google-vision
 disable_group_select: 1
+mcp_field_settings: google_vision_label_field,google_vision_landmarks_field,google_vision_text_field,google_vision_logo_field

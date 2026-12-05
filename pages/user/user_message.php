@@ -171,8 +171,7 @@ $links_trail = array();
 if (isset($_SERVER["HTTP_REFERER"]) && strpos($_SERVER["HTTP_REFERER"], "team_user") !== false) {
     $links_trail[] = array(
         'title' => $lang["teamcentre"],
-        'href'  => $baseurl_short . "pages/team/team_home.php",
-        'menu' =>  true
+        'href'  => $baseurl_short . "pages/team/team_home.php"
     );
     $links_trail[] = array(
         'title' => $lang["manageusers"],

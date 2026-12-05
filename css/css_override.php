@@ -103,6 +103,9 @@ if (isset($user_pref_appearance) && !(isset($high_contrast_mode) && $high_contra
         h1, h2 {
             color: white;
         }
+        #imagetool-toolbar table td {
+            background: unset;
+        }
         /* Tables */
         .Listview {
             background-color: #545454;

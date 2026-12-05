@@ -38,11 +38,12 @@ function loadWelcomeText()
                         echo strip_tags_and_attributes(str_replace("[ver]", str_replace("SVN", "", $productversion), text("welcometitle")));
                         ?>
                     </h1>
-                    <p><?php echo strip_tags_and_attributes($home_welcometext, ['a'], ['href']); 
-                    if ($showlink) { ?>
-                        <a href="<?php echo $baseurl; ?>/pages/hometext.php" onclick="ModalClose(); return ModalLoad(this,true);"><?php echo escape($lang['readmore']); ?></a>
-                    <?php } ?>
-                    </p>
+                    <div class="welcome-text-content">
+                        <?php echo strip_tags_and_attributes($home_welcometext, ['a'], ['href']); ?>
+                        <?php if ($showlink) { ?>
+                            <a href="<?php echo $baseurl; ?>/pages/hometext.php" onclick="ModalClose(); return ModalLoad(this,true);"><?php echo escape($lang['readmore']); ?></a>
+                        <?php } ?>
+                    </div>
                     <div>
                         <button class="button" onclick="ModalClose(); return ModalLoad('<?php echo $baseurl; ?>/pages/hometext.php',true);">
                             <i class="icon-plus default-icon-size" aria-hidden="true"></i>

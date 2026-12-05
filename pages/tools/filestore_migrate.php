@@ -27,13 +27,9 @@ if (isset($argv[1]) && $argv[1] == 'commit') {
     echo 'To run the script and apply the changes add "commit" to the command e.g. filestore_migrate.php commit' . PHP_EOL;
 }
 
-if (in_array("rse_version", $plugins)) {
-    # Don't run script with rse_version enabled - it'll filter out alt files from Replace file so they'll be left behind in the old location.
-    $rse_version_found = array_search("rse_version", $plugins);
-    if ($rse_version_found !== false) {
-        unset($plugins[$rse_version_found]);
-    }
-}
+// Include superseded versions when enumerating alternative files for migration.
+$plugins = array_values(array_diff($plugins, ['rse_version']));
+$hook_cache = [];
 
 // Flag to set whether we are migrating to even out filestore distibution or because of scramble key change
 $redistribute_mode = $filestore_migrate;

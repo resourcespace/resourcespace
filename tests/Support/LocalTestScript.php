@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Montala\ResourceSpace\Tests\Support;
 
 use RuntimeException;
+use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 
 /**
@@ -18,16 +19,21 @@ final class LocalTestScript
      * @param string $script Repository-relative script path.
      * @param array<string, mixed> $settings Non-sensitive settings for this run.
      * @param list<string> $arguments Command-line arguments.
+     * @param callable|null $while_running Assertions to run alongside the child process.
      * @return string The script's standard output.
      */
-    public static function run(string $script, array $settings = [], array $arguments = []): string
-    {
+    public static function run(
+        string $script,
+        array $settings = [],
+        array $arguments = [],
+        ?callable $while_running = null
+    ): string {
         if (getenv('RS_TEST_MODE') !== '1') {
             throw new RuntimeException('Script integration tests require the isolated test environment.');
         }
 
         $entry_point = RESOURCESPACE_BASE_PATH . '/' . $script;
-        if ($settings === []) {
+        if ($settings === [] && $while_running === null) {
             $process = new Process([PHP_BINARY, $entry_point, ...$arguments], dirname($entry_point), ['RS_TEST_MODE' => '1']);
             $process->mustRun();
             return $process->getOutput();
@@ -53,8 +59,18 @@ final class LocalTestScript
                 dirname($entry_point),
                 ['RS_TEST_MODE' => '1']
             );
-            $process->mustRun();
-            return $process->getOutput();
+            $process->start();
+            try {
+                if ($while_running !== null) {
+                    $while_running($process);
+                }
+                if ($process->wait() !== 0) {
+                    throw new ProcessFailedException($process);
+                }
+                return $process->getOutput();
+            } finally {
+                $process->stop();
+            }
         } finally {
             unlink($bootstrap);
         }

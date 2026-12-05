@@ -204,7 +204,7 @@ test('resource log records creation from the Web Uploader', function (): void {
         ->navigate($this->browserUrl("/pages/view.php?ref={$ref}"))
         ->waitForAjax()
         ->assertSee($resource_title)
-        ->click('Log')
+        ->click('#view_log_link')
         ->waitForAjax()
         ->assertSee('Created from Web Uploader');
 });

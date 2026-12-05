@@ -126,9 +126,8 @@ if ($field['geomapping'] == FIELD_GEO_LOCATION::both->value) {
 ?>
 
 <input
-    <?php echo ($field['field_constraint'] == 1) ? "type=number" : ''; ?>
+    type="<?php echo $field['field_constraint'] == 1 ? 'number' : 'text'; ?>"
     class="<?php echo $class?>"
-    type=text
     name="<?php echo $name?>"
     id="<?php echo $name?>"
     value="<?php echo escape((string)$value); ?>"

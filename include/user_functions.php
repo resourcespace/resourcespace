@@ -1941,21 +1941,11 @@ function check_access_key($resources, $key, $checkcollection = true, $is_categor
         global $emulate_plugins_set;
         if ($emulate_plugins_set !== true) {
             global $plugins;
-            $enabled_plugins = (ps_query("SELECT name,enabled_groups, config, config_json FROM plugins WHERE inst_version>=0 AND length(enabled_groups)>0  ORDER BY priority"));
-            foreach (filter_available_plugins($enabled_plugins) as $plugin) {
-                $s = explode(",", $plugin['enabled_groups']);
-                if (in_array($usergroup, $s)) {
-                    include_plugin_config($plugin['name'], $plugin['config'], $plugin['config_json']);
-                    register_plugin($plugin['name']);
-                    $plugins[] = $plugin['name'];
-                }
+            $plugins = register_group_access_plugins((int) $usergroup, $plugins);
+            foreach (array_reverse($plugins) as $plugin) {
+                register_plugin_language($plugin);
             }
-            for ($n = count($plugins) - 1; $n >= 0; $n--) {
-                if (!isset($plugins[$n])) {
-                    continue;
-                }
-                register_plugin_language($plugins[$n]);
-            }
+            $GLOBALS['hook_cache'] = [];
             $emulate_plugins_set = true;
         }
 
@@ -3195,18 +3185,11 @@ function emulate_user($user, $usergroup = "")
 
         # Load any plugins specific to the group of the sharing user, but only once as may be checking multiple keys
         if ($emulate_plugins_set !== true) {
-            $enabled_plugins = (ps_query("SELECT name, enabled_groups, config, config_json FROM plugins WHERE inst_version >= 0 AND length(enabled_groups) > 0 ORDER BY priority"));
-            foreach (filter_available_plugins($enabled_plugins) as $plugin) {
-                $s = explode(",", $plugin['enabled_groups']);
-                if (in_array($usergroup, $s) && !in_array($plugin['name'], $plugins)) {
-                    include_plugin_config($plugin['name'], $plugin['config'], $plugin['config_json']);
-                    register_plugin($plugin['name']);
-                    $plugins[] = $plugin['name'];
-                }
-            }
+            $plugins = register_group_access_plugins((int) $usergroup, $plugins);
             foreach (array_reverse($plugins) as $plugin) {
                 register_plugin_language($plugin);
             }
+            $GLOBALS['hook_cache'] = [];
             $emulate_plugins_set = true;
         }
 

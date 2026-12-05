@@ -8,6 +8,7 @@ $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'userpermissions', 'use_native_input_for_date_field', 'get_resource_data_cache',
+        'resource_type_config_override_last', 'configs_overwritten', 'execution_lockout',
         'resource_access_cache', 'k', 'internal_share_access', 'collection_sheet_max_resources',
         'plugins', 'hook_cache', 'emu_irn_field', 'emu_resource_types', 'tms_link_modules_saved_mappings',
     ]);
@@ -66,7 +67,36 @@ it('saves standard widget values and copies the persisted value to collection me
         ->and(get_data_by_field($target, $field))->toBe(get_data_by_field($source, $field))
         ->and(get_data_by_field($outside, $field))->toBe('');
 
+    if ($type === FIELD_TYPE_CHECK_BOX_LIST) {
+        $other = set_node(null, $field, 'Existing target option', null, 2);
+        add_resource_nodes($target, [$other]);
+        $_POST['sheet_mode'] = 'add';
+        expect(set_collection_sheet_field_for_all($collection, $resources)['data']['errors'])->toBe([])
+            ->and(get_resource_nodes($target, $field))->toEqualCanonicalizing([$node, $other]);
+        expect(save_resource_type_field(
+            $field,
+            array_intersect_key(get_resource_type_field_columns(), ['omit_when_copying' => true]),
+            ['omit_when_copying' => 1]
+        ))->toBeTrue();
+        expect(set_collection_sheet_field_for_all($collection, $resources)['status'])->toBe(403)
+            ->and(get_collection_sheet_data($resources, 0)['bulk_counts'])->not->toHaveKey($field);
+    }
+
     if ($type === FIELD_TYPE_DATE_AND_OPTIONAL_TIME) {
+        $request = ['resource' => $source, 'field' => $field, $prefix . '_checksum' => $saved['data']['checksum']];
+        foreach ([
+            ['y' => '2026', 'm' => '02', 'd' => '31'],
+            ['y' => '2026', 'd' => '12'],
+            ['m' => '02'],
+            ['y' => '2026', 'm' => '02', 'd' => '28', 'i' => '05'],
+        ] as $parts) {
+            $_POST = $request;
+            foreach ($parts as $part => $value) {
+                $_POST[$prefix . '-' . $part] = $value;
+            }
+            expect(save_collection_sheet_cell($resources)['status'])->toBe(400)
+                ->and(get_data_by_field($source, $field))->toBe('2026-10-30');
+        }
         $_POST = [
             'resource' => $source, 'field' => $field, $prefix . '_checksum' => $saved['data']['checksum'],
             $prefix . '-y' => '-0044', $prefix . '-m' => '03', $prefix . '-d' => '15',
@@ -76,6 +106,13 @@ it('saves standard widget values and copies the persisted value to collection me
         $_POST = ['resource' => $source, 'field' => $field, $prefix . '_checksum' => $saved['data']['checksum']];
         expect(set_collection_sheet_field_for_all($collection, $resources)['data']['errors'])->toBe([])
             ->and(get_data_by_field($target, $field))->toBe('-0044-03-15');
+
+        $_POST[$prefix . '-y'] = '2026';
+        $partial = save_collection_sheet_cell($resources);
+        expect($partial['data']['errors'])->toBe([]);
+        $_POST = ['resource' => $source, 'field' => $field, $prefix . '_checksum' => $partial['data']['checksum']];
+        expect(set_collection_sheet_field_for_all($collection, $resources)['data']['errors'])->toBe([])
+            ->and(get_data_by_field($target, $field))->toBe('2026-00-00');
     }
 })->with([
     'single-line text' => [FIELD_TYPE_TEXT_BOX_SINGLE_LINE, false],
@@ -94,6 +131,56 @@ it('saves standard widget values and copies the persisted value to collection me
     'date supplied by selects' => [FIELD_TYPE_DATE, false],
     'date supplied by native control' => [FIELD_TYPE_DATE, true],
 ]);
+
+it('uses the target resource type to validate and copy required sheet dates', function () use (&$fixtures): void {
+    $native = $fixtures->resource(1, 0);
+    $parts = $fixtures->resource(2, 0);
+    $collection = $fixtures->collection((int) $GLOBALS['userref'], 'Mixed sheet dates');
+    expect(add_resource_to_collection($native, $collection))->toBeTrue()
+        ->and(add_resource_to_collection($parts, $collection))->toBeTrue();
+    $field = $fixtures->field('Required sheet date', 0, FIELD_TYPE_DATE);
+    expect(save_resource_type_field(
+        $field,
+        array_intersect_key(get_resource_type_field_columns(), ['required' => true]),
+        ['required' => 1]
+    ))->toBeTrue();
+
+    $GLOBALS['execution_lockout'] = false;
+    $code = '$use_native_input_for_date_field = true;';
+    foreach ([1 => '//SIG' . sign_code($code) . "\n" . $code, 2 => ''] as $type => $config) {
+        $previous = ps_value('SELECT config_options AS value FROM resource_type WHERE ref = ?', ['i', $type], '');
+        $fixtures->onCleanup(static fn () => save_resource_type($type, ['config_options' => $previous]));
+        save_resource_type($type, ['config_options' => $config]);
+    }
+    $resources = get_collection_sheet_resources($collection);
+    $prefix = 'field_' . $field;
+    $request = static fn(int $ref): array => [
+        'resource' => $ref,
+        'field' => $field,
+        $prefix . '_checksum' => get_collection_sheet_fields($ref, $field)[$field]['checksum'],
+    ];
+    unset($GLOBALS['resource_type_config_override_last'], $GLOBALS['configs_overwritten']['resource_type']);
+    $GLOBALS['use_native_input_for_date_field'] = false;
+
+    $_POST = $request($native) + [$prefix => '2024-02-29'];
+    $saved = save_collection_sheet_cell($resources);
+    expect($saved['status'])->toBe(200)
+        ->and($saved['data']['errors'])->toBe([])
+        ->and(get_data_by_field($native, $field))->toBe('2024-02-29');
+
+    $_POST = $request($native);
+    expect(set_collection_sheet_field_for_all($collection, $resources)['data']['errors'])->toBe([])
+        ->and(get_data_by_field($parts, $field))->toBe('2024-02-29');
+    $_POST = $request($parts) + [$prefix => '2025-03-01'];
+    expect(save_collection_sheet_cell($resources)['status'])->toBe(400)
+        ->and(get_data_by_field($parts, $field))->toBe('2024-02-29');
+
+    $_POST = $request($parts) + [$prefix . '-y' => '2025', $prefix . '-m' => '03', $prefix . '-d' => '01'];
+    expect(save_collection_sheet_cell($resources)['data']['errors'])->toBe([]);
+    $_POST = $request($parts);
+    expect(set_collection_sheet_field_for_all($collection, $resources)['data']['errors'])->toBe([])
+        ->and(get_data_by_field($native, $field))->toBe('2025-03-01');
+});
 
 it('omits fields the user cannot edit and rejects direct single and bulk edits', function () use (&$fixtures): void {
     $field = $fixtures->field('Edit permitted');

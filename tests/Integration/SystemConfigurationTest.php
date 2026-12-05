@@ -82,6 +82,7 @@ it('reuses category paths when preparing and rebuilding a search column', functi
 
 it('saves system configuration through the admin form and applies typed overrides', function () use (&$fixtures): void {
     $booleans = [
+        'core_feature_embedvideo' => false,
         'relate_on_upload' => false,
         'relate_on_upload_default' => false,
         'show_status_and_access_on_upload' => false,
@@ -97,7 +98,7 @@ it('saves system configuration through the admin form and applies typed override
         'usage_comment_blank' => false,
         'resource_share_expire_never' => true,
         'external_share_view_as_internal' => false,
-        'simple_search_date' => true,
+        'searchbyday' => true,
         'list_view_status_column' => false,
         'view_resource_collections' => false,
         'disable_geocoding' => false,
@@ -108,6 +109,7 @@ it('saves system configuration through the admin form and applies typed override
     $options = [
         ...array_keys($booleans),
         'colour_theme',
+        'allow_account_request',
         'resource_share_expire_days',
         'user_account_auto_creation_usergroup',
         'portrait_landscape_field',
@@ -160,7 +162,7 @@ it('saves system configuration through the admin form and applies typed override
         'enable_related_resources' => true,
         'allow_account_request' => true,
         'resource_share_expire_days_default' => 30,
-        'simple_search_date' => false,
+        'searchbyday' => false,
         'download_usage_options' => ['Print', 'Web'],
         'list_display_fields' => [8, 3, 12],
         'thumbs_display_fields' => [8],
@@ -191,12 +193,18 @@ it('saves system configuration through the admin form and applies typed override
     $section_page = static fn(string $section): DOMXPath =>
         $rendered($server->request($section_url($section), headers: $headers[$admin])['body']);
     $xpath = $rendered($page['body']);
-    expect($xpath->evaluate('count(//input[@id="simple_search_date"][@checked])'))->toBe(0.0)
+    expect($xpath->evaluate('count(//input[@id="searchbyday"][@checked])'))->toBe(0.0)
         ->and($section_page('Sharing')->evaluate('count(//input[@id="resource_share_expire_never"][@checked])'))->toBe(1.0)
         ->and($section_page('Sharing')->evaluate('string(//input[@id="resource_share_expire_days"]/@value)'))->toBe('150')
-        ->and($section_page('Uploading')->evaluate('count(//*[@id="relate_on_upload_default"])'))->toBe(0.0)
-        ->and($section_page('UserAccounts')->evaluate('count(//*[@id="user_account_auto_creation_usergroup"])'))->toBe(0.0);
+        ->and($section_page('Uploading')->evaluate(
+            'count(//fieldset[@data-config-parent="relate_on_upload"][@disabled][@inert]//*[@id="relate_on_upload_default"])'
+        ))->toBe(1.0)
+        ->and($section_page('UserAccounts')->evaluate(
+            'count(//fieldset[@data-config-parent="user_account_auto_creation"][@disabled][@inert]//*[@id="user_account_auto_creation_usergroup"])'
+        ))->toBe(1.0);
 
+    expect($section_page('Sharing')->evaluate('count(//input[@type="checkbox" and @id="core_feature_embedvideo"])'))->toBe(1.0)
+        ->and($xpath->evaluate('count(//input[@type="checkbox" and @id="core_feature_embedvideo"])'))->toBe(0.0);
     $payload = static fn(string $name, string $value): array => [
         'ajax' => 'true',
         'autosave' => 'true',
@@ -208,10 +216,11 @@ it('saves system configuration through the admin form and applies typed override
         $section = match ($name) {
             'relate_on_upload', 'relate_on_upload_default', 'show_status_and_access_on_upload', 'replace_resource_preserve_option', 'replace_resource_preserve_default' => 'Uploading',
             'allow_smart_collections', 'themes_in_my_collections' => 'Collection',
-            'user_account_auto_creation', 'registration_group_select', 'user_account_auto_creation_usergroup' => 'UserAccounts',
+            'allow_account_request', 'user_account_auto_creation', 'registration_group_select', 'user_account_auto_creation_usergroup' => 'UserAccounts',
             'download_summary', 'download_usage', 'download_usage_email', 'usage_comment_blank' => 'Downloads',
+            'core_feature_embedvideo', 'core_feature_embedvideo_groups' => 'Sharing',
             'resource_share_expire_never', 'external_share_view_as_internal', 'resource_share_expire_days', 'resource_share_expire_days_default' => 'Sharing',
-            'simple_search_date', 'list_view_status_column' => 'Search',
+            'searchbyday', 'list_view_status_column' => 'Search',
             'view_resource_collections', 'disable_geocoding' => 'ResourceView',
             'tabs_on_edit', 'portrait_landscape_field' => 'Metadata',
             'public_collections_top_nav', 'mycontributions_link' => 'Navigation',
@@ -222,6 +231,27 @@ it('saves system configuration through the admin form and applies typed override
         expect($response['status'])->toBe(200);
         return json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR)['success'];
     };
+    // A child can retain a one-feature exception or explicitly return to the parent default.
+    $child_group = $fixtures->group("Child {$suffix}", 's');
+    save_usergroup($child_group, ['parent' => $group, 'inherit_flags' => 'preferences']);
+    $group_path = '/pages/admin/admin_group_config_edit.php?ref=' . $child_group;
+    $group_page = static fn(): DOMXPath =>
+        $rendered($server->request($group_path, headers: $admin_headers)['body']);
+    $selector = '//select[@id="core_feature_embedvideo"]/option[@selected]';
+    expect($group_page()->evaluate("string({$selector}/@value)"))->toBe('inherit')
+        ->and($group_page()->evaluate('count(//select[@id="core_feature_rse_workflow"])'))->toBe(0.0);
+    $group_save = static fn(string $name, string $value): bool => json_decode(
+        $server->request($group_path, $payload($name, $value) + $token, $admin_headers)['body'],
+        true,
+        flags: JSON_THROW_ON_ERROR
+    )['success'];
+    expect($group_save('core_feature_rse_workflow', '0'))->toBeFalse()
+        ->and($group_save('core_feature_embedvideo', 'invalid'))->toBeFalse()
+        ->and($group_save('core_feature_embedvideo', '1'))->toBeTrue()
+        ->and($group_page()->evaluate("string({$selector}/@value)"))->toBe('1')
+        ->and($group_save('core_feature_embedvideo', 'inherit'))->toBeTrue()
+        ->and(get_config_option(['usergroup' => $child_group], 'core_feature_embedvideo', $stored))->toBeFalse();
+
     $save_usage_options = static function (
         array $options,
         string $version
@@ -294,7 +324,7 @@ it('saves system configuration through the admin form and applies typed override
     ];
     expect($save_usage_options($options_update, $version)['success'])->toBeFalse();
 
-    $change = $payload('simple_search_date', '1');
+    $change = $payload('searchbyday', '1');
     $wrong_section = $server->request($section_url('General'), $change + $token, $headers[$admin]);
     expect(json_decode($wrong_section['body'], true)['success'])->toBeFalse();
     $invalid_token = [$GLOBALS['CSRF_token_identifier'] => 'invalid'];
@@ -308,9 +338,10 @@ it('saves system configuration through the admin form and applies typed override
     expect($member_token)->toHaveKey($GLOBALS['CSRF_token_identifier']);
     expect($server->request($path, $change + $member_token, $headers[$member])['body'])->toBe('Permission denied.');
     $stored = null;
-    expect(get_config_option([], 'simple_search_date', $stored))->toBeFalse();
+    expect(get_config_option([], 'searchbyday', $stored))->toBeFalse();
 
-    expect($save('relate_on_upload_default', '1'))->toBeFalse()
+    expect($save('core_feature_embedvideo_groups', '2147483647'))->toBeFalse()
+        ->and($save('relate_on_upload_default', '1'))->toBeFalse()
         ->and($save('replace_resource_preserve_default', '1'))->toBeFalse()
         ->and($save('download_usage_email', '1'))->toBeFalse()
         ->and($save('user_account_auto_creation_usergroup', (string) $group))->toBeFalse()
@@ -323,7 +354,7 @@ it('saves system configuration through the admin form and applies typed override
 
     // Enable each parent before saving its dependent options.
     $values = array_map(static fn(bool $default): bool => !$default, $booleans);
-    $values['simple_search_date'] = true; // Override the false value configured in the file.
+    $values['searchbyday'] = true; // Override the false value configured in the file.
     $values += [
         'colour_theme' => 'purple',
         'resource_share_expire_days' => 120,
@@ -337,6 +368,12 @@ it('saves system configuration through the admin form and applies typed override
         expect(get_config_option([], $name, $stored))->toBeTrue()
             ->and($stored)->toBe($submitted);
     }
+    // Even with auto-creation enabled, its group choice must be protected while account requests are off.
+    expect($save('allow_account_request', '0'))->toBeTrue()
+        ->and($save('user_account_auto_creation_usergroup', '3'))->toBeFalse()
+        ->and(get_config_option([], 'user_account_auto_creation_usergroup', $stored))->toBeTrue()
+        ->and($stored)->toBe((string) $group)
+        ->and($save('allow_account_request', '1'))->toBeTrue();
     $themed = $server->request('/pages/home.php', headers: $admin_headers);
     expect($rendered($themed['body'])->evaluate('string(/html/@class)'))->toBe('mode-purple');
     expect($save_usage_options(['active' => [], 'retired' => [0 => 'Print', 1 => 'Web']], $version)['success'])
@@ -456,7 +493,7 @@ it('saves system configuration through the admin form and applies typed override
         ->and($save('resource_share_expire_days_default', '121'))->toBeFalse()
         ->and($save('resource_share_expire_days', '0'))->toBeFalse();
     $xpath = $section_page('Search');
-    expect($xpath->evaluate('count(//input[@id="simple_search_date"][@checked])'))->toBe(1.0)
+    expect($xpath->evaluate('count(//input[@id="searchbyday"][@checked])'))->toBe(1.0)
         ->and($section_page('Uploading')->evaluate('count(//input[@id="relate_on_upload_default"][@checked])'))->toBe(1.0)
         ->and($section_page('Metadata')->evaluate('string(//select[@id="portrait_landscape_field"]/option[@selected]/@value)'))
         ->toBe((string) $orientation)
@@ -468,18 +505,18 @@ it('saves system configuration through the admin form and applies typed override
     expect($GLOBALS['portrait_landscape_field'])->toBe('');
 
     $server->configure($file_settings + [
-        'system_config_hide' => ['simple_search_date'],
+        'system_config_hide' => ['searchbyday'],
         'remove_usage_textbox' => true,
     ]);
-    expect($save('simple_search_date', '0'))->toBeFalse()
+    expect($save('searchbyday', '0'))->toBeFalse()
         ->and($save('usage_comment_blank', '0'))->toBeFalse();
     $xpath = $section_page('Search');
-    expect($xpath->evaluate('count(//*[@id="simple_search_date"])'))->toBe(0.0);
-    $GLOBALS['system_config_hide'] = ['simple_search_date'];
-    $GLOBALS['simple_search_date'] = false;
+    expect($xpath->evaluate('count(//*[@id="searchbyday"])'))->toBe(0.0);
+    $GLOBALS['system_config_hide'] = ['searchbyday'];
+    $GLOBALS['searchbyday'] = false;
     process_config_options([]);
-    expect($GLOBALS['simple_search_date'])->toBeFalse()
-        ->and(get_config_option([], 'simple_search_date', $stored))->toBeTrue()
+    expect($GLOBALS['searchbyday'])->toBeFalse()
+        ->and(get_config_option([], 'searchbyday', $stored))->toBeTrue()
         ->and($stored)->toBe('1');
 });
 
@@ -545,3 +582,27 @@ it('uploads a site branding asset and renders the configured file', function (st
     'body font' => ['custom_font', 'ttf'],
     'heading font' => ['custom_heading_font', 'ttf'],
 ]);
+
+it('stores typed inline feature settings and preserves other saved options', function () use (&$fixtures): void {
+    $fixtures = new IntegrationFixtures();
+    $fixtures->coreFeature('embedvideo');
+    $fixtures->coreFeature('transform');
+    $types = get_resource_types();
+    $type = (int) $types[0]['ref'];
+    set_core_feature_options('embedvideo', ['embedvideo_resourcetype' => $type, 'other' => ['Café', 'A < B']]);
+    $definition = core_feature_setup_definitions('embedvideo')[0];
+    expect($definition['current'])->toBe($type)
+        ->and($definition[3])->toHaveKeys([0, $type])
+        ->and(config_save_core_feature_option($definition, '-60000'))->toBeFalse()
+        ->and(config_save_core_feature_option($definition, '0'))->toBeTrue()
+        ->and(get_core_feature_options('embedvideo'))
+        ->toBe(['embedvideo_resourcetype' => 0, 'other' => ['Café', 'A < B']]);
+
+    $controls = array_column(core_feature_setup_definitions('transform'), null, 1);
+    expect(config_save_core_feature_option($controls['cropper_allowed_extensions'], 'PNG, TIFF'))->toBeTrue()
+        ->and(config_save_core_feature_option($controls['cropper_rotation'], '0'))->toBeTrue()
+        ->and(config_save_core_feature_option($controls['cropper_rotation'], 'yes'))->toBeFalse();
+    $options = get_core_feature_options('transform');
+    expect($options['cropper_allowed_extensions'])->toBe(['PNG', 'TIFF'])
+        ->and($options['cropper_rotation'])->toBeFalse();
+});

@@ -9,3 +9,4 @@ category: AI
 config_url: /plugins/tesseract/pages/setup.php
 info_url: https://www.resourcespace.com/knowledge-base/plugins/tesseract
 disable_group_select: 1
+mcp_field_settings: tesseract_field

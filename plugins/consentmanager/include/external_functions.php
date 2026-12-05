@@ -1309,6 +1309,7 @@ function consentmanager_external_apply_signature(array $request, array $response
     if (!hash_equals($mac, $response['layout_mac'])) {
         throw new RuntimeException('cm_external_pdf_failed');
     }
+    require_once __DIR__ . '/ConsentManagerPDF.php';
     // Only authenticated server-created state is accepted; recipients cannot supply layout objects.
     $pdf = unserialize($response['layout'], ['allowed_classes' => ['TCPDF', 'ConsentManagerPDF']]);
     if (!$pdf instanceof TCPDF) {

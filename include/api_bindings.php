@@ -12,8 +12,16 @@
  *
  */
 
-function api_do_search($search, $restypes = "", $order_by = "relevance", $archive = 0, $fetchrows = -1, $sort = "desc", $offset = 0)
-{
+function api_do_search(
+    $search,
+    $restypes = "",
+    $order_by = "relevance",
+    $archive = 0,
+    $fetchrows = -1,
+    $sort = "desc",
+    $offset = 0,
+    bool $exclude_confidential_overrides = false
+) {
     $offset = (int) $offset;
 
     // Parse fetchrows
@@ -34,7 +42,15 @@ function api_do_search($search, $restypes = "", $order_by = "relevance", $archiv
     }
 
     # Note the subset of the available parameters. We definitely don't want to allow override of permissions or filters.
-    $results = do_search($search, $restypes, $order_by, $archive, $fetchrows, $sort);
+    $results = do_search(
+        $search,
+        $restypes,
+        $order_by,
+        $archive,
+        $fetchrows,
+        $sort,
+        exclude_confidential_overrides: $exclude_confidential_overrides
+    );
     if (!is_array($results)) {
         return $no_results;
     }
@@ -891,7 +907,7 @@ function api_replace_resource_file($ref, $file_location, $no_exif = false, $auto
         return $assert_post;
     }
 
-    global $rse_version_block, $plugins, $usergroup,$rse_version_override_groups, $replace_resource_preserve_option,
+    global $rse_version_block, $usergroup,$rse_version_override_groups, $replace_resource_preserve_option,
             $valid_upload_paths;
     $no_exif    = filter_var($no_exif, FILTER_VALIDATE_BOOLEAN);
     $autorotate = filter_var($autorotate, FILTER_VALIDATE_BOOLEAN);
@@ -927,7 +943,7 @@ function api_replace_resource_file($ref, $file_location, $no_exif = false, $auto
         return array("Status" => "FAILED","Message" => "The file for resource {$ref} was not replaced. Resources {$duplicates_string} already have a matching file.");
     } else {
         if (!$keep_original) {
-            if (in_array("rse_version", $plugins) && (!isset($rse_version_override_groups) || !in_array($usergroup, $rse_version_override_groups))) {
+            if (core_feature_enabled('rse_version') && (!isset($rse_version_override_groups) || !in_array($usergroup, $rse_version_override_groups))) {
                 return array("Status" => "FAILED","Message" => "Invalid option 'keep_original=false'. Original file must be preserved because versioning is enabled.");
             }
             // Set flag that we want to override the versioning behaviour of the rse_version plugin

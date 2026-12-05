@@ -344,7 +344,7 @@ input:checked + .customFieldLabel, .keywordselected {
     background: rgba(255, 255, 255, 10%);
 }
 
-#HomeSiteText h1,#HomeSiteText p {color:#fff;}
+#HomeSiteText h1,#HomeSiteText .welcome-text-content {color:#fff;}
 
 button, input[type=submit], input[type=button], .RecordPanel .RecordDownloadSpace .DownloadDBlend a, .UploadButton a {
     background-color: var(--colour-brand-primary-default);

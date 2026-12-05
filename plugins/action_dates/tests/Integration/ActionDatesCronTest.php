@@ -14,7 +14,7 @@ beforeEach(function () use (&$fixtures): void {
         'action_dates_restrictfield', 'action_dates_reallydelete', 'action_dates_email_for_state',
         'action_dates_email_for_restrict', 'action_dates_email_admin_days', 'action_dates_new_state',
         'action_dates_remove_from_collection', 'action_dates_extra_config', 'action_dates_workflow_actions',
-        'action_dates_weekdays',
+        'action_dates_weekdays', 'wfstates', 'plugins', 'hook_cache', 'rs_test_mail_outbox',
     ];
     $fixtures = new IntegrationFixtures($settings);
     $previous_run = get_sysvar('last_action_dates_cron', '1970-01-01');
@@ -100,27 +100,45 @@ it('sends one message per action and links only resources still due within the n
     });
     expect(set_config_option($recipient, 'user_pref_resource_notifications', true))->toBeTrue()
         ->and(set_config_option($recipient, 'email_user_notifications', false))->toBeTrue();
+    $mail_reader = $fixtures->user('datesmail' . $id, $group);
+    $email = 'dates' . $id . '@example.invalid';
+    ps_query('UPDATE user SET approved = 1, email = ? WHERE ref = ?', ['s', $email, 'i', $mail_reader]);
+    expect(set_config_option($mail_reader, 'user_pref_resource_notifications', true))->toBeTrue()
+        ->and(set_config_option($mail_reader, 'email_user_notifications', true))->toBeTrue();
+    $outbox = tempnam(sys_get_temp_dir(), 'dates-mail-');
+    expect($outbox)->not->toBeFalse();
+    $GLOBALS['rs_test_mail_outbox'] = $outbox;
+    $fixtures->onCleanup(static function () use ($outbox, $mail_reader): void {
+        unlink($outbox);
+        ps_query('DELETE FROM user_preferences WHERE user = ?', ['i', $mail_reader]);
+        clear_query_cache('preferences');
+    });
     $GLOBALS['email_notify_usergroups'] = [$group];
     $GLOBALS['notification_users_cache'] = [];
 
     $action = $fixtures->field('Notice action date', 0, FIELD_TYPE_DATE);
     $restrict = $fixtures->field('Notice restriction date', 0, FIELD_TYPE_DATE);
+    $extra = $fixtures->field('Additional notice date', 0, FIELD_TYPE_DATE);
+    $extra_due = $fixtures->resource(1, 0);
     $early = $fixtures->resource(1, 0);
     $later = $fixtures->resource(1, 0);
     $excluded = $fixtures->resource(1, 0);
     $due_now = $fixtures->resource(1, 0);
     $restricted = $fixtures->resource(1, 0);
     $errors = [];
-    foreach ([
+    $dates = [
         [$early, $action, 2], [$later, $action, 4], [$excluded, $action, 8],
+        [$extra_due, $extra, 3], [$early, $extra, 1], [$excluded, $extra, 4],
         [$due_now, $action, -1], [$restricted, $restrict, 3], [$due_now, $restrict, -1],
-    ] as [$resource, $field, $days]) {
+    ];
+    foreach ($dates as [$resource, $field, $days]) {
         expect(update_field($resource, $field, date('Y-m-d', strtotime("{$days} days")), $errors))->toBeTrue();
     }
     set_sysvar('last_action_dates_cron', date('Y-m-d H:i:s', strtotime('-3 days')));
     $GLOBALS['action_dates_deletefield'] = $action;
     $GLOBALS['action_dates_restrictfield'] = $restrict;
     $GLOBALS['action_dates_email_admin_days'] = 5;
+    $GLOBALS['action_dates_extra_config'] = [['field' => $extra, 'status' => 1, 'email_admin_days' => 3]];
     $GLOBALS['action_dates_email_for_state'] = true;
     $GLOBALS['action_dates_email_for_restrict'] = true;
     cast_echo_to_string(HookAction_datesCronCron(...));
@@ -136,6 +154,54 @@ it('sends one message per action and links only resources still due within the n
         expect($message['message'])->toContain($key === 'restriction' ? '3 days' : '2 to 4 days');
     }
     expect($linked['restriction'])->toBe([$restricted])
-        ->and($linked['state'])->toEqualCanonicalizing([$early, $later]);
+        ->and($linked['state'])->toEqualCanonicalizing([$early, $extra_due, $later]);
+    $delivered = [];
+    foreach (file($outbox, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        $mail = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
+        if ($mail['email'] === $email) {
+            $delivered[] = $mail['message'];
+        }
+    }
+    expect($delivered)->toHaveCount(1);
+    [$restrictions, $changes] = explode('2 to 4 days', $delivered[0], 2);
+    expect($restrictions)->toContain('3 days');
+    preg_match_all('/\?r=(\d+)/', $restrictions, $restriction_refs);
+    preg_match_all('/\?r=(\d+)/', $changes, $change_refs);
+    expect(array_map('intval', $restriction_refs[1]))->toBe([$restricted])
+        ->and(array_map('intval', $change_refs[1]))->toEqualCanonicalizing([$early, $later, $extra_due]);
     expect(get_resource_data($due_now, false))->toMatchArray(['archive' => 2, 'access' => RESOURCE_ACCESS_RESTRICTED]);
 });
+
+it('notifies the contributor when a scheduled state change triggers advanced workflow', function (bool $notify) use (&$fixtures): void {
+    register_plugin('rse_workflow');
+    if (!in_array('rse_workflow', $GLOBALS['plugins'], true)) {
+        $GLOBALS['plugins'][] = 'rse_workflow';
+    }
+    $GLOBALS['hook_cache'] = [];
+    $GLOBALS['wfstates'][2] = ['notify_user_flag' => 1, 'rse_workflow_bcc_admin' => 0];
+    $field = $fixtures->field('Scheduled workflow notice', 0, FIELD_TYPE_DATE);
+    $owner = $fixtures->user('scheduled' . generateRandomTestID(12));
+    $fixtures->onCleanup(static function () use ($owner): void {
+        foreach (ps_array('SELECT message AS value FROM user_message WHERE user = ?', ['i', $owner]) as $message) {
+            message_remove($message);
+        }
+    });
+    $due = $fixtures->resource(1, 0, $owner);
+    $future = $fixtures->resource(1, 0, $owner);
+    $errors = [];
+    expect(update_field($due, $field, '2001-01-01', $errors))->toBeTrue()
+        ->and(update_field($future, $field, '2099-01-01', $errors))->toBeTrue();
+    $GLOBALS['action_dates_deletefield'] = $field;
+    $GLOBALS['action_dates_eligible_states'] = [0];
+    $GLOBALS['action_dates_workflow_actions'] = $notify;
+    cast_echo_to_string(HookAction_datesCronCron(...));
+    expect((int) get_resource_data($due, false)['archive'])->toBe(2)
+        ->and((int) get_resource_data($future, false)['archive'])->toBe(0);
+    $messages = [];
+    message_get($messages, $owner);
+    expect($messages)->toHaveCount($notify ? 1 : 0);
+    if ($notify) {
+        parse_str(parse_url($messages[0]['url'], PHP_URL_QUERY), $params);
+        expect($params['search'])->toBe('!list' . $due);
+    }
+})->with(['notifications enabled' => [true], 'notifications disabled' => [false]]);

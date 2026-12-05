@@ -93,7 +93,7 @@ include "../include/header.php";
 
         <?php
         # Check write access to homeanim (if transform plugin is installed)
-        if (in_array("transform", $plugins)) {
+        if (core_feature_enabled('transform')) {
             $success = is_writable(__DIR__ . "/../" . $homeanim_folder);
             if ($success === false) {
                 $result = $lang["status-fail"] . ": " . $homeanim_folder . $lang["nowriteaccesstohomeanim"];

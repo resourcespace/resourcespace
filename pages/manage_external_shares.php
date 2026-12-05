@@ -29,7 +29,7 @@ if (!checkperm('a') || $share_user == $userref) {
 } else {
     $pagetitle  = $lang["manage_shares_title"];
     $breadcrumbs = [
-        ['title' => $lang["teamcentre"], 'href'  => $baseurl_short . "pages/team/team_home.php", 'menu' => true],
+        ['title' => $lang["teamcentre"], 'href'  => $baseurl_short . "pages/team/team_home.php"],
         ['title' => $pagetitle]
     ];
 }

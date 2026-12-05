@@ -169,15 +169,10 @@ include '../include/header.php';
 
                         jQuery.get(post_url, post_data, function(response) {
                             if (typeof response !== 'undefined') {
-                                var response_obj = JSON.parse(response);
-
                                 // Remove all options
                                 contact_sheet_fields_selector.empty();
 
-                                var x;
-                                for (x in response_obj) {
-                                    var contact_sheet_field_obj = response_obj[x];
-                                    
+                                for (const contact_sheet_field_obj of response) {
                                     var fieldToAdd = '<span id="csf' + Number(contact_sheet_field_obj.ref) + '">';
                                     fieldToAdd += '<input type="checkbox" ';
                                     fieldToAdd += 'name="selected_contact_sheet_fields[]" ';
@@ -315,15 +310,10 @@ include '../include/header.php';
 
                             jQuery.get(post_url, post_data, function(response) {
                                 if (typeof response !== 'undefined') {
-                                    var response_obj = JSON.parse(response);
-
                                     // Remove all options
                                     contact_sheet_fields_selector.empty();
 
-                                    var x;
-                                    for (x in response_obj) {
-                                        var contact_sheet_field_obj = response_obj[x];
-                                        
+                                    for (const contact_sheet_field_obj of response) {
                                         contact_sheet_fields_selector.append(contact_sheet_field_obj.title + '<br/>');
                                     }
 

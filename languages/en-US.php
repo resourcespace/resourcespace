@@ -27,3 +27,10 @@ $lang["userpreferencecolourtheme"] = "Interface color theme";
 $lang['userpreference_colourtheme'] = 'Color theme';
 $lang["maximise"] = "Maximize";
 
+
+$lang["embeddocument_minimise"] = "minimize";
+$lang["embeddocument_maximise"] = "maximize";
+
+$lang["embedslideshow_maximise"] = "+ maximize slideshow";
+$lang["embedslideshow_maximise_option"] = "Maximize option?";
+$lang["embedslideshow_minimise"] = "&minus; minimize slideshow";

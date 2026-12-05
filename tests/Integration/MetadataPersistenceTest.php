@@ -316,6 +316,7 @@ it('renders the metadata edit control with its required marker, number input and
     ]);
     $photo = $fixtures->resource(1, 0);
     $document = $fixtures->resource(2, 0);
+    $fixtures->field('Catalogue keywords ' . $id, 1, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST);
     $field = $fixtures->field('Catalogue number ' . $id, 1);
     $help = 'Enter the numeric catalogue reference.';
     $columns = array_intersect_key(get_resource_type_field_columns(), array_fill_keys([
@@ -329,16 +330,37 @@ it('renders the metadata edit control with its required marker, number input and
     $fixtures->onCleanup($server->close(...));
     $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
     $headers = $server->sessionHeaders($session);
-    $edit = static function (int $resource) use ($server, $headers): DOMXPath {
+    $edit = static function (int $resource, bool $expect_number = false) use (
+        $server,
+        $headers,
+        $field,
+    ): Dom\XPath | DOMXPath {
         $response = $server->request('/pages/edit.php?ref=' . $resource, headers: $headers);
         expect($response['status'])->toBe(200);
-        $page = new DOMDocument();
-        $page->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-
-        return new DOMXPath($page);
+        if ($expect_number) {
+            expect(preg_match('/<input\b[^>]*\sname="field_' . $field . '"[^>]*>/i', $response['body'], $input_markup))
+                ->toBe(1, "The edit page did not return an input for metadata field {$field}.");
+            expect(preg_match_all('/\stype\s*=/i', $input_markup[0]))
+                ->toBe(1, "Metadata field {$field} must have exactly one type attribute.");
+        }
+        if (class_exists(Dom\HTMLDocument::class)) {
+            $page = Dom\HTMLDocument::createFromString($response['body'], LIBXML_NOERROR | Dom\HTML_NO_DEFAULT_NS);
+            $xpath = new Dom\XPath($page);
+        } else {
+            // The legacy parser can treat closing tags in JavaScript strings as HTML.
+            $html = preg_replace('~(<script\b[^>]*>).*?(</script\s*>)~is', '$1$2', $response['body']);
+            $page = new DOMDocument();
+            $page->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new DOMXPath($page);
+        }
+        expect($xpath->evaluate('count(//form[@id="mainform"])'))
+            ->toBe(1.0, 'The response did not contain a parsed edit form.');
+        return $xpath;
     };
     $input = '//form[@id="mainform"]//input[@name="field_' . $field . '"]';
-    $xpath = $edit($photo);
+    $xpath = $edit($photo, expect_number: true);
+    expect($xpath->evaluate('count(' . $input . ')'))
+        ->toBe(1.0, "Metadata field {$field} was in the response but was not found in the parsed edit form.");
     expect($xpath->evaluate('string(' . $input . '/@type)'))->toBe('number');
     expect($xpath->evaluate('normalize-space(//label[@for="field_' . $field . '"]/sup)'))->toBe('*');
     expect($xpath->evaluate('normalize-space(//div[@id="help_' . $field . '"])'))->toBe($help);

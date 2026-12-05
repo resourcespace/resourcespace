@@ -182,6 +182,65 @@ final class IntegrationFixtures
     }
 
     /**
+     * Set a built-in feature's availability for this process and subsequent HTTP requests.
+     * Restore its saved settings (including edits made through its settings page) on cleanup.
+     *
+     * @param string $name Core feature identifier.
+     * @param bool $enabled Whether to enable the feature for all groups.
+     * @return void
+     */
+    public function coreFeature(string $name, bool $enabled = true): void
+    {
+        if (!isset(CORE_FEATURES[$name])) {
+            throw new RuntimeException('Unknown core feature ' . $name . '.');
+        }
+
+        $switch = 'core_feature_' . $name;
+        $overrides = ps_query(
+            'SELECT usergroup, `value` FROM user_preferences WHERE user IS NULL AND usergroup IS NOT NULL AND parameter = ?',
+            ['s', $switch]
+        );
+        if ($overrides !== []) {
+            $this->onCleanup(static function () use ($switch, $overrides): void {
+                foreach ($overrides as $row) {
+                    set_usergroup_config_option((int) $row['usergroup'], $switch, $row['value']);
+                }
+            });
+            ps_query(
+                'DELETE FROM user_preferences WHERE user IS NULL AND usergroup IS NOT NULL AND parameter = ?',
+                ['s', $switch]
+            );
+            clear_query_cache('preferences');
+        }
+        foreach ([$switch, $switch . '_options'] as $setting) {
+            $stored = get_config_option([], $setting, $previous);
+            $had_global = array_key_exists($setting, $GLOBALS);
+            $runtime_value = $GLOBALS[$setting] ?? null;
+            $this->onCleanup(static function () use ($setting, $stored, $previous, $had_global, $runtime_value): void {
+                if ($stored) {
+                    set_config_option(null, $setting, $previous);
+                } else {
+                    ps_query(
+                        'DELETE FROM user_preferences WHERE user IS NULL AND usergroup IS NULL AND parameter = ?',
+                        ['s', $setting]
+                    );
+                    clear_query_cache('preferences');
+                }
+                if ($had_global) {
+                    $GLOBALS[$setting] = $runtime_value;
+                } else {
+                    unset($GLOBALS[$setting]);
+                }
+            });
+        }
+
+        if (!set_config_option(null, $switch, (int) $enabled)) {
+            throw new RuntimeException('Could not configure test feature ' . $name . '.');
+        }
+        $GLOBALS[$switch] = $enabled;
+    }
+
+    /**
      * Register cleanup for a fixture outside the standard resource, collection, field and user types.
      *
      * @param Closure(): mixed $cleanup Removes the fixture before its parent records are deleted.

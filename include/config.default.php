@@ -149,16 +149,29 @@ $system_config_hide = array();
 // disables SQL transaction logging.
 $system_read_only = false;
 
+// Optional features managed in Admin > System > System configuration.
+$core_feature_conditional_terms = false;
+$core_feature_cookies_notification = false;
+$core_feature_csv_upload = false;
+$core_feature_embeddocument = false;
+$core_feature_embedslideshow = false;
+$core_feature_embedvideo = false;
+$core_feature_lightbox_preview = true;
+$core_feature_propose_changes = false;
+$core_feature_rse_search_notifications = true;
+$core_feature_rse_version = true;
+$core_feature_rse_workflow = true;
+$core_feature_track_field_history = false;
+$core_feature_transform = true;
+$core_feature_video_timestamp_links = false;
+
+foreach (CORE_FEATURES as $feature_name => $feature_priority) {
+    ${'core_feature_' . $feature_name . '_priority'} = $feature_priority;
+}
+unset($feature_name, $feature_priority);
+
 // List of active plugins, enabled by default and cannot be disabled in the UI.
-$plugins = array(
-    'transform',
-    'rse_version',
-    'lightbox_preview',
-    'rse_search_notifications',
-    'rse_workflow',
-    'licensemanager',
-    'consentmanager'
-);
+$plugins = ['licensemanager', 'consentmanager'];
 
 // Optional list of plugins that cannot be enabled through the UI. Can be useful to lock down system for hosting
 // situations
@@ -426,7 +439,7 @@ $recent_link = true;
 $view_new_material = false;
 
 // Display Help and Advice link in the top navigation
-$help_link = true;
+$help_link = false;
 
 // Display Search Results link in top navigation
 $search_results_link = false;
@@ -862,9 +875,6 @@ $country_search = false;
 // Resource ID search blank in right nav? (probably only needed if $config_search_for_number is set to true)
 $resourceid_simple_search = false;
 
-// Enable date option on simple search bar
-$simple_search_date = true;
-
 // For recent_link and view_new_material, and use_recent_as_home, the quantity of resources to return.
 $recent_search_quantity = 1000;
 
@@ -884,10 +894,6 @@ $advanced_search_contributed_by = true;
 
 // Show Media section on Advanced Search
 $advanced_search_media_section = true;
-
-// Simple search even more simple Set to 'true' to make the simple search bar more basic, with just the single search
-// box.
-$basic_simple_search = false;
 
 // Hide the resource type selector on the simple search and advanced search pages
 $hide_search_resource_types = false;
@@ -3659,3 +3665,107 @@ $staticsync_prefer_embedded_title = true;
 
 // Do we allow deletion of files located in $syncdir through the UI?
 $staticsync_allow_syncdir_deletion = false;
+
+// Download terms
+$conditional_terms_field = 0;
+$conditional_terms_value = "";
+
+$conditional_terms_fieldvars = ['conditional_terms_field'];
+
+// Cookie consent
+$cookies_notification_allow_using_site_on_no_feedback = false;
+
+// Embeds. A resource type of zero allows all eligible resource types.
+$embeddocument_resourcetype = 0;
+
+$embedslideshow_max_size = 1000;
+$embedslideshow_min_size = 100;
+$embedslideshow_textfield = false;
+$embedslideshow_resourcedatatextfield = "";
+$embedslideshow_dynamic_size = false;
+
+$embedvideo_resourcetype = 0;
+
+// Metadata change proposals
+$propose_changes_always_allow = false;
+$propose_changes_allow_open = true;
+$propose_changes_notify_admin = true;
+$propose_changes_notify_contributor = false;
+$propose_changes_notify_addresses = [];
+$actions_propose_changes = false;
+
+// Watched searches
+$search_notification_max_thumbnails = 3;
+$only_show_changes = false;
+
+// Version control
+$rse_version_override_groups = [];
+
+// Field edit history
+$track_fields = [];
+
+// Image tools
+$cropper_default_target_format = 'JPG';
+$cropper_allowed_extensions = ['TIF', 'TIFF', 'JPG', 'JPEG', 'PNG', 'GIF', 'BMP', 'PSD'];
+$cropper_formatarray = ['TIF', 'JPEG', 'JPG', 'PNG'];
+$cropper_cropsize = 'pre';
+$cropper_use_filename_as_title = false;
+$cropper_allow_scale_up = true; // if false, scaling parameters that would result in enlargement are ignored
+$cropper_rotation = true; // if true, enables flipping and rotation of images
+$cropper_transform_original = false;
+$cropper_use_repage = true;
+$cropper_jpeg_rgb = true; // when creating a jpeg, make sure it is RGB
+$cropper_enable_batch = false; // enable batch transform of collections
+$cropper_enable_alternative_files = true;
+$cropper_enable_replace_slideshow = true;
+$cropper_restricteduse_groups = [];
+$cropper_resolutions = [];
+$cropper_quality_select = false;
+$cropper_srgb_option = false;
+$use_system_icc_profile_config = false;
+$cropper_preset_sizes = [
+    "Facebook"  => [
+        "Profile Photo"             => "180x180",
+        "Cover Photo"               => "851x315",
+        "Feed post"                 => "1200x630",
+        "Story"                     => "1080x1920",
+        "Fundraiser image"          => "800x300",
+        "Facebook ad"               => "1080x1080",
+        "Carousel"                  => "1200x1200",
+    ],
+    "X"  => [
+        "Profile Photo" => "400x400",
+        "Header Photo" => "1500x500",
+        "Image from a post with shared link" => "1200x628",
+        "Post sharing a single image" => "1080x1080",
+    ],
+    "Instagram"  => [
+        "Profile Picture" => "320x320",
+        "Photo Thumbnails" => "161x161",
+        "Photo Size (Instagram App)" => "1080x1080",
+        "Instagram Stories" => "1080x1920",
+    ],
+    "LinkedIn"  => [
+        "Personal Profile Image" => "400x400",
+        "Personal Background Image" => "1584x396",
+        "Company Logo Image" => "300x300",
+        "Company Main Image" => "1128x191",
+        "Shared Link" => "1200x627",
+        "Shared Image" => "1200x627",
+        "Life Tab: Main Image" => "1128x376",
+    ],
+    "Pinterest"  => [
+        "Profile Picture" => "165x165",
+        "Pins (main page)" => "236",
+        "Pins (on board)" => "236",
+        "Pins (expanded)" => "600x900",
+        "Pin Board (large thumbnail)" => "222x150",
+        "Pin Board (smaller thumbnail)" => "55x55",
+    ],
+    "YouTube"  => [
+        "Channel Profile Image" => "800x800",
+        "Channel Cover Art" => "2560x1440",
+        "Channel cover: Safe area for logos and text" => "1235x338",
+        "Video Uploads" => "1280x720",
+    ],
+];

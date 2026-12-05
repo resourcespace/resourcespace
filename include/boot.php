@@ -274,7 +274,8 @@ $legacy_plugins = $plugins; # Make a copy of plugins activated via config.php
 # Check that manually (via config.php) activated plugins are included in the plugins table.
 foreach ($plugins as $plugin_name) {
     if (
-        get_plugin_path($plugin_name) !== false
+        !isset(CORE_FEATURES[$plugin_name])
+        && get_plugin_path($plugin_name) !== false
         && ps_value("SELECT inst_version AS value FROM plugins WHERE name=?", array("s",$plugin_name), '', "plugins") == ''
     ) {
             # Installed plugin isn't marked as installed in the DB.  Update it now.
@@ -302,14 +303,11 @@ foreach ($plugins as $plugin_name) {
     }
 }
 # Need verbatim queries for this query
-$active_plugins = get_active_plugins();
+$active_plugins = get_active_extensions();
 
-$active_yaml = array();
 $plugins = [];
 foreach ($active_plugins as $plugin) {
-    $py = get_plugin_yaml($plugin['name'], false);
-    $active_yaml[] = $py;
-    if (plugin_enabled_for_group($plugin['enabled_groups'], (bool) $py['disable_group_select'], null)) {
+    if (extension_enabled_for_group($plugin, null)) {
         $plugins[] = $plugin['name'];
     }
 }
@@ -317,14 +315,24 @@ foreach ($active_plugins as $plugin) {
 for ($n = count($active_plugins) - 1; $n >= 0; $n--) {
     $plugin = $active_plugins[$n];
     # Check group access && YAML, only enable for global access at this point
-    $py = get_plugin_yaml($plugin["name"], false);
-    if (plugin_enabled_for_group($plugin['enabled_groups'], (bool) $py['disable_group_select'], null)) {
+    if (extension_enabled_for_group($plugin, null)) {
         include_plugin_config($plugin['name'], $plugin['config'], $plugin['config_json']);
     }
 }
 
+// Use the installation's existing watermark layout as the default for the editable controls.
+$watermark_single_image_enabled ??= isset($watermark_single_image);
+$watermark_single_image_scale ??= $watermark_single_image['scale'] ?? 40;
+$watermark_single_image_position ??= $watermark_single_image['position'] ?? 'Center';
+
 // Load system wide config options from database and then store them to distinguish between the system wide and user preference
 process_config_options(array());
+if ($watermark_single_image_enabled) {
+    $watermark_single_image['scale'] = $watermark_single_image_scale;
+    $watermark_single_image['position'] = $watermark_single_image_position;
+} else {
+    unset($watermark_single_image);
+}
 $system_wide_config_options = get_defined_vars();
 
 # Include the appropriate language file

@@ -118,8 +118,7 @@ if ($editing && !$editexternalurl) {
             $links_trail = array(
                 array(
                     'title' => $lang["teamcentre"],
-                    'href'  => $baseurl_short . "pages/team/team_home.php",
-                    'menu' =>  true
+                    'href'  => $baseurl_short . "pages/team/team_home.php"
                 ),
                 array(
                     'title' => $lang["manage_external_shares"],
@@ -284,6 +283,10 @@ if ($editing && !$editexternalurl) {
                                 <input class="URLDisplay" type="text" value="<?php echo generateURL($baseurl, $url_params); ?>">
                             </p>
                             <?php
+                            if (is_string($generated_access_key)) {
+                                include_once dirname(__DIR__) . '/include/embed_functions.php';
+                                render_resource_embed_code((int) $ref, $generated_access_key, (int) $access);
+                            }
                         } else {
                             ?>
                             <div class="PageInformal"><?php echo escape($lang['error_generating_access_key']); ?></div>

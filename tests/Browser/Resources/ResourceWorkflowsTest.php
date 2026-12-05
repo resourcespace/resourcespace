@@ -338,3 +338,48 @@ test('conditional metadata controls follow checkbox changes on the resource edit
     $reader->page()->locator($selectors[0])->waitFor(['state' => 'hidden']);
     $reader->page()->locator($selectors[1])->waitFor(['state' => 'hidden']);
 });
+
+test('opens and clears a category tree and honours parent and child selection settings', function () use (&$fixtures): void {
+    setTestConfiguration('$category_tree_open = false; $category_tree_add_parents = true; $category_tree_remove_children = false;');
+    $resource = $fixtures->resource(1, 0);
+    $field = $fixtures->field('Catalogue categories ' . generateRandomTestID(8), 1, FIELD_TYPE_CATEGORY_TREE);
+    $parent = set_node(null, $field, 'Transport', null, 1);
+    $child = set_node(null, $field, 'Bicycle', $parent, 1);
+    $page = $this->loginAsAdmin();
+    $browser = new BrowserPage($page);
+    $box = ".Question:has(#tree_{$field})";
+    $tree = "#tree_" . $field;
+    $toggle = $box . ' a[onclick*="style.display"]';
+    $browser->openAndWaitFor($this->browserUrl('/pages/edit.php?ref=' . $resource), $toggle);
+    $page->page()->locator($tree)->waitFor(['state' => 'hidden']);
+    $page->click($toggle)->assertVisible($tree);
+    $page->click($tree . ' li[id="' . $parent . '"] > i.jstree-ocl');
+    $page->click($tree . ' a[id="' . $child . '_anchor"]');
+    $page->assertPresent("#nodes_" . $parent)->assertPresent("#nodes_" . $child);
+    $page->click($tree . ' a[id="' . $parent . '_anchor"]');
+    $page->assertNotPresent("#nodes_" . $parent)->assertPresent("#nodes_" . $child);
+    $page->click($toggle);
+    $page->page()->locator($tree)->waitFor(['state' => 'hidden']);
+    $page->click($toggle)->assertVisible($tree);
+    $page->script('window.confirm = () => true');
+    $page->click($box . ' a[onclick*="clearCategoryTree"]');
+    $page->assertNotPresent("#nodes_" . $parent)->assertNotPresent("#nodes_" . $child);
+});
+
+test('copies metadata from the supplied resource ID and saves it on the edited resource', function () use (&$fixtures): void {
+    $title = 'Copied title ' . generateRandomTestID(8);
+    $field = (int) $GLOBALS['view_title_field'];
+    $source = $fixtures->resource(1, 0);
+    $target = $fixtures->resource(1, 0);
+    $errors = [];
+    expect(update_field($source, $field, $title, $errors))->toBeTrue();
+    $page = $this->loginAsAdmin();
+    $browser = new BrowserPage($page);
+    $browser->openAndWaitFor($this->browserUrl('/pages/edit.php?ref=' . $target), '#copyfrom');
+    $page->fill('#copyfrom', (string) $source);
+    $browser->click('#copyfromsubmit')->waitForAjax();
+    $page->assertValue("input[name=field_{$field}]", $title);
+    (new EditPage($page))->refineMetadataSaveAndNext()->waitForAjax();
+    expect(get_data_by_field($target, $field))->toBe($title)
+        ->and(get_data_by_field($source, $field))->toBe($title);
+});

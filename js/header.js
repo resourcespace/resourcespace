@@ -467,8 +467,32 @@ ResourceSpace.Modules.Header = (() => {
     }
 
     const nav = header?.querySelector('nav.primary-navigation');
-    const list = nav?.querySelector(':scope > ul');
+    let list = nav?.querySelector(':scope > ul');
     let panel = nav?.querySelector('ul.menu-panel');
+
+    let navigationRequest;
+
+    function reloadNavigation() {
+        const menus = header?.querySelectorAll('nav.primary-navigation');
+        if (menus?.length !== 2) return;
+
+        navigationRequest?.abort();
+        navigationRequest = jQuery.get(baseurl_short + 'pages/ajax/reload_navigation.php', {ajax: true}, (html) => {
+            const fragment = new DOMParser().parseFromString(html, 'text/html');
+            const updated = fragment.querySelectorAll('body > nav.primary-navigation');
+            if (updated.length !== menus.length) return;
+
+            for (const [index, menu] of menus.entries()) {
+                if (menu.querySelector('[data-menu-trigger][aria-expanded="true"]')) {
+                    ResourceSpace.Modules.MenuOverlay.closeOpenMenu();
+                }
+                menu.replaceChildren(...updated[index].children);
+            }
+            list = nav.querySelector(':scope > ul');
+            panel = nav.querySelector('ul.menu-panel');
+            handlePrimaryNavigationOverflow();
+        }, 'html');
+    }
 
     function handlePrimaryNavigationOverflow() {
         // Add the missing <li class="menu-overflow"><ul class="menu-panel" data-menu-panel role="menu" hidden></ul></li>
@@ -634,6 +658,7 @@ ResourceSpace.Modules.Header = (() => {
         closeSearchPanel,
         init: init,
         reloadSearchBar: reloadSearchBar,
+        reloadNavigation,
         closeAdminMenu: closeAdminMenu,
     };
 })();

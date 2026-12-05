@@ -140,7 +140,7 @@ test('Upload here preserves advanced search values through upload', function (bo
     'upload then edit' => [true],
 ]);
 
-test('Upload here adds resources to the viewed collection', function (bool $upload_then_edit): void {
+test('Upload here adds resources to the viewed collection', function (bool $upload_then_edit, string $entry): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     ResourceSpaceTestEnvironment::setUpDefaultTestUser();
 
@@ -201,14 +201,40 @@ test('Upload here adds resources to the viewed collection', function (bool $uplo
             ->assertSeeIn('#CentralSpace .resource-card-title', $existing_title)
             ->assertVisible('#CentralSpace .InpageNavLeftBlock button:text-is("Upload here")');
 
-        $upload_handler = $page->script(<<<'JS'
-            document.querySelector('#CentralSpace .InpageNavLeftBlock button[onclick*="upload_here="]')
-                ?.getAttribute('onclick') ?? ''
-        JS);
-        $expected_endpoint = $upload_then_edit ? '/pages/upload_batch.php' : '/pages/edit.php';
-        expect($upload_handler)->toContain($expected_endpoint);
+        if ($entry === 'actions') {
+            $menu = "select.collectionactions[data-col-id='{$collection}']";
+            $page->openAndWaitFor(
+                generateURL($this->browserUrl('/pages/collection_manage.php'), ['find' => $test_id]),
+                $menu
+            );
+            $page->page()->locator($menu)->hover();
+            $page->page()->locator($menu . ' option[value=upload_collection]')->waitFor(['state' => 'attached']);
+            $page->select($menu, 'upload_collection');
+        } elseif ($entry === 'featured') {
+            $parent = create_collection($user, 'Upload folder ' . $test_id);
+            $collections[] = $parent;
+            foreach ([$parent => 0, $collection => $parent] as $child => $parent_ref) {
+                save_collection($child, ['featured_collections_changes' => [
+                    'update_parent' => $parent_ref,
+                    'force_featured_collection_type' => true,
+                ]]);
+            }
+            remove_resource_from_collection($existing_resource, $collection);
+            expect(get_collection_resources($collection))->toBeEmpty();
+            $tile = "a.FeaturedSimpleTile[href*='parent={$collection}']";
+            $page->openAndWaitFor($this->browserUrl("/pages/collections_featured.php?parent={$parent}"), $tile)
+                ->click($tile)->waitForAjax()
+                ->click('.featured-collection-action-tile:has(.icon-upload)');
+        } else {
+            $upload_handler = $page->script(<<<'JS'
+                document.querySelector('#CentralSpace .InpageNavLeftBlock button[onclick*="upload_here="]')
+                    ?.getAttribute('onclick') ?? ''
+            JS);
+            $expected_endpoint = $upload_then_edit ? '/pages/upload_batch.php' : '/pages/edit.php';
+            expect($upload_handler)->toContain($expected_endpoint);
+            $page->click('#CentralSpace .InpageNavLeftBlock button:text-is("Upload here")');
+        }
         $page
-            ->click('#CentralSpace .InpageNavLeftBlock button:text-is("Upload here")')
             ->waitForAjax()
             ->assertQueryStringHas('collection_add', (string) $collection);
 
@@ -238,14 +264,16 @@ test('Upload here adds resources to the viewed collection', function (bool $uplo
         $resource = $this->expectResourceIdByNodeName($title);
         $resources[] = $resource;
         expect(array_map('intval', get_collection_resources($collection)))
-            ->toEqualCanonicalizing([$existing_resource, $resource]);
+            ->toEqualCanonicalizing($entry === 'featured' ? [$resource] : [$existing_resource, $resource]);
         expect(get_collection_resources($other_collection))->toBe([]);
 
         $page
             ->navigate($this->browserUrl("/pages/search.php?search=!collection{$collection}"))
             ->waitForAjax()
-            ->assertSeeIn('#CentralSpace .resource-card-title', $title)
-            ->assertSeeIn('#CentralSpace .resource-card-title', $existing_title);
+            ->assertSeeIn('#CentralSpace .resource-card-title', $title);
+        if ($entry !== 'featured') {
+            $page->assertSeeIn('#CentralSpace .resource-card-title', $existing_title);
+        }
     } finally {
         setTestConfiguration('');
         clear_resource_data($template);
@@ -272,8 +300,10 @@ test('Upload here adds resources to the viewed collection', function (bool $uplo
         }
     }
 })->with([
-    'edit then upload' => [false],
-    'upload then edit' => [true],
+    'edit then upload' => [false, 'button'],
+    'upload then edit' => [true, 'button'],
+    'collection Actions menu' => [true, 'actions'],
+    'empty featured collection upload tile' => [true, 'featured'],
 ]);
 
 test('Upload here inherits metadata from a smart collection', function (bool $upload_then_edit): void {

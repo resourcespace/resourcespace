@@ -96,6 +96,15 @@ Do not modify installation-specific `include/config.php` or runtime data as a su
   installs; do not rely on manual SQL, reinstalling, or overwriting site-specific settings.
 - Inspect `include/config.default.php` and nearby configuration handling before adding a setting.
   Supply safe defaults and preserve existing installations' behaviour unless explicitly changing it.
+- Use autosaving checkboxes for configuration options that turn a feature on or off. Use a
+  selector for named modes or when a group can also inherit its setting.
+- Place each System Configuration option in the existing category for its function. When an
+  option only applies in a particular state of another setting, declare that dependency with
+  `config_with_parent($definition, 'parent_setting')`. Pass `false` as the third argument
+  when the parent must be off. For nested options, link each one to its immediate parent.
+  The shared renderer groups options beneath visible parents and hides them when inapplicable,
+  preserving their saved values. Check the runtime behaviour in each mode before assigning a
+  parent so options shared by multiple modes stay visible wherever they apply.
 
 ## PHP and file conventions
 
@@ -224,8 +233,34 @@ $resources = ps_query(
   the plugin's language files. Escape translated output for its rendering context.
 - Preserve accessible labels, keyboard operation, focus handling, and understandable error feedback.
   Verify changed UI in the actual full-page and modal contexts it supports.
+- For every visual UI change, check the affected component in both light and dark modes.
+  Use semantic theme tokens for text, surfaces, borders and focus indicators. Check each
+  foreground against the background it actually appears on, including a parent row or cell
+  whose background changes while a nested control has focus.
+- Check the affected default, hover, keyboard focus, selected, editing and error states in the
+  browser. Include labels, help text, icons and focus indicators. Require at least 4.5:1 contrast
+  for normal text and 3:1 for large text, meaningful icons and indicators against adjacent colours.
+  For contrast regressions, add a browser assertion that exercises the failing state and checks
+  the rendered colours. Use device appearance with dark-mode emulation when testing that setting.
 
 ## Development and verification
+
+### Review the finished change against existing behaviour
+
+Before handover, read the complete `svn diff`. Trace the changed behaviour from its normal entry
+point to the core function that defines it. Check other affected callers, including plugin hooks,
+APIs and background workers where relevant.
+
+When two paths should agree, use the established path to determine the expected result. For
+example, compare direct resource access with search results and report totals for the same user
+and resources. Include an ordinary case, an exception that grants access and a case that must
+remain denied. For paginated results, check both page contents and totals.
+
+For a bug fix, run the focused regression against the original code where practical. Confirm it
+fails for the reported reason and passes with the fix. If a check still fails, establish whether
+it also fails on the original code under equivalent conditions before describing it as pre-existing.
+
+### Run the relevant checks
 
 Run the Pest suites through Composer from the repository root. Browser tests use Pest's
 Playwright plugin. Follow [tests/AGENTS.md](tests/AGENTS.md) for suite layout, fixtures and runner flags.
@@ -275,10 +310,13 @@ Before handing back work:
 
 1. Review the diff for unrelated changes, secrets, debugging output, unsafe SQL/output, and accidental
    generated/runtime files. Preserve the user's existing changes.
+   Resolve material findings from the diff review and state any remaining verification gap that
+   affects confidence in the change.
 2. Check compatibility, upgrade behaviour, hooks, permissions, configuration, and localisation for
    the paths affected by the task.
 3. Run applicable checks; record exact commands, outcomes, and any unverified behaviour or blocker.
    Do not present unavailable or unrun checks as passing.
+   For visual UI changes, report which appearance modes and interaction states were verified.
 4. Summarise the resulting behaviour, why it changed, and material limitations. Document configuration
    or user-facing changes when needed. Do not commit, publish, or deploy unless requested.
 

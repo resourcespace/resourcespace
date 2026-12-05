@@ -242,3 +242,39 @@ it('renders the annotation control only for enabled and eligible resource views'
     $fixtures->onCleanup(static fn () => delete_resource_access_key($resource, $key));
     $has_control($server->request($path . '&k=' . urlencode($key), headers: $server->sessionHeaders('')), false);
 });
+
+it('downloads the resource annotation text as a PDF from the View tools menu', function () use (&$fixtures): void {
+    $resource = $fixtures->resource(1, 0, file_extension: 'jpg');
+    expect(copy(testFixture('Images/image_1.jpg'), get_resource_path($resource, true, '', true, 'jpg')))->toBeTrue();
+    $field = $fixtures->field('PDF keywords', 0, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST);
+    $GLOBALS['annotate_fields'] = [$field];
+    $tag = [];
+    expect(get_node(set_node(null, $field, 'Window detail', null, 10), $tag))->toBeTrue();
+    $annotation = createAnnotation([
+        'resource' => $resource, 'resource_type_field' => $field, 'tags' => [], 'text' => '',
+        'shapes' => [['type' => 'rect', 'geometry' => ['x' => 0.2, 'y' => 0.1, 'width' => 0.3, 'height' => 0.2]]],
+    ], []);
+    expect($annotation)->toBeGreaterThan(0)->and(addAnnotationNodes($annotation, [$tag]))->toBeTrue();
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'annotate_enabled' => true, 'annotate_fields' => [$field],
+        'annotate_exclude_restypes' => [], 'session_autologout' => false,
+    ]);
+    $headers = $server->signInFixtureUser($fixtures->user('pdfnotes' . generateRandomTestID(12), 3));
+    $view = $server->request('/pages/view.php?ref=' . $resource, headers: $headers);
+    $document = new DOMDocument();
+    $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $link = (new DOMXPath($document))->evaluate('string(//a[contains(@href,"annotate_pdf_config.php")]/@href)');
+    expect($link)->not->toBeEmpty();
+    $url = parse_url($link);
+    $config = $server->request($url['path'] . '?' . $url['query'], headers: $headers);
+    $form = LocalTestServer::hiddenFields($config['body'], '//form[@id="annotateform"]');
+    expect((int) $form['ref'])->toBe($resource);
+    $pdf = $server->request('/pages/annotate_pdf_gen.php', ['size' => 'a4', 'save' => '1'] + $form, $headers);
+    expect($pdf['status'])->toBe(200)->and($pdf['body'])->toStartWith('%PDF-');
+    $reader = new Symfony\Component\Process\Process(['pdftotext', '-', '-']);
+    $reader->setInput($pdf['body']);
+    $reader->mustRun();
+    expect($reader->getOutput())->toContain('Window detail');
+});

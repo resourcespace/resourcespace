@@ -30,7 +30,13 @@ if ($text == $defaulttext && ($language != $defaultlanguage)) {
             echo strip_tags_and_attributes(str_replace("[ver]", str_replace("SVN", "", $productversion), get_site_text('home', 'welcometitle', $language, $text_usergroup)));
             ?>
         </b></h1>
-        <p><?php echo strip_tags_and_attributes(get_site_text('home', 'welcometext', $language, $text_usergroup), ['a'], ['href']); ?></p>
+        <div class="welcome-text-content">
+            <?php echo strip_tags_and_attributes(
+                get_site_text('home', 'welcometext', $language, $text_usergroup),
+                ['a'],
+                ['href']
+            ); ?>
+        </div>
     </div>
     <div class="BasicsBoxRight" style="margin-top:0px;">
         <div class="FloatingPreviewContainer">

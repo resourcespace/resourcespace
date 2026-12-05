@@ -3,11 +3,14 @@
 const MCP_REPORT_MAX_RESOURCES = 10000;
 
 /** Validate inclusive event dates and return a parameterised restriction on the log event date. */
-function mcp_event_dates(array $args): PreparedStatementQuery
+function mcp_event_dates(array $args, string $column = 'r.date'): PreparedStatementQuery
 {
     require_once __DIR__ . '/log_functions.php';
     $from = $args['date_from'] ?? '';
     $to = $args['date_to'] ?? '';
+    if (($args['date_from'] ?? null) === '' || ($args['date_to'] ?? null) === '') {
+        throw new DomainException('Use YYYY-MM-DD for event dates.');
+    }
     foreach ([$from, $to] as $date) {
         if ($date !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) || !validateDatetime($date, 'Y-m-d'))) {
             throw new DomainException('Use YYYY-MM-DD for event dates.');
@@ -16,7 +19,7 @@ function mcp_event_dates(array $args): PreparedStatementQuery
     if ($from !== '' && $to !== '' && $from > $to) {
         throw new DomainException('The end date precedes the start date.');
     }
-    return log_date_condition('r.date', ['from' => $from, 'to' => $to]);
+    return log_date_condition($column, ['from' => $from, 'to' => $to]);
 }
 
 /**
@@ -50,20 +53,20 @@ function mcp_report_population(array $args, bool $metadata_dates, bool $count_on
         $result = mcp_native_search($query, (string) ($type ?: ''), 'resourceid', $state, 0, 1, 'asc');
         return (int) $result['total'];
     }
-    for ($offset = 0; $offset < MCP_REPORT_MAX_RESOURCES; $offset += 250) {
-        $result = mcp_native_search($query, (string) ($type ?: ''), 'resourceid', $state, $offset, 250, 'asc');
-        if ($result['total'] > MCP_REPORT_MAX_RESOURCES) {
-            throw new DomainException('Narrow the report search or resource type. The report limit is 10000 matching resources.');
-        }
+    for ($offset = 0; ; $offset += 250) {
+        $result = mcp_native_search($query, (string) ($type ?: ''), 'resourceid', $state, $offset, 250, 'asc', check_each_resource: true);
         // Seed the native access cache's resource data for rows without custom access joins.
         get_resource_data_batch(array_column($result['data'], 'ref'));
         foreach ($result['data'] as $row) {
             resource_type_config_override($row['resource_type']);
-            $access = (int) get_resource_access($row);
+            $access = (int) get_resource_access($row['ref']);
             if (checkperm('T' . $row['resource_type']) || !in_array($access, [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)) {
                 continue;
             }
             $id = (int) $row['ref'];
+            if (count($population) >= MCP_REPORT_MAX_RESOURCES && !isset($population[$id])) {
+                throw new DomainException('Narrow the report search or resource type. The report limit is 10000 matching resources.');
+            }
             $population[$id] = [
                 'ref' => $id, 'resource_type' => (int) $row['resource_type'], 'workflow_state' => (int) $row['archive'],
                 'file_extension' => $row['file_extension'], 'creation_month' => substr((string) $row['creation_date'], 0, 7),
@@ -95,6 +98,26 @@ function mcp_field_report(string $name, array $args, array $population): array
         ) {
             $refs[] = $id;
         }
+    }
+    if ($name === 'get_field_value_counts' && ($args['usage'] ?? '') === 'unused') {
+        if (!$entry['options_available']) {
+            throw new DomainException('Select a visible field with a discoverable option list.');
+        }
+        $where = '';
+        $params = ['i', $field];
+        if ($refs) {
+            $where = ' AND NOT EXISTS (SELECT 1 FROM resource_node rn WHERE rn.node = n.ref AND rn.resource IN ('
+                . ps_param_insert(count($refs)) . '))';
+            $params = array_merge($params, ps_param_fill($refs, 'i'));
+        }
+        $query = new PreparedStatementQuery("SELECT n.ref AS node, n.parent, n.name AS value, 0 AS resources
+            FROM node n WHERE n.resource_type_field = ? AND n.active = 1 {$where} ORDER BY n.name, n.ref", $params);
+        $page = sql_limit_with_total_count($query, $args['limit'] ?? 25, $args['offset'] ?? 0);
+        foreach ($page['data'] as &$value) {
+            $value['value'] = i18n_get_translated($value['value']);
+            $value['resources'] = 0;
+        }
+        return mcp_result(['field' => $field, 'values' => $page['data'], 'total' => $page['total']]);
     }
     $values = [];
     $populated = $distinct = 0;

@@ -952,6 +952,12 @@ function send_mail($email, $subject, $message, $from = "", $reply_to = "", $html
     global $email_footer, $userref, $email_rate_limit, $lang, $useremail_rate_limit_active;
 
     if (defined("RS_TEST_MODE")) {
+        // Tests may capture composed messages in a private, pre-created temporary file.
+        $outbox = $GLOBALS['rs_test_mail_outbox'] ?? null;
+        if (is_string($outbox) && is_file($outbox)) {
+            $record = json_encode(compact('email', 'subject', 'message', 'html_template', 'templatevars'), JSON_THROW_ON_ERROR);
+            return file_put_contents($outbox, $record . PHP_EOL, FILE_APPEND | LOCK_EX) !== false;
+        }
         return false;
     }
 
@@ -4398,8 +4404,13 @@ function pluginname(): string
     $url = str_replace("\\", "/", $_SERVER["PHP_SELF"]); // To work with Windows command line scripts
     $urlparts = explode("/", $url);
 
-    if (array_search('plugins', $urlparts) !== false && isset($urlparts[array_search('plugins', $urlparts) + 1])) {
-        return $urlparts[array_search('plugins', $urlparts) + 1];
+    $index = array_search('plugins', $urlparts, true);
+    if ($index !== false && isset($urlparts[$index + 1])) {
+        return $urlparts[$index + 1];
+    }
+    $index = array_search('pages', $urlparts, true);
+    if ($index !== false && isset($urlparts[$index + 1], CORE_FEATURES[$urlparts[$index + 1]])) {
+        return $urlparts[$index + 1];
     }
 
     return "";

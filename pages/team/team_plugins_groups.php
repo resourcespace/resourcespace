@@ -12,6 +12,9 @@ if (!checkperm("a")) {
 }
 
 $plugin = getval("plugin", "");
+if (isset(CORE_FEATURES[$plugin])) {
+    redirect(core_feature_config_url($plugin));
+}
 $py = get_plugin_yaml($plugin, false);
 if ($py['disable_group_select']) {
     $error = $lang['plugins-disabled-plugin-message'];

@@ -11,7 +11,6 @@ if (isset($anonymous_login) && ($anonymous_login == $username)) {
     die('Permission denied!');
 }
 
-$enable_disable_options = array($lang['userpreference_disable_option'], $lang['userpreference_enable_option']);
 
 include "../../include/header.php";
 ?>
@@ -26,7 +25,7 @@ include "../../include/header.php";
         <?php
         // Retina mode
         $page_def[] = config_add_html('<h2 class="CollapsibleSectionHead">' . $lang['resultsdisplay'] . '</h2><div id="UserPreferenceResultsDisplaySection" class="CollapsibleSection">');
-        $page_def[] = config_add_boolean_select('retina_mode', $lang['retina_mode'], $enable_disable_options, 300, '', true);
+        $page_def[] = config_add_boolean_select('retina_mode', $lang['retina_mode'], title: '', autosave: true, checkbox: true);
 
         // Result display section
         $all_field_info = get_fields_for_search_display(array_unique(array_merge(
@@ -131,18 +130,17 @@ include "../../include/header.php";
             true
         );
 
-        $page_def[] = config_add_boolean_select('resource_view_modal', $lang['userpreference_resource_view_modal_label'], $enable_disable_options, 300, '', true);
+        $page_def[] = config_add_boolean_select('resource_view_modal', $lang['userpreference_resource_view_modal_label'], title: '', autosave: true, checkbox: true);
         $page_def[] = config_add_html('</div>');
 
         // User interface section
         $page_def[] = config_add_html('<h2 class="CollapsibleSectionHead">' . $lang['userpreference_user_interface'] . '</h2><div id="UserPreferenceUserInterfaceSection" class="CollapsibleSection">');
         $page_def[] = config_add_single_select('thumbs_default', $lang['userpreference_thumbs_default_label'], array('show' => $lang['thumbnails_collection_bar'], 'actions' => $lang['minimal_collection_bar'], 'hide' => $lang['hide_collection_bar']), true, 300, '', true);
-        $page_def[] = config_add_boolean_select('basic_simple_search', $lang['userpreference_basic_simple_search_label'], $enable_disable_options, 300, '', true);
-        $page_def[] = config_add_boolean_select('hide_search_resource_types', $lang['userpreference_hide_search_resource_types'], $enable_disable_options, 300, '', true);
+        $page_def[] = config_add_boolean_select('hide_search_resource_types', $lang['userpreference_hide_search_resource_types'], title: '', autosave: true, checkbox: true);
         $page_def[] = config_add_single_select('upload_then_edit', $lang['upload_sequence'], array(true => $lang['upload_first_then_set_metadata'], false => $lang['set_metadata_then_upload']), true, 300, '', true, '', false, true);
-        $page_def[] = config_add_boolean_select('modal_default', $lang['userpreference_modal_default'], $enable_disable_options, 300, '', true);
-        $page_def[] = config_add_boolean_select('keyboard_navigation', $lang['userpreference_keyboard_navigation'], $enable_disable_options, 300, '', true);
-        $page_def[] = config_add_boolean_select('byte_prefix_mode_decimal', $lang['byte_prefix_mode_decimal'], $enable_disable_options, 300, '', true);
+        $page_def[] = config_add_boolean_select('modal_default', $lang['userpreference_modal_default'], title: '', autosave: true, checkbox: true);
+        $page_def[] = config_add_boolean_select('keyboard_navigation', $lang['userpreference_keyboard_navigation'], title: '', autosave: true, checkbox: true);
+        $page_def[] = config_add_boolean_select('byte_prefix_mode_decimal', $lang['byte_prefix_mode_decimal'], title: '', autosave: true, checkbox: true);
         $page_def[] = config_add_single_select(
             'user_local_timezone',
             $lang['systemconfig_user_local_timezone'],
@@ -171,45 +169,41 @@ include "../../include/header.php";
         $page_def[] = config_add_boolean_select(
             'high_contrast_mode',
             $lang['userpreference_high_contrast_mode'],
-            $enable_disable_options,
-            300,
-            '',
-            true,
-            null,
-            false,
-            '',
-            true
+            title: '',
+            autosave: true,
+            reload_page: true,
+            checkbox: true
         );
         $page_def[] = config_add_html('</div>');
 
         // Email section, only show if user has got an email address
         if ($useremail != "") {
             $page_def[] = config_add_html('<h2 class="CollapsibleSectionHead">' . $lang['email'] . '</h2><div id="UserPreferenceEmailSection" class="CollapsibleSection">');
-            $page_def[] = config_add_boolean_select('cc_me', $lang['userpreference_cc_me_label'], $enable_disable_options, 300, '', true);
-            $page_def[] = config_add_boolean_select('email_user_notifications', $lang['userpreference_email_me_label'], $enable_disable_options, 300, '', true);
-            $page_def[] = config_add_boolean_select('email_and_user_notifications', $lang['user_pref_email_and_user_notifications'], $enable_disable_options, 300, '', true);
+            $page_def[] = config_add_boolean_select('cc_me', $lang['userpreference_cc_me_label'], title: '', autosave: true, checkbox: true);
+            $page_def[] = config_add_boolean_select('email_user_notifications', $lang['userpreference_email_me_label'], title: '', autosave: true, checkbox: true);
+            $page_def[] = config_add_boolean_select('email_and_user_notifications', $lang['user_pref_email_and_user_notifications'], title: '', autosave: true, checkbox: true);
             if ($actions_on && $new_action_email_interval > 0) {
-                $page_def[] = config_add_boolean_select('user_pref_new_action_emails', $lang['user_pref_new_action_emails'], $enable_disable_options, 300, '', true);
+                $page_def[] = config_add_boolean_select('user_pref_new_action_emails', $lang['user_pref_new_action_emails'], title: '', autosave: true, checkbox: true);
             }
-            $page_def[] = config_add_boolean_select('user_pref_daily_digest', $lang['user_pref_daily_digest'], $enable_disable_options, 300, '', true);
-            $page_def[] = config_add_boolean_select('user_pref_inactive_digest', str_replace("[days]", (string)(int)$inactive_message_auto_digest_period, $lang['user_pref_inactive_digest']), $enable_disable_options, 300, '', true);
-            $page_def[] = config_add_boolean_select('user_pref_daily_digest_mark_read', $lang['user_pref_daily_digest_mark_read'], $enable_disable_options, 300, '', true);
+            $page_def[] = config_add_boolean_select('user_pref_daily_digest', $lang['user_pref_daily_digest'], title: '', autosave: true, checkbox: true);
+            $page_def[] = config_add_boolean_select('user_pref_inactive_digest', str_replace("[days]", (string)(int)$inactive_message_auto_digest_period, $lang['user_pref_inactive_digest']), title: '', autosave: true, checkbox: true);
+            $page_def[] = config_add_boolean_select('user_pref_daily_digest_mark_read', $lang['user_pref_daily_digest_mark_read'], title: '', autosave: true, checkbox: true);
             $page_def[] = config_add_html('</div>');
         }
 
         // System notifications section - used to disable system generated messages
         $page_def[] = config_add_html('<h2 class="CollapsibleSectionHead">' . $lang['mymessages'] . '</h2><div id="UserPreferenceMessageSection" class="CollapsibleSection">');
-        $page_def[] = config_add_boolean_select('user_pref_show_notifications', $lang['user_pref_show_notifications'], $enable_disable_options, 300, '', true);
-        $page_def[] = config_add_boolean_select('user_pref_resource_notifications', $lang['userpreference_resource_notifications'], $enable_disable_options, 300, '', true);
+        $page_def[] = config_add_boolean_select('user_pref_show_notifications', $lang['user_pref_show_notifications'], title: '', autosave: true, checkbox: true);
+        $page_def[] = config_add_boolean_select('user_pref_resource_notifications', $lang['userpreference_resource_notifications'], title: '', autosave: true, checkbox: true);
         if (checkperm("a")) {
-            $page_def[] = config_add_boolean_select('user_pref_system_management_notifications', $lang['userpreference_system_management_notifications'], $enable_disable_options, 300, '', true);
+            $page_def[] = config_add_boolean_select('user_pref_system_management_notifications', $lang['userpreference_system_management_notifications'], title: '', autosave: true, checkbox: true);
         }
 
         if (checkperm("u")) {
-            $page_def[] = config_add_boolean_select('user_pref_user_management_notifications', $lang['userpreference_user_management_notifications'], $enable_disable_options, 300, '', true);
+            $page_def[] = config_add_boolean_select('user_pref_user_management_notifications', $lang['userpreference_user_management_notifications'], title: '', autosave: true, checkbox: true);
         }
         if (checkperm("R")) {
-            $page_def[] = config_add_boolean_select('user_pref_resource_access_notifications', $lang['userpreference_resource_access_notifications'], $enable_disable_options, 300, '', true);
+            $page_def[] = config_add_boolean_select('user_pref_resource_access_notifications', $lang['userpreference_resource_access_notifications'], title: '', autosave: true, checkbox: true);
         }
         $page_def[] = "AFTER_MESSAGES_MARKER"; // Added so that hook add_user_preference_page_def can locate this position in array
         $page_def[] = config_add_html('</div>');
@@ -218,16 +212,11 @@ include "../../include/header.php";
         if ($actions_on) {
             $page_def[] = config_add_html('<h2 class="CollapsibleSectionHead">' . $lang['actions_myactions'] . '</h2><div id="UserPreferenceActionSection" class="CollapsibleSection">');
             if (checkperm("R")) {
-                $page_def[] = config_add_boolean_select('actions_resource_requests', $lang['actions_resource_requests'], $enable_disable_options, 300, '', true);
+                $page_def[] = config_add_boolean_select('actions_resource_requests', $lang['actions_resource_requests'], title: '', autosave: true, checkbox: true);
             }
             if (checkperm("u")) {
-                $statesjs = "if(jQuery(this).val()==1){
-                                jQuery('#question_actions_approve_groups').slideDown();
-                                }
-                            else {
-                                jQuery('#question_actions_approve_groups').slideUp();
-                                }";
-                $page_def[] = config_add_boolean_select('actions_account_requests', $lang['actions_account_requests'], $enable_disable_options, 300, '', true, $statesjs);
+                $statesjs = "jQuery('#question_actions_approve_hide_groups').toggle(this.checked);";
+                $page_def[] = config_add_boolean_select('actions_account_requests', $lang['actions_account_requests'], title: '', autosave: true, on_change_js: $statesjs, checkbox: true);
                 $page_def[] = config_add_checkbox_select('actions_approve_hide_groups', $lang['actions_approve_hide_groups'], get_usergroups(true, '', true), true, 300, 1, true, null, !$actions_account_requests);
             }
 
@@ -235,7 +224,7 @@ include "../../include/header.php";
             // Also only show this option if it is disabled
             get_config_option(['user' => $userref, 'usergroup' => $usergroup], 'actions_resource_review', $legacy_resource_review, true);
             if (!$legacy_resource_review) {
-                $page_def[] = config_add_boolean_select('actions_resource_review', $lang['actions_resource_review'], $enable_disable_options, 300, '', true);
+                $page_def[] = config_add_boolean_select('actions_resource_review', $lang['actions_resource_review'], title: '', autosave: true, checkbox: true);
             }
             $page_def[] = config_add_checkbox_select('actions_notify_states', $lang['actions_notify_states'], $available_archive_states, true, 300, 1, true, null);
             $rtypes = get_resource_types();
@@ -243,7 +232,7 @@ include "../../include/header.php";
                 $actionrestypes[$rtype["ref"]] = $rtype["name"];
             }
             $page_def[] = config_add_checkbox_select('actions_resource_types_hide', $lang['actions_resource_types_hide'], $actionrestypes, true, 300, 1, true, null);
-            $page_def[] = config_add_boolean_select('actions_modal', $lang['actions_modal'], $enable_disable_options, 300, '', true);
+            $page_def[] = config_add_boolean_select('actions_modal', $lang['actions_modal'], title: '', autosave: true, checkbox: true);
 
             $page_def[] = "AFTER_ACTIONS_MARKER"; // Added so that hook add_user_preference_page_def can locate this position in array
             $page_def[] = config_add_html('</div>');
@@ -254,7 +243,7 @@ include "../../include/header.php";
         // Metadata section
         if (!$force_exiftool_write_metadata) {
             $page_def[] = config_add_html('<h2 class="CollapsibleSectionHead">' . $lang['metadata'] . '</h2><div id="UserPreferenceMetadataSection" class="CollapsibleSection">');
-            $page_def[] = config_add_boolean_select('exiftool_write_option', $lang['userpreference_exiftool_write_metadata_label'], $enable_disable_options, 300, '', true);
+            $page_def[] = config_add_boolean_select('exiftool_write_option', $lang['userpreference_exiftool_write_metadata_label'], title: '', autosave: true, checkbox: true);
             $page_def[] = config_add_html('</div>');
         }
 
@@ -265,7 +254,7 @@ include "../../include/header.php";
             if (!isset($autorotation_preference)) {
                 $autorotation_preference = $camera_autorotation_checked;
             }
-            $page_def[] = config_add_boolean_select('autorotation_preference', $lang['user_pref_autorotate'], $enable_disable_options, 300, '', true);
+            $page_def[] = config_add_boolean_select('autorotation_preference', $lang['user_pref_autorotate'], title: '', autosave: true, checkbox: true);
             $page_def[] = config_add_html('</div>');
         }
 
@@ -275,6 +264,9 @@ include "../../include/header.php";
         if (is_array($plugin_specific_definition) && !empty($plugin_specific_definition)) {
             $page_def = $plugin_specific_definition;
         }
+
+        // Plugins have finished using the section markers. Only field definitions reach autosave and rendering.
+        $page_def = array_values(array_filter($page_def, 'is_array'));
 
         // Process autosaving requests
         // Note: $page_def must be defined by now in order to make sure we only save options that we've defined

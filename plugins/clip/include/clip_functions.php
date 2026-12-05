@@ -335,3 +335,29 @@ function clip_vector_cleanup()
     }
     ps_query($sql, ps_param_fill($clip_resource_types, "i"));
 }
+
+/**
+ * Look up existing image vectors for an asset through the configured CLIP search service.
+ * The resource lookup uses stored vectors and never sends text, image content or a client-specified URL.
+ * @param int $ref Source resource (visibility is the caller's responsibility).
+ * @param int $limit Maximum candidate records.
+ * @return array|null Service scores and resource IDs, or null on an unavailable index/service.
+ */
+function clip_stored_image_matches(int $ref, int $limit): ?array
+{
+    $handle = curl_init(rtrim($GLOBALS['clip_service_url'], '/') . '/search');
+    curl_setopt_array($handle, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => ['db' => $GLOBALS['mysql_db'], 'resource' => $ref, 'top_k' => $limit],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_TIMEOUT => 12,
+        CURLOPT_HTTPHEADER => ['Expect:'],
+    ]);
+    $response = curl_exec($handle);
+    if (!is_string($response) || curl_getinfo($handle, CURLINFO_HTTP_CODE) !== 200) {
+        return null;
+    }
+    $rows = json_decode($response, true);
+    return is_array($rows) && array_is_list($rows) ? array_slice($rows, 0, $limit) : null;
+}

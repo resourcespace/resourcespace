@@ -39,6 +39,9 @@
 * @param integer     $access                  Search for resources with this access
 * @param boolean     $smartsearch
 * @param int|null    $resource_collection Restrict results to members of this collection, when an integer is supplied.
+* @param bool        $exclude_confidential_overrides Exclude effective confidentiality before pagination.
+* @param string      $custom_access_mode Internal native query for candidates, possible or confirmed matches.
+* @param int[]       $custom_access_edit_refs Bounded edit exceptions for a confirmed search.
 *
 * @return null|string|array|PreparedStatementQuery
 */
@@ -61,7 +64,10 @@ function do_search(
     $returnsql = false,
     $access = null,
     $smartsearch = false,
-    $resource_collection = null
+    $resource_collection = null,
+    bool $exclude_confidential_overrides = false,
+    string $custom_access_mode = '',
+    array $custom_access_edit_refs = []
 ) {
     debug_function_call("do_search", func_get_args());
 
@@ -70,6 +76,10 @@ function do_search(
         $lang, $baseurl, $internal_share_access, $config_separators, $date_field, $noadd, $wildcard_always_applied,
         $index_contributed_by, $config_search_for_number,
         $category_tree_search_use_and_logic, $date_field, $FIXED_LIST_FIELD_TYPES, $userderestrictfilter;
+
+    if ($exclude_confidential_overrides && $custom_access_mode === '' && !checkperm('v') && !$access_override) {
+        return search_page_with_custom_access(func_get_args(), $fetchrows);
+    }
 
     if (!is_a($select, "PreparedStatementQuery")) {
             $select = new PreparedStatementQuery($select ?? '', array());
@@ -203,6 +213,9 @@ function do_search(
         # If r.access is also 3 (custom) then the user is not allowed access to this resource.
         # Note that it's normal for null to be returned if this is a resource with non custom permissions (r.access<>3).
         $sql_filter->sql .= " NOT (rca.resource IS null AND r.access=3)";
+        if ($exclude_confidential_overrides) {
+            $sql_filter = $sql_filter->withStatement(search_custom_access_visibility($restypenames, $custom_access_mode, $custom_access_edit_refs));
+        }
     }
 
     # Join thumbs_display_fields to resource table
@@ -349,7 +362,9 @@ function do_search(
     $sql_select = clone $select;
     $special_results = search_special($search, $sql_join, $fetchrows, $sql_prefix, $sql_suffix, $order_by, $orig_order, $sql_select, $sql_filter, $archive, $return_disk_usage, $return_refs_only, $returnsql);
     if ($special_results !== false) {
-        log_keyword_usage($keywords_used, $special_results);
+        if ($custom_access_mode !== 'candidates') {
+            log_keyword_usage($keywords_used, $special_results);
+        }
         return $special_results;
     }
 

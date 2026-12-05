@@ -46,7 +46,14 @@ if ($open_editor) {
     resource_type_config_override($resource['resource_type']);
     $field = $result['field'];
     $multiple = $is_template = $upload_review_mode = $blank_edit_template = $collapsible_sections = false;
-    $edit_autosave = !in_array((int) $field['type'], [FIELD_TYPE_CATEGORY_TREE, FIELD_TYPE_DATE_RANGE], true);
+    $edit_autosave = !in_array((int) $field['type'], [
+        FIELD_TYPE_CHECK_BOX_LIST,
+        FIELD_TYPE_DYNAMIC_KEYWORDS_LIST,
+        FIELD_TYPE_CATEGORY_TREE,
+        FIELD_TYPE_DATE_RANGE,
+        FIELD_TYPE_DATE_AND_OPTIONAL_TIME,
+        FIELD_TYPE_EXPIRY_DATE,
+    ], true) && ((int) $field['type'] !== FIELD_TYPE_DATE || $use_native_input_for_date_field);
     $check_edit_checksums = true;
     $errors = $save_errors = $locked_fields = [];
     $copyfrom = '';
@@ -59,7 +66,7 @@ if ($open_editor) {
     <form class="sheet-editor" method="post">
         <?php generateFormToken('collection_sheet'); ?>
         <?php display_field(0, $field); ?>
-        <?php if (!$edit_autosave || in_array((int) $field['type'], $TEXT_FIELD_TYPES, true)) { ?>
+        <?php if (!$edit_autosave) { ?>
             <button class="sheet-save" type="submit"><?php echo escape($lang['save']); ?></button>
         <?php } ?>
     </form>
@@ -106,12 +113,16 @@ $batch_url = generateURL($baseurl_short . 'pages/edit.php', [
 ]);
 include '../include/header.php';
 
+$collection_name = i18n_get_collection_name(get_collection($ref, true));
+$collection_url = generateURL($baseurl_short . 'pages/search.php', ['search' => '!collection' . $ref, 'k' => $k]);
 if ($resources === []) {
     $too_large = $member_count > collection_sheet_resource_limit();
     ?>
     <p><?php echo escape($too_large
         ? str_replace('[count]', (string) collection_sheet_resource_limit(), $lang['sheet_limit'])
         : $lang['sheet_no_editable_resources']); ?></p>
+    <p><a href="<?php echo escape($collection_url); ?>"><?php echo escape($lang['sheet_back_collection']); ?></a>
+        &middot; <?php echo escape($collection_name); ?> (<?php echo (int) $member_count; ?>)</p>
     <?php if ($too_large) { ?>
         <p><a href="<?php echo escape($batch_url); ?>"><?php echo escape($lang['edit_all_resources']); ?></a></p>
     <?php } ?>
@@ -127,8 +138,16 @@ $skipped = max(0, $member_count - count($resources));
 $bulk_available = $member_count > 1 && $member_count <= COLLECTION_SHEET_MAX_BULK && $skipped === 0;
 ?>
 <section id="collection-sheet-panel">
-    <div class="sheet-scroll" tabindex="0" aria-label="<?php echo escape($lang['edit_as_sheet']); ?>">
-        <table id="CollectionSheet">
+    <div class="sheet-context">
+        <strong><?php echo escape($collection_name); ?></strong>
+        <span><?php echo (int) $member_count; ?> <?php echo escape($lang[$member_count === 1 ? 'resource-1' : 'resource-2']); ?></span>
+        <a href="<?php echo escape($collection_url); ?>"><?php echo escape($lang['sheet_back_collection']); ?></a>
+    </div>
+
+    <div class="sheet-scroll" aria-label="<?php echo escape($lang['edit_as_sheet']); ?>">
+        <span id="sheet-grid-help" class="ui-helper-hidden-accessible"><?php echo escape($lang['sheet_grid_help']); ?></span>
+        <table id="CollectionSheet" role="grid" aria-label="<?php echo escape($lang['edit_as_sheet']); ?>"
+               aria-describedby="sheet-grid-help">
             <thead>
                 <tr>
                     <th scope="col"><?php echo escape($lang['resourceid']); ?></th>
@@ -184,6 +203,7 @@ $bulk_available = $member_count > 1 && $member_count <= COLLECTION_SHEET_MAX_BUL
                             <td>
                                 <div class="sheet-cell"
                                      data-resource="<?php echo (int) $resource_ref; ?>"
+                                     data-title="<?php echo escape($title); ?>"
                                      data-field="<?php echo (int) $id; ?>"
                                      data-bulk-targets="<?php echo $bulk_targets; ?>">
                                     <div class="sheet-preview"><?php echo $field['preview']; ?></div>
@@ -289,6 +309,23 @@ body:has(#collection-sheet-panel) .collection-bar-holder:is(.state-actions, .sta
     padding-inline-start: calc(var(--toggle-height) + 2 * var(--space-16));
 }
 #collection-sheet-panel > :not(.sheet-scroll) { flex: none; }
+.sheet-context { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-12); padding: var(--space-8); }
+.sheet-preview .fixedlistnodepill { background: var(--colour-surface-300); color: var(--colour-typography-700); }
+.sheet-editor input:checked + .customFieldLabel { background: transparent; color: inherit; }
+.sheet-editor textarea { resize: vertical; max-height: min(60vh, 32rem); }
+.sheet-bulk-value {
+    background: var(--colour-surface-100);
+    padding: var(--space-8);
+    max-height: 25vh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.sheet-bulk-dialog .ui-dialog-title { white-space: normal; }
+.sheet-bulk-dialog .ui-dialog-buttonpane { text-align: end; }
+.sheet-bulk-dialog .ui-dialog-buttonpane button { background: var(--colour-surface-100); color: var(--colour-typography-700); }
+.sheet-bulk-dialog .ui-dialog-buttonpane .sheet-primary { background: var(--colour-brand-primary-default); color: var(--colour-global-white); }
+.sheet-bulk-dialog .ui-dialog-buttonpane .sheet-clear { background: var(--form-destructive-background); color: var(--form-destructive-text); }
 .sheet-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -307,12 +344,12 @@ body:has(#collection-sheet-panel) .collection-bar-holder:is(.state-actions, .sta
 .sheet-review-actions button { margin: 0; }
 .sheet-review-actions .sheet-review-secondary {
     background: var(--colour-surface-50);
-    border: 1px solid var(--colour-brand-primary-default);
+    border: 1px solid var(--colour-link-primary-default);
     box-shadow: none;
-    color: var(--colour-brand-primary-dark);
+    color: var(--colour-link-primary-default);
 }
 .sheet-review-actions .sheet-review-secondary:is(:hover, :focus-visible) {
-    background: var(--colour-brand-primary-light);
+    background: var(--colour-surface-card-icon-background-hover);
 }
 .sheet-progress:not([hidden]), .sheet-notice {
     margin: 0;
@@ -323,7 +360,7 @@ body:has(#collection-sheet-panel) .collection-bar-holder:is(.state-actions, .sta
     max-height: 25vh;
     overflow-y: auto;
     white-space: pre-line;
-    color: var(--colour-feedback-error-dark);
+    color: var(--form-destructive-text);
 }
 .sheet-toolbar .TopInpageNavRight {
     position: static;
@@ -351,7 +388,7 @@ body:has(#collection-sheet-panel) .collection-bar-holder:is(.state-actions, .sta
 #CollectionSheet {
     --sheet-gridline: var(--colour-surface-400);
     --sheet-header: var(--colour-surface-300);
-    --sheet-selection: var(--colour-brand-primary-default);
+    --sheet-selection: var(--colour-link-primary-default);
 
     border-collapse: separate;
     border-spacing: 0;
@@ -389,12 +426,12 @@ body:has(#collection-sheet-panel) .collection-bar-holder:is(.state-actions, .sta
 #CollectionSheet > thead > tr > th:first-child { z-index: 3; }
 #CollectionSheet > tbody > tr > th { background: var(--colour-surface-200); }
 #CollectionSheet > tbody > tr:has(> td .sheet-cell:focus-within) > th {
-    background: var(--colour-brand-primary-light);
+    background: var(--colour-surface-card-icon-background-hover);
 }
 #CollectionSheet > tbody > tr > td:has(> .sheet-cell:hover) { background: var(--colour-surface-100); }
 #CollectionSheet > tbody > tr > td:has(> .sheet-cell:focus-within, > .sheet-cell > .sheet-editor) {
     box-shadow: inset 0 0 0 2px var(--sheet-selection);
-    background: var(--colour-brand-primary-lightest);
+    background: var(--colour-surface-card-icon-background);
 }
 #CollectionSheet td.sheet-unavailable { background: var(--colour-surface-200); }
 .sheet-resource-link {
@@ -428,6 +465,8 @@ body:has(#collection-sheet-panel) .collection-bar-holder:is(.state-actions, .sta
 .sheet-preview {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+.sheet-preview:not(:has(.fixedlistnodepill)) {
     max-height: 4.2em;
     overflow: hidden;
 }
@@ -441,11 +480,11 @@ body:has(#collection-sheet-panel) .collection-bar-holder:is(.state-actions, .sta
     border: 0;
     box-shadow: none;
     background: transparent;
-    color: var(--colour-brand-primary-default);
+    color: var(--colour-link-primary-default);
     cursor: pointer;
 }
 .sheet-edit:is(:hover, :focus-visible), .sheet-full-edit:is(:hover, :focus-visible) {
-    background: var(--colour-brand-primary-light);
+    background: var(--colour-surface-card-icon-background-hover);
 }
 .sheet-cell > :is(.sheet-editor, .sheet-status) { grid-column: 1 / -1; }
 .sheet-cell:has(.sheet-editor) { width: min(400px, 75vw); }
@@ -492,7 +531,7 @@ body:has(#collection-sheet-panel) .collection-bar-holder:is(.state-actions, .sta
     overflow-wrap: anywhere;
 }
 .sheet-status { display: block; overflow-wrap: anywhere; }
-.sheet-cell[data-state="saved"] .sheet-status {
+.sheet-cell[data-state="saved"] .sheet-status:not(:empty) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -509,13 +548,13 @@ body:has(#collection-sheet-panel) .collection-bar-holder:is(.state-actions, .sta
     background: transparent;
     border: 0;
     box-shadow: none;
-    color: var(--colour-brand-primary-default);
+    color: var(--colour-link-primary-default);
     font-size: inherit;
     margin: 0;
     padding: var(--space-4);
 }
 .sheet-status .sheet-set-all:is(:hover, :focus-visible) { text-decoration: underline; }
-.sheet-cell[data-state="error"] { outline: 2px solid #c33; }
+.sheet-cell[data-state="error"] { outline: 2px solid var(--form-destructive-text); }
 </style>
 <script>
 jQuery(function ($) {
@@ -547,17 +586,59 @@ jQuery(function ($) {
         'saving' => $lang['sheet_saving'],
         'saved' => $lang['sheet_saved'],
         'failed' => $lang['sheet_failed'],
+        'invalidDate' => $lang['invalid_date_generic'],
         'setAll' => $lang['sheet_set_all'],
-        'confirmSingle' => $lang['sheet_set_all_confirm_single'],
-        'confirmAll' => $lang['sheet_set_all_confirm'],
+        'collection' => $collection_name,
+        'cancel' => $lang['cancel'],
+        'one_target' => $lang['sheet_one_target'],
+        'many_targets' => $lang['sheet_many_targets'],
+        'apply_title' => $lang['sheet_apply_title'],
+        'replace_title' => $lang['sheet_replace_title'],
+        'clear_title' => $lang['sheet_clear_title'],
+        'bulk_scope' => $lang['sheet_bulk_scope'],
+        'replace_warning' => $lang['sheet_replace_warning'],
+        'add_warning' => $lang['sheet_add_warning'],
+        'clear_warning' => $lang['sheet_clear_warning'],
+        'replace_action' => $lang['sheet_replace_action'],
+        'clear_action' => $lang['sheet_clear_action'],
+        'add_existing' => $lang['sheet_add_existing'],
+        'replace_existing' => $lang['sheet_replace_existing'],
         'bulkSaving' => $lang['sheet_bulk_saving'],
         'bulkSaved' => $lang['sheet_set_all_complete'],
     ]); ?>;
     let pending = false;
     let bulkSaving = false;
     let activeCell = null;
-    let finishEditing = false;
+    let nextEditor = null;
+    let returnFocus = false;
 
+    const gridControls = '.sheet-resource-link, .sheet-edit, .sheet-full-edit, .sheet-preview a[href], .sheet-set-all';
+    let gridStop = table.find(gridControls).attr('tabindex', -1).first().attr('tabindex', 0);
+    table.on('focusin', gridControls, function () {
+        gridStop.attr('tabindex', -1);
+        gridStop = $(this).attr('tabindex', 0);
+    });
+    table.on('keydown', gridControls, function (event) {
+        const row = this.closest('tr');
+        const column = this.closest('td, th').cellIndex;
+        const controls = $(row).find(gridControls).filter(':visible:enabled, a:visible');
+        const index = controls.index(this);
+        let target;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+            target = controls[index + (event.key === 'ArrowRight' ? 1 : -1)];
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            const step = event.key === 'ArrowDown' ? 1 : -1;
+            for (let r = row.rowIndex + step; table[0].rows[r] && !target; r += step) {
+                target = $(table[0].rows[r].cells[column]).find(gridControls).filter(':visible:enabled, a:visible')[0];
+            }
+        } else if (event.key === 'Home' || event.key === 'End') {
+            target = controls[event.key === 'Home' ? 0 : controls.length - 1];
+        } else {
+            return;
+        }
+        event.preventDefault();
+        target?.focus();
+    });
     const editorValues = form => form.find(':input').not('[name$="_selector"], [name$="_checksum"]').serialize();
     const closeEditor = () => {
         if (!activeCell) {
@@ -566,13 +647,44 @@ jQuery(function ($) {
         // Removing a focused control may fire its blur autosave during teardown.
         const cell = activeCell;
         activeCell = null;
-        finishEditing = false;
         cell.find('.sheet-editor textarea[id]').each(function () {
             window.tinymce?.get(this.id)?.remove();
         });
         cell.find('.sheet-editor').remove();
         cell.find('.sheet-edit, .sheet-preview').show();
     };
+    const syncRichText = form => form.find('textarea[id]').each(function () {
+        const editor = window.tinymce?.get(this.id);
+        if (editor?.isDirty()) {
+            editor.save();
+        }
+    });
+    const editorKey = event => {
+        const textInput = event.target.matches?.('input:is([type="text"], [type="number"], :not([type]))')
+            && event.target.name === 'field_' + activeCell?.data('field');
+        if (event.key === 'Enter' && !event.isComposing && activeCell && (textInput || event.ctrlKey || event.metaKey)) {
+            event.preventDefault();
+            activeCell.find('.sheet-editor').trigger('submit');
+            return;
+        }
+        if (event.key !== 'Escape' || pending || !activeCell) {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        const cell = activeCell;
+        closeEditor();
+        cell.removeAttr('data-state').find('.sheet-status').empty();
+        cell.find('.sheet-edit').trigger('focus');
+    };
+    table.on('keydown', '.sheet-editor', editorKey);
+    // Keystrokes in a rich text iframe do not bubble to the sheet.
+    panel[0].addEventListener('load', event => {
+        const frame = event.target;
+        if (frame.matches?.('.sheet-editor iframe.tox-edit-area__iframe')) {
+            frame.contentDocument?.addEventListener('keydown', editorKey);
+        }
+    }, true);
     const requestErrors = xhr => Object.values(xhr?.responseJSON?.errors || {});
     const hasUnsavedValues = () => {
         const form = activeCell?.find('.sheet-editor');
@@ -655,23 +767,55 @@ jQuery(function ($) {
         panel.find('.sheet-scroll').on('scroll', hidePreview);
     }
 
+    $(document).off('pointerdown.collectionSheet focusin.collectionSheet').on('pointerdown.collectionSheet focusin.collectionSheet', function (event) {
+        if (!activeCell?.[0].isConnected || activeCell[0].contains(event.target)
+            || $(event.target).closest('.tox-tinymce-aux, .ui-autocomplete, #ui-datepicker-div').length) {
+            return;
+        }
+        returnFocus = false;
+        const pencil = event.target.closest('.sheet-edit');
+        if (event.type === 'pointerdown') {
+            nextEditor = pencil && table[0].contains(pencil) ? pencil : null;
+        }
+        const form = activeCell.find('.sheet-editor');
+        if (!form.length || pending) {
+            return;
+        }
+        syncRichText(form);
+        if (hasUnsavedValues()) {
+            window.AutoSave(activeCell.data('field'));
+        } else if (!nextEditor) {
+            closeEditor();
+        }
+    });
+
     table.on('click', '.sheet-edit', function (event) {
         event.preventDefault();
+        if (pending && activeCell?.attr('data-state') === 'saving') {
+            nextEditor = this;
+            return;
+        }
         if (!window.collectionSheetCanLeave()) {
             return;
         }
         const cell = $(this).closest('.sheet-cell');
         closeEditor();
+        table.find('.sheet-cell[data-state="saved"]').removeAttr('data-state data-checksum')
+            .find('.sheet-status').empty();
+        nextEditor = null;
+        returnFocus = true;
         activeCell = cell;
         pending = true;
         $.get(url, {sheet_edit: 1, resource: cell.data('resource'), field: cell.data('field')})
             .done(function (html) {
                 cell.find('.sheet-edit, .sheet-preview').hide();
                 cell.find('.sheet-status').empty().before(html);
+                const form = cell.find('.sheet-editor');
+                form.data('saved-values', editorValues(form));
                 $(function () {
-                    const form = cell.find('.sheet-editor');
-                    form.data('saved-values', editorValues(form));
-                    form.find(':input:visible').first().trigger('focus');
+                    if (activeCell === cell) {
+                        form.find(':input:visible').first().trigger('focus');
+                    }
                 });
             }).fail(function (xhr) {
                 if (xhr.status === 403) {
@@ -687,6 +831,13 @@ jQuery(function ($) {
         }
         const cell = activeCell;
         const form = cell.find('.sheet-editor');
+        const dateField = 'field_' + field;
+        if (form.find('[name="' + dateField + '-y"]').length
+            && (!sufficientDateParts(dateField) || window.validate_date_field?.(dateField, false) === false)) {
+            nextEditor = null;
+            cell.attr('data-state', 'error').find('.sheet-status').text(messages.invalidDate);
+            return;
+        }
         const submittedValues = editorValues(form);
         const data = form.serializeArray();
         data.push(
@@ -708,15 +859,17 @@ jQuery(function ($) {
                 saved = true;
                 form.find('[name="field_' + field + '_checksum"]').val(result.checksum);
                 form.data('saved-values', submittedValues);
+                cell.data('multiple', result.multiple);
                 cell.attr({'data-state': 'saved', 'data-checksum': result.checksum});
-                cell.find('.sheet-preview').html(DOMPurify.sanitize(result.preview));
+                cell.find('.sheet-preview').html(DOMPurify.sanitize(result.preview)).find('a[href]').attr('tabindex', -1);
                 const savedLabel = $('<span>', {class: 'sheet-saved'}).append(
                     $('<i>', {class: 'icon-check', 'aria-hidden': 'true'}),
                     $('<span>').text(messages.saved)
                 );
                 const status = cell.find('.sheet-status').empty().append(savedLabel);
+                window.setTimeout(() => savedLabel.remove(), 3000);
                 if (cell.data('bulk-targets') > 0) {
-                    status.append($('<button>', {type: 'button', class: 'sheet-set-all', text: messages.setAll}));
+                    status.append($('<button>', {type: 'button', tabindex: -1, class: 'sheet-set-all', text: messages.setAll}));
                 }
             }).fail(function (xhr) {
                 const errors = requestErrors(xhr);
@@ -729,9 +882,18 @@ jQuery(function ($) {
                 pending = false;
                 if (saved && hasUnsavedValues()) {
                     window.AutoSave(field);
-                } else if (saved && finishEditing) {
+                } else if (saved) {
                     closeEditor();
-                    cell.find('.sheet-edit').trigger('focus');
+                    if (nextEditor) {
+                        const button = nextEditor;
+                        nextEditor = null;
+                        $(button).trigger('click');
+                    } else if (returnFocus && (document.activeElement === document.body || cell[0].contains(document.activeElement))) {
+                        cell.find('.sheet-edit').trigger('focus');
+                    }
+                }
+                if (!pending || !saved) {
+                    nextEditor = null;
                 }
             });
     };
@@ -742,13 +904,8 @@ jQuery(function ($) {
     });
     table.on('submit', '.sheet-editor', function (event) {
         event.preventDefault();
-        if (!this.querySelector('.sheet-save')) {
-            return;
-        }
-        finishEditing = true;
-        $(this).find('textarea[id]').each(function () {
-            window.tinymce?.get(this.id)?.save();
-        });
+        returnFocus = true;
+        syncRichText($(this));
         if (hasUnsavedValues()) {
             window.AutoSave($(this).closest('.sheet-cell').data('field'));
         } else if (!pending) {
@@ -758,16 +915,52 @@ jQuery(function ($) {
         }
     });
     table.on('click', '.sheet-set-all', function () {
-        const cell = $(this).closest('.sheet-cell');
-        const targets = cell.data('bulk-targets');
-        const confirmation = targets === 1 ? messages.confirmSingle : messages.confirmAll.replace('[count]', targets);
-        if (!window.collectionSheetCanLeave() || !window.confirm(confirmation)) {
+        if (!window.collectionSheetCanLeave()) {
             return;
         }
+        const cell = $(this).closest('.sheet-cell');
+        const count = cell.data('bulk-targets');
+        const targets = count === 1 ? messages.one_target : messages.many_targets.replace('[count]', count);
+        const preview = cell.find('.sheet-preview');
+        const pills = preview.find('.fixedlistnodepill');
+        const value = pills.length ? pills.map((_, pill) => pill.textContent).get().join(', ') : preview[0].innerText.trim();
+        const multiple = value && cell.data('multiple');
+        const format = text => text.replace(/\[(targets|field)\]/g, (_, key) => key === 'targets' ? targets : cell.attr('data-title'));
+        const dialog = $('<div>').append($('<p>').text(messages.bulk_scope.replace('[collection]', () => messages.collection)));
+        if (value) {
+            dialog.append($('<p>', {class: 'sheet-bulk-value'}).text(value));
+        }
+        dialog.append($('<p>').text(!value ? messages.clear_warning : multiple ? messages.add_warning : messages.replace_warning));
+        const action = (text, mode, css) => ({
+            text, class: css,
+            click() {
+                dialog.dialog('close');
+                applyToCollection(cell, mode);
+            }
+        });
+        const buttons = [{text: messages.cancel, class: 'sheet-cancel', click: () => dialog.dialog('close')}];
+        if (multiple) {
+            buttons.push(action(messages.replace_existing, 'replace', 'sheet-replace'),
+                action(messages.add_existing, 'add', 'sheet-add sheet-primary'));
+        } else {
+            buttons.push(action(format(value ? messages.replace_action : messages.clear_action), 'replace',
+                value ? 'sheet-replace sheet-primary' : 'sheet-clear'));
+        }
+        dialog.dialog({
+            modal: true, resizable: false, width: Math.min(480, window.innerWidth - 24),
+            classes: {'ui-dialog': 'sheet-bulk-dialog'}, buttons,
+            title: format(!value ? messages.clear_title : multiple ? messages.apply_title : messages.replace_title),
+            open: () => dialog.dialog('widget').find('.sheet-cancel').trigger('focus'),
+            close: () => dialog.dialog('destroy').remove()
+        });
+    });
+    function applyToCollection(cell, mode) {
         const field = cell.data('field');
         const checksum = 'field_' + field + '_checksum';
         const data = {
             sheet_set_all: 1,
+            sheet_mode: mode,
+            sheet_target_count: cell.data('bulk-targets'),
             ajax: 'true',
             resource: cell.data('resource'),
             field,
@@ -792,7 +985,7 @@ jQuery(function ($) {
                 pending = bulkSaving = false;
                 table.removeAttr('aria-busy').prop('inert', false);
             });
-    });
+    }
     $(window).off('beforeunload.collectionSheet').on('beforeunload.collectionSheet', function (event) {
         if (bulkSaving || !window.collectionSheetCanLeave()) {
             event.preventDefault();

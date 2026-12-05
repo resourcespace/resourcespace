@@ -70,7 +70,7 @@ test('opens the sheet only for eligible upload review batches', function (
                     $cell = ".sheet-cell[data-resource='{$ref}'][data-field='{$field}']";
                     $page->click($cell . ' .sheet-edit');
                     $page->getPage()->page()->locator($cell . ' input[name="field_' . $field . '"]')->fill($value);
-                    $page->click($cell . ' .sheet-save')->assertSeeIn($cell . ' .sheet-status', 'Saved');
+                    $page->click('#CollectionSheet thead th:first-child')->assertSeeIn($cell . ' .sheet-status', 'Saved');
                 }
             }
             $token_name = encode_js_value($GLOBALS['CSRF_token_identifier']);

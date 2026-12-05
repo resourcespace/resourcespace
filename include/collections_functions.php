@@ -7729,6 +7729,7 @@ function get_collection_sheet_fields(int $resource, ?int $field_ref = null, bool
                 $field = [
                     'title' => $field['title'],
                     'editable' => $field['editable'],
+                    'omit_when_copying' => $field['omit_when_copying'],
                     'preview' => collection_sheet_field_preview($field),
                     'tab' => $field['tab'] ?? 1,
                     'global' => $field['global'],
@@ -7749,7 +7750,7 @@ function get_collection_sheet_fields(int $resource, ?int $field_ref = null, bool
 }
 
 /**
- * Generate a bounded, HTML-safe preview without embedding editable values in the grid.
+ * Render all selected options or a bounded text preview for a sheet cell.
  *
  * @param array $field Field data from get_resource_field_data().
  * @return string HTML for the sheet preview.
@@ -7759,14 +7760,13 @@ function collection_sheet_field_preview(array $field): string
     global $FIXED_LIST_FIELD_TYPES;
 
     if (in_array((int) $field['type'], $FIXED_LIST_FIELD_TYPES, true) && !empty($field['nodes_values'])) {
-        $values = $field['nodes_values'];
         $nodes = array_map(
             static fn(string $name): array => [
-                'name' => mb_strimwidth(i18n_get_translated($name), 0, 120, '…', 'UTF-8'),
+                'name' => i18n_get_translated($name),
             ],
-            array_slice($values, 0, 20)
+            $field['nodes_values']
         );
-        return render_fixed_list_as_pills($nodes, false) . (count($values) > 20 ? '…' : '');
+        return render_fixed_list_as_pills($nodes, false);
     }
 
     $value = i18n_get_translated((string) ($field['value'] ?? ''));
@@ -7822,6 +7822,39 @@ function get_collection_sheet_editor(array $resources, int $resource, int $field
 }
 
 /**
+ * Validate a sheet date draft before the standard save routine fills in missing parts.
+ * An optional field can be cleared. A partial date must contain consecutive parts starting with the year.
+ *
+ * @param string $prefix Form input name without a date-part suffix.
+ * @param bool $required Whether an empty date is forbidden.
+ * @return bool Whether the submitted date and optional time are valid.
+ */
+function collection_sheet_valid_date_parts(string $prefix, bool $required): bool
+{
+    $parts = [];
+    $missing = false;
+    foreach (['y', 'm', 'd', 'h', 'i'] as $part) {
+        $value = getval($prefix . '-' . $part, '', false, static fn($input) => true);
+        if ($value === '') {
+            $missing = true;
+            continue;
+        }
+        $pattern = $part === 'y' ? '/^-?[0-9]{1,4}$/D' : '/^[0-9]{2}$/D';
+        if ($missing || !is_string($value) || !preg_match($pattern, $value)) {
+            return false;
+        }
+        $parts[$part] = (int) $value;
+    }
+    if ($parts === []) {
+        return !$required;
+    }
+    // checkdate requires a positive year. The leap-year divisibility tests also apply to its magnitude.
+    return $parts['y'] !== 0
+        && checkdate($parts['m'] ?? 1, $parts['d'] ?? 1, abs($parts['y']))
+        && ($parts['h'] ?? 0) < 24 && ($parts['i'] ?? 0) < 60;
+}
+
+/**
  * Save the submitted sheet cell through the standard metadata save pipeline.
  *
  * Reads the submitted resource, field, value and checksum from the request.
@@ -7829,7 +7862,7 @@ function get_collection_sheet_editor(array $resources, int $resource, int $field
  *
  * @param array $resources Editable resource data arrays for the collection.
  *
- * @return array{status: int, data: array{errors: array, checksum?: string, preview?: string}} HTTP status and JSON response data.
+ * @return array{status: int, data: array{errors: array, checksum?: string, preview?: string, multiple?: bool}} HTTP status and JSON response data.
  */
 function save_collection_sheet_cell(array $resources): array
 {
@@ -7844,6 +7877,7 @@ function save_collection_sheet_cell(array $resources): array
     $metadata = $editor['field'];
     // Pass only this cell to the standard editor's save pipeline.
     $prefix = 'field_' . $field;
+    $type = (int) $metadata['type'];
     $keys = [$prefix, $prefix . '_checksum', $prefix . '-y', $prefix . '-m', $prefix . '-d', $prefix . '-h', $prefix . '-i'];
     if ((int) $metadata['type'] === FIELD_TYPE_DATE_RANGE) {
         foreach (['_start-y', '_start-m', '_start-d', '_end-y', '_end-m', '_end-d', '_edtf'] as $suffix) {
@@ -7863,6 +7897,14 @@ function save_collection_sheet_cell(array $resources): array
         $ref = $use = $resource;
         $GLOBALS['resource'] = $editor['resource'];
         $display_check_data = null;
+        resource_type_config_override($editor['resource']['resource_type']);
+        if (
+            in_array($type, [FIELD_TYPE_DATE, FIELD_TYPE_EXPIRY_DATE, FIELD_TYPE_DATE_AND_OPTIONAL_TIME], true)
+            && !($type === FIELD_TYPE_DATE && $GLOBALS['use_native_input_for_date_field'])
+            && !collection_sheet_valid_date_parts($prefix, (bool) $metadata['required'])
+        ) {
+            return ['status' => 400, 'data' => ['errors' => [$lang['invalid_date_generic']]]];
+        }
         $errors = save_resource_data($resource, false, $field, true);
     } finally {
         [$_POST, $ref, $use, $GLOBALS['resource'], $display_check_data] = $previous;
@@ -7872,6 +7914,7 @@ function save_collection_sheet_cell(array $resources): array
         'errors' => is_array($errors) ? $errors : [],
         'checksum' => $saved['checksum'],
         'preview' => collection_sheet_field_preview($saved),
+        'multiple' => collection_sheet_can_add_options($saved),
     ]];
 }
 
@@ -7889,6 +7932,17 @@ function collection_sheet_field_resources(array $resources, array $field): array
     }
     $types = array_fill_keys(explode(',', $field['resource_types']), true);
     return array_filter($resources, static fn(array $resource): bool => isset($types[$resource['resource_type']]));
+}
+
+/**
+ * @param array $field Metadata definition including the field type and selection constraint.
+ * @return bool Whether a sheet bulk edit can merge this field's selected options.
+ */
+function collection_sheet_can_add_options(array $field): bool
+{
+    return empty($field['field_constraint']) && in_array((int) $field['type'], [
+        FIELD_TYPE_CHECK_BOX_LIST, FIELD_TYPE_CATEGORY_TREE, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST,
+    ], true);
 }
 
 /**
@@ -7924,6 +7978,13 @@ function set_collection_sheet_field_for_all(int $collection, array $resources): 
         return ['status' => $editor['status'], 'data' => ['errors' => [$editor['message']]]];
     }
     $metadata = $editor['field'];
+    $mode = $_POST['sheet_mode'] ?? 'replace';
+    if (!empty($metadata['omit_when_copying'])) {
+        return ['status' => 403, 'data' => ['errors' => [$lang['sheet_bulk_unavailable']]]];
+    }
+    if (!in_array($mode, ['add', 'replace'], true) || ($mode === 'add' && !collection_sheet_can_add_options($metadata))) {
+        return ['status' => 400, 'data' => ['errors' => [$lang['sheet_bulk_unavailable']]]];
+    }
     $current_resources = get_resource_data_batch($resource_refs);
     if (count($current_resources) !== $member_count) {
         return ['status' => 403, 'data' => ['errors' => [$lang['sheet_bulk_unavailable']]]];
@@ -7932,6 +7993,10 @@ function set_collection_sheet_field_for_all(int $collection, array $resources): 
     unset($targets[$source]);
     if ($targets === []) {
         return ['status' => 400, 'data' => ['errors' => [$lang['sheet_bulk_no_targets']]]];
+    }
+
+    if (isset($_POST['sheet_target_count']) && (string) count($targets) !== getval('sheet_target_count', '')) {
+        return ['status' => 409, 'data' => ['errors' => [$lang['sheet_bulk_count_changed']]]];
     }
 
     $locks = [];
@@ -7957,7 +8022,7 @@ function set_collection_sheet_field_for_all(int $collection, array $resources): 
     $checksums = [];
     foreach (array_keys($targets) as $ref) {
         $target = get_collection_sheet_fields($ref, $field)[$field] ?? null;
-        if (!$target || !$target['editable']) {
+        if (!$target || !$target['editable'] || !empty($target['omit_when_copying'])) {
             $message = str_replace('[resource]', (string) $ref, $lang['sheet_bulk_field_unavailable']);
             return ['status' => 403, 'data' => ['errors' => [$message]]];
         }
@@ -7986,15 +8051,24 @@ function set_collection_sheet_field_for_all(int $collection, array $resources): 
             $parts[0] = '-' . $parts[0];
         }
         foreach (['y', 'm', 'd', 'h', 'i'] as $index => $part) {
-            $values[$prefix . '-' . $part] = $parts[$index] ?? '';
+            $value = $parts[$index] ?? '';
+            // Stored partial dates use zero placeholders for missing months and days.
+            $values[$prefix . '-' . $part] = in_array($part, ['m', 'd'], true) && $value === '00' ? '' : $value;
         }
     }
 
+    $existing_nodes = $mode === 'add' ? get_resource_nodes_batch(array_keys($targets), [$field]) : [];
     $original_post = $_POST;
     $errors = [];
     try {
         foreach ($checksums as $resource => $checksum) {
             $_POST = $values + ['resource' => $resource, 'field' => $field, $prefix . '_checksum' => $checksum];
+            if ($mode === 'add') {
+                $_POST['nodes'][$field] = array_values(array_unique(array_merge(
+                    $existing_nodes[$resource][$field] ?? [],
+                    $values['nodes'][$field]
+                )));
+            }
             $response = save_collection_sheet_cell($resources);
             foreach ($response['data']['errors'] as $error) {
                 $errors[] = $resource . ': ' . $error;
@@ -8104,7 +8178,7 @@ function get_collection_sheet_data(array $resources, int $offset, ?int $page_siz
     $bulk_counts = [];
     if (count($resources) <= COLLECTION_SHEET_MAX_BULK) {
         foreach ($column_fields as $id => $field) {
-            if ($field['editable']) {
+            if ($field['editable'] && !$field['omit_when_copying']) {
                 $bulk_counts[$id] = count(collection_sheet_field_resources($resources, $field));
             }
         }

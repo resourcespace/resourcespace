@@ -127,7 +127,7 @@ if ($collection != "") {
 # 1 = external shares are combined with the user group of the sharing user
 # 2 = external shares are reported as a separate user group
 if ($external == 0) {
-    $condition .= " and external=0";
+    $condition .= " and d.external=0";
 }
 
 $css_color_scheme = $_COOKIE['css_color_scheme'] ?? 'light';

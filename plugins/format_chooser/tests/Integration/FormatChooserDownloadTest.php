@@ -89,3 +89,61 @@ it('converts image downloads to configured formats and preserves original JPEG b
     expect((new DOMXPath($document))->evaluate('count(' . $formats . ')'))->toBe(0.0);
     expect(hash_file('sha256', $original_path))->toBe(hash('sha256', $original_bytes));
 });
+
+it('converts mixed image originals to the selected format in a collection ZIP', function () use (&$fixtures): void {
+    $fixtures->plugin('format_chooser');
+    expect(set_plugin_config('format_chooser', [
+        'format_chooser_input_formats' => ['JPG', 'PNG'],
+        'format_chooser_output_formats' => ['GIF', 'PNG'],
+    ]))->toBeTrue();
+    $user = $fixtures->user('formatzip' . generateRandomTestID(12), 3);
+    $collection = $fixtures->collection($user, 'Mixed image formats');
+    $dimensions = [];
+    foreach (['jpg' => 80, 'png' => 60] as $extension => $width) {
+        $ref = $fixtures->resource(1, 0, $user, file_extension: $extension);
+        $image = imagecreatetruecolor($width, 40);
+        $path = get_resource_path($ref, true, '', true, $extension);
+        expect($extension === 'jpg' ? imagejpeg($image, $path) : imagepng($image, $path))->toBeTrue()
+            ->and(add_resource_to_collection($ref, $collection))->toBeTrue();
+        $dimensions[$ref] = [$width, 40];
+    }
+
+    $directory = get_temp_dir(false, 'format-zip-' . generateRandomTestID(12));
+    $fixtures->onCleanup(static fn () => rcRmdir($directory));
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'tempdir' => $directory, 'collection_download' => true,
+        'collection_download_original' => true, 'offline_job_queue' => false, 'terms_download' => false,
+        'download_usage' => false, 'exiftool_write' => false, 'download_filename_format' => '%resource.%extension',
+    ]);
+    $headers = $server->signInFixtureUser($user);
+    $path = '/pages/collection_download.php?collection=' . $collection;
+    $form = $server->request($path, headers: $headers);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="collection_download_form"]');
+    $document = new DOMDocument();
+    $document->loadHTML($form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    foreach (['GIF', 'PNG'] as $format) {
+        expect($xpath->evaluate('count(//select[@name="ext"]/option[@value="' . $format . '"])'))->toBeGreaterThan(0);
+        $response = $server->request($path, [
+            'submitted' => 'true', 'size' => 'original', 'tardownload' => 'off', 'ext' => $format,
+        ] + $fields, $headers);
+        expect($response['status'])->toBe(200)->and($response['headers']['content-type'])->toStartWith('application/zip');
+        $archive = $directory . '/download.zip';
+        file_put_contents($archive, $response['body']);
+        $zip = new ZipArchive();
+        expect($zip->open($archive))->toBeTrue();
+        try {
+            expect($zip->numFiles)->toBe(count($dimensions));
+            foreach ($dimensions as $ref => $size) {
+                $bytes = $zip->getFromName($ref . '.' . strtolower($format));
+                expect($bytes)->toBeString();
+                $info = getimagesizefromstring($bytes);
+                expect($info['mime'])->toBe('image/' . strtolower($format))->and(array_slice($info, 0, 2))->toBe($size);
+            }
+        } finally {
+            $zip->close();
+        }
+    }
+});

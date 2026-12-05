@@ -17,6 +17,35 @@ afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
+$advancedSearchXPath = static function (array $response): Dom\XPath | DOMXPath {
+    expect($response['status'])->toBe(200, 'Advanced Search did not return HTTP 200.');
+
+    $body = $response['body'];
+    $form_id = 'id="advancedform"';
+    $submit_name = 'name="dosearch"';
+    $text = strip_tags($body);
+    if (preg_match('/\b(?:Fatal error|Uncaught \w*(?:Error|Exception)|Sorry, an error has occurred\.)/i', $text) === 1) {
+        $location = preg_match('~/(\w[\w.-]*\.php)(?:\s+(?:on\s+)?line\s+|:)(\d+)\b~i', $text, $match) === 1
+            ? " in {$match[1]} at line {$match[2]}"
+            : '';
+        throw new RuntimeException("Advanced Search reported a PHP error{$location}. Check the PHP server log.");
+    }
+    expect(str_contains($body, $form_id) && str_contains($body, $submit_name))
+        ->toBeTrue('Advanced Search did not render the form and its submit button.');
+
+    if (class_exists(Dom\HTMLDocument::class)) {
+        $document = Dom\HTMLDocument::createFromString($body, LIBXML_NOERROR | Dom\HTML_NO_DEFAULT_NS);
+        $xpath = new Dom\XPath($document);
+    } else {
+        $document = new DOMDocument();
+        $document->loadHTML($body, LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+    }
+    expect($xpath->evaluate('count(//form[@id="advancedform"])'))
+        ->toBe(1.0, 'The HTML parser could not find the rendered Advanced Search form.');
+    return $xpath;
+};
+
 it('reports the resource count and disk usage for the current search', function () use (
     &$fixtures,
     &$server,
@@ -62,6 +91,7 @@ it('reports the resource count and disk usage for the current search', function 
 it('starts archive search with archive alone and clears the advanced search filters', function () use (
     &$fixtures,
     &$server,
+    $advancedSearchXPath,
 ): void {
     $suffix = generateRandomTestID(12);
     $user = $fixtures->user('archivesearch' . $suffix, 3);
@@ -90,19 +120,23 @@ it('starts archive search with archive alone and clears the advanced search filt
     $archive_link = $xpath->evaluate('string(//div[@class="VerticalNav"]//a[contains(@href, "search_advanced.php")]/@href)');
     expect($archive_link)->toContain('search_advanced.php?');
     $link = parse_url($archive_link);
+    parse_str($link['query'], $query);
+    expect($query['archive'] ?? null)->toBe('2', 'The archive link must request the archived workflow status.');
     $archive_form = $server->request($link['path'] . '?' . $link['query'], headers: $headers);
-    expect($archive_form['status'])->toBe(200);
-    $document->loadHTML($archive_form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-    $xpath = new DOMXPath($document);
-    $states = '//form[@id="advancedform"]//input[@name="archive[]" and @checked]';
-    expect($xpath->evaluate('count(' . $states . ')'))->toBe(1.0)
+    $xpath = $advancedSearchXPath($archive_form);
+    $workflow_statuses = '//form[@id="advancedform"]//input[@name="archive[]"]';
+    $archive_checkbox_in_response = preg_match('/\bname="archive\[\]"\s+value="2"/', $archive_form['body']) === 1;
+    expect($xpath->evaluate('count(' . $workflow_statuses . '[@value="2"])'))
+        ->toBe(1.0, $archive_checkbox_in_response
+            ? 'The archived workflow status is in the response but missing from the parsed form.'
+            : 'Advanced Search did not send an archived workflow checkbox.');
+    $states = $workflow_statuses . '[@checked]';
+    expect($xpath->evaluate('count(' . $states . ')'))->toBe(1.0, 'Expected one checked workflow status.')
         ->and($xpath->evaluate('string(' . $states . '/@value)'))->toBe('2');
 
     $headers[1] .= '; search=' . rawurlencode($shortname . ':catalogue') . '; access=1';
     $filtered = $server->request($link['path'] . '?' . $link['query'] . '&restypes=1', headers: $headers);
-    expect($filtered['status'])->toBe(200);
-    $document->loadHTML($filtered['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-    $xpath = new DOMXPath($document);
+    $xpath = $advancedSearchXPath($filtered);
     $types = '//form[@id="advancedform"]//input[contains(@class, "SearchTypeItemCheckbox")]';
     $metadata = "//form[@id='advancedform']//div[@data-question_field_ref='{$field}']//input[@type='text']/@value";
     $access = '//select[@id="search_advanced_access"]/option';
@@ -116,9 +150,7 @@ it('starts archive search with archive alone and clears the advanced search filt
         'resetform' => $xpath->evaluate('string(' . $clear . '/@value)'),
         'archive' => [2], 'access' => 1, 'resourcetype1' => 'yes',
     ], $headers);
-    expect($reset['status'])->toBe(200);
-    $document->loadHTML($reset['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-    $xpath = new DOMXPath($document);
+    $xpath = $advancedSearchXPath($reset);
     expect($xpath->evaluate('count(' . $states . ')'))->toBe(1.0)
         ->and($xpath->evaluate('string(' . $states . '/@value)'))->toBe('0')
         ->and($xpath->evaluate('count(' . $metadata . ')'))->toBe(1.0)
@@ -395,6 +427,7 @@ it('links Recent to the configured search and returns the requested number of ne
 it('renders configured metadata fields and tooltip text in the appropriate search form', function () use (
     &$fixtures,
     &$server,
+    $advancedSearchXPath,
 ): void {
     $suffix = generateRandomTestID(12);
     $user = $fixtures->user('search_fields_' . $suffix, 3);
@@ -417,21 +450,26 @@ it('renders configured metadata fields and tooltip text in the appropriate searc
         $fields[$field] = $modes;
     }
 
-    $server->configure(['basic_simple_search' => false, 'search_includes_themes' => false]);
+    $server->configure(['basic_simple_search' => true, 'simple_search_date' => false, 'search_includes_themes' => false]);
     $response = $server->request('/pages/search_advanced.php', headers: $headers);
-    expect($response['status'])->toBe(200)->and($response['body'])->not->toContain(
+    $xpath = $advancedSearchXPath($response);
+    // Retired search preferences on an existing installation must not suppress the standard filters.
+    expect($xpath->evaluate('count(//form[@id="simple_search_form"]//select[@id="basicyear"])'))->toBe(1.0);
+    expect($response['body'])->not->toContain(
         'id="SearchFeaturedCollectionsCheckbox"', 'id="AdvancedSearchFeaturedCollectionsSection"'
     );
-    $document = new DOMDocument();
-    $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-    $xpath = new DOMXPath($document);
     foreach ($fields as $field => [$in_simple, $in_advanced]) {
         $simple = $xpath->query("//form[@id='simple_search_form']//div[@id='simplesearch_{$field}']");
-        $advanced = $xpath->query("//div[@id='CentralSpace']//div[@data-question_field_ref='{$field}']");
-        expect($simple->length)->toBe($in_simple)->and($advanced->length)->toBe($in_advanced);
+        $advanced = $xpath->query("//form[@id='advancedform']//div[@data-question_field_ref='{$field}']");
+        expect($simple->length)->toBe($in_simple, "Unexpected simple search visibility for field {$field}.");
+        $field_in_response = str_contains($response['body'], "data-question_field_ref=\"{$field}\"") ? 'yes' : 'no';
+        expect($advanced->length)->toBe(
+            $in_advanced,
+            "Unexpected advanced search visibility for field {$field} (field markup in response = {$field_in_response})."
+        );
         foreach ([$simple, $advanced] as $matches) {
             $node = $matches->item(0);
-            if ($node instanceof DOMElement) {
+            if ($node !== null) {
                 expect($node->getAttribute('title'))->toBe($tooltip);
             }
         }

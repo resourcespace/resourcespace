@@ -32,8 +32,7 @@ include "../../include/header.php";
     $links_trail = array(
         array(
             'title' => $lang["teamcentre"],
-            'href'  => $baseurl_short . "pages/team/team_home.php",
-            'menu' =>  true
+            'href'  => $baseurl_short . "pages/team/team_home.php"
         ),
         array(
             'title' => $show_usergroups_dash ? $lang['manage_user_group_dash_tiles'] . ' - ' . $user_groups[$selected_user_group] : $lang["manage_all_dash"],

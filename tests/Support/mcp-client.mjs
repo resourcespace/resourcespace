@@ -28,7 +28,10 @@ await client.connect(transport);
 const expected = ['download_resource', 'search_resources', 'get_resource', 'get_resource_preview', 'get_resource_types',
     'get_resource_type_fields', 'get_field_options', 'get_related_resources', 'search_collections', 'get_collection_resources',
     'get_featured_collections', 'get_resource_usage', 'get_resource_log', 'get_resource_comments', 'get_system_info',
-    'get_resource_counts', 'get_field_statistics', 'get_field_value_counts', 'get_download_statistics', 'find_duplicate_resources'].sort();
+    'get_resource_counts', 'get_field_statistics', 'get_field_value_counts', 'get_download_statistics', 'find_duplicate_resources',
+    'get_resources', 'get_current_user', 'search_users', 'get_user_statistics', 'get_user_groups', 'get_workflow_states',
+    'get_resource_requests', 'list_reports', 'get_activity_statistics', 'get_storage_statistics', 'get_licences', 'get_consent',
+    'get_external_shares', 'get_resource_annotations', 'audit_resources', 'get_processing_jobs', 'get_collection_searches', 'get_brand_guidelines', 'get_notifications', 'get_workflow_transitions', 'get_search_statistics', 'get_plugin_fields', 'get_metadata_completeness', 'find_similar_resources', 'get_resource_representations', 'get_collection_history'].sort();
 const catalogue = await client.listTools();
 assert.deepEqual(catalogue.tools.map(tool => tool.name).sort(), expected);
 for (const tool of catalogue.tools) {
@@ -80,8 +83,14 @@ try {
         const result = await call('get_resource', {ref: fixture.ref});
         assert.ok(!result.isError && !('created_by' in result.structuredContent));
         assert.equal(result.structuredContent.creation_date, fixture.timestamp);
+        const searchThumb = await call('search_resources', {query: String(fixture.ref)});
+        const markedThumb = searchThumb.content.find(item => item.type === 'image');
+        assert.equal(createHash('sha256').update(Buffer.from(markedThumb.data, 'base64')).digest('hex'), fixture.screenDigest);
+        const directThumb = await call('get_resource_preview', {ref: fixture.ref, size: 'thumbnail'});
+        assert.equal(directThumb.content.find(item => item.type === 'image').data, markedThumb.data);
         const history = await call('get_resource_log', {ref: fixture.ref, limit: 100});
         assert.ok(history.structuredContent.events.length > 0);
+        assert.ok(history.structuredContent.total >= history.structuredContent.events.length);
         assert.ok(history.structuredContent.events.every(row => row.field !== fixture.hidden && !('access_key' in row)));
         assert.ok((await call('get_field_statistics', {field: fixture.hidden})).isError);
         assert.ok((await call('get_resource_type_fields', {resource_type: fixture.custom})).isError);
@@ -134,6 +143,14 @@ try {
     const screenResponse = await fetch(row.preview_url, {headers: {Authorization: 'Bearer ' + tokens.access_token}});
     assert.equal(screenResponse.status, 200);
     assert.deepEqual(Buffer.from(await screenResponse.arrayBuffer()), screenBytes);
+    const cleanOnly = await call('get_resource', {ref: fixture.blocked, preview: 'screen'});
+    assert.ok(!cleanOnly.isError && !cleanOnly.content.some(part => part.type === 'image'));
+    const noScreen = await call('get_resource_preview', {ref: fixture.blocked});
+    assert.equal(noScreen.structuredContent.error.code, 'preview_unavailable');
+    const cleanOnlyUrl = new URL(row.preview_url);
+    cleanOnlyUrl.searchParams.set('ref', fixture.blocked);
+    assert.equal((await fetch(cleanOnlyUrl, {headers: {Authorization: 'Bearer ' + tokens.access_token}})).status, 404);
+    assert.ok((await call('get_resource_preview', {ref: fixture.restricted, size: 'thumbnail', page: 2})).isError);
     const deniedPreview = await call('get_resource', {ref: fixture.restricted, preview: 'screen'});
     assert.ok(!deniedPreview.content.some(part => part.type === 'image'));
     assert.ok(result.structuredContent.resources.some(row => Number(row.ref) === fixture.ref));
@@ -148,12 +165,47 @@ try {
     assert.ok(!restricted.content.some(item => item.type === 'image'));
     const {structuredContent: resource} = await call('get_resource', {ref: fixture.ref});
     assert.equal(resource.created_by, fixture.display);
+    assert.deepEqual(resource.location, {latitude: 51.5, longitude: -1.2});
     assert.equal(resource.creation_date, fixture.timestamp);
     const read = async (name, args = {}) => {
         const response = await call(name, args);
         assert.ok(!response.isError, name + ': ' + response.content[0].text);
         return response.structuredContent;
     };
+    assert.deepEqual((await search({date_basis: 'created', date_from: '2024-06-08', date_to: '2024-06-08'})).resources.map(r => r.ref), [fixture.ref]);
+    assert.equal((await call('get_resource_preview', {ref: fixture.ref, page: 2501})).structuredContent.error.code, 'invalid_arguments');
+    assert.equal((await call('get_resource_preview', {ref: fixture.ref, size: 'large', page: 2})).structuredContent.error.code, 'preview_unavailable');
+    const audit = await read('audit_resources', {query: fixture.name, date_basis: 'created', date_from: '2024-06-08', date_to: '2024-06-08'});
+    assert.deepEqual(audit.rows.map(item => Number(item.ref)), [fixture.ref]);
+    assert.ok((await call('audit_resources', {missing_fields: [fixture.hidden]})).isError);
+    assert.ok(!(await read('search_collections', {ref: fixture.ref})).collections.some(item => item.ref === fixture.unshared));
+    assert.ok((await call('get_collection_searches', {collection: fixture.unshared})).isError);
+    assert.ok(Array.isArray((await read('get_plugin_fields', {resource_type: 1})).rows));
+    assert.ok(Array.isArray((await read('get_notifications')).rows));
+    assert.equal((await read('get_metadata_completeness', {query: fixture.name, metadata_fields: [fixture.field]})).rows[0].field, fixture.field);
+    assert.equal((await call('get_search_statistics', {date_from: '2025-01-01', date_to: '2025-01-31'})).structuredContent.error.code, 'permission_denied');
+    const representations = (await read('get_resource_representations', {ref: fixture.ref})).rows;
+    assert.deepEqual(representations.map(r => r.size), ['thumbnail', 'screen']);
+    assert.equal((await fetch(representations[1].url)).status, 401);
+    assert.deepEqual(Buffer.from(await (await fetch(representations[1].url, {headers: {Authorization: 'Bearer ' + tokens.access_token}})).arrayBuffer()), screenBytes);
+    assert.ok((await call('get_collection_history', {collection: fixture.unshared})).isError);
+    assert.ok((await read('get_current_user')).permissions.includes('s'));
+    assert.ok((await read('get_workflow_states')).rows.every(state => state.id !== 3));
+    assert.ok((await call('get_resources', {refs: Array(11).fill(fixture.ref)})).isError);
+    const batch = await read('get_resources', {refs: [fixture.ref, fixture.private], metadata_fields: [fixture.field, fixture.hidden]});
+    assert.deepEqual(batch.resources[0].metadata.map(item => item.field), [fixture.field]);
+    assert.equal(batch.resources[1].status, 'unavailable');
+    for (const tool of ['search_users', 'get_user_statistics', 'get_user_groups', 'get_resource_requests', 'list_reports', 'get_storage_statistics']) {
+        assert.equal((await call(tool, {})).structuredContent.error.code, 'permission_denied');
+    }
+    assert.equal((await call('get_activity_statistics', {date_from: '2025-01-01', date_to: '2025-12-31'})).structuredContent.error.code, 'permission_denied');
+    assert.ok((await call('get_external_shares', {collection: fixture.unshared})).isError);
+    assert.deepEqual((await read('get_external_shares', {ref: fixture.ref})).rows, []);
+    assert.deepEqual((await search({options: [fixture.child, fixture.option], extension: 'txt', min_width: 999})).resources.map(row => row.ref), [fixture.ref]);
+    assert.ok((await call('search_resources', {options: [2147483647]})).isError);
+    for (const query of ['!clipsearch city', '!face123', '!unknown', '!collection1 !collection2']) {
+        assert.ok((await call('search_resources', {query})).isError);
+    }
     for (const tool of tools) assert.equal(tool.annotations.readOnlyHint, true);
     assert.deepEqual((await read('get_system_info')).tools.sort(), expected);
     assert.ok((await read('get_resource_types')).resource_types.length);

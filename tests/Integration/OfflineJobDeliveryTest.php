@@ -56,7 +56,7 @@ $run_job = static function (int $ref, array $overrides = []): void {
 
 it('creates only eligible core previews on upload and completes them in the worker', function (
     bool $excluded,
-) use (&$fixtures, &$user, $run_job): void {
+) use (&$fixtures, &$user, &$session, $run_job): void {
     /** @var ResourceSpaceBootTestCase $this */
     if (!get_utility_path('im-convert')) {
         $this->markTestSkipped('Image previews require ImageMagick.');
@@ -83,8 +83,12 @@ it('creates only eligible core previews on upload and completes them in the work
     $jobs = job_queue_get_jobs('create_previews', STATUS_ACTIVE, $user);
     expect($jobs)->toHaveCount(1)
         ->and(json_decode($jobs[0]['job_data'], true, flags: JSON_THROW_ON_ERROR)['resource'])->toBe($resource);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'offline_job_queue' => true, 'session_autologout' => false]);
+    $headers = $server->sessionHeaders($session);
     $link = '/pages/job_details.php?job=' . $jobs[0]['ref'];
-    $list = '/pages/manage_jobs.php?' . http_build_query(['job_user' => $user, 'job_type' => $type]);
+    $list = '/pages/manage_jobs.php?' . http_build_query(['job_user' => $user, 'job_type' => 'create_previews']);
     $active = $server->request($list . '&job_status=' . STATUS_ACTIVE, headers: $headers);
     expect($active['status'])->toBe(200)->and($active['body'])->toContain($link);
 
@@ -150,7 +154,38 @@ it('runs a requested preview job and makes successful and skipped resources visi
         'DELETE FROM activity_log WHERE remote_table = ? AND note IN (?, ?, ?)',
         array_merge(['s', 'job_queue'], ps_param_fill($log_notes, 's'))
     ));
-    $run_job($job, ['previews_allow_enlarge' => true]);
+    $log_path = get_job_queue_log_path_by_ref($job);
+    // Hold the worker at its first resource update while the live log is read.
+    expect(db_begin_transaction('preview_log', true))->toBeTrue();
+    try {
+        ps_query('SELECT ref FROM resource WHERE ref = ? FOR UPDATE', ['i', $image]);
+        LocalTestScript::run('pages/tools/offline_jobs.php', [
+            'offline_job_queue' => true, 'offline_job_delete_completed' => false, 'previews_allow_enlarge' => true,
+        ], ['--job=' . $job], function ($process) use ($job, $log_path, $image, $server, $headers): void {
+            $deadline = microtime(true) + 10;
+            $line = "Recreating previews for resource #{$image}";
+            while ($process->isRunning() && microtime(true) < $deadline) {
+                clearstatcache(true, $log_path);
+                if (is_file($log_path) && str_contains(file_get_contents($log_path), $line)) {
+                    break;
+                }
+                usleep(50000);
+            }
+            $details = $server->request('/pages/job_details.php?job=' . $job, headers: $headers);
+            expect($details['body'])->toContain('id="StreamLogSectionHead"');
+            $response = $server->request('/pages/ajax/job_log_file.php?type=stream&lines=200&job=' . $job, headers: $headers);
+            expect($response['status'])->toBe(200);
+            $stream = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+            expect($stream['done'])->toBeFalse()
+                ->and(implode("\n", array_column($stream['lines'], 'text')))->toContain($line);
+            db_end_transaction('preview_log', true);
+        });
+    } finally {
+        if (isset($GLOBALS['sql_transaction_in_progress'])) {
+            db_rollback_transaction('preview_log', true);
+        }
+    }
+    expect((int) job_queue_get_job($job)['status'])->toBe(STATUS_COMPLETE);
     expect(get_resource_path($image, true, 'pre', false, 'jpg'))->toBeFile();
     $details = $server->request('/pages/job_details.php?job=' . $job, headers: $headers);
     $download = '/pages/job_log_download.php?job=' . $job;
@@ -366,4 +401,67 @@ it('extracts a ZIP file listing without generating a recurring preview job', fun
     expect(job_queue_get_jobs(user: $user, status: STATUS_ACTIVE))->toBeEmpty()
         ->and(job_queue_get_jobs(user: $user, status: STATUS_ERROR))->toBeEmpty();
     expect(get_data_by_field($resource, $GLOBALS['extracted_text_field']))->toContain('first.txt', 'nested/second.txt');
+});
+
+it('matches replacement files within the batch collection and regenerates alternative previews', function (
+    bool $alternative,
+) use (&$fixtures, &$user, $run_job): void {
+    $folder = get_temp_dir(false, 'replacement' . generateRandomTestID(12));
+    $fixtures->onCleanup(static fn () => rcRmdir($folder));
+    $collection = $fixtures->collection($user, 'Replacement batch');
+    $name = 'match' . generateRandomTestID(12) . '.jpg';
+    $before = testFixture('Images/image_1.jpg');
+    $after = testFixture('Images/simple_with_embedded_metadata.jpg');
+    $paths = [];
+    foreach ([true, false] as $member) {
+        $ref = $fixtures->resource(1, 0, $user, file_extension: 'jpg');
+        $alt = -1;
+        if ($alternative) {
+            $alt = add_alternative_file($ref, 'Replacement specimen', '', $name, 'jpg', filesize($before));
+        } else {
+            $errors = [];
+            expect(update_field($ref, $GLOBALS['filename_field'], $name, $errors))->toBeTrue();
+        }
+        $path = get_resource_path($ref, true, '', true, 'jpg', true, 1, false, '', $alt);
+        expect(copy($before, $path))->toBeTrue();
+        $paths[] = $path;
+        if ($member) {
+            expect(add_resource_to_collection($ref, $collection))->toBeTrue();
+            $thumb = get_resource_path($ref, true, 'thm', false, 'jpg', true, 1, false, '', $alt);
+        }
+    }
+    expect(copy($after, $folder . '/' . $name))->toBeTrue();
+    $job = job_queue_add($alternative ? 'replace_batch_local_alternatives' : 'replace_batch_local', [
+        'import_path' => $folder, 'batch_replace_col' => $collection, 'batch_replace_min' => 0,
+        'batch_replace_max' => 0, 'filename_field' => $GLOBALS['filename_field'], 'no_exif' => 'yes',
+    ], $user);
+    $run_job($job, ['alternative_file_previews' => true, 'previews_allow_enlarge' => true]);
+    expect(hash_file('sha256', $paths[0]))->toBe(hash_file('sha256', $after))
+        ->and(hash_file('sha256', $paths[1]))->toBe(hash_file('sha256', $before));
+    if ($alternative) {
+        expect($thumb)->toBeFile()->and(getimagesize($thumb)[0])->toBeGreaterThan(0);
+    }
+})->with(['original' => false, 'alternative' => true]);
+
+it('creates missing previews above the configured size limit with the batch override', function () use (&$fixtures, &$user): void {
+    if (!get_utility_path('im-convert')) {
+        $this->markTestSkipped('Image previews require ImageMagick.');
+    }
+    $ref = $fixtures->resource(1, 0, $user, file_extension: 'jpg');
+    $original = get_resource_path($ref, true, '', true, 'jpg');
+    expect(copy(testFixture('Images/simple_with_embedded_metadata.jpg'), $original))->toBeTrue();
+    ps_query('UPDATE resource SET has_image = ?, no_file = 0, preview_attempts = 0 WHERE ref = ?', [
+        'i', RESOURCE_PREVIEWS_NONE, 'i', $ref,
+    ]);
+    setTestConfiguration('$preview_generate_max_file_size = 0.001; $previews_allow_enlarge = true;');
+    $fixtures->onCleanup(static fn () => setTestConfiguration(''));
+    $sizes = ['thm', 'col', 'pre'];
+    LocalTestScript::run('batch/create_previews.php');
+    foreach ($sizes as $size) {
+        expect(is_file(get_resource_path($ref, true, $size, false, 'jpg')))->toBeFalse($size);
+    }
+    LocalTestScript::run('batch/create_previews.php', arguments: ['-ignoremaxsize']);
+    foreach ($sizes as $size) {
+        expect(get_resource_path($ref, true, $size, false, 'jpg'))->toBeFile();
+    }
 });

@@ -459,7 +459,7 @@ if (isset($download_extra)) {
     hook('beforedownloadresourceexit', '', array($download_extra));
 }
 
-if (isset($mcp_result)) {
+if (defined('RS_MCP_RPC_ID') && isset($mcp_result)) {
     mcp_json(['jsonrpc' => '2.0', 'id' => RS_MCP_RPC_ID, 'result' => $mcp_result]);
 }
 exit();

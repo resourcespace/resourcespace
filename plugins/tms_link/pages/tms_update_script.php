@@ -175,6 +175,11 @@ foreach(tms_link_get_modules_mappings() as $module)
             }
         }
 
+        if ($tms_query_ids === []) {
+            $tmspointer += $tms_link_query_chunk_size;
+            continue;
+        }
+
         $tms_query_ids = array_unique($tms_query_ids);
         sort($tms_query_ids);
         $logmessage = "Retrieving data from TMS system" . PHP_EOL;

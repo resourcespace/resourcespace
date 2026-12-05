@@ -187,6 +187,20 @@ function set_usergroup_config_option(int $usergroup_id, string $param_name, ?str
         return false;
     }
 
+    if (str_starts_with($param_name, 'core_feature_')) {
+        $feature = substr($param_name, strlen('core_feature_'));
+        if (!isset(CORE_FEATURES[$feature]) || in_array($feature, CORE_FEATURES_ALL_GROUPS, true)) {
+            return false;
+        }
+        if ($param_value === 'inherit') {
+            return !get_config_option(['usergroup' => $usergroup_id], $param_name, $previous)
+                || delete_config_option(['usergroup' => $usergroup_id], $param_name);
+        }
+        if (!in_array($param_value, ['0', '1'], true)) {
+            return false;
+        }
+    }
+
     // Prepare the value before inserting it
     $param_value = config_clean($param_value);
     $query = "INSERT INTO user_preferences (usergroup, parameter, `value`) VALUES (?, ?, ?)";
@@ -202,7 +216,7 @@ function set_usergroup_config_option(int $usergroup_id, string $param_name, ?str
         $params[] = 'i';
         $params[] = $usergroup_id;
 
-        $query = "UPDATE user_preferences SET `value` = ? WHERE usergroup = ? AND parameter = ?";
+        $query = "UPDATE user_preferences SET `value` = ? WHERE usergroup = ? AND user IS NULL AND parameter = ?";
         $params[] = "s";
         $params[] = $param_name;
     } else {
@@ -251,7 +265,7 @@ function delete_config_option(array $config_type, string $param_name, ?string $a
     $current_param_value = null;
     if (get_config_option($config_type, $param_name, $current_param_value)) {
         if (isset($config_type['usergroup'])) {
-            $user_query = 'usergroup = ?';
+            $user_query = 'usergroup = ? AND user IS NULL';
             $params[] = 'i';
             $params[] = $config_type['usergroup'];
         } elseif (isset($config_type['user'])) {
@@ -259,7 +273,7 @@ function delete_config_option(array $config_type, string $param_name, ?string $a
             $params[] = 'i';
             $params[] = $config_type['user'];
         } else {
-            $user_query = 'user IS NULL';
+            $user_query = 'user IS NULL AND usergroup IS NULL';
         }
 
         $query = "DELETE FROM user_preferences WHERE " . $user_query . " AND parameter = ?";
@@ -369,8 +383,10 @@ function get_config_option(array $config_type, $name, &$returned_value, $default
     }
 
     $query = "SELECT `value` FROM user_preferences WHERE parameter = ? AND " . $user_query;
-    if ($name === 'download_usage_options' || in_array($name, CONFIG_SEARCH_FIELD_LISTS, true)) {
-        // Ordered editors compare their version on the writable connection.
+    $core_feature_options = str_starts_with($name, 'core_feature_') && str_ends_with($name, '_options')
+        && isset(CORE_FEATURES[substr($name, 13, -8)]);
+    if ($core_feature_options || $name === 'download_usage_options' || in_array($name, CONFIG_SEARCH_FIELD_LISTS, true)) {
+        // Read the current value on the same writable connection used by the autosave lock.
         db_set_connection_mode('read_write');
         $config_option = ps_query($query, $params, logthis: 0)[0]['value'] ?? null;
     } else {
@@ -386,7 +402,8 @@ function get_config_option(array $config_type, $name, &$returned_value, $default
         return false;
     }
 
-    $returned_value = $name === 'download_usage_options' ? $config_option : unescape($config_option);
+    $json_option = $core_feature_options || $name === 'download_usage_options';
+    $returned_value = $json_option ? $config_option : unescape($config_option);
     return true;
 }
 
@@ -518,6 +535,10 @@ function process_config_options(array $config_type): void
 
     if (get_config_options($config_type, $config_options)) {
         foreach ($config_options as $config_option) {
+            if ($config_type !== [] && str_starts_with($config_option['parameter'], 'core_feature_')) {
+                // Feature access is controlled by administrators. Resolve group exceptions below.
+                continue;
+            }
             $param_value = $config_option['value'];
             if ($config_option['parameter'] === 'download_usage_options') {
                 $options = config_decode_option_list($param_value);
@@ -547,6 +568,11 @@ function process_config_options(array $config_type): void
             }
 
             $GLOBALS[$config_option['parameter']] = $param_value;
+        }
+    }
+    if (isset($config_type['usergroup'])) {
+        foreach (array_keys(CORE_FEATURES) as $feature) {
+            $GLOBALS['core_feature_' . $feature] = core_feature_enabled($feature, (int) $config_type['usergroup']);
         }
     }
 }
@@ -646,7 +672,7 @@ function config_text_input($name, $label, $current, $password = false, $width = 
                 type="<?php echo $password ? 'password' : 'text'; ?>"
                 value="<?php echo escape((string) $current); ?>"
                 <?php if ($autosave) { ?>
-                    onfocusout="AutoSaveConfigOption('<?php echo escape($name); ?>');"
+                    onfocusout="AutoSaveConfigOption('<?php echo escape($name); ?>', false, this);"
                 <?php } ?>
                 style="width:<?php echo (int) $width; ?>px"
             />
@@ -735,7 +761,7 @@ function config_integer_input(
                 value="<?php echo escape((string) $current); ?>"
                 <?php if ($autosave) { ?>
                     onchange="if (isValidInt<?php echo escape($name); ?>(this.value)) {
-                        AutoSaveConfigOption('<?php echo escape($name); ?>'<?php echo $reload_page ? ', true' : ''; ?>);
+                        AutoSaveConfigOption('<?php echo escape($name); ?>'<?php echo $reload_page ? ', true' : ', false'; ?>, this);
                     }"
                 <?php } ?>
                 style="width:<?php echo (int) $width; ?>px"
@@ -1005,7 +1031,7 @@ function config_single_select($name, $label, $current, $choices, $usekeys = true
             id="<?php echo escape($name); ?>"
             name="<?php echo escape($name); ?>"
             <?php if ($autosave) { ?>
-                onChange="<?php echo $on_change_js; ?>AutoSaveConfigOption('<?php echo escape($name); ?>'<?php echo $reload_page ? ", true" : ""?>);"
+                onChange="<?php echo $on_change_js; ?>AutoSaveConfigOption('<?php echo escape($name); ?>'<?php echo $reload_page ? ", true" : ", false"?>, this);"
             <?php } ?>
             style="width:<?php echo (int) $width; ?>px">
             <?php foreach ($choices as $key => $choice) {
@@ -1109,7 +1135,7 @@ function config_boolean_select(
                 <?php if ($autosave) { ?>
                     onchange="<?php echo $on_change_js; ?>
                         AutoSaveConfigOption(
-                            '<?php echo escape($name); ?>'<?php echo $reload_page ? ', true' : ''; ?>
+                            '<?php echo escape($name); ?>'<?php echo $reload_page ? ', true' : ', false'; ?>, this
                         );"
                 <?php } ?>
             >
@@ -1120,7 +1146,7 @@ function config_boolean_select(
                 <?php if ($autosave) { ?>
                     onChange="<?php echo $on_change_js; ?>
                         AutoSaveConfigOption(
-                            '<?php echo escape($name); ?>'<?php echo $reload_page ? ', true' : ''; ?>
+                            '<?php echo escape($name); ?>'<?php echo $reload_page ? ', true' : ', false'; ?>, this
                         );"
                 <?php } ?>
                 style="width:<?php echo (int) $width; ?>px"
@@ -1236,7 +1262,7 @@ function config_checkbox_select($name, $label, $current, $choices, $usekeys = tr
                             value="<?php echo escape($value); ?>"
                             id="<?php echo escape($name . '_' . $value); ?>"
                             <?php if ($autosave) { ?>
-                                onChange="<?php echo $on_change_js; ?>AutoSaveConfigOption('<?php echo escape($name); ?>');"
+                                onChange="<?php echo $on_change_js; ?>AutoSaveConfigOption('<?php echo escape($name); ?>', false, this);"
                             <?php }
                             if (in_array($value, $currentvalues)) { ?>
                                 checked
@@ -1335,7 +1361,7 @@ function config_single_ftype_select($name, $label, $current, $width = 300, $rtyp
             id="<?php echo escape($name); ?>"
             style="width:<?php echo (int) $width; ?>px"
             <?php if ($autosave) {
-                ?> onChange="AutoSaveConfigOption('<?php echo escape($name); ?>');"<?php
+                ?> onChange="AutoSaveConfigOption('<?php echo escape($name); ?>', false, this);"<?php
             } ?>
         >
             <option value="" <?php echo $current == "" ? ' selected' : ''; ?>>
@@ -1360,59 +1386,66 @@ function config_single_ftype_select($name, $label, $current, $width = 300, $rtyp
 /**
 * Generate Javascript function used for auto saving individual config options
 *
-* @param string $post_url URL to where the data will be posted
+* @param string $post_url Default autosave endpoint.
+* @param array $option_urls Section endpoints keyed by setting name for a combined editor.
 */
-function config_generate_AutoSaveConfigOption_function($post_url)
+function config_generate_AutoSaveConfigOption_function($post_url, array $option_urls = [])
 {
     global $lang;
     ?>
     
     <script>
-        function AutoSaveConfigOption(option_name, reload_page = false) {
-            jQuery('#AutoSaveStatus-' + option_name).html('<?php echo escape($lang["saving"]); ?>');
-            jQuery('#AutoSaveStatus-' + option_name).show();
+        function AutoSaveConfigOption(option_name, reload_page = false, source = null) {
+            const scope = source?.closest('[data-config-fields]') || document;
+            const find = selector => jQuery(scope.querySelectorAll(selector));
+            const option_input = find('#' + CSS.escape(option_name)).first();
+            const status = find('#AutoSaveStatus-' + CSS.escape(option_name));
+            status.text(<?php echo encode_js_value($lang['saving']); ?>).show();
 
-        const cast_to_digit_csv = (obj) => obj
-            .map((idx, el) => jQuery(el).val())
-            .get()
-            .toString();
-        const option_input = jQuery('#' + option_name);
-        let option_value = option_input.val();
+            const checkboxes = find('input[type="checkbox"]').filter(function() {
+                return this.name === option_name || this.name === option_name + '[]';
+            });
+            let option_value = option_input.val();
+            if (option_input.is('[data-config-boolean]')) {
+                option_value = option_input.is(':checked') ? '1' : '0';
+            } else if (checkboxes.length) {
+                option_value = checkboxes.filter(':checked').map((idx, el) => el.value).get().join(',');
+            }
 
-        if (option_input.is('[data-config-boolean]')) {
-            option_value = option_input.is(':checked') ? '1' : '0';
-        } else if (jQuery('input[name=' + option_name + ']').is(':checkbox')) {
-            option_value = cast_to_digit_csv(jQuery('input[name=' + option_name + ']:checked'));
-        } else if (jQuery('input[name="' + option_name + '[]"]').length > 0) {
-            option_value = cast_to_digit_csv(jQuery('input[name="' + option_name + '[]"]:checked'));
-        }
-
-        var post_url = <?php echo encode_js_value($post_url); ?>;
-        var post_data = {
-            ajax: true,
-            autosave: true,
-            autosave_option_name: option_name,
-            autosave_option_value: option_value,
-            <?php echo generateAjaxToken($post_url); ?>
-        };
+            const post_url = <?php if ($option_urls !== []) {
+                echo encode_js_value($option_urls) . '[option_name] ?? ';
+            } echo encode_js_value($post_url); ?>;
+            const post_data = {
+                ajax: true,
+                autosave: true,
+                autosave_option_name: option_name,
+                autosave_option_value: option_value,
+                <?php echo generateAjaxToken($post_url); ?>
+            };
 
             if (option_input.is('[data-option-version]')) {
                 post_data.autosave_option_version = option_input.attr('data-option-version');
             }
 
+            const controller = option_input.closest('[data-config-name]')[0];
+            const controlsDependants = controller?.dataset.configName === option_name;
+            if (controlsDependants) {
+                option_input.prop('disabled', true);
+            }
+
             function showSaveError(message = '') {
                 const list_error = option_input.attr('data-option-save-error');
                 const fallback = <?php echo encode_js_value($lang['save-error']); ?>;
-                jQuery('#AutoSaveStatus-' + option_name)
+                status
                     .text(list_error ? (message || list_error) : fallback + (message ? ' ' + message : ''));
             }
 
             jQuery.post(post_url, post_data, function(response) {
                 if (response.queued) {
-                    jQuery('#AutoSaveStatus-' + option_name).text(response.message);
+                    status.text(response.message);
                 } else if (response.success === true) {
-                    jQuery('#AutoSaveStatus-' + option_name).html('<?php echo escape($lang["saved"]); ?>');
-                    jQuery('#AutoSaveStatus-' + option_name).fadeOut('slow');
+                    status.html('<?php echo escape($lang["saved"]); ?>');
+                    status.fadeOut('slow');
                     if (reload_page) {
                         option_input.trigger('ConfigAutosaveReload');
                         location.reload();
@@ -1420,9 +1453,15 @@ function config_generate_AutoSaveConfigOption_function($post_url)
                 } else {
                     showSaveError(response.message);
                 }
+                if (controlsDependants) {
+                    finishConfigParentSave(controller, option_input[0], response.success && !response.queued);
+                }
                 option_input.trigger('ConfigAutosaveComplete', [response]);
             }, 'json').fail(function() {
                 showSaveError();
+                if (controlsDependants) {
+                    finishConfigParentSave(controller, option_input[0], false);
+                }
                 option_input.trigger('ConfigAutosaveComplete', [{success: false}]);
             });
 
@@ -1515,7 +1554,7 @@ function config_generate_AutoSaveConfigOption_function($post_url)
                     });
                 }
                 editor.querySelectorAll('button, [data-option-value]').forEach(control => control.disabled = true);
-                AutoSaveConfigOption(input.id);
+                AutoSaveConfigOption(input.id, false, input);
             });
             jQuery(input).on('ConfigAutosaveComplete', (event, response) => {
                 if (response.queued) {
@@ -1622,93 +1661,247 @@ function config_process_file_input(array $page_def, $file_location, $redirect_lo
 }
 
 /**
+ * Show a field when its boolean parent has the required value. Parents may themselves have a parent.
+ *
+ * @param array $definition Field returned by a config_add_* function.
+ * @param string $parent Name of the controlling configuration option.
+ * @param bool $enabled Parent value required to show this field.
+ * @return array Field definition for rendering and save validation.
+ */
+function config_with_parent(array $definition, string $parent, bool $enabled = true): array
+{
+    $definition['parent_config'] = $parent;
+    $definition['parent_value'] = $enabled;
+    return $definition;
+}
+
+/**
+ * Resolve the entire chain against saved values, including settings from other configuration sections.
+ *
+ * @param array $field Field being rendered or saved.
+ * @param array $fields Definitions indexed by option name.
+ * @param array $values Effective configuration values for the scope being edited.
+ * @return bool Whether every parent condition is satisfied.
+ */
+function config_parents_enabled(array $field, array $fields, array $values): bool
+{
+    $visited = [];
+    while (isset($field['parent_config'])) {
+        $parent = $field['parent_config'];
+        $definition = $fields[$parent] ?? [];
+        $value = $definition['selected'] ?? $definition['current'] ?? $values[$parent] ?? null;
+        if ($value === null || isset($visited[$parent]) || (bool) $value !== ($field['parent_value'] ?? true)) {
+            return false;
+        }
+        $visited[$parent] = true;
+        $field = $definition;
+    }
+    return true;
+}
+
+/**
+ * Remove locked fields while retaining the dependency chain for any editable descendants.
+ *
+ * @param array $page_def Config field definitions.
+ * @param array $hidden Names excluded from the editor.
+ * @param array $values Effective configuration in the scope being edited.
+ * @return array Definitions available for both rendering and saving.
+ */
+function config_exclude_hidden_fields(array $page_def, array $hidden, array $values): array
+{
+    if ($hidden === []) {
+        return $page_def;
+    }
+    $fields = array_column($page_def, null, 1);
+    $editable = [];
+    foreach ($page_def as $field) {
+        if (in_array($field[1], $hidden, true)) {
+            continue;
+        }
+        // A locked controller still governs its children. Carry its own dependency through to the visible field.
+        $visited = [];
+        while (isset($field['parent_config']) && in_array($field['parent_config'], $hidden, true)) {
+            $name = $field['parent_config'];
+            $parent = $fields[$name] ?? [];
+            $value = $parent['current'] ?? $values[$name] ?? null;
+            if ($value === null || (bool) $value !== $field['parent_value'] || isset($visited[$name])) {
+                continue 2;
+            }
+            $visited[$name] = true;
+            unset($field['parent_config'], $field['parent_value']);
+            if (isset($parent['parent_config'])) {
+                $field = config_with_parent($field, $parent['parent_config'], $parent['parent_value']);
+            }
+        }
+        $editable[] = $field;
+    }
+    return $editable;
+}
+
+/**
 * Generates HTML foreach element found in the page definition
 *
 * @param array $page_def Array of all elements for which we need to generate HTML
+* @param array|null $values Configuration values in the scope being displayed
 */
-function config_generate_html(array $page_def)
+function config_generate_html(array $page_def, ?array $values = null)
 {
-    global $lang,$baseurl;
+    $fields = array_column($page_def, null, 1);
+    $children = [];
+    foreach ($page_def as $index => $def) {
+        if (isset($def['parent_config'])) {
+            $children[$def['parent_config']][] = $index;
+        }
+    }
+    if ($children === []) {
+        foreach ($page_def as $def) {
+            config_render_field($def);
+        }
+        return;
+    }
 
-    foreach ($page_def as $def) {
+    $values ??= $GLOBALS;
+    $rendered = [];
+    $render = static function ($index) use (&$render, &$rendered, $page_def, $fields, $children, $values): void {
+        if (isset($rendered[$index])) {
+            return;
+        }
+        $rendered[$index] = true;
+        $def = $page_def[$index];
         if (!isset($def[0])) {
-            continue;
+            return;
+        }
+        $dependent = isset($def['parent_config']);
+        $controller = $def[0] !== 'html' && isset($children[$def[1]]);
+        if ($dependent || $controller) {
+            $attributes = $controller ? ' data-config-name="' . escape($def[1]) . '"' : '';
+            if ($controller) {
+                $current = $def['selected'] ?? $def['current'] ?? $values[$def[1]] ?? false;
+                $attributes .= ' data-config-value="' . (int) (bool) $current . '"';
+            }
+            if ($dependent) {
+                $enabled = config_parents_enabled($def, $fields, $values);
+                $attributes .= ' data-config-parent="' . escape($def['parent_config']) . '"'
+                    . ' data-parent-value="' . (int) ($def['parent_value'] ?? true) . '"';
+                if (!$enabled) {
+                    $attributes .= ' disabled inert style="display:none"';
+                }
+            }
+            echo '<fieldset class="config-dependent-field"' . $attributes . '>';
         }
 
-        switch ($def[0]) {
-            case 'html':
-                config_html($def[1]);
-                break;
-            case 'text_input':
-                config_text_input($def[1], $def[2], $GLOBALS[$def[1]], $def[3], $def[4], $def[5], $def[6], $def[7], $def[8], $def[9]);
-                break;
-            case 'option_list':
-                config_option_list($def[1], $def[2], $def[3], $def[4]);
-                break;
-            case 'field_list':
-                config_option_list($def[1], $def[2], $def[3], false, $def[4]);
-                break;
-            case 'integer_input':
-                config_integer_input(
-                    $def[1],
-                    $def[2],
-                    $GLOBALS[$def[1]],
-                    $def[3],
-                    $def[4],
-                    $def[5],
-                    $def[6],
-                    $def[7],
-                    $def[8],
-                    $def[9],
-                    $def[10] ?? false
-                );
-                break;
-            case 'file_input':
-                config_file_input($def[1], $def[2], $GLOBALS[$def[1]], $def[3], $def[4], $def[5], $def[6],  $def[7]);
-                break;
-            case 'boolean_select':
-                config_boolean_select(
-                    $def[1],
-                    $def[2],
-                    $GLOBALS[$def[1]],
-                    $def[3],
-                    $def[4],
-                    $def[5],
-                    $def[6],
-                    $def[7],
-                    $def[8],
-                    $def[9],
-                    $def[10],
-                    $def[11] ?? false
-                );
-                break;
-            case 'single_select':
-                config_single_select($def[1], $def[2], $GLOBALS[$def[1]], $def[3], $def[4], $def[5], $def[6], $def[7], $def[8], $def[9], $def[10]);
-                break;
-            case 'multi_select':
-                config_multi_select($def[1], $def[2], $GLOBALS[$def[1]], $def[3], $def[4], $def[5]);
-                break;
-            case 'checkbox_select':
-                config_checkbox_select($def[1], $def[2], $GLOBALS[$def[1]], $def[3], $def[4], $def[5], $def[6], $def[7], $def[8], $def[9]);
-                break;
-            case 'multi_rtype_select':
-                config_multi_rtype_select($def[1], $def[2], $GLOBALS[$def[1]], $def[3]);
-                break;
-            case 'single_ftype_select':
-                config_single_ftype_select($def[1], $def[2], $GLOBALS[$def[1]], $def[3], $def[4], $def[5], $def[6], $def[7]);
-                break;
-            case 'multi_archive_select':
-                config_multi_archive_select($def[1], $def[2], $GLOBALS[$def[1]], $def[3], $def[4]);
-                break;
-            case 'fixed_input':
-                render_fixed_text_question($def[1], $def[2], $def[3]);
-                break;
-            case 'percent_range':
-                config_percent_range($def[1], $def[2], $GLOBALS[$def[1]], $def[3], $def[4], $def[5]);
-                break;
-            default:
-                break;
+        config_render_field($def);
+        if ($dependent || $controller) {
+            echo '</fieldset>';
         }
+        if ($controller) {
+            echo '<div class="config-sub-options">';
+            foreach ($children[$def[1]] as $child) {
+                $render($child);
+            }
+            echo '</div>';
+        }
+    };
+
+    echo '<div data-config-fields>';
+    foreach ($page_def as $index => $def) {
+        // Indent only beneath a visible parent. Off-page dependencies still govern availability.
+        if (!isset($def['parent_config']) || !isset($fields[$def['parent_config']])) {
+            $render($index);
+        }
+    }
+    // Retain disabled fields if an extension supplies a circular dependency.
+    foreach (array_diff_key($page_def, $rendered) as $index => $def) {
+        $render($index);
+    }
+    echo '</div>';
+}
+
+/**
+ * Render one configuration field using its type-specific renderer.
+ *
+ * @param array $def Configuration field definition.
+ * @return void
+ */
+function config_render_field(array $def): void
+{
+    if (!isset($def[0])) {
+        return;
+    }
+
+    switch ($def[0]) {
+        case 'html':
+            config_html($def[1]);
+            break;
+        case 'text_input':
+            config_text_input($def[1], $def[2], $def['current'] ?? $GLOBALS[$def[1]], $def[3], $def[4], $def[5], $def[6], $def[7], $def[8], $def[9]);
+            break;
+        case 'option_list':
+            config_option_list($def[1], $def[2], $def[3], $def[4]);
+            break;
+        case 'field_list':
+            config_option_list($def[1], $def[2], $def[3], false, $def[4]);
+            break;
+        case 'integer_input':
+            config_integer_input(
+                $def[1],
+                $def[2],
+                $GLOBALS[$def[1]],
+                $def[3],
+                $def[4],
+                $def[5],
+                $def[6],
+                $def[7],
+                $def[8],
+                $def[9],
+                $def[10] ?? false
+            );
+            break;
+        case 'file_input':
+            config_file_input($def[1], $def[2], $GLOBALS[$def[1]], $def[3], $def[4], $def[5], $def[6],  $def[7]);
+            break;
+        case 'boolean_select':
+            config_boolean_select(
+                $def[1],
+                $def[2],
+                $def['current'] ?? $GLOBALS[$def[1]],
+                $def[3],
+                $def[4],
+                $def[5],
+                $def[6],
+                $def[7],
+                $def[8],
+                $def[9],
+                $def[10],
+                $def[11] ?? false
+            );
+            break;
+        case 'single_select':
+            config_single_select($def[1], $def[2], $def['selected'] ?? $def['current'] ?? $GLOBALS[$def[1]], $def[3], $def[4], $def[5], $def[6], $def[7], $def[8], $def[9], $def[10]);
+            break;
+        case 'multi_select':
+            config_multi_select($def[1], $def[2], $GLOBALS[$def[1]], $def[3], $def[4], $def[5]);
+            break;
+        case 'checkbox_select':
+            config_checkbox_select($def[1], $def[2], $def['current'] ?? $GLOBALS[$def[1]], $def[3], $def[4], $def[5], $def[6], $def[7], $def[8], $def[9]);
+            break;
+        case 'multi_rtype_select':
+            config_multi_rtype_select($def[1], $def[2], $GLOBALS[$def[1]], $def[3]);
+            break;
+        case 'single_ftype_select':
+            config_single_ftype_select($def[1], $def[2], $GLOBALS[$def[1]], $def[3], $def[4], $def[5], $def[6], $def[7]);
+            break;
+        case 'multi_archive_select':
+            config_multi_archive_select($def[1], $def[2], $GLOBALS[$def[1]], $def[3], $def[4]);
+            break;
+        case 'fixed_input':
+            render_fixed_text_question($def[1], $def[2], $def[3]);
+            break;
+        case 'percent_range':
+            config_percent_range($def[1], $def[2], $GLOBALS[$def[1]], $def[3], $def[4], $def[5]);
+            break;
+        default:
+            break;
     }
 }
 
@@ -2443,14 +2636,49 @@ function config_add_fixed_input(string $label, string $value, string $helptext =
 }
 
 /**
+ * Render the Configuration title and search box above the index, global results or a section.
+ *
+ * @param string $filter Current search text.
+ * @param string $only_modified Whether to show only modified settings.
+ * @param string $url Configuration index URL.
+ * @param string|null $section_title Localised section title, or null for the Configuration index and results.
+ * @return void
+ */
+function render_system_config_banner(string $filter, string $only_modified, string $url, ?string $section_title = null): void
+{
+    global $lang;
+    ?>
+    <div class="page-title">
+        <div class="config-banner-content">
+            <div class="config-title-row">
+                <h1><?php echo escape($section_title ?? $lang['systemconfig']); ?></h1>
+                <?php render_config_filter_by_search($filter, $only_modified, $url, true); ?>
+            </div>
+            <?php if ($section_title === null) { ?>
+                <p><?php echo escape($lang['systemconfig_description']); ?></p>
+                <?php
+            } else {
+                renderBreadcrumbs([
+                    ['title' => $lang['systemconfig'], 'href' => $url],
+                    ['title' => $section_title],
+                ]);
+            }
+            ?>
+        </div>
+    </div>
+    <?php
+}
+
+/**
  * Add config option search to user preferences / system configuration page.
  * Also requires config_filter_by_search() to process results. For examples, see the above pages.
  *
  * @param  string  $filter          Value from getval("filter", "")
  * @param  string  $only_modified   Value from getval("only_modified", "no")
- * @param  string  $action          URL to retain when submitting a section filter.
+ * @param  string  $action          URL to use when submitting the filter.
+ * @param  bool    $global_search   Search across System Configuration sections.
  */
-function render_config_filter_by_search(string $filter, string $only_modified, string $action = ''): void
+function render_config_filter_by_search(string $filter, string $only_modified, string $action = '', bool $global_search = false): void
 {
     global $lang;
 
@@ -2462,13 +2690,16 @@ function render_config_filter_by_search(string $filter, string $only_modified, s
     }
 
     ?>
-    <form action="<?php echo escape($action); ?>" id="SearchSystemPages" class="inline_config_search" method="post" onsubmit="return CentralSpacePost(this);">
+    <form action="<?php echo escape($action); ?>" id="SearchSystemPages" class="inline_config_search" method="post"
+        onsubmit="<?php echo $global_search ? 'return searchSystemConfiguration(this);' : 'return CentralSpacePost(this);'; ?>">
         <?php generateFormToken("system_config_search"); ?>
         <div>
-            <input type="text" name="filter" id="configsearch" value="<?php echo escape($filter); ?>">
+            <input type="text" name="filter" id="configsearch" value="<?php echo escape($filter); ?>"
+                aria-label="<?php echo escape($global_search ? $lang['search_all_settings'] : $lang['searchbutton']); ?>"
+                <?php if ($global_search) { ?>placeholder="<?php echo escape($lang['search_all_settings']); ?>"<?php } ?>>
             <input type="submit" name="searching" value="<?php echo escape($lang["searchbutton"]); ?>">
             <?php if ($searching) { ?>
-                <input type="button" name="clear_search" value="<?php echo escape($lang["clearbutton"]); ?>" onclick="jQuery('#configsearch').val(''); jQuery('#only_modified').prop('checked', false); CentralSpacePost(document.getElementById('SearchSystemPages'));">
+                <input type="button" name="clear_search" value="<?php echo escape($lang["clearbutton"]); ?>" onclick="jQuery('#configsearch').val(''); jQuery('#only_modified').prop('checked', false); this.form.requestSubmit();">
             <?php } ?>
         </div>
         <div>
@@ -2496,12 +2727,15 @@ function config_filter_by_search(array $page_def, array $config_type, string $fi
     $only_modified = $only_modified == 'yes';
     $searching = $find != "" || $only_modified;
 
+    $all_fields = $page_def;
     if ($searching) {
         // Check for search phrase in config. description.
         if ($find !== '') {
             $search_matches = array();
             foreach ($page_def as $config_to_check) {
-                if (isset($config_to_check[2]) && stripos($config_to_check[2], $find) !== false) {
+                $label = $config_to_check[0] === 'html' ? '' : ($config_to_check[2] ?? '');
+                $name = $config_to_check[0] === 'html' ? '' : ($config_to_check[1] ?? '');
+                if (mb_stripos(strip_tags($label), $find) !== false || mb_stripos($name, $find) !== false) {
                     $search_matches[] = $config_to_check;
                 }
             }
@@ -2514,7 +2748,10 @@ function config_filter_by_search(array $page_def, array $config_type, string $fi
             get_config_options($config_type, $returned_options);
             $returned_options = array_column($returned_options, 'parameter');
             foreach ($page_def as $config_to_check) {
-                if (isset($config_to_check[1]) && in_array($config_to_check[1], $returned_options)) {
+                $modified = $config_to_check['modified'] ?? (isset($config_to_check['selected'])
+                    ? $config_to_check['selected'] !== 'inherit'
+                    : isset($config_to_check[1]) && in_array($config_to_check[1], $returned_options));
+                if ($modified) {
                     $search_matches[] = $config_to_check;
                 }
             }
@@ -2522,6 +2759,31 @@ function config_filter_by_search(array $page_def, array $config_type, string $fi
         }
     }
 
+    if ($searching && array_column($all_fields, 'parent_config') !== []) {
+        // Match the whole family so a parent, its nested settings and their siblings stay together.
+        $fields = array_column($all_fields, null, 1);
+        $children = [];
+        foreach ($all_fields as $field) {
+            if (isset($field['parent_config'])) {
+                $children[$field['parent_config']][] = $field[1];
+            }
+        }
+        $pending = array_column($page_def, 1);
+        $matches = [];
+        while ($pending !== []) {
+            $name = array_pop($pending);
+            if (isset($matches[$name])) {
+                continue;
+            }
+            $matches[$name] = true;
+            $parent = $fields[$name]['parent_config'] ?? null;
+            if ($parent !== null && isset($fields[$parent])) {
+                $pending[] = $parent;
+            }
+            array_push($pending, ...($children[$name] ?? []));
+        }
+        return array_values(array_filter($all_fields, static fn($field) => isset($matches[$field[1]])));
+    }
     return $page_def;
 }
 
@@ -2665,6 +2927,14 @@ function config_check_valid_option(array $def, mixed $value): bool
         case 'boolean_select':
             $valid_options = array('0', '1');
             $result = is_scalar($value) && in_array((string) $value, $valid_options, true);
+            break;
+        case 'html':
+            // Display-only markup is never a configuration option.
+            break;
+        case 'checkbox_select':
+            $choices = $def[4] ? array_keys($def[3]) : array_values($def[3]);
+            $result = is_string($value)
+                && ($value === '' || array_diff(explode(',', $value), array_map('strval', $choices)) === []);
             break;
         case 'option_list':
             $result = is_string($value) && config_decode_option_list($value) !== null;
@@ -3146,6 +3416,64 @@ function config_save_search_field_list(string $name, string $value, string $vers
 }
 
 /**
+ * Build the System Configuration controls available for the optional features on this installation.
+ *
+ * @param array $features Names of features belonging to this section.
+ * @param array $enable_disable_options Localised disable and enable labels.
+ * @param array|null $group User group being edited, or null for System Configuration.
+ * @return array Page definitions shared by the renderer and autosave allowlist.
+ */
+function config_core_feature_definitions(array $features, array $enable_disable_options, ?array $group = null): array
+{
+    global $lang, $system_config_hide, $disabled_plugins, $system_wide_config_options;
+
+    $page_def = [];
+    if ($group !== null) {
+        $features = array_diff($features, CORE_FEATURES_ALL_GROUPS);
+        $direct = array_column(ps_query(
+            'SELECT parameter, `value` FROM user_preferences WHERE usergroup = ? AND user IS NULL',
+            ['i', $group['ref']],
+            'preferences'
+        ), 'value', 'parameter');
+        $inherit_label = (int) $group['parent'] > 0 && in_array('preferences', $group['inherit'], true)
+            ? $lang['core_feature_use_parent_default']
+            : $lang['core_feature_use_system_default'];
+    }
+    foreach ($features as $feature) {
+        $setting = 'core_feature_' . $feature;
+        if (
+            in_array($setting, $system_config_hide, true)
+            || (in_array($feature, $disabled_plugins, true) && !$system_wide_config_options[$setting])
+        ) {
+            continue;
+        }
+        $label = $lang[$setting];
+        if ($group !== null) {
+            $control = config_add_single_select(
+                $setting,
+                $label,
+                ['inherit' => $inherit_label] + $enable_disable_options,
+                autosave: true
+            );
+            $control['selected'] = $direct[$setting] ?? 'inherit';
+            $page_def[] = $control;
+            continue;
+        }
+        $page_def[] = config_add_boolean_select($setting, $label, autosave: true, checkbox: true);
+        foreach (core_feature_setup_definitions($feature) as $definition) {
+            $parent = match ($definition[1]) {
+                'embedslideshow_resourcedatatextfield' => 'embedslideshow_textfield',
+                'cropper_enable_batch' => 'cropper_transform_original',
+                'cropper_srgb_option' => 'cropper_jpeg_rgb',
+                default => $setting,
+            };
+            $page_def[] = config_with_parent($definition, $parent, $definition[1] !== 'cropper_srgb_option');
+        }
+    }
+    return $page_def;
+}
+
+/**
  * Return the system configuration section IDs with their language keys and navigation icons.
  *
  * @return array<string, array{string, string}>
@@ -3171,4 +3499,152 @@ function system_config_sections(): array
         'SystemConfigSecuritySection' => ['systemconfig_security', 'icon-key-round'],
         'SystemConfigDebugSection' => ['systemconfig_debug', 'icon-bug-off'],
     ];
+}
+
+/**
+ * Build a feature's inline settings in its System Configuration category.
+ *
+ * @param string $feature Core feature name.
+ * @return array Page definitions with display values and metadata for typed autosave.
+ */
+function core_feature_setup_definitions(string $feature): array
+{
+    global $lang, $system_wide_config_options, $baseurl;
+
+    if ($feature === 'rse_workflow') {
+        $url = generateURL($baseurl . '/pages/rse_workflow/edit_workflow.php');
+        return [config_add_html('<a class="underline" href="' . escape($url) . '" onclick="return CentralSpaceLoad(this,true);">'
+            . '<i class="icon-workflow" aria-hidden="true"></i> '
+            . escape($lang['manage_workflow_states_and_actions']) . '</a>')];
+    }
+    // The third item is a language key when it differs from the setting name.
+    $settings = match ($feature) {
+        'conditional_terms' => [
+            ['field', 'conditional_terms_field'],
+            ['text', 'conditional_terms_value'],
+        ],
+        'cookies_notification' => [
+            [
+                'boolean', 'cookies_notification_allow_using_site_on_no_feedback',
+                'cookies_notification_allow_using_site_on_no_feedback_label',
+            ],
+        ],
+        'embeddocument' => [['resource_type', 'embeddocument_resourcetype', 'core_feature_document_type']],
+        'embedvideo' => [['resource_type', 'embedvideo_resourcetype', 'core_feature_media_type']],
+        'embedslideshow' => [
+            ['boolean', 'embedslideshow_textfield'],
+            ['field', 'embedslideshow_resourcedatatextfield'],
+            ['boolean', 'embedslideshow_dynamic_size'],
+        ],
+        'propose_changes' => [
+            ['boolean', 'propose_changes_always_allow'],
+            ['boolean', 'propose_changes_allow_open'],
+            ['boolean', 'propose_changes_notify_admin'],
+            ['boolean', 'propose_changes_notify_contributor'],
+            ['list', 'propose_changes_notify_addresses'],
+        ],
+        'rse_search_notifications' => [
+            ['thumbnails', 'search_notification_max_thumbnails', 'search_notifications_config_thumbnail_count'],
+            ['boolean', 'only_show_changes', 'search_notifications_config_only_changes'],
+        ],
+        'rse_version' => [['groups', 'rse_version_override_groups']],
+        'track_field_history' => [['fields', 'track_fields']],
+        'transform' => [
+            ['list', 'cropper_formatarray', 'output_formats'],
+            ['list', 'cropper_allowed_extensions', 'input_formats'],
+            ['boolean', 'cropper_allow_scale_up', 'allow_upscale'],
+            ['boolean', 'cropper_rotation', 'allow_rotation'],
+            ['boolean', 'cropper_transform_original', 'allow_transform_original'],
+            ['boolean', 'cropper_enable_batch', 'enable_batch_transform'],
+            ['boolean', 'cropper_use_repage', 'use_repage'],
+            ['boolean', 'cropper_enable_alternative_files'],
+            ['groups', 'cropper_restricteduse_groups'],
+            ['list', 'cropper_resolutions'],
+            ['boolean', 'cropper_quality_select'],
+            ['boolean', 'cropper_jpeg_rgb'],
+            ['boolean', 'cropper_srgb_option'],
+            ['boolean', 'use_system_icc_profile_config'],
+            ['boolean', 'cropper_use_filename_as_title', 'use_filename_as_title'],
+        ],
+        default => [],
+    };
+    if ($settings === []) {
+        return [];
+    }
+
+    $options = get_core_feature_options($feature) ?? [];
+    $definitions = [];
+    foreach ($settings as $setting) {
+        [$type, $name] = $setting;
+        $label = $lang[$setting[2] ?? $name];
+        $current = $options[$name] ?? $system_wide_config_options[$name] ?? $GLOBALS[$name] ?? '';
+        switch ($type) {
+            case 'boolean':
+                $def = config_add_boolean_select($name, $label, autosave: true, checkbox: true);
+                break;
+            case 'groups':
+                $def = config_add_checkbox_select($name, $label, get_usergroups(false, '', true), autosave: true);
+                break;
+            case 'field':
+            case 'fields':
+                $choices = config_search_field_choices();
+                $def = $type === 'fields'
+                    ? config_add_checkbox_select($name, $label, $choices, autosave: true)
+                    : config_add_single_select($name, $label, ['' => $lang['select']] + $choices, autosave: true);
+                break;
+            case 'resource_type':
+                $choices = [0 => $lang['core_feature_all_supported_types']]
+                    + array_column(get_resource_types(), 'name', 'ref');
+                $def = config_add_single_select($name, $label, $choices, autosave: true);
+                break;
+            case 'thumbnails':
+                $def = config_add_single_select($name, $label, range(1, 9), usekeys: false, autosave: true);
+                break;
+            default:
+                $def = config_add_text_input($name, $label, autosave: true);
+        }
+        $def['current'] = is_array($current) ? implode(',', $current) : $current;
+        $def['feature'] = $feature;
+        $def['feature_option_type'] = $type;
+        $def['modified'] = array_key_exists($name, $options);
+        $definitions[] = $def;
+    }
+    return $definitions;
+}
+
+/**
+ * Update one setting in the feature's stored options, preserving settings saved by other requests.
+ *
+ * @param array $definition System Configuration option definition for this category.
+ * @param string $value Submitted value from the autosave control.
+ * @return bool Whether the option passed validation and was saved.
+ */
+function config_save_core_feature_option(array $definition, string $value): bool
+{
+    if (!config_check_valid_option($definition, $value)) {
+        return false;
+    }
+    $feature = $definition['feature'];
+    $name = $definition[1];
+    $value = match ($definition['feature_option_type']) {
+        'boolean' => $value === '1',
+        'groups', 'fields', 'list' => trim($value) === '' ? [] : array_map('trim', explode(',', $value)),
+        'resource_type', 'thumbnails' => (int) $value,
+        default => $value,
+    };
+
+    $lock = 'rs_feature_' . sha1($GLOBALS['mysql_db'] . ':' . $feature);
+    db_set_connection_mode('read_write');
+    $result = ps_query('SELECT GET_LOCK(?, 3) AS acquired', ['s', $lock], logthis: 0);
+    if ((int) ($result[0]['acquired'] ?? 0) !== 1) {
+        return false;
+    }
+    try {
+        $options = get_core_feature_options($feature) ?? [];
+        $options[$name] = $value;
+        return set_core_feature_options($feature, $options);
+    } finally {
+        db_set_connection_mode('read_write');
+        ps_query('SELECT RELEASE_LOCK(?)', ['s', $lock], logthis: 0);
+    }
 }

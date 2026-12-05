@@ -276,8 +276,9 @@ function render_search_field(
             // Check the node passed in from the changed governing field
             var idname<?php echo $field['ref']; ?>     = "<?php echo $forsearchbar?"#simplesearch_".$field['ref']:"#question_".$n; ?>";
             var ixThisField;
-            // Get current display state for governed field ("block" or "none")
-            field<?php echo $field['ref']; ?>status    = jQuery(idname<?php echo $field['ref']; ?>).css('display');
+            // Finish any preceding transition before applying the user's latest selection.
+            const governedField = jQuery(idname<?php echo $field['ref']; ?>).stop(true, true);
+            field<?php echo $field['ref']; ?>status    = governedField.css('display') === 'none' ? 'none' : 'block';
             newfield<?php echo $field['ref']; ?>status = 'none';
 
             // Assume visibility is false by default
@@ -425,11 +426,9 @@ function render_search_field(
                     console.debug("IDNAME " + idname<?php echo $field['ref']; ?>);
                     console.debug("   FIELD <?php echo $field['ref']; ?> STATUS '" + field<?php echo $field['ref']; ?>status+"'");
                     console.debug("NEWFIELD <?php echo $field['ref']; ?> STATUS '" + newfield<?php echo $field['ref']; ?>status+"'");
-                    // Toggle the display state between "block" and "none", clearing any incomplete actions in the process
-                    jQuery(idname<?php echo $field['ref']; ?>).slideToggle(function()
+                    governedField.slideToggle(function()
                         {
                         console.debug("SLIDETOGGLE FIELD <?php echo $field['ref']; ?>");
-                        jQuery(this).clearQueue();
  
                         // If field is being made visible, check if section is visible and trigger the parent slide if not
                         if(newfield<?php echo $field['ref']; ?>status == 'block' && jQuery(this).parent().css('display') == 'none') {
@@ -8020,7 +8019,7 @@ function render_header_links(array $ctx): void
     global $pagename, $terms_login, $baseurl, $nav2contact_link, $advanced_search_nav, $search_results_link,
     $enable_themes, $theme_direct_jump, $themes_navlink, $public_collections_top_nav, $mycollections_link, $recent_link,
     $recent_search_by_days, $recent_search_by_days_default, $recent_search_quantity, $myrequests_link,
-    $mycontributions_link, $research_request, $custom_top_nav, $lang, $search;
+    $mycontributions_link, $research_request, $custom_top_nav, $lang, $search, $help_link, $help_modal, $useracceptedterms;
 
     if (
         $pagename == 'terms'
@@ -8127,6 +8126,13 @@ function render_header_links(array $ctx): void
     }
 
     $nav_links = array_merge($nav_links, $custom_top_nav ?? [], $contact_us_link);
+    if ($help_link && ($useracceptedterms == 1 || !$terms_login)) {
+        $nav_links[] = [
+            'title' => text('helpandadvice'),
+            'link' => "{$baseurl}/pages/help.php",
+            'modal' => $help_modal,
+        ];
+    }
 
     // Group links into primary and overflown. For the responsive mode, all the links will be overflown by design.
     // (note: the overflow menu logic is handled by the MenuOverlay module in JS)

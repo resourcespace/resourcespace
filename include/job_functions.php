@@ -398,25 +398,15 @@ function job_queue_run_job($job, $clear_process_lock): string
         $offline_job_in_progress = true;
         include __DIR__ . "/job_handlers/" . $job_type . ".php";
     } else {
-        // Check for handler in plugin
-        $offline_plugins = $plugins;
-
-        // Include plugins for this job user's group
-        $group_plugins = ps_query("SELECT name, config, config_json, disable_group_select FROM plugins WHERE inst_version >= 0 AND disable_group_select = 0 AND find_in_set(?,enabled_groups) ORDER BY priority", array("i",$jobuserdata["usergroup"]), "plugins");
-        foreach (filter_available_plugins($group_plugins) as $group_plugin) {
-            include_plugin_config($group_plugin['name'], $group_plugin['config'], $group_plugin['config_json']);
-            register_plugin($group_plugin['name']);
-            register_plugin_language($group_plugin['name']);
-            $offline_plugins[] = $group_plugin['name'];
-        }
-
-        foreach ($offline_plugins as $plugin) {
-            if (file_exists(__DIR__ . "/../plugins/" . $plugin . "/job_handlers/" . $job_type . ".php")) {
+        // Resolve handlers using the same feature and plugin access as the job owner.
+        foreach (register_group_access_plugins((int) $jobuserdata['usergroup'], $plugins) as $plugin) {
+            $directory = get_plugin_path($plugin);
+            if ($directory !== false && is_file($directory . "/job_handlers/" . $job_type . ".php")) {
                 $logmessage = " - Attempting to run job #" . $jobref . " using handler " . $job_type;
                 logScript("[job_handler] " . $logmessage, $log_file);
                 job_queue_update($jobref, $job_data, STATUS_INPROGRESS);
                 $offline_job_in_progress = true;
-                include __DIR__ . "/../plugins/" . $plugin . "/job_handlers/" . $job_type . ".php";
+                include $directory . "/job_handlers/" . $job_type . ".php";
                 break;
             }
         }

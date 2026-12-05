@@ -207,3 +207,43 @@ it('opens a password-protected share only after the guest form accepts the passw
     expect($expired)->toBeTrue();
     expect($server->request($path, headers: $guest)['body'])->not->toContain($title);
 })->with(['resource link' => [false], 'collection link' => [true]]);
+
+it('generates a keyless public URL for an anonymous visitor', function (string $kind) use (&$fixtures): void {
+    $name = 'guest' . generateRandomTestID(12);
+    $group = $fixtures->group('Public sharing ' . $name, 's,g,f*');
+    $user = $fixtures->user($name, $group);
+    ps_query('UPDATE user SET approved = 1 WHERE ref = ?', ['i', $user]);
+    $resource = $fixtures->resource(1, 0);
+    $ref = $resource;
+    if ($kind === 'collection') {
+        $ref = $fixtures->collection($user, 'Public catalogue');
+        update_collection_type($ref, COLLECTION_TYPE_PUBLIC);
+        expect(add_resource_to_collection($resource, $ref))->toBeTrue();
+    }
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'anonymous_login' => $name, 'allow_share' => true,
+        'share_password_required' => false, 'hide_internal_sharing_url' => true,
+    ]);
+    $headers = $server->sessionHeaders('');
+    $path = "/pages/{$kind}_share.php?ref={$ref}";
+    $form = $server->request($path, headers: $headers);
+    $form_id = $kind === 'resource' ? 'resourceshareform' : 'collectionform';
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="' . $form_id . '"]');
+    $data = ['generateurl' => 'yes'];
+    if ($kind === 'resource') {
+        $data['access'] = RESOURCE_ACCESS_FULL;
+    }
+    $response = $server->request($path, array_replace($fields, $data), $headers);
+    expect($response['status'])->toBe(200);
+    $document = new DOMDocument();
+    $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $link = $xpath->evaluate('string(//input[@class="URLDisplay"]/@value)');
+    expect($link)->not->toBeEmpty();
+    parse_str((string) parse_url($link, PHP_URL_QUERY), $parameters);
+    expect($parameters)->toBe([$kind === 'resource' ? 'r' : 'c' => (string) $ref]);
+    expect($xpath->query('//select[@name="access"]')->length)->toBe(0);
+    expect(ps_value('SELECT COUNT(*) value FROM external_access_keys WHERE user = ?', ['i', $user], 0))->toEqual(0);
+})->with(['resource', 'collection']);

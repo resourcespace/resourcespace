@@ -265,9 +265,9 @@ const files = [
         dest: 'lib/leaflet_plugins/leaflet-markercluster-1.4.1',
         filter: { patterns: ['dist/leaflet.markercluster.js*', 'dist/*.css', 'MIT-LICENCE.txt'] }
     },
-    { src: 'node_modules/cropperjs/dist/cropper.min.js', dest: 'plugins/transform/lib/cropper/cropper.min.js' },
-    { src: 'node_modules/cropperjs/dist/cropper.min.css', dest: 'plugins/transform/lib/cropper/cropper.min.css' },
-    { src: 'node_modules/cropperjs/LICENSE', dest: 'plugins/transform/licenses/cropperjs.txt' },
+    { src: 'node_modules/cropperjs/dist/cropper.min.js', dest: 'lib/transform/cropper/cropper.min.js' },
+    { src: 'node_modules/cropperjs/dist/cropper.min.css', dest: 'lib/transform/cropper/cropper.min.css' },
+    { src: 'node_modules/cropperjs/LICENSE', dest: 'documentation/licenses/cropperjs.txt' },
     { src: 'node_modules/select2/dist/js/select2.min.js', dest: 'lib/select2/select2.min.js' }, 
     { src: 'node_modules/select2/dist/css/select2.min.css', dest: 'lib/select2/select2.min.css' }, 
     { src: 'node_modules/select2/LICENSE.md', dest: 'lib/select2/LICENSE.md' }, 

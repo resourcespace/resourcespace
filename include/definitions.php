@@ -3,7 +3,42 @@
 define('RESOURCESPACE_BASE_PATH', dirname(__DIR__));
 
 // current upgrade level of ResourceSpace (used for migration scripts, will set sysvar using this if not already defined)
-define('SYSTEM_UPGRADE_LEVEL', 34);
+define('SYSTEM_UPGRADE_LEVEL', 36);
+
+// Built-in, configurable features and their default hook execution priorities.
+const CORE_FEATURES = [
+    'conditional_terms' => 999,
+    'cookies_notification' => 100,
+    'csv_upload' => 999,
+    'embeddocument' => 999,
+    'embedslideshow' => 999,
+    'embedvideo' => 999,
+    'lightbox_preview' => 999,
+    'propose_changes' => 999,
+    'rse_search_notifications' => 100,
+    'rse_version' => 100,
+    'rse_workflow' => 100,
+    'track_field_history' => 999,
+    'transform' => 998,
+    'video_timestamp_links' => 999,
+];
+const CORE_FEATURE_SECTIONS = [
+    'conditional_terms' => 'SystemConfigDownloadsSection',
+    'cookies_notification' => 'SystemConfigUserInterfaceSection',
+    'csv_upload' => 'SystemConfigUploadingSection',
+    'embeddocument' => 'SystemConfigSharingSection',
+    'embedslideshow' => 'SystemConfigSharingSection',
+    'embedvideo' => 'SystemConfigSharingSection',
+    'lightbox_preview' => 'SystemConfigResourceViewSection',
+    'propose_changes' => 'SystemConfigMetadataSection',
+    'rse_search_notifications' => 'SystemConfigSearchSection',
+    'rse_version' => 'SystemConfigMetadataSection',
+    'rse_workflow' => 'SystemConfigActionsSection',
+    'track_field_history' => 'SystemConfigMetadataSection',
+    'transform' => 'SystemConfigResourceViewSection',
+    'video_timestamp_links' => 'SystemConfigResourceViewSection',
+];
+const CORE_FEATURES_ALL_GROUPS = ['cookies_notification', 'rse_version', 'rse_workflow'];
 
 const CONFIG_SEARCH_FIELD_LISTS = ['list_display_fields', 'thumbs_display_fields', 'sort_fields'];
 const SYSVAR_PREPARING_SEARCH_FIELDS = 'preparing_search_fields';

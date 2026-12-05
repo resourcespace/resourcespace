@@ -2360,8 +2360,9 @@ if ($multiple && !$disable_geocoding)
         var resourceMarker = [];
         currentZoom = map3.getZoom();
         map3.on('click', function(e) {
-            geoLat = e.latlng.lat;
-            geoLong = e.latlng.lng;
+            const point = map3.wrapLatLng(e.latlng);
+            geoLat = point.lat;
+            geoLong = point.lng;
             currentZoom = map3.getZoom();
             console.log(geoLat, geoLong, currentZoom);
 

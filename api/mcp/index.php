@@ -102,7 +102,7 @@ switch ($request->method) {
             if ($name === 'search_resources') {
                 $result = mcp_search((array) $arguments);
             } elseif ($name === 'get_resource') {
-                $result = mcp_result(mcp_get_resource($arguments->ref, $arguments->offset ?? 0, $arguments->limit ?? null));
+                $result = mcp_result(mcp_get_resource($arguments->ref, $arguments->offset ?? 0, $arguments->limit ?? null, $arguments->metadata_fields ?? null));
                 if (isset($arguments->preview)) {
                     $image = mcp_preview_image(mcp_visible_resource($arguments->ref), true);
                     $result['content'][] = $image ?? ['type' => 'text', 'text' => 'Preview unavailable.'];

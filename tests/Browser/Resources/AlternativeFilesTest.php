@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
 use Montala\ResourceSpace\Tests\Support\Browser\AlternativeFilesPage;
+use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 
 $alternative_fixture = new class () {
     public int|false|null $resource = null;
-    public bool $restoreLightbox = false;
+    public ?IntegrationFixtures $features = null;
     public ?array $previousUser = null;
     public array $runtimeSettings = [];
     public string $originalPath;
@@ -21,7 +22,7 @@ include_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
 
 beforeEach(function () use ($alternative_fixture): void {
     $alternative_fixture->resource = null;
-    $alternative_fixture->restoreLightbox = false;
+    $alternative_fixture->features = null;
     $alternative_fixture->previousUser = $GLOBALS['userdata'] ?? null;
     $alternative_fixture->runtimeSettings = [];
 
@@ -84,10 +85,7 @@ afterEach(function () use ($alternative_fixture): void {
     if (is_int($alternative_fixture->resource ?? null)) {
         $deleted = delete_resource($alternative_fixture->resource);
     }
-    $restored_lightbox = true;
-    if ($alternative_fixture->restoreLightbox ?? false) {
-        $restored_lightbox = activate_plugin('lightbox_preview');
-    }
+    $alternative_fixture->features?->cleanUp();
     setTestConfiguration('');
     foreach ($alternative_fixture->runtimeSettings ?? [] as $name => [$existed, $value]) {
         if ($existed) {
@@ -100,9 +98,7 @@ afterEach(function () use ($alternative_fixture): void {
         setup_user($alternative_fixture->previousUser);
     }
     expect($deleted)
-        ->toBeTrue('Unable to remove the alternative-file test resource.')
-        ->and($restored_lightbox)
-        ->toBeTrue('Unable to restore the lightbox plugin.');
+        ->toBeTrue('Unable to remove the alternative-file test resource.');
 });
 
 test('uploading an alternative file creates its previews without changing the original', function () use ($alternative_fixture): void {
@@ -166,41 +162,47 @@ test('PDF and MP3 alternative files have a View in browser option for the correc
     'MP3' => ['Audio/simple_short.mp3', 'audio/mpeg'],
 ]);
 
-test('the alternative download button returns the alternative bytes rather than the original', function () use ($alternative_fixture): void {
+test('the alternative download button returns the alternative bytes rather than the original', function (int $width) use ($alternative_fixture): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $page = new AlternativeFilesPage($this->loginAsAdmin());
+    $page->getPage()->page()->setViewportSize($width, 800);
     $fixture = 'Images/simple_with_embedded_metadata.jpg';
     $page->uploadFiles($alternative_fixture->resource, testFixture($fixture));
     $alternative = $page->expectUploadedFileId($alternative_fixture->resource, $fixture);
-    $page->click("#alt_file_preview_{$alternative} .DownloadButton a:text-is(\"Download\")")
-        ->assertAttributeContains('#dlIFrm', 'src', '/pages/download_progress.php');
-
-    // Pest's browser bridge has no download-event API. Follow the real button's
-    // iframe URL and its progress-page redirect, retaining the browser's session.
-    $response = $page->script(<<<'JS'
-        async () => {
-            const progress = await fetch(document.querySelector('#dlIFrm').src);
-            if (!progress.ok) throw new Error('Download progress request failed: ' + progress.status);
-            const html = await progress.text();
-            const redirect = html.match(/document\.location='([^']+)'/);
-            if (!redirect) throw new Error('Download progress page did not provide a download URL');
-            const response = await fetch(new URL(redirect[1], progress.url));
-            const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
-            return {
-                status: response.status,
-                disposition: response.headers.get('content-disposition'),
-                hash: Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
-            };
-        }
-    JS);
-    expect($response['status'])
-        ->toBe(200)
-        ->and(strtolower($response['disposition'] ?? ''))
-        ->toContain('attachment')
-        ->and($response['hash'])
-        ->toBe(hash_file('sha256', testFixture($fixture)))
-        ->not->toBe($alternative_fixture->originalHash);
-});
+    $alternative_hash = hash_file('sha256', testFixture($fixture));
+    expect($alternative_hash)->not->toBe($alternative_fixture->originalHash);
+    $downloads = [
+        '#ResourceDownloadOptions a[onclick*="&size=&ext="]' => $alternative_fixture->originalHash,
+        "#alt_file_preview_{$alternative} .DownloadButton a:text-is(\"Download\")" => $alternative_hash,
+    ];
+    foreach ($downloads as $selector => $expected_hash) {
+        $page->click($selector)->assertAttributeContains('#dlIFrm', 'src', '/pages/download_progress.php');
+        // Pest's browser bridge has no download-event API. Follow the real button's
+        // iframe URL and its progress-page redirect, retaining the browser's session.
+        $response = $page->script(<<<'JS'
+            async () => {
+                const progress = await fetch(document.querySelector('#dlIFrm').src);
+                if (!progress.ok) throw new Error('Download progress request failed: ' + progress.status);
+                const html = await progress.text();
+                const redirect = html.match(/document\.location='([^']+)'/);
+                if (!redirect) throw new Error('Download progress page did not provide a download URL');
+                const response = await fetch(new URL(redirect[1], progress.url));
+                const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+                return {
+                    status: response.status,
+                    disposition: response.headers.get('content-disposition'),
+                    hash: Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+                };
+            }
+        JS);
+        expect($response['status'])
+            ->toBe(200)
+            ->and(strtolower($response['disposition'] ?? ''))
+            ->toContain('attachment')
+            ->and($response['hash'])
+            ->toBe($expected_hash);
+    }
+})->with(['mobile' => 390, 'desktop' => 1280]);
 
 test('Use as preview image replaces the resource preview with the selected alternative', function () use ($alternative_fixture): void {
     /** @var ResourceSpaceBrowserTestCase $this */
@@ -326,9 +328,8 @@ test('deleting alternative files removes only the selected files and their previ
 test('the alternative thumbnail opens the selected alternative image on the preview page', function () use ($alternative_fixture): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $page = new AlternativeFilesPage($this->loginAsAdmin());
-    $alternative_fixture->restoreLightbox = in_array('lightbox_preview', array_column(get_active_plugins(), 'name'), true);
-    setTestConfiguration('$plugins = array_values(array_diff($plugins, ["lightbox_preview"]));');
-    deactivate_plugin('lightbox_preview');
+    $alternative_fixture->features = new IntegrationFixtures();
+    $alternative_fixture->features->coreFeature('lightbox_preview', false);
     $fixture = 'Images/simple_with_embedded_metadata.jpg';
     $page->uploadFiles($alternative_fixture->resource, testFixture($fixture));
     $alternative = $page->expectUploadedFileId($alternative_fixture->resource, $fixture);

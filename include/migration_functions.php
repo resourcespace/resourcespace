@@ -465,7 +465,6 @@ function safe_export(?string $value): string
 */
 function get_export_tables($exportcollection = 0)
 {
-    global $plugins;
     if ((string)(int)$exportcollection !== (string)$exportcollection) {
         $exportcollection = 0;
     }
@@ -476,7 +475,7 @@ function get_export_tables($exportcollection = 0)
     $exporttables["preview_size"] = array();
     $exporttables["workflow_actions"] = array();
 
-    if (in_array("rse_workflow", $plugins)) {
+    if (core_feature_enabled('rse_workflow')) {
         $exporttables["archive_states"] = array();
     }
 
@@ -582,4 +581,120 @@ function edit_filter_to_restype_permission($filtertext, $usergroup, $existingper
 
     // Reconstruct filter text without this to create new filter
     return implode(";", $cleanedrules);
+}
+
+/**
+ * Represent an active legacy feature's group allowlist with direct user-group configuration overrides.
+ * The caller sets the system default to off. Only existing groups can receive access.
+ *
+ * @param string $setting Core feature switch being migrated.
+ * @param string $groups Non-empty, comma-separated list of legacy group references.
+ * @throws RuntimeException If a required group override cannot be stored.
+ */
+function migrate_core_feature_group_access(string $setting, string $groups): void
+{
+    $all_groups = array_column(ps_query('SELECT ref, parent, inherit_flags FROM usergroup', []), null, 'ref');
+    $selected = array_intersect_key(array_fill_keys(explode(',', $groups), true), $all_groups);
+    $direct = array_column(ps_query(
+        'SELECT usergroup, value FROM user_preferences WHERE user IS NULL AND usergroup IS NOT NULL AND parameter = ?',
+        ['s', $setting]
+    ), 'value', 'usergroup');
+
+    foreach ($all_groups as $ref => $group) {
+        if (array_key_exists($ref, $direct)) {
+            continue;
+        }
+        $enable = isset($selected[$ref]);
+        $parent = (int) $group['parent'];
+        $inherits_enabled = ($direct[$parent] ?? isset($selected[$parent]))
+            && in_array('preferences', explode(',', trim($group['inherit_flags'] ?? '')), true);
+        if (($enable || $inherits_enabled) && !set_usergroup_config_option($ref, $setting, $enable ? '1' : '0')) {
+            throw new RuntimeException("Unable to migrate {$setting} for group {$ref}.");
+        }
+    }
+}
+
+/**
+ * Move one former plugin's activation, group access, hook priority and settings to system configuration.
+ * Runs inside the upgrade transaction. Existing system options take precedence on a retry.
+ *
+ * @param string $name Registered core feature name.
+ * @param bool $configured Whether the installation explicitly activated the plugin in config.php.
+ * @throws RuntimeException If the stored settings cannot be migrated. The plugin record is retained.
+ */
+function migrate_plugin_to_core_feature(string $name, bool $configured): void
+{
+    if (!array_key_exists($name, CORE_FEATURES)) {
+        throw new InvalidArgumentException('Unrecognised core feature.');
+    }
+
+    $record = ps_query(
+        'SELECT inst_version, enabled_groups, priority, config, config_json FROM plugins WHERE name = ? FOR UPDATE',
+        ['s', $name]
+    )[0] ?? [];
+    $setting = 'core_feature_' . $name;
+    $active = $configured || (isset($record['inst_version']) && $record['inst_version'] >= 0);
+    $groups = in_array($name, CORE_FEATURES_ALL_GROUPS, true) ? '' : (string) ($record['enabled_groups'] ?? '');
+    $settings = [$setting => $active && $groups === '' ? '1' : '0'];
+    if ($active && $groups !== '' && !get_config_option([], $setting, $existing)) {
+        migrate_core_feature_group_access($setting, $groups);
+    }
+    if (isset($record['priority']) && (int) $record['priority'] !== CORE_FEATURES[$name]) {
+        $settings[$setting . '_priority'] = (string) $record['priority'];
+    }
+    foreach ($settings as $key => $value) {
+        if (!get_config_option([], $key, $existing) && !set_config_option(null, $key, $value)) {
+            throw new RuntimeException("Unable to migrate setting {$key}.");
+        }
+    }
+
+    if (
+        (!empty($record['config_json']) || !empty($record['config']))
+        && !get_config_option([], $setting . '_options', $existing)
+    ) {
+        if (!empty($record['config_json'])) {
+            $json = $record['config_json'];
+            if (!isset($GLOBALS['mysql_charset'])) {
+                $json = iconv('ISO-8859-1', 'UTF-8', $json);
+            }
+            $options = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+        } else {
+            $options = unserialize(base64_decode($record['config']), ['allowed_classes' => false]);
+        }
+        if (!is_array($options) || !set_core_feature_options($name, $options)) {
+            throw new RuntimeException("Unable to migrate settings for {$name}.");
+        }
+    }
+
+    if ($record !== []) {
+        ps_query('DELETE FROM plugins WHERE name = ?', ['s', $name]);
+    }
+}
+
+/**
+ * Convert a level-35 feature's system group list into user-group configuration and remove the obsolete list.
+ * Runs inside the upgrade transaction. If the list has already been converted, no settings are changed.
+ *
+ * @param string $name Registered core feature name.
+ * @throws RuntimeException If the system default cannot be saved.
+ */
+function migrate_core_feature_group_list(string $name): void
+{
+    $setting = 'core_feature_' . $name;
+    $list = $setting . '_groups';
+    if (!get_config_option([], $list, $groups)) {
+        return;
+    }
+
+    if ($groups !== '' && !in_array($name, CORE_FEATURES_ALL_GROUPS, true)) {
+        get_config_option([], $setting, $enabled);
+        if ($enabled) {
+            migrate_core_feature_group_access($setting, $groups);
+            if (!set_config_option(null, $setting, '0')) {
+                throw new RuntimeException("Unable to migrate setting {$setting}.");
+            }
+        }
+    }
+    ps_query('DELETE FROM user_preferences WHERE user IS NULL AND usergroup IS NULL AND parameter = ?', ['s', $list]);
+    clear_query_cache('preferences');
 }

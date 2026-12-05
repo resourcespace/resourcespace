@@ -3229,7 +3229,7 @@ input[type="text"]#iconpicker-input {
     text-wrap: balance;
 }
 
-#HomeSiteText p {
+#HomeSiteText .welcome-text-content {
     padding-bottom: var(--space-24, 24px);
     font-size: 18px;
 }
@@ -3267,6 +3267,10 @@ input[type="text"]#iconpicker-input {
 .BasicsBoxHomeText {
     display: grid;
     grid-template-columns: 1fr 50px;
+}
+
+.BasicsBoxHomeText .welcome-text-content {
+    padding-bottom: 1em;
 }
 
 #modal .BasicsBoxHomeText {
@@ -3387,7 +3391,7 @@ input[type="text"]#iconpicker-input {
         z-index: -1;  /* Not display:none to keep progress timer running and in sync */
     }
 
-    #HomeSiteTextInner p {
+    #HomeSiteTextInner .welcome-text-content {
         display: none;
     }
 
@@ -3478,67 +3482,70 @@ input[type="text"]#iconpicker-input {
     opacity: 0.25;
 }
 
-.plugins-container {
-    display: flex;
-    flex-wrap: wrap;
+.plugin-directory {
+    container-type: inline-size;
 }
 
-.PluginDisplay
-    {
-    width:400px;
-    float: left;
+.plugins-container {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-16);
+    margin-block: var(--space-12);
+}
+
+@container (max-width: 799px) {
+    .plugins-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container (max-width: 539px) {
+    .plugins-container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.PluginDisplay {
+    min-width: 0;
+    overflow-wrap: anywhere;
     border-radius: 10px;
-    margin: 10px 20px 10px 0;
-    padding: 15px 20px 20px 20px;
+    padding: var(--space-16) var(--space-20);
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
-    justify-content: space-between;
-    }
+}
 
-.PluginDisplay .plugin-icon
-    {
+.plugin-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+}
+
+.PluginDisplay .plugin-icon {
+    flex-shrink: 0;
     text-align: center;
-    vertical-align: middle; /* Align the icon within the container */
     background-image: url('../gfx/interface/rs_outline.svg');
     background-size: contain;
     background-repeat: no-repeat;
-    padding:9px;margin-right:0.5em;
-    width:40px;height:50px;
-    line-height:46px;
-    }
+    padding: 9px;
+    width: 40px;
+    height: 50px;
+    line-height: 46px;
+}
 
-.PluginDisplay p   
-    {
+.PluginDisplay p {
     margin: 0;
     padding: 0;
-    }
+}
 
-.PluginDisplay .PluginTools   
-    {
+.PluginDisplay .PluginTools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-8) var(--space-16);
+    margin-top: auto;
     font-size: 0.9em;
-    text-align: right;
-    align-content: end;
-    }
-
-.PluginDisplay .PluginTools a
-    {
-    padding-left:20px;
-    }
-
-.plugin-title
-    {
-    vertical-align: middle; /* Align the text with the icon */
-    display: inline-block; /* Ensures proper alignment */
-    width: 325px;
-    }
-
-.plugin-header  
-    {
-    display: inline-block; /* Makes the container fit its content */
-    vertical-align: middle; /* Aligns the container relative to other elements */
-    }
-
+}
 
 /* TinyMCE fixes */
 button.tox-button {
@@ -7167,4 +7174,247 @@ body:has(.collection-bar-holder.state-thumbs) #UICenter {
     display: inline-flex;
     align-items: center;
     line-height: 1;
+}
+
+fieldset.config-dependent-field {
+    border: 0;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+}
+
+.config-sub-options {
+    margin-inline-start: clamp(var(--space-8), 2vw, var(--space-24));
+    padding-inline: var(--space-8);
+    border-inline-start: var(--space-2) solid var(--colour-surface-300);
+    border-radius: var(--space-4);
+    background: var(--colour-surface-100);
+}
+
+.config-sub-options .Question :is(input, select, textarea) {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+.system-config-fields .Question {
+    padding-inline-start: 0;
+}
+
+.config-banner-content {
+    max-width: 1376px;
+    margin-inline: auto;
+}
+
+.config-title-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-8) var(--space-24);
+}
+
+.config-title-row h1 {
+    margin: 0;
+}
+
+.config-title-row #SearchSystemPages {
+    float: none;
+    max-width: 100%;
+    margin: 0 0 var(--space-8) auto;
+    font-size: 0.875rem;
+}
+
+@media (max-width: 600px) {
+    .config-title-row #SearchSystemPages {
+        flex-basis: 100%;
+        margin-inline-start: 0;
+    }
+}
+
+/* Cookie notice */
+#CookiesUseWrapper {
+    background-color: var(--colour-transparency-black-60);
+    z-index: 101;
+    position: absolute;
+    width: 100%;
+    backdrop-filter: blur(10px);
+}
+
+#CookieUseMessage {
+    padding: var(--space-24);
+    float: left;
+    text-align: left;
+    color: var(--colour-typography-50);
+}
+
+#CookiesUseActions {
+    float: right;
+    padding: var(--space-16);
+}
+
+/* Proposed metadata changes */
+.ProposeChangesSection {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.ProposeChangesQuestion {
+    border-bottom: 1px solid #000;
+    vertical-align: top;
+    width: 100%;
+}
+
+.ProposeChangesLabel, .propose_changes_current, .propose_change_button, .proposed_change {
+    vertical-align: top;
+    min-height: 10px;
+    float: left;
+}
+
+.ProposeChangesLabel {
+    margin-top: 0.4em;
+    width: 20%;
+    max-width: 20%;
+}
+
+.ProposeChangesTitle {
+    font-weight: bold;
+    float: left;
+}
+
+.propose_changes_current {
+    font-style: italic;
+}
+
+.ProposeChangesAcceptDeleteColumn {
+    float: left;
+    width: 20%;
+    max-width: 20%;
+}
+
+.ProposeChangesCurrent {
+    width: 20%;
+    max-width: 20%;
+    padding-right: var(--space-16);
+}
+
+.ProposeChangesProposed {
+    width: 40%;
+    max-width: 40%;
+    overflow-x: auto;
+}
+
+.ProposeChangesQuestion .FormHelp {
+    clear: left;
+    margin: 0 0 10px 295px;
+    padding-top: 5px;
+}
+
+@media (max-width: 1120px) {
+    .ProposeChangesLabel, .ProposeChangesCurrent, .ProposeChangesProposed {
+        width: 80%;
+        max-width: 80%;
+        float: left;
+    }
+
+    .ProposeChangesLabel.ProposeChangesTitle, .ProposeChangesCurrent.ProposeChangesTitle, .ProposeChangesProposed.ProposeChangesTitle {
+        display: none;
+    }
+
+    .ProposeChangesAcceptDeleteColumn.ProposeChangesTitle {
+        margin-left: 80%;
+    }
+
+    .propose_change_button, .proposed_change input {
+        margin-top: 5px;
+        clear: left;
+    }
+
+    .ProposeChangesLabel {
+        font-weight: bold;
+    }
+
+    .ProposeChangesQuestion td label {
+        display: block;
+    }
+}
+
+/* Workflow actions */
+.rse_workflow_link {
+    cursor: pointer;
+}
+
+#ResourceWorkflowActions input {
+    width: 100%;
+    margin: 0 5px;
+}
+
+#ResourceWorkflowTable {
+    width: 100%;
+}
+
+#ResourceWorkflowActions {
+    margin-right: 0;
+}
+
+/* Image tools */
+#new_slideshow_form {
+    display: none;
+    margin-top: 10px;
+}
+
+#new_slideshow_img_resource {
+    width: 100px;
+}
+
+#imagetool-toolbar {
+    float: left;
+    border: 1px solid #666666;
+    border-radius: 4px;
+    font-size: 28px;
+    height: 600px;
+    margin-left: 4px;
+}
+
+#imagetool-toolbar table td {
+    margin: 2px;
+    text-align: center;
+    background: #fff;
+    color: #000;
+}
+
+#cropimgdiv {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #666666;
+    border-radius: 4px;
+    float: left;
+    padding: 0;
+    margin: 0;
+    width: 600px;
+    height: 600px;
+}
+
+#imagetools_form .FloatingOptions {
+    float: left;
+    margin-left: 10px;
+}
+
+#imagetools_form .FloatingOptions .Question label,
+#imagetools_form .FloatingOptions .QuestionSubmit label {
+    width: 200px;
+}
+
+#imagetools_form .FloatingOptions .Question .stdwidth,
+#imagetools_form .FloatingOptions .QuestionSubmit .stdwidth {
+    width: 250px;
+}
+
+#cropdiv {
+    float: left;
+    width: 655px;
+}
+
+#croptools {
+    float: left;
+    padding: 15px;
 }

@@ -3310,6 +3310,10 @@ function get_resource_field_data($ref, $multi = false, $use_permissions = true, 
         $treenodes = get_cattree_nodes_ordered($tree_field["ref"], $ref, false); # True means get all nodes; False means get selected nodes
         $treenodenames = get_cattree_node_strings($treenodes, true); # True means names are paths to nodes; False means names are node names
 
+        // Keep the ordered selections available to callers that display individual tags.
+        $names = array_column($treenodes, 'name', 'ref');
+        $addfield['nodes_values'] = $translate_value ? array_map('i18n_get_translated', $names) : $names;
+
         // Quoting each element is required for csv export
         $valstring = $forcsv ? ("\"" . implode("\",\"", $treenodenames) . "\"") : implode(",", $treenodenames);
         $addfield["value"] = count($treenodenames) > 0 ? $valstring : "";
@@ -6529,8 +6533,9 @@ function resource_type_config_override($resource_type, $only_onchange = true)
     if ($config_override_required) {
         # Look for config and execute.
         $config_options = ps_value("select config_options value from resource_type where ref=?", array("i",$resource_type), "", "schema");
-        if ($config_options != "") {
-            override_rs_variables_by_eval($GLOBALS, $config_options, 'resource_type');
+        // An unconfigured type must also restore settings changed by the previous type.
+        if ($config_options != "" || !empty($GLOBALS['configs_overwritten']['resource_type'])) {
+            override_rs_variables_by_eval($GLOBALS, (string) $config_options, 'resource_type');
         }
     }
 }
@@ -8905,9 +8910,10 @@ function get_resource_lock_message($lockuser)
  *                              "share_resource"    - (int) Resource ID
  *                              "access_key"        - (string) Access key
  *                              "ignore_permissions"- (bool) Show all shares, irrespective of permissions
- * @return array
+ * @param bool $return_query Return the permission-filtered query for SQL pagination.
+ * @return ($return_query is true ? PreparedStatementQuery : array)
  */
-function get_external_shares(array $filteropts)
+function get_external_shares(array $filteropts, bool $return_query = false)
 {
     global $userref;
 
@@ -9000,7 +9006,7 @@ function get_external_shares(array $filteropts)
      " GROUP BY access_key, collection
        ORDER BY " . $share_order_by . " " . $share_sort;
 
-    return ps_query($external_access_keys_query, $params);
+    return $return_query ? new PreparedStatementQuery($external_access_keys_query, $params) : ps_query($external_access_keys_query, $params);
 }
 
 /**
