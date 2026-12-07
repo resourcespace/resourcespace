@@ -2,14 +2,21 @@
 
 declare(strict_types=1);
 
+use Montala\ResourceSpace\Tests\ResourceSpaceBootTestCase;
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestScript;
 use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\Process;
 
 it('extracts legible text into the configured field and honours the extension filter', function (): void {
-    if (!(new ExecutableFinder())->find('tesseract')) {
+    /** @var ResourceSpaceBootTestCase $this */
+    $binary = (new ExecutableFinder())->find('tesseract');
+    if ($binary === null) {
         $this->markTestSkipped('Text recognition requires Tesseract.');
     }
+    $help = new Process([$binary, '--help']);
+    expect($help->mustRun()->getOutput())->toContain('--list-langs');
+
     $fixtures = new IntegrationFixtures(['tesseract_extensions', 'tesseract_field']);
     try {
         $fixtures->plugin('tesseract');

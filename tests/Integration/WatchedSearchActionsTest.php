@@ -32,6 +32,7 @@ it('requires a token-protected owner request to change a watched search', functi
         $action = ['callback' => 'disable', 'ref' => $ref];
         $form = $server->request($path, headers: $headers);
         $fields = LocalTestServer::hiddenFields($form['body'], '//form[input[@name="callback" and @value="disable"]]');
+        expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
         $invalid = $action + [$GLOBALS['CSRF_token_identifier'] => 'invalid'];
         expect($server->request($path . '?' . http_build_query($action), headers: $headers)['status'])->toBe(405)
             ->and($server->request($path, $action, $headers)['status'])->toBe(400)
@@ -40,7 +41,8 @@ it('requires a token-protected owner request to change a watched search', functi
 
         $other_headers = $server->signInFixtureUser($other);
         $other_form = $server->request($path, headers: $other_headers);
-        $other_fields = LocalTestServer::hiddenFields($other_form['body'], '//form[input[@name="find"]]');
+        $other_fields = LocalTestServer::hiddenFields($other_form['body'], '//form[.//input[@type="text" and @name="find"]]');
+        expect($other_fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
         expect($server->request($path, $action + $other_fields, $other_headers)['status'])->toBe(200)
             ->and($enabled())->toBe(1)
             ->and($server->request($path, $fields, $headers)['status'])->toBe(200)

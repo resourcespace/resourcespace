@@ -70,6 +70,45 @@ it('can match an uploader by name and returns only their contributions for expli
     }
 });
 
+it('follows each contribution link to the current user resources in that workflow state', function () use (
+    &$fixtures,
+): void {
+    $author = $fixtures->user('contributor' . generateRandomTestID(12), 1);
+    $expected = [];
+    foreach (get_workflow_states() as $state) {
+        $expected[$state] = $fixtures->resource(1, $state, $author);
+        $fixtures->resource(1, $state);
+    }
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'default_display' => 'thumbs', 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($author);
+    $page = $server->request('/pages/contribute.php', headers: $headers);
+    expect($page['status'])->toBe(200);
+    $document = new DOMDocument();
+    $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $links = (new DOMXPath($document))->query('//div[@class="VerticalNav"]//a[contains(@href, "search.php")]');
+    expect($links->length)->toBe(count($expected));
+
+    foreach ($links as $link) {
+        $url = $link->getAttribute('href');
+        $query = parse_url($url, PHP_URL_QUERY);
+        parse_str($query, $params);
+        $state = (int) $params['archive'];
+        expect($expected)->toHaveKey($state);
+        expect(trim($link->textContent))->toContain($GLOBALS['lang']["status{$state}"]);
+        $page = $server->request(parse_url($url, PHP_URL_PATH) . '?' . $query, headers: $headers);
+        expect($page['status'])->toBe(200);
+        $results = new DOMDocument();
+        $results->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $cards = (new DOMXPath($results))->query('//*[@id="CentralSpace"]//*[starts-with(@id, "ResourceShell")]');
+        expect($cards->length)->toBe(1, "Contributions for workflow state {$state}")
+            ->and($cards->item(0)->getAttribute('id'))->toBe('ResourceShell' . $expected[$state]);
+        unset($expected[$state]);
+    }
+});
+
 it('scopes special searches for explicit lists, duplicates, and non-ingested files', function () use (&$fixtures): void {
     $a = $fixtures->resource(1, 0);
     $b = $fixtures->resource(1, 0);

@@ -6,7 +6,8 @@ use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
 use Montala\ResourceSpace\Tests\Support\Browser\BrowserPage;
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 
-it('links the Resource View breadcrumb directly to Configuration', function (): void {
+it('autosaves a checkbox and toggles its dependent setting without reloading', function (): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
     $browser = new BrowserPage($this->loginAsAdmin());
     $browser->openAndWaitFor(
         $this->browserUrl('/pages/admin/admin_system_config.php?section=SystemConfigResourceViewSection'),
@@ -17,15 +18,6 @@ it('links the Resource View breadcrumb directly to Configuration', function (): 
         ->click('.SearchBreadcrumbs a[href$="/admin/admin_system_config.php"]')
         ->assertVisible('#CentralSpace .admin-page-link-grid')
         ->assertPathIs('/pages/admin/admin_system_config.php');
-});
-
-it('autosaves a checkbox and toggles its dependent setting without reloading', function (): void {
-    /** @var ResourceSpaceBrowserTestCase $this */
-    $browser = (new BrowserPage($this->loginAsAdmin()))
-        ->navigate($this->browserUrl('/pages/admin/admin_system_config.php'), [
-            'waitUntil' => 'domcontentloaded',
-            'timeout' => 15000,
-        ]);
     $page = $browser->getPage();
     $browser_page = $page->page();
     $browser_page->locator('.admin-page-link-grid a[href*="SystemConfigUploadingSection"]')->click();

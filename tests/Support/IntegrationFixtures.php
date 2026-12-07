@@ -241,6 +241,39 @@ final class IntegrationFixtures
     }
 
     /**
+     * Create a private filestore in the system temporary directory for external converters.
+     * Registers the directory for test uploads, then removes it and restores both settings at cleanup.
+     *
+     * @return string Absolute filestore path.
+     * @throws RuntimeException If the directory cannot be created or removed.
+     */
+    public function temporaryFilestore(): string
+    {
+        $directory = sys_get_temp_dir() . '/rs-media-' . generateRandomTestID(16);
+        if (!mkdir($directory, 0700)) {
+            throw new RuntimeException('Could not create the temporary test filestore.');
+        }
+
+        $original_store = $GLOBALS['storagedir'];
+        $original_upload_paths = $GLOBALS['valid_upload_paths'];
+        $GLOBALS['storagedir'] = $directory;
+        $GLOBALS['valid_upload_paths'][] = $directory;
+        $this->onCleanup(static function () use ($original_store, $original_upload_paths, $directory): void {
+            try {
+                // rcRmdir validates the target against the active filestore.
+                $GLOBALS['storagedir'] = $directory;
+                if (!rcRmdir($directory)) {
+                    throw new RuntimeException('Could not remove the temporary test filestore.');
+                }
+            } finally {
+                $GLOBALS['storagedir'] = $original_store;
+                $GLOBALS['valid_upload_paths'] = $original_upload_paths;
+            }
+        });
+        return $directory;
+    }
+
+    /**
      * Register cleanup for a fixture outside the standard resource, collection, field and user types.
      *
      * @param Closure(): mixed $cleanup Removes the fixture before its parent records are deleted.

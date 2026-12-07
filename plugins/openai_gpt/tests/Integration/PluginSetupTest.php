@@ -30,6 +30,15 @@ it('hides the API key control and reports an exceeded token limit in setup and a
     $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
     $key = '//input[contains(@name,"openai_gpt_api_key")]';
     expect((new DOMXPath($document))->query($key)->length)->toBe(1);
+    $form = LocalTestServer::hiddenFields($page['body'], '//form[.//input[@name="openai_gpt_api_key"]]');
+    expect($form)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $test_key = 'fixture-' . generateRandomTestID(16);
+    $saved = $server->request($setup, $form + ['save' => 'yes', 'openai_gpt_api_key' => $test_key], $headers);
+    expect($saved['status'])->toBe(200);
+    $reopened = $server->request($setup, headers: $headers);
+    $document->loadHTML($reopened['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    expect((new DOMXPath($document))->evaluate("string({$key}/@value)"))->toBe($test_key);
+
     $resource = $fixtures->resource(1, 0);
     $GLOBALS['disable_daily_stat'] = false;
     daily_stat('OpenAI Token Usage', $resource, 20);

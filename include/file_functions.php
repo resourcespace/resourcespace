@@ -843,6 +843,10 @@ function purge_query_cache(): void
     global $query_cache_expires_minutes;
 
     $query_cache_location = get_query_cache_location();
+    if (!file_exists($query_cache_location)) {
+        return;
+    }
+
     $query_cache_contents = new DirectoryIterator($query_cache_location);
     foreach ($query_cache_contents as $cache_file) {
         if (

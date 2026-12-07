@@ -20,60 +20,83 @@ function get_test_browser_address(): string
     return '127.0.0.1:' . (int) $port;
 }
 
+const RS_TEST_CONFIG_OVERRIDE_FILE = __DIR__ . '/../tests/.runtime/config-overrides.php';
+const RS_TEST_CONFIG_OVERRIDE_HEADER = "<?php\nif (!defined('RS_TEST_MODE') || RS_TEST_MODE !== 1) {\n    return;\n}\n";
+
 /**
- * Append or clear test configuration overrides.
+ * Read the PHP settings that subsequent test requests will load.
  *
- * The configuration is appended to the test environment configuration file in between its special markers. This can be
- * used from hooks such as beforeAll() and from within individual tests. Can be called before ResourceSpace boots.
- *
- * Example:
- *
- * ```php
- * beforeAll(fn() => setTestConfiguration(<<<'PHP'
- *     $upload_then_edit = false;
- * PHP));
- *
- * afterAll(fn() => setTestConfiguration(''));
- * ```
- *
- * @param string $config PHP configuration to append, or an empty string to reset the block.
- *
- * @throws RuntimeException If the file cannot be read/written or its markers are invalid.
+ * @return string Override statements, or an empty string when no overrides are active.
+ * @throws RuntimeException If the file cannot be read or has an unexpected format.
  */
-function setTestConfiguration(string $config): void
+function getTestConfiguration(): string
 {
-    $config_path = __DIR__ . '/config.test.php';
-    if (!is_writable($config_path)) {
-        throw new RuntimeException('Test configuration file is not writable.');
+    if (!is_file(RS_TEST_CONFIG_OVERRIDE_FILE)) {
+        return '';
     }
 
-    $contents = file_get_contents($config_path);
-    if ($contents === false) {
-        throw new RuntimeException('Unable to read test configuration file.');
+    $contents = file_get_contents(RS_TEST_CONFIG_OVERRIDE_FILE);
+    if ($contents === false || !str_starts_with($contents, RS_TEST_CONFIG_OVERRIDE_HEADER)) {
+        throw new RuntimeException('Unable to read the test configuration overrides.');
     }
 
-    $start_marker = '// BEGIN PEST TEST CONFIGURATION';
-    $end_marker = '// END PEST TEST CONFIGURATION';
-    if (substr_count($contents, $start_marker) !== 1 || substr_count($contents, $end_marker) !== 1) {
-        throw new RuntimeException('Expected one pair of test configuration markers.');
-    }
+    return trim(substr($contents, strlen(RS_TEST_CONFIG_OVERRIDE_HEADER)));
+}
 
-    $pattern = sprintf('/%s(.*?)%s/s', preg_quote($start_marker, '/'), preg_quote($end_marker, '/'));
-    if (preg_match($pattern, $contents, $matches) !== 1) {
-        throw new RuntimeException('Unable to locate the test configuration section.');
-    }
-
+/**
+ * Update the local PHP overrides loaded on subsequent test boots.
+ *
+ * @param string $config PHP statements to apply. An empty string clears all overrides.
+ * @param bool $append Append to existing settings, or replace them when false.
+ * @return void
+ * @throws RuntimeException If the override file cannot be updated.
+ */
+function setTestConfiguration(string $config, bool $append = true): void
+{
+    $directory = dirname(RS_TEST_CONFIG_OVERRIDE_FILE);
     $config = trim($config);
-    $existing_config = trim($matches[1]);
-    if ($config !== '' && $existing_config !== '') {
-        $config = "{$existing_config}\n{$config}";
+    if (!is_dir($directory) && !mkdir($directory, 0700) && !is_dir($directory)) {
+        throw new RuntimeException('Unable to create the test runtime directory.');
     }
 
-    $replacement = $start_marker . ($config === '' ? '' : "\n{$config}") . "\n" . $end_marker;
-    // A callback preserves literal dollar signs and backslashes in PHP configuration.
-    $updated = preg_replace_callback($pattern, static fn () => $replacement, $contents);
-    if ($updated === null || file_put_contents($config_path, $updated, LOCK_EX) !== strlen($updated)) {
-        throw new RuntimeException('Unable to update test configuration file.');
+    $lock = fopen($directory . '/config-overrides.lock', 'c');
+    if ($lock === false) {
+        throw new RuntimeException('Unable to open the test configuration lock.');
+    }
+
+    $temporary = null;
+    try {
+        if (!flock($lock, LOCK_EX)) {
+            throw new RuntimeException('Unable to lock the test configuration.');
+        }
+        $previous = getTestConfiguration();
+        if ($append && $previous !== '' && $config !== '') {
+            $config = $previous . "\n" . $config;
+        }
+        if ($config === $previous) {
+            return;
+        }
+
+        // A PHP request can continue reading the previous complete file until the rename.
+        $temporary = $directory . '/.' . bin2hex(random_bytes(16)) . '.php';
+        $contents = RS_TEST_CONFIG_OVERRIDE_HEADER . $config . "\n";
+        if (
+            !touch($temporary)
+            || !chmod($temporary, 0600)
+            || file_put_contents($temporary, $contents) !== strlen($contents)
+            || !rename($temporary, RS_TEST_CONFIG_OVERRIDE_FILE)
+        ) {
+            throw new RuntimeException('Unable to save the test configuration overrides.');
+        }
+        $temporary = null;
+        if (function_exists('opcache_invalidate')) {
+            opcache_invalidate(RS_TEST_CONFIG_OVERRIDE_FILE, true);
+        }
+    } finally {
+        fclose($lock);
+        if ($temporary !== null && is_file($temporary)) {
+            unlink($temporary);
+        }
     }
 }
 

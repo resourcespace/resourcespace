@@ -326,7 +326,7 @@ include "../../include/header.php";
             jQuery(".ListViewBulkActions span").removeClass("DisabledLink"); 
             jQuery('.ListViewBulkActions').children().click(function(e){
                 
-                if ((jQuery(e.target).index()==0)){
+                if (e.currentTarget.id === 'messages-delete-selected') {
                     jQuery.post('<?php echo $baseurl; ?>/pages/ajax/message.php', 
                         {
                             deleteselusrmsg: selected_messages,
@@ -334,7 +334,7 @@ include "../../include/header.php";
                         },
                         function() {message_poll();CentralSpaceLoad('',true);}
                     );
-                } else if ((jQuery(e.target).index()==1)) {
+                } else if (e.currentTarget.id === 'messages-mark-selected-read') {
                     jQuery.post('<?php echo $baseurl; ?>/pages/ajax/message.php',
                         {
                             selectedseen: selected_messages, 
@@ -342,7 +342,7 @@ include "../../include/header.php";
                         },
                         function() {message_poll();CentralSpaceLoad('',true);}
                     );
-                } else if ((jQuery(e.target).index()==2)) {
+                } else if (e.currentTarget.id === 'messages-mark-selected-unread') {
                     jQuery.post('<?php echo $baseurl; ?>/pages/ajax/message.php',
                         {
                             selectedunseen: selected_messages, 

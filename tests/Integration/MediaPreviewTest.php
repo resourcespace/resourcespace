@@ -19,6 +19,7 @@ beforeEach(function () use (&$fixtures): void {
         'preview_tiles', 'preview_tiles_create_auto', 'preview_tile_size', 'preview_tile_scale_factors',
         'previews_allow_enlarge', 'preview_generate_max_file_size', 'use_error_exception', 'watermark', 'watermark_single_image',
         'icc_extraction', 'icc_preview_profile_embed', 'icc_embed_source_profile',
+        'unoconv_path', 'non_image_types_generate_preview_only', 'dUseCIEColor', 'pdf_pages',
     ]);
     $GLOBALS['use_error_exception'] = true;
     $GLOBALS['valid_upload_paths'][] = RESOURCESPACE_BASE_PATH . '/tests/Fixtures/Files';
@@ -31,36 +32,56 @@ afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
-it('creates a PDF preview without altering the original document', function () use (&$fixtures): void {
+it('creates document previews without altering the uploaded originals', function (
+    string $extension,
+) use (&$fixtures): void {
     /** @var ResourceSpaceBootTestCase $this */
-    $ghostscript = get_utility_path('ghostscript');
-    if (!$ghostscript || !get_utility_path('im-convert')) {
-        $this->markTestSkipped('PDF previews require Ghostscript and ImageMagick.');
+    $office = in_array($extension, ['docx', 'pptx', 'odt'], true);
+    if ($office) {
+        $bin = getenv('RS_TEST_UNOSERVER_BIN') ?: ($GLOBALS['unoconv_path'] ?? '');
+        if ($bin === '') {
+            $this->markTestSkipped('Set RS_TEST_UNOSERVER_BIN to the client directory of a running test Unoserver.');
+        }
+        $GLOBALS['unoconv_path'] = $bin;
+        $GLOBALS['non_image_types_generate_preview_only'] = false;
+        expect(get_utility_path('unoconvert'))->toBeString();
+    } else {
+        unset($GLOBALS['unoconv_path']);
     }
-    $fixture = testFixture('Documents/basic.pdf');
-    $probe = run_command(
-        "{$ghostscript} -q -dNOPAUSE -dBATCH -sDEVICE=nullpage %%PDF%%",
-        true,
-        ['%%PDF%%' => new CommandPlaceholderArg(
-            $fixture,
-            static fn (string $path): bool => is_valid_upload_path($path, $GLOBALS['valid_upload_paths'])
-        )]
-    );
-    if (str_contains((string) $probe, 'Permission denied')) {
-        $this->markTestSkipped('Ghostscript cannot read PDFs in this checkout.');
+    if (!get_utility_path('im-convert') || ($extension !== 'txt' && !get_utility_path('ghostscript'))) {
+        $this->markTestSkipped('Document previews require ImageMagick and PDF rendering requires Ghostscript.');
+    }
+
+    $directory = $fixtures->temporaryFilestore();
+    $source = $directory . '/document.' . $extension;
+    if ($extension !== 'txt') {
+        $document = $extension === 'pdf' ? 'basic.pdf' : 'sample.' . $extension;
+        expect(copy(testFixture('Documents/' . $document), $source))->toBeTrue();
+    } else {
+        $text = 'ResourceSpace document preview' . PHP_EOL;
+        expect(file_put_contents($source, $text))->toBe(strlen($text));
     }
     $resource = $fixtures->resource(2, 0);
-    expect(upload_file($resource, no_exif: true, file_path: $fixture, deletesource: false))->toBeTrue();
+    expect(upload_file($resource, no_exif: true, file_path: $source, deletesource: false))->toBeTrue();
 
-    $original = get_resource_path($resource, true, '', false, 'pdf');
+    if ($office) {
+        $files = get_alternative_files($resource);
+        expect($files)->toHaveCount(1)->and($files[0]['file_extension'])->toBe('pdf');
+        $pdf = get_resource_path($resource, true, '', false, 'pdf', alternative: (int) $files[0]['ref']);
+        expect(file_get_contents($pdf, length: 5))->toBe('%PDF-');
+    }
+    $original = get_resource_path($resource, true, '', false, $extension);
     $preview = get_resource_path($resource, true, 'pre', false, 'jpg');
-    expect(hash_file('sha256', $original))->toBe(hash_file('sha256', $fixture))
+    expect(hash_file('sha256', $original))->toBe(hash_file('sha256', $source))
         ->and($preview)->toBeFile();
     $size = getimagesize($preview);
     expect($size[2] ?? null)->toBe(IMAGETYPE_JPEG)
         ->and($size[0] ?? 0)->toBeGreaterThan(0)
         ->and($size[1] ?? 0)->toBeGreaterThan(0);
-});
+    $image = imagecreatefromjpeg($preview);
+    imagetruecolortopalette($image, false, 16);
+    expect(imagecolorstotal($image))->toBeGreaterThan(1);
+})->with(['PDF' => 'pdf', 'plain text' => 'txt', 'DOCX' => 'docx', 'PPTX' => 'pptx', 'ODT' => 'odt']);
 
 it('recreates a shorter playable video preview without modifying the original', function () use (&$fixtures): void {
     /** @var ResourceSpaceBootTestCase $this */
@@ -171,8 +192,15 @@ it('generates an image preview with the same aspect ratio and colour as the orig
     $GLOBALS['preview_generate_max_file_size'] = 20;
     $GLOBALS['preview_tiles'] = false;
     $GLOBALS['previews_allow_enlarge'] = true;
-    $directory = get_temp_dir(false, 'preview-fixture-' . generateRandomTestID(12));
-    $fixtures->onCleanup(static fn () => rcRmdir($directory));
+    if ($extension === 'eps') {
+        if (!get_utility_path('ghostscript')) {
+            $this->markTestSkipped('EPS previews require Ghostscript.');
+        }
+        $directory = $fixtures->temporaryFilestore();
+    } else {
+        $directory = get_temp_dir(false, 'preview-fixture-' . generateRandomTestID(12));
+        $fixtures->onCleanup(static fn () => rcRmdir($directory));
+    }
     $source = $directory . '/source.' . $extension;
     $width = 640;
     $height = 320;
@@ -194,6 +222,16 @@ it('generates an image preview with the same aspect ratio and colour as the orig
             </svg>
             SVG;
         expect(file_put_contents($source, $svg))->toBe(strlen($svg));
+    } elseif ($extension === 'eps') {
+        $eps = <<<EPS
+            %!PS-Adobe-3.0 EPSF-3.0
+            %%BoundingBox: 0 0 {$width} {$height}
+            40 255 div 120 255 div 200 255 div setrgbcolor
+            0 0 {$width} {$height} rectfill
+            showpage
+            %%EOF
+            EPS;
+        expect(file_put_contents($source, $eps))->toBe(strlen($eps));
     } else {
         $save = match ($extension) {
             'jpg' => imagejpeg(...),
@@ -218,7 +256,7 @@ it('generates an image preview with the same aspect ratio and colour as the orig
     foreach ([16 => 40, 8 => 120, 0 => 200] as $shift => $expected) {
         expect(($pixel >> $shift) & 0xFF)->toEqualWithDelta($expected, 8);
     }
-})->with(['JPEG' => 'jpg', 'PNG' => 'png', 'GIF' => 'gif', 'TIFF' => 'tiff', 'SVG' => 'svg']);
+})->with(['JPEG' => 'jpg', 'PNG' => 'png', 'GIF' => 'gif', 'TIFF' => 'tiff', 'SVG' => 'svg', 'EPS' => 'eps']);
 
 it('uses original MP3 audio and creates a playable MP3 for other supported formats', function (
     string $extension,

@@ -4,15 +4,42 @@ declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 
+require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
+
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'valid_upload_paths', 'enable_thumbnail_creation_on_upload', 'replace_resource_preserve_option',
-        'notify_on_resource_change_days', 'alternative_file_previews',
+        'notify_on_resource_change_days', 'alternative_file_previews', 'offline_job_queue', 'upload_then_process',
+        'minimal_preview_creation_exclude_extensions', 'unoconv_path',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
+});
+
+it('stores text from an uploaded PDF in the configured extracted text field', function () use (&$fixtures): void {
+    expect(get_utility_path('pdftotext'))->not->toBeFalse('PDF text extraction requires pdftotext.');
+    $text_field = (int) ($GLOBALS['extracted_text_field'] ?? 0);
+    expect($text_field)->toBeGreaterThan(0, 'PDF text extraction requires $extracted_text_field.');
+
+    $GLOBALS['offline_job_queue'] = false;
+    $GLOBALS['upload_then_process'] = false;
+    $GLOBALS['enable_thumbnail_creation_on_upload'] = false;
+    $GLOBALS['minimal_preview_creation_exclude_extensions'] = ['pdf'];
+    unset($GLOBALS['unoconv_path']);
+    $GLOBALS['valid_upload_paths'][] = RESOURCESPACE_BASE_PATH . '/tests/Fixtures/Files';
+    $resource = $fixtures->resource(2, 0);
+    expect(upload_file(
+        $resource,
+        no_exif: true,
+        file_path: testFixture('Documents/text_extraction.pdf'),
+        deletesource: false
+    ))->toBeTrue();
+
+    $extracted_text = get_data_by_field($resource, $text_field);
+    expect(preg_replace('/\s+/u', ' ', trim($extracted_text)))
+        ->toBe('ResourceSpace PDF text extraction regression fixture. The uploaded document contains searchable text.');
 });
 
 it('creates and preserves the correct files for each upload mode', function (

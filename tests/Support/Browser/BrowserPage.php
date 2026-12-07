@@ -206,12 +206,8 @@ class BrowserPage
     }
 
     /**
-     * Adds a local file fixture directly to the pages' Uppy instance.
-     *
-     * The file is read by PHP, base64 encoded, reconstructed as a JavaScript File object in the browser, and then added
-     * to the globally exposed `uppy` instance.
-     *
-     * IMPORTANT: This only adds the file to Uppy's queue, it doesn't start the upload.
+     * Transfer a local file to the browser and select it in a native input or add it to the Uppy queue.
+     * The native input's change event runs the page's upload handling. Direct Uppy queueing leaves the upload pending.
      *
      * @param string $path Absolute path to the local file fixture
      * @param string|null $input_selector File input to exercise through its native change event
@@ -236,10 +232,6 @@ class BrowserPage
 
         $this->page->script(<<<JS
             (() => {
-                if (typeof uppy === 'undefined') {
-                    throw new Error('Uppy instance is not available on the page.');
-                }
-
                 const binary = atob({$base64});
                 const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
                 const file = new File([bytes], {$filename}, {type: {$mimeType}});
@@ -251,6 +243,10 @@ class BrowserPage
                     input.files = transfer.files;
                     input.dispatchEvent(new Event('change', {bubbles: true}));
                     return;
+                }
+
+                if (typeof uppy === 'undefined') {
+                    throw new Error('Uppy instance is not available on the page.');
                 }
 
                 uppy.addFile({

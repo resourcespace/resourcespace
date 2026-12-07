@@ -66,11 +66,7 @@ final class LocalTestServer
     public function configure(array $settings): void
     {
         require_once RESOURCESPACE_BASE_PATH . '/include/test_functions.php';
-        $configuration = file_get_contents(RESOURCESPACE_BASE_PATH . '/include/config.test.php');
-        if ($configuration === false) {
-            throw new RuntimeException('Could not read the test server configuration.');
-        }
-        $this->original_configuration ??= $configuration;
+        $this->original_configuration ??= getTestConfiguration();
 
         $lines = [];
         foreach ($settings as $key => $value) {
@@ -182,16 +178,13 @@ final class LocalTestServer
     }
 
     /**
-     * Stop the HTTP server and release its port.
+     * Stop the HTTP server and restore the overrides in effect before its first configure call.
      */
     public function close(): void
     {
         $this->process->stop(0.1);
         if ($this->original_configuration !== null) {
-            $path = RESOURCESPACE_BASE_PATH . '/include/config.test.php';
-            if (file_put_contents($path, $this->original_configuration, LOCK_EX) === false) {
-                throw new RuntimeException('Could not restore the test server configuration.');
-            }
+            setTestConfiguration($this->original_configuration, false);
             $this->original_configuration = null;
         }
     }

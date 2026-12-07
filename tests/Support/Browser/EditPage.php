@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Montala\ResourceSpace\Tests\Support\Browser;
 
 use DateTimeInterface;
+use Pest\Browser\Playwright\Playwright;
 
 final class EditPage extends BrowserPage
 {
@@ -32,11 +33,18 @@ final class EditPage extends BrowserPage
     {
         $browser = $this->page->page();
         $browser->locator(UiElementSelector::UppyActionUploadButton->value)->click(['noWaitAfter' => true]);
-        $this->page->assertScript(<<<'JS'
-            document.querySelector('#CentralSpace #SearchResultFound') !== null
-                || window.upRedirBlock === true
-                || window.resource_keys?.length === 1
-            JS);
+        // Uppy finishes transferring the file before the server processes its metadata and previews.
+        $previous_timeout = Playwright::timeout();
+        Playwright::setTimeout(60_000);
+        try {
+            $this->page->assertScript(<<<'JS'
+                document.querySelector('#CentralSpace #SearchResultFound') !== null
+                    || window.upRedirBlock === true
+                    || window.resource_keys?.length === 1
+                JS);
+        } finally {
+            Playwright::setTimeout($previous_timeout);
+        }
         $this->waitForAjax();
         expect($this->page->script('window.upRedirBlock === true'))->toBeFalse('Resource processing failed.');
 

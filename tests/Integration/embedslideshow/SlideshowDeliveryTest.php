@@ -10,6 +10,7 @@ it('serves the generated slideshow preview and direct link with the selected siz
     $fixtures = new IntegrationFixtures();
     try {
         $fixtures->coreFeature('embedslideshow');
+        expect(set_core_feature_options('embedslideshow', ['embedslideshow_max_size' => 1400]))->toBeTrue();
         $admin = $fixtures->user('slides' . generateRandomTestID(12), 3);
         $collection = $fixtures->collection($admin, 'Slideshow');
         $refs = [];
@@ -33,6 +34,7 @@ it('serves the generated slideshow preview and direct link with the selected siz
             $response = $server->request($path, array_replace($fields, [
                 'generateslideshow' => '1', 'size' => $size, 'transition' => $seconds,
             ]), $headers);
+            expect($response['status'])->toBe(200, $size);
             $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
             $xpath = new DOMXPath($document);
             $url = $xpath->evaluate("string(//iframe[@id='embedslideshow_{$collection}']/@src)");

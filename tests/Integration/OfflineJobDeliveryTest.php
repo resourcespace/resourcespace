@@ -97,6 +97,12 @@ it('creates only eligible core previews on upload and completes them in the work
         expect($exists($size))->toBeTrue($size);
     }
     expect(get_job_queue_log_path_by_ref($jobs[0]['ref']))->toBeFalse();
+    $details = $server->request($link, headers: $headers);
+    $download = '/pages/job_log_download.php?job=' . $jobs[0]['ref'];
+    expect($details['status'])->toBe(200)
+        ->and($details['body'])->toContain($GLOBALS['lang']['job_text'] . ' #' . $jobs[0]['ref'])
+        ->and($details['body'])->not->toContain($download, 'id="StreamLogSectionHead"')
+        ->and($server->request($download, headers: $headers)['status'])->toBe(404);
 })->with(['core previews on upload' => [false], 'excluded extension' => [true]]);
 
 it('runs a requested preview job and makes successful and skipped resources visible in its downloadable log', function () use (

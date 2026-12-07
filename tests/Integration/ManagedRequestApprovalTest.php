@@ -110,24 +110,68 @@ it('routes managed request notifications to eligible owners of the requested res
 it('assigns a request through its edit form and links to the resource request log', function () use (&$fixtures): void {
     require_once RESOURCESPACE_BASE_PATH . '/include/request_functions.php';
     $id = generateRandomTestID(12);
-    $manager = $fixtures->user('requestmanager' . $id, $fixtures->group('Managers ' . $id, 's,g,R,Ra,t,f*'));
+    $manager = $fixtures->user('requestmanager' . $id, $fixtures->group('Managers ' . $id, 's,g,R,Ra,Rb,t,f*'));
     $recipient = $fixtures->user('assignee' . $id, $fixtures->group('Assignees ' . $id, 's,g,R,Rb'));
-    $user = $fixtures->user('borrower' . $id);
+    $user = $fixtures->user('borrower' . $id, 6);
     $resource = $fixtures->resource(1, 0);
-    $collection = $fixtures->collection($user, 'Requested resources ' . $id);
-    expect(add_resource_to_collection($resource, $collection))->toBeTrue();
-    ps_query('INSERT INTO request (user, collection, created, status, request_mode) VALUES (?, ?, NOW(), 0, 1)', [
-        'i', $user, 'i', $collection,
-    ]);
-    $request = sql_insert_id();
-    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM request WHERE ref = ?', ['i', $request]));
+    expect(put_resource_data($resource, ['access' => RESOURCE_ACCESS_RESTRICTED]))->toBeTrue();
+    $fixtures->onCleanup(static function () use ($user, $manager, $recipient): void {
+        $messages = ps_array('SELECT DISTINCT message AS value FROM user_message WHERE user IN (?, ?, ?)', [
+            'i', $user, 'i', $manager, 'i', $recipient,
+        ]);
+        foreach ($messages as $message) {
+            message_remove($message);
+        }
+        foreach (['actions_resource_requests', 'user_pref_resource_access_notifications'] as $preference) {
+            remove_config_option($manager, $preference);
+        }
+    });
+    expect(set_config_option($manager, 'actions_resource_requests', true))->toBeTrue()
+        ->and(set_config_option($manager, 'user_pref_resource_access_notifications', true))->toBeTrue();
     $server = new LocalTestServer();
     $fixtures->onCleanup($server->close(...));
-    $settings = ['baseurl' => $server->url, 'session_autologout' => false];
+    $settings = [
+        'baseurl' => $server->url, 'session_autologout' => false, 'actions_on' => true,
+        'manage_request_admin' => [1 => $manager], 'user_pref_resource_access_notifications' => false,
+        'email_user_notifications' => false,
+    ];
     $server->configure($settings + ['display_request_log_link' => true]);
     $headers = $server->signInFixtureUser($manager);
     $server->signInFixtureUser($recipient);
-    $path = '/pages/team/team_request_edit.php?ref=' . $request;
+    $borrower = $server->signInFixtureUser($user);
+    $path = '/pages/resource_request.php';
+    $page = $server->request($path . '?ref=' . $resource, headers: $borrower);
+    $form = LocalTestServer::hiddenFields($page['body'], '//form[.//textarea[@name="request"]]');
+    expect($form)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $reason = 'Editorial use ' . $id;
+    $submitted = $server->request($path, $form + ['request' => $reason], $borrower);
+    $request = (int) ps_value('SELECT ref AS value FROM request WHERE user = ?', ['i', $user], 0);
+    expect($request)->toBeGreaterThan(0);
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM request WHERE ref = ?', ['i', $request]));
+    $row = get_request($request);
+    $collection = $fixtures->trackCollection((int) $row['collection']);
+    expect($submitted['status'])->toBe(200)->and($submitted['body'])->toContain('done.php?text=resource_request')
+        ->and((int) $row['assigned_to'])->toBe($manager)
+        ->and((int) $row['status'])->toBe(0)
+        ->and(get_collection_resources($collection))->toEqual([$resource]);
+
+    $notifications = ps_query(
+        'SELECT um.user, m.message, m.url FROM message m JOIN user_message um ON um.message = m.ref
+          WHERE m.related_activity = ? AND m.related_ref = ?',
+        ['i', MANAGED_REQUEST, 'i', $request]
+    );
+    expect($notifications)->toHaveCount(1)
+        ->and((int) $notifications[0]['user'])->toBe($manager)
+        ->and($notifications[0]['message'])->toContain($reason)
+        ->and($notifications[0]['url'])->toEndWith('/?q=' . $request);
+
+    $actions = $server->request('/pages/user/user_actions.php?actiontype=resourcerequest', headers: $headers);
+    $document = new DOMDocument();
+    $document->loadHTML($actions['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $link = "//tr/td/a[contains(@href,'team_request_edit.php?')"
+        . " and contains(concat('&',substring-after(@href,'?'),'&'),'&ref={$request}&')]";
+    $path = (new DOMXPath($document))->evaluate('string(' . $link . '/@href)');
+    expect($actions['status'])->toBe(200)->and($path)->not->toBeEmpty();
     $page = $server->request($path, headers: $headers);
     $form = LocalTestServer::hiddenFields($page['body'], '//form[input[@name="submitted"]]');
     expect($form)->toHaveKey($GLOBALS['CSRF_token_identifier'])

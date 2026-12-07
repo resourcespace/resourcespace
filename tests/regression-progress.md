@@ -11,13 +11,13 @@
 | `manual` | Visual judgement, a native desktop feature or an external action still needs a manual check. |
 | `context` | Heading, setup text or cross-reference. |
 
-Of **791 actionable rows**, **739 (93.4%)** have full or partial automated evidence. **441 (55.8%)** are fully verified and 298 are partial. On 24 November the catalogue recorded 315 fully verified and 322 partial scenarios.
+Of **791 actionable rows**, **751 (94.9%)** have full or partial automated evidence. **475 (60.1%)** are fully verified and 276 are partial. On 24 November the catalogue recorded 315 fully verified and 322 partial scenarios.
 
 ## Coverage by area
 
 | Catalogue sections | Evidence and remaining checks |
 | --- | --- |
-| 1–3 Setup, upload and download | Chromium verifies both upload modes, collection routing, alternative files, Upload Here, file picking and drag-and-drop. Pest integration verifies signed download options, original and preview bytes, and ZIP and TAR archive contents. Office conversion, some media formats and platform installs still need verification. |
+| 1–3 Setup, upload and download | Chromium verifies both upload modes, collection routing, alternative files, Upload Here, file picking and drag-and-drop. Pest integration verifies signed download options, original and preview bytes, and ZIP and TAR archive contents. Image upload tests verify aspect ratio and colour for JPEG, GIF, PNG, TIFF, SVG and EPS. PDF, plain text, DOCX, PPTX and ODT upload cases verify nonblank previews and original bytes. Office conversion used Unoserver. The deprecated Unoconv path and some media formats and platform installs remain open. |
 | 4–6 Editing, search and collections | New bulk-edit integration cases isolate text modes and fixed-list log effects. Display-condition tests cover OR, AND and hidden dependencies. Browser cases exercise editing, file replacement, deletion and restoration, collection membership and share revocation. Search state, ordering, field widgets and collection actions have further variants. |
 | 7–10 Administration, system, user menu and sharing | Pest covers managed requests, account scopes, tabs, jobs, saved searches, sharing and a password lifecycle. Tests also run all 23 provisioned report definitions and verify that paginating one management table preserves the others. Chromium verifies the shared upload terms gate, file upload and acceptance log entry. Specialist report data and several permission variants remain partial. |
 | 11–16 Plugins, Dash, Login, commenting, video and staticsync | Chromium verifies the saved-search Dashboard tile lifecycle, Brand Guidelines editing and reordering, and login and account flows. Pest integration covers CSV import, Action Dates, licence and consent records, Resource Usage, RSS, annotation controls and staticsync. Plugin tests also verify downloaded bookend and splice output, reject invalid TMS identifiers before connecting to ODBC and exercise face processing against a local service fixture. |
@@ -31,30 +31,30 @@ The checkout's standalone Playwright workflow runs the example spec against the 
 | Section | Verified | Existing, run pending | Partial | Untested | Blocked or manual |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1 | 2 | 0 | 1 | 0 | 5 |
-| 2 | 38 | 0 | 3 | 0 | 3 |
+| 2 | 41 | 0 | 2 | 0 | 1 |
 | 3 | 13 | 0 | 3 | 0 | 0 |
 | 4 | 50 | 0 | 35 | 0 | 0 |
 | 5 | 35 | 0 | 33 | 0 | 0 |
 | 6 | 10 | 0 | 27 | 0 | 0 |
 | 7 | 27 | 0 | 21 | 0 | 1 |
 | 8 | 70 | 0 | 43 | 0 | 1 |
-| 9 | 21 | 0 | 16 | 0 | 1 |
-| 10 | 15 | 0 | 7 | 0 | 1 |
-| 11 | 96 | 0 | 61 | 0 | 30 |
+| 9 | 31 | 0 | 6 | 0 | 1 |
+| 10 | 18 | 0 | 4 | 0 | 1 |
+| 11 | 99 | 0 | 67 | 0 | 21 |
 | 12 | 7 | 0 | 2 | 0 | 1 |
 | 13 | 12 | 0 | 4 | 0 | 0 |
 | 14 | 3 | 0 | 3 | 0 | 0 |
 | 15 | 3 | 0 | 2 | 0 | 0 |
-| 16 | 4 | 0 | 4 | 0 | 1 |
+| 16 | 8 | 0 | 1 | 0 | 0 |
 | 17 | 0 | 0 | 0 | 0 | 1 |
 | 18 | 3 | 0 | 1 | 0 | 0 |
-| 19 | 12 | 0 | 5 | 0 | 0 |
-| 20 | 1 | 0 | 2 | 0 | 0 |
+| 19 | 15 | 0 | 2 | 0 | 0 |
+| 20 | 3 | 0 | 0 | 0 | 0 |
 | 21 | 4 | 0 | 3 | 0 | 1 |
 | 22 | 3 | 0 | 5 | 0 | 0 |
 | 23 | 1 | 0 | 0 | 0 | 3 |
 | 24 | 1 | 0 | 1 | 0 | 0 |
-| 25 | 0 | 0 | 6 | 0 | 0 |
+| 25 | 6 | 0 | 0 | 0 | 0 |
 | 26 | 1 | 0 | 0 | 0 | 2 |
 | 27 | 0 | 0 | 1 | 0 | 1 |
 | 28 | 2 | 0 | 0 | 0 | 0 |
@@ -69,13 +69,13 @@ Headings and setup rows are listed in the CSV and excluded from these totals.
 
 | Layer | Rows with cited evidence | Verified existing | Verified new | Partially verified |
 | --- | ---: | ---: | ---: | ---: |
-| browser | 171 | 52 | 93 | 26 |
+| browser | 173 | 51 | 100 | 22 |
 | environment matrix | 2 | 0 | 1 | 1 |
-| integration | 565 | 0 | 295 | 269 |
+| integration | 574 | 0 | 323 | 251 |
 | manual | 0 | 0 | 0 | 0 |
 | unit | 2 | 0 | 0 | 2 |
 
-One integration row cites a skipped test and is recorded as blocked. The coverage percentage excludes it.
+The coverage percentage counts actionable items with passing full or partial evidence.
 
 ## Next coverage passes
 
@@ -89,7 +89,7 @@ One integration row cites a skipped test and is recorded as blocked. The coverag
 
 ## Runtime budget and commands
 
-The target is **under one hour wall clock** for the full local regression run, including setup and cleanup. The 24 November run took **29 minutes 17 seconds** on Linux, including the duplicate browser case since removed. The previous clean passing run took **26 minutes 58 seconds**. Aim for 20 minutes or less by reducing repeated browser setup and keeping configuration combinations in integration tests where the user-facing browser interaction already has coverage.
+The target is **under one hour wall clock** for the full local regression run, including setup and cleanup. The latest clean 6 December run took **44m 33s**, including **30m 48s** in Chromium. Before the browser consolidations, the full suite took 48m 19s. The 24 November run took 29 minutes 17 seconds and exercised a smaller suite. Aim for 20 minutes or less by reducing repeated browser setup and keeping configuration combinations in integration tests where the user-facing browser interaction already has coverage.
 
 ```sh
 time composer test:full
@@ -109,11 +109,54 @@ RS_TEST_MODE=1 php -d auto_prepend_file=tests/Support/bootstrap-resourcespace-te
 
 Run only one suite that writes to the shared test database at a time. Track clean Windows installs, native Safari and live-service scenarios separately from the Linux runtime target.
 
+### Browser workflow timings
+
+The previous and revised workflows ran consecutively on the same machine, each with one Chromium test worker, fresh test provisioning and the same disk-backed temporary storage. All 17 previous cases and all 11 revised cases passed. Pest reported 299.45 seconds before and 172.66 seconds after, a 42.3% reduction. The table sums the case times within each workflow.
+
+| Workflow | Before | After | Coverage retained |
+| --- | ---: | ---: | --- |
+| Alternative files | 163.2s (10 cases) | 103.6s (8 cases) | One real Uppy transfer checks generated previews. The other cases seed the alternatives they need, then exercise the preview, deletion or download action in Chromium. PDF and MP3 responses and both download viewports retain byte checks. |
+| Upload Here in a viewed collection | 79.0s (4 cases) | 43.6s (2 cases) | Each upload mode opens the ordinary button while a different collection is current. The Actions menu and empty featured-collection tile then complete one real transfer each and verify the saved membership. |
+| Brand Guidelines resource layouts | 55.4s (3 cases) | 24.3s (1 case) | One session creates a captioned resource, moves it, changes between all three layouts, checks each loaded image and its grouping, edits the caption and deletes the item. |
+| **Total** | **297.7s (17 cases)** | **171.5s (11 cases)** | |
+
+### Office document previews
+
+The document upload cases use Ghostscript and ImageMagick for PDF rendering. The DOCX, PPTX and ODT cases also use LibreOffice and a local Unoserver. With the default loopback ports 2002 and 2003 free, start a dedicated instance in a separate terminal and leave it running during the test.
+
+```sh
+unoserver --interface 127.0.0.1 --uno-interface 127.0.0.1
+```
+
+The test uses the configured `$unoconv_path`. To select another client installation on Unix, run the following against a provisioned test environment. Stop the dedicated server with Ctrl+C after the run.
+
+```sh
+RS_TEST_UNOSERVER_BIN="$(dirname "$(command -v unoconvert)")" RS_TEST_MODE=1 \
+    php -d auto_prepend_file=tests/Support/bootstrap-resourcespace-test-env.php \
+    vendor/bin/pest --testsuite=Integration --filter='creates document previews'
+```
+
+### Video scene detection
+
+For the Video Scenes worker case, set `RS_VIDEO_SCENES_PYTHON` to a Python interpreter with the plugin's scene detector and model weights installed. The test uses the bundled synthetic video, checks its three scene boundaries and thumbnails, and verifies that a failed replacement job preserves the published results.
+
 ## Legacy runner retirement
 
 The 177 former regression cases have verified Pest replacements. Revision r30152 removed the numbered files and the former runner. `composer dev:tests` runs Pest unit and integration tests. `composer test:performance` runs the standalone benchmarks, or set `RS_BENCHMARK=500` to run one of them. The working copy also contains a separate, unversioned output-escaping scanner test that runs directly with PHP.
 
 ## Verification record
+
+- After consolidating the three browser workflows on 6 December, a freshly provisioned `composer test:full` completed in 44m 33s. Unit passed 564 cases, integration passed 731, and Chromium passed 144 with 2,618 assertions. The separate read-only database account remained the one prerequisite skip. An earlier focused run exposed a race between the file transfer and server-side processing. The shared upload helper now waits up to 60 seconds for the existing completion or failure signal and restores the previous timeout after the assertion. Both collection upload modes passed a focused rerun with 84 assertions.
+- On 6 December a freshly provisioned `composer test:full` finished in 48 minutes 19 seconds with exit status 0. Unit passed 564 cases (808 assertions), integration passed 731 (10,178 assertions), and Chromium passed all 150 (2,783 assertions). Integration skipped the dedicated read-only database account case because the installation has no such account configured. The Office converter and Video Scenes detector were available during the run.
+- The first pass found two CSV wizard failures when the remote browser tried to read the runner's file path. Both wizard datasets now use the shared file-input helper and verify the saved records. The responsive plugin test checks two named search results and verifies three-, two- and one-column layouts in a single session. The focused Chromium rerun passed all three cases with 51 assertions before the clean full run.
+
+- The 6 December release run verified open and restricted external shares for both individual resources and collections. A signed-out session opened the generated URL, checked original download access and lost access on expiry. Managed requests reached the configured administrator's inbox and Actions page. Reviewer lists changed when a resource moved between workflow states.
+- Real image uploads below, at and above the configured preview threshold exposed a boundary error. The upload and preview generator now agree on the fractional size limit. The job details checks cover the downloadable log from a requested job and the absence of a downloadable log from an automatic job.
+- Chromium now checks the Web Uploader log after the no-collection upload and checks the administration breadcrumbs while following a collection share and changing a configuration option. The PDF extraction assertion runs in Pest integration against the uploaded fixture and the configured metadata field.
+
+- On 6 December, focused integration runs followed each Contributions link, completed a password change through logout and fresh sign-in, approved an account from the Actions page, and checked that the same account request produced both an inbox notification and an email in the local outbox. StaticSync archived missing files, preserved the featured collection hierarchy and ingested linked files. The reindex command restored search results in two separate fields and reported every configured field. The legacy cron entry point completed all 17 jobs after a fix for an absent query cache directory. It was run separately against a provisioned test database because cron performs scheduled maintenance.
+- Chromium exercised individual and bulk inbox read, unread and delete actions, including clicks on the icons. Before the fix, clicking the Mark read icon deleted the selected message. Chromium also sent a new message and a reply. Plugin integration tests verified provider iframe URLs, CLIP result filtering, face detection records and downloadable Whisper TXT, SRT and VTT bytes. CLIP, Faces and Whisper used local service or recogniser fixtures. Tesseract ran locally with real image inputs. The full unit suite passed 564 tests with 808 assertions.
+- The focused Chromium run of `MessageSelectionTest` passed 2 cases with 52 assertions. The subsequent `MessagePopupTest|SubtitlePlaybackTest` run passed 3 cases with 48 assertions, including a timed caption and three sender-icon variants. Integration checks also verified a saved test key in the GPT configuration form and linked presentation filenames containing a space or an apostrophe. The final media integration run passed all 12 image, document and linked-presentation cases with 141 assertions in 101 seconds.
 
 - On 4 December the unit suite passed 560 cases with 782 assertions. Focused MySQL 9.6 runs verified the analytics filters, all 23 provisioned report definitions, email capture and both video trimming outputs. Chromium verified the conditional fields in Simple and Advanced Search, both map editing paths, bulk editing, the shared upload terms gate and the collection contact sheet. The standalone consent suite passed 85 assertions after the PDF changes. The final focused media runs verified embedded slideshow controls and resizing, splice ordering, conversion cancellation and selection of a timed Whisper caption. Whisper used a recorded recogniser response. These figures come from separate runs.
 

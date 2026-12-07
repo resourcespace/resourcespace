@@ -3,27 +3,38 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
-use Montala\ResourceSpace\Tests\Support\Browser\BrowserPage;
+use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 
-$message = null;
-afterEach(function () use (&$message): void {
-    if ($message !== null) {
-        message_remove($message);
-        $message = null;
-    }
+$fixtures = null;
+beforeEach(function () use (&$fixtures): void {
+    ResourceSpaceTestEnvironment::setUpDefaultTestUser();
+    $fixtures = new IntegrationFixtures();
+});
+afterEach(function () use (&$fixtures): void {
+    $fixtures?->cleanUp();
 });
 
-test('the header message popup opens the original message and marks it read', function () use (&$message): void {
+test('the header message popup opens the original message and marks it read', function () use (&$fixtures): void {
     /** @var ResourceSpaceBrowserTestCase $this */
-    ResourceSpaceTestEnvironment::setUpDefaultTestUser();
     $admin = (int) $GLOBALS['userref'];
-    $text = 'Popup message ' . generateRandomTestID(16);
-    message_add($admin, $text, $this->browserUrl('/pages/home.php'), $admin, MESSAGE_ENUM_NOTIFICATION_TYPE_USER_MESSAGE);
+    $id = generateRandomTestID(16);
+    $username = 'reader' . $id;
+    $reader = $fixtures->user($username);
+    expect(save_user($reader, ['fullname' => 'Popup reader', 'approved' => 1, 'password' => $id]))->toBeTrue();
+    $text = 'Popup message ' . $id;
+    message_add(
+        $reader,
+        $text,
+        $this->browserUrl('/pages/home.php'),
+        $admin,
+        MESSAGE_ENUM_NOTIFICATION_TYPE_USER_MESSAGE
+    );
     $message = (int) ps_value('SELECT ref AS value FROM message WHERE message = ?', ['s', $text], 0);
     expect($message)->toBeGreaterThan(0);
+    $fixtures->onCleanup(static fn () => message_remove($message));
 
-    $page = $this->loginAsAdmin();
+    $page = $this->loginAs($username, $id);
     $browser = $page->page();
     $browser->locator('#header-container a[href*="/pages/user/user_messages_quick.php"]')
         ->click(['noWaitAfter' => true]);
@@ -31,20 +42,68 @@ test('the header message popup opens the original message and marks it read', fu
     $browser->locator($item)->waitFor(['state' => 'visible', 'timeout' => 15_000]);
     $page->assertSeeIn($item, $text)
         ->assertPresent('#messages-list h1 a[href$="/pages/user/user_messages.php"]')
-        ->assertVisible('#message-list #viewall-link');
+        ->assertVisible('#message-list > .message-viewall:last-child #viewall-link');
 
     $browser->locator($item)->click(['noWaitAfter' => true]);
     $browser->locator('#message-detail .message-full-text')->waitFor(['state' => 'visible']);
     $page->assertSeeIn('#message-detail .message-full-text', $text)
-        ->assertVisible('#message-detail .message_link')
+        ->assertVisible('#message-detail .message_link[href$="/pages/home.php"]')
         ->assertVisible("#reply-link[href$='/pages/user/user_message.php?msgto={$admin}']");
 
     $browser->locator('#message-detail h2 a')->click(['noWaitAfter' => true]);
     $browser->locator($item)->waitFor(['state' => 'visible']);
-    (new BrowserPage($page))->waitForAjax();
+    $page->assertVisible($item . ':not(.unread)');
     expect((int) ps_value(
         'SELECT seen AS value FROM user_message WHERE message = ? AND user = ?',
-        ['i', $message, 'i', $admin],
+        ['i', $message, 'i', $reader],
         0
     ))->toBe(1);
+
+    $page->click('#messages-list h1 a')->assertVisible('#messages-select-all')
+        ->assertPathIs('/pages/user/user_messages.php')
+        ->assertSeeIn('#CentralSpace', $text);
+});
+
+it('shows the sender profile image, user icon and system icon in the message popup', function () use (
+    &$fixtures
+): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    if (!get_utility_path('im-convert')) {
+        $this->markTestSkipped('Profile image processing requires ImageMagick.');
+    }
+    $suffix = generateRandomTestID(16);
+    $username = 'popup' . $suffix;
+    $recipient = $fixtures->user($username);
+    $account = ['fullname' => 'Popup recipient', 'approved' => 1, 'password' => $suffix];
+    expect(save_user($recipient, $account))->toBeTrue();
+    $sender = $fixtures->user('avatar' . $suffix);
+    $directory = get_temp_dir(false, 'avatar' . $suffix);
+    $fixtures->onCleanup(static fn () => rcRmdir($directory));
+    $upload = $directory . '/avatar.jpg';
+    expect(copy(testFixture('Images/image_1.jpg'), $upload))->toBeTrue();
+    $fixtures->onCleanup(static fn () => delete_profile_image($sender));
+    expect(set_user_profile($sender, '', $upload))->toBeTrue();
+    $avatar = basename(get_profile_image($sender));
+    expect($avatar)->not->toBeEmpty();
+
+    $selectors = [];
+    foreach (['avatar' => $sender, 'user' => $recipient, 'system' => 0] as $kind => $owner) {
+        // Background notifications have no signed-in sender.
+        $GLOBALS['userref'] = $owner;
+        $text = $kind . ' message ' . $suffix;
+        message_add($recipient, $text);
+        $ref = (int) ps_value('SELECT ref AS value FROM message WHERE message = ?', ['s', $text], 0);
+        expect($ref)->toBeGreaterThan(0);
+        $fixtures->onCleanup(static fn () => message_remove($ref));
+        $selectors[$kind] = "#message-list #message{$ref} .message-icon";
+    }
+    ResourceSpaceTestEnvironment::setUpDefaultTestUser();
+
+    $page = $this->loginAs($username, $suffix);
+    $page->click('#header-container a[href*="/pages/user/user_messages_quick.php"]')
+        ->assertVisible($selectors['user'] . ' .icon-user-round')
+        ->assertVisible($selectors['system'] . ' .icon-settings')
+        ->assertVisible($selectors['avatar'] . ' img[src$="/' . $avatar . '"]');
+    $image = encode_js_value($selectors['avatar'] . ' img');
+    $page->assertScript("document.querySelector({$image}).naturalWidth > 0");
 });

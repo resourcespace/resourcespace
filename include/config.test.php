@@ -85,8 +85,9 @@ $password_min_length = 7;
 $password_min_alpha = $password_min_numeric = 1;
 $password_min_uppercase = $password_min_special = 0;
 
-// BEGIN PEST TEST CONFIGURATION
-// END PEST TEST CONFIGURATION
+if (is_file(RS_TEST_CONFIG_OVERRIDE_FILE)) {
+    require RS_TEST_CONFIG_OVERRIDE_FILE;
+}
 
 // Reconnect using the test environment configuration (expects the database to already be provisioned at this stage!)
 sql_connect();

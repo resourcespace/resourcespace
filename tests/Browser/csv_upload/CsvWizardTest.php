@@ -29,7 +29,8 @@ it('maps CSV columns and creates the requested records', function (bool $alterna
     $page = $this->loginAs('csvwizard' . $id, $id);
     $form = '#upload_csv_form';
     $link = 'a[href$="/pages/csv_upload/csv_upload.php"]';
-    (new BrowserPage($page))->openAndWaitFor($this->browserUrl('/pages/team/team_resource.php'), $link);
+    $browser = new BrowserPage($page);
+    $browser->openAndWaitFor($this->browserUrl('/pages/team/team_resource.php'), $link);
     $page->click($link)->assertVisible($form . ' input[type=file]');
     $file = $temp . '/input.csv';
     if ($alternatives) {
@@ -48,7 +49,7 @@ it('maps CSV columns and creates the requested records', function (bool $alterna
         }
         fclose($csv);
     }
-    $page->page()->locator($form . ' input[type=file]')->setInputFiles($file);
+    $browser->addFileToUppy($file, $form . ' input[type=file]');
     $mode = $alternatives ? 'create_alternatives' : 'create_new';
     $page->click($form . " input[value='{$mode}']")->click($form . ' input[type=submit]')
         ->assertSee('Step 2 - Default resource options');

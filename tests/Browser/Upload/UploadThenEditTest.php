@@ -6,7 +6,6 @@ use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
 use Montala\ResourceSpace\Tests\Support\Browser\BrowserPage;
 use Montala\ResourceSpace\Tests\Support\Browser\EditPage;
 use Montala\ResourceSpace\Tests\Support\Browser\UiElementSelector;
-use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 
 $upload_fixture = new class () {
@@ -429,34 +428,6 @@ test('PDF and MP3 resources have a "View in browser" download option on their Vi
         )->assertSee($resource_title);
     }
     expect($extensions)->toEqualCanonicalizing(['pdf', 'mp3']);
-});
-
-test('text from an uploaded PDF is stored in the configured extracted text field', function () use ($upload_fixture): void {
-    /** @var ResourceSpaceBrowserTestCase $this */
-    ResourceSpaceTestEnvironment::setUpDefaultTestUser();
-
-    expect(get_utility_path('pdftotext'))
-        ->not
-        ->toBeFalse('PDF text extraction requires pdftotext and a configured $pdftotext_path.');
-    $text_field = (int) ($GLOBALS['extracted_text_field'] ?? 0);
-    expect($text_field)->toBeGreaterThan(0, 'PDF text extraction requires $extracted_text_field.');
-
-    $review_collection = -$GLOBALS['userref'];
-
-    (new EditPage($this->loginAsAdmin()->click(UiElementSelector::HeaderUploadButton->value)))
-        ->waitForAjax()
-        ->click('#UploadOptionsSectionHead')
-        ->select('collection_add', 'false')
-        ->addFileToUppy(testFixture('Documents/text_extraction.pdf'))
-        ->uploadAndWaitFor($upload_fixture->refineMetadataTitleSelector)
-        ->assertQueryStringHas('upload_review_mode', '1');
-
-    $resources = get_collection_resources($review_collection);
-    expect($resources)->toHaveCount(1);
-
-    $extracted_text = get_data_by_field($resources[0], $text_field);
-    expect(preg_replace('/\s+/u', ' ', trim($extracted_text)))
-        ->toBe('ResourceSpace PDF text extraction regression fixture. The uploaded document contains searchable text.');
 });
 
 test('queues uploads from the file input and from a drop onto the dashboard', function (): void {

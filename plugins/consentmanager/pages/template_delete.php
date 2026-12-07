@@ -19,7 +19,7 @@ include __DIR__ . '/../../../include/header.php';
 <div class="BasicsBox">
     <h1><?php echo escape($lang['cm_external_delete_template']); ?></h1>
     <?php renderBreadcrumbs([
-        ['title' => $lang['cm_external_admin'], 'href' => $baseurl_short . 'pages/admin/admin_home.php', 'menu' => true],
+        ['title' => $lang['cm_external_admin'], 'href' => $baseurl_short . 'pages/admin/admin_home.php'],
         ['title' => $lang['pluginmanager'], 'href' => $baseurl_short . 'pages/team/team_plugins.php'],
         ['title' => 'Consent Manager', 'href' => $baseurl_short . 'plugins/consentmanager/pages/setup.php'],
         ['title' => $lang['cm_external_templates'], 'href' => $baseurl_short . 'plugins/consentmanager/pages/templates.php'],

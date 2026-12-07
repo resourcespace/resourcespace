@@ -129,11 +129,11 @@ test('uploaded resources can be added to a new named collection', function (): v
         ->assertSeeIn('.collection-bar-resource-card-title', $resource_title);
 });
 
-test('uploaded resources are not added to a collection (when intended so)', function (): void {
+test('uploading without a collection records the Web Uploader in the resource log', function (): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $resource_title = 'EditThenUpload - ' . generateRandomTestID(16);
 
-    (new EditPage($this->loginAsAdmin()->click(UiElementSelector::HeaderUploadButton->value)))
+    $page = (new EditPage($this->loginAsAdmin()->click(UiElementSelector::HeaderUploadButton->value)))
         ->waitForAjax()
         ->fillTitle($resource_title)
         ->select('collection_add', 'false')
@@ -142,19 +142,19 @@ test('uploaded resources are not added to a collection (when intended so)', func
         ->addFileToUppy(testFixture('Images/image_1.jpg'))
         ->uploadSavedMetadata();
 
-    $resource_not_in_collections = ps_value(
-        'SELECT r.ref AS `value`
-           FROM `resource` r
-           JOIN resource_node rn ON rn.resource = r.ref
-           JOIN node n ON n.ref = rn.node
-          WHERE n.name = ?
-            AND r.ref > 0
-            AND NOT EXISTS (SELECT 1 FROM collection_resource cr WHERE cr.resource = r.ref)',
-        ['s', $resource_title],
-        0,
-    ) > 0;
+    $ref = $this->expectResourceIdByNodeName($resource_title);
 
-    expect($resource_not_in_collections)->toBeTrue();
+    expect(ps_array(
+        'SELECT collection AS value FROM collection_resource WHERE resource = ?',
+        ['i', $ref]
+    ))->toBe([]);
+    $page
+        ->navigate($this->browserUrl("/pages/view.php?ref={$ref}"))
+        ->waitForAjax()
+        ->assertSee($resource_title)
+        ->click('#view_log_link')
+        ->waitForAjax()
+        ->assertSee('Created from Web Uploader');
 });
 
 test('embedded metadata is not imported when disabled for an upload', function (): void {
@@ -181,30 +181,4 @@ test('embedded metadata is not imported when disabled for an upload', function (
         ->assertSee($resource_title)
         ->assertDontSee('Example image')
         ->assertDontSee('A description of the image');
-});
-
-test('resource log records creation from the Web Uploader', function (): void {
-    /** @var ResourceSpaceBrowserTestCase $this */
-    $resource_title = 'EditThenUpload - ' . generateRandomTestID(16);
-
-    // Upload a file
-    $page = (new EditPage($this->loginAsAdmin()->click(UiElementSelector::HeaderUploadButton->value)))
-        ->waitForAjax()
-        ->fillTitle($resource_title)
-        ->select('collection_add', 'false')
-        ->click('Next')
-        ->waitForAjax()
-        ->addFileToUppy(testFixture('Images/image_1.jpg'))
-        ->uploadSavedMetadata();
-    
-    $ref = $this->expectResourceIdByNodeName($resource_title);
-
-    // Check resource logs
-    $page
-        ->navigate($this->browserUrl("/pages/view.php?ref={$ref}"))
-        ->waitForAjax()
-        ->assertSee($resource_title)
-        ->click('#view_log_link')
-        ->waitForAjax()
-        ->assertSee('Created from Web Uploader');
 });

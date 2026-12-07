@@ -3461,7 +3461,7 @@ function remove_video_previews(int $resource): void
  */
 function start_previews(int $ref, string $extension = ""): int
 {
-    global $lang, $minimal_previews_sizes;
+    global $lang, $minimal_previews_sizes, $preview_generate_max_file_size;
 
     $minimal_previews = false;
     $resource_data = get_resource_data($ref, false);
@@ -3490,7 +3490,7 @@ function start_previews(int $ref, string $extension = ""): int
         $minimal_previews = true;
     } elseif (
         $GLOBALS["enable_thumbnail_creation_on_upload"] === false
-        || (int) $resource_data["file_size"] / (1024 * 1024) >= (int) ($GLOBALS["preview_generate_max_file_size"] ?? PHP_INT_MAX)
+        || (int) $resource_data["file_size"] / (1024 * 1024) > (float) ($preview_generate_max_file_size ?? PHP_INT_MAX)
     ) {
         // These configs require use of a cron task to run batch/create_previews.php
         ps_query("UPDATE resource SET has_image = ? WHERE ref= ?", ['i',RESOURCE_PREVIEWS_NONE,'i', $ref]);

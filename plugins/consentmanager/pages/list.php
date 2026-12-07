@@ -61,8 +61,7 @@ $url_params = array(
     $links_trail = array(
         array(
             'title' => !$is_admin ? escape($lang["home"]) : escape($lang["teamcentre"]),
-            'href'  => $baseurl_short . (!$is_admin ? "pages/home.php" : "pages/team/team_home.php"),
-            'menu'  => !$is_admin ? false : true
+            'href'  => $baseurl_short . (!$is_admin ? "pages/home.php" : "pages/team/team_home.php")
         ),
         array(
             'title' => $lang["manageconsents"]

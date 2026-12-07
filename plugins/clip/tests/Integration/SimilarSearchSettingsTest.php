@@ -9,6 +9,7 @@ it('applies the current CLIP similarity threshold and result limit on each searc
     require_once dirname(__DIR__, 2) . '/hooks/all.php';
     $fixtures = new IntegrationFixtures([
         'clip_service_url', 'clip_results_limit_similar', 'clip_similar_cutoff', 'clip_query_time', 'plugins', 'hook_cache',
+        'clip_search_cutoff', 'clip_duplicate_cutoff', 'clip_enable_full_duplicate_search',
     ]);
     try {
         $GLOBALS['plugins'][] = 'clip';
@@ -35,6 +36,21 @@ it('applies the current CLIP similarity threshold and result limit on each searc
             $GLOBALS['clip_results_limit_similar'] = $limit;
             expect(array_map('intval', array_column(do_search('!clipsimilar' . $source), 'ref')))->toBe($expected);
         }
+
+        $GLOBALS['clip_search_cutoff'] = 0.85;
+        $results = do_search('!clipsearch mountain');
+        expect(array_map('intval', array_column($results, 'ref')))->toBe([$best, $next]);
+
+        $GLOBALS['clip_enable_full_duplicate_search'] = true;
+        $GLOBALS['clip_duplicate_cutoff'] = 0.95;
+        $duplicates = [
+            ['resource' => $source, 'score' => 0.99],
+            ['resource' => $best, 'score' => 0.99],
+            ['resource' => $weak, 'score' => 0.8],
+        ];
+        file_put_contents($directory . '/duplicates', json_encode($duplicates, JSON_THROW_ON_ERROR));
+        $results = do_search('!clipduplicates');
+        expect(array_map('intval', array_column($results, 'ref')))->toBe([$source, $best]);
     } finally {
         $fixtures->cleanUp();
     }

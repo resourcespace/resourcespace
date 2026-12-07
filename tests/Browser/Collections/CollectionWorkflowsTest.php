@@ -126,6 +126,12 @@ test('a visitor loses access when an administrator revokes a collection share', 
     $resource_result = "#CentralSpace #ResourceShell{$resource}";
     $visitor->assertVisible($resource_result);
 
+    $shares = generateURL($this->browserUrl('/pages/manage_external_shares.php'), ['share_collection' => $collection]);
+    $browser->openAndWaitFor($shares, "#access_key_{$key}")
+        ->click('.SearchBreadcrumbs a[href$="/pages/team/team_home.php"]')
+        ->assertVisible('#CentralSpace .admin-page-link-grid')
+        ->assertPathIs('/pages/team/team_home.php');
+
     $manage = generateURL($this->browserUrl('/pages/collection_share.php'), ['ref' => $collection]);
     $revoke = 'a[onclick*="deleteaccess"][onclick*="' . $key . '"]';
     $browser->openAndWaitFor($manage, $revoke);
@@ -148,12 +154,16 @@ test('search card membership controls stay in sync when switching collections an
     $id = generateRandomTestID(12);
     $first = $fixtures->collection($user, 'First ' . $id);
     $second = $fixtures->collection($user, 'Second ' . $id);
-    set_user_collection($user, $first);
     $ref = $fixtures->resource(1, 0);
     $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     $card = "#CentralSpace #ResourceShell{$ref}";
     $browser->openAndWaitFor($this->browserUrl('/pages/search.php?search=!list' . $ref), $card);
+    $collection_selector = '#CollectionDiv select[name=collection]';
+    $browser->waitForAjax();
+    $page->page()->locator($collection_selector)->selectOption($first);
+    $browser->waitForAjax();
+    $page->assertSelected($collection_selector, (string) $first);
     $page->script('window.confirm = () => true');
     $state = static function (bool $in_collection) use ($page, $card): void {
         $show = $in_collection ? 'remove' : 'add';
@@ -175,8 +185,9 @@ test('search card membership controls stay in sync when switching collections an
     $state(true);
     expect(get_collection_resources($first))->toEqual([$ref]);
 
-    $page->page()->locator('#CollectionDiv select[name=collection]')->selectOption($second);
+    $page->page()->locator($collection_selector)->selectOption($second);
     $browser->waitForAjax();
+    $page->assertSelected($collection_selector, (string) $second);
     $state(false);
     expect(get_collection_resources($second))->toBeEmpty();
     $page->page()->setViewportSize(360, 780);

@@ -16,6 +16,36 @@ $alternative_fixture = new class () {
     public string|false $originalHash;
     public string $originalPreviewPath;
     public string|false $originalPreviewHash;
+
+    /**
+     * Store an alternative on this test's resource and generate the previews needed by the browser action.
+     *
+     * @param string $fixture Path relative to Fixtures/Files
+     * @param list<string> $preview_sizes Preview sizes needed for this scenario
+     * @param string|null $filename Optional alternative name when reusing a fixture
+     * @return int Reference of the new alternative
+     */
+    public function addAlternative(string $fixture, array $preview_sizes = [], ?string $filename = null): int
+    {
+        $source = testFixture($fixture);
+        $filename ??= basename($source);
+        $extension = parse_filename_extension($filename);
+        $size = filesize($source);
+        expect($size)->toBeInt()->toBeGreaterThan(0);
+        $alternative = add_alternative_file($this->resource, $filename, '', $filename, $extension, $size);
+        expect($alternative)->toBeInt()->toBeGreaterThan(0);
+        $destination = get_resource_path($this->resource, true, '', true, $extension, alternative: $alternative);
+        expect(copy($source, $destination))->toBeTrue();
+        if ($preview_sizes !== []) {
+            expect(create_previews(
+                $this->resource,
+                extension: $extension,
+                alternative: $alternative,
+                onlysizes: $preview_sizes,
+            ))->toBeTrue();
+        }
+        return $alternative;
+    }
 };
 
 include_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
@@ -121,75 +151,34 @@ test('uploading an alternative file creates its previews without changing the or
         ->toBe($alternative_fixture->originalPreviewHash);
 });
 
-test('PDF and MP3 alternative files have a View in browser option for the correct file', function (
-    string $fixture,
-    string $content_type,
-) use ($alternative_fixture): void {
+test('PDF and MP3 alternative files have a View in browser option for the correct file', function () use (
+    $alternative_fixture
+): void {
     /** @var ResourceSpaceBrowserTestCase $this */
+    $media = ['Documents/basic.pdf' => 'application/pdf', 'Audio/simple_short.mp3' => 'audio/mpeg'];
+    $alternatives = [];
+    foreach ($media as $fixture => $type) {
+        $alternative = $alternative_fixture->addAlternative($fixture);
+        $alternatives[$alternative] = [$fixture, $type];
+    }
     $page = new AlternativeFilesPage($this->loginAsAdmin());
-    $page->uploadFiles($alternative_fixture->resource, testFixture($fixture));
-    $alternative = $page->expectUploadedFileId($alternative_fixture->resource, $fixture);
-    $selector = "#alt_file_preview_{$alternative} + tr .DownloadButton a";
-    $page
-        ->assertVisible($selector)
-        ->assertSeeIn($selector, 'View in browser')
-        ->assertAttributeContains($selector, 'href', "alternative={$alternative}")
-        ->assertAttributeContains($selector, 'href', 'noattach=true');
+    $page->view($alternative_fixture->resource);
+    foreach ($alternatives as $alternative => [$fixture, $content_type]) {
+        $selector = "#alt_file_preview_{$alternative} + tr .DownloadButton a";
+        $page
+            ->assertVisible($selector)
+            ->assertSeeIn($selector, 'View in browser')
+            ->assertAttributeContains($selector, 'href', "alternative={$alternative}")
+            ->assertAttributeContains($selector, 'href', 'noattach=true');
 
-    $js_selector = encode_js_value($selector);
-    $response = $page->script(<<<JS
-        async () => {
-            const response = await fetch(document.querySelector({$js_selector}).href);
-            const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
-            return {
-                status: response.status,
-                type: response.headers.get('content-type'),
-                disposition: response.headers.get('content-disposition'),
-                hash: Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
-            };
-        }
-    JS);
-    expect($response['status'])
-        ->toBe(200)
-        ->and($response['type'])
-        ->toContain($content_type)
-        ->and(strtolower($response['disposition'] ?? ''))
-        ->toContain('inline')
-        ->and($response['hash'])
-        ->toBe(hash_file('sha256', testFixture($fixture)));
-})->with([
-    'PDF' => ['Documents/basic.pdf', 'application/pdf'],
-    'MP3' => ['Audio/simple_short.mp3', 'audio/mpeg'],
-]);
-
-test('the alternative download button returns the alternative bytes rather than the original', function (int $width) use ($alternative_fixture): void {
-    /** @var ResourceSpaceBrowserTestCase $this */
-    $page = new AlternativeFilesPage($this->loginAsAdmin());
-    $page->getPage()->page()->setViewportSize($width, 800);
-    $fixture = 'Images/simple_with_embedded_metadata.jpg';
-    $page->uploadFiles($alternative_fixture->resource, testFixture($fixture));
-    $alternative = $page->expectUploadedFileId($alternative_fixture->resource, $fixture);
-    $alternative_hash = hash_file('sha256', testFixture($fixture));
-    expect($alternative_hash)->not->toBe($alternative_fixture->originalHash);
-    $downloads = [
-        '#ResourceDownloadOptions a[onclick*="&size=&ext="]' => $alternative_fixture->originalHash,
-        "#alt_file_preview_{$alternative} .DownloadButton a:text-is(\"Download\")" => $alternative_hash,
-    ];
-    foreach ($downloads as $selector => $expected_hash) {
-        $page->click($selector)->assertAttributeContains('#dlIFrm', 'src', '/pages/download_progress.php');
-        // Pest's browser bridge has no download-event API. Follow the real button's
-        // iframe URL and its progress-page redirect, retaining the browser's session.
-        $response = $page->script(<<<'JS'
+        $js_selector = encode_js_value($selector);
+        $response = $page->script(<<<JS
             async () => {
-                const progress = await fetch(document.querySelector('#dlIFrm').src);
-                if (!progress.ok) throw new Error('Download progress request failed: ' + progress.status);
-                const html = await progress.text();
-                const redirect = html.match(/document\.location='([^']+)'/);
-                if (!redirect) throw new Error('Download progress page did not provide a download URL');
-                const response = await fetch(new URL(redirect[1], progress.url));
+                const response = await fetch(document.querySelector({$js_selector}).href);
                 const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
                 return {
                     status: response.status,
+                    type: response.headers.get('content-type'),
                     disposition: response.headers.get('content-disposition'),
                     hash: Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
                 };
@@ -197,19 +186,66 @@ test('the alternative download button returns the alternative bytes rather than 
         JS);
         expect($response['status'])
             ->toBe(200)
+            ->and($response['type'])
+            ->toContain($content_type)
             ->and(strtolower($response['disposition'] ?? ''))
-            ->toContain('attachment')
+            ->toContain('inline')
             ->and($response['hash'])
-            ->toBe($expected_hash);
+            ->toBe(hash_file('sha256', testFixture($fixture)));
     }
-})->with(['mobile' => 390, 'desktop' => 1280]);
+});
+
+test('the alternative download button returns the alternative bytes rather than the original', function () use (
+    $alternative_fixture
+): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    $fixture = 'Images/simple_with_embedded_metadata.jpg';
+    $alternative = $alternative_fixture->addAlternative($fixture);
+    $alternative_hash = hash_file('sha256', testFixture($fixture));
+    expect($alternative_hash)->not->toBe($alternative_fixture->originalHash);
+    $downloads = [
+        '#ResourceDownloadOptions a[onclick*="&size=&ext="]' => $alternative_fixture->originalHash,
+        "#alt_file_preview_{$alternative} .DownloadButton a:text-is(\"Download\")" => $alternative_hash,
+    ];
+    $page = new AlternativeFilesPage($this->loginAsAdmin());
+    foreach ([390, 1280] as $width) {
+        $page->getPage()->page()->setViewportSize($width, 800);
+        $page->view($alternative_fixture->resource);
+        foreach ($downloads as $selector => $expected_hash) {
+            $page->click($selector)->assertAttributeContains('#dlIFrm', 'src', '/pages/download_progress.php');
+            // Pest's browser bridge has no download-event API. Follow the real button's
+            // iframe URL and its progress-page redirect, retaining the browser's session.
+            $response = $page->script(<<<'JS'
+                async () => {
+                    const progress = await fetch(document.querySelector('#dlIFrm').src);
+                    if (!progress.ok) throw new Error('Download progress request failed: ' + progress.status);
+                    const html = await progress.text();
+                    const redirect = html.match(/document\.location='([^']+)'/);
+                    if (!redirect) throw new Error('Download progress page did not provide a download URL');
+                    const response = await fetch(new URL(redirect[1], progress.url));
+                    const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+                    return {
+                        status: response.status,
+                        disposition: response.headers.get('content-disposition'),
+                        hash: Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+                    };
+                }
+            JS);
+            expect($response['status'])
+                ->toBe(200)
+                ->and(strtolower($response['disposition'] ?? ''))
+                ->toContain('attachment')
+                ->and($response['hash'])
+                ->toBe($expected_hash);
+        }
+    }
+});
 
 test('Use as preview image replaces the resource preview with the selected alternative', function () use ($alternative_fixture): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $page = new AlternativeFilesPage($this->loginAsAdmin());
     $fixture = 'Images/simple_with_embedded_metadata.jpg';
-    $page->uploadFiles($alternative_fixture->resource, testFixture($fixture));
-    $alternative = $page->expectUploadedFileId($alternative_fixture->resource, $fixture);
+    $alternative = $alternative_fixture->addAlternative($fixture);
     $preview = get_resource_path($alternative_fixture->resource, true, 'pre', false, 'jpg');
     $previous_hash = hash_file('sha256', $preview);
     $page
@@ -265,14 +301,7 @@ test('deleting alternative files removes only the selected files and their previ
         'third.jpg' => 'Images/image_1.jpg',
     ];
     foreach ($fixtures as $filename => $fixture) {
-        $source = testFixture($fixture);
-        $size = filesize($source);
-        expect($size)->toBeInt()->toBeGreaterThan(0);
-        $alternative = add_alternative_file($resource, $filename, '', $filename, 'jpg', $size);
-        expect($alternative)->toBeInt()->toBeGreaterThan(0);
-        $destination = get_resource_path($resource, true, '', true, 'jpg', alternative: $alternative);
-        expect(copy($source, $destination))->toBeTrue();
-        create_previews($resource, extension: 'jpg', alternative: $alternative);
+        $alternative_fixture->addAlternative($fixture, ['thm', 'col', 'pre'], $filename);
     }
     $page = new AlternativeFilesPage($this->loginAsAdmin());
     $files = get_alternative_files($resource);
@@ -331,8 +360,8 @@ test('the alternative thumbnail opens the selected alternative image on the prev
     $alternative_fixture->features = new IntegrationFixtures();
     $alternative_fixture->features->coreFeature('lightbox_preview', false);
     $fixture = 'Images/simple_with_embedded_metadata.jpg';
-    $page->uploadFiles($alternative_fixture->resource, testFixture($fixture));
-    $alternative = $page->expectUploadedFileId($alternative_fixture->resource, $fixture);
+    $alternative = $alternative_fixture->addAlternative($fixture, ['col', 'pre', 'scr']);
+    $page->view($alternative_fixture->resource);
     $page
         ->click("#alt_file_preview_{$alternative} .AlternativeFileImage a")
         ->waitForAjax()
@@ -353,11 +382,8 @@ test('alternative preview mouseover preserves the initial image and restores it 
     /** @var ResourceSpaceBrowserTestCase $this */
     $page = new AlternativeFilesPage($this->loginAsAdmin());
     setTestConfiguration('$alternative_file_previews_mouseover = true;');
-    $page->uploadFiles(
-        $alternative_fixture->resource,
-        testFixture('Images/image_1.jpg'),
-        testFixture('Images/simple_with_embedded_metadata.jpg'),
-    );
+    $alternative_fixture->addAlternative('Images/image_1.jpg', ['col', 'pre']);
+    $alternative_fixture->addAlternative('Images/simple_with_embedded_metadata.jpg', ['col', 'pre']);
     $files = get_alternative_files($alternative_fixture->resource);
     expect($files)->toHaveCount(2);
     $original_preview = get_resource_path($alternative_fixture->resource, true, 'pre', false, 'jpg');

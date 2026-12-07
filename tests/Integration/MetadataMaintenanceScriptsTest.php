@@ -31,6 +31,30 @@ it('restores missing search mappings for an indexed field through the reindex co
     expect(array_column(do_search($term), 'ref'))->toEqualCanonicalizing([$first, $second]);
 });
 
+it('reindexes every active field when the command has no field argument', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $expected = [];
+    foreach (['first', 'second'] as $label) {
+        $field = $fixtures->field('Reindex ' . $label, 0, FIELD_TYPE_CHECK_BOX_LIST, $label . $id, true);
+        $term = $label . $id;
+        $node = set_node(null, $field, $term, null, 10);
+        $resource = $fixtures->resource(1, 0);
+        add_resource_nodes($resource, [$node]);
+        expect(array_column(do_search($term), 'ref'))->toEqual([$resource]);
+        remove_all_node_keyword_mappings($node);
+        expect(array_column((array) do_search($term), 'ref'))->toBeEmpty();
+        $expected[$term] = $resource;
+    }
+
+    $fields = array_column(get_resource_type_fields(), 'ref');
+    $output = LocalTestScript::run('pages/tools/reindex.php');
+    preg_match_all('/^Indexing nodes for field# (\d+) /m', $output, $matches);
+    expect(array_map('intval', $matches[1]))->toEqualCanonicalizing(array_map('intval', $fields));
+    foreach ($expected as $term => $resource) {
+        expect(array_column(do_search($term), 'ref'))->toEqual([$resource]);
+    }
+});
+
 it('converts existing fixed-list metadata to one text value and preserves category paths', function (
     int $type,
     bool $tree,

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Montala\ResourceSpace\Tests\ResourceSpaceBootTestCase;
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestScript;
 
@@ -98,13 +99,60 @@ it('syncs a linked file without creating collections and archives the old path a
     $archive = ['staticsync_deleted_state' => 2, 'staticsync_ignore_deletion_states' => []];
     $run($sync, $settings + $archive + ['staticsync_delete_resources' => true], ['-d0']);
     expect((int) get_resource_data($first, false)['archive'])->toBe(0);
+    // Switch on featured collections and archive a missing file in the same sync.
+    $base = $directory . '/' . $prefix;
+    expect(mkdir($base . '/previous'))->toBeTrue();
+    $image = testFixture('Images/image_1.jpg');
+    expect(copy($image, $base . '/previous/linked.jpg'))->toBeTrue();
+    $settings += [
+        'staticsync_autotheme' => true,
+        'staticsync_extension_mapping' => [1 => ['jpg'], 2 => ['pdf']],
+    ];
     $run($sync, $settings + $archive, ['-d1']);
     expect((int) get_resource_data($first, false)['archive'])->toBe(2)
         ->and((int) get_resource_data($second, false)['archive'])->toBe(0);
+    $children = static fn (int $parent): array => array_column(
+        get_featured_collections($parent, ['access_control' => false]),
+        'ref',
+        'name'
+    );
+    $root = $children(0);
+    expect($root)->toHaveKey(ucfirst($prefix));
+    $parent = $root[ucfirst($prefix)];
+    $branches = $children($parent);
+    expect($branches)->toHaveKey('Previous');
+    $linked = get_collection_resources($branches['Previous']);
+    expect($linked)->toHaveCount(1);
+    expect(get_resource_data($linked[0], false)['file_path'])->toBe($prefix . '/previous/linked.jpg');
+
+    expect(mkdir($base . '/photos'))->toBeTrue();
+    expect(mkdir($base . '/documents'))->toBeTrue();
+    $files = [
+        ucfirst($prefix) => ['cover.jpg', $image, 1],
+        'Photos' => ['photos/image.jpg', $image, 1],
+        'Documents' => ['documents/brief.pdf', testFixture('Documents/basic.pdf'), 2],
+    ];
+    foreach ($files as [$relative, $fixture]) {
+        expect(copy($fixture, $base . '/' . $relative))->toBeTrue();
+    }
     $run($sync, $settings + ['staticsync_ingest' => true, 'staticsync_ingest_force' => true]);
     expect($directory . '/' . $replacement . '/photo.jpg')->not->toBeFile();
     expect((string) get_resource_data($second, false)['file_path'])->toBe('')
         ->and(get_resource_path($second, true, '', false, 'jpg'))->toBeFile();
+    expect($base . '/previous/linked.jpg')->not->toBeFile();
+    expect((string) get_resource_data($linked[0], false)['file_path'])->toBe('')
+        ->and(get_resource_path($linked[0], true, '', false, 'jpg'))->toBeFile();
+    $branches = $children($parent);
+    foreach ($files as $collection => [$relative, $fixture, $type]) {
+        expect(dirname($base . '/' . $relative))->toBeDirectory()
+            ->and($base . '/' . $relative)->not->toBeFile()
+            ->and($branches)->toHaveKey($collection);
+        $members = get_collection_resources($branches[$collection]);
+        expect($members)->toHaveCount(1);
+        $resource = $members[0];
+        expect(get_data_by_field($resource, $GLOBALS['filename_field']))->toBe(basename($relative))
+            ->and((int) get_resource_data($resource, false)['resource_type'])->toBe($type);
+    }
 });
 
 it('ingests nested collections, mapped metadata and alternatives while skipping excluded folders', function () use (
@@ -192,4 +240,50 @@ it('ingests nested collections, mapped metadata and alternatives while skipping 
     $run($sync, $settings);
     expect($later_alternative)->not->toBeFile();
     expect(array_column(get_alternative_files($original), 'description'))->toEqualCanonicalizing(['notes', 'later']);
+});
+
+it('creates previews for linked presentations with spaces and apostrophes in their filenames', function () use (
+    &$fixtures,
+    &$sync,
+    $run
+): void {
+    /** @var ResourceSpaceBootTestCase $this */
+    $client = getenv('RS_TEST_UNOSERVER_BIN') ?: ($GLOBALS['unoconv_path'] ?? '');
+    if ($client === '') {
+        $this->markTestSkipped('Set RS_TEST_UNOSERVER_BIN to the client directory of a running test Unoserver.');
+    }
+    if (!get_utility_path('im-convert') || !get_utility_path('ghostscript')) {
+        $this->markTestSkipped('Presentation previews require ImageMagick and Ghostscript.');
+    }
+
+    $store = $fixtures->temporaryFilestore();
+    $incoming = $store . '/incoming';
+    expect(mkdir($incoming))->toBeTrue();
+    $filenames = ['Team briefing.pptx', "Editor's.pptx"];
+    $fixture = testFixture('Documents/sample.pptx');
+    foreach ($filenames as $name) {
+        expect(copy($fixture, $incoming . '/' . $name))->toBeTrue();
+    }
+    $run($sync, [
+        'syncdir' => $incoming,
+        'storagedir' => $store,
+        'unoconv_path' => $client,
+        'enable_thumbnail_creation_on_upload' => true,
+        'offline_job_queue' => false,
+        'upload_then_process' => false,
+        'non_image_types_generate_preview_only' => false,
+        'staticsync_extension_mapping' => [2 => ['pptx']],
+    ]);
+
+    $resources = ps_query('SELECT ref, file_path FROM resource WHERE created_by = ?', ['i', $sync['user']]);
+    expect(array_column($resources, 'file_path'))->toEqualCanonicalizing($filenames);
+    foreach ($resources as $resource) {
+        $ref = (int) $resource['ref'];
+        $source = $incoming . '/' . $resource['file_path'];
+        expect($source)->toBeFile()->and(hash_file('sha256', $source))->toBe(hash_file('sha256', $fixture));
+        $preview = get_resource_path($ref, true, 'pre', false);
+        expect($preview)->toBeFile();
+        $image = getimagesize($preview);
+        expect($image[2])->toBe(IMAGETYPE_JPEG)->and($image[0])->toBeGreaterThan(0)->and($image[1])->toBeGreaterThan(0);
+    }
 });

@@ -304,14 +304,7 @@ test('adds, edits, renders and deletes a colour swatch', function () use ($guide
     $page->assertNotPresent($item)->assertVisible('#add-new-content-end');
 });
 
-test('adds, moves, edits, renders and deletes a resource in the :dataset layout', function (
-    string $label,
-    string $layout_class,
-    string $preview_size,
-    string $edited_label,
-    string $edited_class,
-    string $edited_size,
-) use ($guidelines_fixture): void {
+test('adds, moves, switches layouts and deletes a resource', function () use ($guidelines_fixture): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $ref = createBrandGuidelinesTestPage($guidelines_fixture->prefix);
     $intro = createBrandGuidelinesContentFixture($ref, 'text', ['richtext' => '<p>Logo guidance</p>']);
@@ -332,7 +325,7 @@ test('adds, moves, edits, renders and deletes a resource in the :dataset layout'
     expect(get_data_by_field($resource, $title_field))->toBe($title);
 
     // Use prebuilt images so the layout test is independent of preview generation.
-    foreach ([$preview_size, $edited_size] as $size) {
+    foreach (['thm', 'pre', 'scr'] as $size) {
         $path = get_resource_path($resource, true, $size, true, 'jpg');
         expect(copy(testFixture('Images/image_1.jpg'), $path))->toBeTrue();
     }
@@ -363,45 +356,49 @@ test('adds, moves, edits, renders and deletes a resource in the :dataset layout'
         ->click('#menu-content button:has(> .icon-image)')
         ->waitForAjax()
         ->fill('#manage_content #resource_id', (string) $resource)
-        ->select('#manage_content #layout', $label);
-    if ($label === 'Half-width') {
-        $page->fill('#manage_content #caption', 'Primary logo caption');
-    }
-    $page->click('#manage_content input[name="content_submit"]')->waitForAjax();
-    $assert_resource($layout_class, $preview_size);
-    if ($label === 'Half-width') {
-        $page->assertSeeIn($item . ' p', 'Primary logo caption');
-    }
+        ->select('#manage_content #layout', 'Half-width')
+        ->fill('#manage_content #caption', 'Primary logo caption')
+        ->click('#manage_content input[name="content_submit"]')
+        ->waitForAjax();
+    $assert_resource('image-half-width', 'pre');
+    $page->assertSeeIn($item . ' p', 'Primary logo caption');
 
     $item_id = (int) str_replace('page-content-item-', '', (string) $page->attribute($item, 'id'));
     expect($item_id)->toBeGreaterThan(0);
-    $resource_block = $label === 'Full-width' ? $item_id : [$item_id];
-    assertBrandGuidelinesContentOrder($page, [$intro, $resource_block]);
+    assertBrandGuidelinesContentOrder($page, [$intro, [$item_id]]);
     brandGuidelinesItemAction($page, $item, 'icon-chevron-up');
-    assertBrandGuidelinesContentOrder($page, [$resource_block, $intro]);
+    assertBrandGuidelinesContentOrder($page, [[$item_id], $intro]);
     brandGuidelinesItemAction($page, $item, 'icon-chevron-down');
-    assertBrandGuidelinesContentOrder($page, [$intro, $resource_block]);
+    assertBrandGuidelinesContentOrder($page, [$intro, [$item_id]]);
 
-    brandGuidelinesItemAction($page, $item, 'icon-square-pen');
-    $page->assertValue('#manage_content #resource_id', $resource)
-        ->select('#manage_content #layout', $edited_label);
-    if ($edited_label === 'Half-width') {
-        $page->fill('#manage_content #caption', 'Updated logo caption');
-    }
-    $page->click('#manage_content input[name="content_submit"]')->waitForAjax();
-    $assert_resource($edited_class, $edited_size);
-    $page->assertNotPresent($item . '.' . $layout_class);
-    if ($edited_label === 'Half-width') {
-        $page->assertSeeIn($item . ' p', 'Updated logo caption');
-    }
+    $edit_layout = static function (string $label, ?string $caption = null) use ($page, $item, $resource): void {
+        brandGuidelinesItemAction($page, $item, 'icon-square-pen');
+        $page->assertValue('#manage_content #resource_id', $resource)
+            ->select('#manage_content #layout', $label);
+        if ($caption !== null) {
+            $page->fill('#manage_content #caption', $caption);
+        }
+        $page->click('#manage_content input[name="content_submit"]')->waitForAjax();
+    };
+
+    $edit_layout('Full-width');
+    $assert_resource('resource-content-full-width', 'scr');
+    $page->assertNotPresent($item . '.image-half-width')->assertNotPresent($item . ' p');
+    assertBrandGuidelinesContentOrder($page, [$intro, $item_id]);
+
+    $edit_layout('Thumbnail');
+    $assert_resource('image-thumbnail', 'thm');
+    $page->assertNotPresent($item . '.resource-content-full-width')->assertNotPresent($item . ' p');
+    assertBrandGuidelinesContentOrder($page, [$intro, [$item_id]]);
+
+    $edit_layout('Half-width', 'Updated logo caption');
+    $assert_resource('image-half-width', 'pre');
+    $page->assertNotPresent($item . '.image-thumbnail')->assertSeeIn($item . ' p', 'Updated logo caption');
+    assertBrandGuidelinesContentOrder($page, [$intro, [$item_id]]);
 
     brandGuidelinesItemAction($page, $item, 'icon-trash-2');
     $page->assertNotPresent($item)->assertSeeIn("#page-content-item-{$intro}", 'Logo guidance');
-})->with([
-    'thumbnail' => ['Thumbnail', 'image-thumbnail', 'thm', 'Half-width', 'image-half-width', 'pre'],
-    'half-width' => ['Half-width', 'image-half-width', 'pre', 'Full-width', 'resource-content-full-width', 'scr'],
-    'full-width' => ['Full-width', 'resource-content-full-width', 'scr', 'Thumbnail', 'image-thumbnail', 'thm'],
-]);
+});
 
 /**
  * Check the displayed content order and the actual items in each group.

@@ -185,7 +185,14 @@ it('emails an internal share and grants access only to the selected assets', fun
     'resource with open access' => [false, true], 'collection with open access' => [true, true],
 ]);
 
-it('emails a pending account request to its approver and confirms receipt', function () use ($mail): void {
+it('emails a pending account request to its approver and confirms receipt', function (
+    bool $also_message
+) use ($mail): void {
+    /**
+     * @var object{
+     *     fixtures: IntegrationFixtures, outbox: string, server: LocalTestServer, id: string, email: string
+     * } $this
+     */
     $group = $this->fixtures->group('Requesters ' . $this->id, 's,g');
     $managers = $this->fixtures->group('Approvers ' . $this->id, 's,g,t,u,a');
     $manager = $this->fixtures->user('approve' . $this->id, $managers);
@@ -194,7 +201,20 @@ it('emails a pending account request to its approver and confirms receipt', func
         ->toBeTrue()
         ->and(set_config_option($manager, 'actions_account_requests', false))->toBeTrue()
         ->and(set_config_option($manager, 'user_pref_user_management_notifications', true))->toBeTrue()
-        ->and(set_config_option($manager, 'email_user_notifications', true))->toBeTrue();
+        ->and(set_config_option($manager, 'email_user_notifications', !$also_message))->toBeTrue()
+        ->and(set_config_option($manager, 'email_and_user_notifications', $also_message))->toBeTrue();
+    $this->fixtures->onCleanup(static function () use ($manager): void {
+        $settings = [
+            'actions_account_requests', 'user_pref_user_management_notifications',
+            'email_user_notifications', 'email_and_user_notifications',
+        ];
+        foreach ($settings as $setting) {
+            remove_config_option($manager, $setting);
+        }
+        foreach (ps_array('SELECT message AS value FROM user_message WHERE user = ?', ['i', $manager]) as $message) {
+            message_remove($message);
+        }
+    });
     unset($GLOBALS['udata_cache'][$manager]);
     $GLOBALS['email_notify_usergroups'] = [$managers];
     $GLOBALS['notification_users_cache'] = [];
@@ -216,4 +236,12 @@ it('emails a pending account request to its approver and confirms receipt', func
         ->toContain($name, $this->email, $comment, '?u=' . $ref)
         ->and($mail($this->outbox, $this->email)['message'])
         ->toBe($GLOBALS['lang']['account_request_confirmation_email_to_requester']);
-});
+
+    $inbox = [];
+    expect(message_get($inbox, $manager))->toBe($also_message);
+    if ($also_message) {
+        expect($inbox)->toHaveCount(1)
+            ->and($inbox[0]['message'])->toContain($name, $comment, $this->email)
+            ->and($inbox[0]['url'])->toEndWith('?u=' . $ref);
+    }
+})->with(['email only' => false, 'email and inbox notification' => true]);

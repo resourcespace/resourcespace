@@ -13,9 +13,6 @@ beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'actions_resource_requests', 'actions_account_requests', 'actions_notify_states',
         'actions_approve_hide_groups', 'usergroup_approval_mappings',
-        'user_account_auto_creation_usergroup', 'user_email', 'auto_approve_accounts', 'auto_approve_domains',
-        'registration_group_select', 'customContents', 'email_notify_usergroups',
-        'notification_users_cache', 'user_pref_user_management_notifications',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
@@ -49,9 +46,35 @@ it('returns recent review actions by workflow state, resource type and reviewer'
     $review_refs = static fn (array $actions, int $user): array => array_values(
         array_intersect($scope, array_column($actions[$user]['resourcereview'] ?? [], 'ref'))
     );
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'actions_on' => true]);
+    $reviewers = [
+        $supervisor => $server->signInFixtureUser($supervisor),
+        $contributor => $server->signInFixtureUser($contributor),
+    ];
+    $listed_refs = static function (int $user) use ($server, $reviewers, $scope): array {
+        $path = '/pages/user/user_actions.php?actiontype=resourcereview&per_page_list=99999';
+        $page = $server->request($path, headers: $reviewers[$user]);
+        expect($page['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $links = (new DOMXPath($document))->query('//tr/td/a[contains(@href, "/pages/edit.php?")]');
+        $refs = [];
+        foreach ($links as $link) {
+            parse_str(parse_url($link->getAttribute('href'), PHP_URL_QUERY), $parameters);
+            $ref = (int) ($parameters['ref'] ?? 0);
+            if (in_array($ref, $scope, true) && trim($link->textContent) === (string) $ref) {
+                $refs[] = $ref;
+            }
+        }
+        return $refs;
+    };
     $actions = get_user_actions_recent(5, true);
     expect($review_refs($actions, $supervisor))->toEqualCanonicalizing([$photo, $video])
-        ->and($review_refs($actions, $contributor))->toBeEmpty();
+        ->and($review_refs($actions, $contributor))->toBeEmpty()
+        ->and($listed_refs($supervisor))->toEqualCanonicalizing([$photo, $video])
+        ->and($listed_refs($contributor))->toBeEmpty();
 
     setup_user(get_user($admin));
     foreach ([$photo, $document, $video] as $ref) {
@@ -60,7 +83,9 @@ it('returns recent review actions by workflow state, resource type and reviewer'
     }
     $actions = get_user_actions_recent(5, true);
     expect($review_refs($actions, $contributor))->toEqualCanonicalizing([$photo, $video])
-        ->and($review_refs($actions, $supervisor))->toBeEmpty();
+        ->and($review_refs($actions, $supervisor))->toBeEmpty()
+        ->and($listed_refs($contributor))->toEqualCanonicalizing([$photo, $video])
+        ->and($listed_refs($supervisor))->toBeEmpty();
 });
 
 it('includes pending managed requests and account approvals for the current administrator', function () use (&$fixtures): void {
@@ -104,50 +129,87 @@ it('routes a new account request to the configured group and the administrator a
     $server = new LocalTestServer();
     $fixtures->onCleanup($server->close(...));
     $headers = $server->signInFixtureUser($manager);
-    expect(save_user($manager, ['fullname' => 'Approver', 'email' => 'approver' . $id . '@example.invalid', 'approved' => 1]))->toBeTrue();
-    $GLOBALS['user_account_auto_creation_usergroup'] = $group;
-    $GLOBALS['user_email'] = $email;
-    $GLOBALS['registration_group_select'] = false;
-    $GLOBALS['auto_approve_accounts'] = false;
-    $GLOBALS['auto_approve_domains'] = [];
-    $GLOBALS['customContents'] = '';
-    $GLOBALS['email_notify_usergroups'] = [$manager_group];
-    $GLOBALS['notification_users_cache'] = [];
-    $GLOBALS['actions_account_requests'] = false;
-    expect(set_config_option($manager, 'actions_account_requests', false))->toBeTrue()
-        ->and(set_config_option($manager, 'user_pref_user_management_notifications', true))->toBeTrue()
-        ->and(set_config_option($manager, 'email_user_notifications', false))->toBeTrue();
-    $_POST = ['name' => 'Catalogue ' . $id, 'userrequestcomment' => 'Library account ' . $id];
-    expect(auto_create_user_account())->toBeTrue();
+    $messaged = $fixtures->user('notified' . $id, $manager_group);
+    $fixtures->onCleanup(static function () use ($manager, $messaged): void {
+        remove_config_option($manager, 'actions_account_requests');
+        $preferences = [
+            'actions_account_requests', 'user_pref_user_management_notifications', 'email_user_notifications',
+        ];
+        foreach ($preferences as $name) {
+            remove_config_option($messaged, $name);
+        }
+    });
+    expect(save_user($messaged, [
+        'fullname' => 'Notifications recipient', 'email' => 'notify' . $id . '@example.invalid', 'approved' => 1,
+    ]))->toBeTrue()
+        ->and(set_config_option($manager, 'actions_account_requests', true))->toBeTrue()
+        ->and(set_config_option($messaged, 'actions_account_requests', false))->toBeTrue()
+        ->and(set_config_option($messaged, 'user_pref_user_management_notifications', true))->toBeTrue()
+        ->and(set_config_option($messaged, 'email_user_notifications', false))->toBeTrue();
+
+    $outbox = tempnam(sys_get_temp_dir(), 'rs-account-action-');
+    expect($outbox)->not->toBeFalse();
+    $fixtures->onCleanup(static fn () => unlink($outbox));
+    $server->configure([
+        'baseurl' => $server->url, 'session_autologout' => false, 'actions_on' => true,
+        'allow_account_request' => true, 'user_account_auto_creation' => true,
+        'user_account_auto_creation_usergroup' => $group, 'registration_group_select' => false,
+        'auto_approve_accounts' => false, 'auto_approve_domains' => [], 'email_notify_usergroups' => [$manager_group],
+        'rs_test_mail_outbox' => $outbox,
+    ]);
+    $path = '/pages/user_request.php';
+    $guest = $server->sessionHeaders('');
+    $registration = $server->request($path, headers: $guest);
+    $document = new DOMDocument();
+    $document->loadHTML($registration['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $challenge = (new DOMXPath($document))->evaluate('string(//*[@data-test-antispam-code]/@data-test-antispam-code)');
+    expect($challenge)->not->toBeEmpty();
+    $fields = LocalTestServer::hiddenFields($registration['body'], '//form[@id="mainform"]');
+    $submitted = $server->request($path, $fields + [
+        'name' => 'Catalogue ' . $id, 'email' => $email, 'userrequestcomment' => 'Library account ' . $id,
+        'antispam_user_code' => '', 'antispam' => $challenge, 'login_opt_in' => 'yes',
+    ], $guest);
+    expect($submitted['status'])->toBe(200)->and($submitted['body'])->toContain('/pages/done.php?text=user_request');
     $ref = (int) ps_value('SELECT ref AS value FROM user WHERE email = ?', ['s', $email], 0);
     expect($ref)->toBeGreaterThan(0);
     $fixtures->trackUser($ref);
     $account = get_user($ref);
     expect((int) $account['usergroup'])->toBe($group)->and((int) $account['approved'])->toBe(0);
-    $messages = ps_query('SELECT m.ref, m.message FROM message m JOIN user_message um ON um.message = m.ref WHERE um.user = ?', ['i', $manager]);
+    $messages = ps_query(
+        'SELECT m.ref, m.message FROM message m JOIN user_message um ON um.message = m.ref WHERE um.user = ?',
+        ['i', $messaged]
+    );
     foreach ($messages as $message) {
         $fixtures->onCleanup(static fn () => message_remove($message['ref']));
     }
     expect(implode(' ', array_column($messages, 'message')))->toContain($email, 'Library account ' . $id);
-    expect(set_config_option($manager, 'actions_account_requests', true))->toBeTrue();
-    $server->configure([
-        'baseurl' => $server->url, 'session_autologout' => false, 'actions_on' => true, 'actions_account_requests' => true,
-    ]);
     $action = '/pages/user/user_actions.php?actiontype=';
-    $edit = "//tr/td/a[contains(@href,'team_user_edit.php?') and contains(concat('&',substring-after(@href,'?'),'&'),'&ref={$ref}&')]";
-    foreach (['userrequest' => true, 'resourcereview' => false] as $type => $visible) {
-        $page = $server->request($action . $type, headers: $headers);
-        expect($page['status'])->toBe(200);
-        $document = new DOMDocument();
-        $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-        $href = (new DOMXPath($document))->evaluate('string(' . $edit . '/@href)');
-        if ($visible) {
-            expect($href)->not->toBeEmpty();
-            $form = $server->request($href, headers: $headers);
-            $document->loadHTML($form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-            expect((new DOMXPath($document))->evaluate('string(//select[@name="approved"]/option[@selected]/@value)'))->toBe('0');
-        } else {
-            expect($href)->toBe('');
-        }
-    }
+    $edit = "//tr/td/a[contains(@href,'team_user_edit.php?')"
+        . " and contains(concat('&',substring-after(@href,'?'),'&'),'&ref={$ref}&')]";
+    $filtered = $server->request($action . 'resourcereview', headers: $headers);
+    expect($filtered['status'])->toBe(200);
+    $document->loadHTML($filtered['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    expect((new DOMXPath($document))->query($edit)->length)->toBe(0);
+
+    $pending = $server->request($action . 'userrequest', headers: $headers);
+    expect($pending['status'])->toBe(200);
+    $document->loadHTML($pending['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $href = (new DOMXPath($document))->evaluate('string(' . $edit . '/@href)');
+    expect($href)->not->toBeEmpty();
+    $form = $server->request($href, headers: $headers);
+    $document->loadHTML($form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $selected = (new DOMXPath($document))->evaluate('string(//select[@name="approved"]/option[@selected]/@value)');
+    expect($selected)->toBe('0');
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[.//select[@name="approved"]]');
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $saved = $server->request($href, $fields + [
+        'approved' => '1', 'username' => $account['username'], 'fullname' => $account['fullname'],
+        'email' => $email, 'usergroup' => $group, 'password' => $GLOBALS['lang']['hidden'],
+    ], $headers);
+    expect($saved['status'])->toBe(302)
+        ->and((int) ps_value('SELECT approved AS value FROM user WHERE ref = ?', ['i', $ref], -1))->toBe(1);
+    $remaining = $server->request($action . 'userrequest', headers: $headers);
+    expect($remaining['status'])->toBe(200);
+    $document->loadHTML($remaining['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    expect((new DOMXPath($document))->query($edit)->length)->toBe(0);
 });

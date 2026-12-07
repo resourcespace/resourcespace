@@ -77,7 +77,7 @@ it('allows a search-enabled group to find an indexed resource and hides the sear
     }
 });
 
-it('changes the account password through the form only after current password and confirmation match', function () use (
+it('changes the account password and accepts only the new password after logout', function () use (
     &$fixtures,
 ): void {
     $suffix = generateRandomTestID(12);
@@ -106,4 +106,17 @@ it('changes the account password through the form only after current password an
             ->and(rs_password_verify($new, $hash, ['username' => $name]))->toBe($accepted)
             ->and(rs_password_verify($old, $hash, ['username' => $name]))->toBe(!$accepted);
     }
+
+    $logout = $server->request('/login.php?logout=true', headers: $headers);
+    expect($logout['status'])->toBe(200)->and($logout['body'])->toContain('id="loginform"');
+    expect(ps_value('SELECT COUNT(*) AS value FROM user WHERE ref = ? AND session IS NULL', ['i', $user], 0))
+        ->toEqual(1);
+    $guest = $server->sessionHeaders('');
+    $login = LocalTestServer::hiddenFields($logout['body'], '//form[@id="loginform"]') + ['username' => $name];
+    $rejected = $server->request('/login.php', $login + ['password' => $old], $guest);
+    expect($rejected['body'])->toContain('id="login-errors"')->and($rejected['cookies'])->not->toHaveKey('user');
+    $accepted = $server->request('/login.php', $login + ['password' => $new], $guest);
+    expect($accepted['cookies'])->toHaveKey('user');
+    $account = $server->request($path, headers: $server->sessionHeaders($accepted['cookies']['user']));
+    expect($account['status'])->toBe(200)->and($account['body'])->toContain('id="currentpassword"');
 });

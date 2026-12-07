@@ -100,3 +100,92 @@ it('reopens a resource share with the saved access and expiry choices', function
         ->and((int) $record[0]['access'])->toBe(RESOURCE_ACCESS_RESTRICTED)
         ->and($record[0]['expires'])->toBeNull();
 });
+
+it('opens the generated external URL with the selected recipient access until expiry', function (
+    bool $collection_share,
+    int $access
+) use (&$fixtures): void {
+    $id = generateRandomTestID(16);
+    $owner = $fixtures->user('sharer' . $id, 3);
+    $resource = $fixtures->resource(1, 0, $owner, file_extension: 'jpg');
+    $title = 'Shared photo ' . $id;
+    $fixture = testFixture('Images/image_1.jpg');
+    expect(update_field($resource, $GLOBALS['view_title_field'], $title))->toBeTrue()
+        ->and(copy($fixture, get_resource_path($resource, true, '', true, 'jpg')))->toBeTrue();
+
+    $target = $resource;
+    $page = 'resource_share.php';
+    $form_id = 'resourceshareform';
+    if ($collection_share) {
+        $target = $fixtures->collection($owner, 'Shared album ' . $id);
+        expect(add_resource_to_collection($resource, $target))->toBeTrue();
+        $page = 'collection_share.php';
+        $form_id = 'collectionform';
+    }
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'anonymous_login' => null, 'allow_share' => true,
+        'share_password_required' => false, 'restricted_full_download' => false,
+        'exiftool_write' => false, 'bypass_share_screen' => false,
+    ]);
+    $owner_headers = $server->signInFixtureUser($owner);
+    $path = "/pages/{$page}?ref={$target}";
+    $form = $server->request($path . ($collection_share ? '&generateurl=true' : ''), headers: $owner_headers);
+    $selector = "//form[@id='{$form_id}']";
+    $fields = LocalTestServer::hiddenFields($form['body'], $selector);
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $created = $server->request($path, array_replace($fields, [
+        'generateurl' => 'yes', 'access' => $access, 'expires' => date('Y-m-d', strtotime('+3 days')),
+    ]), $owner_headers);
+    expect($created['status'])->toBe(200);
+    $document = new DOMDocument();
+    $document->loadHTML($created['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $url = $xpath->evaluate("string({$selector}//input[@class='URLDisplay' and contains(@value, 'k=')]/@value)");
+    expect($url)->toStartWith($server->url);
+    $query = parse_url($url, PHP_URL_QUERY);
+    parse_str($query, $params);
+    expect($params)->toHaveKey('k')->and($params[$collection_share ? 'c' : 'r'])->toBe((string) $target);
+    $key = $params['k'];
+    expect($key)->not->toBeEmpty();
+    $fixtures->onCleanup(static fn () => $collection_share
+        ? delete_collection_access_key($target, $key)
+        : delete_resource_access_key($target, $key));
+    if (!$collection_share) {
+        expect($xpath->evaluate("normalize-space(//div[@class='ListTitle']/a[@target='_blank'])"))
+            ->toBe($key);
+    }
+
+    $guest = $server->sessionHeaders('');
+    $public_path = '/?' . $query;
+    $opened = $server->request($public_path, headers: $guest);
+    expect($opened['status'])->toBe(302);
+    $destination = parse_url($opened['headers']['location']);
+    expect($destination['path'])->toBe($collection_share ? '/pages/search.php' : '/pages/view.php');
+    $view = $server->request($destination['path'] . '?' . $destination['query'], headers: $guest);
+    expect($view['status'])->toBe(200)->and($view['body'])->toContain($title);
+
+    $download = $server->request('/pages/download.php?' . http_build_query([
+        'ref' => $resource, 'ext' => 'jpg', 'k' => $key,
+    ]), headers: $guest);
+    if ($access === RESOURCE_ACCESS_FULL) {
+        expect($download['status'])->toBe(200)
+            ->and(hash('sha256', $download['body']))->toBe(hash_file('sha256', $fixture));
+    } else {
+        expect($download['body'])->toContain($GLOBALS['lang']['error-permissiondenied']);
+    }
+
+    $past = date('Y-m-d', strtotime('-3 days'));
+    expect($collection_share
+        ? edit_collection_external_access($key, $access, $past)
+        : edit_resource_external_access($key, $access, $past))->toBeTrue();
+    $expired = $server->request($public_path, headers: $guest);
+    expect($expired['status'])->toBe(302)
+        ->and(parse_url($expired['headers']['location'], PHP_URL_PATH))->toBe('/login.php');
+})->with([
+    'open resource' => [false, RESOURCE_ACCESS_FULL],
+    'restricted resource' => [false, RESOURCE_ACCESS_RESTRICTED],
+    'open collection' => [true, RESOURCE_ACCESS_FULL],
+    'restricted collection' => [true, RESOURCE_ACCESS_RESTRICTED],
+]);

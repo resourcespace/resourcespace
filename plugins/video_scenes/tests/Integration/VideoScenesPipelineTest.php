@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use Montala\ResourceSpace\Tests\ResourceSpaceBootTestCase;
+use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 
 require_once dirname(__DIR__, 2) . '/include/video_scene_functions.php';
 
 $fixture = new class () {
-    public array $globals = [];
+    public ?IntegrationFixtures $environment = null;
     public ?int $resource = null;
     public string $original = '';
     public array $jobs = [];
@@ -19,18 +21,16 @@ beforeEach(function () use ($fixture): void {
         require dirname(__DIR__, 2) . '/config/config.php';
         return get_defined_vars();
     })();
-    $globals = [
+    $fixture->environment = new IntegrationFixtures([
         'plugins', 'hook_cache', 'lang', 'originals_separate_storage', 'offline_job_delete_completed',
         'resource_deletion_state', 'resource_access_cache', 'userpermissions', 'k',
         ...array_keys($configuration),
-    ];
-    foreach ($globals as $name) {
-        $fixture->globals[$name] = $GLOBALS[$name] ?? null;
-    }
+    ]);
+    $fixture->environment->plugin('video_scenes');
     foreach ($configuration as $name => $value) {
         $GLOBALS[$name] = $value;
     }
-    $GLOBALS['plugins'][] = 'video_scenes';
+    $GLOBALS['plugins'] = get_global_plugin_names();
     $GLOBALS['hook_cache'] = [];
     $GLOBALS['originals_separate_storage'] = true;
     $GLOBALS['resource_deletion_state'] = null;
@@ -55,10 +55,8 @@ afterEach(function () use ($fixture): void {
         expect(delete_resource($fixture->resource))->toBeTrue();
         $fixture->resource = null;
     }
-    foreach ($fixture->globals as $name => $value) {
-        $GLOBALS[$name] = $value;
-    }
-    $fixture->globals = [];
+    $fixture->environment?->cleanUp();
+    $fixture->environment = null;
 });
 
 test('queues the original once across upload and preview hooks', function () use ($fixture): void {
@@ -96,6 +94,7 @@ test('honours preview permissions and blocks description edits in external share
 });
 
 test('publishes scrambled previews and preserves them when a later worker fails', function () use ($fixture): void {
+    /** @var ResourceSpaceBootTestCase $this */
     $python = getenv('RS_VIDEO_SCENES_PYTHON');
     if (!$python) {
         $this->markTestSkipped('Set RS_VIDEO_SCENES_PYTHON to the interpreter with the scene detector installed.');

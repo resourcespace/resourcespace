@@ -13,6 +13,7 @@ beforeEach(function () use (&$fixtures): void {
         'userpermissions', 'system_read_only', 'preview_generate_max_file_size', 'minimal_previews_sizes',
         'minimal_preview_creation_exclude_extensions', 'enable_thumbnail_creation_on_upload', 'image_alternatives',
         'alternative_file_previews', 'previews_allow_enlarge', 'offline_job_queue', 'use_error_exception',
+        'upload_then_process', 'valid_upload_paths', 'preview_tiles',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
@@ -127,6 +128,49 @@ it('invalidates preview dimensions on rotation and deletion', function () use (&
     delete_previews($resource);
     expect($entries())->toBe(0);
 });
+
+it('uses the upload size limit to choose immediate previews with the job queue disabled', function (
+    int $compression,
+    bool $full,
+    bool $at_limit,
+) use (&$fixtures): void {
+    /** @var ResourceSpaceBootTestCase $this */
+    if (!get_utility_path('im-convert')) {
+        $this->markTestSkipped('Image previews require ImageMagick.');
+    }
+    $GLOBALS['offline_job_queue'] = false;
+    $GLOBALS['enable_thumbnail_creation_on_upload'] = true;
+    $GLOBALS['upload_then_process'] = false;
+    $GLOBALS['previews_allow_enlarge'] = true;
+    $GLOBALS['preview_tiles'] = false;
+    $GLOBALS['image_alternatives'] = [];
+    $GLOBALS['minimal_previews_sizes'] = ['col', 'thm', 'pre'];
+    $GLOBALS['minimal_preview_creation_exclude_extensions'] = [];
+
+    // Change only compression so both sides of the threshold have identical image dimensions and pixels.
+    $directory = get_temp_dir(false, 'preview-limit-' . generateRandomTestID(16));
+    $fixtures->onCleanup(static fn () => rcRmdir($directory));
+    $source = $directory . '/image.png';
+    expect(imagepng(imagecreatetruecolor(512, 512), $source, $compression))->toBeTrue();
+    $megabytes = filesize($source) / (1024 * 1024);
+    $GLOBALS['preview_generate_max_file_size'] = $at_limit ? $megabytes : 0.5;
+    expect($megabytes <= $GLOBALS['preview_generate_max_file_size'])->toBe($full);
+    $GLOBALS['valid_upload_paths'][] = $directory;
+
+    $resource = $fixtures->resource(1, 0);
+    expect(upload_file($resource, no_exif: true, file_path: $source, deletesource: false))->toBeTrue();
+    foreach (['col', 'thm', 'pre', 'scr', 'lpr', 'hpr'] as $size) {
+        $always_created = in_array($size, ['col', 'thm', 'pre'], true);
+        expect(is_file(get_resource_path($resource, true, $size, false)))
+            ->toBe($always_created || $full, $size);
+    }
+    expect((int) get_resource_data($resource, false)['has_image'])
+        ->toBe($full ? RESOURCE_PREVIEWS_ALL : RESOURCE_PREVIEWS_MINIMAL);
+})->with([
+    'above the limit' => [0, false, false],
+    'below the limit' => [9, true, false],
+    'at the limit' => [9, true, true],
+]);
 
 it('generates minimal and full previews, image alternatives and refreshed thumbnail hashes', function () use (&$fixtures): void {
     /** @var ResourceSpaceBootTestCase $this */

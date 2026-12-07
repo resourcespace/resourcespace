@@ -3,7 +3,7 @@ include __DIR__ . '/../../../include/header.php';
 ?>
 <div class="BasicsBox">
     <?php renderBreadcrumbs([
-        ['title' => $lang['cm_external_admin'], 'href' => $baseurl_short . 'pages/admin/admin_home.php', 'menu' => true],
+        ['title' => $lang['cm_external_admin'], 'href' => $baseurl_short . 'pages/admin/admin_home.php'],
         ['title' => $lang['manageconsents'], 'href' => $baseurl_short . 'plugins/consentmanager/pages/list.php'],
         ['title' => $lang['cm_external_view_consent'] . ' #' . $ref],
     ]); ?>
