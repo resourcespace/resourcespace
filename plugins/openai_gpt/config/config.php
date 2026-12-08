@@ -15,7 +15,7 @@ $openai_gpt_provider = $openai_gpt_provider ?? "openai";
 $openai_gpt_api_key = $openai_gpt_api_key ?? "";
 
 // OpenAI GPT model to use - can be overriden remotely.
-$openai_gpt_model = $openai_gpt_model ?? "gpt-4o";
+$openai_gpt_model = $openai_gpt_model ?? "gpt-6-luna";
 
 // Ollama endpoint - can be overriden remotely.
 $ollama_endpoint = $ollama_endpoint ?? "";
@@ -29,7 +29,7 @@ $openai_gpt_token_limit = $openai_gpt_token_limit ?? 0;
 // The number of days the token limit applies to
 $openai_gpt_token_limit_days = $openai_gpt_token_limit_days ?? 0;
 
-$openai_gpt_fallback_model = "gpt-3.5-turbo";
+$openai_gpt_fallback_model = "gpt-6-luna";
 $openai_gpt_system_message = "You are a formal API required to extract or convert information from the data provided. For the provided %%IN_TYPE%% input, you will respond with %%OUT_TYPE%%";
 
 $openai_gpt_example_json_user = "List the largest five cities in: Scotland";
@@ -82,3 +82,16 @@ $ai_endpoint_connect_timeout = $ai_endpoint_connect_timeout ?? 3;
 
 // Endpoint timeout in seconds, used for OpenAI AND Ollama requests
 $ai_endpoint_timeout = $ai_endpoint_timeout ?? 30;
+
+// OpenAI deprecated models that will be automatically overriden to $openai_gpt_fallback_model
+$openai_gpt_deprecated_models = ['text-davinci-003',
+                                 'gpt-4o',
+                                 'gpt-4o-mini', 
+                                 'gpt-4o-2024-05-13', 
+                                 'gpt-4o-2024-08-06', 
+                                 'gpt-4o-2024-11-20', 
+                                 'gpt-4.1',
+                                 'gpt-4.1-2025-04-14',
+                                 'gpt-4.1-mini',
+                                 'gpt-4.1-mini-2025-04-14',
+                                ];

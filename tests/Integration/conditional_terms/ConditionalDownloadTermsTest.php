@@ -66,6 +66,11 @@ it('routes downloads through terms only when a resource has the configured metad
         expect($terms['status'])->toBe(200)->and($terms['body'])->toContain('id="iaccept"');
         $accept = LocalTestServer::hiddenFields($terms['body'], '//form[contains(@action, "/pages/terms.php")]');
         expect($accept)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+        $unchecked = $server->request('/pages/terms.php', $accept + ['save' => 'yes'], $headers);
+        expect($unchecked['status'])->toBe(200)
+            ->and($unchecked['body'])->toContain('id="iaccept"')
+            ->and($unchecked['cookies'])->not->toHaveKey('dl_key')
+            ->and(ps_value('SELECT accepted_terms AS value FROM user WHERE ref = ?', ['i', $user], null))->toBe(0);
         $accepted = $server->request('/pages/terms.php', $accept + ['iaccept' => 'on', 'save' => 'yes'], $headers);
         expect($accepted['status'])->toBe(302);
         $redirect = parse_url($accepted['headers']['location']);

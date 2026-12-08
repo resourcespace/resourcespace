@@ -161,34 +161,30 @@ include "../../include/header.php";
 
 <div id="CentralSpaceContainer">
     <div id="CentralSpace">
-        <div class="BasicsBox">
+        <?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["filter_manage"],
+        'href'  => $backurl
+    ),
+    array(
+        'title' => $filterid == 0 ? $lang["filter_new"] : $lang["filter_edit"],
+        'help' => 'systemadmin/search-filters',
+    )
+);
+render_admin_page_header(
+    $filterid == 0 ? $lang['filter_new'] : $lang['filter_edit'],
+    $links_trail,
+    description: $lang['filter_edit_text']
+);
+        ?>
+        <div class="main-content BasicsBox">
             <?php render_top_page_error_style(implode('; ', $rules_err)); ?>
-            <h1><?php echo escape($filterid == 0 ? $lang["filter_new"] : $lang["filter_edit"]); ?></h1>
-            <?php
-            $links_trail = array(
-                array(
-                    'title' => $lang["systemsetup"],
-                    'href'  => $baseurl_short . "pages/admin/admin_home.php",
-                    'menu' =>  true
-                ),
-                array(
-                    'title' => $lang["filter_manage"],
-                    'href'  => $backurl
-                ),
-                array(
-                    'title' => $filterid == 0 ? $lang["filter_new"] : $lang["filter_edit"],
-                )
-            );
-
-            renderBreadcrumbs($links_trail);
-            ?>
              
-            <h2>
-                <?php
-                echo escape($lang["filter_edit_text"]);
-                render_help_link("systemadmin/search-filters");
-                ?>
-            </h2>
             <form id="filter_edit_form" name="filter_edit_form" method="post" class="FormWide" action="<?php echo $filter_edit_url; ?>">
                 <input type="hidden" name="filter" value="<?php echo escape($filterid); ?>" />
                 <input type="hidden" name="save" value="true" />
@@ -213,11 +209,10 @@ include "../../include/header.php";
                 <div class="Question" id="fr_question">
                     <label for="fr_list"><?php echo escape($lang["filter_rules"]); ?></label>
                     <div id="fr_list" class="stdwidth">
+                        <p<?php echo $rules ? ' hidden' : ''; ?>><?php echo escape($lang['filter_rules_none']); ?></p>
+                        <?php if ($rules) { ?>
                         <table class="OptionTable">
                             <?php
-                            if (count($rules) == 0) {
-                                echo escape($lang["filter_rules_none"]);
-                            } else {
                                 foreach ($rules as $ruleid => $ruleinfo) {
                                     $ruletext = array();
                                     foreach ($ruleinfo["fields"] as $rulefield) {
@@ -232,9 +227,9 @@ include "../../include/header.php";
                                     $rule_edit_url = generateURL($baseurl . "/pages/admin/ajax/admin_filter_rule_edit.php", array("ref" => $ruleid,"filter" => $filterid));
                                     echo "<tr><td><div class='keywordselected tag_inline' id='filter_rule_" . escape($ruleid) . "'> <a href={$rule_edit_url} onclick ='return ModalLoad(this,true);'>" . implode("&nbsp;" . escape($lang["filter_or"]) . "&nbsp;", $ruletext) . "</a><a href='#' onclick ='deleteFilterRule(" . escape($ruleid) . ");return false;'>[<i class='icon-x'></i>]</a></input></td></tr>";
                                 }
-                            }
                             ?>
                         </table>
+                        <?php } ?>
                     </div> <!-- End of fr_list -->
                 <div class="clearerleft"> </div>
                 </div><!-- End of fr_question -->
@@ -274,7 +269,12 @@ function deleteFilterRule(rule) {
     
     jQuery.post(window.location.href, post_data, function(response) {
         if (response.success === true) {
-            jQuery('#filter_rule_' + rule).remove();
+            jQuery('#filter_rule_' + rule).closest('tr').remove();
+            const list = jQuery('#fr_list');
+            if (!list.find('tr').length) {
+                list.find('table').remove();
+                list.find('p').prop('hidden', false);
+            }
         } else {
             styledalert('<?php echo escape($lang["error"]); ?>',response);
         }

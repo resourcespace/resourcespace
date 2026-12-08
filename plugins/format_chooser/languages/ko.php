@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = '형식 선택기 플러그인 설정
 
 $lang["format_chooser_blocked_inputs"] = '<p>다음 형식은 입력에 지원되지 않습니다: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>다음 형식은 출력에 지원되지 않습니다: %s</p>';
+$lang['format_chooser_profile_settings'] = '색상 프로필 설정을 변경하려면 config.php 파일을 직접 참조하십시오.';

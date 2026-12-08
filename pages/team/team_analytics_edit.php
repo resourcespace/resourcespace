@@ -5,6 +5,7 @@
 
 include '../../include/boot.php';
 include '../../include/authenticate.php';
+require_once '../../include/reporting_functions.php';
 
 $ref = getval("ref", "", true);
 $print = (getval("print", "") != ""); # Print mode?
@@ -93,8 +94,15 @@ if ($print) {
                 }
             </style>
 
-        <link href="<?php echo $baseurl ?>/css/global.css" rel="stylesheet" type="text/css" media="screen,projection,print" />
-        <link href="<?php echo $baseurl ?>/css/light.css" rel="stylesheet" type="text/css" media="screen,projection,print" />
+        <link href="<?php echo escape($baseurl); ?>/css/global.css?css_reload_key=<?php echo (int) $css_reload_key; ?>" rel="stylesheet" type="text/css" media="screen,projection,print" />
+        <link href="<?php echo escape($baseurl); ?>/css/light.css?css_reload_key=<?php echo (int) $css_reload_key; ?>" rel="stylesheet" type="text/css" media="screen,projection,print" />
+
+        <style media="print">
+            html, body {
+                height: auto;
+                overflow: visible;
+            }
+        </style>
 
         <!-- Load jQuery and jQueryUI -->
         <script src="<?php echo $baseurl . $jquery_path; ?>?css_reload_key=<?php echo $css_reload_key; ?>"></script>
@@ -113,39 +121,41 @@ if ($print) {
 } else {
     include __DIR__ . "/../../include/header.php";
 }
-?>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($ref != "" ? $lang["edit_report"] : $lang["new_report"]); ?></h1>
-    <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["teamcentre"],
-            'href'  => $baseurl_short . "pages/team/team_home.php"
-        ),
-        array(
-            'title' => $lang["rse_analytics"],
-            'href'  => $baseurl_short . "pages/team/team_analytics.php?offset=" . $offset . "&findtext=" . $findtext
-        ),
-        array(
-            'title' => $ref != "" ? $lang["edit_report"] : $lang["new_report"]
-        )
-    );
-
-    if (!$print) {
-        renderBreadcrumbs($links_trail);
+$links_trail = array(
+    array(
+        'title' => $lang["teamcentre"],
+        'href'  => $baseurl_short . "pages/team/team_home.php"
+    ),
+    array(
+        'title' => $lang["rse_analytics"],
+        'href'  => $baseurl_short . "pages/team/team_analytics.php?offset=" . $offset . "&findtext=" . $findtext
+    ),
+    array(
+        'title' => $ref != "" ? $lang["edit_report"] : $lang["new_report"]
+    )
+);
+$report_name = getval('name', $report['name'] ?? '');
+render_admin_page_header(
+    $report_name !== '' ? $report_name : $lang[$ref !== '' ? 'edit_report' : 'new_report'],
+    $print ? [] : $links_trail,
+    static function () use ($ref, $lang): void {
+        $url = generateURL('team_analytics_edit.php', ['ref' => $ref, 'print' => 'true']);
+        ?>
+        <a target="_blank" rel="noopener" href="<?php echo escape($url); ?>">
+            <i aria-hidden="true" class="icon-printer"></i> <?php echo escape($lang['print_report']); ?>
+        </a>
+        <?php
     }
-    ?>
-    <p>
-        <a target="blank" href="team_analytics_edit.php?ref=<?php echo escape($ref); ?>&print=true"><i class="icon-printer"></i> <?php echo escape($lang["print_report"]); ?></a>
-    </p>
-
-    <h1 id="ReportHeader" class="CollapsibleSectionHead <?php echo ($ref == "") ? 'expanded' : 'collapsed'; ?>">
+);
+?>
+<div class="main-content">
+    <h2 id="ReportHeader" class="CollapsibleSectionHead <?php echo ($ref == "") ? 'expanded' : 'collapsed'; ?>">
         <?php
         echo escape($ref == "" ? $lang["new_report"] : $lang["edit_report"]);
         render_help_link('resourceadmin/analytics');
         ?>
-    </h1>
+    </h2>
 
 <div class="CollapsibleSection" id="ReportForm" <?php echo ($ref != "") ? 'style="display:none;"' : ''; ?>>
     <form method="post" id="mainform" onsubmit="return CentralSpacePost(this);">
@@ -154,7 +164,7 @@ if ($print) {
 
         <div class="Question">
             <label for="report_name"><?php echo escape($lang["report_name"]); ?></label>
-            <input type="text" class="stdwidth" id="report_name" name="name" value="<?php echo escape(getval("name", isset($report["name"]) ? $report["name"] : "")) ?>"/>
+            <input type="text" class="stdwidth" id="report_name" name="name" value="<?php echo escape($report_name); ?>"/>
             <div class="clearerleft"></div>
         </div>
 
@@ -258,83 +268,26 @@ if ($print) {
             <div class="clearerleft"></div>
         </div>
 
-        <div class="Question">
-            <label for="graph_types"><?php echo escape($lang["report_graph_types"]); ?></label>
-            <table cellpadding=2 cellspacing=0>
-                <tr>
-                    <td width="1">
-                        <input
-                            type="checkbox"
-                            id="pie_check"
-                            name="graph_types[]"
-                            value="pie"
-                            <?php if (in_array("pie", $graph_types) || count($graph_types) == 0) { ?>
-                                checked
-                            <?php } ?>
-                        />
-                    </td>
-                    <td>
-                        <label class="customFieldLabel" for="pie_check" ><?php echo escape($lang["report_breakdown_pie"]); ?></label>
-                    </td>
-                    <td width="1">
-                        <input
-                            type="checkbox"
-                            id="piegroup_check"
-                            name="graph_types[]"
-                            value="piegroup"
-                            <?php if (in_array("piegroup", $graph_types) || count($graph_types) == 0) { ?>
-                                checked
-                            <?php } ?>
-                        />
-                    </td>
-                    <td>
-                        <label class="customFieldLabel" for="piegroup_check" ><?php echo escape($lang["report_user_group_pie"]); ?></label>
-                    </td>
-                    <td width="1">
-                        <input
-                            type="checkbox"
-                            id="pieresourcetype_check"
-                            name="graph_types[]"
-                            value="pieresourcetype"
-                            <?php if (in_array("pieresourcetype", $graph_types) || count($graph_types) == 0) { ?>
-                                checked
-                            <?php } ?>
-                        />
-                    </td>
-                    <td>
-                        <label class="customFieldLabel" for="pieresourcetype_check" ><?php echo escape($lang["report_resource_type_pie"]); ?></label>
-                    </td>
-                    <td width="1">
-                        <input
-                            type="checkbox"
-                            id="line_check"
-                            name="graph_types[]"
-                            value="line"
-                            <?php if (in_array("line", $graph_types) || count($graph_types) == 0) { ?>
-                                checked
-                            <?php } ?>
-                        />
-                    </td>
-                    <td>
-                        <label class="customFieldLabel" for="line_check" ><?php echo escape($lang["report_time_line"]); ?></label>
-                    </td>
-                    <td width="1">
-                        <input
-                            type="checkbox"
-                            id="summary_check"
-                            name="graph_types[]"
-                            value="summary"
-                            <?php if (in_array("summary", $graph_types) || count($graph_types) == 0) { ?>
-                                checked
-                            <?php } ?>
-                        />
-                    </td>
-                    <td>
-                        <label class="customFieldLabel" for="summary_check" ><?php echo escape($lang["report_summary_block"]); ?></label>
-                    </td>
-                </tr>
-            </table>
-            <div class="clearerleft"></div>
+        <div class="Question analytics-graph-types" role="group" aria-labelledby="graph-types-label">
+            <span id="graph-types-label"><?php echo escape($lang["report_graph_types"]); ?></span>
+            <div class="analytics-graph-options">
+                <?php
+                $graph_labels = [
+                    'pie' => 'report_breakdown_pie',
+                    'piegroup' => 'report_user_group_pie',
+                    'pieresourcetype' => 'report_resource_type_pie',
+                    'line' => 'report_time_line',
+                    'summary' => 'report_summary_block',
+                ];
+                foreach ($graph_labels as $value => $label) { ?>
+                    <label>
+                        <input type="checkbox" id="<?php echo escape($value); ?>_check" name="graph_types[]"
+                            value="<?php echo escape($value); ?>"
+                            <?php if (!$graph_types || in_array($value, $graph_types, true)) { ?>checked<?php } ?>>
+                        <?php echo escape($lang[$label]); ?>
+                    </label>
+                <?php } ?>
+            </div>
         </div>
 
         <div class="QuestionSubmit">
@@ -346,7 +299,6 @@ if ($print) {
 </div>
 
 <div class="ReportSheet">
-    <div style="page-break-inside: avoid;">
         <?php
         # ------------------ Draw selected graphs
         $types = get_stats_activity_types();
@@ -396,82 +348,33 @@ if ($print) {
 
                 $show_line = (in_array("line", $graph_types) || count($graph_types) == 0);
                 $show_summary = (in_array("summary", $graph_types) || count($graph_types) == 0);
-                if ($show_breakdown) {
-                    ?>
-                    <div class="pie" id="pie<?php echo $n ?>" style="float:left;width:24%;height:300px;"><?php echo escape($lang["loading"]); ?></div>
-                    <?php
+                $charts = array_filter([
+                    'summary' => $show_summary,
+                    'line' => $show_line,
+                    'pie' => $show_breakdown,
+                    'piegroup' => $show_piegroup,
+                    'pieresourcetype' => $show_pieresourcetype,
+                ]);
+                if ($charts === []) {
+                    continue;
                 }
-
-                if ($show_piegroup) {
-                    ?>
-                    <div class="pie" id="piegroup<?php echo $n ?>" style="float:left;width:24%;height:300px;"><?php echo escape($lang["loading"]); ?></div>
+                ?>
+                <section class="analytics-report-section" aria-labelledby="analytics-activity-<?php echo (int) $n; ?>">
+                    <h2 id="analytics-activity-<?php echo (int) $n; ?>">
+                        <?php echo escape(get_translated_activity_type($types[$n])); ?>
+                    </h2>
                     <?php
-                }
-
-                if ($show_pieresourcetype) {
-                    ?>
-                    <div class="pie" id="pieresourcetype<?php echo $n ?>" style="float:left;width:24%;height:300px;"><?php echo escape($lang["loading"]); ?></div>
-                    <?php
-                }
-
-                if ($show_line) {
-                    ?>
-                    <div class="line" id="line<?php echo $n ?>" style="float:left;width:<?php
-                    // Set width of line graph based on number of pie charts
-                    $pie_counter = 0;
-                    $line_width = 99;
-                    if ($show_breakdown) {
-                        $pie_counter++;
+                    foreach (array_keys($charts) as $type) {
+                        $graph_url = generateURL($baseurl_short . 'pages/team/ajax/graph.php', $graph_params, ['type' => $type]);
+                        ?>
+                        <div class="<?php echo str_starts_with($type, 'pie') ? 'pie' : escape($type); ?>"
+                            id="<?php echo escape($type . $n); ?>" data-graph-url="<?php echo escape($graph_url); ?>">
+                            <?php echo escape($lang['loading']); ?>
+                        </div>
+                        <?php
                     }
-                    if ($show_piegroup) {
-                        $pie_counter++;
-                    }
-                    if ($show_pieresourcetype) {
-                        $pie_counter++;
-                    }
-                    if ($pie_counter == 1) {
-                        $line_width = 75;
-                    } elseif ($pie_counter == 2) {
-                        $line_width = 50;
-                    }
-                    echo $line_width . "%";
-                    ?>;height:300px;"><?php echo escape($lang["loading"]); ?></div>
-                    <?php
-                }
-                
-                if ($show_summary) {
                     ?>
-                    <div id="summary<?php echo $n ?>" style="float:left;width:99%;height:100px;"><?php echo escape($lang["loading"]); ?></div>
-                    <?php
-                }
-                
-                if ($activity_type == "") {
-                    ?>
-                    </div>
-                    <hr style="clear:both;" />
-                    <div style="page-break-inside: avoid;">
-                    <?php
-                } ?>
-
-                <script>
-                jQuery(function () {
-                    <?php if ($show_breakdown) { ?>
-                        jQuery('#pie<?php echo $n ?>').load("<?php echo generateURL($baseurl_short . "pages/team/ajax/graph.php", $graph_params, ["type" => "pie"])?>");
-                    <?php }
-                    if ($show_piegroup) { ?>
-                        jQuery('#piegroup<?php echo $n ?>').load("<?php echo generateURL($baseurl_short . "pages/team/ajax/graph.php", $graph_params, ["type" => "piegroup"])?>");
-                    <?php }
-                    if ($show_pieresourcetype) { ?>
-                        jQuery('#pieresourcetype<?php echo $n ?>').load("<?php echo generateURL($baseurl_short . "pages/team/ajax/graph.php", $graph_params, ["type" => "pieresourcetype"])?>");
-                    <?php }
-                    if ($show_line) { ?>
-                        jQuery('#line<?php echo $n ?>').load("<?php echo  generateURL($baseurl_short . "pages/team/ajax/graph.php", $graph_params, ["type" => "line"])?>");
-                    <?php }
-                    if ($show_summary) { ?>
-                        jQuery('#summary<?php echo $n ?>').load("<?php echo generateURL($baseurl_short . "pages/team/ajax/graph.php", $graph_params, ["type" => "summary"]) ?>");
-                    <?php } ?>
-                });
-                </script>
+                </section>
 
                 <?php
                 $counter++;
@@ -481,12 +384,17 @@ if ($print) {
             echo "<p>" . escape($lang["report_no_matching_activity_types"]) . "</p>";
         }
         ?>
-    </div>
-    <div style="clear:both;"></div>
 </div>
 
 <script>
-    registerCollapsibleSections();
+    jQuery(function () {
+        jQuery('.analytics-report-section [data-graph-url]').each(function () {
+            jQuery(this).load(this.dataset.graphUrl);
+        });
+    });
+    <?php if (!$print) { ?>
+        registerCollapsibleSections();
+    <?php } ?>
 </script>
 
 </div>

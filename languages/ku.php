@@ -2696,7 +2696,6 @@ $lang["report_average"] = 'میانگین ڕۆژانە';
 $lang["report_maximum"] = 'زیاترین';
 $lang["report_name"] = 'ناوی راپۆرت';
 $lang["report_please_enter_name"] = 'تکایە ناوی راپۆرتێک بنووسە بۆ پاشکەوت کردنی ئەم راپۆرتە.';
-$lang["report_create_new"] = 'راپۆرتی نوێ دروست بکە.';
 $lang["report_filter_to_collection"] = 'تەنها سەرچاوەکان لە ناو کۆلەکشنەکە داخڵ بکە';
 $lang["report_all_resources"] = '(بێ فلتەرکردنی کۆلەکشن)';
 $lang["report_no_matching_activity_types"] = 'جۆری چالاکی دیاری کراو بۆ فلتەرکردنی کۆلەکشن گونجاو نەبوو. تکایە جۆری چالاکیەکی تر هەڵبژێرە یان کۆلەکشنەکە لە لیستەکە بسڕەوە.';
@@ -3625,7 +3624,6 @@ $lang['core_feature_propose_changes'] = 'پێشنیازی گۆڕانکارییە
 
 $lang["search_notifications_watch_this_search"] = 'ببینە ئەم گەڕانە';
 $lang["search_notifications_watched_searches"] = 'گەڕانەوەکانی چاودێری کراو';
-$lang["search_notifications_introtext"] = 'ئەم پەڕەیە بەکاربهێنە بۆ کۆنترۆڵکردنی گەڕانەوەکانی پاشەکەوتکراو.<br \\/><br \\/>بەرێوەبرداران دەتوانن گەڕانەوەکانی چاودێری کراو بۆ هەموو بەکارهێنەرەکان کۆنترۆڵ بکەن.';
 $lang["search_notifications_no_watched_searches"] = 'گەڕانەوەکانی چاودێری نەدۆزرایەوە';
 $lang["search_notifications_show_for_all_users"] = 'نمایش گەڕانەوەکانی چاودێری کراو بۆ هەموو بەکارهێنەرەکان';
 $lang["search_notifications_config_heading"] = 'ڕێکخستنەوەی ئاگادارییەکانی گەڕان';
@@ -3872,3 +3870,53 @@ $lang['contact_sheet_force_watermarks'] = 'بە شێوەی بنەڕەتی لە �
 $lang['contact_sheet_force_watermark_option'] = 'بەکارهێنەران ڕێگە بدە کە هەڵبژاردنی داواکاری پێشبینی واتەرمارکدار بکەن';
 $lang['search_all_settings'] = 'گەڕان لە هەموو ڕێکخستنەکان';
 $lang['manage_workflow_states_and_actions'] = 'بەڕێوەبردنی دۆخەکانی کارپێکردن و کردارەکان';
+
+$lang['no_requests_to_display'] = 'داواکارییەک نەدۆزرایەوە بۆ پیشاندان';
+$lang['new_job'] = 'کارێکی نوێ';
+
+$lang['select_user_suggestion'] = 'بەکارهێنەرێک لە پێشنیارەکان هەڵبژێرە.';
+$lang['addresource-tooltip'] = 'بێ گواستنەوەی پەڕگە، تێبینییەکانی سەرچاوەکە داخڵ بکە بۆ دەستپێکردنی تۆمارکردنی سەرچاوە.';
+$lang['addresourcebatchbrowser-tooltip'] = 'پەڕگەکان لە ئامێرەکەت هەڵبژێرە و وەک سەرچاوەی نوێ باربکە.';
+$lang['replaceresourcebatch-tooltip'] = 'پەڕگە گۆڕانکاری بۆ چەند سەرچاوەی هەنووکەیەکان بە یەکجار باربکە.';
+$lang['copyresource-tooltip'] = 'ناسنامەی سەرچاوەکە داخڵ بکە بۆ دروستکردنی کۆپیی ئەو تۆمارە.';
+$lang['viewuserpendingsubmission-tooltip'] = 'بەدوای بەشداریکردنەکان بکەرەوە کە بەکارهێنەرەکان دەستپێکردوە بەڵام هێشتا نەنێردراون.';
+$lang['viewuserpending-tooltip'] = 'بەدوای بەشداریکردنە نێردراوەکان بکەرەوە کە چاوەڕوانی پشکنینن.';
+$lang['viewcontributedps-tooltip'] = 'گەڕانەوە بۆ خۆت بۆ تەواوکردنی پێشنیارەکانت پێش نێردن.';
+$lang['viewdeletedresources-tooltip'] = 'بەدوای سەرچاوەکان بکەرەوە کە بۆ دۆخی سڕاوە گواستراون.';
+$lang['viewduplicates-tooltip'] = 'بەدوای سەرچاوەکان بکەرەوە کە پەڕگە سەرەکییان هەمان چێکسەم هەیە.';
+$lang['viewuncollectedresources-tooltip'] = 'بەدوای سەرچاوەکان بکەرەوە کە بۆ هیچ کۆلەکشنێک نەن.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'بەدوای سەرچاوەکان بکەرەوە کە پەڕگە سەرەکییان لە دەرەوەی فایڵستۆرەکە هەڵگرابووە.';
+$lang['managearchiveresources-tooltip'] = 'لە تێپەڕبووەکاندا گەڕان بکە، تۆمارێک زیاد بکە یان سەرچاوەکان بۆ تێپەڕبوون چاوەڕوان بکە.';
+$lang['managerelatedkeywords-tooltip'] = 'وشە پەیوەندیدارەکان بە یەک لینک بکە بۆ ئەوەی بەکارهێنەرەکان لە کاتی گەڕاندا بتوانن دۆزینەوەیان بکەن.';
+
+$lang['contribution_status-2_description'] = 'بارکردنەکان دۆزەرەوە کە دەتوانیت تەواو بکەیت بۆ ناردن.';
+$lang['contribution_status-1_description'] = 'پشکنین بکە کە کدام لە ناردنەکانت چاوەڕوانی پشکنینن.';
+$lang['contribution_status0_description'] = 'سەرچاوەکانت کە بەشداربوویت و ئێستا چالاکن بگەڕێنەوە.';
+$lang['contribution_status1_description'] = 'بینە کە کدام لە بەشداربوونەکانت چاوەڕوانی تێپەڕبوونن.';
+$lang['contribution_status2_description'] = 'بەشداربوونەکانت دۆزەرەوە کە بۆ تێپەڕبوو کردن گواستنەوە.';
+$lang['contribution_status3_description'] = 'بینە کە کدام لە بەشداربوونەکانت نیشانەکراون وەک سڕاوە.';
+$lang['contribution_status_description'] = 'سەرچاوەکانت دۆزەرەوە کە لە دۆخی "%workflow_state_name" دەن.';
+$lang['transform_tool_crop'] = 'بڕین';
+$lang['transform_tool_rotate'] = 'گەڕان';
+$lang['transform_tool_flip_horizontal'] = 'لەخۆڕایی بچووک بکە';
+$lang['transform_tool_flip_vertical'] = 'لەخۆڕایی درێژ بکە';
+$lang['transform_tool_adjustments'] = 'ڕێکخستنەکان';
+
+$lang['contactsheetintrotext_no_preview'] = 'ڕێکخستنەکانی پەڕەی پەیوەندیدار هەڵبژێرە، پاشان "دروستکردن" هەڵبژێرە بۆ دابەزاندنی PDF.';
+$lang['search_notifications_introtext'] = 'ئەم لاپەڕەیە بەکاربهێنە بۆ کۆنترۆڵکردنی گەڕانە هەڵگیراوەکانت. بەڕێوەبەرەکان دەتوانن گەڕانە چاودێریکراوەکان بۆ هەموو بەکارهێنەرەکان کۆنترۆڵ بکەن.';
+
+$lang['plugins-confirm-uninstall'] = 'دڵنیایت کە دەتەوێت %plugin پڵاگینەکە لاببەیت؟';
+
+$lang['new-item'] = 'نوێ';
+$lang['report_create_new'] = 'ڕاپۆرتی نوێ دروست بکە';
+
+$lang['message_open_failed'] = 'ناتوانرێت نامەکە بکڕێتەوە. تکایە دووبارە هەوڵ بدە.';
+$lang['watched_search_most_recent'] = 'نوێترین سەرچاوە';
+$lang['watched_search_recent'] = '%d سەرچاوەی نوێ';
+$lang['watched_search_map_area'] = 'ناوچەی نەخشە لە نزیک %s';
+$lang['watched_search_invalid_map_area'] = 'ناوچەی نەخشەی نادروست';
+$lang['watched_search_select_area'] = 'ناوچەی نەخشەیەکی نوێ هەڵبژێرە، پاشان گۆڕانکاریەکانت پاشەکەوت بکە.';
+$lang['watched_search_view_map'] = 'بینینی لەسەر نەخشە';
+$lang['watched_search_edit_map'] = 'ناوچەی نەخشەیەکی نوێ هەڵبژێرە';
+$lang['watched_search_more'] = '+%d زیاتر';
+$lang['watched_search_unavailable_filter'] = 'فلتەری نەدەرەوە';

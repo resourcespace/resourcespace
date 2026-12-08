@@ -21,8 +21,14 @@ $pendingrestores=ps_query("SELECT ref, $title_field, file_size FROM resource WHE
 
 
 include '../../../include/header.php';
+
+render_admin_page_header($lang['offline_archive_restore_pending'], [
+    ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'],
+    ['title' => $lang['offline_archive_administer_archive'], 'href' => $baseurl_short . 'plugins/offline_archive/pages/administer_archive.php'],
+    ['title' => $lang['offline_archive_restore_pending']],
+]);
 ?>
-<div class='BasicsBox'>
+<div class="main-content">
 <?php
 
 if (isset($resulttext))
@@ -30,17 +36,12 @@ if (isset($resulttext))
     echo "<div class=\"projectSaveStatus\">" . escape($resulttext) . "</div>";
     }
 ?>
-<div>
-<a href="<?php echo $baseurl ?>/plugins/offline_archive/pages/administer_archive.php" onClick="return CentralSpaceLoad(this,true);" ><?php echo  LINK_CARET . escape($lang["offline_archive_administer_archive"]); ?></a>
-</div>
-
-
-<p>
-<h1><?php echo escape($lang["offline_archive_restore_pending"]); ?></h1>
-</p>
 
 <form id="cancel_restore_form" name="form1" method="post" action="<?php echo $baseurl ?>/plugins/offline_archive/pages/pending_restore.php">
 <input type="hidden" name="remove" id="remove" value="">
+<?php if ($pendingrestores === []) { ?>
+    <p><?php echo escape($lang['noresourcesfound']); ?></p>
+<?php } else { ?>
 <div class="Listview">
     <table id="offline_archive_table" class="ListviewStyle offline_archive_table">
         <tr class="ListviewTitleStyle">
@@ -67,6 +68,7 @@ if (isset($resulttext))
         ?>
     </table>
 </div>
+<?php } ?>
 
 </form>
 </div>

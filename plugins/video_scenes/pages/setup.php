@@ -55,6 +55,10 @@ if (getval('submit', '') !== '' || getval('save', '') !== '') {
     if (!$invalid_config) {
         config_gen_setup_post($page_def, $plugin_name);
     } else {
+        if (isset($_POST['plugin_setup_version'])) {
+            require_once RESOURCESPACE_BASE_PATH . '/include/ajax_functions.php';
+            ajax_send_response(400, ajax_response_fail(ajax_build_message($lang['video_scene_invalid_config'])));
+        }
         foreach ($settings as $name => $value) {
             $GLOBALS[$name] = $value;
         }
@@ -71,16 +75,16 @@ include '../../../include/header.php';
 ?>
 <link rel="stylesheet" href="<?php echo escape($baseurl_short . 'plugins/video_scenes/css/setup.css?v=1.4'); ?>">
 <?php
-if ($invalid_config) {
-    ?>
-    <div class="FormError" role="alert"><?php echo escape($lang['video_scene_invalid_config']); ?></div>
-    <?php
-}
+$warning = $invalid_config
+    ? '<div class="FormError" role="alert">' . escape($lang['video_scene_invalid_config']) . '</div>'
+    : '';
 config_gen_setup_html(
     $page_def,
     $plugin_name,
     null,
     $lang['video_scene_title'],
-    '<p>' . escape($lang['video_scene_intro']) . '</p>'
+    $warning,
+    description: $lang['video_scene_intro'],
+    custom_autosave: true
 );
 include '../../../include/footer.php';

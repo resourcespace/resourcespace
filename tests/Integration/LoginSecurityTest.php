@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 require_once RESOURCESPACE_BASE_PATH . '/include/login_functions.php';
 require_once RESOURCESPACE_BASE_PATH . '/include/api_functions.php';
@@ -36,14 +37,17 @@ beforeEach(function () use (&$fixtures, &$ip, &$user, &$name, $password): void {
             's', generateSecureKey(32), 'i', $user]
     );
     unset($GLOBALS['udata_cache'][$user]);
-    $fixtures->onCleanup(static function () use ($previous, $ip): void {
+    $fixtures->onCleanup(static function () use ($previous, $ip, $user): void {
         if ($previous === null) {
             unset($_SERVER['REMOTE_ADDR']);
         } else {
             $_SERVER['REMOTE_ADDR'] = $previous;
         }
         ps_query('DELETE FROM ip_lockout WHERE ip = ?', ['s', $ip]);
-        ps_query('DELETE FROM activity_log WHERE log_code = ? AND value_new = ?', ['s', LOG_CODE_FAILED_LOGIN_ATTEMPT, 's', $ip]);
+        ps_query(
+            'DELETE FROM activity_log WHERE log_code = ? AND (value_new = ? OR user = ?)',
+            ['s', LOG_CODE_FAILED_LOGIN_ATTEMPT, 's', $ip, 'i', $user]
+        );
     });
 });
 afterEach(function () use (&$fixtures): void {
@@ -61,7 +65,13 @@ it('clears the account and IP failure counters after a successful API login belo
 it('shares account failures between API and form login until the configured lockout expires', function (
     bool $api_attempts,
     int $threshold,
-) use (&$name, &$ip, &$user, $password): void {
+) use (
+    &$fixtures,
+    &$name,
+    &$ip,
+    &$user,
+    $password
+): void {
     $GLOBALS['max_login_attempts_per_username'] = $threshold;
     for ($i = 0; $i < $threshold; $i++) {
         if ($api_attempts) {
@@ -77,6 +87,24 @@ it('shares account failures between API and form login until the configured lock
     )[0];
     $locked = $read();
     expect($locked['login_tries'])->toBe($threshold);
+    if (!$api_attempts) {
+        $server = new LocalTestServer();
+        $fixtures->onCleanup($server->close(...));
+        $server->configure([
+            'baseurl' => $server->url, 'max_login_attempts_per_username' => $threshold,
+            'max_login_attempts_wait_minutes' => 10, 'password_brute_force_delay' => 0,
+        ]);
+        $form = $server->request('/login.php', headers: $server->sessionHeaders(''));
+        $inputs = LocalTestServer::hiddenFields($form['body'], '//form[@id="loginform"]');
+        $locked_form = $server->request('/login.php', [
+            'username' => $name, 'password' => $password,
+        ] + $inputs, $server->sessionHeaders(''));
+        $document = new DOMDocument();
+        $document->loadHTML($locked_form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        expect((new DOMXPath($document))->evaluate('string(//*[@id="login-errors"])'))->toContain(
+            str_replace('?', '10', $GLOBALS['lang']['max_login_attempts_exceeded'])
+        );
+    }
     expect(api_login($name, $password))->toBeFalse()
         ->and(api_login($name . '@example.invalid', $password))->toBeFalse()
         ->and(api_login($name, 'Incorrect password'))->toBeFalse()
@@ -90,7 +118,7 @@ it('shares account failures between API and form login until the configured lock
     expect($read()['login_tries'])->toBe(0);
 })->with([
     'failed API sign-ins' => [true, 3],
-    'failed UI sign-ins with a different limit' => [false, 2],
+    'five failed form sign-ins' => [false, 5],
 ]);
 
 it('blocks both login paths by IP and starts a new failure count after expiry', function () use (&$name, &$ip, $password): void {

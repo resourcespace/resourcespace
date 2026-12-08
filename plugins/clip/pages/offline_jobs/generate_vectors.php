@@ -13,7 +13,7 @@ if ($plugin) {
     // Accessed from plugin setup page, so adjust breadcrumbs accordingly
     $parent_page = generateURL("{$baseurl_short}pages/manage_jobs.php");
     $breadcrumbs = [
-        ['title' => $lang['systemsetup'],        'href' => "{$baseurl_short}pages/admin/admin_home.php",  'menu' => true],
+        ['title' => $lang['systemsetup'],        'href' => "{$baseurl_short}pages/admin/admin_home.php"],
         ['title' => $lang['pluginmanager'],      'href' => "{$baseurl_short}pages/team/team_plugins.php", 'menu' => false],
         ['title' => $lang['clip-configuration'], 'href' => "{$baseurl_short}plugins/clip/pages/setup.php", 'menu' => false],
         ['title' => $lang["job_configure"] . ": " . $lang["clip-generate_vectors"]]
@@ -29,7 +29,7 @@ if ($plugin) {
     } else {
         $parent_page = generateURL("{$baseurl_short}pages/manage_jobs.php");
         $breadcrumbs = [
-            ['title' => $lang['systemsetup'],       'href' => "{$baseurl_short}pages/admin/admin_home.php", 'menu' => true],
+            ['title' => $lang['systemsetup'],       'href' => "{$baseurl_short}pages/admin/admin_home.php"],
             ['title' => $lang["manage_jobs_title"], 'href' => $parent_page, 'menu' => false],
             ['title' => $lang["job_configure"] . ": " . $lang["clip-generate_vectors"]]
         ];

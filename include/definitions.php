@@ -3,7 +3,7 @@
 define('RESOURCESPACE_BASE_PATH', dirname(__DIR__));
 
 // current upgrade level of ResourceSpace (used for migration scripts, will set sysvar using this if not already defined)
-define('SYSTEM_UPGRADE_LEVEL', 36);
+define('SYSTEM_UPGRADE_LEVEL', 37);
 
 // Built-in, configurable features and their default hook execution priorities.
 const CORE_FEATURES = [

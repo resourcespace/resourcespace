@@ -38,8 +38,9 @@ test('an administrator can switch to a TOTP-enabled account while its own login 
         $browser->openAndWaitFor($this->browserUrl('/pages/team/team_user_edit.php?ref=' . $user), $selector);
         $admin->page()->locator($selector)->click(['noWaitAfter' => true]);
         $admin->page()->locator('#HomePanelContainer')->waitFor(['state' => 'visible', 'timeout' => 15000]);
-        $browser->openAndWaitFor($this->browserUrl('/pages/user/user_home.php'), '.user-menu-links');
-        $admin->assertSeeIn('.BasicsBox h1', $fullname);
+        $heading = '#CentralSpace .page-title h1';
+        $browser->openAndWaitFor($this->browserUrl('/pages/user/user_home.php'), $heading);
+        $admin->assertSeeIn($heading, $fullname);
     } finally {
         $fixtures->cleanUp();
     }

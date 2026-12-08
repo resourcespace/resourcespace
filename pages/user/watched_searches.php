@@ -16,7 +16,7 @@ if (is_anonymous_user())
 $all_users_mode=getval("allusers",0)==1 && checkperm("a");
 $find=getval("find","");
 $callback=getval("callback","");
-$orderby = getval("orderby",-1);
+$orderby = (int) getval('orderby', -2, false, 'is_int_loose');
 
 if ($callback!="")
     {
@@ -28,7 +28,7 @@ if ($callback!="")
         exit(escape($lang['error-permissiondenied']));
     }
     $ref = (int) getval('ref', 0, true);
-    if (in_array($callback, ['checknow', 'delete', 'disable', 'enable'], true) && $ref < 1) {
+    if (in_array($callback, ['checknow', 'delete', 'disable', 'enable', 'rename'], true) && $ref < 1) {
         http_response_code(400);
         exit(escape($lang['error_invalid_input']));
     }
@@ -40,6 +40,14 @@ if ($callback!="")
         {
         case "add":
             search_notification_add($search,$restypes,$archive);
+            break;
+
+        case "rename":
+            $name = getval('display_name', null);
+            if (!is_string($name) || !search_notification_rename($ref, $name)) {
+                http_response_code(400);
+                exit(escape($lang['error_invalid_input']));
+            }
             break;
 
         case "delete":
@@ -70,50 +78,58 @@ if ($callback!="")
 
 include "../../include/header.php";
 
-$watched_searches=array();
-$watched_searches_found=search_notifications_get($watched_searches,($all_users_mode ? "" : $userref),false,$find,abs($orderby),($orderby > 0 ? "ASC" : "DESC"));
+$watched_searches = [];
+$watched_searches_found = search_notifications_get(
+    $watched_searches,
+    $all_users_mode ? '' : $userref,
+    false,
+    $find,
+    abs($orderby),
+    $orderby > 0 ? 'ASC' : 'DESC'
+);
 
 // ----- Start of pager variables
 
-$offset=getval('offset',0,true);
+$offset = clamp_list_offset((int) getval('offset', 0, true), WATCHED_SEARCHES_ITEMS_PER_PAGE, count($watched_searches));
 $totalpages=ceil(count($watched_searches)/WATCHED_SEARCHES_ITEMS_PER_PAGE);
 $curpage=floor($offset/WATCHED_SEARCHES_ITEMS_PER_PAGE)+1;
 $per_page=WATCHED_SEARCHES_ITEMS_PER_PAGE;
 
-$url_set_params = array();
+$url_params = ['orderby' => $orderby];
 if($find != "")
     {
-    $url_set_params["find"] = $find;
+    $url_params["find"] = $find;
     }
 if($all_users_mode)
     {
-    $url_set_params["allusers"] = 1;
+    $url_params["allusers"] = 1;
     }
-$url = generateURL($watched_searches_url, array("offset" => $offset), $url_set_params);
+$url = $watched_searches_url;
+$action_url = generateURL($url, $url_params, ['offset' => $offset]);
 
 // ----- End of pager variables
 
-?>
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["search_notifications_watched_searches"]); ?></h1>
-    <p><?php echo strip_tags_and_attributes($lang["search_notifications_introtext"]); ?></p>
-
-    <div class="TopInpageNav">
-
-        <form method="post" action="<?php echo $url; ?>" onsubmit="return CentralSpacePost(this,true);">
-            <?php generateFormToken("rse_search_notifications_watched_searches"); ?>
-            <div class="Question">
-                <div class="tickset">
-                    <div class="Inline">
-                        <input type="text" name="find" id="find" value="<?php echo escape($find); ?>" maxlength="100" class="shrtwidth">
-                    </div>
-                    <input type="hidden" name="offset" id="offset" value="0" />
-                    <div class="Inline"><input name="Submit" type="submit" value="<?php echo escape($lang["searchbutton"]); ?>"></div>
-                    <div class="Inline"><input name="Clear" type="button" onclick="document.getElementById('find').value=''; return CentralSpacePost(this.form,true);" value="<?php echo escape($lang["clearbutton"]); ?>"></div>
-                </div>
-                <div class="clearerleft"> </div>
-            </div>
+render_user_page_header(
+    $lang['search_notifications_watched_searches'],
+    static function () use ($find, $lang, $action_url): void {
+        ?>
+        <form class="admin-header-search" method="post" action="<?php echo escape($action_url); ?>"
+            onsubmit="return CentralSpacePost(this, true);">
+            <?php generateFormToken('rse_search_notifications_watched_searches'); ?>
+            <input type="hidden" name="offset" value="0">
+            <input type="text" role="searchbox" name="find" id="find" maxlength="100" value="<?php echo escape($find); ?>"
+                aria-label="<?php echo escape($lang['searchbytext']); ?>" placeholder="<?php echo escape($lang['searchbytext']); ?>">
+            <input type="submit" name="Submit" value="<?php echo escape($lang['searchbutton']); ?>">
+            <input type="button" name="Clear" value="<?php echo escape($lang['clearbutton']); ?>"
+                onclick="this.form.elements.find.value = ''; this.form.requestSubmit();">
         </form>
+        <?php
+    },
+    $lang['search_notifications_introtext']
+);
+?>
+<div class="main-content">
+    <div class="TopInpageNav">
 
         <?php
             if (count($watched_searches) > WATCHED_SEARCHES_ITEMS_PER_PAGE)
@@ -132,8 +148,9 @@ $url = generateURL($watched_searches_url, array("offset" => $offset), $url_set_p
         {
         ?><form action="<?php echo $watched_searches_url; ?>" onchange="CentralSpacePost(this,true);">
             <?php generateFormToken("rse_search_notifications_watched_searches"); ?>
-            <input type="hidden" name="offset" id="offset" value="0" />
-            <input type="hidden" name="find" id="find" value="<?php echo escape($find); ?>" >
+            <input type="hidden" name="orderby" value="<?php echo $orderby; ?>">
+            <input type="hidden" name="offset" value="0">
+            <input type="hidden" name="find" value="<?php echo escape($find); ?>">
             <label for="allusers"><?php echo escape($lang['search_notifications_show_for_all_users']); ?></label>
             <?php
             if ($all_users_mode)
@@ -170,30 +187,33 @@ $url = generateURL($watched_searches_url, array("offset" => $offset), $url_set_p
         }
 
     if ($any_enabled) {
-        render_watched_search_action($url, ['callback' => 'disable_all'], $lang['disable_all']);
+        render_watched_search_action($action_url, ['callback' => 'disable_all'], $lang['disable_all']);
     }
     if ($any_disabled) {
-        render_watched_search_action($url, ['callback' => 'enable_all'], $lang['enable_all']);
+        render_watched_search_action($action_url, ['callback' => 'enable_all'], $lang['enable_all']);
     }
 
-    function render_sortable_header($title,$col_number)
-        {
-        global $orderby,$url;
-        if ($orderby==$col_number || $orderby==-$col_number) { ?><span class="Selected"><?php }
-        ?><a href="<?php echo $url; echo strpos($url,'?')!==false?'&':'?'; ?>offset=0&orderby=<?php if($orderby==$col_number) { ?>-<?php } echo $col_number; ?>" onclick="return CentralSpaceLoad(this);" ><?php echo $title; ?></a><?php
-        if ($orderby==$col_number) { ?><div class="ASC">&nbsp;</div><?php }
-        if ($orderby==-$col_number) { ?><div class="DESC">&nbsp;</div><?php }
-        if ($orderby==$col_number || $orderby==-$col_number) { ?></span><?php }
-        }
+    function render_sortable_header($title, $col_number)
+    {
+        global $orderby, $url, $url_params;
+        $selected = abs($orderby) === $col_number;
+        $link = generateURL($url, $url_params, ['orderby' => $orderby === $col_number ? -$col_number : $col_number]);
+        ?>
+        <span<?php echo $selected ? ' class="Selected"' : ''; ?>>
+            <a href="<?php echo escape($link); ?>" onclick="return CentralSpaceLoad(this);"><?php echo escape($title); ?></a>
+            <?php if ($selected) { ?><span class="<?php echo $orderby > 0 ? 'ASC' : 'DESC'; ?>"></span><?php } ?>
+        </span>
+        <?php
+    }
 
 ?></div> <!-- end of TopInpageNav -->
 
 <?php
     if(!$watched_searches_found)
     {
-        echo escape($lang['search_notifications_no_watched_searches']);
+        echo '<p>' . escape($lang['search_notifications_no_watched_searches']) . '</p>';
         ?>
-        </div> <!-- end of BasicsBox -->
+        </div>
         <?php
         include "../../include/footer.php";
         return;
@@ -211,6 +231,8 @@ $url = generateURL($watched_searches_url, array("offset" => $offset), $url_set_p
                 <th><div class="ListTools"><?php echo escape($lang["tools"]); ?></div></th>
             </tr>
             <?php
+            $description_context = [];
+            $today = offset_user_local_timezone(date('Y-m-d H:i:s'), 'Y-m-d');
             for ($i=$offset; $i<$offset + WATCHED_SEARCHES_ITEMS_PER_PAGE; $i++)
                 {
                 if(!isset($watched_searches[$i]))
@@ -219,25 +241,108 @@ $url = generateURL($watched_searches_url, array("offset" => $offset), $url_set_p
                     }
                 $ws = $watched_searches[$i];
                 $view_search_url = search_notification_make_url($ws);
+                $description = $ws['description'] ?? search_notification_description($ws, $description_context);
+                $criteria = $description['criteria'];
+                $headline = implode(' · ', array_slice($criteria, 0, 2));
+                $named = isset($ws['display_name']) && $ws['display_name'] !== '';
+                $can_edit = !$system_read_only && (int) $ws['owner'] === (int) $userref;
                 ?><tr>
-                    <td><?php echo nicedate(escape($ws["created"]), true, true, true); ?></td>
+                    <td>
+                        <?php echo escape(nicedate($ws['created'], true, true, true)); ?>
+                        <?php if ($ws['created'] && offset_user_local_timezone($ws['created'], 'Y-m-d') === $today) { ?>
+                            <span class="new-item-pill"><?php echo escape($lang['new-item']); ?></span>
+                        <?php } ?>
+                    </td>
                     <td><?php echo escape($ws["username"]); ?></td>
-                    <td><a href="<?php echo $view_search_url; ?>"><?php echo escape($ws["title"]); ?></a></td>
-                    <td><a href="<?php echo $view_search_url; ?>"><?php echo escape($ws["checksum_matches"] ?? ''); ?></a></td>
+                    <td>
+                        <a href="<?php echo escape($view_search_url); ?>" onclick="return CentralSpaceLoad(this, true);">
+                            <?php echo escape($named ? $ws['display_name'] : $headline); ?>
+                        </a>
+                        <?php if ($named) { ?><div><small><?php echo escape($headline); ?></small></div><?php } ?>
+                        <?php if (count($criteria) > 2) { ?>
+                            <details>
+                                <summary><?php echo escape(sprintf($lang['watched_search_more'], count($criteria) - 2)); ?></summary>
+                                <?php echo escape(implode(' · ', array_slice($criteria, 2))); ?>
+                            </details>
+                        <?php } ?>
+                        <?php if ($description['types']) { ?>
+                            <div><small><?php echo escape(implode(', ', $description['types'])); ?></small></div>
+                        <?php } ?>
+                    </td>
+                    <td><a href="<?php echo escape($view_search_url); ?>"><?php echo escape($ws["checksum_matches"] ?? ''); ?></a></td>
                     <td><?php echo escape($lang[$ws['enabled'] ? 'yes' : 'no']); ?></td>
                     <td>
-                        <div class="ListTools">
+                        <div class="ListTools watched-search-tools">
+                            <?php if (!$disable_geocoding && str_starts_with(trim($ws['search']), '!geo')) {
+                                [$area, $remaining] = split_special_search(trim($ws['search']));
+                                $valid_area = $area !== null && search_notification_geo_bounds($area) !== null;
+                                if ($valid_area || ($can_edit && $remaining === '')) {
+                                    $map_url = generateURL($baseurl . '/pages/geo_search.php', $valid_area
+                                        ? ['area' => $area]
+                                        : ['repair_watch' => $ws['ref'], 'offset' => $offset] + $url_params);
+                                    ?>
+                                    <a href="<?php echo escape($map_url); ?>" onclick="return CentralSpaceLoad(this, true);">
+                                        <i aria-hidden="true" class="icon-globe"></i>
+                                        <?php echo escape($lang[$valid_area ? 'watched_search_view_map' : 'watched_search_edit_map']); ?>
+                                    </a>
+                                    <?php
+                                }
+                            } ?>
                             <a href="<?php echo escape($view_search_url); ?>" onclick="return CentralSpaceLoad(this, true);">
+                                <i aria-hidden="true" class="icon-search"></i>
                                 <?php echo escape($lang['searchbutton']); ?>
                             </a>
+                            <?php if ($can_edit) {
+                                $rename_id = 'rename-watch-' . (int) $ws['ref'];
+                                $editing = (int) getval('rename', 0, true) === (int) $ws['ref'] && $callback === '';
+                                $rename_url = generateURL($url, $url_params, ['offset' => $offset, 'rename' => $ws['ref']]) . '#' . $rename_id;
+                                ?>
+                                <a href="<?php echo escape($rename_url); ?>" aria-controls="<?php echo $rename_id; ?>"
+                                    aria-expanded="<?php echo $editing ? 'true' : 'false'; ?>"
+                                    onclick="const form = document.getElementById(this.getAttribute('aria-controls'));
+                                        form.hidden = !form.hidden;
+                                        this.setAttribute('aria-expanded', String(!form.hidden));
+                                        if (!form.hidden) { form.elements.display_name.focus(); }
+                                        return false;">
+                                    <i aria-hidden="true" class="icon-square-pen"></i>
+                                    <?php echo escape($lang['rename']); ?>
+                                </a>
+                                <form id="<?php echo $rename_id; ?>" <?php echo $editing ? '' : 'hidden'; ?>
+                                    method="post" action="<?php echo escape($action_url); ?>"
+                                    onsubmit="return CentralSpacePost(this, true);">
+                                    <?php generateFormToken('watched_searches'); ?>
+                                    <input type="hidden" name="callback" value="rename">
+                                    <input type="hidden" name="ref" value="<?php echo (int) $ws['ref']; ?>">
+                                    <label>
+                                        <?php echo escape($lang['name']); ?>
+                                        <input type="text" name="display_name" maxlength="150" value="<?php echo escape($ws['display_name'] ?? ''); ?>">
+                                    </label>
+                                    <button type="submit"><?php echo escape($lang['save']); ?></button>
+                                </form>
+                            <?php } ?>
                             <?php
                             $target = ['ref' => $ws['ref']];
                             if ($ws['enabled'] && (int) $ws['owner'] === (int) $userref) {
-                                render_watched_search_action($url, $target + ['callback' => 'checknow'], $lang['checknow']);
+                                render_watched_search_action(
+                                    $action_url,
+                                    $target + ['callback' => 'checknow'],
+                                    $lang['checknow'],
+                                    'icon-refresh-cw'
+                                );
                             }
                             $action = $ws['enabled'] ? 'disable' : 'enable';
-                            render_watched_search_action($url, $target + ['callback' => $action], $lang[$action]);
-                            render_watched_search_action($url, $target + ['callback' => 'delete'], $lang['action-delete']);
+                            render_watched_search_action(
+                                $action_url,
+                                $target + ['callback' => $action],
+                                $lang[$action],
+                                $ws['enabled'] ? 'icon-bell-off' : 'icon-bell'
+                            );
+                            render_watched_search_action(
+                                $action_url,
+                                $target + ['callback' => 'delete'],
+                                $lang['action-delete'],
+                                'icon-trash-2'
+                            );
                             ?>
                         </div>
                     </td>
@@ -259,7 +364,7 @@ $url = generateURL($watched_searches_url, array("offset" => $offset), $url_set_p
         }
     ?>
 
-</div> <!-- end of BasicsBox -->
+</div>
 
 <?php
 

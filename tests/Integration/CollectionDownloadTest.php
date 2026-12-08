@@ -37,14 +37,15 @@ it('archives permitted originals and logs only resources included in the ZIP', f
     $contents = [];
     $expected_downloads = [];
     $cases = [
-        [RESOURCE_ACCESS_FULL, true],
-        [RESOURCE_ACCESS_FULL, true],
-        [RESOURCE_ACCESS_CONFIDENTIAL, true],
-        [RESOURCE_ACCESS_FULL, false],
-        [RESOURCE_ACCESS_RESTRICTED, true],
+        [1, RESOURCE_ACCESS_FULL, true],
+        [1, RESOURCE_ACCESS_FULL, true],
+        [1, RESOURCE_ACCESS_CONFIDENTIAL, true],
+        [1, RESOURCE_ACCESS_FULL, false],
+        [1, RESOURCE_ACCESS_RESTRICTED, true],
+        [2, RESOURCE_ACCESS_FULL, true],
     ];
-    foreach ($cases as [$access, $exists]) {
-        $ref = $fixtures->resource(1, 0, file_extension: 'txt');
+    foreach ($cases as [$type, $access, $exists]) {
+        $ref = $fixtures->resource($type, 0, file_extension: 'txt');
         expect(add_resource_to_collection($ref, $collection))->toBeTrue();
         if ((int) get_resource_data($ref, false)['access'] !== $access) {
             expect(put_resource_data($ref, ['access' => $access]))->toBeTrue();
@@ -53,11 +54,11 @@ it('archives permitted originals and logs only resources included in the ZIP', f
         if ($exists) {
             expect(file_put_contents(get_resource_path($ref, true, '', true, 'txt'), $contents[$ref]))->toBeInt();
         }
-        $expected_downloads[$ref] = (int) ($access === RESOURCE_ACCESS_FULL && $exists);
+        $expected_downloads[$ref] = (int) ($type === 1 && $access === RESOURCE_ACCESS_FULL && $exists);
         $rows[] = get_resource_data($ref, false);
     }
 
-    $GLOBALS['userpermissions'] = ['s', 'g'];
+    $GLOBALS['userpermissions'] = ['s', 'g', 'T2_'];
     $GLOBALS['resource_access_cache'] = [];
     $GLOBALS['download_access_cache'] = [];
     $result = process_collection_download([
@@ -190,7 +191,19 @@ it('delivers the chosen image size in ZIP and TAR archives from the collection d
         'download_filename_format' => '%resource.%extension',
     ]);
     $headers = $server->sessionHeaders($session);
-    $url = '/pages/collection_download.php?collection=' . $collection;
+    $bar = $server->request('/pages/collections.php?collection=' . $collection, headers: $headers);
+    $document = new DOMDocument();
+    $document->loadHTML($bar['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $option = '//select[@id="collections_action_selection_bottom_' . $collection . '"]//option[@value="download_collection"]';
+    $terms_url = (new DOMXPath($document))->evaluate('string(' . $option . '/@data-url)');
+    expect($terms_url)->toStartWith('/pages/terms.php?');
+    $terms = $server->request($terms_url, headers: $headers);
+    expect($terms['status'])->toBe(302);
+    $route = parse_url($terms['headers']['location']);
+    expect($route['path'])->toBe('/pages/collection_download.php');
+    parse_str($route['query'], $params);
+    expect((int) $params['collection'])->toBe($collection);
+    $url = $route['path'] . '?' . $route['query'];
     $form = $server->request($url, headers: $headers);
     expect($form['status'])->toBe(200)->and($form['body'])->toContain('id="downloadsize"');
     $tokens = LocalTestServer::hiddenFields($form['body'], '//form[@id="collection_download_form"]');

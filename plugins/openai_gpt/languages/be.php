@@ -17,7 +17,7 @@ $lang["openai_gpt_title"] = 'Апрацоўка метададзен OpenAI/Olla
 $lang["openai_gpt_intro"] = 'Дадае метаданыя, якія генеруюцца шляхам перадачы існуючых даных або папярэдняга малюнка рэсурсу ў OpenAI API (ці сумяшчальнае, напрыклад, Ollama) з наладжвальным запытам. Звярніцеся да <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>документацыі OpenAI</a> для атрымання больш падрабязнай інфармацыі.';
 $lang["property-openai_gpt_prompt"] = 'Запыт апрацоўкі ІІ';
 $lang["property-openai_gpt_input_field"] = 'Увод апрацоўкі ІІ';
-$lang["openai_gpt_model"] = 'OpenAI мадэль для выкарыстання (напрыклад, \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI мадэль для выкарыстання (напрыклад, \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Апрацоўка існуючых палёў ШІ';
@@ -45,3 +45,9 @@ $lang['plugin-openai_gpt-desc'] = 'Аўтаматызаваная апрацоў
 
 $lang['openai_gpt_image_search'] = 'Выкарыстоўвайце пашыраны пошук малюнкаў OpenAI';
 $lang['openai_gpt_image_search_help'] = 'Калі ўваходныя дадзеныя для апрацоўкі ШІ — гэта папярэдні прагляд выявы, OpenAI шукае ў Інтэрнэце адпаведныя выявы. Гэтыя супадзенні даюць кантэкст, які дапамагае дакладней вызначаць канкрэтныя месцы, славутасці і прадукты. Пасля загрузкі гэта поле запаўняецца аўтаномнай задачай, таму метададзеныя не з’явяцца адразу. Апрацоўка патрабуе чаргу аўтаномных задач і яе запланаванага працоўнага.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Для OpenAI будзе выкарыстоўвацца [model], бо наладжаны мадэль пусты.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Для OpenAI будзе выкарыстоўвацца [model], бо наладжаны мадэль састарэлы.';
+$lang['openai_gpt_model_invalid_override'] = 'Перазапіс мадэлі OpenAI несапраўдны або пусты і быў ігнараваны. Для OpenAI будзе выкарыстоўвацца [model].';
+
+$lang['openai_gpt_model_fallback_invalid'] = 'Настроеная мадэль OpenAI павінна быць тэкставой. Для OpenAI будзе выкарыстоўвацца [model], пакуль яна не будзе выпраўлена.';

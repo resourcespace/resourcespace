@@ -2256,7 +2256,6 @@ $lang['report_average'] = 'Dnevni prosjek';
 $lang['report_maximum'] = 'Maksimum';
 $lang['report_name'] = 'Naziv izvještaja';
 $lang['report_please_enter_name'] = 'Molimo unesite naziv izvještaja kako biste spremili ovaj izvještaj.';
-$lang['report_create_new'] = 'Kreiraj novi izvještaj.';
 $lang['report_filter_to_collection'] = 'Uključi samo resurse unutar kolekcije';
 $lang['report_all_resources'] = '(bez filtriranja kolekcija)';
 $lang['report_no_matching_activity_types'] = 'Odabrani tip aktivnosti nije prikladan za filtriranje kolekcije. Molimo odaberite drugi tip aktivnosti ili poništite odabir kolekcije.';
@@ -3706,7 +3705,6 @@ $lang["page-title_propose_changes_propose_changes"] = 'Predloži promjene';
 
 $lang["search_notifications_watch_this_search"]='Pogledaj ovu pretragu';
 $lang["search_notifications_watched_searches"]='Pratili pretrage';
-$lang["search_notifications_introtext"]='Koristite ovu stranicu za upravljanje vašim spremljenim pretragama.<br /><br />Administratori mogu upravljati praćenim pretragama za sve korisnike.';
 $lang["search_notifications_no_watched_searches"]='Nisu pronađene praćene pretrage';
 $lang["search_notifications_show_for_all_users"]='Prikaži pregledane pretrage za sve korisnike';
 $lang["search_notifications_config_heading"]='Postavljanje obavijesti za pretraživanje';
@@ -3953,3 +3951,52 @@ $lang['contact_sheet_force_watermarks'] = 'Koristi vodene žigove na pregledima 
 $lang['contact_sheet_force_watermark_option'] = 'Dopusti korisnicima da odaberu žele li zatražiti pregled s vodenim žigom';
 $lang['search_all_settings'] = 'Pretraži sve postavke';
 $lang['manage_workflow_states_and_actions'] = 'Upravljanje stanjima i akcijama tijeka rada';
+
+$lang['select_user_suggestion'] = 'Odaberite korisnika s prijedloga.';
+$lang['addresource-tooltip'] = 'Započnite zapis o resursu unosom njegovih metapodataka bez učitavanja datoteke.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Odaberite datoteke sa svog uređaja i učitajte ih kao nove resurse.';
+$lang['replaceresourcebatch-tooltip'] = 'Učitajte zamjenske datoteke za nekoliko postojećih resursa odjednom.';
+$lang['copyresource-tooltip'] = 'Unesite ID resursa za stvaranje kopije tog zapisa.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Pronađite doprinose koje su korisnici započeli, ali još nisu poslali.';
+$lang['viewuserpending-tooltip'] = 'Pronađite poslane doprinose koji čekaju na pregled.';
+$lang['viewcontributedps-tooltip'] = 'Vratite se svojim nacrtima da ih dovršite prije slanja.';
+$lang['viewdeletedresources-tooltip'] = 'Pronađite resurse koji su premješteni u stanje izbrisanih.';
+$lang['viewduplicates-tooltip'] = 'Pronađite resurse čije izvorne datoteke imaju podudarne kontrolne zbrojeve.';
+$lang['viewuncollectedresources-tooltip'] = 'Pronađite resurse koji ne pripadaju nijednoj kolekciji.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Pronađite resurse čije su izvorne datoteke pohranjene izvan spremišta datoteka.';
+$lang['managearchiveresources-tooltip'] = 'Pretražite arhivu, dodajte zapis ili pregledajte resurse koji čekaju arhiviranje.';
+$lang['managerelatedkeywords-tooltip'] = 'Povežite povezane pojmove kako bi ih korisnici mogli otkriti prilikom pretraživanja.';
+$lang['no_requests_to_display'] = 'Nema zahtjeva za prikaz';
+$lang['new_job'] = 'Novi zadatak';
+
+$lang['contribution_status-2_description'] = 'Pronađite prijenose koje možete dovršiti za predaju.';
+$lang['contribution_status-1_description'] = 'Provjerite koje su vaše prijave na čekanju pregleda.';
+$lang['contribution_status0_description'] = 'Pregledajte resurse koje ste doprinijeli i koji su sada aktivni.';
+$lang['contribution_status1_description'] = 'Pogledajte koje vaše doprinose čekaju arhiviranje.';
+$lang['contribution_status2_description'] = 'Pronađite svoje doprinose koji su premješteni u arhivu.';
+$lang['contribution_status3_description'] = 'Pogledajte koje su vaše doprinose označene kao izbrisane.';
+$lang['contribution_status_description'] = 'Pronađite resurse koje ste doprinijeli, a koji su trenutno u stanju "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'Izreži';
+$lang['transform_tool_rotate'] = 'Rotiraj';
+$lang['transform_tool_flip_horizontal'] = 'Zrcali vodoravno';
+$lang['transform_tool_flip_vertical'] = 'Zrcali okomito';
+$lang['transform_tool_adjustments'] = 'Prilagodbe';
+
+$lang['contactsheetintrotext_no_preview'] = 'Odaberite postavke za svoj kontakt list, zatim odaberite "Kreiraj" za preuzimanje PDF-a.';
+$lang['search_notifications_introtext'] = 'Koristite ovu stranicu za upravljanje spremljenim pretraživanjima. Administratori mogu upravljati praćenim pretraživanjima za sve korisnike.';
+
+$lang['plugins-confirm-uninstall'] = 'Jeste li sigurni da želite deinstalirati %plugin dodatak?';
+
+$lang['new-item'] = 'Novi';
+$lang['report_create_new'] = 'Izradi novi izvještaj';
+
+$lang['message_open_failed'] = 'Nije moguće otvoriti poruku. Molimo pokušajte ponovno.';
+$lang['watched_search_most_recent'] = 'Najnoviji resurs';
+$lang['watched_search_recent'] = 'Nedavno %d resursa';
+$lang['watched_search_map_area'] = 'Područje karte blizu %s';
+$lang['watched_search_invalid_map_area'] = 'Nevažeće područje karte';
+$lang['watched_search_select_area'] = 'Odaberite novo područje karte, zatim spremite promjene.';
+$lang['watched_search_view_map'] = 'Pogledaj na karti';
+$lang['watched_search_edit_map'] = 'Odaberite novo područje karte';
+$lang['watched_search_more'] = '+%d više';
+$lang['watched_search_unavailable_filter'] = 'Nedostupni filtar';

@@ -2362,7 +2362,6 @@ $lang['report_average'] = 'दररोज सरासरी';
 $lang['report_maximum'] = 'कमाल';
 $lang['report_name'] = 'अहवालाचे नाव';
 $lang['report_please_enter_name'] = 'हा अहवाल जतन करण्यासाठी कृपया अहवालाचे नाव प्रविष्ट करा.';
-$lang['report_create_new'] = 'नवीन अहवाल तयार करा.';
 $lang['report_filter_to_collection'] = 'फक्त संग्रहातील संसाधने समाविष्ट करा';
 $lang['report_all_resources'] = '(कोणतेही संग्रह फिल्टर नाही)';
 $lang['report_no_matching_activity_types'] = 'निवडलेला क्रियाकलाप प्रकार संग्रह फिल्टरिंगसाठी योग्य नाही. कृपया दुसरा क्रियाकलाप प्रकार निवडा किंवा संग्रह निवड रद्द करा.';
@@ -3722,7 +3721,6 @@ $lang['columnheader-last-found'] = 'शेवटचा सापडलेला'
 $lang['search_notifications_watched_searches-tooltip'] = 'आपल्या जतन केलेल्या शोधांचे नियंत्रण करा';
 $lang['page-title_watched_searches'] = 'पाहिलेले शोध';
 $lang['core_feature_rse_search_notifications'] = 'शोध सूचना';
-$lang['search_notifications_introtext'] = 'आपल्या जतन केलेल्या शोधांवर नियंत्रण ठेवण्यासाठी हा पृष्ठ वापरा.<br /><br />प्रशासक सर्व वापरकर्त्यांसाठी पाहिलेले शोध नियंत्रित करू शकतात.';
 
 $lang['logconfirmrevert'] = 'आपल्याला हा बदल परत करायचा आहे का?';
 $lang['revertingwillapply'] = 'परत केल्याने हा बदल लागू होईल:';
@@ -3949,3 +3947,52 @@ $lang['search_all_settings'] = 'सर्व सेटिंग्ज शोध�
 $lang['manage_workflow_states_and_actions'] = 'वर्कफ्लो स्थिती आणि क्रिया व्यवस्थापित करा';
 
 $lang['watermark_single_image_scale'] = 'पाण्याच्या चिन्हाचा आकार (लघु पूर्वावलोकनाच्या आयामाचा %) ';
+
+$lang['select_user_suggestion'] = 'सूचनांमधून वापरकर्त्याची निवड करा.';
+$lang['addresource-tooltip'] = 'फाईल अपलोड न करता त्याच्या मेटाडेटा प्रविष्ट करून संसाधन नोंद सुरू करा.';
+$lang['addresourcebatchbrowser-tooltip'] = 'तुमच्या डिव्हाइसवरून फाईल निवडा आणि त्या नवीन संसाधनांप्रमाणे अपलोड करा.';
+$lang['replaceresourcebatch-tooltip'] = 'एकाच वेळी अनेक विद्यमान संसाधनांसाठी बदलण्याच्या फाईल्स अपलोड करा.';
+$lang['copyresource-tooltip'] = 'त्या नोंदीची प्रत तयार करण्यासाठी संसाधन आयडी प्रविष्ट करा.';
+$lang['viewuserpendingsubmission-tooltip'] = 'वापरकर्त्यांनी सुरू केलेल्या पण अद्याप सादर न केलेल्या योगदानांचा शोध घ्या.';
+$lang['viewuserpending-tooltip'] = 'सादर केलेल्या पण पुनरावलोकनासाठी प्रतीक्षेत असलेल्या योगदानांचा शोध घ्या.';
+$lang['viewcontributedps-tooltip'] = 'सादरीकरणापूर्वी तुमच्या स्वतःच्या मसुद्यांकडे परत जा आणि त्यांना पूर्ण करा.';
+$lang['viewdeletedresources-tooltip'] = 'ज्या संसाधनांना हटविलेल्या स्थितीत हलवले गेले आहे त्यांचा शोध घ्या.';
+$lang['viewduplicates-tooltip'] = 'ज्या संसाधनांच्या मूळ फाईल्सना जुळणारे चेकसम आहेत त्यांचा शोध घ्या.';
+$lang['viewuncollectedresources-tooltip'] = 'ज्या संसाधनांचा कोणत्याही संग्रहात समावेश नाही त्यांचा शोध घ्या.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'ज्या संसाधनांच्या मूळ फाईल्स फाइलस्टोरच्या बाहेर संग्रहित आहेत त्यांचा शोध घ्या.';
+$lang['managearchiveresources-tooltip'] = 'संग्रह शोधा, नोंद जोडा किंवा संग्रहासाठी प्रतीक्षेत असलेल्या संसाधनांचे पुनरावलोकन करा.';
+$lang['managerelatedkeywords-tooltip'] = 'संबंधित संज्ञा लिंक करा जेणेकरून वापरकर्ते शोधताना त्यांना शोधू शकतील.';
+$lang['no_requests_to_display'] = 'प्रदर्शित करण्यासाठी कोणतीही विनंत्या नाहीत';
+$lang['new_job'] = 'नवीन काम';
+
+$lang['contribution_status-2_description'] = 'तुम्ही सादर करण्यासाठी तयार करू शकता अशा अपलोड शोधा.';
+$lang['contribution_status-1_description'] = 'तुमच्या सादरीकरणांची कोणती पुनरावलोकनासाठी प्रतीक्षा करत आहेत ते तपासा.';
+$lang['contribution_status0_description'] = 'तुम्ही योगदान दिलेली आणि सध्या सक्रिय असलेली संसाधने ब्राउझ करा.';
+$lang['contribution_status1_description'] = 'तुमच्या योगदानांपैकी कोणती संग्रहित होण्याची प्रतीक्षा करत आहेत ते पहा.';
+$lang['contribution_status2_description'] = 'तुमची अशी योगदान शोधा जी संग्रहात हलवली गेली आहेत.';
+$lang['contribution_status3_description'] = 'तुमच्या योगदानांपैकी कोणती हटवलेली म्हणून चिन्हांकित केली गेली आहेत ते पहा.';
+$lang['contribution_status_description'] = 'तुम्ही योगदान दिलेली संसाधने शोधा जी सध्या "%workflow_state_name" स्थितीत आहेत.';
+$lang['transform_tool_crop'] = 'कापणी';
+$lang['transform_tool_rotate'] = 'फिरवा';
+$lang['transform_tool_flip_horizontal'] = 'आडवे उलटवा';
+$lang['transform_tool_flip_vertical'] = 'उभे उलटवा';
+$lang['transform_tool_adjustments'] = 'समायोजन';
+
+$lang['contactsheetintrotext_no_preview'] = 'आपल्या संपर्क पत्रकासाठी सेटिंग्ज निवडा, नंतर PDF डाउनलोड करण्यासाठी "निर्मित करा" निवडा.';
+$lang['search_notifications_introtext'] = 'आपल्या जतन केलेल्या शोधांवर नियंत्रण ठेवण्यासाठी हा पृष्ठ वापरा. प्रशासक सर्व वापरकर्त्यांसाठी पाहिलेले शोध नियंत्रित करू शकतात.';
+
+$lang['plugins-confirm-uninstall'] = 'तुम्हाला %plugin प्लगइन अनइंस्टॉल करायचे आहे याची खात्री आहे का?';
+
+$lang['new-item'] = 'नवीन';
+$lang['report_create_new'] = 'नवीन अहवाल तयार करा';
+
+$lang['message_open_failed'] = 'संदेश उघडण्यात अयशस्वी. कृपया पुन्हा प्रयत्न करा.';
+$lang['watched_search_most_recent'] = 'सर्वात अलीकडील संसाधन';
+$lang['watched_search_recent'] = 'अलीकडील %d संसाधने';
+$lang['watched_search_map_area'] = '%s जवळील नकाशा क्षेत्र';
+$lang['watched_search_invalid_map_area'] = 'अवैध नकाशा क्षेत्र';
+$lang['watched_search_select_area'] = 'नवीन नकाशा क्षेत्र निवडा, नंतर आपले बदल जतन करा.';
+$lang['watched_search_view_map'] = 'नकाशावर पहा';
+$lang['watched_search_edit_map'] = 'नवीन नकाशा क्षेत्र निवडा';
+$lang['watched_search_more'] = '+%d अधिक';
+$lang['watched_search_unavailable_filter'] = 'उपलब्ध नसलेला फिल्टर';

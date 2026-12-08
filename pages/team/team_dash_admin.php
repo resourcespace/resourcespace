@@ -75,24 +75,21 @@ if (getval("quicksave", false)) {
 }
 
 include "../../include/header.php";
+
+$links_trail = array(
+array(
+    'title' => $lang["teamcentre"],
+    'href'  => $baseurl_short . "pages/team/team_home.php"
+),
+array(
+    'title' => $lang["manage_dash_tiles"],
+    'help'  => "user/manage-dash-tile"
+)
+);
+render_admin_page_header($lang['manage_dash_tiles'], $links_trail);
 ?>
-
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["manage_dash_tiles"]); ?></h1>
-    
+<div class="main-content BasicsBox">
     <?php
-    $links_trail = array(
-    array(
-        'title' => $lang["teamcentre"],
-        'href'  => $baseurl_short . "pages/team/team_home.php"
-    ),
-    array(
-        'title' => $lang["manage_dash_tiles"],
-        'help'  => "user/manage-dash-tile"
-    )
-    );
-
-    renderBreadcrumbs($links_trail);
 
     $href = "{$baseurl_short}pages/team/team_dash_tile.php";
     if ($show_usergroups_dash) {
@@ -124,6 +121,13 @@ include "../../include/header.php";
     );
     ?>
 
+    <?php
+    $dtiles_available = $show_usergroups_dash
+        ? get_usergroup_available_tiles($selected_user_group)
+        : get_alluser_available_tiles();
+    if ($dtiles_available === []) { ?>
+        <p><?php echo escape($lang['nodashtilefound']); ?></p>
+    <?php } else { ?>
     <form class="Listview">
         <input type="hidden" name="submit" value="true" />
         <table class="ListviewStyle">
@@ -139,11 +143,6 @@ include "../../include/header.php";
             </thead>
             <tbody id="dashtilelist">
                 <?php
-                if ($show_usergroups_dash) {
-                    $dtiles_available = get_usergroup_available_tiles($selected_user_group);
-                } else {
-                    $dtiles_available = get_alluser_available_tiles();
-                }
                 build_dash_tile_list($dtiles_available);
                 ?>
             </tbody>
@@ -153,6 +152,7 @@ include "../../include/header.php";
             <?php echo escape($lang['confirmdeleteconfigtile']);?>
         </div>
     </form>
+    <?php } ?>
 
     <style>
     .ListviewStyle tr.positiveglow td,.ListviewStyle tr.positiveglow:hover td{background: rgba(45, 154, 0, 0.38);}

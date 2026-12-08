@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'Import uživatelů CSV';
 $lang["plugin-csv_user_import-desc"] = '[Pokročilé] Poskytuje možnost importovat dávku uživatelů na základě předem naformátovaného souboru CSV';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'Import uživatelů CSV';
+
+$lang['csv_user_import_repeated_identity'] = 'Řádek [line] opakuje [column] z řádku [first].';

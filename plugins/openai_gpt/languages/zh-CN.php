@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'OpenAI/Ollama 元数据处理';
 $lang["openai_gpt_intro"] = '添加通过将现有数据或资源预览图像传递给OpenAI API（或兼容的，如Ollama）生成的元数据，并使用可自定义的提示。有关更详细的信息，请参阅<a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI文档</a>。';
 $lang["property-openai_gpt_prompt"] = 'AI处理提示';
 $lang["property-openai_gpt_input_field"] = 'AI处理输入';
-$lang["openai_gpt_model"] = '使用的OpenAI模型（例如\'gpt-4o\'）';
+$lang["openai_gpt_model"] = '使用的OpenAI模型（例如\'gpt-6-luna\'）';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = '处理现有的AI字段';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Ollama 端点使用 (例如 http://[IP]:11434/v1/cha
 
 $lang['openai_gpt_image_search'] = '使用高级 OpenAI 图像搜索';
 $lang['openai_gpt_image_search_help'] = '当 AI 处理输入为预览图像时，OpenAI 会在网络上搜索匹配的图像。这些匹配提供了上下文，有助于更准确地识别特定地点、地标和产品。上传后，离线任务会填充此字段，因此元数据不会立即显示。处理需要离线任务队列及其计划的工作者。';
+
+$lang['openai_gpt_model_fallback_blank'] = '对于 OpenAI，将使用 [model]，因为配置的模型为空。';
+$lang['openai_gpt_model_fallback_invalid'] = '配置的 OpenAI 模型必须是文本。对于 OpenAI，将使用 [model]，直到修正为止。';
+$lang['openai_gpt_model_fallback_deprecated'] = '对于 OpenAI，将使用 [model]，因为配置的模型已弃用。';
+$lang['openai_gpt_model_invalid_override'] = 'OpenAI 模型覆盖无效或为空，已被忽略。对于 OpenAI，将使用 [model]。';

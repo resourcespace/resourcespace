@@ -14,10 +14,8 @@ include "../include/header.php";
 include "../include/login_background.php";
 ?>
 
-<?php $header_img_src = get_header_image(false, true); ?>
-
 <div id="LoginHeader">
-    <img src="<?php echo $header_img_src; ?>" class="LoginHeaderImg" alt="<?php echo escape($applicationname); ?>">
+    <?php render_header_logo($applicationname, 'LoginHeaderImg'); ?>
 </div>
 
 <a class="text-link" href="<?php echo $baseurl_short; ?>login.php">

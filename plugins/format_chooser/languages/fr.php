@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Configurer le plugin de choix de for
 
 $lang["format_chooser_blocked_inputs"] = '<p>Les formats suivants ne sont pas pris en charge pour l\'entrée : %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Les formats suivants ne sont pas pris en charge pour la sortie : %s</p>';
+$lang['format_chooser_profile_settings'] = 'Veuillez consulter directement le fichier config.php pour modifier les paramètres du profil de couleur.';

@@ -123,28 +123,25 @@ if ($date_d_m_y) {
 
 <script>
     jQuery(document).ready(function() {
-        jQuery('[id^=<?php echo escape($name); ?>-]').on('change', function(event){
+        const field = <?php echo encode_js_value($name); ?>;
+        const parts = jQuery('[id^="' + field + '-"]');
+        const dateValues = () => parts.map((index, part) => part.value).get();
+        let lastValidValues = dateValues();
+        parts.on('change', function() {
             // The sheet validates the complete draft on Save or departure.
-            if (this.closest('.sheet-editor')) {
+            if (this.closest('.sheet-editor') || !sufficientDateParts(field)) {
                 return;
             }
-            partsok = sufficientDateParts('<?php echo $name; ?>');
-            if (partsok) {
-                datevalid = validate_date_field(event.target.id.split('-')[0]);
-                <?php
-                if ($edit_autosave) { ?>
-                    if (datevalid) {
-                        AutoSave('<?php echo $field["ref"]; ?>');
-                    } else {
-                        console.debug("Invalid date inputs selected. Preventing autosave");
-                    }
-                    <?php
-                } ?>
-            } else {
-                console.debug("Insufficient date inputs selected. Preventing autosave");
+            if (!validate_date_field(field)) {
+                parts.each((index, part) => { part.value = lastValidValues[index]; });
+                return;
             }
-        })
-    })
+            lastValidValues = dateValues();
+            <?php if ($edit_autosave) { ?>
+                AutoSave(<?php echo encode_js_value((string) $field['ref']); ?>);
+            <?php } ?>
+        });
+    });
 
     <?php
     if ($date_validation_js) {

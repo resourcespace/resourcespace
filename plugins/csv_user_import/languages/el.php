@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'Εισαγωγή Χρηστών CSV';
 $lang["plugin-csv_user_import-desc"] = '[Προχωρημένο] Παρέχει τη δυνατότητα εισαγωγής μιας παρτίδας χρηστών βάσει ενός προδιαμορφωμένου αρχείου CSV';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'Εισαγωγή Χρηστών από CSV';
+
+$lang['csv_user_import_repeated_identity'] = 'Η γραμμή [line] επαναλαμβάνει το [column] από τη γραμμή [first].';

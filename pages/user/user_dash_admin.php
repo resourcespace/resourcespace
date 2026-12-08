@@ -54,13 +54,18 @@ if (getval("submit", false) && enforcePostRequest(false)) {
 }
 
 include "../../include/header.php";
+
+render_user_page_header(
+    $lang['manage_dash_tiles'],
+    description: $lang['manageowndashinto'],
+    help: 'user/create-dash-tile'
+);
 ?>
-<div class="BasicsBox"> 
-    <h1><?php echo escape($lang["manage_dash_tiles"]);?></h1>
-    <p>
-        <?php echo escape($lang["manageowndashinto"]);
-        render_help_link('user/create-dash-tile');?>
-    </p>
+<div class="main-content">
+    <?php $dtiles_available = get_user_available_tiles($userref);
+    if ($dtiles_available === []) { ?>
+        <p><?php echo escape($lang['nodashtilefound']); ?></p>
+    <?php } else { ?>
     <form class="Listview">
     <input type="hidden" name="submit" value="true" />
     <table class="ListviewStyle">
@@ -76,7 +81,6 @@ include "../../include/header.php";
         </thead>
         <tbody id="dashtilelist">
         <?php
-        $dtiles_available = get_user_available_tiles($userref);
         build_dash_tile_list($dtiles_available);
         ?>
       </tbody>
@@ -88,6 +92,7 @@ include "../../include/header.php";
         </div>
     </noscript>
     </form>
+    <?php } ?>
     <style>
     .ListviewStyle tr.positiveglow td,.ListviewStyle tr.positiveglow:hover td{background: rgba(45, 154, 0, 0.38);}
     .ListviewStyle tr.negativeglow td,.ListviewStyle tr.negativeglow:hover td{  background: rgba(227, 73, 75, 0.38);}
@@ -149,7 +154,7 @@ include "../../include/header.php";
                             "link"          => "https://resourcespace.com/knowledge-base/",
                             "title"         => "Knowledge Base",
                         ]
-                    ); ?>"><?php echo LINK_CARET ?><?php echo escape($lang["createdashtilefreetext"]); ?></a>
+                    ); ?>"><?php echo LINK_PLUS_CIRCLE . escape($lang["createdashtilefreetext"]); ?></a>
             </p>
             <?php
         }

@@ -116,14 +116,17 @@ if ($submitted) {
 
 include "../include/header.php";
 
-if (isset($error)) {
-    echo "<div class=\"FormError\">" . $lang["error"] . ":&nbsp;" . escape($error) . "</div>";
-} elseif (isset($message)) {
-    echo "<div class=\"PageInformal\">" . escape($message) . "</div>";
-}
+render_page_header($lang['csvExportResultsMetadata'], [
+    ['title' => $lang['searchresults'], 'href' => generateURL($baseurl_short . 'pages/search.php', get_search_params())],
+    ['title' => $lang['csvExportResultsMetadata'], 'help' => 'user/csv_export'],
+]);
 ?>
-
-<div class="BasicsBox">
+<div class="main-content">
+    <?php if (isset($error)) { ?>
+        <div class="FormError"><?php echo escape($lang['error']) . ': ' . escape($error); ?></div>
+    <?php } elseif (isset($message)) { ?>
+        <div class="PageInformal"><?php echo escape($message); ?></div>
+    <?php } ?>
     <!-- Below is intentionally not an AJAX POST -->
     <form method="post" action="<?php echo $baseurl_short?>pages/csv_export_results_metadata.php" >
         <?php generateFormToken("csv_export_results"); ?>
@@ -135,21 +138,13 @@ if (isset($error)) {
         <input type="hidden" name="access" value="<?php echo escape((string)$access) ?>" />
         <input type="hidden" name="sort" value="<?php echo escape((string)$sort) ?>" />
         
-        <h1>
-            <?php
-            echo escape($lang["csvExportResultsMetadata"]);
-            render_help_link("user/csv_export");
-            ?>
-        </h1>
-
-
         <div class="Question" id="question_personal">
             <label for="personaldata"><?php echo escape($lang['csvExportResultsMetadataPersonal']) ?></label>
             <input name="personaldata" id="personaldata" type="checkbox" value="true" style="margin-top:7px;" <?php echo $personaldata ? " checked " : ''; ?>> 
             <div class="clearerleft"></div>
         </div>
         
-        <div class="Question" id="question_personal">
+        <div class="Question" id="question_allavailable">
             <label for="allavailable"><?php echo escape($lang['csvExportResultsMetadataAll']) ?></label>
             <input name="allavailable" id="allavailable" type="checkbox" value="true" style="margin-top:7px;" <?php echo $allavailable ? " checked " : ''; ?>> 
             <div class="clearerleft"></div>

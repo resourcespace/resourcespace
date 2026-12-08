@@ -12,6 +12,7 @@ beforeEach(function () use (&$fixtures): void {
         'valid_upload_paths', 'enable_thumbnail_creation_on_upload', 'replace_resource_preserve_option',
         'notify_on_resource_change_days', 'alternative_file_previews', 'offline_job_queue', 'upload_then_process',
         'minimal_preview_creation_exclude_extensions', 'unoconv_path',
+        'file_checksums', 'file_checksums_offline', 'file_checksums_50k', 'file_upload_block_duplicates',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
@@ -136,4 +137,39 @@ it('restores the backed-up file after replacement and logs the reverted version'
     expect($revert)->toHaveCount(1);
     $backed_up = get_resource_path($resource, true, '', false, 'jpg', alternative: $revert[0]['previous_file_alt_ref']);
     expect(hash_file('sha256', $backed_up))->toBe($second_hash);
+});
+
+it('finds duplicates from uploaded file contents regardless of filename', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $contents = "Upload checksum {$id}";
+    $GLOBALS['file_checksums'] = true;
+    $GLOBALS['file_checksums_offline'] = false;
+    $GLOBALS['file_checksums_50k'] = false;
+    $GLOBALS['file_upload_block_duplicates'] = false;
+    $GLOBALS['offline_job_queue'] = false;
+    $GLOBALS['enable_thumbnail_creation_on_upload'] = true;
+    $GLOBALS['upload_then_process'] = false;
+    $GLOBALS['valid_upload_paths'][] = get_temp_dir(false);
+
+    $refs = [];
+    foreach (['original' => $contents, 'renamed' => $contents, 'different' => $contents . '!'] as $name => $bytes) {
+        $path = get_temp_dir(false) . "/{$name}_{$id}.txt";
+        $fixtures->onCleanup(static function () use ($path): void {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        });
+        expect(file_put_contents($path, $bytes))->toBe(strlen($bytes));
+        $ref = $fixtures->resource(2, 0);
+        expect(upload_file($ref, no_exif: true, file_path: $path, deletesource: false))->toBeTrue()
+            ->and(get_resource_data($ref, false)['file_checksum'])->toBe(md5($bytes));
+        $refs[$name] = $ref;
+    }
+    $expected = [$refs['original'], $refs['renamed']];
+    foreach ($expected as $ref) {
+        expect(array_column(do_search("!duplicates{$ref}", return_refs_only: true), 'ref'))
+            ->toEqualCanonicalizing($expected);
+    }
+    $all = array_column(do_search('!duplicates', return_refs_only: true), 'ref');
+    expect(array_values(array_intersect($refs, $all)))->toEqualCanonicalizing($expected);
 });

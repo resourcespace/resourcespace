@@ -257,7 +257,8 @@ function message_get(array &$messages, int $user, bool $expired = false, bool $s
  * @param  mixed $users             User ID, or array of user IDs
  * @param  string $text             Message text
  * @param  string $url              URL to include as link in message
- * @param  int $owner               ID of message creator/owner
+ * @param  int|null $owner          Sender ID, or 0 for the system. Defaults to the system for notifications
+ *                                  and the signed-in user for direct user messages.
  * @param  int $notification_type   Message type e.g. MESSAGE_ENUM_NOTIFICATION_TYPE_SCREEN, MESSAGE_ENUM_NOTIFICATION_TYPE_EMAIL. See definitions.php
  * @param  int $ttl_seconds         Lifetime of message in seconds before expiry
  * @param  int $related_activity    ID of related activity type - see SYSTEM NOTIFICATION TYPES section in definitions.php
@@ -286,8 +287,10 @@ function message_add($users, $text, $url = "", $owner = null, $notification_type
         });
     }
 
-    if (is_null($owner) || (isset($userref) && $userref != $owner)) {
-        // Can't send messages from another user
+    if ($owner === null) {
+        $owner = ($notification_type & MESSAGE_ENUM_NOTIFICATION_TYPE_USER_MESSAGE) ? ($userref ?? 0) : 0;
+    } elseif ((int) $owner !== 0 && isset($userref)) {
+        // A signed-in user can only be the sender of their own messages.
         $owner = $userref;
     }
 
@@ -706,8 +709,8 @@ function message_send_unread_emails()
         debug("Sending summary to user ref " . $digestuser . ", email " . $usermail);
         $message .= "</table>";
 
-        $userprefurl = $baseurl . "/pages/user/user_preferences.php#UserPreferenceEmailSection";
-        $message .= "<br /><br />" . $lang["email_digest_disable"] . "<br /><a href='" . $userprefurl  . "'>" . $userprefurl . "</a>";
+        $userprefurl = generateURL($baseurl . '/pages/user/user_preferences.php', ['section' => 'UserPreferenceEmailSection']);
+        $message .= "<br /><br />" . $lang["email_digest_disable"] . "<br /><a href='" . escape($userprefurl) . "'>" . escape($userprefurl) . "</a>";
 
         if ($messageflag || $actionflag) {
             // Send mail
@@ -911,7 +914,7 @@ function send_user_message($users, $text)
  */
 function send_user_notification(array $users, $notifymessage, $forcemail = false)
 {
-    global $userref, $lang, $plugins;
+    global $lang, $plugins;
 
     // Need to global $applicationname as it is used inside the lang files
     global $applicationname;
@@ -1020,7 +1023,7 @@ function send_user_notification(array $users, $notifymessage, $forcemail = false
             foreach ($notifications["message_users"] as $notifyuser) {
                 $results["messages"][] = ["user" => $notifyuser,"message" => $messagetext,"url" => $url];
             }
-            message_add($notifications["message_users"], $messagetext, (string) $url, $userref, MESSAGE_ENUM_NOTIFICATION_TYPE_SCREEN, MESSAGE_DEFAULT_TTL_SECONDS, $activitytype, $relatedactivity);
+            message_add($notifications["message_users"], $messagetext, (string) $url, 0, MESSAGE_ENUM_NOTIFICATION_TYPE_SCREEN, MESSAGE_DEFAULT_TTL_SECONDS, $activitytype, $relatedactivity);
         }
         if (count($notifications["emails"]) > 0) {
             if (!empty($url) && !is_null($url) && strpos($messagetext, $url) === false) {
@@ -1055,20 +1058,51 @@ function send_user_notification(array $users, $notifymessage, $forcemail = false
 function get_user_message(int $ref, bool $checkaccess = true)
 {
     global $userref;
-    if ($checkaccess) {
-        $validmessages = ps_array("SELECT `message` value FROM user_message WHERE user = ?", ["i",$userref]);
-        if (!in_array($ref, $validmessages)) {
-            return false;
-        }
+    $message = ps_query(
+        'SELECT m.message, m.url, m.owner, m.type FROM message m WHERE m.ref = ?'
+        . ($checkaccess ? ' AND EXISTS (SELECT 1 FROM user_message um WHERE um.message = m.ref AND um.user = ?)' : ''),
+        $checkaccess ? ['i', $ref, 'i', $userref] : ['i', $ref]
+    );
+    if (!$message) {
+        return false;
     }
-    $message = ps_query("SELECT message, url, owner, type FROM message WHERE ref = ?", ["i",$ref]);
 
     if ($message[0]['type'] & MESSAGE_ENUM_NOTIFICATION_TYPE_USER_MESSAGE) {
         # Don't render HTML in messages sent by users (message types 4 and 5).
         $message[0]["message"] = escape($message[0]["message"]);
     }
 
-    return $message ? ["message" => $message[0]["message"],"url" => $message[0]["url"],"owner" => $message[0]["owner"]] : false;
+    return ['message' => $message[0]['message'], 'url' => $message[0]['url'], 'owner' => $message[0]['owner']];
+}
+
+/**
+ * Open a message for the signed-in recipient and acknowledge its screen notification.
+ *
+ * @param int $ref Shared message ID.
+ * @return array|false Message details and remaining unread count, or false when unavailable to the recipient.
+ */
+function open_user_message(int $ref): array|false
+{
+    global $userref;
+
+    $message = get_user_message($ref);
+    if ($message === false) {
+        return false;
+    }
+
+    ps_query(
+        'UPDATE user_message SET seen = seen | ? WHERE user = ? AND message = ?',
+        ['i', MESSAGE_ENUM_NOTIFICATION_TYPE_SCREEN, 'i', $userref, 'i', $ref]
+    );
+    $message['unread_count'] = (int) ps_value(
+        'SELECT COUNT(*) AS value
+           FROM user_message um
+           JOIN message m ON m.ref = um.message
+          WHERE um.user = ? AND um.seen = 0',
+        ['i', $userref],
+        0
+    );
+    return $message;
 }
 
 /**

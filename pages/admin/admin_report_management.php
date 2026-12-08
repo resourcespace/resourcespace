@@ -30,29 +30,34 @@ if ($find != "") {
 $reports = ps_query("SELECT ref, `name`, support_non_correlated_sql FROM report {$find_sql} ORDER BY {$order_by}", $sql_params ?? []);
 ?>
 
-<div class="BasicsBox"> 
-    <h1><?php echo escape($lang["page-title_report_management"]); ?></h1>
-    <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["page-title_report_management"],
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
+<?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["page-title_report_management"],
+        'help' => 'resourceadmin/reports-and-statistics',
+    )
+);
+render_admin_page_header($lang["page-title_report_management"], $links_trail, static function () use ($baseurl_short, $find, $lang): void {
     ?>
+    <form class="admin-header-search" method="post" action="<?php echo $baseurl_short?>pages/admin/admin_report_management.php" onSubmit="return CentralSpacePost(this,false);">
+        <?php generateFormToken("admin_report_management_find"); ?>
+        <input name="find" type="text" role="searchbox" value="<?php echo escape($find); ?>"
+            aria-label="<?php echo escape($lang['property-search_filter']); ?>">
+        <input name="save" type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+        <?php if ($find != "") { ?>
+            <input name="buttonsave" type="button" value="<?php echo escape($lang['clearbutton']); ?>"
+                onclick="this.form.elements.find.value = ''; this.form.requestSubmit();">
+        <?php } ?>
+    </form>
+    <?php
+}, $lang['page-subtitle_report_management_edit']);
+?>
+<div class="main-content BasicsBox">
     
-    <p>
-        <?php
-        echo escape($lang['page-subtitle_report_management_edit']);
-        render_help_link("resourceadmin/reports-and-statistics");
-        ?>
-    </p>
 
     <form
         method="post"  
@@ -98,6 +103,9 @@ $reports = ps_query("SELECT ref, `name`, support_non_correlated_sql FROM report 
     }
     ?>
 
+    <?php if ($reports === []) { ?>
+        <p><?php echo escape($lang['no_results_found']); ?></p>
+    <?php } else { ?>
     <div class="Listview">
         <table class="ListviewStyle">
             <tr class="ListviewTitleStyle">
@@ -161,31 +169,12 @@ $reports = ps_query("SELECT ref, `name`, support_non_correlated_sql FROM report 
             ?>
         </table>
     </div>
+    <?php } ?>
 </div><!-- end of BasicsBox -->
 
-<div class="BasicsBox">
-    <form method="post" action="<?php echo $baseurl_short?>pages/admin/admin_report_management.php" onSubmit="return CentralSpacePost(this,false);">
-        <?php generateFormToken("admin_report_management_find"); ?>
-        <div class="Question">
-            <label for="find"><?php echo escape($lang["property-search_filter"]); ?></label>
-            <input name="find" type="text" class="medwidth" value="<?php echo escape($find); ?>">
-            <input name="save" type="submit" value="<?php echo escape($lang["searchbutton"]); ?>">
-            <div class="clearerleft"></div>
-        </div>
-        <?php if ($find != "") { ?>
-            <div class="QuestionSubmit">
-                <input
-                    name="buttonsave"
-                    type="button"
-                    onclick="CentralSpaceLoad('admin_report_management.php',false);"
-                    value="<?php echo escape($lang["clearbutton"]); ?>"
-                >
-            </div>
-        <?php } ?>
-    </form>
-</div>
 
-<div class="BasicsBox">
+
+<div class="main-content BasicsBox">
     <form method="post" action="<?php echo $baseurl_short; ?>pages/admin/admin_report_management_edit.php" onSubmit="return CentralSpacePost(this,false);">
         <?php generateFormToken("admin_report_management"); ?>
         <div class="Question">

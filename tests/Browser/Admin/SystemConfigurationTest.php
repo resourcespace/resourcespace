@@ -168,7 +168,7 @@ it('retains nested slideshow settings when either parent is switched off', funct
         $caption = $browser_page->locator('#embedslideshow_resourcedatatextfield');
         $text = $browser_page->locator('#embedslideshow_textfield');
         $size = $browser_page->locator('#embedslideshow_dynamic_size');
-        $feature = $browser_page->locator('#core_feature_embedslideshow');
+        $feature = $browser_page->locator('#embedslideshow');
         $page->script('window.originalSlideshowSettingsPage = true');
 
         $text->uncheck();

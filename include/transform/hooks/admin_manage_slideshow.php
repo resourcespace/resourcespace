@@ -56,13 +56,21 @@ function HookTransformAdmin_manage_slideshowRender_replace_button_for_manage_sli
         }
 
     ?>
-    <button type="submit" onclick="jQuery('#replace_slideshow_image_form_<?php echo $slideshow_image; ?>').slideToggle(229); return false;"><?php echo escape($lang['action-replace']); ?></button>
-    <?php
-    if($slideshow_file_info['resource_ref'] > 0)
-    {
-    ?>
-    <button type="submit" form="RecropSlideshowImage_<?php echo $slideshow_image; ?>"><?php echo escape($lang['transform-recrop']); ?></button>
-    <form id="RecropSlideshowImage_<?php echo $slideshow_image; ?>"
+    <button type="button" aria-controls="replace_slideshow_image_form_<?php echo (int) $slideshow_image; ?>"
+        aria-expanded="false"
+        onclick="const form = document.getElementById(this.getAttribute('aria-controls'));
+            form.hidden = !form.hidden;
+            this.setAttribute('aria-expanded', String(!form.hidden));
+            if (!form.hidden) { form.elements.ref.focus(); }">
+        <i aria-hidden="true" class="icon-replace"></i>
+        <?php echo escape($lang['action-replace']); ?>
+    </button>
+    <?php if ($slideshow_file_info['resource_ref'] > 0) { ?>
+    <button type="submit" form="RecropSlideshowImage_<?php echo (int) $slideshow_image; ?>">
+        <i aria-hidden="true" class="icon-crop"></i>
+        <?php echo escape($lang['transform-recrop']); ?>
+    </button>
+    <form hidden id="RecropSlideshowImage_<?php echo $slideshow_image; ?>"
           method="POST"
           action="<?php echo $baseurl; ?>/pages/transform/crop.php"
           onsubmit="return CentralSpacePost(this);">
@@ -94,14 +102,13 @@ function HookTransformAdmin_manage_slideshowRender_replace_slideshow_form_for_ma
         method="POST"
         action="<?php echo $baseurl; ?>/pages/transform/crop.php"
         onsubmit="return CentralSpacePost(this);"
-        style="display: none;">
+        class="slideshow-replacement" hidden>
         <?php generateFormToken("replace_slideshow_image_form_{$replace_slideshow_id}"); ?>
         <input
             name="ref"
             type="text"
-            value="<?php echo escape($lang['resourceid']); ?>"
-            onfocus="if(this.value == '<?php echo escape($lang['resourceid']); ?>') { this.value = ''; }"
-            onblur="if(this.value == '') {this.value = '<?php echo escape($lang['resourceid']); ?>';}"
+            placeholder="<?php echo escape($lang['resourceid']); ?>"
+            aria-label="<?php echo escape($lang['resourceid']); ?>"
         >
         <input name="manage_slideshow_action" type="hidden" value="replace">
         <input name="manage_slideshow_id" type="hidden" value="<?php echo $replace_slideshow_id; ?>">

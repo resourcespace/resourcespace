@@ -2387,7 +2387,6 @@ $lang['report_average'] = 'Günlük ortalama';
 $lang['report_maximum'] = 'Maksimum';
 $lang['report_name'] = 'Rapor adı';
 $lang['report_please_enter_name'] = 'Lütfen bu raporu kaydetmek için bir rapor adı girin.';
-$lang['report_create_new'] = 'Yeni rapor oluştur.';
 $lang['report_filter_to_collection'] = 'Yalnızca bir koleksiyon içindeki kaynakları dahil et';
 $lang['report_all_resources'] = '(koleksiyon filtreleme yok)';
 $lang['report_no_matching_activity_types'] = 'Seçilen etkinlik türü koleksiyon filtreleme için uygun değildi. Lütfen başka bir etkinlik türü seçin veya koleksiyonu kaldırın.';
@@ -3640,7 +3639,6 @@ $lang["page-title_propose_changes_propose_changes"] = 'Değişiklik Öner
 
 $lang["search_notifications_watch_this_search"]='Bu aramayı izle';
 $lang["search_notifications_watched_searches"]='İzlenen aramalar';
-$lang["search_notifications_introtext"]='Bu sayfayı kaydedilmiş aramalarınızı kontrol etmek için kullanın.<br /><br />Yöneticiler, tüm kullanıcılar için izlenen aramaları kontrol edebilir.';
 $lang["search_notifications_no_watched_searches"]='İzlenen arama bulunamadı';
 $lang["search_notifications_show_for_all_users"]='Tüm kullanıcılar için izlenen aramaları göster';
 $lang["search_notifications_config_heading"]='Arama bildirimleri ayarı';
@@ -3887,3 +3885,53 @@ $lang['contact_sheet_force_watermarks'] = 'İletişim sayfalarında varsayılan 
 $lang['contact_sheet_force_watermark_option'] = 'Kullanıcıların filigranlı önizlemeleri isteyip istemeyeceklerini seçmelerine izin ver';
 $lang['search_all_settings'] = 'Tüm ayarları ara';
 $lang['manage_workflow_states_and_actions'] = 'İş akışı durumlarını ve eylemlerini yönet';
+
+$lang['select_user_suggestion'] = 'Önerilerden bir kullanıcı seçin.';
+$lang['addresource-tooltip'] = 'Dosya yüklemeden meta verilerini girerek bir kaynak kaydı başlatın.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Cihazınızdan dosyalar seçin ve bunları yeni kaynaklar olarak yükleyin.';
+$lang['replaceresourcebatch-tooltip'] = 'Birden fazla mevcut kaynak için yedek dosyaları aynı anda yükleyin.';
+$lang['copyresource-tooltip'] = 'O kaydın bir kopyasını oluşturmak için bir kaynak Kimliği girin.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Kullanıcıların başlattığı ancak henüz göndermediği katkıları bulun.';
+$lang['viewuserpending-tooltip'] = 'İnceleme için bekleyen gönderilmiş katkıları bulun.';
+$lang['viewcontributedps-tooltip'] = 'Gönderimden önce tamamlamak için kendi taslaklarınıza dönün.';
+$lang['viewdeletedresources-tooltip'] = 'Silinmiş duruma taşınan kaynakları bulun.';
+$lang['viewduplicates-tooltip'] = 'Orijinal dosyaları eşleşen özetlere sahip kaynakları bulun.';
+$lang['viewuncollectedresources-tooltip'] = 'Herhangi bir koleksiyona ait olmayan kaynakları bulun.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Orijinal dosyaları filestore dışında depolanan kaynakları bulun.';
+$lang['managearchiveresources-tooltip'] = 'Arşivi arayın, kayıt ekleyin veya arşivlenmeyi bekleyen kaynakları inceleyin.';
+$lang['managerelatedkeywords-tooltip'] = 'Kullanıcıların arama yaparken keşfedebilmesi için ilgili terimleri bağlayın.';
+$lang['no_requests_to_display'] = 'Gösterilecek istek yok';
+$lang['new_job'] = 'Yeni iş';
+
+$lang['transform_tool_rotate'] = 'Döndür';
+$lang['transform_tool_flip_horizontal'] = 'Yatay çevir';
+$lang['transform_tool_flip_vertical'] = 'Dikey çevir';
+$lang['transform_tool_adjustments'] = 'Ayarlamalar';
+
+$lang['contribution_status-2_description'] = 'Gönderim için hazırlamayı tamamlayabileceğiniz yüklemeleri bulun.';
+$lang['contribution_status-1_description'] = 'İnceleme bekleyen gönderimlerinizi kontrol edin.';
+$lang['contribution_status0_description'] = 'Şu anda aktif olan katkıda bulunduğunuz kaynaklara göz atın.';
+$lang['contribution_status1_description'] = 'Arşivlenmeyi bekleyen katkılarınızı görün.';
+$lang['contribution_status2_description'] = 'Arşive taşınan katkılarınızı bulun.';
+$lang['contribution_status3_description'] = 'Silinmiş olarak işaretlenen katkılarınızı görün.';
+$lang['contribution_status_description'] = 'Katkıda bulunduğunuz ve şu anda "%workflow_state_name" durumunda olan kaynakları bulun.';
+$lang['transform_tool_crop'] = 'Kırp';
+
+$lang['contactsheetintrotext_no_preview'] = 'İletişim sayfanız için ayarları seçin, ardından PDF indirmek için "Oluştur" seçeneğini tıklayın.';
+$lang['search_notifications_introtext'] = 'Kaydedilmiş aramalarınızı kontrol etmek için bu sayfayı kullanın. Yöneticiler tüm kullanıcılar için izlenen aramaları kontrol edebilir.';
+
+$lang['plugins-confirm-uninstall'] = '%plugin eklentisini kaldırmak istediğinizden emin misiniz?';
+
+$lang['new-item'] = 'Yeni';
+$lang['report_create_new'] = 'Yeni rapor oluştur';
+
+$lang['message_open_failed'] = 'Mesaj açılamadı. Lütfen tekrar deneyin.';
+$lang['watched_search_most_recent'] = 'En yeni kaynak';
+$lang['watched_search_recent'] = 'Son %d kaynak';
+$lang['watched_search_map_area'] = '%s yakınındaki harita alanı';
+$lang['watched_search_invalid_map_area'] = 'Geçersiz harita alanı';
+$lang['watched_search_select_area'] = 'Yeni bir harita alanı seçin, ardından değişikliklerinizi kaydedin.';
+$lang['watched_search_view_map'] = 'Haritada görüntüle';
+$lang['watched_search_edit_map'] = 'Yeni bir harita alanı seçin';
+$lang['watched_search_more'] = '+%d daha';
+$lang['watched_search_unavailable_filter'] = 'Kullanılamayan filtre';

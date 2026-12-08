@@ -188,15 +188,30 @@ if ($ref == "new") {
 }
 
 include "../../../include/header.php";
+$title = $ref === 'new' ? $lang['new_consent'] : $lang['edit_consent'];
+if ($resource !== '') {
+    ?>
+    <div class="BasicsBox">
+        <p><a href="<?php echo escape($redirect_url); ?>" onclick="return CentralSpaceLoad(this, true);">
+            <?php echo LINK_CARET_BACK . escape($lang['backtoresourceview']); ?>
+        </a></p>
+        <h1><?php echo escape($title); ?></h1>
+    <?php
+} else {
+    $is_admin = checkperm('t');
+    render_admin_page_header($title, [
+        [
+            'title' => $is_admin ? $lang['teamcentre'] : $lang['home'],
+            'href' => $baseurl_short . ($is_admin ? 'pages/team/team_home.php' : 'pages/home.php'),
+        ],
+        ['title' => $lang['manageconsents'], 'href' => $redirect_url],
+        ['title' => $title],
+    ]);
+    ?>
+    <div class="main-content">
+    <?php
+}
 ?>
-<div class="BasicsBox">
-    <p>
-        <a href="<?php echo $redirect_url ?>" onclick="return CentralSpaceLoad(this,true);">
-            <?php echo LINK_CARET_BACK . escape($resource != "" ? $lang["backtoresourceview"] : $lang["back"]); ?>
-        </a>
-    </p>
-
-    <h1><?php echo escape($ref == "new" ? $lang["new_consent"] : $lang["edit_consent"]); ?></h1>
 
     <form method="post" action="<?php echo $baseurl_short?>plugins/consentmanager/pages/edit.php" enctype="multipart/form-data">
         <input type=hidden name="submitted" value="true">

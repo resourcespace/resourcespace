@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
@@ -137,4 +138,65 @@ it('logs category path changes and restores the historical selection in a batch 
     expect(save_resource_data_multi($collection, [], $settings))->toBeTrue()
         ->and(get_data_by_field($resource, $tree))->toBe('Fruit/Orange')
         ->and(get_resource_nodes($resource, $tree))->toEqualCanonicalizing([$fruit, $orange]);
+});
+
+it('adds nested taxonomy options and applies the move down, move up, move to and delete controls', function () use (&$fixtures): void {
+    $field = $fixtures->field('Subject hierarchy', 1, FIELD_TYPE_CATEGORY_TREE);
+    $user = $fixtures->user('taxonomy_' . generateRandomTestID(10), 3);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($user);
+    $edit = $server->request('/pages/admin/admin_resource_type_field_edit.php?ref=' . $field, headers: $headers);
+    $document = new DOMDocument();
+    $document->loadHTML($edit['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $option_link = '//a[contains(@href,"admin_manage_field_options.php?field=")]';
+    $route = parse_url((new DOMXPath($document))->evaluate('string(' . $option_link . '/@href)'));
+    expect($route['path'])->toBe('/pages/admin/admin_manage_field_options.php');
+    $manage = $route['path'] . '?' . $route['query'];
+    $form = $server->request($manage, headers: $headers);
+    expect($form['status'])->toBe(200);
+    $action = static function (string $function, array $params) use ($server, $manage, $headers, $form): string {
+        $csrf = $GLOBALS['CSRF_token_identifier'];
+        $pattern = '~function ' . $function . '\([^)]*\).*?\b' . preg_quote($csrf, '~') . ':\s*"([^"]+)"~s';
+        expect(preg_match($pattern, $form['body'], $match))->toBe(1);
+        $response = $server->request($manage, ['ajax' => 'true', $csrf => $match[1]] + $params, $headers);
+        expect($response['status'])->toBe(200);
+        return $response['body'];
+    };
+    $add = static function (string $name, ?int $parent) use ($action, $field): int {
+        $added = $action('AddNode', [
+            'submit_new_option' => 'add_new', 'new_option_name' => $name, 'new_option_parent' => $parent ?? '',
+        ]);
+        $nodes = array_column(get_nodes($field, $parent), 'ref', 'name');
+        expect($nodes)->toHaveKey($name)->and($added)->toContain('id="node_' . $nodes[$name] . '"');
+        return (int) $nodes[$name];
+    };
+    $root = $add('Archive', null);
+    $branch = $add('Drawings', $root);
+    $ink = $add('Ink', $branch);
+    $pastel = $add('Pastel', $branch);
+    $pencil = $add('Pencil', $branch);
+    $siblings = $action('ToggleTreeNode', ['draw_tree_node_table' => 'true', 'node_ref' => $branch]);
+    $document->loadHTML($siblings, LIBXML_NOERROR | LIBXML_NOWARNING);
+    $buttons = (new DOMXPath($document))->query('//table[@id="node_' . $ink . '"]//button');
+    $handlers = implode(' ', array_map(static fn (DOMElement $button): string => $button->getAttribute('onclick'), iterator_to_array($buttons)));
+    foreach (["ReorderNode({$ink}, 'movedown')", "ReorderNode({$ink}, 'moveup')", "ApplyMoveTo({$ink})", "DeleteNode({$ink})"] as $handler) {
+        expect($handlers)->toContain($handler);
+    }
+    foreach (
+        [
+        ['movedown', '', [$pastel, $ink, $pencil]],
+        ['moveup', '', [$ink, $pastel, $pencil]],
+        ['moveto', '3', [$pastel, $pencil, $ink]],
+        ] as [$direction, $position, $expected]
+    ) {
+        $result = $action('ReorderNode', ['node_ref' => $ink, 'node_action' => $direction, 'node_order_by' => $position]);
+        expect(json_decode($result, true, flags: JSON_THROW_ON_ERROR)['error'])->toBeNull()
+            ->and(array_column(get_nodes($field, $branch), 'ref'))->toBe($expected);
+    }
+    $action('DeleteNode', ['node_ref' => $ink, 'node_action' => 'delete']);
+    expect(array_column(get_nodes($field, $branch), 'ref'))->toBe([$pastel, $pencil])
+        ->and(array_column(get_nodes($field, $root), 'ref'))->toBe([$branch])
+        ->and(array_column(get_nodes($field), 'ref'))->toBe([$root]);
 });

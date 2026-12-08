@@ -9,7 +9,6 @@ $plugin_name = 'google_vision';
 if (!in_array($plugin_name, $plugins))
     {plugin_activate_for_setup($plugin_name);}
 $page_heading = $lang['google_vision_api'];
-$page_intro = "<p>" . $lang['google_vision_help'] . "</p>";
 
 // Build configuration variable descriptions
 $page_def[] = config_add_text_input("google_vision_api_key",$lang["google_vision_api_key"]);
@@ -40,12 +39,19 @@ $page_def[] = config_add_boolean_select("google_vision_translation_keep_english"
 
 if (job_trigger_permission_check()) {
     $page_def[] = config_add_section_header("Offline Jobs");
-    $page_def[] = config_add_html("<p>" . escape($lang["google_vision_process_existing_configure"]) . " <input type=\"button\" value=\"" . escape($lang["job_configure"]) . "\" onclick=\"window.location.href='" . 
+    $page_def[] = config_add_html("<p>" . escape($lang["google_vision_process_existing_configure"]) . " <input type=\"button\" value=\"" . escape($lang["job_configure"]) . "\" data-plugin-setup-navigation onclick=\"window.location.href='" .
                                     generateURL($baseurl_short . "plugins/google_vision/pages/offline_jobs/process_gv_existing.php", ['job_user' => 0, 'plugin' => 1]) . "'\"></p>");
 }
 
 // Do the page generation ritual
 config_gen_setup_post($page_def, $plugin_name);
 include '../../../include/header.php';
-config_gen_setup_html($page_def, $plugin_name, null, $page_heading, $page_intro);
+config_gen_setup_html(
+    $page_def,
+    $plugin_name,
+    null,
+    $page_heading,
+    description: $lang['google_vision_help'],
+    formatted_description: true
+);
 include '../../../include/footer.php';

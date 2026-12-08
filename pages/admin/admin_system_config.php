@@ -42,17 +42,7 @@ if ($section === '' && !$global_search) {
     render_system_config_banner($filter, $only_modified, $config_url);
     ?>
     <div class="main-content">
-        <ul class="admin-page-link-grid">
-            <?php foreach ($sections as $id => [$label, $icon]) { ?>
-                <li>
-                    <a href="<?php echo escape(generateURL($config_url, ['section' => $id])); ?>"
-                        onclick="return CentralSpaceLoad(this, true);">
-                        <span class="admin-page-link-icon"><i aria-hidden="true" class="<?php echo escape($icon); ?>"></i></span>
-                        <span class="admin-page-link-title"><?php echo escape($lang[$label]); ?></span>
-                    </a>
-                </li>
-            <?php } ?>
-        </ul>
+        <?php render_config_section_menu($config_url, $sections, include_plugins: true); ?>
     </div>
     <?php
     include '../../include/footer.php';

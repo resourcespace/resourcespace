@@ -21,3 +21,5 @@ $lang["format_chooser_blocked_inputs"] = '<p>A következő formátumok nem támo
 $lang["format_chooser_blocked_outputs"] = '<p>A következő formátumok nem támogatottak kimenetként: %s</p>';
 $lang['plugin-format_chooser-title'] = 'Formátumválasztó';
 $lang['plugin-format_chooser-desc'] = 'Lehetővé teszi, hogy különböző formátumokat válasszon a fájlok letöltésekor, amelyek dinamikusan jönnek létre.';
+
+$lang['format_chooser_profile_settings'] = 'Kérjük, a színprofil beállításainak módosításához közvetlenül a config.php fájlt szerkessze.';

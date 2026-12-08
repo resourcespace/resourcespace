@@ -149,6 +149,44 @@ it('honours disabled options and stores joined field values in configured order'
     }
 })->with(['autosave' => false, 'batch' => true]);
 
+it('autosaves only accepted fixed list options to the joined value, checksum and log', function (
+    int $type,
+) use (&$fixtures): void {
+    $field = $fixtures->field('Autosave selection', 1, $type, '', true);
+    $GLOBALS['field_column_string_separator'] = '|';
+    $GLOBALS['data_joins'][] = $field;
+    check_db_structs();
+    $resource = $fixtures->resource(1, 0);
+    $retained = set_node(null, $field, 'Retired', null, 10);
+    $accepted = set_node(null, $field, 'Current', null, 20);
+    $unassigned = set_node(null, $field, 'Unavailable', null, 30);
+    add_resource_nodes($resource, [$retained], false, false);
+    expect(toggle_active_state_for_nodes([$retained, $unassigned]))->toEqual([$retained => 0, $unassigned => 0]);
+
+    $checksum = get_resource_field_checksum(['type' => $type], [$retained, $accepted]);
+    $_POST = ['nodes' => [$field => [$unassigned, $accepted]]];
+    expect(save_resource_data($resource, false, $field))->toBeTrue()
+        ->and(get_resource_nodes($resource, $field))->toEqualCanonicalizing([$retained, $accepted])
+        ->and(get_resource_data($resource, false)['field' . $field])->toBe('Retired|Current')
+        ->and($GLOBALS['new_checksums'][$field])->toBe($checksum);
+    $log = get_resource_log($resource, 1, ['r.type' => LOG_CODE_EDITED])['data'];
+    expect($log[0])->toMatchArray(['title' => 'Autosave selection', 'diff' => '+ Current']);
+
+    // A conflict on another field must leave both representations of this field unchanged.
+    $other = $fixtures->field('Conflicting selection', 1, FIELD_TYPE_CHECK_BOX_LIST);
+    $_POST = ['field_' . $field . '_checksum' => $checksum, 'field_' . $other . '_checksum' => 'stale'];
+    $errors = save_resource_data($resource, false, [$field, $other]);
+    expect($errors)->toBeArray()->toHaveKey($other)
+        ->and(get_resource_nodes($resource, $field))->toEqualCanonicalizing([$retained, $accepted])
+        ->and(get_resource_data($resource, false)['field' . $field])->toBe('Retired|Current');
+
+    // The edit widget omits inactive choices, even when the resource still holds them.
+    $_POST = ['field_' . $field . '_checksum' => $checksum];
+    expect(save_resource_data($resource, false, $field))->toBeTrue()
+        ->and(get_resource_nodes($resource, $field))->toBe([$retained])
+        ->and(get_resource_data($resource, false)['field' . $field])->toBe('Retired');
+})->with(['checkboxes' => FIELD_TYPE_CHECK_BOX_LIST, 'category tree' => FIELD_TYPE_CATEGORY_TREE]);
+
 it('preserves formatting in valid rich text and rejects disallowed markup', function (
     string $html,
     bool $valid,
@@ -190,6 +228,19 @@ it('saves both date range endpoints and replaces them on the next form save', fu
     expect(save_resource_data($resource, false, $range))->toBeTrue()
         ->and(array_column(get_data_by_field($resource, $range, false), 'name'))
         ->toEqualCanonicalizing(['2023-01-09', '2024-02-20']);
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($fixtures->user('rangeviewer' . generateRandomTestID(10), 3));
+    $response = $server->request('/pages/view.php?ref=' . $resource, headers: $headers);
+    expect($response['status'])->toBe(200);
+    $doc = new DOMDocument();
+    $doc->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $value = (new DOMXPath($doc))->evaluate(
+        'normalize-space(//h3[normalize-space(.)="Collection date range"]/following-sibling::p[1])'
+    );
+    expect($value)->toBe('2023-01-09' . DATE_RANGE_SEPARATOR . '2024-02-20');
 });
 
 it('omits disabled fields and excludes private metadata from the external view', function () use (&$fixtures): void {
@@ -212,6 +263,23 @@ it('omits disabled fields and excludes private metadata from the external view',
         ->and($external[$visible])->toBe('Stored description ' . $visible);
     expect($internal)->not->toHaveKey($disabled);
     expect($external)->not->toHaveKey($disabled)->not->toHaveKey($private);
+
+    $owner = (int) $GLOBALS['userref'];
+    $key = generate_resource_access_key($ref, $owner, RESOURCE_ACCESS_FULL, '', '');
+    expect($key)->toBeString()->not->toBeEmpty();
+    $fixtures->onCleanup(static fn () => delete_resource_access_key($ref, $key));
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $reader = $fixtures->user('metadataaudience' . generateRandomTestID(10), 3);
+    $member = $server->request('/pages/view.php?ref=' . $ref, headers: $server->signInFixtureUser($reader));
+    $guest = $server->request(
+        generateURL('/pages/view.php', ['ref' => $ref, 'k' => $key]),
+        headers: $server->sessionHeaders('')
+    );
+    expect($member['status'])->toBe(200)->and($member['body'])->toContain($internal[$private], $internal[$visible])
+        ->and($guest['status'])->toBe(200)->and($guest['body'])->toContain($internal[$visible])
+        ->not->toContain($internal[$private], 'Stored description ' . $disabled);
 });
 
 it('links each displayed metadata pill to the matching resource search', function (int $type, bool $multiple) use (
@@ -480,5 +548,223 @@ it('switches the edit dropdown from configured node order to alphabetical order'
         $options = (new DOMXPath($document))->query("//select[@name='nodes[{$field}]']/option");
         $visible = array_map(static fn ($option) => (int) $option->getAttribute('value'), iterator_to_array($options));
         expect(array_values(array_intersect($visible, $ordered)))->toBe($automatic ? [$ordered[1], $ordered[2], $ordered[0]] : $ordered);
+    }
+});
+
+it('offers newly managed fixed list options on Edit and removes deleted options from Edit and View', function (
+    int $type,
+) use (&$fixtures): void {
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'edit_autosave' => true]);
+    $headers = $server->signInFixtureUser($fixtures->user('optioneditor' . generateRandomTestID(10), 3));
+    $resource = $fixtures->resource(1, 0);
+    $field = $fixtures->field('Catalogue material', 1, $type, '', true);
+    $other = set_node(null, $field, 'Paper', null, 10);
+    $csrf = $GLOBALS['CSRF_token_identifier'];
+    $get = static function (string $path) use ($server, $headers): string {
+        $response = $server->request($path, headers: $headers);
+        expect($response['status'])->toBe(200);
+        return $response['body'];
+    };
+    $xpath = static function (string $html): DOMXPath {
+        $document = new DOMDocument();
+        // Exclude JavaScript strings containing closing form tags from the legacy HTML parser.
+        $markup = preg_replace('~<script\b[^>]*>.*?</script\s*>~is', '', $html);
+        $document->loadHTML($markup, LIBXML_NOERROR | LIBXML_NOWARNING);
+        return new DOMXPath($document);
+    };
+
+    $definition = $xpath($get('/pages/admin/admin_resource_type_field_edit.php?ref=' . $field));
+    $link = $definition->evaluate('string(//a[contains(@href, "admin_manage_field_options.php?field=")]/@href)');
+    $manage = parse_url($link);
+    expect($manage['path'] ?? null)->toBe('/pages/admin/admin_manage_field_options.php')
+        ->and($manage['query'] ?? null)->toBe('field=' . $field);
+    $manage_path = $manage['path'] . '?' . $manage['query'];
+    $admin = $get($manage_path);
+    $token_for = static function (string $function) use ($admin, $csrf): string {
+        $pattern = '~function ' . $function . '\([^)]*\).*?\b' . preg_quote($csrf, '~') . ':\s*"([^"]+)"~s';
+        expect(preg_match($pattern, $admin, $match))->toBe(1);
+        return $match[1];
+    };
+    $add = $server->request($manage_path, [
+        'ajax' => 'true', 'submit_new_option' => 'add_new', 'new_option_name' => 'Metal',
+        $csrf => $token_for('AddNode'),
+    ], $headers);
+    expect($add['status'])->toBe(200);
+    $options = array_column(get_nodes($field), 'ref', 'name');
+    expect($options)->toHaveKeys(['Paper', 'Metal']);
+    $added = (int) $options['Metal'];
+    $edit_path = '/pages/edit.php?ref=' . $resource;
+    $edit = $xpath($get($edit_path));
+    $control = match ($type) {
+        FIELD_TYPE_DROP_DOWN_LIST => '//select[@name="nodes[' . $field . ']"]/option',
+        FIELD_TYPE_CHECK_BOX_LIST => '//input[@type="checkbox" and @name="nodes[' . $field . '][]"]',
+        FIELD_TYPE_RADIO_BUTTONS => '//input[@type="radio" and @name="nodes[' . $field . ']"]',
+    };
+    $old_option = $control . '[@value="' . $other . '"]';
+    $new_option = $control . '[@value="' . $added . '"]';
+    expect($edit->evaluate('count(' . $new_option . ')'))->toBe(1.0)
+        ->and($edit->evaluate('count(' . $old_option . ')'))->toBe(1.0);
+    $save = $server->request($edit_path, [
+        $csrf => $edit->evaluate('string(//form[@id="mainform"]//input[@name="' . $csrf . '"]/@value)'),
+        'autosave' => 'true', 'autosave_field' => $field,
+        'field_' . $field . '_checksum' => $edit->evaluate('string(//*[@id="field_' . $field . '_checksum"]/@value)'),
+        'nodes' => [$field => $type === FIELD_TYPE_CHECK_BOX_LIST ? [$added] : $added],
+    ], $headers);
+    expect($save['status'])->toBe(200)
+        ->and(json_decode($save['body'], true, flags: JSON_THROW_ON_ERROR)['result'])->toBe('SAVED')
+        ->and(get_resource_nodes($resource, $field))->toBe([$added]);
+
+    $view_path = '/pages/view.php?ref=' . $resource;
+    $pill = '//a[div[@class="fixedlistnodepill" and normalize-space(.)="Metal"]]';
+    expect($xpath($get($view_path))->evaluate('count(' . $pill . ')'))->toBe(1.0);
+    $remove = $server->request($manage_path, [
+        'ajax' => 'true', 'node_action' => 'delete', 'node_ref' => $added, $csrf => $token_for('DeleteNode'),
+    ], $headers);
+    expect($remove['status'])->toBe(200)->and(get_resource_nodes($resource, $field))->toBe([]);
+    $edit = $xpath($get($edit_path));
+    expect($edit->evaluate('count(' . $new_option . ')'))->toBe(0.0)
+        ->and($edit->evaluate('count(' . $old_option . ')'))->toBe(1.0)
+        ->and($xpath($get($view_path))->evaluate('count(' . $pill . ')'))->toBe(0.0);
+})->with([
+    'checkbox list' => FIELD_TYPE_CHECK_BOX_LIST,
+    'dropdown list' => FIELD_TYPE_DROP_DOWN_LIST,
+    'radio buttons' => FIELD_TYPE_RADIO_BUTTONS,
+]);
+
+it('saves every metadata field type from Edit and shows the field values on View and in the resource log', function () use (&$fixtures): void {
+    $resource = $fixtures->resource(1, -2);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'session_autologout' => false, 'edit_autosave' => true,
+        'use_native_input_for_date_field' => false, 'check_edit_checksums' => true,
+    ]);
+    $editor = 'cataloguer' . generateRandomTestID(10);
+    $headers = $server->signInFixtureUser($fixtures->user($editor, 3));
+    $fields = [];
+    $input = ['field_' . $GLOBALS['view_title_field'] => 'Illustrated works catalogue'];
+    $display = [];
+    $log_values = [];
+    foreach (
+        [
+        FIELD_TYPE_TEXT_BOX_SINGLE_LINE => 'Catalogue caption',
+        FIELD_TYPE_TEXT_BOX_MULTI_LINE => "First paragraph\nSecond paragraph",
+        FIELD_TYPE_TEXT_BOX_LARGE_MULTI_LINE => "Opening account\nClosing account",
+        FIELD_TYPE_TEXT_BOX_FORMATTED_AND_TINYMCE => '<strong>Illustrated incunabula</strong>',
+        FIELD_TYPE_WARNING_MESSAGE => 'Review publication consent',
+        FIELD_TYPE_CHECK_BOX_LIST => 'Woodcut',
+        FIELD_TYPE_DROP_DOWN_LIST => 'Engraving',
+        FIELD_TYPE_RADIO_BUTTONS => 'Lithograph',
+        FIELD_TYPE_CATEGORY_TREE => 'Relief',
+        FIELD_TYPE_DYNAMIC_KEYWORDS_LIST => 'Etching',
+        FIELD_TYPE_DATE => '2032-04-12',
+        FIELD_TYPE_DATE_AND_OPTIONAL_TIME => '2033-05-13 14:25',
+        FIELD_TYPE_EXPIRY_DATE => '2094-06-14',
+        FIELD_TYPE_DATE_RANGE => '2035-07-15/2036-08-16',
+        ] as $type => $value
+    ) {
+        $title = 'Catalogue field ' . $type;
+        $field = $fixtures->field($title, 1, $type);
+        $fields[$field] = $title;
+        $name = 'field_' . $field;
+        $display[$field] = strip_tags($value);
+        $log_values[$field] = [$value];
+
+        if (in_array($type, $GLOBALS['FIXED_LIST_FIELD_TYPES'], true)) {
+            $node = set_node(null, $field, $value, null, 10);
+            $single = in_array($type, [FIELD_TYPE_DROP_DOWN_LIST, FIELD_TYPE_RADIO_BUTTONS], true);
+            $input['nodes'][$field] = $single ? $node : [$node];
+        } elseif ($type === FIELD_TYPE_DATE_RANGE) {
+            $log_values[$field] = explode('/', $value);
+            foreach (array_combine(['_start', '_end'], $log_values[$field]) as $endpoint => $date) {
+                [$input[$name . $endpoint . '-y'], $input[$name . $endpoint . '-m'], $input[$name . $endpoint . '-d']]
+                    = explode('-', $date);
+            }
+            $display[$field] = implode(DATE_RANGE_SEPARATOR, $log_values[$field]);
+        } elseif (in_array($type, $GLOBALS['DATE_FIELD_TYPES'], true)) {
+            $input[$name . '-y'] = substr($value, 0, 4);
+            $input[$name . '-m'] = substr($value, 5, 2);
+            $input[$name . '-d'] = substr($value, 8, 2);
+            $with_time = $type === FIELD_TYPE_DATE_AND_OPTIONAL_TIME;
+            if ($with_time) {
+                $input[$name . '-h'] = '14';
+                $input[$name . '-i'] = '25';
+            }
+            $display[$field] = nicedate($value, $with_time);
+        } else {
+            $input[$name] = $value;
+        }
+    }
+
+    $edit_path = '/pages/edit.php?ref=' . $resource;
+    $edit = $server->request($edit_path, headers: $headers);
+    expect($edit['status'])->toBe(200);
+    $markup = preg_replace('~<script\b[^>]*>.*?</script\s*>~is', '', $edit['body']);
+    $hidden = LocalTestServer::hiddenFields($markup, '//form[@id="mainform"]');
+    expect($hidden)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    foreach (array_keys($fields) as $field) {
+        expect($hidden)->toHaveKey('field_' . $field . '_checksum');
+    }
+    $saved = $server->request($edit_path . '&autosave=true', array_replace($hidden, $input), $headers);
+    expect($saved['status'])->toBe(200);
+    $result = json_decode($saved['body'], true, flags: JSON_THROW_ON_ERROR);
+    expect($result['errors'] ?? [])->toBeEmpty()->and($result['result'])->toBe('SAVED');
+
+    $view = $server->request('/pages/view.php?ref=' . $resource, headers: $headers);
+    expect($view['status'])->toBe(200);
+    $document = new DOMDocument();
+    $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $log = array_column(get_resource_log($resource, -1, ['r.type' => LOG_CODE_EDITED])['data'], null, 'field');
+    foreach ($fields as $field => $title) {
+        $on_view = $xpath->evaluate('normalize-space(//h3[normalize-space(.)="' . $title . '"]/..)');
+        expect($on_view)->toContain(preg_replace('/\s+/', ' ', $display[$field]))
+            ->and($log)->toHaveKey($field)
+            ->and($log[$field])->toMatchArray(['username' => $editor, 'title' => $title]);
+        foreach ($log_values[$field] as $expected) {
+            expect($log[$field]['diff'])->toContain($expected);
+        }
+    }
+});
+
+it('rejects a blank required field on edit and restores an available group default', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $ref = $fixtures->resource(1, 0);
+    $short = 'publication' . $id;
+    $field = $fixtures->field('Publication ' . $id, 1, FIELD_TYPE_TEXT_BOX_SINGLE_LINE, $short);
+    $columns = array_intersect_key(get_resource_type_field_columns(), ['required' => true]);
+    expect(save_resource_type_field($field, $columns, ['required' => 1]))->toBeTrue();
+    $errors = [];
+    $original = 'Original value ' . $id;
+    $default = 'Editorial archive';
+    expect(update_field($ref, $field, $original, $errors))->toBeTrue();
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'edit_autosave' => true]);
+    $group = $fixtures->group('Field editors ' . $id, 's,g,e0,f*');
+    $editor = $fixtures->user('fieldeditor' . $id, $group);
+    $headers = $server->signInFixtureUser($editor);
+    $path = '/pages/edit.php?ref=' . $ref;
+    foreach ([false, true] as $has_default) {
+        if ($has_default) {
+            expect(save_usergroup($group, ['resource_defaults' => $short . '=' . $default]))->toBeTrue();
+        }
+        $page = $server->request($path, headers: $headers);
+        $form = LocalTestServer::hiddenFields($page['body'], '//form[@id="mainform"]');
+        expect($form)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+        $name = 'field_' . $field;
+        $response = $server->request($path . '&autosave=true&autosave_field=' . $field, array_replace($form, [
+            $name => '', $name . '_checksum' => md5($original), $name . '_displayed' => 'block',
+        ]), $headers);
+        expect($response['status'])->toBe(200);
+        if (!$has_default) {
+            expect($response['body'])->toContain($GLOBALS['lang']['requiredfield'])
+                ->and(get_data_by_field($ref, $field))->toBe($original);
+        } else {
+            expect(get_data_by_field($ref, $field))->toBe($default);
+        }
     }
 });

@@ -613,20 +613,28 @@ function generate_trace_id(array $components): string
 }
 
 /**
- * Return sum of activity from the daily_stat table for the past month for a given activity_type.
+ * Sum daily activity for the 30 calendar days ending today.
  *
- * @param   string   activity_type value recorded in the daily_stat table.
- * 
- * @return  int      Sum of activity for the requested type.
+ * @param string $activity_type Activity recorded in the daily_stat table.
+ *
+ * @return int Sum of activity for the requested type.
  */
 function daily_stat_past_month_by_activity(string $activity_type): int
 {
-    return (int) ps_value("SELECT SUM(`count`) 'value' FROM daily_stat WHERE activity_type = ?
-        AND (`year` = YEAR(NOW()) OR (MONTH(NOW()) = 1 AND `year` = YEAR(NOW()) - 1))
-        AND (`month` = MONTH(NOW()) OR `month` = MONTH(NOW()) - 1 OR (MONTH(NOW()) = 1 AND `month` = 12))
-        AND DATEDIFF(NOW(), CONCAT(`year`, '-', LPAD(`month`, 2, '0'), '-', LPAD(`day`, 2, '0'))) <= 30;"
-        , array('s', $activity_type), 0);
-        // Note - limit to this month and last month before the concat to get the exact period; ensures not performing the concat on a large set of data.
+    $today = new DateTimeImmutable('today');
+    $start = $today->modify('-29 days');
+    return (int) ps_value(
+        'SELECT SUM(`count`) AS value FROM daily_stat
+         WHERE activity_type = ?
+           AND (year, month, day) >= (?, ?, ?)
+           AND (year, month, day) <= (?, ?, ?)',
+        [
+            's', $activity_type,
+            'i', $start->format('Y'), 'i', $start->format('n'), 'i', $start->format('j'),
+            'i', $today->format('Y'), 'i', $today->format('n'), 'i', $today->format('j'),
+        ],
+        0
+    );
 }
 
 /**

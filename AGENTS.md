@@ -77,6 +77,9 @@ Do not modify installation-specific `include/config.php` or runtime data as a su
 - Avoid duplicating rendering and interaction code. Live forms and previews must use the same
   implementation, with explicit mode options for any differences. Reuse or extend existing helpers
   before adding parallel implementations; keep bug fixes and behaviour changes in one place.
+- Keep plugin-specific commands, labels, configuration and behaviour in the owning plugin.
+  When core needs a plugin contribution, use an existing hook or add a general-purpose hook
+  with a fallback for unhandled input. Check the affected flow with the plugin enabled and disabled.
 - Preserve public function signatures, API behaviour, hook names/arguments/return semantics, existing
   configuration, and permission behaviour unless changing them is part of the task.
 - Prefer plugin hooks for site-specific customisation. Implement general core fixes in the appropriate
@@ -213,6 +216,10 @@ $resources = ps_query(
 
 ## Files, uploads, and background processing
 
+- Apply `resource_type_config_override()` for the effective resource type before automated resource
+  creation, upload, replacement or metadata extraction. For an existing resource, use its current
+  type. In workers that process multiple items or rules, restore the previous type configuration in
+  `finally`. Test type-specific settings and their restoration after a failed item.
 - Reuse `process_file_upload()` and `get_resource_path()` where appropriate; inspect their contracts.
   Validate extensions using the existing helpers and apply a narrow allowlist when practical.
 - Use path/basename validators such as `is_valid_rs_path()`, `is_valid_upload_path()`, and
@@ -224,15 +231,28 @@ $resources = ps_query(
 
 ## UI, CSS, JavaScript, and localisation
 
+- Whenever you change CSS, including plugin stylesheets and PHP-generated CSS, increment
+  `$css_reload_key` in `include/version.php` in the same change so browsers fetch the updated styles.
 - Indent nested HTML by four spaces and put child elements on separate lines.
 - Use existing rendering helpers, UI components, modal handling, and JavaScript libraries. Avoid
   adding a separate UI framework for a local change.
+- Put new actions alongside existing actions for the same item or page. In a table with a
+  Tools or Actions column, keep row actions and their inline controls in that column. Use
+  data columns for the values and descriptions they present.
 - Use existing CSS variables, e.g. `padding: var(--space-12);`, instead of duplicating available values.
   Name new CSS classes/IDs in kebab-case. Preserve existing selectors used by scripts/plugins.
 - Put user-visible text in `$lang` entries, with English fallback entries in `languages/en.php` or
   the plugin's language files. Escape translated output for its rendering context.
+- When an existing string changes in a core or plugin `languages/en.php`, delete that key from
+  every other language file for the same component. Leave those entries absent until
+  `pages/tools/lang_translate_gpt.php` regenerates them from the revised English text.
+- When a key is deleted from `en.php`, delete it from every other language file for the same
+  component as part of the same change.
 - Preserve accessible labels, keyboard operation, focus handling, and understandable error feedback.
   Verify changed UI in the actual full-page and modal contexts it supports.
+- Design every UI change for mobile and desktop. Verify the affected flow at a narrow phone
+  width and a desktop width, and check any breakpoint where the layout or navigation changes.
+  Check for clipped content, unintended horizontal scrolling and controls that are hard to tap.
 - For every visual UI change, check the affected component in both light and dark modes.
   Use semantic theme tokens for text, surfaces, borders and focus indicators. Check each
   foreground against the background it actually appears on, including a parent row or cell
@@ -262,6 +282,12 @@ it also fails on the original code under equivalent conditions before describing
 
 ### Run the relevant checks
 
+When shared behaviour changes, trace its callers and search core and plugin tests for the helper
+name, affected page URLs, selectors and fixture setup. Read and run the existing tests that depend
+on the changed behaviour, even when their names describe another feature. For example, an empty-table
+change can affect a dashboard permissions assertion, and a change to the default message sender can
+affect how a recipient-picker test creates its messages.
+
 Run the Pest suites through Composer from the repository root. Browser tests use Pest's
 Playwright plugin. Follow [tests/AGENTS.md](tests/AGENTS.md) for suite layout, fixtures and runner flags.
 
@@ -281,6 +307,8 @@ browser runners share `rs_test_db`, test storage and configuration. Run them seq
 | Static analysis | `composer dev:phpstan` or `vendor/bin/phpstan analyse -c phpstan.neon.dist` |
 | PHP style | If PHPCS is installed: `phpcs --standard=phpcs.xml.dist path/to/changed.php` |
 
+- Do not add tests for deprecated functions or features. Check `@deprecated` declarations and
+  `include/config.deprecated.php` before extending coverage. Cover the supported replacement where one exists.
 - Add meaningful Pest assertions for bug fixes and behaviour changes where practical. Choose the
   smallest suite that exercises the behaviour. Verify relevant failure and permission cases and
   restore modified fixtures, globals and configuration in teardown.

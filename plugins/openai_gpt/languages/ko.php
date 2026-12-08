@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'OpenAI/Ollama 메타데이터 처리';
 $lang["openai_gpt_intro"] = '기존 데이터 또는 리소스 미리보기 이미지를 OpenAI API(또는 Ollama와 같은 호환 가능한 API)에 전달하여 생성된 메타데이터를 사용자 정의 가능한 프롬프트와 함께 추가합니다. 자세한 정보는 <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI 문서</a>를 참조하세요.';
 $lang["property-openai_gpt_prompt"] = 'AI 처리 프롬프트';
 $lang["property-openai_gpt_input_field"] = 'AI 처리 입력';
-$lang["openai_gpt_model"] = 'OpenAI 모델 사용 (예: \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI 모델 사용 (예: \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = '기존 AI 필드 처리';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Ollama 엔드포인트 사용 (예: http://[IP]:1143
 
 $lang['openai_gpt_image_search'] = '고급 OpenAI 이미지 검색 사용';
 $lang['openai_gpt_image_search_help'] = 'AI 처리 입력이 미리보기 이미지일 때 OpenAI는 웹에서 일치하는 이미지를 검색합니다. 이러한 일치는 특정 장소, 랜드마크 및 제품을 보다 정확하게 식별하는 데 도움이 되는 컨텍스트를 제공합니다. 업로드 후 오프라인 작업이 이 필드를 채우므로 메타데이터가 즉시 표시되지 않습니다. 처리는 오프라인 작업 대기열과 예약된 작업자가 필요합니다.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'OpenAI의 경우 구성된 모델이 비어 있으므로 [model]이 사용됩니다.';
+$lang['openai_gpt_model_fallback_invalid'] = '구성된 OpenAI 모델은 텍스트여야 합니다. 수정될 때까지 OpenAI에는 [model]이 사용됩니다.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'OpenAI의 경우 구성된 모델이 더 이상 사용되지 않으므로 [model]이 사용됩니다.';
+$lang['openai_gpt_model_invalid_override'] = 'OpenAI 모델 재정의가 잘못되었거나 비어 있어 무시되었습니다. OpenAI에는 [model]이 사용됩니다.';

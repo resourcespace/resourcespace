@@ -2401,7 +2401,6 @@ $lang['report_average'] = 'میانگین روزانه';
 $lang['report_maximum'] = 'حداکثر';
 $lang['report_name'] = 'نام گزارش';
 $lang['report_please_enter_name'] = 'لطفاً یک نام برای ذخیره این گزارش وارد کنید.';
-$lang['report_create_new'] = 'ایجاد گزارش جدید';
 $lang['report_filter_to_collection'] = 'فقط منابع موجود در یک مجموعه را شامل شود';
 $lang['report_all_resources'] = '(بدون فیلتر کردن مجموعه)';
 $lang['report_no_matching_activity_types'] = 'نوع فعالیت انتخاب شده برای فیلتر کردن مجموعه مناسب نبود. لطفاً نوع فعالیت دیگری را انتخاب کنید یا مجموعه را از انتخاب خارج کنید.';
@@ -3643,7 +3642,6 @@ $lang['core_feature_propose_changes'] = 'پیشنهاد تغییرات';
 
 $lang["search_notifications_watch_this_search"]='مشاهده این جستجو';
 $lang["search_notifications_watched_searches"]='جستجوهای مشاهده شده';
-$lang["search_notifications_introtext"]='از این صفحه برای کنترل جستجوهای ذخیره‌شده خود استفاده کنید.<br /><br />مدیران می‌توانند جستجوهای مشاهده‌شده برای همه کاربران را کنترل کنند.';
 $lang["search_notifications_no_watched_searches"]='هیچ جستجوی مشاهده شده‌ای یافت نشد';
 $lang["search_notifications_show_for_all_users"]='نمایش جستجوهای مشاهده شده برای همه کاربران';
 $lang["search_notifications_config_heading"]='تنظیمات اعلان‌های جستجو';
@@ -3891,3 +3889,52 @@ $lang['search_all_settings'] = 'جستجو در تمام تنظیمات';
 $lang['manage_workflow_states_and_actions'] = 'مدیریت وضعیت‌ها و اقدامات جریان کاری';
 
 $lang['watermark_single_image_scale'] = 'اندازه واترمارک (% از بعد کوتاه‌تر پیش‌نمایش)';
+
+$lang['select_user_suggestion'] = 'یک کاربر را از پیشنهادها انتخاب کنید.';
+$lang['addresource-tooltip'] = 'یک رکورد منبع را با وارد کردن فراداده‌های آن بدون بارگذاری فایل شروع کنید.';
+$lang['addresourcebatchbrowser-tooltip'] = 'فایل‌ها را از دستگاه خود انتخاب کرده و به عنوان منابع جدید بارگذاری کنید.';
+$lang['replaceresourcebatch-tooltip'] = 'فایل‌های جایگزین را برای چندین منبع موجود به طور همزمان بارگذاری کنید.';
+$lang['copyresource-tooltip'] = 'شناسه منبع را وارد کنید تا یک نسخه از آن رکورد ایجاد شود.';
+$lang['viewuserpendingsubmission-tooltip'] = 'مشارکت‌هایی را که کاربران شروع کرده‌اند اما هنوز ارسال نکرده‌اند، پیدا کنید.';
+$lang['viewuserpending-tooltip'] = 'مشارکت‌های ارسال شده که در انتظار بررسی هستند را پیدا کنید.';
+$lang['viewcontributedps-tooltip'] = 'به پیش‌نویس‌های خود بازگردید تا قبل از ارسال آنها را تکمیل کنید.';
+$lang['viewdeletedresources-tooltip'] = 'منابعی را که به حالت حذف شده منتقل شده‌اند، پیدا کنید.';
+$lang['viewduplicates-tooltip'] = 'منابعی را پیدا کنید که فایل‌های اصلی آنها دارای چکسام‌های مشابه هستند.';
+$lang['viewuncollectedresources-tooltip'] = 'منابعی را پیدا کنید که به هیچ مجموعه‌ای تعلق ندارند.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'منابعی را پیدا کنید که فایل‌های اصلی آنها خارج از فروشگاه فایل ذخیره شده‌اند.';
+$lang['managearchiveresources-tooltip'] = 'در آرشیو جستجو کنید، یک رکورد اضافه کنید یا منابع منتظر آرشیو را بررسی کنید.';
+$lang['managerelatedkeywords-tooltip'] = 'اصطلاحات مرتبط را پیوند دهید تا کاربران هنگام جستجو آنها را کشف کنند.';
+$lang['no_requests_to_display'] = 'درخواستی برای نمایش وجود ندارد';
+$lang['new_job'] = 'کار جدید';
+
+$lang['contribution_status-2_description'] = 'بارگذاری‌هایی را پیدا کنید که می‌توانید آماده ارسال کنید.';
+$lang['contribution_status-1_description'] = 'بررسی کنید کدام یک از ارسال‌های شما در انتظار بازبینی هستند.';
+$lang['contribution_status0_description'] = 'منابعی را که شما مشارکت کرده‌اید و اکنون فعال هستند مرور کنید.';
+$lang['contribution_status1_description'] = 'مشاهده کنید کدام یک از مشارکت‌های شما در انتظار بایگانی شدن هستند.';
+$lang['contribution_status2_description'] = 'مشارکت‌های خود را که به بایگانی منتقل شده‌اند پیدا کنید.';
+$lang['contribution_status3_description'] = 'مشاهده کنید کدام یک از مشارکت‌های شما به عنوان حذف شده علامت‌گذاری شده‌اند.';
+$lang['contribution_status_description'] = 'منابعی را که شما مشارکت کرده‌اید و در وضعیت "%workflow_state_name" قرار دارند پیدا کنید.';
+$lang['transform_tool_crop'] = 'برش';
+$lang['transform_tool_rotate'] = 'چرخش';
+$lang['transform_tool_flip_horizontal'] = 'برگرداندن افقی';
+$lang['transform_tool_flip_vertical'] = 'برگرداندن عمودی';
+$lang['transform_tool_adjustments'] = 'تنظیمات';
+
+$lang['contactsheetintrotext_no_preview'] = 'تنظیمات برگه تماس خود را انتخاب کنید، سپس برای دانلود PDF گزینه «ایجاد» را انتخاب کنید.';
+$lang['search_notifications_introtext'] = 'از این صفحه برای کنترل جستجوهای ذخیره‌شده خود استفاده کنید. مدیران می‌توانند جستجوهای مشاهده‌شده برای همه کاربران را کنترل کنند.';
+
+$lang['plugins-confirm-uninstall'] = 'آیا مطمئن هستید که می‌خواهید افزونه %plugin را حذف کنید؟';
+
+$lang['new-item'] = 'جدید';
+$lang['report_create_new'] = 'گزارش جدید ایجاد کنید';
+
+$lang['message_open_failed'] = 'امکان باز کردن پیام وجود ندارد. لطفاً دوباره تلاش کنید.';
+$lang['watched_search_most_recent'] = 'جدیدترین منبع';
+$lang['watched_search_recent'] = '%d منبع اخیر';
+$lang['watched_search_map_area'] = 'منطقه نقشه نزدیک به %s';
+$lang['watched_search_invalid_map_area'] = 'منطقه نقشه نامعتبر است';
+$lang['watched_search_select_area'] = 'یک منطقه نقشه جدید انتخاب کنید، سپس تغییرات خود را ذخیره کنید.';
+$lang['watched_search_view_map'] = 'مشاهده روی نقشه';
+$lang['watched_search_edit_map'] = 'انتخاب یک منطقه نقشه جدید';
+$lang['watched_search_more'] = '+%d بیشتر';
+$lang['watched_search_unavailable_filter'] = 'فیلتر در دسترس نیست';

@@ -6,7 +6,7 @@ $lang["openai_gpt_intro"] = '將現有資料或資源預覽圖像傳遞給 OpenA
 $lang["property-openai_gpt_prompt"] = 'AI 處理提示';
 $lang["property-openai_gpt_input_field"] = 'AI 處理輸入';
 $lang["openai_gpt_api_key"] = 'OpenAI API 金鑰。取得您的 API 金鑰請至 <a href=\'https://openai.com/api\' target=\'_blank\'>https://openai.com/api</a>';
-$lang["openai_gpt_model"] = '使用的 OpenAI 模型（例如 \'gpt-4o\'）';
+$lang["openai_gpt_model"] = '使用的 OpenAI 模型（例如 \'gpt-6-luna\'）';
 $lang["openai_gpt_temperature"] = '取樣溫度，範圍為 0 到 1（數值越高，模型越冒險）';
 $lang["openai_gpt_max_tokens"] = '最大標記數';
 $lang["openai_gpt_advanced"] = '警告 - 本區段僅供測試用途，請勿在正式系統中更改。更改此處的插件選項將影響所有已配置的元資料欄位的行為。請謹慎操作！';
@@ -45,3 +45,8 @@ $lang['plugin-openai_gpt-desc'] = '使用人工智慧自動處理元資料和影
 
 $lang['openai_gpt_image_search'] = '使用進階 OpenAI 圖像搜尋';
 $lang['openai_gpt_image_search_help'] = '當 AI 處理輸入為預覽圖像時，OpenAI 會在網路上搜尋匹配的圖像。這些匹配提供上下文，有助於更準確地識別特定地點、地標和產品。上傳後，離線工作會填寫此欄位，因此元資料不會立即顯示。處理需要離線工作佇列及其排程的工作者。';
+
+$lang['openai_gpt_model_fallback_blank'] = '對於 OpenAI，將使用 [model]，因為設定的模型為空白。';
+$lang['openai_gpt_model_fallback_invalid'] = '設定的 OpenAI 模型必須為文字。對於 OpenAI，將使用 [model]，直到修正為止。';
+$lang['openai_gpt_model_fallback_deprecated'] = '對於 OpenAI，將使用 [model]，因為設定的模型已停用。';
+$lang['openai_gpt_model_invalid_override'] = 'OpenAI 模型覆寫無效或為空，已被忽略。對於 OpenAI，將使用 [model]。';

@@ -212,33 +212,25 @@ $url_params_edit = array(
     id="mainform"
     class="FormWide">
     <?php generateFormToken("mainform"); ?>
-    <div class="BasicsBox">
-        <h1><?php echo escape($lang["page-title_user_group_management_edit"]); ?></h1>
-        <?php
-        $links_trail = array(
-            array(
-                'title' => $lang["systemsetup"],
-                'href'  => $baseurl_short . "pages/admin/admin_home.php",
-                'menu' =>  true
-            ),
-            array(
-                'title' => $lang["page-title_user_group_management"],
-                'href'  => $baseurl_short . "pages/admin/admin_group_management.php?" . $url_params
-            ),
-            array(
-                'title' => $lang["page-title_user_group_management_edit"]
-            )
-        );
+    <?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["page-title_user_group_management"],
+        'href'  => $baseurl_short . "pages/admin/admin_group_management.php?" . $url_params
+    ),
+    array(
+        'title' => $lang["page-title_user_group_management_edit"],
+        'help' => 'systemadmin/creating-user-groups',
+    )
+);
+render_admin_page_header($lang["page-title_user_group_management_edit"], $links_trail, description: $lang['page-subtitle_user_group_management_edit']);
+    ?>
+    <div class="main-content BasicsBox">
 
-        renderBreadcrumbs($links_trail);
-        ?>
-
-        <p>
-            <?php
-            echo escape($lang['page-subtitle_user_group_management_edit']);
-            render_help_link("systemadmin/creating-user-groups");
-            ?>
-        </p>
 
         <input type="hidden" name="save" value="1">
 
@@ -322,7 +314,7 @@ $url_params_edit = array(
         </div>
     </div>
 
-    <div class="BasicsBox">
+    <div class="main-content BasicsBox">
         <h2 class="CollapsibleSectionHead collapsed"><?php echo escape($lang["fieldtitle-advanced_options"]); ?></h2>
 
         <div class="CollapsibleSection" style="display:none;">
@@ -512,7 +504,7 @@ $url_params_edit = array(
         </div><!-- end of advanced options -->
     </div>
 
-    <div class="BasicsBox">
+    <div class="main-content BasicsBox">
         <div class="Question">
             <label for="delete_user_group"><?php echo escape($lang["fieldtitle-tick_to_delete_group"]); ?></label>
             <input

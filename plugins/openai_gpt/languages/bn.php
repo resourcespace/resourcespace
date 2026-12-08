@@ -17,7 +17,7 @@ $lang["openai_gpt_title"] = 'OpenAI/Ollama মেটাডেটা প্রক
 $lang["openai_gpt_intro"] = 'মেটাডেটা যোগ করে যা বিদ্যমান ডেটা বা একটি রিসোর্স প্রিভিউ ইমেজকে OpenAI API (অথবা সামঞ্জস্যপূর্ণ, যেমন Ollama) এর মাধ্যমে একটি কাস্টমাইজযোগ্য প্রম্পটের সাথে পাস করে তৈরি করা হয়। আরও বিস্তারিত তথ্যের জন্য <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI ডকুমেন্টেশন</a> দেখুন।';
 $lang["property-openai_gpt_prompt"] = 'এআই প্রক্রিয়াকরণ প্রম্পট';
 $lang["property-openai_gpt_input_field"] = 'এআই প্রক্রিয়াকরণ ইনপুট';
-$lang["openai_gpt_model"] = 'OpenAI মডেল ব্যবহার করতে (যেমন \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI মডেল ব্যবহার করতে (যেমন \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'বিদ্যমান AI ক্ষেত্রগুলি প্রক্রিয়া করুন';
@@ -45,3 +45,8 @@ $lang['plugin-openai_gpt-desc'] = 'কৃত্রিম বুদ্ধিম�
 
 $lang['openai_gpt_image_search'] = 'উন্নত OpenAI ইমেজ সার্চ ব্যবহার করুন';
 $lang['openai_gpt_image_search_help'] = 'যখন AI প্রক্রিয়াকরণের ইনপুট প্রিভিউ ইমেজ হয়, OpenAI ওয়েবে মিল থাকা ছবি অনুসন্ধান করে। এই মিলগুলি নির্দিষ্ট স্থান, ল্যান্ডমার্ক এবং পণ্য আরও সঠিকভাবে সনাক্ত করতে সাহায্য করে। আপলোডের পরে একটি অফলাইন কাজ এই ক্ষেত্রটি পূরণ করে, তাই মেটাডেটা তাৎক্ষণিকভাবে প্রদর্শিত হবে না। প্রক্রিয়াকরণের জন্য অফলাইন কাজের কিউ এবং এর নির্ধারিত কর্মী প্রয়োজন।';
+
+$lang['openai_gpt_model_fallback_blank'] = 'OpenAI-এর জন্য, কনফিগার করা মডেলটি ফাঁকা থাকার কারণে [model] ব্যবহার করা হবে।';
+$lang['openai_gpt_model_fallback_invalid'] = 'কনফিগার করা OpenAI মডেলটি অবশ্যই টেক্সট হতে হবে। OpenAI-এর জন্য, এটি সংশোধন না হওয়া পর্যন্ত [model] ব্যবহার করা হবে।';
+$lang['openai_gpt_model_fallback_deprecated'] = 'OpenAI-এর জন্য, কনফিগার করা মডেলটি অব্যবহৃত হওয়ায় [model] ব্যবহার করা হবে।';
+$lang['openai_gpt_model_invalid_override'] = 'OpenAI মডেল ওভাররাইডটি অবৈধ বা ফাঁকা এবং উপেক্ষা করা হয়েছে। OpenAI-এর জন্য [model] ব্যবহার করা হবে।';

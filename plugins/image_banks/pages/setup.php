@@ -52,6 +52,11 @@ $page_def = array_merge(
 // Render setup page ritual
 config_gen_setup_post($page_def, $plugin_name);
 include '../../../include/header.php';
-array_map('render_top_page_error_style', array_merge($dependency_errors, $errors));
-config_gen_setup_html($page_def, $plugin_name, null, $lang['image_banks_configuration']);
+config_gen_setup_html(
+    $page_def,
+    $plugin_name,
+    null,
+    $lang['image_banks_configuration'],
+    errors: array_merge($dependency_errors, $errors)
+);
 include '../../../include/footer.php';

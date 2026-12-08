@@ -116,26 +116,25 @@ if (isset($saved) && $saved) {
 ?>
 
 
-<div class="BasicsBox">
-    <h1><?php echo escape(i18n_get_translated($restypedata["name"])); ?></h1>
+<?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["resource_types_manage"],
+        'href'  => $backurl
+    ),
+    array(
+        'title' => escape(i18n_get_translated($restypedata["name"])),
+        'help'  => "resourceadmin/resource-types"
+    )
+);
+render_admin_page_header(i18n_get_translated($restypedata["name"]), $links_trail);
+?>
+<div class="main-content BasicsBox">
     <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["resource_types_manage"],
-            'href'  => $backurl
-        ),
-        array(
-            'title' => escape(i18n_get_translated($restypedata["name"])),
-            'help'  => "resourceadmin/resource-types"
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
 
     if (isset($error_text)) { ?>
         <div class="FormError"><?php echo $error_text?></div>

@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Ρύθμιση Πρόσθετου Ε
 
 $lang["format_chooser_blocked_inputs"] = '<p>Οι ακόλουθες μορφές δεν υποστηρίζονται για εισαγωγή: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Οι ακόλουθες μορφές δεν υποστηρίζονται για εξαγωγή: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Παρακαλούμε συμβουλευτείτε απευθείας το config.php για να αλλάξετε τις ρυθμίσεις του χρωματικού προφίλ.';

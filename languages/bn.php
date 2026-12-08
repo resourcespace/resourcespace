@@ -2392,7 +2392,6 @@ $lang['report_average'] = 'দৈনিক গড়';
 $lang['report_maximum'] = 'সর্বাধিক';
 $lang['report_name'] = 'রিপোর্টের নাম';
 $lang['report_please_enter_name'] = 'এই প্রতিবেদনটি সংরক্ষণ করতে একটি প্রতিবেদন নাম লিখুন।';
-$lang['report_create_new'] = 'নতুন প্রতিবেদন তৈরি করুন।';
 $lang['report_filter_to_collection'] = 'শুধুমাত্র একটি সংগ্রহের মধ্যে থাকা সম্পদ অন্তর্ভুক্ত করুন';
 $lang['report_all_resources'] = '(কোনো সংগ্রহ ফিল্টারিং নেই)';
 $lang['report_no_matching_activity_types'] = 'নির্বাচিত কার্যকলাপের ধরনটি সংগ্রহ ফিল্টারিংয়ের জন্য উপযুক্ত ছিল না। অনুগ্রহ করে অন্য কার্যকলাপের ধরন নির্বাচন করুন বা সংগ্রহটি অপসারণ করুন।';
@@ -3631,7 +3630,6 @@ $lang['core_feature_propose_changes'] = 'পরিবর্তনের প্�
 
 $lang["search_notifications_watch_this_search"]='এই অনুসন্ধানটি দেখুন';
 $lang["search_notifications_watched_searches"]='পর্যবেক্ষণ করা অনুসন্ধানসমূহ';
-$lang["search_notifications_introtext"]='এই পৃষ্ঠাটি আপনার সংরক্ষিত অনুসন্ধানগুলি নিয়ন্ত্রণ করতে ব্যবহার করুন।<br /><br />প্রশাসকরা সমস্ত ব্যবহারকারীর জন্য পর্যবেক্ষিত অনুসন্ধানগুলি নিয়ন্ত্রণ করতে পারেন।';
 $lang["search_notifications_no_watched_searches"]='কোনও পর্যবেক্ষণ করা অনুসন্ধান পাওয়া যায়নি';
 $lang["search_notifications_show_for_all_users"]='সমস্ত ব্যবহারকারীর জন্য পর্যবেক্ষিত অনুসন্ধানগুলি প্রদর্শন করুন';
 $lang["search_notifications_config_heading"]='অনুসন্ধান বিজ্ঞপ্তি সেটআপ';
@@ -3878,3 +3876,53 @@ $lang['contact_sheet_force_watermarks'] = 'ডিফল্টভাবে কন
 $lang['contact_sheet_force_watermark_option'] = 'ব্যবহারকারীদের ওয়াটারমার্কযুক্ত প্রিভিউ অনুরোধ করার বিকল্প দিন';
 $lang['search_all_settings'] = 'সমস্ত সেটিংস অনুসন্ধান করুন';
 $lang['manage_workflow_states_and_actions'] = 'ওয়ার্কফ্লো স্টেট এবং অ্যাকশন পরিচালনা করুন';
+
+$lang['select_user_suggestion'] = 'পরামর্শ থেকে একজন ব্যবহারকারী নির্বাচন করুন।';
+$lang['addresource-tooltip'] = 'ফাইল আপলোড না করে এর মেটাডেটা প্রবেশ করে একটি রিসোর্স রেকর্ড শুরু করুন।';
+$lang['addresourcebatchbrowser-tooltip'] = 'আপনার ডিভাইস থেকে ফাইল নির্বাচন করুন এবং সেগুলো নতুন রিসোর্স হিসেবে আপলোড করুন।';
+$lang['replaceresourcebatch-tooltip'] = 'একসাথে একাধিক বিদ্যমান রিসোর্সের জন্য প্রতিস্থাপন ফাইল আপলোড করুন।';
+$lang['copyresource-tooltip'] = 'একটি রিসোর্স আইডি প্রবেশ করুন যাতে সেই রেকর্ডের একটি কপি তৈরি করা যায়।';
+$lang['viewuserpendingsubmission-tooltip'] = 'যেসব অবদানকারী ব্যবহারকারীরা শুরু করেছেন কিন্তু এখনও জমা দেননি সেগুলো খুঁজুন।';
+$lang['viewuserpending-tooltip'] = 'যেসব জমাকৃত অবদান পর্যালোচনার জন্য অপেক্ষা করছে সেগুলো খুঁজুন।';
+$lang['viewcontributedps-tooltip'] = 'জমা দেওয়ার আগে আপনার নিজের খসড়া গুলোতে ফিরে যান।';
+$lang['viewdeletedresources-tooltip'] = 'যেসব রিসোর্স মুছে ফেলা অবস্থায় রয়েছে সেগুলো খুঁজুন।';
+$lang['viewduplicates-tooltip'] = 'যেসব রিসোর্সের মূল ফাইলের চেকসাম মিল রয়েছে সেগুলো খুঁজুন।';
+$lang['viewuncollectedresources-tooltip'] = 'যেসব রিসোর্স কোনো সংগ্রহের অন্তর্গত নয় সেগুলো খুঁজুন।';
+$lang['team_resource_non_ingested_search-tooltip'] = 'যেসব রিসোর্সের মূল ফাইল ফাইলস্টোরের বাইরে সংরক্ষিত রয়েছে সেগুলো খুঁজুন।';
+$lang['managearchiveresources-tooltip'] = 'আর্কাইভ অনুসন্ধান করুন, একটি রেকর্ড যোগ করুন অথবা আর্কাইভের জন্য অপেক্ষমাণ রিসোর্স পর্যালোচনা করুন।';
+$lang['managerelatedkeywords-tooltip'] = 'সম্পর্কিত শব্দগুলো সংযুক্ত করুন যাতে ব্যবহারকারীরা অনুসন্ধানের সময় সেগুলো আবিষ্কার করতে পারে।';
+$lang['no_requests_to_display'] = 'প্রদর্শনের জন্য কোনো অনুরোধ নেই';
+$lang['new_job'] = 'নতুন কাজ';
+
+$lang['contribution_status-2_description'] = 'আপলোডগুলি খুঁজুন যা আপনি জমা দেওয়ার জন্য প্রস্তুত করতে শেষ করতে পারেন।';
+$lang['contribution_status-1_description'] = 'আপনার জমাগুলির মধ্যে কোনগুলি পর্যালোচনার অপেক্ষায় আছে তা পরীক্ষা করুন।';
+
+$lang['contribution_status0_description'] = 'আপনি যে সম্পদগুলি অবদান রেখেছেন এবং এখন সক্রিয় সেগুলি ব্রাউজ করুন।';
+$lang['contribution_status1_description'] = 'আপনার কোন অবদানগুলি আর্কাইভের জন্য অপেক্ষা করছে তা দেখুন।';
+$lang['contribution_status2_description'] = 'আপনার অবদানগুলি যা আর্কাইভে স্থানান্তরিত হয়েছে সেগুলি খুঁজুন।';
+$lang['contribution_status3_description'] = 'আপনার কোন অবদানগুলি মুছে ফেলা হিসেবে চিহ্নিত হয়েছে তা দেখুন।';
+$lang['contribution_status_description'] = 'আপনি যে সম্পদগুলি অবদান রেখেছেন এবং বর্তমানে "%workflow_state_name" অবস্থায় রয়েছে সেগুলি খুঁজুন।';
+$lang['transform_tool_crop'] = 'কাটা';
+$lang['transform_tool_rotate'] = 'ঘোরানো';
+$lang['transform_tool_flip_horizontal'] = 'আড়াআড়িভাবে উল্টানো';
+$lang['transform_tool_flip_vertical'] = 'লম্বাভাবে উল্টানো';
+$lang['transform_tool_adjustments'] = 'সংশোধনসমূহ';
+
+$lang['contactsheetintrotext_no_preview'] = 'আপনার কন্টাক্ট শীটের জন্য সেটিংস নির্বাচন করুন, তারপর পিডিএফ ডাউনলোড করতে "তৈরি করুন" নির্বাচন করুন।';
+$lang['search_notifications_introtext'] = 'আপনার সংরক্ষিত অনুসন্ধানগুলি নিয়ন্ত্রণ করতে এই পৃষ্ঠা ব্যবহার করুন। প্রশাসকরা সমস্ত ব্যবহারকারীর জন্য পর্যবেক্ষণকৃত অনুসন্ধানগুলি নিয়ন্ত্রণ করতে পারেন।';
+
+$lang['plugins-confirm-uninstall'] = 'আপনি কি নিশ্চিত যে আপনি %plugin প্লাগইন আনইনস্টল করতে চান?';
+
+$lang['new-item'] = 'নতুন';
+$lang['report_create_new'] = 'নতুন প্রতিবেদন তৈরি করুন';
+
+$lang['message_open_failed'] = 'বার্তা খোলা যাচ্ছে না। অনুগ্রহ করে আবার চেষ্টা করুন।';
+$lang['watched_search_most_recent'] = 'সর্বশেষ রিসোর্স';
+$lang['watched_search_recent'] = 'সাম্প্রতিক %d রিসোর্স';
+$lang['watched_search_map_area'] = '%s এর নিকটবর্তী মানচিত্র এলাকা';
+$lang['watched_search_invalid_map_area'] = 'অবৈধ মানচিত্র এলাকা';
+$lang['watched_search_select_area'] = 'একটি নতুন মানচিত্র এলাকা নির্বাচন করুন, তারপর আপনার পরিবর্তনগুলি সংরক্ষণ করুন।';
+$lang['watched_search_view_map'] = 'মানচিত্রে দেখুন';
+$lang['watched_search_edit_map'] = 'একটি নতুন মানচিত্র এলাকা নির্বাচন করুন';
+$lang['watched_search_more'] = '+%d আরও';
+$lang['watched_search_unavailable_filter'] = 'অপ্রাপ্য ফিল্টার';

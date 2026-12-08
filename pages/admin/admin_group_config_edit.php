@@ -239,30 +239,30 @@ if ('true' === getval('ajax', '') && 'true' === getval('autosave', '')) {
 include "../../include/header.php";
 
 ?>
-<div class="BasicsBox" id="UsergroupConfig">
-    <h1><?php echo escape($lang["page-title_usergroup_config"] . ' - ' . $group["name"]); ?></h1>
-    <?php render_config_filter_by_search(getval("filter", ""), getval("only_modified", "no")); ?>
+<?php
+$links_trail = array(
+        array(
+            'title' => $lang["systemsetup"],
+            'href'  => $baseurl_short . "pages/admin/admin_home.php"
+        ),
+        array(
+            'title' => $lang["page-title_user_group_management"],
+            'href'  => $baseurl_short . "pages/admin/admin_group_management.php"
+        ),
+        array(
+            'title' => $lang["page-title_user_group_management_edit"],
+            'href'  => generateURL("{$baseurl_short}pages/admin/admin_group_management_edit.php", $url_params),
+        ),
+        array(
+            'title' => $lang["page-title_usergroup_config"] . " - " . escape($group["name"])
+        )
+    );
+render_admin_page_header($lang["page-title_usergroup_config"] . ' - ' . $group["name"], $links_trail, static fn () => render_config_filter_by_search(getval("filter", ""), getval("only_modified", "no")));
+?>
+<div class="main-content BasicsBox" id="UsergroupConfig">
     <div class="CollapsibleSections">
-        <?php
-        $links_trail = array(
-            array(
-                'title' => $lang["systemsetup"],
-                'href'  => $baseurl_short . "pages/admin/admin_home.php",
-                'menu' =>  true
-            ),
-            array(
-                'title' => $lang["page-title_user_group_management"],
-                'href'  => $baseurl_short . "pages/admin/admin_group_management.php"
-            ),
-            array(
-                'title' => $lang["page-title_user_group_management_edit"],
-                'href'  => generateURL("{$baseurl_short}pages/admin/admin_group_management_edit.php", $url_params),
-            ),
-            array(
-                'title' => $lang["page-title_usergroup_config"] . " - " . escape($group["name"])
-            )
-        );
-        renderBreadcrumbs($links_trail);
+    <?php
+
         $page_def = config_filter_by_search($page_def, ['usergroup' => $ref], getval("filter", ""), getval("only_modified", "no"));
 
         config_remove_user_preferences($page_def);

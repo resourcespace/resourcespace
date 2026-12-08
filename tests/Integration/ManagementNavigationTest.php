@@ -18,6 +18,7 @@ beforeEach(function (): void {
         'disable_languages' => false,
         'user_preferences' => true,
         'actions_on' => true,
+        'help_link' => true,
         'offline_job_queue' => true,
         'home_dash' => true,
         'managed_home_dash' => false,
@@ -25,8 +26,8 @@ beforeEach(function (): void {
         'system_download_config' => true,
         'mysql_bin_path' => '/usr/bin',
         'enable_remote_apis' => true,
-        'core_feature_rse_workflow' => true,
-        'core_feature_rse_search_notifications' => true,
+        'rse_workflow' => true,
+        'rse_search_notifications' => true,
     ]);
     $id = generateRandomTestID(12);
     $group = $this->fixtures->group('Navigation ' . $id, 'a,t,c,o,i,R,r,s,g,u,h,e0');
@@ -51,15 +52,12 @@ it('pairs each management menu destination with its translated description', fun
     $document = new DOMDocument();
     $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($document);
-    $user_menu = str_contains($path, 'user_home');
-    $menu = $user_menu ? '//nav[@class="user-menu-links"]' : '//ul[@class="admin-page-link-grid"]';
+    $menu = '//ul[@class="admin-page-link-grid"]';
     foreach ($descriptions as $destination => $key) {
         $links = $xpath->query($menu . '//li/a[contains(@href,"' . $destination . '")]');
         expect($links->length)->toBe(1, $destination);
         $link = $links->item(0);
-        $description = $user_menu
-            ? $link->parentNode->getAttribute('title')
-            : $xpath->evaluate('string(.//span[@class="admin-page-link-description"])', $link);
+        $description = $xpath->evaluate('string(.//span[@class="admin-page-link-description"])', $link);
         expect(trim($description))->toBe($GLOBALS['lang'][$key . '-tooltip'], $destination);
     }
 })->with([
@@ -85,7 +83,6 @@ it('pairs each management menu destination with its translated description', fun
         'pages/admin/admin_report_management.php' => 'page-title_report_management',
         'pages/admin/admin_size_management.php' => 'page-title_size_management',
         'pages/admin/admin_content.php' => 'managecontent',
-        'pages/team/team_plugins.php' => 'pluginssetup',
         'pages/admin/admin_manage_slideshow.php' => 'manage_slideshow',
         'pages/manage_jobs.php' => 'manage_jobs',
         'pages/admin/admin_download_config.php' => 'exportdata',
@@ -93,9 +90,11 @@ it('pairs each management menu destination with its translated description', fun
         'pages/admin/tabs.php' => 'system_tabs',
         'pages/check.php' => 'installationcheck',
         'pages/admin/admin_system_log.php' => 'systemlog',
-        'pages/admin/admin_system_performance.php' => 'system_performance',
         'plugins/system_reset/pages/reset.php' => 'system_reset',
         'pages/rse_workflow/edit_workflow.php' => 'rse_workflow_manage_workflow',
+    ]],
+    'configuration' => ['/pages/admin/admin_system_config.php', [], [
+        'pages/team/team_plugins.php' => 'pluginssetup',
     ]],
     'user' => ['/pages/user/user_home.php', [], [
         'pages/user/user_profile_edit.php' => 'profile',
@@ -108,6 +107,7 @@ it('pairs each management menu destination with its translated description', fun
         'pages/manage_jobs.php' => 'my_jobs',
         'pages/manage_external_shares.php' => 'my_shares',
         'pages/user/user_dash_admin.php' => 'dash',
+        'pages/help.php' => 'knowledgebase',
         '/login.php' => 'logout',
         'pages/user/watched_searches.php' => 'search_notifications_watched_searches',
     ]],

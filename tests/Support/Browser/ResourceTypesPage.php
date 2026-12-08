@@ -10,7 +10,8 @@ final class ResourceTypesPage extends BrowserPage
     {
         $this->page
             ->click('#admin-menu-toggle')
-            ->click('li[title="Create and configure resource types"] a')
+            ->click('#admin-menu-tab-system')
+            ->click('#admin-menu-system a[href$="/pages/admin/admin_resource_types.php"]')
             ->assertPathIs('/pages/admin/admin_resource_types.php');
 
         $this->waitForAjax();

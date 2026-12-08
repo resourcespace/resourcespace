@@ -9,9 +9,10 @@ test('installation Check page (system menu) reads all OK', function (): void {
     $this
         ->loginAsAdmin()
         ->click('#admin-menu-toggle')
-        ->assertSee('System')
-        ->assertSee('Installation check')
-        ->click('li[title="Check the system setup and dependencies"] a')
+        ->assertSeeIn('#admin-menu-tab-system', 'System')
+        ->click('#admin-menu-tab-system')
+        ->assertSeeIn('#admin-menu-system', 'Installation check')
+        ->click('#admin-menu-system a[href$="/pages/check.php"]')
         ->wait(1)
         ->assertPathIs('/pages/check.php')
         ->assertDontSeeIn('.InfoTable', 'Fail');

@@ -16,8 +16,7 @@ if ($msgto != 0) {
         error_alert($lang["error_invalid_user"], true, 200);
         exit();
     }
-    $to_username = isset($to_user["fullname"]) ? $to_user["fullname"] : $to_user["username"];
-    $to_username = escape($to_username);
+    $to_username = trim($to_user['fullname'] ?? '') !== '' ? $to_user['fullname'] : $to_user['username'];
 } else {
     $messages   = array();
     $to_username = "";
@@ -27,15 +26,16 @@ if ($msgto != 0) {
 include "../../include/header.php";
 
 $userimage      = get_profile_image($userref);
-$usertoimage    = get_profile_image($msgto)
+$usertoimage    = get_profile_image($msgto);
+$sender_name = $userfullname ?: $username;
 // The 'msgto' variable below is  used by message polling to detect and intercept messages from this user to show on this page
 ?>
 <script>
 msgto = <?php echo (int) $msgto; ?>;
 
 defaultimghtml =  jQuery("<i />", {
-    title           : '<?php echo escape($userfullname); ?>',
-    alt             : '<?php echo escape($userfullname); ?>',
+    title           : <?php echo encode_js_value($sender_name); ?>,
+    alt             : <?php echo encode_js_value($sender_name); ?>,
     'class'         : 'icon-user lucide-lg ProfileImage',
     'aria-hidden'   : true
     });
@@ -44,10 +44,10 @@ defaultimghtml =  jQuery("<i />", {
 if ($userimage != "") {
     ?>
     userimghtml =  jQuery("<img />", {
-        title   : '<?php echo escape($userfullname); ?>',
-        alt     : '<?php echo escape($userfullname); ?>',
+        title   : <?php echo encode_js_value($sender_name); ?>,
+        alt     : <?php echo encode_js_value($sender_name); ?>,
         'class' : 'ProfileImage',
-        src     : '<?php echo escape($userimage); ?>'
+        src     : <?php echo encode_js_value($userimage); ?>
         });
     <?php
 } else { ?>    
@@ -57,10 +57,10 @@ if ($userimage != "") {
 if ($usertoimage != "") {
     ?>
     usertoimghtml =  jQuery("<img />", {
-        title   : '<?php echo escape($userfullname); ?>',
-        alt     : '<?php echo escape($userfullname); ?>',
+        title   : <?php echo encode_js_value($to_username); ?>,
+        alt     : <?php echo encode_js_value($to_username); ?>,
         'class' : 'ProfileImage',
-        src     : '<?php echo escape($usertoimage); ?>'
+        src     : <?php echo encode_js_value($usertoimage); ?>
         });
     <?php
 } else { ?>    
@@ -178,8 +178,13 @@ if (isset($_SERVER["HTTP_REFERER"]) && strpos($_SERVER["HTTP_REFERER"], "team_us
         'href'  => $baseurl_short . "pages/team/team_user.php",
     );
     if ($msgto != 0) {
-        $links_trail_user = array("title" => $to_username,"href" => $baseurl_short . "pages/team/team_user_edit.php?ref=" . escape($to_user["ref"]));
+        $links_trail_user = [
+            'title' => $to_username,
+            'href' => generateURL($baseurl_short . 'pages/team/team_user_edit.php', ['ref' => $to_user['ref']]),
+        ];
         $links_trail[] = $links_trail_user;
+    } else {
+        $links_trail[] = ['title' => $lang['new_message'], 'help' => 'user/messaging'];
     }
 } else {
     $links_trail[] = array(
@@ -189,7 +194,7 @@ if (isset($_SERVER["HTTP_REFERER"]) && strpos($_SERVER["HTTP_REFERER"], "team_us
     if ($msgto != 0) {
         $links_trail_user = array(
             "title" => $to_username,
-            "href"  => $baseurl_short . "pages/user/user_profile.php?username=" . escape($to_user["username"]),
+            "href"  => generateURL($baseurl_short . 'pages/user/user_profile.php', ['username' => $to_user['username']]),
             "help"  => "user/messaging",
         );
         $links_trail[] = $links_trail_user;
@@ -201,9 +206,9 @@ if (isset($_SERVER["HTTP_REFERER"]) && strpos($_SERVER["HTTP_REFERER"], "team_us
     }
 }
 
+render_page_header($msgto != 0 ? $to_username : $lang['new_message'], $links_trail);
 ?>
-<div class="BasicsBox">
-    <?php renderBreadcrumbs($links_trail); ?>
+<div class="main-content">
     <form id="user_message_form" method="post" class = "FormWide" action="<?php echo $baseurl_short?>pages/user/user_message.php">
         <?php
         generateFormToken("myform");

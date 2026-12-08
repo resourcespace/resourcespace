@@ -15,3 +15,5 @@ $lang['csv_user_import_condition5'] = 'lang කොළම හමු නොවු�
 $lang['page-title_csv_user_import_csv_user_import'] = 'CSV පරිශීලක ආයාතය';
 $lang['plugin-csv_user_import-title'] = 'CSV පරිශීලක ආයාතය';
 $lang['plugin-csv_user_import-desc'] = 'පූර්ව-ආකෘතිගත CSV ගොනුවක් මත පදනම්ව පරිශීලකයන්ගේ බැච් එකක් ආයාත කිරීමේ හැකියාව සපයයි';
+
+$lang['csv_user_import_repeated_identity'] = 'පේළිය [line] පේළියෙන් [first] ඇති [column] නැවත පෙන්වයි.';

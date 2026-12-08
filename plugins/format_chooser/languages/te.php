@@ -18,3 +18,5 @@ $lang['format_chooser_blocked_inputs'] = '<p>క్రింది ఫార్�
 $lang['format_chooser_blocked_outputs'] = '<p>క్రింది ఫార్మాట్లు అవుట్‌పుట్‌కు మద్దతు ఇవ్వబడలేదు: %s</p>';
 $lang['plugin-format_chooser-title'] = 'ఫార్మాట్ ఎంపిక';
 $lang['plugin-format_chooser-desc'] = 'ఫైళ్లను డౌన్‌లోడ్ చేసేటప్పుడు మీరు వేరే ఫార్మాట్లను ఎంచుకోవడానికి అనుమతిస్తుంది, అవి తక్షణమే ఉత్పత్తి చేయబడతాయి.';
+
+$lang['format_chooser_profile_settings'] = 'రంగు ప్రొఫైల్ సెట్టింగులను మార్చడానికి దయచేసి నేరుగా config.php ను సంప్రదించండి.';

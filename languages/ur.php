@@ -2398,7 +2398,6 @@ $lang['report_average'] = 'روزانہ اوسط';
 $lang['report_maximum'] = 'زیادہ سے زیادہ';
 $lang['report_name'] = 'رپورٹ کا نام';
 $lang['report_please_enter_name'] = 'براہ کرم اس رپورٹ کو محفوظ کرنے کے لیے ایک رپورٹ کا نام درج کریں۔';
-$lang['report_create_new'] = 'نئی رپورٹ بنائیں۔';
 $lang['report_filter_to_collection'] = 'صرف ان وسائل کو شامل کریں جو ایک مجموعہ کے اندر ہوں';
 $lang['report_all_resources'] = '(کوئی مجموعہ فلٹرنگ نہیں)';
 $lang['report_no_matching_activity_types'] = 'منتخب کردہ سرگرمی کی قسم مجموعہ فلٹرنگ کے لیے مناسب نہیں تھی۔ براہ کرم کوئی اور سرگرمی کی قسم منتخب کریں یا مجموعہ کو غیر منتخب کریں۔';
@@ -3641,7 +3640,6 @@ $lang['core_feature_propose_changes'] = 'تبدیلیاں تجویز کریں';
 
 $lang["search_notifications_watch_this_search"]='اس تلاش کو دیکھیں';
 $lang["search_notifications_watched_searches"]='دیکھی گئی تلاشیں';
-$lang["search_notifications_introtext"]='اس صفحے کو اپنے محفوظ شدہ تلاشوں کو کنٹرول کرنے کے لیے استعمال کریں۔<br /><br />ایڈمنسٹریٹرز تمام صارفین کے لیے دیکھی جانے والی تلاشوں کو کنٹرول کر سکتے ہیں۔';
 $lang["search_notifications_no_watched_searches"]='کوئی مانیٹر شدہ تلاشیں نہیں ملیں';
 $lang["search_notifications_show_for_all_users"]='تمام صارفین کے لیے دیکھی گئی تلاشیں دکھائیں';
 $lang["search_notifications_config_heading"]='تلاش کی اطلاعات کی ترتیب';
@@ -3890,3 +3888,53 @@ $lang['contact_sheet_force_watermarks'] = 'رابطہ شیٹس پر ڈیفالٹ
 $lang['contact_sheet_force_watermark_option'] = 'صارفین کو منتخب کرنے دیں کہ آیا وہ واٹرمارک شدہ پیش نظارے طلب کریں گے یا نہیں';
 
 $lang['watermark_single_image_scale'] = 'واٹرمارک کا سائز (چھوٹے پیش نظارہ کی جہت کا %)';
+
+$lang['managearchiveresources-tooltip'] = 'آرکائیو تلاش کریں، ریکارڈ شامل کریں یا آرکائیو کے انتظار میں وسائل کا جائزہ لیں۔';
+$lang['managerelatedkeywords-tooltip'] = 'متعلقہ اصطلاحات کو جوڑیں تاکہ صارفین تلاش کرتے وقت انہیں دریافت کر سکیں۔';
+$lang['no_requests_to_display'] = 'دکھانے کے لیے کوئی درخواستیں نہیں ہیں';
+$lang['new_job'] = 'نیا کام';
+
+$lang['select_user_suggestion'] = 'تجویز کردہ صارف میں سے ایک منتخب کریں۔';
+$lang['addresource-tooltip'] = 'فائل اپ لوڈ کیے بغیر اس کے میٹا ڈیٹا درج کرکے ایک ریسورس ریکارڈ شروع کریں۔';
+$lang['addresourcebatchbrowser-tooltip'] = 'اپنے آلے سے فائلیں منتخب کریں اور انہیں نئے وسائل کے طور پر اپ لوڈ کریں۔';
+$lang['replaceresourcebatch-tooltip'] = 'ایک ساتھ کئی موجودہ وسائل کے لیے متبادل فائلیں اپ لوڈ کریں۔';
+$lang['copyresource-tooltip'] = 'اس ریکارڈ کی نقل بنانے کے لیے ایک ریسورس ID درج کریں۔';
+$lang['viewuserpendingsubmission-tooltip'] = 'ایسے تعاون تلاش کریں جو صارفین نے شروع کیے ہیں لیکن ابھی جمع نہیں کیے۔';
+$lang['viewuserpending-tooltip'] = 'جمع شدہ تعاون تلاش کریں جو جائزے کے انتظار میں ہیں۔';
+$lang['viewcontributedps-tooltip'] = 'جمع کرانے سے پہلے اپنے مسودات پر واپس جائیں اور انہیں مکمل کریں۔';
+$lang['viewdeletedresources-tooltip'] = 'ایسے وسائل تلاش کریں جو حذف شدہ حالت میں منتقل کیے جا چکے ہیں۔';
+$lang['viewduplicates-tooltip'] = 'ایسے وسائل تلاش کریں جن کی اصل فائلوں کے چیکسَم مماثل ہیں۔';
+$lang['viewuncollectedresources-tooltip'] = 'ایسے وسائل تلاش کریں جو کسی بھی مجموعے سے تعلق نہیں رکھتے۔';
+$lang['team_resource_non_ingested_search-tooltip'] = 'ایسے وسائل تلاش کریں جن کی اصل فائلیں فائل اسٹور کے باہر محفوظ ہیں۔';
+
+$lang['contribution_status-2_description'] = 'اپ لوڈز تلاش کریں جنہیں آپ جمع کرانے کی تیاری مکمل کر سکتے ہیں۔';
+$lang['contribution_status-1_description'] = 'اپنی جمع کرائی گئی اشیاء چیک کریں جو جائزہ کے انتظار میں ہیں۔';
+$lang['contribution_status0_description'] = 'وہ وسائل دیکھیں جو آپ نے فراہم کیے ہیں اور اب فعال ہیں۔';
+$lang['contribution_status1_description'] = 'دیکھیں کہ آپ کی کون سی شراکتیں آرکائیو کے انتظار میں ہیں۔';
+$lang['contribution_status2_description'] = 'اپنی وہ شراکتیں تلاش کریں جو آرکائیو میں منتقل کی گئی ہیں۔';
+$lang['contribution_status3_description'] = 'دیکھیں کہ آپ کی کون سی شراکتیں حذف شدہ کے طور پر نشان زد کی گئی ہیں۔';
+$lang['contribution_status_description'] = 'وہ وسائل تلاش کریں جو آپ نے فراہم کیے ہیں اور جو اس وقت "%workflow_state_name" حالت میں ہیں۔';
+$lang['transform_tool_crop'] = 'کٹائی کریں';
+$lang['transform_tool_rotate'] = 'گھمائیں';
+$lang['transform_tool_flip_horizontal'] = 'افقی طور پر پلٹائیں';
+$lang['transform_tool_flip_vertical'] = 'عمودی طور پر پلٹائیں';
+$lang['transform_tool_adjustments'] = 'ترمیمات';
+
+$lang['contactsheetintrotext_no_preview'] = 'اپنی رابطہ شیٹ کی ترتیبات منتخب کریں، پھر PDF ڈاؤن لوڈ کرنے کے لیے "بنائیں" منتخب کریں۔';
+$lang['search_notifications_introtext'] = 'اپنی محفوظ شدہ تلاشوں کو کنٹرول کرنے کے لیے اس صفحے کا استعمال کریں۔ منتظمین تمام صارفین کے لیے مانی گئی تلاشوں کو کنٹرول کر سکتے ہیں۔';
+
+$lang['plugins-confirm-uninstall'] = 'کیا آپ واقعی %plugin پلگ ان کو ان انسٹال کرنا چاہتے ہیں؟';
+
+$lang['new-item'] = 'نیا';
+$lang['report_create_new'] = 'نیا رپورٹ بنائیں';
+
+$lang['message_open_failed'] = 'پیغام کھولنے میں ناکام۔ براہ کرم دوبارہ کوشش کریں۔';
+$lang['watched_search_most_recent'] = 'تازہ ترین وسیلہ';
+$lang['watched_search_recent'] = 'حالیہ %d وسائل';
+$lang['watched_search_map_area'] = 'نقشے کا علاقہ قریب %s';
+$lang['watched_search_invalid_map_area'] = 'غلط نقشے کا علاقہ';
+$lang['watched_search_select_area'] = 'نقشے کا نیا علاقہ منتخب کریں، پھر اپنی تبدیلیاں محفوظ کریں۔';
+$lang['watched_search_view_map'] = 'نقشے پر دیکھیں';
+$lang['watched_search_edit_map'] = 'نقشے کا نیا علاقہ منتخب کریں';
+$lang['watched_search_more'] = '+%d مزید';
+$lang['watched_search_unavailable_filter'] = 'دستیاب نہیں فلٹر';

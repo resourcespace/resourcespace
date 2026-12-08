@@ -26,6 +26,7 @@ if (getval('updatemetadata', '') !== '' && enforcePostRequest(true)) {
         ajax_send_response(200, ajax_response_ok(ajax_build_message($returntext)));
     }
 } elseif ((getval('submit', '') != '' || getval('save', '') != '') && enforcePostRequest(false)) {
+    plugin_setup_autosave_begin($plugin_name);
     $simplesaml['simplesaml_site_block'] = getval('simplesaml_site_block', '');
     $simplesaml['simplesaml_login'] = getval('simplesaml_login', '');
     $simplesaml['simplesaml_allow_public_shares'] = getval('simplesaml_allow_public_shares', '');
@@ -66,29 +67,22 @@ if (getval('updatemetadata', '') !== '' && enforcePostRequest(true)) {
         $simplesaml['simplesaml_rsconfig'] = getval('simplesaml_rsconfig', 1, true);
     }
 
-    $samlgroups = $_REQUEST['samlgroup'];
-    $rsgroups = $_REQUEST['rsgroup'];
-    $priority = $_REQUEST['priority'];
-
-    if (count($samlgroups) > 0) {
-        $simplesaml_groupmap = array();
-        $mappingcount = 0;
-    }
-
-    for ($i = 0; $i < count($samlgroups); $i++) {
-        if ($samlgroups[$i] <> '' && $rsgroups[$i] <> '' && is_numeric($rsgroups[$i])) {
-            $simplesaml_groupmap[$mappingcount] = array();
-            $simplesaml_groupmap[$mappingcount]["samlgroup"] = $samlgroups[$i];
-            $simplesaml_groupmap[$mappingcount]["rsgroup"] = $rsgroups[$i];
-            if (isset($priority[$i])) {
-                $simplesaml_groupmap[$mappingcount]["priority"] = $priority[$i];
-            }
-            $mappingcount++;
+    $samlgroups = getval('samlgroup', [], false, 'is_array');
+    $rsgroups = getval('rsgroup', [], false, 'is_array');
+    $priority = getval('priority', [], false, 'is_array');
+    $simplesaml['simplesaml_groupmap'] = [];
+    foreach ($samlgroups as $i => $group) {
+        if (is_string($group) && $group !== '' && is_int_loose($rsgroups[$i] ?? '')) {
+            $simplesaml['simplesaml_groupmap'][] = [
+                'samlgroup' => $group,
+                'rsgroup' => $rsgroups[$i],
+                'priority' => is_numeric($priority[$i] ?? '') ? $priority[$i] : '',
+            ];
         }
     }
 
-    $simplesaml["simplesaml_groupmap"] = $simplesaml_groupmap;
     set_plugin_config("simplesaml", $simplesaml);
+    plugin_setup_autosave_finish($plugin_name);
     include_plugin_config($plugin_name, base64_encode(serialize($simplesaml)));
 
     if (getval('submit', '') != '') {
@@ -116,27 +110,11 @@ foreach (
     }
 }
 
-$links_trail = array(
-    array(
-        'title' => $lang["systemsetup"],
-        'href'  => "{$baseurl_short}pages/admin/admin_home.php"
-    ),
-    array(
-        'title' => $lang["pluginmanager"],
-        'href'  => "{$baseurl_short}pages/team/team_plugins.php"
-    ),
-    array(
-        'title' => $lang['simplesaml_configuration'],
-        'help'  => 'plugins/simplesaml'
-    ),
-);
 include '../../../include/header.php';
+render_plugin_setup_header($lang['simplesaml_configuration'], help: 'plugins/simplesaml');
 ?>
-<div class="BasicsBox"> 
-    <h1><?php echo escape($lang['simplesaml_configuration']); ?></h1>
+<div class="main-content BasicsBox plugin-setup-content">
 <?php
-renderBreadcrumbs($links_trail);
-
 if ($simplesaml_use_www) {
     render_top_page_error_style($lang['simplesaml_use_www_error']);
 }
@@ -218,7 +196,7 @@ config_boolean_field("simplesaml_check_idp_cert_expiry", $lang['simplesaml_check
         <label for='lastmetadataupdate'><?php echo escape($lang["lastupdated"]); ?></label>
         <div id='lastmetadataupdate' class='Fixed'><?php echo escape($lastupdatetext); ?></div>
         <input 
-            type='submit' 
+            type='button'
             id='updatemetadata'
             name='updatemetadata'
             onclick='updateMetadata();return false;'
@@ -266,12 +244,18 @@ jQuery(document).ready(function() {
     jQuery("#simplesaml_rsconfig").change(function(event) {
         showhidesamlconfigs(jQuery(this).val());
     });
-    jQuery("#simplesaml_metadata_url").change(function(event) {
-        savefirsttext = '<?php echo escape($lang['error_savefirst']); ?>';
-        jQuery('#updatemetadata').attr('onclick','styledalert(errortext, savefirsttext);return false;')
+    const form = document.getElementById('simplesaml_setup_form');
+    form.addEventListener('PluginSetupAutosavePending', () => {
+        form.elements.updatemetadata.disabled = true;
     });
-
-    
+    form.addEventListener('PluginSetupAutosaveComplete', event => {
+        const password = form.elements.set_simplesaml_admin_password;
+        if (password && password.value === event.detail.get(password.name)) {
+            password.value = '';
+        }
+        form.elements.updatemetadata.disabled = form.elements.simplesaml_metadata_url.value
+            !== event.detail.get('simplesaml_metadata_url');
+    });
 });
 
 function updateMetadata()
@@ -311,7 +295,7 @@ function updateMetadata()
 
 
 <?php
-config_text_input('set_simplesaml_admin_password', $lang['simplesaml_admin_password_reset'], '');
+config_text_input('set_simplesaml_admin_password', $lang['simplesaml_admin_password_reset'], '', true);
 ?>
 <div class='Question' id='sp_config_links'>
     <div class='Fixed'>
@@ -424,11 +408,11 @@ for ($i = 0; $i < count($simplesaml_groupmap) + 1; $i++) {
 <a onclick='addGroupMapRow()'><?php echo escape($lang['simplesaml_addrow']); ?></a>
 </div>
 
-<div class="Question">  
-<label for="submit"></label>
-<input type="submit" name="save" id="save" value="<?php echo escape($lang['plugins-saveconfig']); ?>">
-<input type="submit" name="submit" id="submit" value="<?php echo escape($lang['plugins-saveandexit']); ?>">
-</div><div class="clearerleft"></div>
+<?php render_plugin_setup_autosave($plugin_name, 'simplesaml_setup_form'); ?>
+<noscript>
+    <input type="submit" name="save" value="<?php echo escape($lang['plugins-saveconfig']); ?>">
+    <input type="submit" name="submit" value="<?php echo escape($lang['plugins-saveandexit']); ?>">
+</noscript>
 
 </form>
 </div>  

@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Postavljanje dodatka za odabir forma
 
 $lang["format_chooser_blocked_inputs"] = '<p>Sljedeći formati nisu podržani za unos: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Sljedeći formati nisu podržani za ispis: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Molimo da direktno uredite config.php za promjenu postavki profila boja.';

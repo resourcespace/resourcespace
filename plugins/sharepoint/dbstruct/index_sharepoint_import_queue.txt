@@ -1,0 +1,5 @@
+sharepoint_import_queue,0,rule_item,1,rule_id,A,0,,,YES,BTREE,,,YES,
+sharepoint_import_queue,0,rule_item,2,item_id,A,0,,,YES,BTREE,,,YES,
+sharepoint_import_queue,1,due_items,1,rule_id,A,0,,,YES,BTREE,,,YES,
+sharepoint_import_queue,1,due_items,2,kind,A,0,,,YES,BTREE,,,YES,
+sharepoint_import_queue,1,due_items,3,next_attempt,A,0,,,YES,BTREE,,,YES,

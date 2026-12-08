@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'OpenAI/Ollama metadata behandling';
 $lang["openai_gpt_intro"] = 'Lägger till metadata som genereras genom att skicka befintliga data eller en resursförhandsgranskningsbild till OpenAI API (eller kompatibelt, såsom Ollama) med en anpassningsbar prompt. Se <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI-dokumentationen</a> för mer detaljerad information.';
 $lang["property-openai_gpt_prompt"] = 'AI Bearbetningsprompt';
 $lang["property-openai_gpt_input_field"] = 'AI Bearbetning Inmatning';
-$lang["openai_gpt_model"] = 'OpenAI-modell att använda (t.ex. \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI-modell att använda (t.ex. \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Bearbeta befintliga AI-fält';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Ollama slutpunkt att använda (t.ex. http://[IP]:114
 
 $lang['openai_gpt_image_search'] = 'Använd avancerad OpenAI-bildsökning';
 $lang['openai_gpt_image_search_help'] = 'När AI bearbetar förhandsgranskningsbilden söker OpenAI på webben efter matchande bilder. Dessa träffar ger kontext som hjälper till att identifiera specifika platser, landmärken och produkter mer exakt. Ett offlinejobb fyller i detta fält efter uppladdning, så metadata visas inte omedelbart. Bearbetning kräver offlinejobbkö och dess schemalagda arbetare.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'För OpenAI kommer [model] att användas eftersom den konfigurerade modellen är tom.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Den konfigurerade OpenAI-modellen måste vara text. För OpenAI kommer [model] att användas tills det är korrigerat.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'För OpenAI kommer [model] att användas eftersom den konfigurerade modellen är föråldrad.';
+$lang['openai_gpt_model_invalid_override'] = 'Överskrivningen av OpenAI-modellen är ogiltig eller tom och har ignorerats. För OpenAI kommer [model] att användas.';

@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'معالجة بيانات التعريف OpenAI/Oll
 $lang["openai_gpt_intro"] = 'يضيف بيانات التعريف التي تم إنشاؤها عن طريق تمرير البيانات الموجودة أو صورة معاينة المورد إلى واجهة برمجة تطبيقات OpenAI (أو المتوافقة، مثل Ollama) مع مطالبة قابلة للتخصيص. راجع <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>وثائق OpenAI</a> لمزيد من المعلومات التفصيلية.';
 $lang["property-openai_gpt_prompt"] = 'موجه معالجة الذكاء الاصطناعي';
 $lang["property-openai_gpt_input_field"] = 'إدخال معالجة الذكاء الاصطناعي';
-$lang["openai_gpt_model"] = 'نموذج OpenAI للاستخدام (مثل \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'نموذج OpenAI للاستخدام (مثل \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'معالجة حقول الذكاء الاصطناعي الحالية';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Ollama endpoint للاستخدام (مثل http://[I
 
 $lang['openai_gpt_image_search'] = 'استخدم بحث الصور المتقدم من OpenAI';
 $lang['openai_gpt_image_search_help'] = 'عندما يكون الإدخال الذي يعالجه الذكاء الاصطناعي هو صورة المعاينة، يبحث OpenAI على الويب عن صور مطابقة. توفر هذه التطابقات سياقًا يساعد في تحديد أماكن ومعالم ومنتجات معينة بدقة أكبر. يتم ملء هذا الحقل بواسطة مهمة غير متصلة بعد التحميل، لذا لن تظهر البيانات الوصفية على الفور. تتطلب المعالجة قائمة انتظار المهام غير المتصلة والعامل المجدول الخاص بها.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'بالنسبة لـ OpenAI، سيتم استخدام [model] لأن النموذج المُكوَّن فارغ.';
+$lang['openai_gpt_model_fallback_invalid'] = 'يجب أن يكون نموذج OpenAI المُكوَّن نصيًا. بالنسبة لـ OpenAI، سيتم استخدام [model] حتى يتم تصحيحه.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'بالنسبة لـ OpenAI، سيتم استخدام [model] لأن النموذج المُكوَّن مهجور.';
+$lang['openai_gpt_model_invalid_override'] = 'تجاوز نموذج OpenAI غير صالح أو فارغ وتم تجاهله. بالنسبة لـ OpenAI، سيتم استخدام [model].';

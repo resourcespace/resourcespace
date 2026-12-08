@@ -7,7 +7,7 @@ if (!acl_can_manage_tabs()) {
 }
 
 // [Sorting functionality]
-$tab_orderby = getval('tab_orderby', 'ref');
+$tab_orderby = getval('tab_orderby', 'order_by');
 $tab_sort = (strtoupper(getval('tab_sort', 'ASC')) === 'DESC') ? 'DESC' : 'ASC';
 
 // [URL]
@@ -29,49 +29,16 @@ if ($new_tab_name !== '' && enforcePostRequest(false)) {
     $admin_tabs_management_error = "{$lang['error_fail_save']} -- $new_tab_name";
 }
 
-// [Paging functionality]
-$per_page = (int) getval('per_page', get_per_page_cookie(), true);
-$list_display_array[] = $default_perpage_list;
-$list_display_array[] = $default_perpage;
-if ($per_page === 99999) {
-    // all results option - see render_table()
-    $list_display_array['all'] = 99999;
-    $allow_reorder = true;
-
-    // When viewing all, switch to order by the "order_by" column since we also enabled re-ordering
-    $tab_orderby = 'order_by';
-    $tab_sort = 'ASC';
-    $request_params = [];
-    $admin_tabs_management_page_url = generateURL($admin_tabs_management_page, $request_params);
-}
-$list_display_array = array_unique($list_display_array);
-natsort($list_display_array);
-$per_page = in_array($per_page, $list_display_array) ? $per_page : $default_perpage;
-set_per_page_cookie($per_page);
-$offset = (int) getval('offset', 0, true);
 $tab_records = get_tabs_with_usage_count([
     'order_by' => [$tab_orderby, $tab_sort],
-    'limit' => ['per_page' => $per_page, 'offset' => $offset],
+    'limit' => ['per_page' => -1, 'offset' => 0],
 ]);
-
-$tabsfound = count($tab_records["data"]) > 0;
-if (!$tabsfound) {
-    // No results, go to last page
-    $offset     = floor(($tab_records['total'] - 1) / $per_page) * $per_page;
-    $tab_records = get_tabs_with_usage_count([
-        'order_by' => [$tab_orderby, $tab_sort],
-        'limit' => ['per_page' => $per_page, 'offset' => $offset],
-    ]);
-}
-
-$totalpages = ceil($tab_records['total'] / $per_page);
-$curpage = floor($offset / $per_page) + 1;
 
 $table_info = [
     'class' => 'SystemTabs',
     'headers' => [
         'reorder_handle' => ['name' => '', 'sortable' => false, 'html' => true],
-        'ref' => ['name' => $lang['property-reference'], 'sortable' => !isset($allow_reorder)],
+        'ref' => ['name' => $lang['property-reference'], 'sortable' => true],
         'name' => ['name' => $lang['name'], 'sortable' => false, 'html' => true, 'width' => '50%'],
         'usage' => ['name' => $lang['usage'], 'sortable' => false],
         'tools' => ['name' => $lang['tools'], 'sortable' => false, 'width' => '20%']
@@ -84,17 +51,13 @@ $table_info = [
 
     'defaulturl' => $admin_tabs_management_page,
     'params' => $request_params,
-    'pager' => [
-        'current' => $curpage,
-        'total' => $totalpages,
-        'per_page' => $per_page,
-    ],
-
     'data' => [],
 ];
 
 foreach ($tab_records['data'] as $tab_record) {
-    $tab_record['reorder_handle'] = isset($allow_reorder) ? '<i class="icon-arrow-down-up"></i>' : '';
+    $tab_record['reorder_handle'] = $tab_orderby === 'order_by' && $tab_sort === 'ASC'
+        ? '<i class="icon-arrow-down-up"></i>'
+        : '';
     $tab_record['name'] = sprintf(
         '<span>%s</span><input name="tab_name_inline_edit_%s" type="text" class="DisplayNone" value="%s">',
         escape(i18n_get_translated($tab_record['name'])),
@@ -154,23 +117,16 @@ foreach ($tab_records['data'] as $tab_record) {
 include '../../include/header.php';
 ?>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["system_tabs"]); ?></h1>
-
-    <?php
-    render_top_page_error_style($admin_tabs_management_error ?? '');
-    renderBreadcrumbs([
+<?php
+render_admin_page_header($lang["system_tabs"], [
         ['title' => $lang['systemsetup'], 'href' => "{$baseurl_short}pages/admin/admin_home.php"],
-        ['title' => $lang['system_tabs']],
-    ]); ?>
-    <p>
-        <?php
-        echo escape($lang['manage_tabs_instructions']);
-        render_help_link('systemadmin/manage-tabs');
-        ?>
-    </p>
+        ['title' => $lang['system_tabs'], 'help' => 'systemadmin/manage-tabs'],
+    ], description: $lang['manage_tabs_instructions']);
+?>
+<div class="main-content BasicsBox">
+    <?php render_top_page_error_style($admin_tabs_management_error ?? ''); ?>
 
-    <?php render_table($table_info); ?>
+    <?php render_table($table_info, $lang['no_results_found']); ?>
 
     <!-- Create new tab form -->
     <form method="post" action="<?php echo $admin_tabs_management_page_url; ?>" onsubmit="return CentralSpacePost(this, false);">

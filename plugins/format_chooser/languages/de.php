@@ -23,3 +23,4 @@ $lang["page-title_format_chooser_setup"] = 'Format-Wähler-Plugin einrichten';
 
 $lang["format_chooser_blocked_inputs"] = '<p>Die folgenden Formate werden für die Eingabe nicht unterstützt: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Die folgenden Formate werden für die Ausgabe nicht unterstützt: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Bitte konsultieren Sie direkt die config.php, um die Farbeinstellungen des Profils zu ändern.';

@@ -2279,7 +2279,6 @@ $lang['report_average'] = 'المتوسط اليومي';
 $lang['report_maximum'] = 'الحد الأقصى';
 $lang['report_name'] = 'اسم التقرير';
 $lang['report_please_enter_name'] = 'يرجى إدخال اسم التقرير لحفظ هذا التقرير.';
-$lang['report_create_new'] = 'إنشاء تقرير جديد.';
 $lang['report_filter_to_collection'] = 'تضمين الموارد فقط داخل مجموعة';
 $lang['report_all_resources'] = 'عدم تصفية المجموعة';
 $lang['report_no_matching_activity_types'] = 'لم يكن نوع النشاط المحدد مناسبًا لتصفية المجموعة. يرجى اختيار نوع نشاط آخر أو إلغاء تحديد المجموعة.';
@@ -3730,7 +3729,6 @@ $lang["page-title_propose_changes_propose_changes"] = 'اقترح تغييرات
 
 $lang["search_notifications_watch_this_search"]='شاهد هذا البحث';
 $lang["search_notifications_watched_searches"]='عمليات البحث المراقبة';
-$lang["search_notifications_introtext"]='استخدم هذه الصفحة للتحكم في عمليات البحث المحفوظة الخاصة بك.<br /><br />يمكن للمسؤولين التحكم في عمليات البحث المراقبة لجميع المستخدمين.';
 $lang["search_notifications_no_watched_searches"]='لم يتم العثور على عمليات بحث مراقبة';
 $lang["search_notifications_show_for_all_users"]='عرض البحث المشاهد لجميع المستخدمين';
 $lang["search_notifications_config_heading"]='إعدادات إشعارات البحث';
@@ -3977,3 +3975,52 @@ $lang['contact_sheet_force_watermarks'] = 'استخدم معاينات بعلا�
 $lang['contact_sheet_force_watermark_option'] = 'دع المستخدمين يختارون ما إذا كانوا يريدون معاينات بعلامة مائية';
 $lang['search_all_settings'] = 'ابحث في جميع الإعدادات';
 $lang['manage_workflow_states_and_actions'] = 'إدارة حالات وإجراءات سير العمل';
+
+$lang['select_user_suggestion'] = 'اختر مستخدمًا من الاقتراحات.';
+$lang['addresource-tooltip'] = 'ابدأ سجل مورد بإدخال بياناته الوصفية دون رفع ملف.';
+$lang['addresourcebatchbrowser-tooltip'] = 'اختر ملفات من جهازك وارفعها كمصادر جديدة.';
+$lang['replaceresourcebatch-tooltip'] = 'ارفع ملفات بديلة لعدة موارد موجودة دفعة واحدة.';
+$lang['copyresource-tooltip'] = 'أدخل معرف المورد لإنشاء نسخة من ذلك السجل.';
+$lang['viewuserpendingsubmission-tooltip'] = 'ابحث عن المساهمات التي بدأها المستخدمون ولم يقدموا بعد.';
+$lang['viewuserpending-tooltip'] = 'ابحث عن المساهمات المقدمة التي تنتظر المراجعة.';
+$lang['viewcontributedps-tooltip'] = 'ارجع إلى مسوداتك الخاصة لإنهائها قبل التقديم.';
+$lang['viewdeletedresources-tooltip'] = 'ابحث عن الموارد التي تم نقلها إلى حالة الحذف.';
+$lang['viewduplicates-tooltip'] = 'ابحث عن الموارد التي تحتوي ملفاتها الأصلية على مجموعات تحقق متطابقة.';
+$lang['viewuncollectedresources-tooltip'] = 'ابحث عن الموارد التي لا تنتمي إلى أي مجموعة.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'ابحث عن الموارد التي تخزن ملفاتها الأصلية خارج مخزن الملفات.';
+$lang['managearchiveresources-tooltip'] = 'ابحث في الأرشيف، أضف سجلًا أو راجع الموارد التي تنتظر الأرشفة.';
+$lang['managerelatedkeywords-tooltip'] = 'اربط المصطلحات ذات الصلة ليتمكن المستخدمون من اكتشافها عند البحث.';
+$lang['no_requests_to_display'] = 'لا توجد طلبات للعرض';
+$lang['new_job'] = 'مهمة جديدة';
+
+$lang['contribution_status-2_description'] = 'اعثر على التحميلات التي يمكنك الانتهاء من إعدادها للتقديم.';
+$lang['contribution_status-1_description'] = 'تحقق من الطلبات التي تنتظر مراجعتك.';
+$lang['contribution_status0_description'] = 'تصفح الموارد التي ساهمت بها والتي أصبحت نشطة الآن.';
+$lang['contribution_status1_description'] = 'شاهد أي من مساهماتك تنتظر الأرشفة.';
+$lang['contribution_status2_description'] = 'اعثر على مساهماتك التي تم نقلها إلى الأرشيف.';
+$lang['contribution_status3_description'] = 'شاهد أي من مساهماتك تم وضع علامة عليها كمحذوفة.';
+$lang['contribution_status_description'] = 'اعثر على الموارد التي ساهمت بها والتي هي حالياً في حالة "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'اقتطاع';
+$lang['transform_tool_rotate'] = 'تدوير';
+$lang['transform_tool_flip_horizontal'] = 'انعكاس أفقي';
+$lang['transform_tool_flip_vertical'] = 'انعكاس عمودي';
+$lang['transform_tool_adjustments'] = 'تعديلات';
+
+$lang['contactsheetintrotext_no_preview'] = 'اختر إعدادات ورقة الاتصال الخاصة بك، ثم حدد "إنشاء" لتنزيل ملف PDF.';
+$lang['search_notifications_introtext'] = 'استخدم هذه الصفحة للتحكم في عمليات البحث المحفوظة الخاصة بك. يمكن للمسؤولين التحكم في عمليات البحث المراقبة لجميع المستخدمين.';
+
+$lang['plugins-confirm-uninstall'] = 'هل أنت متأكد أنك تريد إلغاء تثبيت الإضافة %plugin؟';
+
+$lang['new-item'] = 'جديد';
+$lang['report_create_new'] = 'إنشاء تقرير جديد';
+
+$lang['message_open_failed'] = 'غير قادر على فتح الرسالة. يرجى المحاولة مرة أخرى.';
+$lang['watched_search_most_recent'] = 'المورد الأحدث';
+$lang['watched_search_recent'] = '%d موارد حديثة';
+$lang['watched_search_map_area'] = 'منطقة الخريطة بالقرب من %s';
+$lang['watched_search_invalid_map_area'] = 'منطقة خريطة غير صالحة';
+$lang['watched_search_select_area'] = 'اختر منطقة خريطة جديدة، ثم احفظ التغييرات.';
+$lang['watched_search_view_map'] = 'عرض على الخريطة';
+$lang['watched_search_edit_map'] = 'اختر منطقة خريطة جديدة';
+$lang['watched_search_more'] = '+%d المزيد';
+$lang['watched_search_unavailable_filter'] = 'مرشح غير متوفر';

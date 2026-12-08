@@ -12,24 +12,6 @@ $museumplus_modules_config = plugin_decode_complex_configs($museumplus_modules_s
 
 $plugin_name = 'museumplus';
 $plugin_yaml = get_plugin_yaml($plugin_name, false);
-$breadcrumbs = array(
-    array(
-        'title' => $lang["systemsetup"],
-        'href'  => "{$baseurl_short}pages/admin/admin_home.php"
-    ),
-    array(
-        'title' => $lang["pluginmanager"],
-        'href'  => "{$baseurl_short}pages/team/team_plugins.php"
-    ),
-    array(
-        'title' => $lang['museumplus_configuration'],
-        'href'  => $baseurl . '/' . $plugin_yaml['config_url']
-    ),
-    array(
-        'title' => $lang['museumplus_module_setup'],
-    ),
-);
-
 $id = getval('id', 0, true);
 $action = getval('action', '');
 
@@ -42,6 +24,7 @@ $field_mappings = getval('field_mappings', [], false, 'is_array');
 
 if(getval('save', '') !== '' && enforcePostRequest(false))
     {
+    plugin_setup_autosave_begin($plugin_name);
     if($id == 0)
         {
         $new_id = 1;
@@ -65,6 +48,7 @@ if(getval('save', '') !== '' && enforcePostRequest(false))
     );
 
     mplus_save_module_config($museumplus_modules_config);
+    plugin_setup_autosave_finish($plugin_name);
     }
 elseif($action == 'delete' && $id > 0 && enforcePostRequest(false))
     {
@@ -103,11 +87,13 @@ $form_action = generateURL(
 $rtfs = ps_query('SELECT * FROM resource_type_field ORDER BY title, name', [],'schema');
 
 include '../../../include/header.php';
+render_plugin_setup_header(
+    $lang['museumplus_module_setup'],
+    [['title' => $lang['museumplus_configuration'], 'href' => $baseurl . '/' . $plugin_yaml['config_url']]]
+);
 ?>
-<div class="BasicsBox">
-<h1><?php echo escape($lang['museumplus_module_setup']); ?></h1>
+<div class="main-content BasicsBox plugin-setup-content">
 <?php
-renderBreadcrumbs($breadcrumbs);
 if(isset($error))
     {
     render_top_page_error_style($error);
@@ -191,11 +177,18 @@ if(isset($error))
             </table><!-- end of MplusModuleFieldsMappingTable -->
             <div class="clearerleft"></div>
         </div>
+        <?php if ($id > 0 && isset($museumplus_modules_config[$id])) {
+            render_plugin_setup_autosave($plugin_name, 'MplusModuleConfigForm');
+            echo '<noscript>';
+        } ?>
         <div class="QuestionSubmit">
             <input type="submit" name="save" value="<?php echo escape($lang["save"]); ?>">
         </div>
+        <?php if ($id > 0 && isset($museumplus_modules_config[$id])) {
+            echo '</noscript>';
+        } ?>
     </form>  <!-- end of MplusModuleConfigForm -->
-</div> <!-- end of BasicBox -->
+</div>
 <script>
 function museumplus_add_new_field_mapping(element)
     {
@@ -230,6 +223,10 @@ function museumplus_delete_field_mapping(element)
     var record = jQuery(button).closest('tr');
     record.remove();
     museumplus_reindex_table();
+    const form = document.getElementById('MplusModuleConfigForm');
+    if (form.querySelector('[data-plugin-setup-form]')) {
+        form.requestSubmit();
+    }
     }
 
 // Re-index the 'name' attribute when adding/deleting mapping records

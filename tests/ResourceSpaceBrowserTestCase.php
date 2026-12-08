@@ -15,10 +15,7 @@ abstract class ResourceSpaceBrowserTestCase extends TestCase
     {
         parent::setUp();
 
-        $name = method_exists($this, 'getPrintableTestCaseMethodName')
-            ? $this->getPrintableTestCaseMethodName()
-            : $this->nameWithDataSet();
-        testLog('Running browser test: ' . $name);
+        logTestStart($this);
     }
 
     public function browserUrl(string $path): string

@@ -97,11 +97,7 @@ it('copies filter rules independently and removes their dependent rows', functio
         && ps_value('SELECT COUNT(*) value FROM filter_rule_node WHERE filter_rule = ?', ['i', $copy_rule], -1) == 0)->toBeTrue('Filter deletion left dependent records');
 });
 
-it('matches all, any or none of the configured search filter rules', function (
-    int $condition,
-    array $visible_indexes,
-    bool $exclude_sensitive = false,
-) use (&$fixtures): void {
+it('matches all, any or none of the configured search filter rules', function () use (&$fixtures): void {
     $id = generateRandomTestID(10);
     $classification = $fixtures->field('Filter classification', 0, FIELD_TYPE_CHECK_BOX_LIST);
     $department = $fixtures->field('Filter department', 0, FIELD_TYPE_CHECK_BOX_LIST);
@@ -109,17 +105,6 @@ it('matches all, any or none of the configured search filter rules', function (
     $sensitive = set_node(null, $classification, 'Sensitive', null, 20);
     $first_dept = set_node(null, $department, 'Communications', null, 10);
     $second_dept = set_node(null, $department, 'Outreach', null, 20);
-    $filter = save_filter(0, 'Search rules ' . $id, (string) $condition);
-    $group = $fixtures->group('Search filter group ' . $id, 's,g,f*');
-    $fixtures->onCleanup(static function () use ($filter, $group): void {
-        save_usergroup($group, ['search_filter_id' => 0]);
-        delete_filter($filter);
-    });
-    expect(save_filter_rule(0, $filter, [[RS_FILTER_NODE_IN, [$first_dept, $second_dept]]]))->toBeInt();
-    $rule = $exclude_sensitive ? [RS_FILTER_NODE_NOT_IN, [$sensitive]] : [RS_FILTER_NODE_IN, [$public]];
-    expect(save_filter_rule(0, $filter, [$rule]))->toBeInt();
-    expect(save_usergroup($group, ['search_filter_id' => $filter]))->not->toBeFalse();
-    $user = $fixtures->user('filtered_search_' . $id, $group);
     $term = 'searchrule' . $id;
     $resources = [];
     $errors = [];
@@ -132,15 +117,91 @@ it('matches all, any or none of the configured search filter rules', function (
         $resources[] = $resource;
     }
 
-    setup_user(get_user($user));
-    $visible = array_map(static fn (int $index): int => $resources[$index], $visible_indexes);
-    expect(array_column((array) do_search($term), 'ref'))->toEqualCanonicalizing($visible);
-})->with([
-    'all rules' => [RS_FILTER_ALL, [0]],
-    'any rule' => [RS_FILTER_ANY, [0, 1, 2, 3, 5]],
-    'no rules' => [RS_FILTER_NONE, [4]],
-    'all rules with a negative criterion' => [RS_FILTER_ALL, [0, 1], true],
-]);
+
+    $group_name = 'Search filter group ' . $id;
+    $group = $fixtures->group($group_name, 's,g,f*');
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'default_display' => 'thumbs']);
+    $admin = $server->signInFixtureUser($fixtures->user('filtercreator' . $id, 3));
+    $reader = $server->signInFixtureUser($fixtures->user('filtered' . $id, $group));
+    $manage = '/pages/admin/admin_filter_manage.php';
+    $form = $server->request($manage, headers: $admin);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="admin_filter_form"]');
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $name = 'Search rules ' . $id;
+    $created = $server->request($manage, $fields + ['filter_name' => $name], $admin);
+    $filter = (int) ps_value('SELECT ref AS value FROM filter WHERE name = ?', ['s', $name], 0);
+    expect($filter)->toBeGreaterThan(0);
+    $fixtures->onCleanup(static function () use ($filter, $group): void {
+        save_usergroup($group, ['search_filter_id' => 0]);
+        delete_filter($filter);
+    });
+    $edit = '/pages/admin/admin_filter_edit.php?filter=' . $filter;
+    expect($created['status'])->toBe(302)->and($created['headers']['location'])->toEndWith($edit);
+
+    $rule_url = '/pages/admin/ajax/admin_filter_rule_edit.php?filter=' . $filter . '&ref=';
+    $form = $server->request($rule_url . 'new', headers: $admin);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="filter_edit_form"]');
+    expect($fields)->toHaveKeys([$GLOBALS['CSRF_token_identifier'], 'filter_rule', 'filter_rule_data']);
+    foreach ([[$first_dept, $second_dept], [$public]] as $nodes) {
+        $fields['filter_rule_data'] = json_encode([[RS_FILTER_NODE_IN, $nodes]], JSON_THROW_ON_ERROR);
+        expect($server->request($edit, $fields, $admin)['status'])->toBe(200);
+    }
+    $rules = get_filter_rules($filter);
+    expect($rules)->toHaveCount(2);
+    $filter_list = $server->request($manage, headers: $admin);
+    $list_document = new DOMDocument();
+    $list_document->loadHTML($filter_list['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    expect((new DOMXPath($list_document))->evaluate("normalize-space(//tr[@id='field_sort_{$filter}']/td[3])"))
+        ->toBe('1');
+    $classification_rules = array_keys(array_filter($rules, static fn (array $rule): bool => $rule['nodes_on'] == [$public]));
+    expect($classification_rules)->toHaveCount(1);
+    $group_edit = '/pages/admin/admin_group_management_edit.php?ref=' . $group;
+    $form = $server->request($group_edit, headers: $admin);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="mainform"]');
+    $document = new DOMDocument();
+    $document->loadHTML($form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    expect((new DOMXPath($document))->evaluate("string(//select[@name='search_filter_id']/option[@value='{$filter}'])"))
+        ->toBe($name);
+    $assign = array_replace($fields, ['name' => $group_name, 'permissions' => 's,g,f*', 'search_filter_id' => $filter]);
+    expect($server->request($group_edit, $assign, $admin)['status'])->toBe(302)
+        ->and((int) get_usergroup($group)['search_filter_id'])->toBe($filter);
+
+    foreach (
+        [
+        [RS_FILTER_ALL, [0], false],
+        [RS_FILTER_ANY, [0, 1, 2, 3, 5], false],
+        [RS_FILTER_NONE, [4], false],
+        [RS_FILTER_ALL, [0, 1], true],
+        ] as [$condition, $visible_indexes, $exclude_sensitive]
+    ) {
+        if ($exclude_sensitive) {
+            $form = $server->request($rule_url . $classification_rules[0], headers: $admin);
+            $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="filter_edit_form"]');
+            $fields['filter_rule_data'] = json_encode([[RS_FILTER_NODE_NOT_IN, [$sensitive]]], JSON_THROW_ON_ERROR);
+            expect($server->request($edit, $fields, $admin)['status'])->toBe(200);
+        }
+        $form = $server->request($edit, headers: $admin);
+        $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="filter_edit_form"]');
+        $document->loadHTML($form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $option = "//select[@name='filter_condition']/option[@value='{$condition}']";
+        expect((new DOMXPath($document))->query($option)->length)->toBe(1);
+        $criteria = $server->request($edit, $fields + ['filter_name' => $name, 'filter_condition' => $condition], $admin);
+        expect($criteria['status'])->toBe(302)->and((int) get_filter($filter)['filter_condition'])->toBe($condition);
+
+        $page = $server->request('/pages/search.php?' . http_build_query(['search' => $term, 'display' => 'thumbs']), headers: $reader);
+        expect($page['status'])->toBe(200);
+        $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $cards = (new DOMXPath($document))->query('//*[@id="CentralSpace"]//*[starts-with(@id, "ResourceShell")]');
+        $visible = [];
+        foreach ($cards as $card) {
+            $visible[] = $card->getAttribute('id');
+        }
+        $expected = array_map(static fn (int $index): string => 'ResourceShell' . $resources[$index], $visible_indexes);
+        expect($visible)->toEqualCanonicalizing($expected);
+    }
+});
 
 it('migrates legacy edit filters and enforces the criteria and resource type permissions', function () use (&$fixtures): void {
     $suffix = generateRandomTestID(10);

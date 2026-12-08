@@ -17,7 +17,7 @@ $lang["openai_gpt_title"] = 'OpenAI/Ollama میٹاڈیٹا پروسیسنگ';
 $lang["openai_gpt_intro"] = 'موجودہ ڈیٹا یا ایک وسائل کے پیش نظارہ تصویر کو OpenAI API (یا ہم آہنگ، جیسے کہ Ollama) کے ساتھ ایک حسب ضرورت پرامپٹ کے ذریعے گزار کر تیار کردہ میٹا ڈیٹا شامل کرتا ہے۔ مزید تفصیلی معلومات کے لیے <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI دستاویزات</a> کا حوالہ دیں۔';
 $lang["property-openai_gpt_prompt"] = 'AI پروسیسنگ پرامپٹ';
 $lang["property-openai_gpt_input_field"] = 'AI پروسیسنگ ان پٹ';
-$lang["openai_gpt_model"] = 'OpenAI ماڈل استعمال کرنے کے لئے (مثال کے طور پر \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI ماڈل استعمال کرنے کے لئے (مثال کے طور پر \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'موجودہ AI فیلڈز کو پروسیس کریں';
@@ -45,3 +45,8 @@ $lang['plugin-openai_gpt-desc'] = 'مصنوعی ذہانت کا استعمال �
 
 $lang['openai_gpt_image_search'] = 'جدید OpenAI امیج سرچ استعمال کریں';
 $lang['openai_gpt_image_search_help'] = 'جب AI پروسیسنگ ان پٹ پریویو تصویر ہو، تو OpenAI ویب پر مماثل تصاویر تلاش کرتا ہے۔ یہ مماثلتیں مخصوص جگہوں، نشانیوں اور مصنوعات کی درست شناخت میں مدد دینے کے لیے سیاق و سباق فراہم کرتی ہیں۔ اپ لوڈ کے بعد ایک آف لائن کام یہ فیلڈ بھر دیتا ہے، اس لیے میٹا ڈیٹا فوری طور پر ظاہر نہیں ہوگا۔ پروسیسنگ کے لیے آف لائن کام کی قطار اور اس کا شیڈول شدہ ورکر ضروری ہے۔';
+
+$lang['openai_gpt_model_fallback_blank'] = 'OpenAI کے لیے، [model] استعمال کیا جائے گا کیونکہ ترتیب دیا گیا ماڈل خالی ہے۔';
+$lang['openai_gpt_model_fallback_invalid'] = 'ترتیب دیا گیا OpenAI ماڈل متن ہونا چاہیے۔ OpenAI کے لیے، [model] استعمال کیا جائے گا جب تک کہ اسے درست نہ کیا جائے۔';
+$lang['openai_gpt_model_fallback_deprecated'] = 'OpenAI کے لیے، [model] استعمال کیا جائے گا کیونکہ ترتیب دیا گیا ماڈل پرانا ہو چکا ہے۔';
+$lang['openai_gpt_model_invalid_override'] = 'OpenAI ماڈل اوور رائیڈ غلط یا خالی ہے اور نظر انداز کر دیا گیا ہے۔ OpenAI کے لیے، [model] استعمال کیا جائے گا۔';

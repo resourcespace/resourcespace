@@ -100,33 +100,25 @@ $url_params_edit = array(
     id="mainform"
     onSubmit="return CentralSpacePost(this, true);">
     <?php generateFormToken("mainform"); ?>
-    <div class="BasicsBox">
-        <h1><?php echo escape($lang["page-title_size_management_edit"]); ?></h1>
-        <?php
-        $links_trail = array(
-            array(
-                'title' => $lang["systemsetup"],
-                'href'  => $baseurl_short . "pages/admin/admin_home.php",
-                'menu' =>  true
-            ),
-            array(
-                'title' => $lang["page-title_size_management"],
-                'href'  => $baseurl_short . "pages/admin/admin_size_management.php?" . $url_params
-            ),
-            array(
-                'title' => $lang["page-title_size_management_edit"]
-            )
-        );
+    <?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["page-title_size_management"],
+        'href'  => $baseurl_short . "pages/admin/admin_size_management.php?" . $url_params
+    ),
+    array(
+        'title' => $lang["page-title_size_management_edit"],
+        'help' => 'systemadmin/manage_sizes',
+    )
+);
+render_admin_page_header($lang["page-title_size_management_edit"], $links_trail, description: $lang['page-subtitle_size_management_edit']);
+    ?>
+    <div class="main-content BasicsBox">
 
-        renderBreadcrumbs($links_trail);
-        ?>
-
-        <p>
-            <?php
-            echo escape($lang['page-subtitle_size_management_edit']);
-            render_help_link('systemadmin/manage_sizes');
-            ?>
-        </p>
 
         <input type="hidden" name="save" value="1">
 

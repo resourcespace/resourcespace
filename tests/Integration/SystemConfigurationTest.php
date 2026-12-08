@@ -82,7 +82,7 @@ it('reuses category paths when preparing and rebuilding a search column', functi
 
 it('saves system configuration through the admin form and applies typed overrides', function () use (&$fixtures): void {
     $booleans = [
-        'core_feature_embedvideo' => false,
+        'embedvideo' => false,
         'relate_on_upload' => false,
         'relate_on_upload_default' => false,
         'show_status_and_access_on_upload' => false,
@@ -203,8 +203,8 @@ it('saves system configuration through the admin form and applies typed override
             'count(//fieldset[@data-config-parent="user_account_auto_creation"][@disabled][@inert]//*[@id="user_account_auto_creation_usergroup"])'
         ))->toBe(1.0);
 
-    expect($section_page('Sharing')->evaluate('count(//input[@type="checkbox" and @id="core_feature_embedvideo"])'))->toBe(1.0)
-        ->and($xpath->evaluate('count(//input[@type="checkbox" and @id="core_feature_embedvideo"])'))->toBe(0.0);
+    expect($section_page('Sharing')->evaluate('count(//input[@type="checkbox" and @id="embedvideo"])'))->toBe(1.0)
+        ->and($xpath->evaluate('count(//input[@type="checkbox" and @id="embedvideo"])'))->toBe(0.0);
     $payload = static fn(string $name, string $value): array => [
         'ajax' => 'true',
         'autosave' => 'true',
@@ -218,7 +218,7 @@ it('saves system configuration through the admin form and applies typed override
             'allow_smart_collections', 'themes_in_my_collections' => 'Collection',
             'allow_account_request', 'user_account_auto_creation', 'registration_group_select', 'user_account_auto_creation_usergroup' => 'UserAccounts',
             'download_summary', 'download_usage', 'download_usage_email', 'usage_comment_blank' => 'Downloads',
-            'core_feature_embedvideo', 'core_feature_embedvideo_groups' => 'Sharing',
+            'embedvideo', 'embedvideo_groups' => 'Sharing',
             'resource_share_expire_never', 'external_share_view_as_internal', 'resource_share_expire_days', 'resource_share_expire_days_default' => 'Sharing',
             'searchbyday', 'list_view_status_column' => 'Search',
             'view_resource_collections', 'disable_geocoding' => 'ResourceView',
@@ -237,20 +237,20 @@ it('saves system configuration through the admin form and applies typed override
     $group_path = '/pages/admin/admin_group_config_edit.php?ref=' . $child_group;
     $group_page = static fn(): DOMXPath =>
         $rendered($server->request($group_path, headers: $admin_headers)['body']);
-    $selector = '//select[@id="core_feature_embedvideo"]/option[@selected]';
+    $selector = '//select[@id="embedvideo"]/option[@selected]';
     expect($group_page()->evaluate("string({$selector}/@value)"))->toBe('inherit')
-        ->and($group_page()->evaluate('count(//select[@id="core_feature_rse_workflow"])'))->toBe(0.0);
+        ->and($group_page()->evaluate('count(//select[@id="rse_workflow"])'))->toBe(0.0);
     $group_save = static fn(string $name, string $value): bool => json_decode(
         $server->request($group_path, $payload($name, $value) + $token, $admin_headers)['body'],
         true,
         flags: JSON_THROW_ON_ERROR
     )['success'];
-    expect($group_save('core_feature_rse_workflow', '0'))->toBeFalse()
-        ->and($group_save('core_feature_embedvideo', 'invalid'))->toBeFalse()
-        ->and($group_save('core_feature_embedvideo', '1'))->toBeTrue()
+    expect($group_save('rse_workflow', '0'))->toBeFalse()
+        ->and($group_save('embedvideo', 'invalid'))->toBeFalse()
+        ->and($group_save('embedvideo', '1'))->toBeTrue()
         ->and($group_page()->evaluate("string({$selector}/@value)"))->toBe('1')
-        ->and($group_save('core_feature_embedvideo', 'inherit'))->toBeTrue()
-        ->and(get_config_option(['usergroup' => $child_group], 'core_feature_embedvideo', $stored))->toBeFalse();
+        ->and($group_save('embedvideo', 'inherit'))->toBeTrue()
+        ->and(get_config_option(['usergroup' => $child_group], 'embedvideo', $stored))->toBeFalse();
 
     $save_usage_options = static function (
         array $options,
@@ -340,7 +340,7 @@ it('saves system configuration through the admin form and applies typed override
     $stored = null;
     expect(get_config_option([], 'searchbyday', $stored))->toBeFalse();
 
-    expect($save('core_feature_embedvideo_groups', '2147483647'))->toBeFalse()
+    expect($save('embedvideo_groups', '2147483647'))->toBeFalse()
         ->and($save('relate_on_upload_default', '1'))->toBeFalse()
         ->and($save('replace_resource_preserve_default', '1'))->toBeFalse()
         ->and($save('download_usage_email', '1'))->toBeFalse()

@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Configurar el complemento de selecci
 
 $lang["format_chooser_blocked_inputs"] = '<p>Los siguientes formatos no son compatibles para entrada: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Los siguientes formatos no son compatibles para salida: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Por favor, consulte directamente el archivo config.php para cambiar la configuración del perfil de color.';

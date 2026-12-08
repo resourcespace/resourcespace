@@ -18,3 +18,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'การนำเข้�
 
 $lang['plugin-csv_user_import-title'] = 'นำเข้าผู้ใช้ CSV';
 $lang['plugin-csv_user_import-desc'] = 'ให้ความสามารถในการนำเข้าผู้ใช้จำนวนมากโดยใช้ไฟล์ CSV ที่จัดรูปแบบไว้ล่วงหน้า';
+
+$lang['csv_user_import_repeated_identity'] = 'บรรทัดที่ [line] ซ้ำกับ [column] จากบรรทัดที่ [first]';

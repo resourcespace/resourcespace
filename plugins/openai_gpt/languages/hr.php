@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'Obrada metapodataka OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'Dodaje metapodatke generirane prosljeđivanjem postojećih podataka ili slike pregleda resursa OpenAI API-ju (ili kompatibilnom, kao što je Ollama) s prilagodljivim upitom. Pogledajte <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI dokumentaciju</a> za detaljnije informacije.';
 $lang["property-openai_gpt_prompt"] = 'AI Obrada Upita';
 $lang["property-openai_gpt_input_field"] = 'AI Obrada Ulaza';
-$lang["openai_gpt_model"] = 'OpenAI model za korištenje (npr. \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI model za korištenje (npr. \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Izvor';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Obradite postojeća AI polja';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Ollama krajnja točka za korištenje (npr. http://[I
 
 $lang['openai_gpt_image_search'] = 'Koristite napredno OpenAI pretraživanje slika';
 $lang['openai_gpt_image_search_help'] = 'Kada je AI ulaz za obradu pregledna slika, OpenAI pretražuje web za odgovarajućim slikama. Ti podudari pružaju kontekst koji pomaže u preciznijem prepoznavanju specifičnih mjesta, znamenitosti i proizvoda. Offline zadatak popunjava ovo polje nakon učitavanja, tako da metapodaci neće odmah biti vidljivi. Obrada zahtijeva red čekanja offline zadataka i njegovog zakazanog radnika.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Za OpenAI će se koristiti [model] jer je konfigurirani model prazan.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Konfigurirani OpenAI model mora biti tekst. Za OpenAI će se koristiti [model] dok se ne ispravi.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Za OpenAI će se koristiti [model] jer je konfigurirani model zastario.';
+$lang['openai_gpt_model_invalid_override'] = 'Override OpenAI modela je nevažeći ili prazan i zanemaren je. Za OpenAI će se koristiti [model].';

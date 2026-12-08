@@ -41,27 +41,26 @@ if (isset($condition) && getval("purge2", "") != "" && enforcePostRequest(false)
 }
 
 include "../../include/header.php";
+
+// Breadcrumbs links
+$links_trail = array(
+    array(
+        'title' => $lang["teamcentre"],
+        'href'  => $baseurl_short . "pages/team/team_home.php"
+    ),
+    array(
+        'title' => $lang["manageusers"],
+        'href'  => $baseurl_short . "pages/team/team_user.php"
+    ),
+    array(
+        'title' => $lang["purgeusers"],
+        'href'  => $baseurl_short . "pages/team/team_user_purge.php"
+    )
+);
+render_admin_page_header($lang['purgeusers'], $links_trail);
 ?>
-
-<div class="BasicsBox">
+<div class="main-content">
     <?php
-    // Breadcrumbs links
-    $links_trail = array(
-        array(
-            'title' => $lang["teamcentre"],
-            'href'  => $baseurl_short . "pages/team/team_home.php"
-        ),
-        array(
-            'title' => $lang["manageusers"],
-            'href'  => $baseurl_short . "pages/team/team_user.php"
-        ),
-        array(
-            'title' => $lang["purgeusers"],
-            'href'  => $baseurl_short . "pages/team/team_user_purge.php"
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
 
     if (isset($error)) { ?>
         <div class="FormError">!! <?php echo $error?> !!</div>

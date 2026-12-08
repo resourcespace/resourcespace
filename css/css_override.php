@@ -24,6 +24,10 @@ if (isset($user_pref_appearance) && !(isset($high_contrast_mode) && $high_contra
     }
     if ($user_pref_appearance == "dark" || $user_pref_appearance == "device") {
         ?>
+        .header-logo-dark-fallback {
+            filter: grayscale(1) invert(1);
+        }
+
         /* Core elements */
 
         :root {
@@ -102,9 +106,6 @@ if (isset($user_pref_appearance) && !(isset($high_contrast_mode) && $high_contra
         }
         h1, h2 {
             color: white;
-        }
-        #imagetool-toolbar table td {
-            background: unset;
         }
         /* Tables */
         .Listview {
@@ -247,6 +248,7 @@ if (isset($user_pref_appearance) && !(isset($high_contrast_mode) && $high_contra
         .MultiRTypeSelect {
             background-color: #545454;
         }
+        .config-title-row input[type="search"],
         input[type="text"], input[type="password"], input[type="number"], input[type="email"], textarea, select, .sp-replacer {
             background-color: #545454;
             color: white;
@@ -288,17 +290,12 @@ if (isset($user_pref_appearance) && !(isset($high_contrast_mode) && $high_contra
         .RecordPanel .item h3, .RecordPanel .itemNarrow h3, th {
             font-weight: 600;
         }
-        .Question.QuestionStickyRight,
-        .QuestionSubmit.QuestionSticky {
+        .Question.QuestionStickyRight {
             background-color: #262626;
         }
         .Question.QuestionStickyRight {
             border-left: unset; 
             box-shadow: -12px 0px 15px -12px black;
-        }
-        .QuestionSubmit.QuestionSticky {
-            border-top: unset;
-            box-shadow: 0 -12px 15px -12px black;
         }
         .FormHelpInner {
             color: #cbcbcb;
@@ -350,20 +347,6 @@ if (isset($user_pref_appearance) && !(isset($high_contrast_mode) && $high_contra
         #ProcessingBox{
             background-color: #404040;
             color: white;
-        }
-        /* Analytics */
-        .ReportSheet {
-            background-color: #262626;
-            border: none;
-            color: white;
-        }
-        .ReportSheet h2,
-        .ReportMetric,
-        .ReportSummary td {
-            color: white; 
-        }
-        .ReportSummary {
-            background-color: #262626;
         }
         /* Reports / Installation check */
         .InfoTable {
@@ -421,28 +404,6 @@ if (isset($user_pref_appearance) && !(isset($high_contrast_mode) && $high_contra
         }
         .context-menu-row:hover {
             background: #5a5a5a;
-        }
-        /* Quick message modal */
-        .messages-modal {
-            background: rgb(38, 38, 38);
-        }
-        .message-body {
-            background-color: rgb(38, 38, 38);
-        }
-        .message-username {
-            color: white;
-        }
-        .message:hover {
-            background: #333;
-        }
-        .message-text {
-            color: #bbb;
-        }
-        .message-divider {
-            background: rgb(84, 84, 84);
-        }
-        .message-age {
-            color: rgba(117, 117, 117, 1);
         }
         /* Leaflet maps */
         .leaflet-control-geocoder-form input {
@@ -664,6 +625,7 @@ if (isset($high_contrast_mode) && $high_contrast_mode) { ?>
     .ListviewTitleStyle a, .ListviewTitleStyle a:hover {
         color: white;
     }
+    .config-title-row input[type="search"],
     input[type="text"], input[type="password"], input[type="number"], input[type="email"],
     textarea, select, .sp-replacer {
         border: 1px solid black;
@@ -762,7 +724,7 @@ if (isset($high_contrast_mode) && $high_contrast_mode) { ?>
     .ui-dialog {
         padding: 0;
     }
-    .ui-widget.ui-button {
+    .ui-widget.ui-button, .ui-dialog-buttonpane button.ui-button {
         background: white;
         border: 1px solid black;
         color: black;

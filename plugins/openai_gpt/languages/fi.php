@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'OpenAI/Ollama metadatan käsittely';
 $lang["openai_gpt_intro"] = 'Lisää metatietoja, jotka on luotu siirtämällä olemassa olevia tietoja tai resurssin esikatselukuva OpenAI API:lle (tai yhteensopivalle, kuten Ollama) mukautettavan kehotteen avulla. Katso <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI-dokumentaatio</a> saadaksesi tarkempaa tietoa.';
 $lang["property-openai_gpt_prompt"] = 'AI-käsittelykehotus';
 $lang["property-openai_gpt_input_field"] = 'AI-käsittelyn syöte';
-$lang["openai_gpt_model"] = 'OpenAI-malli käytettäväksi (esim. \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI-malli käytettäväksi (esim. \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Käsittele olemassa olevia AI-kenttiä';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Ollama-päätepiste, jota käytetään (esim. http:/
 
 $lang['openai_gpt_image_search'] = 'Käytä kehittynyttä OpenAI-kuvahakua';
 $lang['openai_gpt_image_search_help'] = 'Kun tekoälyn käsittelysyötteenä on esikatselukuva, OpenAI etsii verkosta vastaavia kuvia. Nämä osumat tarjoavat kontekstia, joka auttaa tunnistamaan tarkemmin tiettyjä paikkoja, maamerkkejä ja tuotteita. Offline-tehtävä täyttää tämän kentän latauksen jälkeen, joten metatiedot eivät näy heti. Käsittely vaatii offline-tehtäväjonon ja sen ajoitetun työntekijän.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'OpenAI:lle käytetään mallia [model], koska määritetty malli on tyhjä.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Määritetyn OpenAI-mallin on oltava teksti. OpenAI:lle käytetään mallia [model], kunnes se korjataan.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'OpenAI:lle käytetään mallia [model], koska määritetty malli on vanhentunut.';
+$lang['openai_gpt_model_invalid_override'] = 'OpenAI-mallin ylikirjoitus on virheellinen tai tyhjä, ja se on ohitettu. OpenAI:lle käytetään mallia [model].';

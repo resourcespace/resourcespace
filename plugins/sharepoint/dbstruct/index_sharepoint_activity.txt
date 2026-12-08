@@ -1,0 +1,3 @@
+sharepoint_activity,1,rule_event,1,rule_id,A,0,,,,BTREE,,
+sharepoint_activity,1,rule_event,2,ref,A,0,,,,BTREE,,
+sharepoint_activity,1,event_date,1,created_at,A,0,,,,BTREE,,

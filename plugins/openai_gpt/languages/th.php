@@ -17,7 +17,7 @@ $lang["openai_gpt_title"] = 'การประมวลผลข้อมูล
 $lang["openai_gpt_intro"] = 'เพิ่มเมตาดาทาที่สร้างขึ้นโดยการส่งข้อมูลที่มีอยู่หรือภาพตัวอย่างของทรัพยากรไปยัง OpenAI API (หรือที่เข้ากันได้ เช่น Ollama) พร้อมกับพรอมต์ที่ปรับแต่งได้ ดูข้อมูลเพิ่มเติมได้ที่ <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>เอกสารประกอบของ OpenAI</a>';
 $lang["property-openai_gpt_prompt"] = 'คำสั่งการประมวลผล AI';
 $lang["property-openai_gpt_input_field"] = 'การประมวลผล AI ข้อมูลนำเข้า';
-$lang["openai_gpt_model"] = 'OpenAI model ที่จะใช้ (เช่น \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI model ที่จะใช้ (เช่น \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'ประมวลผลฟิลด์ AI ที่มีอยู่';
@@ -45,3 +45,8 @@ $lang['plugin-openai_gpt-desc'] = 'การประมวลผลอัตโ
 
 $lang['openai_gpt_image_search'] = 'ใช้การค้นหารูปภาพ OpenAI ขั้นสูง';
 $lang['openai_gpt_image_search_help'] = 'เมื่อ AI ประมวลผลภาพตัวอย่างเป็นข้อมูลเข้า OpenAI จะค้นหารูปภาพที่ตรงกันบนเว็บ การจับคู่เหล่านี้ให้บริบทที่ช่วยระบุสถานที่สำคัญและผลิตภัณฑ์ได้แม่นยำขึ้น งานออฟไลน์จะเติมข้อมูลในช่องนี้หลังจากอัปโหลด ดังนั้นข้อมูลเมตาจะไม่แสดงทันที การประมวลผลต้องใช้คิวงานออฟไลน์และผู้ปฏิบัติงานที่กำหนดเวลาไว้';
+
+$lang['openai_gpt_model_fallback_blank'] = 'สำหรับ OpenAI จะใช้ [model] เนื่องจากโมเดลที่ตั้งค่าไว้เป็นค่าว่าง';
+$lang['openai_gpt_model_fallback_invalid'] = 'โมเดล OpenAI ที่ตั้งค่าต้องเป็นข้อความ สำหรับ OpenAI จะใช้ [model] จนกว่าจะได้รับการแก้ไข';
+$lang['openai_gpt_model_fallback_deprecated'] = 'สำหรับ OpenAI จะใช้ [model] เนื่องจากโมเดลที่ตั้งค่าไว้เลิกใช้แล้ว';
+$lang['openai_gpt_model_invalid_override'] = 'การแทนที่โมเดล OpenAI ไม่ถูกต้องหรือว่างเปล่าและถูกละเว้น สำหรับ OpenAI จะใช้ [model]';

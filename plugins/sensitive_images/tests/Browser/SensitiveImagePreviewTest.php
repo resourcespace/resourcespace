@@ -52,13 +52,18 @@ it('blurs flagged thumbnails and reveals an unblurred preview in the lightbox', 
         set_plugin_config($plugin, ['sensitive_images_field' => $field, 'sensitive_images_blur_level' => 18]);
         $browser->openAndWaitFor($search, $flagged_card . ' img');
         $page->assertScript("getComputedStyle(document.querySelector('{$flagged_card} img')).filter", 'blur(18px)');
-        $view = generateURL($this->browserUrl('/pages/view.php'), ['ref' => $flagged]);
-        $browser->openAndWaitFor($view, '#previewimage');
+        $page->page()->locator($flagged_card . ' a.resource-card-image')->click([
+            'position' => ['x' => 10, 'y' => 10],
+            'noWaitAfter' => true,
+            'timeout' => 15_000,
+        ]);
+        $page->page()->locator('#previewimage')->waitFor(['state' => 'visible', 'timeout' => 15_000]);
         $page->assertScript("getComputedStyle(document.querySelector('#previewimage')).filter", 'blur(34px)')
             ->assertScript("getComputedStyle(document.querySelector('#previewimagewrapper'), '::before').content.includes('{$reason}')");
         $page->page()->locator('#previewimage')->click([
             'position' => ['x' => 10, 'y' => 10],
             'noWaitAfter' => true,
+            'timeout' => 15_000,
         ]);
         $image = '#lightbox .lb-image';
         $page->page()->locator($image)->waitFor(['state' => 'visible', 'timeout' => 15_000]);

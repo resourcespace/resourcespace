@@ -10,15 +10,13 @@ if (!checkperm("a")) {
 include "../include/header.php";
 ?>
 
-<div class="BasicsBox"> 
-    <h1><?php echo escape($lang["installationcheck"]);
-    render_help_link("systemadmin/install_overview");?></h1>
-    <?php
-    renderBreadcrumbs([
-        ['title' => $lang["systemsetup"], 'href'  => $baseurl_short . "pages/admin/admin_home.php", 'menu' => true],
-        ['title' => $lang["installationcheck"]]
-    ]);
-    ?>
+<?php
+render_admin_page_header($lang['installationcheck'], [
+    ['title' => $lang['systemsetup'], 'href' => $baseurl_short . 'pages/admin/admin_home.php'],
+    ['title' => $lang['installationcheck'], 'help' => 'systemadmin/install_overview'],
+]);
+?>
+<div class="main-content">
     <div class="installation-check-actions" role="group" aria-label="<?php echo escape($lang['installationcheck']); ?>">
         <a onclick="jQuery('#repeat-spinner').addClass('lucide--spin');return CentralSpaceLoad(this,true);"
            href="<?php echo escape(generateURL($baseurl_short . 'pages/check.php')); ?>">

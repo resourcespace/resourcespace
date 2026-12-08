@@ -17,7 +17,7 @@ $lang["openai_gpt_title"] = 'Обробка метаданих OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'Додає метадані, згенеровані шляхом передачі існуючих даних або зображення попереднього перегляду ресурсу до OpenAI API (або сумісного, такого як Ollama) з налаштовуваним запитом. Зверніться до <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>документації OpenAI</a> для отримання більш детальної інформації.';
 $lang["property-openai_gpt_prompt"] = 'Запит на обробку ШІ';
 $lang["property-openai_gpt_input_field"] = 'Обробка вхідних даних ШІ';
-$lang["openai_gpt_model"] = 'OpenAI модель для використання (наприклад, \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI модель для використання (наприклад, \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Обробити існуючі поля ШІ';
@@ -45,3 +45,8 @@ $lang['plugin-openai_gpt-desc'] = 'Автоматизована обробка �
 
 $lang['openai_gpt_image_search'] = 'Використовувати розширений пошук зображень OpenAI';
 $lang['openai_gpt_image_search_help'] = 'Коли вхідними даними для AI є зображення попереднього перегляду, OpenAI шукає в Інтернеті відповідні зображення. Ці збіги надають контекст, який допомагає точніше ідентифікувати конкретні місця, пам’ятки та продукти. Після завантаження це поле заповнюється офлайн-завданням, тому метадані не з’являться одразу. Обробка вимагає черги офлайн-завдань та її запланованого виконавця.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Для OpenAI буде використано [model], оскільки налаштована модель порожня.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Налаштована модель OpenAI має бути текстовою. Для OpenAI буде використано [model], доки це не буде виправлено.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Для OpenAI буде використано [model], оскільки налаштована модель застаріла.';
+$lang['openai_gpt_model_invalid_override'] = 'Перевизначення моделі OpenAI недійсне або порожнє і було проігнороване. Для OpenAI буде використано [model].';

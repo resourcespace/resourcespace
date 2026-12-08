@@ -30,15 +30,14 @@ if (!$research) {
 }
 
 include "../../include/header.php";
-?>
 
-<div class="BasicsBox">
-    <h1>
-        <?php
-        echo escape($lang["editresearchrequest"]);
-        render_help_link('resourceadmin/user-research-requests');
-        ?>
-    </h1>
+render_admin_page_header($lang['editresearchrequest'], [
+    ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'],
+    ['title' => $lang['manageresearchrequests'], 'href' => $baseurl_short . 'pages/team/team_research.php'],
+    ['title' => $lang['editresearchrequest'], 'help' => 'resourceadmin/user-research-requests'],
+]);
+?>
+<div class="main-content">
 
     <form method="post" action="<?php echo $baseurl_short?>pages/team/team_research_edit.php" onSubmit="return CentralSpacePost(this,true);">
         <?php generateFormToken("team_research_edit"); ?>

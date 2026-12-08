@@ -33,8 +33,8 @@ function HookConsentmanagerViewCustompanels()
                 $new_consent_url = generateURL($baseurl_short . "plugins/consentmanager/pages/edit.php", $new_consent_url_params);
                 ?>
                 <p>
-                    <a href="<?php echo $new_consent_url ?>" onClick="return CentralSpaceLoad(this,true);">
-                        <?php echo LINK_PLUS . $lang["new_consent"]; ?>
+                    <a href="<?php echo escape($new_consent_url); ?>" onClick="return CentralSpaceLoad(this,true);">
+                        <?php echo LINK_PLUS_CIRCLE . escape($lang['new_consent']); ?>
                     </a>
                 </p>    
             <?php }

@@ -25,10 +25,10 @@ it('navigates an embedded slideshow and preserves image proportions when its hos
         $fixtures->onCleanup($server->close(...));
         $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
         $headers = $server->signInFixtureUser($user);
-        $url = '/pages/collection_share.php?ref=' . $collection . '&embedslideshow=true';
-        $form = $server->request($url, headers: $headers);
+        $share_path = '/pages/collection_share.php?ref=' . $collection . '&embedslideshow=true';
+        $form = $server->request($share_path, headers: $headers);
         $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="collectionform"]');
-        $response = $server->request($url, [
+        $response = $server->request($share_path, [
             'generateslideshow' => '1', 'size' => 'pre', 'transition' => '0',
         ] + $fields, $headers);
         $document = new DOMDocument();
@@ -93,6 +93,55 @@ it('navigates an embedded slideshow and preserves image proportions when its hos
             $check_slide(2);
             $navigate('prev');
         }
+        $frames = ['<section id="paused">' . $embed . '</section>'];
+        foreach ([1, 2] as $seconds) {
+            $generated = $server->request($share_path, [
+                'generateslideshow' => '1', 'size' => 'pre', 'transition' => (string) $seconds,
+            ] + $fields, $headers);
+            expect($generated['status'])->toBe(200);
+            $document->loadHTML($generated['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+            $frame = (new DOMXPath($document))->evaluate('string(//textarea[contains(.,"<iframe")])');
+            expect($frame)->toContain('<iframe');
+            $frames[] = '<section id="timed' . $seconds . '">' . $frame . '</section>';
+        }
+        file_put_contents($directory . '/playback.html', '<!doctype html>' . implode('', $frames));
+        $page->goto($url . '/playback.html');
+        $page->setViewportSize(1100, 1100);
+        $tab->assertScript(<<<'JS'
+            () => [...document.querySelectorAll('iframe')].every(frame =>
+                frame.contentDocument?.querySelector('#embedslideshow_page_box')?.value === '1'
+                || frame.contentDocument?.querySelector('#embedslideshow_page_box')?.value === '2')
+            JS);
+        $timing = $page->evaluate(<<<'JS'
+            async () => {
+                const inputs = ['paused', 'timed1', 'timed2'].map(id =>
+                    document.querySelector('#' + id + ' iframe').contentDocument.querySelector('#embedslideshow_page_box'));
+                const last = inputs.map(input => input.value);
+                const changes = [[], [], []];
+                const start = performance.now();
+                return new Promise((resolve, reject) => {
+                    const sample = now => {
+                        inputs.forEach((input, index) => {
+                            if (input.value !== last[index]) {
+                                changes[index].push(now);
+                                last[index] = input.value;
+                            }
+                        });
+                        if (changes[1].length >= 2 && changes[2].length >= 2) {
+                            resolve([changes[0].length, ...changes.slice(1).map(times => times[1] - times[0])]);
+                        } else if (now - start > 6500) {
+                            reject(new Error('Both automatic slideshows must advance twice'));
+                        } else {
+                            requestAnimationFrame(sample);
+                        }
+                    };
+                    requestAnimationFrame(sample);
+                });
+            }
+            JS);
+        expect($timing[0])->toBe(0)
+            ->and($timing[1])->toBeBetween(850, 1850)
+            ->and($timing[2])->toBeBetween(1850, 3200);
     } finally {
         $fixtures->cleanUp();
     }

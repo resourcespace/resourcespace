@@ -3055,18 +3055,22 @@ function generate_featured_collection_image_urls(array $resource_refs)
     $images = array();
     $size = "pre";
 
-    $refs_list = array_filter($resource_refs, 'is_numeric');
+    $refs_list = array_unique(array_map('intval', array_filter($resource_refs, 'is_numeric')));
     if (empty($refs_list)) {
         return $images;
     }
 
-    $refs_rtype = ps_query(
+    $refs_rtype = array_column(ps_query(
         'SELECT ref, resource_type, blurhash FROM resource WHERE ref IN (' . ps_param_insert(count($refs_list)) . ')',
         ps_param_fill($refs_list, 'i')
-    );
+    ), null, 'ref');
 
-    foreach ($refs_rtype as $ref_rt) {
-        $ref = $ref_rt['ref'];
+    // The first ranked resource supplies the large tile image. SQL IN does not preserve that order.
+    foreach ($refs_list as $ref) {
+        if (!isset($refs_rtype[$ref])) {
+            continue;
+        }
+        $ref_rt = $refs_rtype[$ref];
         $resource_type = $ref_rt['resource_type'];
 
         if (file_exists(get_resource_path($ref, true, $size, false)) && resource_download_allowed($ref, $size, $resource_type, -1, true)) {
@@ -3373,7 +3377,7 @@ function send_collection_feedback($collection, $comment)
     }
 
     // Add a system notification message as well
-    message_add($user["ref"], $lang["collectionfeedback"] . " - " . $cinfo["name"] . "<br />" . $body, "", (isset($userref)) ? $userref : $user['ref'], MESSAGE_ENUM_NOTIFICATION_TYPE_SCREEN, 60 * 60 * 24 * 30);
+    message_add($user["ref"], $lang["collectionfeedback"] . " - " . $cinfo["name"] . "<br />" . $body, "", $userref ?? 0, MESSAGE_ENUM_NOTIFICATION_TYPE_SCREEN, 60 * 60 * 24 * 30);
 }
 
 /**
@@ -5377,9 +5381,16 @@ function get_featured_collections(int $parent, array $ctx)
         return $allfcs;
     }
 
-    $validcollections = array();
+    $validcollections = [];
+    $inherited_access = checkperm('j*') ? true : null;
     foreach ($allfcs as $fc) {
-        if (featured_collection_check_access_control($fc["ref"])) {
+        $allowed = featured_collection_explicit_access($fc['ref']);
+        if ($allowed === null) {
+            // All siblings share the same ancestors. Resolve their grants once, from the root down.
+            $inherited_access ??= $parent > 0 && featured_collection_branch_access($parent);
+            $allowed = $inherited_access;
+        }
+        if ($allowed) {
             $validcollections[] = $fc;
         }
     }
@@ -5622,73 +5633,90 @@ function featured_collections_permissions_filter_sql(string $prefix, string $col
 */
 function featured_collection_check_access_control(int $c_ref)
 {
-    if (checkperm("-j" . $c_ref)) {
-        return false;
-    } elseif (checkperm("j*") || checkperm("j" . $c_ref)) {
-        return true;
-    } else {
-        // Get all parents. Query varies according to MySQL cte support
-        $mysql_version = ps_query('SELECT LEFT(VERSION(), 3) AS ver');
-        if (version_compare($mysql_version[0]['ver'], '8.0', '>=')) {
-            $allparents = ps_query(
-                "
-                WITH RECURSIVE cte(ref,parent, level) AS
-                        (
-                        SELECT  ref,
-                                parent,
-                                1 AS level
-                          FROM  collection
-                         WHERE  ref= ?
-                     UNION ALL
-                        SELECT  c.ref,
-                                c.parent,
-                                level+1 AS LEVEL
-                          FROM  collection c
-                    INNER JOIN  cte
-                            ON  c.ref = cte.parent
-                        )
-                SELECT ref,
-                       parent,
-                       level
-                  FROM cte
-              ORDER BY level DESC;",
-                ['i', $c_ref],
-                "featured_collections",
-                -1,
-                true,
-                0
-            );
-        } else {
-            $allparents = ps_query(
-                "
-                    SELECT  C2.ref, C2.parent
-                    FROM  (SELECT @r AS p_ref,
-                            (SELECT @r := parent FROM collection WHERE ref = p_ref) AS parent,
-                            @l := @l + 1 AS lvl
-                    FROM  (SELECT @r := ?, @l := 0) vars,
-                            collection c
-                    WHERE  @r <> 0) C1
-                    JOIN  collection C2
-                        ON  C1.p_ref = C2.ref
-                ORDER BY  C1.lvl DESC",
-                ['i', $c_ref],
-                "featured_collections",
-                -1,
-                true,
-                0
-            );
-        }
+    return featured_collection_explicit_access($c_ref) ?? (checkperm('j*') || featured_collection_branch_access($c_ref));
+}
 
-        foreach ($allparents as $parent) {
-            if (checkperm("-j" . $parent["ref"])) {
-                // Denied access to parent
-                return false;
-            } elseif (checkperm("j" . $parent["ref"])) {
-                return true;
-            }
-        }
-        return false; // No explicit permission given and user doesn't have f*
+/**
+ * Check the current user's grant or denial for a specific Featured Collection.
+ *
+ * @param int $ref Collection reference.
+ * @return bool|null False for an explicit denial, true for an explicit grant, null to inherit.
+ */
+function featured_collection_explicit_access(int $ref): ?bool
+{
+    if (checkperm('-j' . $ref)) {
+        return false;
     }
+    return checkperm('j' . $ref) ? true : null;
+}
+
+/**
+ * Resolve the first explicit permission on the path from the root down to this collection.
+ *
+ * @param int $c_ref Last collection on the path.
+ * @return bool Whether a descendant without an explicit permission inherits access.
+ */
+function featured_collection_branch_access(int $c_ref): bool
+{
+    // Get all parents. Query varies according to MySQL cte support
+    $mysql_version = ps_query('SELECT LEFT(VERSION(), 3) AS ver');
+    if (version_compare($mysql_version[0]['ver'], '8.0', '>=')) {
+        $allparents = ps_query(
+            "
+            WITH RECURSIVE cte(ref,parent, level) AS
+                    (
+                    SELECT  ref,
+                            parent,
+                            1 AS level
+                      FROM  collection
+                     WHERE  ref= ?
+                 UNION ALL
+                    SELECT  c.ref,
+                            c.parent,
+                            level+1 AS LEVEL
+                      FROM  collection c
+                INNER JOIN  cte
+                        ON  c.ref = cte.parent
+                    )
+            SELECT ref,
+                   parent,
+                   level
+              FROM cte
+          ORDER BY level DESC;",
+            ['i', $c_ref],
+            "featured_collections",
+            -1,
+            true,
+            0
+        );
+    } else {
+        $allparents = ps_query(
+            "
+                SELECT  C2.ref, C2.parent
+                FROM  (SELECT @r AS p_ref,
+                        (SELECT @r := parent FROM collection WHERE ref = p_ref) AS parent,
+                        @l := @l + 1 AS lvl
+                FROM  (SELECT @r := ?, @l := 0) vars,
+                        collection c
+                WHERE  @r <> 0) C1
+                JOIN  collection C2
+                    ON  C1.p_ref = C2.ref
+            ORDER BY  C1.lvl DESC",
+            ['i', $c_ref],
+            "featured_collections",
+            -1,
+            true,
+            0
+        );
+    }
+
+    foreach ($allparents as $parent) {
+        $allowed = featured_collection_explicit_access($parent['ref']);
+        if ($allowed !== null) {
+            return $allowed;
+        }
+    }
+    return false;
 }
 
 /**
@@ -6777,7 +6805,7 @@ function send_collection_to_admin(int $collection)
     }
     if (count($admin_notify_users) > 0) {
         debug("sending collection to user IDs: " . implode(",", $admin_notify_users));
-        message_add($admin_notify_users, $notification_message, $notification_url, $userref, MESSAGE_ENUM_NOTIFICATION_TYPE_SCREEN, MESSAGE_DEFAULT_TTL_SECONDS, SUBMITTED_COLLECTION, $collection_id);
+        message_add($admin_notify_users, $notification_message, $notification_url, 0, MESSAGE_ENUM_NOTIFICATION_TYPE_SCREEN, MESSAGE_DEFAULT_TTL_SECONDS, SUBMITTED_COLLECTION, $collection_id);
         $collectionsent = true;
     }
     return $collectionsent;

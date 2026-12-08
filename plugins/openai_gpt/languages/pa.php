@@ -17,7 +17,7 @@ $lang["openai_gpt_title"] = 'OpenAI/Ollama ਮੈਟਾਡੇਟਾ ਪ੍ਰਕ
 $lang["openai_gpt_intro"] = 'ਮੌਜੂਦਾ ਡਾਟਾ ਜਾਂ ਰਿਸੋਰਸ ਪ੍ਰੀਵਿਊ ਚਿੱਤਰ ਨੂੰ OpenAI API (ਜਾਂ ਅਨੁਕੂਲ, ਜਿਵੇਂ ਕਿ Ollama) ਨੂੰ ਇੱਕ ਕਸਟਮਾਈਜ਼ੇਬਲ ਪ੍ਰੋੰਪਟ ਨਾਲ ਭੇਜ ਕੇ ਤਿਆਰ ਕੀਤੀ ਗਈ ਮੈਟਾਡੇਟਾ ਸ਼ਾਮਲ ਕਰਦਾ ਹੈ। ਹੋਰ ਵਿਸਥਾਰਿਤ ਜਾਣਕਾਰੀ ਲਈ <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI ਦਸਤਾਵੇਜ਼</a> ਨੂੰ ਵੇਖੋ।';
 $lang["property-openai_gpt_prompt"] = 'ਏਆਈ ਪ੍ਰੋਸੈਸਿੰਗ ਪ੍ਰੰਪਟ';
 $lang["property-openai_gpt_input_field"] = 'ਏਆਈ ਪ੍ਰੋਸੈਸਿੰਗ ਇਨਪੁਟ';
-$lang["openai_gpt_model"] = 'OpenAI ਮਾਡਲ ਵਰਤਣ ਲਈ (ਜਿਵੇਂ ਕਿ \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI ਮਾਡਲ ਵਰਤਣ ਲਈ (ਜਿਵੇਂ ਕਿ \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'ਮੌਜੂਦਾ AI ਖੇਤਰਾਂ ਨੂੰ ਪ੍ਰਕਿਰਿਆ ਕਰੋ';
@@ -45,3 +45,8 @@ $lang['plugin-openai_gpt-desc'] = 'ਏਆਈ ਦੀ ਵਰਤੋਂ ਕਰਕੇ
 
 $lang['openai_gpt_image_search'] = 'ਉੱਨਤ OpenAI ਚਿੱਤਰ ਖੋਜ ਵਰਤੋਂ ਕਰੋ';
 $lang['openai_gpt_image_search_help'] = 'ਜਦੋਂ AI ਪ੍ਰਕਿਰਿਆ ਇਨਪੁੱਟ ਪ੍ਰੀਵਿਊ ਚਿੱਤਰ ਹੁੰਦਾ ਹੈ, OpenAI ਵੈੱਬ \'ਤੇ ਮਿਲਦੇ-ਜੁਲਦੇ ਚਿੱਤਰਾਂ ਦੀ ਖੋਜ ਕਰਦਾ ਹੈ। ਇਹ ਮਿਲਾਪ ਸੰਦਰਭ ਪ੍ਰਦਾਨ ਕਰਦੇ ਹਨ ਜੋ ਖਾਸ ਥਾਵਾਂ, ਨਿਸ਼ਾਨੀਆਂ ਅਤੇ ਉਤਪਾਦਾਂ ਦੀ ਵਧੇਰੇ ਸਹੀ ਪਛਾਣ ਵਿੱਚ ਮਦਦ ਕਰਦੇ ਹਨ। ਅਪਲੋਡ ਤੋਂ ਬਾਅਦ ਇੱਕ ਆਫਲਾਈਨ ਕੰਮ ਇਸ ਖੇਤਰ ਨੂੰ ਭਰਦਾ ਹੈ, ਇਸ ਲਈ ਮੈਟਾਡੇਟਾ ਤੁਰੰਤ ਨਹੀਂ ਦਿਖਾਈ ਦੇਣਗੇ। ਪ੍ਰਕਿਰਿਆ ਲਈ ਆਫਲਾਈਨ ਕੰਮ ਕਤਾਰ ਅਤੇ ਇਸਦਾ ਨਿਯਤ ਕਰਮਚਾਰੀ ਲਾਜ਼ਮੀ ਹੈ।';
+
+$lang['openai_gpt_model_fallback_blank'] = 'OpenAI ਲਈ, [model] ਵਰਤੀ ਜਾਵੇਗੀ ਕਿਉਂਕਿ ਸੰਰਚਿਤ ਮਾਡਲ ਖਾਲੀ ਹੈ।';
+$lang['openai_gpt_model_fallback_invalid'] = 'ਸੰਰਚਿਤ OpenAI ਮਾਡਲ ਟੈਕਸਟ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। OpenAI ਲਈ, [model] ਵਰਤੀ ਜਾਵੇਗੀ ਜਦ ਤੱਕ ਇਸ ਨੂੰ ਠੀਕ ਨਾ ਕੀਤਾ ਜਾਵੇ।';
+$lang['openai_gpt_model_fallback_deprecated'] = 'OpenAI ਲਈ, [model] ਵਰਤੀ ਜਾਵੇਗੀ ਕਿਉਂਕਿ ਸੰਰਚਿਤ ਮਾਡਲ ਪੁਰਾਣਾ ਹੋ ਚੁੱਕਾ ਹੈ।';
+$lang['openai_gpt_model_invalid_override'] = 'OpenAI ਮਾਡਲ ਓਵਰਰਾਈਡ ਗਲਤ ਜਾਂ ਖਾਲੀ ਹੈ ਅਤੇ ਇਸਨੂੰ ਅਣਡਿੱਠਾ ਕੀਤਾ ਗਿਆ ਹੈ। OpenAI ਲਈ, [model] ਵਰਤੀ ਜਾਵੇਗੀ।';

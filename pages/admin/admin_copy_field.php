@@ -42,29 +42,29 @@ if ($copied != '') {
 include "../../include/header.php";
 
 ?>
-<div class="BasicsBox">
+<?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["admin_resource_type_fields"],
+        'href'  => $baseurl_short . "pages/admin/admin_resource_type_fields.php"
+    ),
+    array(
+        'title' => $lang["admin_resource_type_field"] . ": " . i18n_get_translated($title),
+        'href'  => $baseurl_short . "pages/admin/admin_resource_type_field_edit.php?ref=" . $ref
+    ),
+    array(
+        'title' => $lang['copy-field'] . ": " . i18n_get_translated($title),
+        'help'  => "managing-metadata"
+    )
+);
+render_admin_page_header($lang["copy-field"] . ": " . i18n_get_translated($title), $links_trail);
+?>
+<div class="main-content BasicsBox">
     <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["admin_resource_type_fields"],
-            'href'  => $baseurl_short . "pages/admin/admin_resource_type_fields.php"
-        ),
-        array(
-            'title' => $lang["admin_resource_type_field"] . ": " . i18n_get_translated($title),
-            'href'  => $baseurl_short . "pages/admin/admin_resource_type_field_edit.php?ref=" . $ref
-        ),
-        array(
-            'title' => $lang['copy-field'] . ": " . i18n_get_translated($title),
-            'help'  => "managing-metadata"
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
 
     if (isset($saved_text)) {
         ?>

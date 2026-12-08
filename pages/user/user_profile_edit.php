@@ -59,15 +59,13 @@ function checkFileType(image_supplied)
     if (image == "") return true;
     var ext_types = [".jpg", ".jpeg"];
     if (image != "" && ext_types.includes(ext)) return true;
-    document.getElementById("profile_image_validate").innerHTML = "<?php echo escape($lang["error_not_jpeg"]); ?>";
+    document.getElementById("profile_image_validate").textContent = <?php echo encode_js_value($lang["error_not_jpeg"]); ?>;
     return false;
 }
 </script>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["profile"]); ?></h1>
-    <p><?php echo escape($lang["profile_introtext"]) ;?>&nbsp;<?php render_help_link('user/profile'); ?></p>
-    
+<?php render_user_page_header($lang['profile'], description: $lang['profile_introtext'], help: 'user/profile'); ?>
+<div class="main-content">
     <form method="post"
         action="<?php echo $baseurl_short?>pages/user/user_profile_edit.php"
         enctype="multipart/form-data"
@@ -75,16 +73,24 @@ function checkFileType(image_supplied)
         <?php generateFormToken("user_profile_edit"); ?>
 
         <div class="Question">
-            <label><?php echo escape($lang["profile_bio"]); ?></label>
-            <textarea name="profile_bio" class="stdwidth" rows=7 cols=50><?php echo escape((string) $profile_text); ?></textarea>
+            <label for="profile_bio"><?php echo escape($lang["profile_bio"]); ?></label>
+            <textarea id="profile_bio" name="profile_bio" class="stdwidth" rows=7 cols=50><?php echo escape((string) $profile_text); ?></textarea>
             <div class="clearerleft"></div>
         </div>
 
-        <div class="Question">
-            <label><?php echo escape($lang["profile_image"]); ?></label>
-            <input type="file" accept ="image/jpg, image/jpeg" name="profile_image" size="20">
-            <div id="profile_image_validate" style="font-size:10; color:red;"></div>
-            <div class="clearerleft"></div>
+        <div class="Question profile-image-field">
+            <label for="profile_image"><?php echo escape($lang["profile_image"]); ?></label>
+            <div class="profile-image-controls">
+                <?php if ($profile_image !== '') { ?>
+                    <img src="<?php echo escape($profile_image); ?>" width="96" height="96" alt="<?php echo escape($lang['current_profile']); ?>">
+                <?php } ?>
+                <input type="file" id="profile_image" accept="image/jpeg,.jpg,.jpeg" name="profile_image"
+                    aria-describedby="profile_image_validate" onchange="document.getElementById('profile_image_validate').textContent = '';">
+                <div id="profile_image_validate" role="alert"></div>
+                <?php if ($profile_image !== '') { ?>
+                    <input form="delete-profile-image" name="delete" type="submit" value="<?php echo escape($lang['delete_current']); ?>">
+                <?php } ?>
+            </div>
         </div>
         
         <?php if ($enable_remote_apis) { ?>
@@ -109,20 +115,12 @@ function checkFileType(image_supplied)
             <div class="clearerleft"></div>
         </div>
 
-        <?php if ($profile_image != "") { ?>
-            <div class="Question">
-                <label><?php echo escape($lang["current_profile"]); ?></label>
-                <img src="<?php echo escape($profile_image); ?>" alt="<?php echo escape($lang['current_profile']); ?>">
-                <div class="clearerleft"></div>
-            </div>
-
-            <div class="QuestionSubmit">
-                <label for="delete current"></label>
-                <input name="delete" type="submit" value="<?php echo escape($lang["delete_current"]); ?>" />
-                <div class="clearerleft"></div>
-            </div>
-        <?php } ?>
     </form>
+    <?php if ($profile_image !== '') { ?>
+        <form id="delete-profile-image" method="post" action="<?php echo escape($baseurl_short); ?>pages/user/user_profile_edit.php">
+            <?php generateFormToken('delete-profile-image'); ?>
+        </form>
+    <?php } ?>
 </div>
 
 <?php

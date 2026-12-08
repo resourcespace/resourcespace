@@ -2707,7 +2707,6 @@ $lang['report_average'] = 'Дневен среден';
 $lang['report_maximum'] = 'Максимум';
 $lang['report_name'] = 'Име на отчет';
 $lang['report_please_enter_name'] = 'Моля, въведете име на отчет, за да го запазите.';
-$lang['report_create_new'] = 'Създаване на нов отчет.';
 $lang['report_filter_to_collection'] = 'Включвайте само ресурси в рамките на колекция';
 $lang['report_all_resources'] = '(без филтриране по колекция)';
 $lang['report_no_matching_activity_types'] = 'Избраният тип дейност не е подходящ за филтриране по колекция. Моля, изберете друг тип дейност или отменете избора на колекция.';
@@ -3639,7 +3638,6 @@ $lang['core_feature_propose_changes'] = 'Предложете промени';
 
 $lang["search_notifications_watch_this_search"] = 'Гледай тази търсене';
 $lang["search_notifications_watched_searches"] = 'Гледани търсения';
-$lang["search_notifications_introtext"] = 'Използвайте тази страница, за да управлявате запазените си търсения.<br \\/><br \\/>Администраторите могат да контролират гледаните търсения за всички потребители.';
 $lang["search_notifications_no_watched_searches"] = 'Не са намерени гледани търсения';
 $lang["search_notifications_show_for_all_users"] = 'Показване на гледани търсения за всички потребители';
 $lang["search_notifications_config_heading"] = 'Настройка на известията за търсене';
@@ -3887,3 +3885,53 @@ $lang['contact_sheet_force_watermarks'] = 'Използвайте визуали
 $lang['contact_sheet_force_watermark_option'] = 'Позволете на потребителите да избират дали да искат визуализации с воден знак';
 $lang['search_all_settings'] = 'Търсене във всички настройки';
 $lang['manage_workflow_states_and_actions'] = 'Управление на състояния и действия на работния процес';
+
+$lang['select_user_suggestion'] = 'Изберете потребител от предложенията.';
+$lang['addresource-tooltip'] = 'Започнете запис на ресурс, като въведете метаданните му без да качвате файл.';
+
+$lang['addresourcebatchbrowser-tooltip'] = 'Изберете файлове от вашето устройство и ги качете като нови ресурси.';
+$lang['replaceresourcebatch-tooltip'] = 'Качете заместителни файлове за няколко съществуващи ресурса наведнъж.';
+$lang['copyresource-tooltip'] = 'Въведете ID на ресурс, за да създадете копие на този запис.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Намерете приноси, които потребителите са започнали, но все още не са изпратили.';
+$lang['viewuserpending-tooltip'] = 'Намерете изпратени приноси, които чакат преглед.';
+$lang['viewcontributedps-tooltip'] = 'Върнете се към собствените си чернови, за да ги завършите преди изпращане.';
+$lang['viewdeletedresources-tooltip'] = 'Намерете ресурси, които са преместени в състояние изтрити.';
+$lang['viewduplicates-tooltip'] = 'Намерете ресурси, чиито оригинални файлове имат съвпадащи контролни суми.';
+$lang['viewuncollectedresources-tooltip'] = 'Намерете ресурси, които не принадлежат на никаква колекция.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Намерете ресурси, чиито оригинални файлове са съхранени извън файловото хранилище.';
+$lang['managearchiveresources-tooltip'] = 'Търсете в архива, добавете запис или прегледайте ресурси, чакащи архивиране.';
+$lang['managerelatedkeywords-tooltip'] = 'Свържете свързани термини, за да могат потребителите да ги откриват при търсене.';
+$lang['no_requests_to_display'] = 'Няма заявки за показване';
+$lang['new_job'] = 'Нова задача';
+
+$lang['contribution_status-2_description'] = 'Намерете качвания, които можете да завършите за подаване.';
+$lang['contribution_status-1_description'] = 'Проверете кои от вашите подадени материали чакат преглед.';
+$lang['contribution_status0_description'] = 'Разгледайте ресурсите, които сте допринесли и които вече са активни.';
+$lang['contribution_status1_description'] = 'Вижте кои от вашите приноси чакат да бъдат архивирани.';
+$lang['contribution_status2_description'] = 'Намерете вашите приноси, които са преместени в архива.';
+$lang['contribution_status3_description'] = 'Вижте кои от вашите приноси са маркирани като изтрити.';
+$lang['contribution_status_description'] = 'Намерете ресурсите, които сте допринесли и които в момента са в състояние "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'Изрязване';
+$lang['transform_tool_rotate'] = 'Завъртане';
+$lang['transform_tool_flip_horizontal'] = 'Обръщане хоризонтално';
+$lang['transform_tool_flip_vertical'] = 'Обръщане вертикално';
+$lang['transform_tool_adjustments'] = 'Настройки';
+
+$lang['contactsheetintrotext_no_preview'] = 'Изберете настройките за вашия контакт лист, след което изберете „Създай“, за да изтеглите PDF файла.';
+$lang['search_notifications_introtext'] = 'Използвайте тази страница, за да управлявате вашите запазени търсения. Администраторите могат да управляват наблюдаваните търсения за всички потребители.';
+
+$lang['plugins-confirm-uninstall'] = 'Сигурни ли сте, че искате да деинсталирате приставката %plugin?';
+
+$lang['new-item'] = 'Нов';
+$lang['report_create_new'] = 'Създаване на нов доклад';
+
+$lang['message_open_failed'] = 'Не може да се отвори съобщението. Моля, опитайте отново.';
+$lang['watched_search_most_recent'] = 'Най-нов ресурс';
+$lang['watched_search_recent'] = 'Последни %d ресурси';
+$lang['watched_search_map_area'] = 'Област на картата близо до %s';
+$lang['watched_search_invalid_map_area'] = 'Невалидна област на картата';
+$lang['watched_search_select_area'] = 'Изберете нова област на картата и след това запазете промените си.';
+$lang['watched_search_view_map'] = 'Виж на картата';
+$lang['watched_search_edit_map'] = 'Изберете нова област на картата';
+$lang['watched_search_more'] = '+%d още';
+$lang['watched_search_unavailable_filter'] = 'Недостъпен филтър';

@@ -37,6 +37,34 @@ it('scopes text phrases and alternatives to the named field and applies exclusio
         ->and($find('book;ship'))->toContain($second, $third);
 });
 
+it('retains a field phrase alongside other Advanced Search criteria on repeated requests', function () use (
+    &$fixtures,
+): void {
+    $marker = 'batch' . generateRandomTestID(12);
+    $field = $fixtures->field('Phrase and keyword', 0, FIELD_TYPE_TEXT_BOX_SINGLE_LINE, '', true);
+    $details = get_resource_type_field($field);
+    $expected = $fixtures->resource(1, 0);
+    $reversed = $fixtures->resource(1, 0);
+    $other_batch = $fixtures->resource(1, 0);
+    $errors = [];
+    $captions = [$expected => 'winter sky', $reversed => 'sky winter', $other_batch => 'winter sky'];
+    foreach ($captions as $ref => $caption) {
+        expect(update_field($ref, $field, $caption, $errors))->toBeTrue();
+    }
+    foreach ([$expected, $reversed] as $ref) {
+        expect(update_field($ref, $GLOBALS['view_title_field'], $marker, $errors))->toBeTrue();
+    }
+
+    $GLOBALS['use_refine_searchstring'] = true;
+    $_POST = ['allfields' => $marker, 'field_' . $field => '"winter sky"'];
+    $query = refine_searchstring(search_form_to_search_query([$details]));
+    expect($query)->toBe($marker . ', "' . $details['name'] . ':winter sky"')
+        ->and(array_column(do_search($query), 'ref'))->toBe([$expected]);
+
+    $_POST = ['search' => $query];
+    expect(refine_searchstring(search_form_to_search_query([], true)))->toBe($query);
+});
+
 it('combines indexed words and literal alternatives through the query and form pipelines', function (
     bool $stemming,
     bool $verbatim,

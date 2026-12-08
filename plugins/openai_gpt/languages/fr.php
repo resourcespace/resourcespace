@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'Traitement des métadonnées OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'Ajoute des métadonnées générées en passant des données existantes ou une image de prévisualisation de ressource à l\'API OpenAI (ou compatible, comme Ollama) avec un prompt personnalisable. Consultez la <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>documentation OpenAI</a> pour plus d\'informations détaillées.';
 $lang["property-openai_gpt_prompt"] = 'Invite de traitement IA';
 $lang["property-openai_gpt_input_field"] = 'Traitement de l\'entrée AI';
-$lang["openai_gpt_model"] = 'Modèle OpenAI à utiliser (par exemple \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'Modèle OpenAI à utiliser (par exemple \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Traiter les champs IA existants';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Veuillez traduire : Point de terminaison Ollama à u
 
 $lang['openai_gpt_image_search'] = 'Utiliser la recherche d’images avancée OpenAI';
 $lang['openai_gpt_image_search_help'] = 'Lorsque l’entrée de traitement IA est l’image d’aperçu, OpenAI recherche sur le web des images correspondantes. Ces correspondances fournissent un contexte qui aide à identifier plus précisément des lieux, des monuments et des produits spécifiques. Un travail hors ligne remplit ce champ après le téléchargement, donc les métadonnées n’apparaîtront pas immédiatement. Le traitement nécessite la file d’attente des travaux hors ligne et son travailleur planifié.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Pour OpenAI, [model] sera utilisé car le modèle configuré est vide.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Le modèle OpenAI configuré doit être un texte. Pour OpenAI, [model] sera utilisé jusqu\'à correction.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Pour OpenAI, [model] sera utilisé car le modèle configuré est obsolète.';
+$lang['openai_gpt_model_invalid_override'] = 'La substitution du modèle OpenAI est invalide ou vide et a été ignorée. Pour OpenAI, [model] sera utilisé.';

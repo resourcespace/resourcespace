@@ -30,11 +30,6 @@ if ($delete!="" &&  !$saveerror)
 
 include '../../include/header.php';
 
-if (isset($noticetext))
-    {
-    echo "<div class=\"PageInformal\">" . $noticetext . "</div>";   
-    }
-
 ?>
 
 <script>
@@ -74,8 +69,27 @@ function deletestate(code)
 </script>
 
 
-<div class="BasicsBox">
-<h1><?php echo escape($lang["rse_workflow_manage_states"]); ?></h1>
+<?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["rse_workflow_manage_workflow"],
+        'href'  => $baseurl_short . "pages/rse_workflow/edit_workflow.php"
+    ),
+    array(
+        'title' => $lang["rse_workflow_manage_states"]
+    )
+);
+
+render_admin_page_header($lang["rse_workflow_manage_states"], $links_trail);
+?>
+<div class="main-content">
+    <?php if (isset($noticetext)) { ?>
+        <div class="PageInformal"><?php echo escape($noticetext); ?></div>
+    <?php } ?>
 <div class="clearerleft" ></div>
 
 <form style="display:none" id="form_delete_state" name="form_delete_state" method="post" action="<?php echo $baseurl_short?>pages/rse_workflow/edit_workflow_states.php">
@@ -101,24 +115,6 @@ function deletestate(code)
 </form>
 
 <div>
-<?php
-$links_trail = array(
-    array(
-        'title' => $lang["systemsetup"],
-        'href'  => $baseurl_short . "pages/admin/admin_home.php",
-        'menu' =>  true
-    ),
-    array(
-        'title' => $lang["rse_workflow_manage_workflow"],
-        'href'  => $baseurl_short . "pages/rse_workflow/edit_workflow.php"
-    ),
-    array(
-        'title' => $lang["rse_workflow_manage_states"]
-    )
-);
-
-renderBreadcrumbs($links_trail);
-?>
 <div class="Listview">
         <table class="ListviewStyle rse_workflow_table" id='rse_workflow_table'>
             <tr class="ListviewTitleStyle">
@@ -161,7 +157,7 @@ foreach ($wfstates as $wfstate=>$wfstateinfo)
 </div>
 
 
-<a href="<?php echo $baseurl_short?>pages/rse_workflow/edit_state.php?code=new" onclick="event.preventDefault();return CentralSpaceLoad(this,true);"><?php echo LINK_CARET . $lang["rse_workflow_state_new"]; ?></a>
+<a href="<?php echo $baseurl_short?>pages/rse_workflow/edit_state.php?code=new" onclick="event.preventDefault();return CentralSpaceLoad(this,true);"><?php echo LINK_PLUS_CIRCLE . escape($lang["rse_workflow_state_new"]); ?></a>
 
 
 </div>

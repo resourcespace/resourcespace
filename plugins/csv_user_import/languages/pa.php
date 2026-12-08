@@ -18,3 +18,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'CSV ਯੂਜ਼ਰ ਆ�
 
 $lang['plugin-csv_user_import-title'] = 'CSV ਯੂਜ਼ਰ ਆਯਾਤ';
 $lang['plugin-csv_user_import-desc'] = 'ਪੂਰਵ-ਫਾਰਮੈਟ ਕੀਤੇ CSV ਫਾਇਲ ਦੇ ਆਧਾਰ \'ਤੇ ਯੂਜ਼ਰਾਂ ਦਾ ਇੱਕ ਬੈਚ ਆਯਾਤ ਕਰਨ ਦੀ ਸਮਰੱਥਾ ਪ੍ਰਦਾਨ ਕਰਦਾ ਹੈ';
+
+$lang['csv_user_import_repeated_identity'] = 'ਲਾਈਨ [line] ਲਾਈਨ [first] ਤੋਂ [column] ਨੂੰ ਦੁਹਰਾਉਂਦੀ ਹੈ।';

@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Настройка плагина в
 
 $lang["format_chooser_blocked_inputs"] = '<p>Следующие форматы не поддерживаются для ввода: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Следующие форматы не поддерживаются для вывода: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Пожалуйста, изменяйте настройки цветового профиля напрямую в файле config.php.';

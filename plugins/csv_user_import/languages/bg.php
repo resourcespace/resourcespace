@@ -18,3 +18,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Импортиран�
 
 $lang['plugin-csv_user_import-title'] = 'Импорт на потребители от CSV';
 $lang['plugin-csv_user_import-desc'] = 'Позволява импортиране на група потребители въз основа на предварително форматиран CSV файл';
+
+$lang['csv_user_import_repeated_identity'] = 'Ред [line] повтаря [column] от ред [first].';

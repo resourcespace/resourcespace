@@ -2391,7 +2391,6 @@ $lang['report_average'] = 'Wastani wa kila siku';
 $lang['report_maximum'] = 'Kiwango cha juu';
 $lang['report_name'] = 'Jina la ripoti';
 $lang['report_please_enter_name'] = 'Tafadhali ingiza jina la ripoti ili kuhifadhi ripoti hii.';
-$lang['report_create_new'] = 'Unda ripoti mpya.';
 $lang['report_filter_to_collection'] = 'Jumuisha tu rasilimali ndani ya mkusanyiko';
 $lang['report_all_resources'] = '(hakuna uchujaji wa mkusanyiko)';
 $lang['report_no_matching_activity_types'] = 'Aina ya shughuli iliyochaguliwa haikufaa kwa uchujaji wa mkusanyiko. Tafadhali chagua aina nyingine ya shughuli au ondoa mkusanyiko.';
@@ -3640,7 +3639,6 @@ $lang['core_feature_propose_changes'] = 'Pendekeza Mabadiliko';
 
 $lang["search_notifications_watch_this_search"]='Angalia utafutaji huu';
 $lang["search_notifications_watched_searches"]='Utafutaji uliotazamwa';
-$lang["search_notifications_introtext"]='Tumia ukurasa huu kudhibiti tafuta zako zilizohifadhiwa.<br /><br />Wasimamizi wanaweza kudhibiti tafuta zinazofuatiliwa kwa watumiaji wote.';
 $lang["search_notifications_no_watched_searches"]='Hakuna utafutaji ulioangaliwa uliopatikana';
 $lang["search_notifications_show_for_all_users"]='Onyesha utafutaji ulioangaliwa kwa watumiaji wote';
 $lang["search_notifications_config_heading"]='Usanidi wa arifa za utafutaji';
@@ -3887,3 +3885,52 @@ $lang['contact_sheet_force_watermarks'] = 'Tumia awali zilizo na alama za maji k
 $lang['contact_sheet_force_watermark_option'] = 'Waachie watumiaji kuchagua kama wanataka kuomba awali zilizo na alama za maji';
 $lang['search_all_settings'] = 'Tafuta mipangilio yote';
 $lang['manage_workflow_states_and_actions'] = 'Simamia hali za mtiririko wa kazi na vitendo';
+
+$lang['select_user_suggestion'] = 'Chagua mtumiaji kutoka kwa mapendekezo.';
+$lang['addresource-tooltip'] = 'Anza rekodi ya rasilimali kwa kuingiza metadata yake bila kupakia faili.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Chagua faili kutoka kifaa chako na uzipakishe kama rasilimali mpya.';
+$lang['replaceresourcebatch-tooltip'] = 'Pakua faili za kubadilisha kwa rasilimali kadhaa zilizopo kwa wakati mmoja.';
+$lang['copyresource-tooltip'] = 'Ingiza kitambulisho cha rasilimali ili kuunda nakala ya rekodi hiyo.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Tafuta michango ambayo watumiaji wameshaanza lakini bado hawajawasilisha.';
+$lang['viewuserpending-tooltip'] = 'Tafuta michango iliyowasilishwa inayosubiri ukaguzi.';
+$lang['viewcontributedps-tooltip'] = 'Rudi kwenye rasimu zako ili kuzimaliza kabla ya kuwasilisha.';
+$lang['viewdeletedresources-tooltip'] = 'Tafuta rasilimali ambazo zimehamishwa kwenye hali ya kufutwa.';
+$lang['viewduplicates-tooltip'] = 'Tafuta rasilimali ambazo faili zao za asili zina checksum zinazolingana.';
+$lang['viewuncollectedresources-tooltip'] = 'Tafuta rasilimali ambazo haziji katika mkusanyiko wowote.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Tafuta rasilimali ambazo faili zao za asili zimehifadhiwa nje ya hifadhi ya faili.';
+$lang['managearchiveresources-tooltip'] = 'Tafuta kwenye archive, ongeza rekodi au hakiki rasilimali zinazosubiri kuhifadhiwa.';
+$lang['managerelatedkeywords-tooltip'] = 'Unganisha maneno yanayohusiana ili watumiaji waweze kuyagundua wanapotafuta.';
+$lang['no_requests_to_display'] = 'Hakuna maombi ya kuonyesha';
+$lang['new_job'] = 'Kazi mpya';
+
+$lang['contribution_status-2_description'] = 'Tafuta upakuaji unaoweza kumaliza kuandaa kwa ajili ya kuwasilisha.';
+$lang['contribution_status-1_description'] = 'Angalia ni ipi ya michango yako inasubiri ukaguzi.';
+$lang['contribution_status0_description'] = 'Vinakili rasilimali ulizochangia ambazo sasa ni hai.';
+$lang['contribution_status1_description'] = 'Tazama ni zipi za michango yako zinazosubiri kuhifadhiwa kwenye archive.';
+$lang['contribution_status2_description'] = 'Tafuta michango yako iliyohamishwa kwenye archive.';
+$lang['contribution_status3_description'] = 'Tazama ni zipi za michango yako zilizotajwa kama zimefutwa.';
+$lang['contribution_status_description'] = 'Tafuta rasilimali ulizochangia ambazo kwa sasa ziko katika hali ya "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'Kata';
+$lang['transform_tool_rotate'] = 'Geuza';
+$lang['transform_tool_flip_horizontal'] = 'Geuza usawa';
+$lang['transform_tool_flip_vertical'] = 'Geuza wima';
+$lang['transform_tool_adjustments'] = 'Marekebisho';
+
+$lang['contactsheetintrotext_no_preview'] = 'Chagua mipangilio ya karatasi yako ya mawasiliano, kisha chagua "Tengeneza" kupakua PDF.';
+$lang['search_notifications_introtext'] = 'Tumia ukurasa huu kudhibiti utafutaji uliohifadhiwa. Wasimamizi wanaweza kudhibiti utafutaji unaotazamwa kwa watumiaji wote.';
+
+$lang['plugins-confirm-uninstall'] = 'Una uhakika unataka kuondoa programu-jalizi ya %plugin?';
+
+$lang['new-item'] = 'Mpya';
+$lang['report_create_new'] = 'Tengeneza ripoti mpya';
+
+$lang['message_open_failed'] = 'Haiwezi kufungua ujumbe. Tafadhali jaribu tena.';
+$lang['watched_search_most_recent'] = 'Rasilimali ya hivi karibuni';
+$lang['watched_search_recent'] = 'Rasilimali %d za hivi karibuni';
+$lang['watched_search_map_area'] = 'Eneo la ramani karibu na %s';
+$lang['watched_search_invalid_map_area'] = 'Eneo la ramani halilo sahihi';
+$lang['watched_search_select_area'] = 'Chagua eneo jipya la ramani, kisha hifadhi mabadiliko yako.';
+$lang['watched_search_view_map'] = 'Tazama kwenye ramani';
+$lang['watched_search_edit_map'] = 'Chagua eneo jipya la ramani';
+$lang['watched_search_more'] = '+ %d zaidi';
+$lang['watched_search_unavailable_filter'] = 'Kichujio hakipatikani';

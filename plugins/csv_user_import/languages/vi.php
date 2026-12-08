@@ -18,3 +18,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'Nhập người dùng t�
 
 $lang['plugin-csv_user_import-title'] = 'Nhập người dùng CSV';
 $lang['plugin-csv_user_import-desc'] = 'Cung cấp khả năng nhập một nhóm người dùng dựa trên tệp CSV đã được định dạng sẵn';
+
+$lang['csv_user_import_repeated_identity'] = 'Dòng [line] lặp lại [column] từ dòng [first].';

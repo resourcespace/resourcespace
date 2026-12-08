@@ -18,6 +18,7 @@ it('exports the selected resources with the correct metadata and field visibilit
     bool $all_fields,
     bool $has_shape,
     bool $has_technical,
+    bool $from_collection = false,
 ) use (&$fixtures): void {
     $id = generateRandomTestID(10);
     $person_label = 'Contributors ' . $id;
@@ -57,12 +58,23 @@ it('exports the selected resources with the correct metadata and field visibilit
     $fixtures->onCleanup($server->close(...));
     $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'offline_job_queue' => false]);
     $session = $server->signInFixtureUser($user);
-    $search = '!list' . implode(':', array_keys($rows));
-    $results = $server->request('/pages/search.php?' . http_build_query(['search' => $search]), headers: $session);
+    $expected_refs = array_keys($rows);
+    $path = '/pages/search.php?' . http_build_query(['search' => '!list' . implode(':', $expected_refs)]);
+    $menu = '';
+    if ($from_collection) {
+        $collection = $fixtures->collection($user, 'Metadata export ' . $id);
+        array_pop($expected_refs);
+        foreach ($expected_refs as $member) {
+            expect(add_resource_to_collection($member, $collection))->toBeTrue();
+        }
+        $path = '/pages/collections.php?collection=' . $collection;
+        $menu = '//select[@id="collections_action_selection_bottom_' . $collection . '"]';
+    }
+    $results = $server->request($path, headers: $session);
     expect($results['status'])->toBe(200);
     $document = new DOMDocument();
     $document->loadHTML($results['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-    $url = (new DOMXPath($document))->evaluate('string(//option[@value="csv_export_results_metadata"]/@data-url)');
+    $url = (new DOMXPath($document))->evaluate('string(' . $menu . '//option[@value="csv_export_results_metadata"]/@data-url)');
     expect($url)->toStartWith('/pages/csv_export_results_metadata.php?');
     $form = $server->request($url, headers: $session);
     expect($form['status'])->toBe(200);
@@ -96,12 +108,13 @@ it('exports the selected resources with the correct metadata and field visibilit
                 expect($values[$technical_label])->toBe($rows[$ref][1]);
             }
         }
-        expect($refs)->toEqualCanonicalizing(array_keys($rows));
+        expect($refs)->toEqualCanonicalizing($expected_refs);
     } finally {
         fclose($handle);
     }
 })->with([
     'personal fields' => [true, false, false, false],
+    'ordinary collection export' => [false, false, true, false, true],
     'ordinary export' => [false, false, true, false],
     'all visible data' => [false, true, true, true],
 ]);

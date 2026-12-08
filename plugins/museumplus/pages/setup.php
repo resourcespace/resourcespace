@@ -140,11 +140,13 @@ if(get_utility_path("php") === false)
 
 config_gen_setup_post($page_def, $plugin_name);
 include '../../../include/header.php';
-if(isset($error))
-    {
-    render_top_page_error_style($error);
-    }
-config_gen_setup_html($page_def, $plugin_name, null, $lang['museumplus_configuration']);
+config_gen_setup_html(
+    $page_def,
+    $plugin_name,
+    null,
+    $lang['museumplus_configuration'],
+    errors: isset($error) ? [$error] : []
+);
 ?>
 <script>
 function museumplus_edit_module_conf(id)

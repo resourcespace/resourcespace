@@ -24,21 +24,20 @@ try {
     $error = $lang[$e->getMessage()] ?? $lang['cm_external_failed'];
 }
 include __DIR__ . '/../../../include/header.php';
+
+render_admin_page_header($lang[empty($ref) ? 'cm_external_new_template' : 'cm_external_edit_template'], [
+    ['title' => $lang['systemsetup'], 'href' => $baseurl_short . 'pages/admin/admin_home.php'],
+    ['title' => $lang['pluginmanager'], 'href' => $baseurl_short . 'pages/team/team_plugins.php'],
+    ['title' => 'Consent Manager', 'href' => $baseurl_short . 'plugins/consentmanager/pages/setup.php'],
+    ['title' => $lang['cm_external_templates'], 'href' => $baseurl_short . 'plugins/consentmanager/pages/templates.php'],
+    ['title' => $lang[empty($ref) ? 'cm_external_new_template' : 'cm_external_edit_template']],
+], description: isset($config) ? $lang['cm_external_template_snapshot_help'] : null);
 ?>
-<div class="BasicsBox">
-    <h1><?php echo escape($lang[empty($ref) ? 'cm_external_new_template' : 'cm_external_edit_template']); ?></h1>
-    <?php renderBreadcrumbs([
-        ['title' => $lang['cm_external_admin'], 'href' => $baseurl_short . 'pages/admin/admin_home.php'],
-        ['title' => $lang['pluginmanager'], 'href' => $baseurl_short . 'pages/team/team_plugins.php'],
-        ['title' => 'Consent Manager', 'href' => $baseurl_short . 'plugins/consentmanager/pages/setup.php'],
-        ['title' => $lang['cm_external_templates'], 'href' => $baseurl_short . 'plugins/consentmanager/pages/templates.php'],
-        ['title' => $lang[empty($ref) ? 'cm_external_new_template' : 'cm_external_edit_template']],
-    ]); ?>
+<div class="main-content">
     <?php if ($error !== '') { ?>
         <p role="alert"><?php echo escape($error); ?></p>
     <?php }
     if (isset($config)) { ?>
-        <p><?php echo escape($lang['cm_external_template_snapshot_help']); ?></p>
         <form method="post" action="<?php echo escape($baseurl_short . 'plugins/consentmanager/pages/template_edit.php'); ?>"
             onsubmit="CentralSpacePost(this, true); return false;">
             <?php generateFormToken('cm_external_template'); ?>

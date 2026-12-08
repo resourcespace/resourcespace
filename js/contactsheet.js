@@ -7,6 +7,9 @@ var contactsheet_previewimage_prefix = "";
 		
         preview : function(collection, filename_uid)
             {
+            if (!document.getElementById('contact-sheet--previewimage')) {
+                return;
+            }
             var url = baseurl_short + 'pages/ajax/contactsheet.php';
 
             // Because we're relying on the form data, when previewing we should remove the CSRF token from the request 
@@ -26,7 +29,11 @@ var contactsheet_previewimage_prefix = "";
 
         refresh : function(pagecount, collection, filename_uid)
             {
-            document.previewimage.src = baseurl_short + 'pages/download.php?tempfile=contactsheet_' + collection + '_' + filename_uid + '.jpg&rnd' + Math.random();
+            const previewImage = document.getElementById('contact-sheet--previewimage');
+            if (!previewImage) {
+                return;
+            }
+            previewImage.src = baseurl_short + 'pages/download.php?tempfile=contactsheet_' + collection + '_' + filename_uid + '.jpg&rnd' + Math.random();
 
             if(pagecount > 1)
                 {

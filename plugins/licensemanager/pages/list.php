@@ -39,23 +39,33 @@ $url_params = array(
     'archive'        => getval('archive',''),
     'license_status' => getval('license_status', '')
 );
+render_admin_page_header(
+    $lang['managelicenses'],
+    [
+        [
+            'title' => $is_admin ? $lang['teamcentre'] : $lang['home'],
+            'href' => $baseurl_short . ($is_admin ? 'pages/team/team_home.php' : 'pages/home.php'),
+        ],
+        ['title' => $lang['managelicenses']],
+    ],
+    static function () use ($lang, $findtext): void {
+        ?>
+        <div class="admin-header-search">
+            <input type="text" role="searchbox" name="findtext" id="findtext" maxlength="100" form="licenselist"
+                value="<?php echo escape($findtext); ?>" aria-label="<?php echo escape($lang['licensesearch']); ?>"
+                placeholder="<?php echo escape($lang['searchbytext']); ?>">
+            <input type="submit" form="licenselist" value="<?php echo escape($lang['searchbutton']); ?>">
+            <?php if ($findtext !== '') { ?>
+                <input type="button" form="licenselist" value="<?php echo escape($lang['clearbutton']); ?>"
+                    onclick="this.form.elements.findtext.value = ''; this.form.requestSubmit();">
+            <?php } ?>
+        </div>
+        <?php
+    }
+);
 ?>
-<div class="BasicsBox"> 
-<h1><?php echo escape($lang["managelicenses"]); ?></h1>
-<?php
-    $links_trail = array(
-        array(
-            'title' => !$is_admin ? escape($lang["home"]) : escape($lang["teamcentre"]),
-            'href'  => $baseurl_short . (!$is_admin ? "pages/home.php" : "pages/team/team_home.php")
-        ),
-        array(
-            'title' => $lang["managelicenses"]
-        )
-    );
-
-    renderBreadcrumbs($links_trail); ?>
-    
-<form method=post id="licenselist" action="<?php echo $baseurl_short ?>plugins/licensemanager/pages/list.php" onSubmit="CentralSpacePost(this);return false;">
+<div class="main-content">
+    <form method=post id="licenselist" action="<?php echo $baseurl_short ?>plugins/licensemanager/pages/list.php" onSubmit="CentralSpacePost(this);return false;">
 <?php generateFormToken("licenselist"); ?>
 <input type=hidden name="delete" id="licensedelete" value="">
  
@@ -66,6 +76,7 @@ $licenses = licensemanager_get_all_licenses($findtext, $license_status);
 # pager
 $per_page = $default_perpage_list;
 $results=count($licenses);
+$offset = clamp_list_offset((int) $offset, (int) $per_page, $results);
 $totalpages=ceil($results/$per_page);
 $curpage=floor($offset/$per_page)+1;
 $url="list.php?findtext=".urlencode($findtext)."&offset=". $offset;
@@ -74,6 +85,9 @@ $url="list.php?findtext=".urlencode($findtext)."&offset=". $offset;
 <p><a href="<?php echo $baseurl_short ?>plugins/licensemanager/pages/edit.php?ref=new" onClick="CentralSpaceLoad(this);return false;"><?php echo LINK_PLUS_CIRCLE . $lang["new_license"]; ?></a></p>
 
 
+<?php if ($licenses === []) { ?>
+    <p><?php echo escape($lang['no_results_found']); ?></p>
+<?php } else { ?>
 <div class="Listview">
 <table class="ListviewStyle">
 <tr class="ListviewTitleStyle">
@@ -128,6 +142,7 @@ for ($n=$offset;(($n<count($licenses)) && ($n<($offset+$per_page)));$n++)
 </table>
 </div>
 <div class="BottomInpageNav"><?php pager(true); ?></div>
+<?php } ?>
 
         <div class="Question">  
             <label for="license_status"><?php echo escape($lang["license_status"]); ?></label>
@@ -152,22 +167,8 @@ for ($n=$offset;(($n<count($licenses)) && ($n<($offset+$per_page)));$n++)
             <div class="clearerleft"></div>
         </div>
 
-        <div class="Question">
-            <label for="find"><?php echo escape($lang["licensesearch"]); ?><br/></label>
-            <div class="tickset">
-             <div class="Inline">           
-            <input type=text placeholder="<?php echo escape($lang['searchbytext']); ?>" name="findtext" id="findtext" value="<?php echo escape($findtext)?>" maxlength="100" class="shrtwidth" />
-            
-            <input type="button" value="<?php echo escape($lang['clearbutton']); ?>" onClick="$('findtext').value='';CentralSpacePost(document.getElementById('licenselist'));return false;" />
-            <input name="Submit" type="submit" value="&nbsp;&nbsp;<?php echo escape($lang["searchbutton"]); ?>&nbsp;&nbsp;" />
-             
-            </div>
-            </div>
-            <div class="clearerleft"> 
-            </div>
-        </div>
-
 </form>
+</div>
 <?php
 
 include __DIR__."/../../../include/footer.php";

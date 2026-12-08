@@ -4,46 +4,76 @@
 
     $watched_searches_url = $baseurl . '/pages/user/watched_searches.php';
 
-    function search_notifications_get(&$results, $user="",$enabled_only=true,$search="",$orderby=1,$orderbydirection="DESC")
-        {
-        $query = "";
-        $parameters = array();
-        if ($user != "")
-            {
-            $query .= "WHERE `owner` = ?";
-            $parameters = array_merge($parameters, array("i", $user));
-            }
-        if ($enabled_only)
-            {
-            if ($user == "")
-                {
-                $query .= "WHERE enabled = 1";
-                }
-            else
-                {
-                $query .= " AND enabled = 1";
-                }
-            }
-        if ($search != "")
-            {
-            $query .= " AND (title LIKE ? OR u.username LIKE ?)";
-            $parameters = array_merge($parameters, array("s", '%' . $search . '%', "s", '%' . $search . '%'));
-            }
+/**
+ * Load watched searches for the given owner, or for all owners when omitted.
+ *
+ * @param array $results Receives the matching watches in display order.
+ * @param int|string $user Optional owner reference.
+ * @param bool $enabled_only Include only enabled watches.
+ * @param string $search Optional title or username filter.
+ * @param int $orderby List column to sort by.
+ * @param string $orderbydirection ASC or DESC.
+ * @return bool Whether any searches matched.
+ */
+function search_notifications_get(
+    &$results,
+    $user = '',
+    $enabled_only = true,
+    $search = '',
+    $orderby = 2,
+    $orderbydirection = 'DESC'
+) {
+    $conditions = [];
+    $parameters = [];
+    if ($user !== '') {
+        $conditions[] = 's.owner = ?';
+        $parameters = ['i', $user];
+    }
+    if ($enabled_only) {
+        $conditions[] = 's.enabled = 1';
+    }
 
-        if (!is_numeric($orderby))
-            {
-            $orderby = 1;
-            }
-
-        if (!in_array(strtoupper($orderbydirection), array("ASC", "DESC")))
-            {
-            $orderbydirection = "DESC";
-            }
-
-        $results=ps_query("SELECT s.ref, s.created, s.`owner`, s.title, s.search, s.restypes, s.archive, s.enabled, s.`checksum`, s.checksum_when, s.checksum_matches, s.checksum_data, s.checksum_data_previous, u.username FROM search_saved s JOIN `user` u ON s.`owner` = u.ref " 
-            . $query . " ORDER BY '{$orderby}' '{$orderbydirection}'", $parameters);
-        return count($results) > 0;
+    $columns = [
+        1 => 's.ref',
+        2 => 's.created',
+        3 => 'u.username',
+        4 => 's.title',
+        8 => 's.enabled',
+        11 => 's.checksum_matches',
+    ];
+    $column = $columns[$orderby] ?? 's.created';
+    $direction = strtoupper($orderbydirection) === 'ASC' ? 'ASC' : 'DESC';
+    $where = $conditions ? ' WHERE ' . implode(' AND ', $conditions) : '';
+    $results = ps_query(
+        "SELECT s.ref, s.created, s.owner, s.title, s.display_name, s.search, s.restypes, s.archive, s.enabled,
+                s.checksum, s.checksum_when, s.checksum_matches, s.checksum_data, s.checksum_data_previous, u.username
+           FROM search_saved s JOIN user u ON s.owner = u.ref
+           {$where} ORDER BY {$column} {$direction}, s.ref DESC",
+        $parameters
+    );
+    // Resolve translated labels for filtering and title sorting. The usual date order
+    // only needs descriptions for the visible page.
+    if ($search !== '' || $orderby === 4) {
+        $description_context = [];
+        foreach ($results as &$watch) {
+            $watch['description'] = search_notification_description($watch, $description_context);
+            $description = implode(' ', array_merge($watch['description']['criteria'], $watch['description']['types']));
+            $watch['sort_title'] = $watch['display_name'] ?? $description;
+            $watch['filter_text'] = $watch['username'] . ' ' . $watch['display_name'] . ' ' . $description;
         }
+        unset($watch);
+        if ($search !== '') {
+            $results = array_values(array_filter($results, static fn($watch) => mb_stripos($watch['filter_text'], $search) !== false));
+        }
+        if ($orderby === 4) {
+            usort($results, static function ($a, $b) use ($direction) {
+                $order = strnatcasecmp($a['sort_title'], $b['sort_title']);
+                return ($direction === 'DESC' ? -$order : $order) ?: ($b['ref'] <=> $a['ref']);
+            });
+        }
+    }
+    return $results !== [];
+}
 
     function search_notification_add($search,$restypes,$archive)
         {
@@ -90,6 +120,26 @@
 			NOW(), ?, ?, ?, ? ,?, 1)", array("i", $userref, "s", $title, "s", $search, "s", $restypes, "s", $archive));
         search_notification_process($userref,sql_insert_id());
         }
+
+/**
+ * Set the current user's display name for a watch, or clear it to use its description.
+ *
+ * @param int $ref Watch reference.
+ * @param string $name Plain text entered by the owner.
+ * @return bool Whether the submitted name is valid.
+ */
+function search_notification_rename(int $ref, string $name): bool
+{
+    $name = trim($name);
+    if (mb_strlen($name) > 150 || $ref < 1) {
+        return false;
+    }
+    ps_query(
+        "UPDATE search_saved SET display_name = NULLIF(?, '') WHERE ref = ? AND owner = ?",
+        ['s', $name, 'i', $ref, 'i', $GLOBALS['userref']]
+    );
+    return true;
+}
 
     function search_notification_delete($ref,$force=false)
         {
@@ -214,7 +264,7 @@
                 ($resources_added_count > 0 && $resources_subtracted_count > 0 ? " {$lang['and']} " : "") .
                 ($resources_subtracted_count == 1 ? "{$resources_subtracted_count} {$lang['search_notifications_resource_no_longer_matches']}" : "") .
                 ($resources_subtracted_count > 1 ? "{$resources_subtracted_count} {$lang['search_notifications_resources_no_longer_match']}" : "") .
-                " {$lang['search_notifications_for_watch_search']} " . $search['title'] . "<br />";
+                " {$lang['search_notifications_for_watch_search']} " . escape($search['display_name'] ?? $search['title']) . "<br />";
 
                 $added_to_message_count = 0;
 
@@ -249,7 +299,12 @@
                 }
 
             // finally update with the new checksum, timestamp and resources
-            ps_query("UPDATE search_saved SET checksum = ?,checksum_matches = ?, checksum_when = NOW(), checksum_data_previous = checksum_data, checksum_data = ? WHERE ref = ?", ['s', $checksum, 's', $checksum_matches, 's', $checksum_data, 'i', $search['ref']]);
+            ps_query(
+                'UPDATE search_saved SET checksum = ?, checksum_matches = ?, checksum_when = NOW(),
+                    checksum_data_previous = checksum_data, checksum_data = ?
+                  WHERE ref = ? AND BINARY search = ?',
+                ['s', $checksum, 'i', $checksum_matches, 's', $checksum_data, 'i', $search['ref'], 's', $search['search']]
+            );
 
             }       // end for each saved search
         }
@@ -301,9 +356,10 @@
  * @param string $url Account page URL, including any current list filters.
  * @param array $params Callback parameters submitted in the POST body.
  * @param string $label Translated button text.
+ * @param string $icon Optional icon class for a row action.
  * @return void
  */
-function render_watched_search_action(string $url, array $params, string $label): void
+function render_watched_search_action(string $url, array $params, string $label, string $icon = ''): void
 {
     if ($GLOBALS['system_read_only']) {
         return;
@@ -315,7 +371,233 @@ function render_watched_search_action(string $url, array $params, string $label)
         <?php foreach ($params as $name => $value) { ?>
             <input type="hidden" name="<?php echo escape($name); ?>" value="<?php echo escape($value); ?>">
         <?php } ?>
-        <button type="submit"><?php echo escape($label); ?></button>
+        <button type="submit">
+            <?php if ($icon !== '') { ?>
+                <i aria-hidden="true" class="<?php echo escape($icon); ?>"></i>
+            <?php } ?>
+            <?php echo escape($label); ?>
+        </button>
     </form>
     <?php
+}
+
+/**
+ * Decode a geographic search into Leaflet south-west and north-east bounds.
+ *
+ * @param string $query Stored geographic search.
+ * @return array|null Two latitude/longitude pairs, or null for a malformed or empty rectangle.
+ */
+function search_notification_geo_bounds(string $query): ?array
+{
+    $coordinate = '(m?\d+(?:p\d+)?(?:e[+m]?\d+)?)';
+    if (!preg_match("/^!geo{$coordinate}b{$coordinate}t{$coordinate}b{$coordinate}$/D", trim($query), $matches)) {
+        return null;
+    }
+
+    [$south, $west, $north, $east] = array_map(
+        static fn(string $value): float => (float) strtr($value, ['m' => '-', 'p' => '.']),
+        array_slice($matches, 1)
+    );
+    if ($south < -90 || $north > 90 || $south >= $north || $west < -180 || $east > 180 || $west >= $east) {
+        return null;
+    }
+    return [[$south, $west], [$north, $east]];
+}
+
+/**
+ * Load an invalid geographic watch the current user may repair.
+ *
+ * @param int $ref Watch reference.
+ * @return array|null Current watch identity and query, or null if unavailable for repair.
+ */
+function search_notification_repairable_map(int $ref): ?array
+{
+    if ($GLOBALS['system_read_only'] || $GLOBALS['disable_geocoding'] || is_anonymous_user()) {
+        return null;
+    }
+    $watch = ps_query(
+        'SELECT owner, search FROM search_saved WHERE ref = ? AND owner = ?',
+        ['i', $ref, 'i', $GLOBALS['userref']]
+    )[0] ?? null;
+    if (!$watch) {
+        return null;
+    }
+    [$area, $remaining] = split_special_search(trim($watch['search']));
+    if ($area === null || !str_starts_with($area, '!geo') || $remaining !== '') {
+        return null;
+    }
+    return search_notification_geo_bounds($area) === null ? $watch : null;
+}
+
+/**
+ * Replace an invalid geographic watch and start a new notification baseline.
+ *
+ * @param int $ref Watch reference.
+ * @param string $query Newly selected geographic search.
+ * @return bool Whether the replacement was saved.
+ */
+function search_notification_repair_map(int $ref, string $query): bool
+{
+    $watch = search_notification_repairable_map($ref);
+    if (!$watch || search_notification_geo_bounds($query) === null) {
+        return false;
+    }
+    ps_query(
+        'UPDATE search_saved SET search = ?, checksum = NULL, checksum_when = NULL, checksum_matches = NULL,
+            checksum_data = NULL, checksum_data_previous = NULL WHERE ref = ? AND owner = ? AND BINARY search = ?',
+        ['s', $query, 'i', $ref, 'i', $watch['owner'], 's', $watch['search']]
+    );
+    return sql_affected_rows() === 1;
+}
+
+/**
+ * Describe a watched search using the current user's visible fields and resource types.
+ *
+ * @param array $watch Saved search, resource type list and workflow states.
+ * @param array $context Optional display cache shared between rows for the same viewer.
+ * @return array{criteria: list<string>, types: list<string>} Plain text for the list, translated at display time.
+ */
+function search_notification_description(array $watch, array &$context = []): array
+{
+    global $lang;
+
+    $query = trim((string) $watch['search'], " \t\r\n,");
+    $criteria = [];
+    $types = [];
+    $selected = (string) $watch['restypes'];
+    if ($selected !== '' && !str_starts_with($selected, 'Global') && !str_starts_with($query, '!collection')) {
+        $context['types'] ??= array_column(get_resource_types('', true, false, true), 'name', 'ref');
+        $available = $context['types'];
+        $matches = array_intersect_key($available, array_flip(explode(',', $selected)));
+        if ($matches !== $available) {
+            $types = $matches ? array_values($matches) : [$lang['watched_search_unavailable_filter']];
+        }
+    }
+
+    [$special, $remaining] = split_special_search($query);
+    if ($special !== null) {
+        if (str_starts_with($special, '!geo')) {
+            $bounds = search_notification_geo_bounds($special);
+            if ($bounds === null) {
+                $criteria[] = $lang['watched_search_invalid_map_area'];
+            } else {
+                [[$south, $west], [$north, $east]] = $bounds;
+                $latitude = ($south + $north) / 2;
+                $longitude = ($west + $east) / 2;
+                $centre = sprintf(
+                    '%.2f°%s, %.2f°%s',
+                    abs($latitude),
+                    $latitude < 0 ? 'S' : 'N',
+                    abs($longitude),
+                    $longitude < 0 ? 'W' : 'E'
+                );
+                $criteria[] = sprintf($lang['watched_search_map_area'], $centre);
+            }
+        } elseif (preg_match('/^!last(\d+)$/D', $special, $parts)) {
+            $count = (int) $parts[1];
+            $criteria[] = $count === 1 ? $lang['watched_search_most_recent'] : sprintf($lang['watched_search_recent'], $count);
+        } elseif (preg_match('/^!(collection|resource|related)(\d+)$/D', $special, $parts)) {
+            $labels = ['collection' => 'collection', 'resource' => 'resourceid', 'related' => 'relatedresources'];
+            $criteria[] = $lang[$labels[$parts[1]]] . ' #' . $parts[2];
+        } elseif (preg_match('/^!(empty|hasdata)(\d+)$/D', $special, $parts)) {
+            $field = metadata_field_view_access($parts[2]) ? get_resource_type_field($parts[2]) : false;
+            $criteria[] = $field
+                ? $lang['search_title_' . $parts[1]] . ' ' . lang_or_i18n_get_translated($field['title'], 'fieldtitle-')
+                : $lang['watched_search_unavailable_filter'];
+        } else {
+            $labels = ['!unused' => 'uncollectedresources',
+                '!nopreview' => 'nopreviewresources', '!nodownloads' => 'nodownloads',
+                '!archivepending' => 'resourcespendingarchive',
+                '!userpending' => 'userpending', '!integrityfail' => 'file_integrity_fail_search',
+                '!locked' => 'locked_resource_search'];
+            $label = isset($labels[$special])
+                ? $lang[$labels[$special]]
+                : hook('watchedsearchdescription', '', [$special], true);
+            $criteria[] = is_string($label) && $label !== '' ? $label : $special;
+        }
+    }
+    // Retain quoted phrases and commas within them, including legacy quoted field conditions.
+    preg_match_all('/(?:[^\s,"]+|"(?:\\\\.|[^"\\\\])*")+/u', $remaining, $words);
+    if (!isset($context['by_name']) && (str_contains($remaining, ':') || str_contains($remaining, NODE_TOKEN_PREFIX))) {
+        $fields = array_filter(get_resource_type_fields(), static fn($field) => metadata_field_view_access($field['ref']));
+        $context['by_name'] = array_column($fields, null, 'name');
+        $context['by_ref'] = array_column($fields, null, 'ref');
+    }
+    preg_match_all('/@@!?(\d+)/', $remaining, $node_refs);
+    $nodes = array_column(get_nodes_by_refs(array_unique($node_refs[1])), null, 'ref');
+    $previous_text = false;
+    foreach ($words[0] as $word) {
+        $term = trim($word, '"');
+        if ($term === '' || $term === '*') {
+            continue;
+        }
+        if (preg_match('/^(?:@@!?\d+)+$/D', $term)) {
+            preg_match_all('/@@(!?)(\d+)/', $term, $parts, PREG_SET_ORDER);
+            $values = [];
+            foreach ($parts as [, $negated, $ref]) {
+                $node = $nodes[$ref] ?? [];
+                $field = $context['by_ref'][$node['resource_type_field'] ?? 0] ?? null;
+                $values[] = $field
+                    ? lang_or_i18n_get_translated($field['title'], 'fieldtitle-')
+                        . ($negated === '!' && count($parts) === 1 ? ' ' . trim($lang['filter_is_not_in']) . ' ' : ': ')
+                        . i18n_get_translated($node['name'])
+                    : $lang['watched_search_unavailable_filter'];
+            }
+            $logic = $GLOBALS['category_tree_search_use_and_logic'] ? 'filter_and' : 'filter_or';
+            $criteria[] = implode(' ' . $lang[$logic] . ' ', $values);
+        } elseif (str_contains($term, ':')) {
+            [$name, $value] = explode(':', $term, 2);
+            $field = $context['by_name'][ltrim($name, '-')] ?? null;
+            $labels = ['basicyear' => 'year', 'basicmonth' => 'month', 'basicday' => 'day',
+                'startdate' => 'fromdate', 'enddate' => 'todate', FULLTEXT_SEARCH_PREFIX => 'search_full_text'];
+            $label = $field
+                ? lang_or_i18n_get_translated($field['title'], 'fieldtitle-')
+                : ($lang[$labels[$name] ?? ''] ?? '');
+            if ($label === '') {
+                $criteria[] = $lang['watched_search_unavailable_filter'];
+            } elseif ($value !== '') {
+                if ($field && in_array($field['type'], $GLOBALS['DATE_FIELD_TYPES'])
+                    && preg_match('/^range(?:start([\d-]+))?(?:end([\d-]+))?$/D', $value, $range)) {
+                    $from = !empty($range[1]) ? $lang['from'] . ' ' . $range[1] : '';
+                    $to = !empty($range[2]) ? $lang['to'] . ' ' . $range[2] : '';
+                    $value = trim($from . ' ' . $to);
+                } else {
+                    $options = array_filter(explode(';', trim($value, '"')), 'strlen');
+                    if ($field && in_array($field['type'], $GLOBALS['FIXED_LIST_FIELD_TYPES'])) {
+                        $ids = resolve_search_node_names($field, $options);
+                        $names = array_column(get_nodes_by_refs(array_filter($ids)), 'name', 'ref');
+                        foreach ($options as &$option) {
+                            $option = $names[$ids[$option]] ?? $option;
+                        }
+                        unset($option);
+                    }
+                    $value = implode(' ' . $lang['filter_or'] . ' ', array_map('i18n_get_translated', $options));
+                }
+                $separator = str_starts_with($name, '-') ? ' ' . trim($lang['filter_is_not_in']) . ' ' : ': ';
+                $criteria[] = $label . $separator . $value;
+            }
+        } else {
+            $term = str_replace(';', ' ' . $lang['filter_or'] . ' ', $term);
+            if ($previous_text) {
+                $criteria[array_key_last($criteria)] .= ' ' . $term;
+            } else {
+                $criteria[] = $term;
+            }
+            $previous_text = true;
+            continue;
+        }
+        $previous_text = false;
+    }
+    $states = array_filter(explode(',', (string) $watch['archive']), 'strlen');
+    if ($states && $states !== ['0']) {
+        $names = array_intersect_key(get_workflow_state_names(), array_flip($states));
+        $criteria[] = $lang['status'] . ': ' . ($names
+            ? implode(', ', array_map('i18n_get_translated', $names))
+            : $lang['watched_search_unavailable_filter']);
+    }
+    if (!$criteria && $types) {
+        $criteria[] = implode(', ', $types);
+        $types = [];
+    }
+    return ['criteria' => $criteria ?: [$lang['allresources']], 'types' => $types];
 }

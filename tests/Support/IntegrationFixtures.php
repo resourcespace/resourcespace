@@ -195,24 +195,23 @@ final class IntegrationFixtures
             throw new RuntimeException('Unknown core feature ' . $name . '.');
         }
 
-        $switch = 'core_feature_' . $name;
         $overrides = ps_query(
             'SELECT usergroup, `value` FROM user_preferences WHERE user IS NULL AND usergroup IS NOT NULL AND parameter = ?',
-            ['s', $switch]
+            ['s', $name]
         );
         if ($overrides !== []) {
-            $this->onCleanup(static function () use ($switch, $overrides): void {
+            $this->onCleanup(static function () use ($name, $overrides): void {
                 foreach ($overrides as $row) {
-                    set_usergroup_config_option((int) $row['usergroup'], $switch, $row['value']);
+                    set_usergroup_config_option((int) $row['usergroup'], $name, $row['value']);
                 }
             });
             ps_query(
                 'DELETE FROM user_preferences WHERE user IS NULL AND usergroup IS NOT NULL AND parameter = ?',
-                ['s', $switch]
+                ['s', $name]
             );
             clear_query_cache('preferences');
         }
-        foreach ([$switch, $switch . '_options'] as $setting) {
+        foreach ([$name, $name . '_options'] as $setting) {
             $stored = get_config_option([], $setting, $previous);
             $had_global = array_key_exists($setting, $GLOBALS);
             $runtime_value = $GLOBALS[$setting] ?? null;
@@ -234,10 +233,10 @@ final class IntegrationFixtures
             });
         }
 
-        if (!set_config_option(null, $switch, (int) $enabled)) {
+        if (!set_config_option(null, $name, (int) $enabled)) {
             throw new RuntimeException('Could not configure test feature ' . $name . '.');
         }
-        $GLOBALS[$switch] = $enabled;
+        $GLOBALS[$name] = $enabled;
     }
 
     /**

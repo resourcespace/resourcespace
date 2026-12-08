@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'OpenAI/Ollama metadata behandling';
 $lang["openai_gpt_intro"] = 'Tilføjer metadata genereret ved at sende eksisterende data eller et ressourceforhåndsvisningsbillede til OpenAI API\'et (eller kompatible, såsom Ollama) med en tilpasselig prompt. Se <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI dokumentationen</a> for mere detaljeret information.';
 $lang["property-openai_gpt_prompt"] = 'AI Behandlingsprompt';
 $lang["property-openai_gpt_input_field"] = 'AI Behandling Inddata';
-$lang["openai_gpt_model"] = 'OpenAI-model der skal bruges (f.eks. \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI-model der skal bruges (f.eks. \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Behandl eksisterende AI-felter';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Ollama endpoint der skal bruges (f.eks. http://[IP]:
 
 $lang['openai_gpt_image_search'] = 'Brug avanceret OpenAI billedsøgning';
 $lang['openai_gpt_image_search_help'] = 'Når AI-behandlingsinput er forhåndsvisningsbilledet, søger OpenAI på nettet efter matchende billeder. Disse matches giver kontekst, der hjælper med at identificere specifikke steder, vartegn og produkter mere præcist. Et offlinejob udfylder dette felt efter upload, så metadata vises ikke med det samme. Behandling kræver offlinejobkøen og dens planlagte arbejder.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'For OpenAI vil [model] blive brugt, fordi den konfigurerede model er tom.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Den konfigurerede OpenAI-model skal være tekst. For OpenAI vil [model] blive brugt, indtil det rettes.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'For OpenAI vil [model] blive brugt, fordi den konfigurerede model er forældet.';
+$lang['openai_gpt_model_invalid_override'] = 'OpenAI-modeloverskrivelsen er ugyldig eller tom og er blevet ignoreret. For OpenAI vil [model] blive brugt.';

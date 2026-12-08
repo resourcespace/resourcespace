@@ -34,9 +34,29 @@ it('deletes comment threads and associated annotations according to permissions'
     expect(!hide_delete_comment($parent))->toBeTrue('Comment moderation allowed without permission');
     expect(ps_query('SELECT * FROM comment WHERE resource_ref = ? ORDER BY ref', ['i', $resource]) === $before)->toBeTrue('Rejected moderation changed comments');
     $GLOBALS['userpermissions'] = array_unique(array_merge($saved, ['o']));
-    expect(hide_delete_comment($parent))->toBeTrue('Moderator cannot hide parent');
+    $moderator = $fixtures->user('comments' . generateRandomTestID(12), 3);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($moderator);
+    $path = '/pages/ajax/comments_handler.php?ref=' . $resource;
+    $thread = $server->request($path, headers: $headers);
+    $remove = static function (array $response, int $ref) use ($server, $path, $headers): array {
+        $form = LocalTestServer::hiddenFields($response['body'], '//form[input[@name="comment_to_hide" and @value="' . $ref . '"]]');
+        expect($form)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+        return $server->request($path, $form, $headers);
+    };
+    $hidden = $remove($thread, $parent);
+    $document = new DOMDocument();
+    $document->loadHTML($hidden['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $placeholder = text('comments_removal_message') ?: '[' . $GLOBALS['lang']['deleted'] . ']';
+    expect($xpath->evaluate('string(//*[@id="comment' . $parent . '"]//div[@class="CommentBody"])'))->toBe($placeholder)
+        ->and($xpath->evaluate('string(//*[@id="comment' . $child . '"]//div[@class="CommentBody"])'))->toBe('Child reply');
     expect(ps_value('SELECT hide value FROM comment WHERE ref = ?', ['i', $parent], 0) == 1)->toBeTrue('Parent with reply not hidden');
-    expect(hide_delete_comment($child))->toBeTrue('Moderator cannot remove reply');
+    $pruned = $remove($hidden, $child);
+    $document->loadHTML($pruned['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    expect((new DOMXPath($document))->query('//div[@class="CommentEntry"]')->length)->toBe(0);
     expect(ps_value('SELECT COUNT(*) value FROM comment WHERE resource_ref = ?', ['i', $resource], -1) == 0)->toBeTrue('Empty hidden thread not cleaned');
     $field = $fixtures->field('Deletion annotation', 0, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST, 'deletionannotation');
     $GLOBALS['annotate_fields'] = [$field];
@@ -240,7 +260,31 @@ it('renders the annotation control only for enabled and eligible resource views'
     $key = generate_resource_access_key($resource, $user, RESOURCE_ACCESS_FULL, '', '');
     expect($key)->toBeString()->not->toBeEmpty();
     $fixtures->onCleanup(static fn () => delete_resource_access_key($resource, $key));
-    $has_control($server->request($path . '&k=' . urlencode($key), headers: $server->sessionHeaders('')), false);
+    $GLOBALS['annotate_text_adds_comment'] = true;
+    $GLOBALS['annotate_exclude_restypes'] = [];
+    $GLOBALS['userpermissions'][] = 'o';
+    require_once RESOURCESPACE_BASE_PATH . '/include/comment_functions.php';
+    $text = 'Internal annotation ' . generateRandomTestID(12);
+    $annotation = createAnnotation([
+        'resource' => $resource, 'resource_type_field' => 0, 'text' => $text,
+        'shapes' => [['type' => 'rect', 'geometry' => ['x' => 0.1, 'y' => 0.2, 'width' => 0.3, 'height' => 0.4]]],
+    ], []);
+    expect($annotation)->toBeInt()->toBeGreaterThan(0);
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM comment WHERE resource_ref = ?', ['i', $resource]));
+    $annotations = '/pages/ajax/annotations.php?' . http_build_query([
+        'action' => 'get_resource_annotations', 'resource' => $resource,
+    ]);
+    $internal = $server->request($annotations, headers: $headers);
+    $objects = json_decode($internal['body'], true, flags: JSON_THROW_ON_ERROR);
+    expect(array_column($objects['data'], 'text', 'ref')[$annotation] ?? null)->toBe($text);
+
+    $share = '&k=' . urlencode($key);
+    $guest_headers = $server->sessionHeaders('');
+    $shared_view = $server->request($path . $share, headers: $guest_headers);
+    $has_control($shared_view, false);
+    expect($shared_view['body'])->not->toContain($text);
+    $shared_data = $server->request($annotations . $share, headers: $guest_headers);
+    expect(json_decode($shared_data['body'], true, flags: JSON_THROW_ON_ERROR)['data'])->toBe([]);
 });
 
 it('downloads the resource annotation text as a PDF from the View tools menu', function () use (&$fixtures): void {

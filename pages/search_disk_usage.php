@@ -25,17 +25,15 @@ $count = $results[0]["total_resources"];
 
 include "../include/header.php";
 
+$search_url = generateURL($baseurl_short . 'pages/search.php', get_search_params(), [
+    'recentdaylimit' => getval('daylimit', getval('recentdaylimit', '')),
+]);
+render_page_header($lang['searchitemsdiskusage'], [
+    ['title' => $lang['searchresults'], 'href' => $search_url],
+    ['title' => $lang['searchitemsdiskusage']],
+], description: text('introtext'));
 ?>
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["searchitemsdiskusage"]); ?></h1>
-    <?php
-    $intro = text("introtext");
-    if ($intro != "") {
-        ?>
-        <p><?php echo escape($intro); ?></p>
-        <?php
-    }
-    ?>
+<div class="main-content">
     <div class="Question">
         <label><?php echo escape($lang["matchingresourceslabel"]); ?></label>
         <div class="Fixed"><?php echo number_format($count); ?></div>

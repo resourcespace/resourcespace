@@ -31,15 +31,15 @@ if (count($related) == 0) {
 }
 
 include "../../include/header.php";
-?>
 
-<div class="BasicsBox">
-    <h1>
-        <?php
-        echo escape($lang["managerelatedkeywords"]);
-        render_help_link('resourceadmin/related-keywords');
-        ?>
-    </h1>
+render_admin_page_header($lang['managerelatedkeywords'], [
+    ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'],
+    ['title' => $lang['manageresources'], 'href' => $baseurl_short . 'pages/team/team_resource.php'],
+    ['title' => $lang['managerelatedkeywords'], 'href' => $baseurl_short . 'pages/team/team_related_keywords.php'],
+    ['title' => $keyword, 'help' => 'resourceadmin/related-keywords'],
+]);
+?>
+<div class="main-content">
 
     <form method=post id="mainform" action="<?php echo $baseurl_short?>pages/team/team_related_keywords_edit.php">
         <?php generateFormToken("mainform"); ?>

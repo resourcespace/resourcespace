@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'OpenAI/Ollama metadata verwerking';
 $lang["openai_gpt_intro"] = 'Voegt metadata toe die is gegenereerd door bestaande gegevens of een voorbeeldafbeelding van een resource naar de OpenAI API (of compatibel, zoals Ollama) te sturen met een aanpasbare prompt. Raadpleeg de <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI-documentatie</a> voor meer gedetailleerde informatie.';
 $lang["property-openai_gpt_prompt"] = 'AI Verwerkingsprompt';
 $lang["property-openai_gpt_input_field"] = 'AI Verwerking Invoer';
-$lang["openai_gpt_model"] = 'OpenAI-model om te gebruiken (bijv. \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI-model om te gebruiken (bijv. \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Verwerk bestaande AI-velden';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Ollama-eindpunt om te gebruiken (bijv. http://[IP]:1
 
 $lang['openai_gpt_image_search'] = 'Gebruik geavanceerde OpenAI-beeldzoekfunctie';
 $lang['openai_gpt_image_search_help'] = 'Wanneer de AI-verwerkingsinvoer de voorbeeldafbeelding is, zoekt OpenAI op het web naar overeenkomende afbeeldingen. Deze overeenkomsten bieden context die helpt bij het nauwkeuriger identificeren van specifieke plaatsen, bezienswaardigheden en producten. Een offline taak vult dit veld na upload in, dus de metadata verschijnen niet direct. Verwerking vereist de offline takenwachtrij en de geplande werker.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Voor OpenAI wordt [model] gebruikt omdat het geconfigureerde model leeg is.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Het geconfigureerde OpenAI-model moet tekst zijn. Voor OpenAI wordt [model] gebruikt totdat dit is gecorrigeerd.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Voor OpenAI wordt [model] gebruikt omdat het geconfigureerde model verouderd is.';
+$lang['openai_gpt_model_invalid_override'] = 'De OpenAI-modeloverride is ongeldig of leeg en is genegeerd. Voor OpenAI wordt [model] gebruikt.';

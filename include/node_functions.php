@@ -615,7 +615,8 @@ function render_new_node_record($form_action, bool $is_tree, $parent = 0, $node_
         ?>
         <tr id="new_node_<?php echo (int) $parent; ?>_children">
             <td>
-                <input type="text" class="stdwidth" name="new_option_name" form="new_option" value="">
+                <input type="text" class="stdwidth" name="new_option_name" form="new_option" value=""
+                    aria-label="<?php echo escape($lang['name']); ?>">
             </td>
             <td> </td>
             <td>

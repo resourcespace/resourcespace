@@ -6,11 +6,12 @@ beforeEach(function (): void {
     $this->originalKeywordConfig = array_intersect_key($GLOBALS, [
         'config_separators' => true,
         'keyword_allowed_symbols' => true,
+        'advanced_search_properties' => true,
     ]);
 });
 
 afterEach(function (): void {
-    unset($GLOBALS['config_separators'], $GLOBALS['keyword_allowed_symbols']);
+    unset($GLOBALS['config_separators'], $GLOBALS['keyword_allowed_symbols'], $GLOBALS['advanced_search_properties']);
     foreach ($this->originalKeywordConfig as $key => $value) {
         $GLOBALS[$key] = $value;
     }
@@ -35,6 +36,29 @@ it('applies the keyword allowlist in searches and indexing', function (
     'allowlisted forward slash' => [['_'], ['/'], 'album/disc', ['album/disc'], ['album/disc']],
     'separator takes precedence' => [['_', '-'], ['-'], '2020.3a-l', ['2020.3a', 'l'], ['2020.3a', 'l']],
     'keyword exclusion' => [['_', '-'], ['&'], 'photo -draft', ['photo', '-draft'], ['photo', 'draft']],
+]);
+
+it('keeps quoted search terms intact when a form query is submitted again', function (
+    string $input,
+    string $expected,
+): void {
+    $GLOBALS['advanced_search_properties'] = [];
+    $GLOBALS['keyword_allowed_symbols'] = [];
+    $GLOBALS['config_separators'] = [];
+    $previous = $_POST;
+    try {
+        $_POST = ['allfields' => $input];
+        $query = search_form_to_search_query([]);
+        expect($query)->toBe($expected);
+        $_POST = ['search' => $query];
+        expect(search_form_to_search_query([], true))->toBe($expected);
+    } finally {
+        $_POST = $previous;
+    }
+})->with([
+    'quoted field value' => ['"title:winter sky"', '"title:winter sky"'],
+    'phrase and exclusion' => ['"winter sky" -summer', '"winter sky", -summer'],
+    'ordinary keywords' => ['winter sky', 'winter, sky'],
 ]);
 
 it('splits keywords following a special search command', function (string $input, array $expected): void {

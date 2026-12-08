@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'Procesamiento de metadatos de OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'Agrega metadatos generados al pasar datos existentes o una imagen de vista previa de un recurso a la API de OpenAI (o compatible, como Ollama) con un aviso personalizable. Consulta la <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>documentación de OpenAI</a> para obtener información más detallada.';
 $lang["property-openai_gpt_prompt"] = 'Solicitud de procesamiento de IA';
 $lang["property-openai_gpt_input_field"] = 'Entrada de Procesamiento de IA';
-$lang["openai_gpt_model"] = 'Modelo de OpenAI a utilizar (por ejemplo, \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'Modelo de OpenAI a utilizar (por ejemplo, \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Procesar campos de IA existentes';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Punto final de Ollama a usar (por ejemplo, http://[I
 
 $lang['openai_gpt_image_search'] = 'Usar búsqueda avanzada de imágenes de OpenAI';
 $lang['openai_gpt_image_search_help'] = 'Cuando la entrada de procesamiento de IA es la imagen previa, OpenAI busca en la web imágenes coincidentes. Estas coincidencias proporcionan contexto que ayuda a identificar lugares, puntos de referencia y productos específicos con mayor precisión. Un trabajo fuera de línea llena este campo después de la carga, por lo que los metadatos no aparecerán inmediatamente. El procesamiento requiere la cola de trabajos fuera de línea y su trabajador programado.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Para OpenAI, se usará [model] porque el modelo configurado está en blanco.';
+$lang['openai_gpt_model_fallback_invalid'] = 'El modelo configurado de OpenAI debe ser de texto. Para OpenAI, se usará [model] hasta que se corrija.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Para OpenAI, se usará [model] porque el modelo configurado está obsoleto.';
+$lang['openai_gpt_model_invalid_override'] = 'La anulación del modelo OpenAI no es válida o está en blanco y se ha ignorado. Para OpenAI, se usará [model].';

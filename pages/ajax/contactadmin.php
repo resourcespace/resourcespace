@@ -80,7 +80,7 @@ if (getval("send", "") != "" && enforcePostRequest(false)) {
     }
 
     if (count($admin_notify_users) > 0) {
-        message_add($admin_notify_users, $notification_message, $templatevars['url']);
+        message_add($admin_notify_users, $notification_message, $templatevars['url'], $userref);
     }
 
     exit("SUCCESS");

@@ -172,7 +172,12 @@ include "../../include/header.php"; ?>
             }
             $('#BasicsBox').ready(function() {
                 $('a.p-deactivate').click(function() {
-                    $(this).parent().parent().fadeOut('fast');
+                    const card = $(this).closest('.PluginDisplay');
+                    const message = <?php echo encode_js_value($lang['plugins-confirm-uninstall']); ?>;
+                    if (!window.confirm(message.replace('%plugin', () => card.find('.plugin-title').text()))) {
+                        return false;
+                    }
+                    card.fadeOut('fast');
                     actionPost('deactivate', $(this).attr('href'));
                     return false;
                 });
@@ -193,42 +198,36 @@ include "../../include/header.php"; ?>
     })(jQuery);
 </script>
 
-<div class="page-title">
-    <div class="config-banner-content">
-        <div class="config-title-row">
-            <h1><?php echo escape($lang["pluginmanager"]); ?></h1>
-            <form id="SearchSystemPages" method="post" onsubmit="return CentralSpacePost(this);">
-                <?php generateFormToken("plugin_search"); ?>
-                <input type="text" name="find" id="pluginsearch" value="<?php echo escape($find); ?>"
-                    aria-label="<?php echo escape($lang["searchbutton"]); ?>">
-                <input type="submit" name="searching" value="<?php echo escape($lang["searchbutton"]); ?>">
-                <?php if ($searching) { ?>
-                    <input type="button" name="clear_search" value="<?php echo escape($lang["clearbutton"]); ?>"
-                        onclick="this.form.elements.find.value = ''; this.form.requestSubmit();">
-                <?php } ?>
-            </form>
-        </div>
-        <?php
-        renderBreadcrumbs([
-            ['title' => $lang["systemsetup"], 'href' => $baseurl_short . "pages/admin/admin_home.php", 'menu' => true],
-            ['title' => $lang["pluginmanager"]],
-        ]);
+<?php
+render_admin_page_header(
+    $lang['pluginmanager'],
+    [
+        ['title' => $lang['systemconfig'], 'href' => $baseurl_short . 'pages/admin/admin_system_config.php'],
+        ['title' => $lang['pluginmanager'], 'help' => 'systemadmin/managing_plugins'],
+    ],
+    static function () use ($lang, $find, $searching): void {
         ?>
-    </div>
-</div>
-
+        <form id="SearchSystemPages" method="post" onsubmit="return CentralSpacePost(this);">
+            <?php generateFormToken("plugin_search"); ?>
+            <input type="text" name="find" id="pluginsearch" value="<?php echo escape($find); ?>"
+                aria-label="<?php echo escape($lang["searchbutton"]); ?>">
+            <input type="submit" name="searching" value="<?php echo escape($lang["searchbutton"]); ?>">
+            <?php if ($searching) { ?>
+                <input type="button" name="clear_search" value="<?php echo escape($lang["clearbutton"]); ?>"
+                    onclick="this.form.elements.find.value = ''; this.form.requestSubmit();">
+            <?php } ?>
+        </form>
+        <?php
+    },
+    $lang['plugins-headertext']
+);
+?>
 <form id="anc-post" method="post" action="<?php echo escape($baseurl_short); ?>pages/team/team_plugins.php">
     <?php generateFormToken("anc_post"); ?>
     <input type="hidden" id="anc-input" name="" value=""/>
 </form>
 
 <div class="main-content plugin-directory">
-    <p>
-        <?php
-        echo escape($lang["plugins-headertext"]);
-        render_help_link('systemadmin/managing_plugins');
-        ?>
-    </p>
 
     <h2><?php echo escape(!$searching ? $lang['plugins-installedheader'] : $lang['plugins-search-results-header']); ?></h2>
     <?php
@@ -236,12 +235,14 @@ include "../../include/header.php"; ?>
         ?>
         <div class="plugins-container">
             <?php
-            $all_plugins = array_merge($inst_plugins, $plugins_avail);
-
-            foreach ($all_plugins as $plugin) {
-                if (!findPluginFromSearch($plugin, $find)) {
-                    continue;
-                }
+            $matches = array_filter(
+                array_merge($inst_plugins, $plugins_avail),
+                static fn ($plugin) => findPluginFromSearch($plugin, $find)
+            );
+            if ($matches === []) {
+                echo '<p>' . escape($lang['no_results_found']) . '</p>';
+            }
+            foreach ($matches as $plugin) {
                 RenderPlugin($plugin, isset($plugin["inst_version"]));
             }
             ?>
@@ -344,7 +345,7 @@ include "../../include/header.php"; ?>
 
         <?php
     } else {
-        echo ",p>" . escape($lang['plugins-noneavailable']) . "</p>";
+        echo "<p>" . escape($lang['plugins-noneavailable']) . "</p>";
     }
     ?>
 </div>

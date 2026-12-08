@@ -102,9 +102,7 @@ $sharecount   = count($shares);
 $totalpages = ceil($sharecount / $per_page);
 $offset     = getval("offset", 0, true);
 
-if ($offset > $sharecount) {
-    $offset = 0;
-}
+$offset = clamp_list_offset((int) $offset, (int) $per_page, $sharecount);
 
 $curpage = floor($offset / $per_page) + 1;
 
@@ -271,12 +269,14 @@ include '../include/header.php';
         } else {
             jQuery("#accesskeys-delete-selected").removeAttr("href");
             jQuery("#accesskeys-delete-selected").addClass("DisabledLink");
-            jQuery("#accesskeys-delete-selected").removeAttr("onclick");
         }
     }
 
     function delete_access_key_multiple() {
         var deleteAccessKeys = jQuery(".deleteShareCheckBox:checked").parent().parent();
+        if (deleteAccessKeys.length === 0) {
+            return false;
+        }
 
         // Determine which confirmation prompt is to be to sent and assemble set of arrays to be passed to the api
         var confirmationMessage="";    
@@ -358,6 +358,9 @@ include '../include/header.php';
             jQuery.post('<?php echo $url; ?>', post_data, function(response) {
                 if (response.success === true) {
                     jQuery('#access_key_' + access_key).remove();
+                    if (!document.querySelector('#share_list_container tr[id^="access_key_"]')) {
+                        CentralSpaceLoad(window.location.href);
+                    }
                 }
             },
             'json'
@@ -403,29 +406,60 @@ include '../include/header.php';
         jQuery('#share_group').val('-1');
         jQuery('#share_type').val('-1');
         jQuery('#share_user').val('');
-        jQuery('#autocomplete').val('');
+        jQuery('#share_user-search').val('');
         CentralSpacePost(document.getElementById('ShareFilterForm'));
     }
 </script>
 
-<div class='BasicsBox'>
-    <h1>
-        <?php
-        echo escape($pagetitle);
-        render_help_link('user/manage_external_shares');
-        ?>
-    </h1>
+<?php
+$breadcrumbs[array_key_last($breadcrumbs)]['help'] = 'user/manage_external_shares';
+render_admin_page_header($pagetitle, $breadcrumbs, static function () use (
+    $url,
+    $lang,
+    $share_user,
+    $allsharedcols,
+    $share_collection,
+    $allsharedgroups,
+    $share_group,
+    $share_type
+): void {
+    ?>
+    <form id="ShareFilterForm" method="post" onsubmit="return CentralSpacePost(this);" action="<?php echo escape($url); ?>">
+        <?php generateFormToken('ShareFilterForm'); ?>
+        <div id="QuestionShareFilter" class="admin-filter-fields">
+            <?php
+            render_dropdown_question($lang["collection"], "share_collection", $allsharedcols, $share_collection);
+            render_dropdown_question($lang["property-user_group"], "share_group", $allsharedgroups, $share_group);
+            $sharetypes = array(
+                "-1"    => ($share_type == -1 ? $lang["action-select"] : $lang["all"]),
+                "0"     => $lang["share_type_view"],
+                "1"     => $lang["share_type_upload"],
+            );
 
+            render_dropdown_question($lang["share_type"], "share_type", $sharetypes, $share_type);
+
+            if (checkperm('a')) { ?>
+                <div class="Question" id="QuestionShareUser">
+                    <?php render_single_user_filter('share_user', (int) $share_user, $lang['share_user']); ?>
+                </div>
+                <?php
+            } ?>           
+
+            <div class="Question" id="QuestionShareFilterSubmit">
+                <input type="submit" id="filter_button" class="searchbutton" value="<?php echo escape($lang['filterbutton']); ?>">
+                <input type="button" id="clear_button" class="searchbutton" value="<?php echo escape($lang['clearbutton']); ?>" onclick="clearsharefilter();">
+                <div class="clearerleft"></div>
+            </div>
+        </div>
+    </form>
     <?php
-    renderBreadcrumbs($breadcrumbs);
+}, text('introtext'));
+?>
+<div class="main-content">
+    <?php
 
     if (count($messages) > 0) {
         echo "<div class='PageInformal'>" . implode("<br/>", $messages) . "</div>";
-    }
-
-    $introtext = text("introtext");
-    if ($introtext != "") {
-        echo "<p>" . escape($introtext) . "</p>";
     }
 
     if (checkperm('a') && $expiredshares > 0) {
@@ -433,41 +467,7 @@ include '../include/header.php';
     }
 
     ?>
-    <form id="ShareFilterForm" method="POST" action="<?php echo $url; ?>">
-        <?php
-        generateFormToken('ShareFilterForm');
 
-        $single_user_select_field_id = "share_user";
-        $single_user_select_field_value = $share_user;
-        ?>
-        <div id="QuestionShareFilter">
-            <?php
-            render_dropdown_question($lang["collection"], "share_collection", $allsharedcols, $share_collection, " class=\"stdwidth\"");
-            render_dropdown_question($lang["property-user_group"], "share_group", $allsharedgroups, $share_group, " class=\"stdwidth\"");
-            $sharetypes = array(
-                "-1"    => ($share_type == -1 ? $lang["action-select"] : $lang["all"]),
-                "0"     => $lang["share_type_view"],
-                "1"     => $lang["share_type_upload"],
-            );
-
-            render_dropdown_question($lang["share_type"], "share_type", $sharetypes, $share_type, " class=\"stdwidth\"");
-
-            if (checkperm('a')) { ?>
-                <div class="Question" id="QuestionShareUser">
-                    <label><?php echo escape($lang["share_user"]); ?></label>
-                    <?php include __DIR__ . "/../include/user_select.php" ?> 
-                    <div class="clearerleft"></div>
-                </div>
-                <?php
-            } ?>           
-
-            <div class="Question" id="QuestionShareFilterSubmit">
-                <input type="button" id="filter_button" class="searchbutton" value="<?php echo escape($lang['filterbutton']); ?>" onclick="return CentralSpacePost(document.getElementById('ShareFilterForm'));">
-                <input type="button" id="clear_button" class="searchbutton" value="<?php echo escape($lang['clearbutton']); ?>" onclick="clearsharefilter();return CentralSpacePost(document.getElementById('ShareFilterForm'));">
-                <div class="clearerleft"></div>
-            </div>
-        </div>
-    </form>
 
     <form id="ShareDeleteForm" method="POST" action="<?php echo $url; ?>">
         <?php generateFormToken('ShareDeleteForm'); ?>
@@ -481,7 +481,7 @@ include '../include/header.php';
     </form>
 
     <div id='share_list_container'>
-        <?php render_table($tabledata); ?>
+        <?php render_table($tabledata, $lang['no_results_found']); ?>
     </div>
 </div>
 

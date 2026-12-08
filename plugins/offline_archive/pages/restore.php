@@ -48,28 +48,28 @@ if ($valid)
     }
 
 include '../../../include/header.php';
-?>
 
-<div class='BasicsBox'>
+render_admin_page_header($lang['offline_archive_resource_restore'], [
+    ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'],
+    ['title' => $lang['offline_archive_administer_archive'], 'href' => $baseurl_short . 'plugins/offline_archive/pages/administer_archive.php'],
+    ['title' => $lang['offline_archive_resource_restore']],
+]);
+?>
+<div class="main-content">
 <?php
 if (isset($resulttext))
     {
     echo "<div class=\"offlinearchiveSaveStatus\">" . escape($resulttext) . "</div>";
     }
 ?>
-<div>
-<a href="<?php echo $baseurl ?>/plugins/offline_archive/pages/administer_archive.php" onClick="return CentralSpaceLoad(this,true);" ><?php echo LINK_CARET . escape($lang["offline_archive_administer_archive"]) ?></a>
-</div>
-
-
-<p>
-<h1><?php echo escape($lang["offline_archive_resource_restore"]) ?></h1>
-</p>
 
 <?php if ($resources != "" && $valid)
         {
         $codes=array();
         ?>
+        <?php if ($resourcedetails === []) { ?>
+            <p><?php echo escape($lang['noresourcesfound']); ?></p>
+        <?php } else { ?>
         <div class="Listview">
             <table id="offline_archive_table" class="ListviewStyle offline_archive_table">
                 <?php 
@@ -109,6 +109,7 @@ if (isset($resulttext))
                 ?>
             </table>
         </div>
+        <?php } ?>
     <?php
         }?>
 

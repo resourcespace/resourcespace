@@ -21,17 +21,23 @@ if (array_key_exists("find", $_POST)) {
 } # reset page counter when posting
 
 include "../../include/header.php";
-?>
 
-<div class="BasicsBox"> 
-    <h1>
-        <?php
-        echo escape($lang["managerelatedkeywords"]);
-        render_help_link('resourceadmin/related-keywords');
-        ?>
-    </h1>
+render_admin_page_header($lang['managerelatedkeywords'], [
+    ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'],
+    ['title' => $lang['manageresources'], 'href' => $baseurl_short . 'pages/team/team_resource.php'],
+    ['title' => $lang['managerelatedkeywords'], 'help' => 'resourceadmin/related-keywords'],
+], static function () use ($baseurl_short, $lang, $find): void {
+    ?>
+    <form method="get" action="<?php echo escape($baseurl_short); ?>pages/team/team_related_keywords.php">
+        <input type="text" name="find" id="find" maxlength="100" value="<?php echo escape($find); ?>"
+            aria-label="<?php echo escape($lang['searchkeyword']); ?>" placeholder="<?php echo escape($lang['searchkeyword']); ?>">
+        <input name="Submit" type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+    </form>
+    <?php
+}, text('introtext'));
+?>
+<div class="main-content">
     
-    <p><?php echo escape(text("introtext")); ?></p>
     
     <?php
     $keywords = get_grouped_related_keywords($find);
@@ -39,11 +45,15 @@ include "../../include/header.php";
     # pager
     $per_page = $default_perpage_list;
     $results = count($keywords);
+    $offset = clamp_list_offset((int) $offset, (int) $per_page, $results);
     $totalpages = ceil($results / $per_page);
     $curpage = floor($offset / $per_page) + 1;
     $url = "team_related_keywords.php?find=" . urlencode($find);
     ?>
     
+    <?php if ($keywords === []) { ?>
+        <p><?php echo escape($lang['no_results_found']); ?></p>
+    <?php } else { ?>
     <div class="TopInpageNav"><?php pager();  ?></div>
 
     <div class="Listview">
@@ -87,26 +97,8 @@ include "../../include/header.php";
         </table>
     </div>
     <div class="BottomInpageNav"><?php pager(false); ?></div>
-</div>
+    <?php } ?>
 
-<div class="BasicsBox">
-    <form method="GET" action="<?php echo $baseurl_short?>pages/team/team_related_keywords.php">
-        <div class="Question">
-            <label for="find"><?php echo escape($lang["searchkeyword"]); ?></label>
-            <div class="tickset">
-                <div class="Inline">
-                    <input type=text name="find" id="find" value="<?php echo escape($find); ?>" maxlength="100" class="shrtwidth" />
-                </div>
-                <div class="Inline">
-                    <input name="Submit" type="submit" value="<?php echo escape($lang["searchbutton"]); ?>" />
-                </div>
-            </div>
-            <div class="clearerleft"></div>
-        </div>
-    </form>
-</div>
-
-<div class="BasicsBox">
     <form method="post" action="<?php echo $baseurl_short?>pages/team/team_related_keywords_edit.php">
         <?php generateFormToken("related_keywords"); ?>
         <div class="Question">

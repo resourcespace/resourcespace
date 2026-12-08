@@ -18,3 +18,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Felhasználó Import�
 
 $lang['plugin-csv_user_import-title'] = 'CSV felhasználóimportálás';
 $lang['plugin-csv_user_import-desc'] = 'Lehetővé teszi felhasználók tömeges importálását előre formázott CSV fájl alapján';
+
+$lang['csv_user_import_repeated_identity'] = 'A(z) [line] sor ismétli a(z) [column] értékét az elsőként előforduló [first] sorból.';

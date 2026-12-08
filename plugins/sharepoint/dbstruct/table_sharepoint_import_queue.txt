@@ -1,0 +1,7 @@
+ref,int(11),NO,PRI,,auto_increment
+rule_id,int(11),NO,MUL,,
+item_id,varbinary(255),NO,,,
+attempts,int(11),NO,,0,
+next_attempt,datetime,YES,,,
+kind,varchar(8),NO,,'file',
+next_url,text,YES,,,

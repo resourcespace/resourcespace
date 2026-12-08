@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'Elaborazione dei metadati OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'Aggiunge metadati generati passando dati esistenti o un\'immagine di anteprima della risorsa all\'API OpenAI (o compatibile, come Ollama) con un prompt personalizzabile. Fare riferimento alla <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>documentazione di OpenAI</a> per ulteriori informazioni dettagliate.';
 $lang["property-openai_gpt_prompt"] = 'Elaborazione AI Prompt';
 $lang["property-openai_gpt_input_field"] = 'Elaborazione Input AI';
-$lang["openai_gpt_model"] = 'Modello OpenAI da utilizzare (ad es. \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'Modello OpenAI da utilizzare (ad es. \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Elabora i campi AI esistenti';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Punto finale Ollama da utilizzare (ad es. http://[IP
 
 $lang['openai_gpt_image_search'] = 'Usa la ricerca avanzata di immagini OpenAI';
 $lang['openai_gpt_image_search_help'] = 'Quando l\'input di elaborazione AI è l\'immagine di anteprima, OpenAI cerca sul web immagini corrispondenti. Queste corrispondenze forniscono un contesto che aiuta a identificare con maggiore precisione luoghi specifici, monumenti e prodotti. Un processo offline riempie questo campo dopo il caricamento, quindi i metadati non appariranno immediatamente. L\'elaborazione richiede la coda di lavoro offline e il suo lavoratore programmato.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Per OpenAI verrà utilizzato [model] perché il modello configurato è vuoto.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Il modello OpenAI configurato deve essere un testo. Per OpenAI verrà utilizzato [model] fino a correzione.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Per OpenAI verrà utilizzato [model] perché il modello configurato è obsoleto.';
+$lang['openai_gpt_model_invalid_override'] = 'La sovrascrittura del modello OpenAI non è valida o è vuota ed è stata ignorata. Per OpenAI verrà utilizzato [model].';

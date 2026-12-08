@@ -31,7 +31,8 @@ foreach (get_editable_states($userref) as $archive_state) {
 }
 
 $allowable_fields = get_resource_type_fields('', 'order_by', 'asc', '', $DATE_FIELD_TYPES);
-if (getval('submit', '') != '' || getval('save', '') != '' && enforcePostRequest(false)) {
+if ((getval('submit', '') != '' || getval('save', '') != '') && enforcePostRequest(false)) {
+    plugin_setup_autosave_begin($plugin_name);
     // Save the plugin config
     $action_dates_config["action_dates_deletefield"] = getval('action_dates_deletefield', '', true);
     $action_dates_config["action_dates_reallydelete"] = getval('action_dates_reallydelete', '');
@@ -67,6 +68,7 @@ if (getval('submit', '') != '' || getval('save', '') != '' && enforcePostRequest
     }
     $action_dates_config["action_dates_extra_config"] = $action_dates_extra_config;
     set_plugin_config("action_dates", $action_dates_config);
+    plugin_setup_autosave_finish($plugin_name);
     // Refresh config
     include_plugin_config("action_dates", "", json_encode($action_dates_config));
 }
@@ -238,6 +240,6 @@ foreach ($page_def as $def) {
 // Note that config_gen_setup_post() is not used as it cannot process $action_dates_extra_config array
 //config_gen_setup_post($page_def, $plugin_name);
 include '../../../include/header.php';
-config_gen_setup_html($page_def, $plugin_name, true, $plugin_page_heading);
+config_gen_setup_html($page_def, $plugin_name, true, $plugin_page_heading, custom_autosave: true);
 
 include '../../../include/footer.php';

@@ -37,18 +37,37 @@ it('offers a configured workflow action and moves only eligible search or collec
         $fixtures->onCleanup($server->close(...));
         $server->configure([
             'baseurl' => $server->url, 'session_autologout' => false, 'search_all_workflow_states' => true,
+            'advanced_search_archive_select' => true, 'disable_daily_stat' => true,
         ]);
         $headers = $server->sessionHeaders($session);
         $root = '/pages/rse_workflow/';
         $edit = $root . 'edit_action.php?ref=new';
+        $xpath_for = static function (array $page): DOMXPath {
+            expect($page['status'])->toBe(200);
+            $document = new DOMDocument();
+            $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+            return new DOMXPath($document);
+        };
+        if ($scope === 'single resource') {
+            $admin_path = '/pages/admin/admin_home.php';
+            foreach ([$root . 'edit_workflow.php', $root . 'edit_workflow_actions.php', $edit] as $next) {
+                $page = $xpath_for($server->request($admin_path, headers: $headers));
+                $link = $page->evaluate('string(//a[contains(@href,"' . $next . '")]/@href)');
+                $url = parse_url($link);
+                $admin_path = ($url['path'] ?? '') . (isset($url['query']) ? '?' . $url['query'] : '');
+                expect($admin_path)->toBe($next);
+            }
+        }
         $form = $server->request($edit, headers: $headers);
         expect($form['status'])->toBe(200);
         $hidden = LocalTestServer::hiddenFields($form['body'], '//form[@id="form_workflow_action"]');
         expect($hidden)->toHaveKey($GLOBALS['CSRF_token_identifier']);
         $name = 'Review catalogue ' . $id;
+        $button_text = 'Send for editorial review';
+        $description = 'Send the selected resources for review';
         $saved = $server->request($edit, $hidden + [
-            'actionname' => $name, 'actiontext' => 'Send the selected resources for review',
-            'buttontext' => $name, 'from0' => 'yes', 'actionto' => '-1',
+            'actionname' => $name, 'actiontext' => $description,
+            'buttontext' => $button_text, 'from0' => 'yes', 'actionto' => '-1',
         ], $headers);
         expect($saved['status'])->toBe(200);
         $action = (int) ps_value('SELECT ref AS value FROM workflow_actions WHERE name = ?', ['s', $name], 0);
@@ -63,44 +82,80 @@ it('offers a configured workflow action and moves only eligible search or collec
             $view = $server->request($eligible, headers: $headers);
             expect($view['status'])->toBe(200);
             $selector = '//form[@id="resource_' . $open . '_workflowaction' . $action . '"]';
+            $actions = $xpath_for($view);
+            $panel = '//*[@id="ResourceWorkflowActions"]';
+            expect($actions->evaluate('normalize-space(//*[@id="ResourceWorkflowActionsButton"]/a)'))
+                ->toBe($GLOBALS['lang']['rse_workflow_actions_heading']);
+            $row = $panel . $selector . '/ancestor::tr[1]';
+            expect($actions->evaluate('normalize-space(' . $row . '/td[1])'))->toBe($description);
+            $submit = $actions->evaluate('string(' . $row . '//input[@type="submit"]/@value)');
+            expect(trim(str_replace("\u{00A0}", ' ', $submit)))->toBe($button_text);
+            $alternatives = static function (DOMXPath $page) use ($panel): array {
+                $values = [];
+                foreach ($page->query($panel . '//input[@type="submit"]') as $input) {
+                    $values[] = trim(str_replace("\u{00A0}", ' ', $input->getAttribute('value')));
+                }
+                return $values;
+            };
+            expect($alternatives($actions))->toContain('Archive', 'Return to review', 'Return to user review')
+                ->not->toContain('Publish');
             $fields = LocalTestServer::hiddenFields($view['body'], $selector);
             expect($fields)->toHaveKeys([$GLOBALS['CSRF_token_identifier'], 'rse_workflow_action_' . $action]);
             $other = $server->request('/pages/view.php?ref=' . $different_state, headers: $headers);
             expect($other['status'])->toBe(200)
                 ->and($other['body'])->not->toContain('id="rse_workflow_action_submit_' . $action . '"');
+            expect($alternatives($xpath_for($other)))->toContain('Archive')
+                ->not->toContain('Return to review', 'Return to user review', 'Publish');
             $moved = $server->request($eligible, $fields, $headers);
             expect($moved['status'])->toBe(200)
                 ->and((int) get_resource_data($open, false)['archive'])->toBe(-1)
                 ->and((int) get_resource_data($different_state, false)['archive'])->toBe(1)
                 ->and($moved['body'])->not->toContain('id="rse_workflow_action_submit_' . $action . '"');
+            expect($alternatives($xpath_for($moved)))->toContain('Publish', 'Return to user review', 'Archive')
+                ->not->toContain('Return to review');
             return;
         }
         $params = ['search' => $term, 'archive' => '0,1'];
         $affected = [$open, $restricted];
         if ($scope === 'restricted search') {
-            $params['access'] = RESOURCE_ACCESS_RESTRICTED;
+            $advanced_path = '/pages/search_advanced.php';
+            $advanced = $server->request($advanced_path, headers: $headers);
+            $form = '//form[@id="advancedform"]';
+            $access_option = $form . '//select[@name="access"]/option[@value="' . RESOURCE_ACCESS_RESTRICTED . '"]';
+            expect($xpath_for($advanced)->evaluate('normalize-space(' . $access_option . ')'))
+                ->toBe($GLOBALS['lang']['access' . RESOURCE_ACCESS_RESTRICTED]);
+            $fields = LocalTestServer::hiddenFields($advanced['body'], $form);
+            $results = $server->request($advanced_path, array_replace($fields, [
+                'allfields' => $term, 'archive' => [0, 1], 'access' => RESOURCE_ACCESS_RESTRICTED,
+                'resourcetype1' => 'yes',
+            ]), $headers);
+            expect($results['status'])->toBe(302);
+            $url = parse_url($results['headers']['location']);
+            expect($url['path'])->toBe('/pages/search.php');
+            $menu_path = $url['path'] . '?' . $url['query'];
+            $menu = '';
             $affected = [$restricted];
-        }
-        if ($scope === 'collection') {
+        } elseif ($scope === 'collection') {
             $collection = $fixtures->collection($admin, 'Workflow selection ' . $id);
             expect(add_resource_to_collection($open, $collection))->toBeTrue()
                 ->and(add_resource_to_collection($different_state, $collection))->toBeTrue();
-            $action_path = $root . 'batch_action.php?' . http_build_query([
-                'action' => $action, 'collection' => $collection, 'archive' => '0,1',
-            ]);
+            $menu_path = '/pages/collections.php?collection=' . $collection;
+            $menu = '//select[@id="collections_action_selection_bottom_' . $collection . '"]';
             $affected = [$open];
         } else {
-            $results = $server->request('/pages/search.php?' . http_build_query($params), headers: $headers);
-            expect($results['status'])->toBe(200);
-            $document = new DOMDocument();
-            $document->loadHTML($results['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-            $option = '//option[@value="rse_workflow_move_to_workflow~' . $action . '"]';
-            $xpath = new DOMXPath($document);
-            expect($xpath->evaluate('normalize-space(' . $option . ')'))->toBe($name);
-            $route = parse_url($xpath->evaluate('string(' . $option . '/@data-url)'));
-            expect($route['path'])->toBe($root . 'batch_action.php');
-            $action_path = $route['path'] . '?' . $route['query'];
+            $menu_path = '/pages/search.php?' . http_build_query($params);
+            $menu = '';
         }
+        $results = $server->request($menu_path, headers: $headers);
+        expect($results['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($results['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $option = $menu . '//option[@value="rse_workflow_move_to_workflow~' . $action . '"]';
+        $xpath = new DOMXPath($document);
+        expect($xpath->evaluate('normalize-space(' . $option . ')'))->toBe($button_text);
+        $route = parse_url($xpath->evaluate('string(' . $option . '/@data-url)'));
+        expect($route['path'])->toBe($root . 'batch_action.php');
+        $action_path = $route['path'] . '?' . $route['query'];
 
         $confirmation = $server->request($action_path, headers: $headers);
         expect($confirmation['status'])->toBe(200);
@@ -127,8 +182,12 @@ it('offers a configured workflow action and moves only eligible search or collec
 })->with(['search', 'restricted search', 'collection', 'single resource']);
 
 it('creates a workflow state and applies its edited icon to contributions and search thumbnails', function (): void {
-    $fixtures = new IntegrationFixtures();
+    $fixtures = new IntegrationFixtures([
+        'use_error_exception', 'additional_archive_states', 'fixed_archive_states', 'lang', 'wfstates',
+        'searchstates', 'workflowicons',
+    ]);
     try {
+        $GLOBALS['use_error_exception'] = true;
         $fixtures->coreFeature('rse_workflow');
         $id = generateRandomTestID(12);
         $user = $fixtures->user('stateadmin' . $id, 3);
@@ -158,10 +217,51 @@ it('creates a workflow state and applies its edited icon to contributions and se
         $server->request($path . $code, array_replace($form, ['name' => $name, 'icon' => 'star', 'notify_group' => $group]), $headers);
         $stored = ps_query('SELECT icon, notify_group FROM archive_states WHERE code = ?', ['i', $code])[0];
         expect($stored['icon'])->toBe('star')->and((int) $stored['notify_group'])->toBe($group);
-        $ref = $fixtures->resource(1, (int) $code, $user);
+        $ref = $fixtures->resource(1, 0, $user);
+        // Normal review permissions supply the default pending state. The workflow hook adds the notified group's state.
+        $permissions = 's,g,f*,e-1,e0,e' . $code;
+        expect(save_usergroup($group, ['permissions' => $permissions]))->toBeTrue();
+        $outsiders = $fixtures->group('Other reviewers ' . $id, $permissions);
+        $reviewer = $fixtures->user('reviewer' . $id, $group);
+        $muted = $fixtures->user('muted' . $id, $group);
+        $outsider = $fixtures->user('outside' . $id, $outsiders);
+        $server->configure(['actions_enable' => true]);
+        $sessions = [];
+        foreach ([$reviewer => true, $muted => false, $outsider => true] as $recipient => $enabled) {
+            $sessions[$recipient] = $server->signInFixtureUser($recipient);
+            foreach (
+                [
+                'actions_resource_review' => true,
+                'user_pref_resource_notifications' => $enabled,
+                ] as $option => $value
+            ) {
+                expect(set_config_option($recipient, $option, $value))->toBeTrue();
+                $fixtures->onCleanup(static fn () => remove_config_option($recipient, $option));
+            }
+        }
+        $listed = static function (int $recipient) use ($server, $sessions, $ref): bool {
+            $actions = $server->request(
+                '/pages/user/user_actions.php?actiontype=resourcereview&per_page_list=99999',
+                headers: $sessions[$recipient]
+            );
+            expect($actions['status'])->toBe(200);
+            $document = new DOMDocument();
+            $document->loadHTML($actions['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+            $link = '//tr/td/a[contains(@href,"/pages/edit.php?") and normalize-space(.)="' . $ref . '"]';
+            return (new DOMXPath($document))->query($link)->length > 0;
+        };
+        expect($listed($reviewer))->toBeFalse();
+        // The state was created by the HTTP server after the fixture process initialised its workflow settings.
+        require_once RESOURCESPACE_BASE_PATH . '/include/rse_workflow/hooks/all.php';
+        HookRse_workflowAllInitialise();
+        update_archive_status($ref, (int) $code, [0]);
+        expect((int) get_resource_data($ref, false)['archive'])->toBe((int) $code)
+            ->and($listed($reviewer))->toBeTrue()
+            ->and($listed($muted))->toBeFalse()
+            ->and($listed($outsider))->toBeFalse();
         $search = '/pages/search.php?' . http_build_query(['search' => '!resource' . $ref, 'archive' => $code, 'display' => 'thumbs']);
         $selectors = [
-            '/pages/contribute.php' => "//a[contains(@href,'archive={$code}') and contains(.,'{$name}')]/i[@class='icon-star']",
+            '/pages/contribute.php' => "//a[contains(@href,'archive={$code}') and contains(.,'{$name}')]//i[@class='icon-star']",
             $search => "//*[@id='ResourceShell{$ref}']//*[contains(@class,'resource-card-status') and contains(.,'{$name}')]/i[@class='icon-star']",
         ];
         foreach ($selectors as $url => $selector) {

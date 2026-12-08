@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
@@ -55,4 +56,159 @@ it('reports direct resource and child flags without changing featured collection
     $tile_data = get_featured_collection_tile_data($parent, 0, null);
     expect(array_column($tile_data['featured'], 'ref'))->toBe([$category, $leaf])
         ->and($tile_data['smart'])->toBe([]);
+});
+
+it('creates nested featured categories from the plus tile and publishes a collection through its edit form', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $user = $fixtures->user('featured_publisher_' . $id, 3);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'enable_themes' => true, 'disable_daily_stat' => true]);
+    $headers = $server->signInFixtureUser($user);
+    $browse = '/pages/collections_featured.php';
+    $xpath = static function (array $page): DOMXPath {
+        expect($page['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        return new DOMXPath($document);
+    };
+
+    $parent = 0;
+    $levels = [];
+    foreach (['Library', 'Photographs', 'Portraits'] as $label) {
+        $category = $server->request($browse . '?parent=' . $parent, headers: $headers);
+        $plus = '//a[contains(@class,"featured-collection-action-tile") and contains(@href,"cta=true")]';
+        $create_url = $xpath($category)->evaluate('string(' . $plus . '/@href)');
+        expect($create_url)->toStartWith($browse . '?');
+        $form = $server->request($create_url, headers: $headers);
+        $selector = '//form[@id="new_collection_form"]';
+        $action = $xpath($form)->evaluate('string(' . $selector . '/@action)');
+        $hidden = LocalTestServer::hiddenFields($form['body'], $selector);
+        expect($hidden['parent'])->toBe((string) $parent)->and($hidden['call_to_action_tile'])->toBe('true');
+        $name = $label . ' ' . $id;
+        $created = $server->request($action, ['name' => $name] + $hidden, $headers);
+        $ref = (int) ps_value('SELECT ref AS value FROM collection WHERE user = ? AND name = ?', ['i', $user, 's', $name], 0);
+        expect($ref)->toBeGreaterThan(0);
+        $fixtures->trackCollection($ref);
+        expect($created['status'])->toBe(302)->and((int) get_collection($ref)['parent'])->toBe($parent)
+            ->and((int) get_collection($ref)['type'])->toBe(COLLECTION_TYPE_FEATURED);
+        $levels[] = $ref;
+        $parent = $ref;
+    }
+
+    [$root, $middle, $leaf] = $levels;
+    $list = $browse . '?parent=' . $middle;
+    $leaf_tile = '//a[contains(@class,"FeaturedSimpleTile") and .//h2[normalize-space(.)="Portraits ' . $id . '"]]';
+    $empty = $xpath($server->request($list, headers: $headers));
+    expect($empty->evaluate('string(' . $leaf_tile . '/@href)'))->toBe($browse . '?parent=' . $leaf);
+    $ref = $fixtures->resource(1, 0, $user);
+    $selected = $server->request('/pages/collections.php?collection=' . $leaf, headers: $headers);
+    unset($GLOBALS['udata_cache'][$user]);
+    expect($selected['status'])->toBe(200)->and((int) get_user($user)['current_collection'])->toBe($leaf);
+    $view = $xpath($server->request('/pages/view.php?ref=' . $ref, headers: $headers));
+    $link = '//a[contains(@class,"addToCollection") and @data-resource-ref="' . $ref . '"]';
+    $csrf = $view->evaluate('string(' . $link . '/@data-api-native-csrf)');
+    expect($csrf)->not->toBeEmpty();
+    $query = http_build_query(['function' => 'add_resource_to_collection', 'resource' => $ref, 'collection' => $leaf]);
+    $post = ['authmode' => 'native', 'query' => $query] + json_decode($csrf, true, flags: JSON_THROW_ON_ERROR);
+    $added = $server->request('/api/index.php', $post, $headers);
+    expect($added['status'])->toBe(200)->and(json_decode($added['body'], true, flags: JSON_THROW_ON_ERROR))->toBeTrue();
+    $populated = $xpath($server->request($list, headers: $headers));
+    $leaf_url = $populated->evaluate('string(' . $leaf_tile . '/@href)');
+    parse_str((string) parse_url($leaf_url, PHP_URL_QUERY), $query);
+    expect(parse_url($leaf_url, PHP_URL_PATH))->toBe('/pages/search.php')
+        ->and($query['search'])->toBe('!collection' . $leaf);
+    $resources = $xpath($server->request($leaf_url, headers: $headers));
+    expect($resources->query('//*[@id="ResourceShell' . $ref . '"]'))->toHaveCount(1);
+
+    $name = 'Published catalogue ' . $id;
+    $existing = $fixtures->collection($user, $name);
+    $edit = '/pages/collection_edit.php?ref=' . $existing;
+    $form = $server->request($edit, headers: $headers);
+    $selector = '//form[@id="collectionform"]';
+    $change = static function (array $page, array $values) use ($server, $edit, $headers, $name, $selector): array {
+        $fields = LocalTestServer::hiddenFields($page['body'], $selector);
+        return $server->request($edit, $values + ['name' => $name, 'public' => 1, 'redirect' => ''] + $fields, $headers);
+    };
+    $published = $change($form, []);
+    expect((int) get_collection($existing)['type'])->toBe(COLLECTION_TYPE_PUBLIC);
+    $category_option = '//select[@name="selected_featured_collection_category_0"]/option[@value="' . $root . '"]';
+    expect($xpath($published)->query($category_option))->toHaveCount(1);
+    $featured = $change($published, ['update_parent' => 'true', 'selected_featured_collection_category_0' => $root]);
+    expect($featured['status'])->toBe(200)
+        ->and((int) get_collection($existing)['type'])->toBe(COLLECTION_TYPE_FEATURED)
+        ->and((int) get_collection($existing)['parent'])->toBe($root);
+    $children = $xpath($server->request($browse . '?parent=' . $root, headers: $headers));
+    $new_tile = '//a[contains(@class,"FeaturedSimpleTile") and .//h2[normalize-space(.)="' . $name . '"]]';
+    expect($children->query($new_tile))->toHaveCount(1);
+});
+
+it('shows the selected featured collection cover and keeps the most popular image first in a multi-image tile', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $name = 'Featured covers ' . $id;
+    $user = $fixtures->user('featured_covers_' . $id, 3);
+    $parent = $fixtures->collection($user, 'Cover gallery ' . $id);
+    $collection = $fixtures->collection($user, $name);
+    foreach ([$parent => 0, $collection => $parent] as $child => $category) {
+        save_collection($child, ['featured_collections_changes' => [
+            'update_parent' => $category, 'force_featured_collection_type' => true,
+        ]]);
+    }
+    $by_hits = [];
+    foreach ([90, 10, 70, 100] as $hits) {
+        $ref = $fixtures->resource(1, 0, $user, file_extension: 'jpg');
+        expect(add_resource_to_collection($ref, $collection))->toBeTrue();
+        foreach (['pre', 'thm'] as $size) {
+            expect(copy(testFixture('Images/image_1.jpg'), get_resource_path($ref, true, $size, true, 'jpg')))->toBeTrue();
+        }
+        ps_query('UPDATE resource SET hit_count = ? WHERE ref = ?', ['i', $hits, 'i', $ref]);
+        $by_hits[$hits] = $ref;
+    }
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'session_autologout' => false, 'enable_themes' => true,
+        'themes_simple_images' => true, 'hide_real_filepath' => true,
+    ]);
+    $headers = $server->signInFixtureUser($user);
+    $edit = '/pages/collection_edit.php?ref=' . $collection;
+    $image_source = '/pages/ajax/featured_collection_image.php?node=' . $collection;
+    $form = $server->request($edit, headers: $headers);
+    $modes = $GLOBALS['FEATURED_COLLECTION_BG_IMG_SELECTION_OPTIONS'];
+    foreach (
+        [
+        'most_popular_image' => [$by_hits[100]],
+        'manual' => [$by_hits[10]],
+        'most_popular_images' => [$by_hits[100], $by_hits[90], $by_hits[70]],
+        ] as $mode => $expected
+    ) {
+        $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="collectionform"]');
+        $document = new DOMDocument();
+        $document->loadHTML($form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $option = '//select[@name="thumbnail_selection_method"]/option[@value="' . $modes[$mode] . '"]';
+        expect((new DOMXPath($document))->query($option))->toHaveCount(1);
+        $form = $server->request($edit, [
+            'name' => $name, 'public' => 1, 'redirect' => '', 'thumbnail_selection_method' => $modes[$mode],
+            'bg_img_resource_ref' => $mode === 'manual' ? $by_hits[10] : '',
+        ] + $fields, $headers);
+        expect($form['status'])->toBe(200)
+            ->and((int) get_collection($collection)['thumbnail_selection_method'])->toBe($modes[$mode]);
+        $tile_selector = '//a[contains(@class,"FeaturedSimpleTile") and .//h2[normalize-space(.)="' . $name . '"]]';
+        foreach ([$image_source => '', '/pages/collections_featured.php?parent=' . $parent => $tile_selector] as $url => $container) {
+            $tile = $server->request($url, headers: $headers);
+            expect($tile['status'])->toBe(200);
+            $document->loadHTML($tile['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+            $images = (new DOMXPath($document))->query($container . '//img[@data-preview-src]');
+            $actual = [];
+            foreach ($images as $image) {
+                $preview = parse_url($image->getAttribute('data-preview-src'));
+                expect($preview['path'])->toBe('/pages/download.php');
+                parse_str($preview['query'], $params);
+                expect($params['size'])->toBe($actual === [] ? 'pre' : 'thm');
+                $actual[] = (int) $params['ref'];
+            }
+            expect($actual)->toBe($expected, $mode);
+        }
+    }
 });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
+use Montala\ResourceSpace\Tests\Support\QueuedPluginJob;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
@@ -48,3 +49,48 @@ it('queues the configured processing job from plugin setup', function (
     'face tagging collection range' => ['faces', 'faces_tag', ['collection_refs' => '2-4']],
     'Whisper transcription' => ['whisper', 'process_whisper', []],
 ]);
+
+it('refreshes a stale CLIP vector through its configured job and streams progress', function () use (&$fixtures): void {
+    $fixtures->plugin('clip');
+    CheckDBStruct(RESOURCESPACE_BASE_PATH . '/plugins/clip/dbstruct');
+    $type = create_resource_type('CLIP worker ' . generateRandomTestID(12));
+    $fixtures->onCleanup(static function () use ($type): void {
+        ps_query('DELETE FROM resource_type WHERE ref = ?', ['i', $type]);
+        clear_query_cache('schema');
+    });
+    $ref = $fixtures->resource($type, 0, file_extension: 'jpg');
+    $path = get_resource_path($ref, true, 'pre', true, 'jpg');
+    expect(copy(testFixture('Images/image_1.jpg'), $path))->toBeTrue();
+    $checksum = md5_file($path);
+    ps_query('UPDATE resource SET has_image = 1, file_checksum = ? WHERE ref = ?', ['s', $checksum, 'i', $ref]);
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM resource_clip_vector WHERE resource = ?', ['i', $ref]));
+    ps_query('INSERT INTO resource_clip_vector (resource, vector_blob, checksum, is_text) VALUES (?, ?, ?, 0)', [
+        'i', $ref, 's', 'previous vector', 's', md5('previous'),
+    ]);
+    $vector = array_fill(0, 512, 0.125);
+    $directory = get_temp_dir(false, 'clip-worker-' . generateRandomTestID(12));
+    $fixtures->onCleanup(static fn () => rcRmdir($directory));
+    file_put_contents($directory . '/vector', json_encode($vector, JSON_THROW_ON_ERROR));
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $jobs = new QueuedPluginJob($fixtures, $server);
+    $settings = [
+        'clip_resource_types' => [$type],
+        'clip_service_url' => $server->url . substr($directory, strlen(RESOURCESPACE_BASE_PATH)),
+    ];
+    $log = $jobs->run(
+        'clip',
+        'generate_vectors',
+        ['limit' => 1],
+        $settings,
+        'Generating vector for resource #' . $ref,
+        static fn () => ps_query('SELECT ref FROM resource_clip_vector WHERE resource = ? FOR UPDATE', ['i', $ref])
+    );
+    $stored = ps_query(
+        'SELECT vector_blob, checksum FROM resource_clip_vector WHERE resource = ? AND is_text = 0',
+        ['i', $ref]
+    );
+    expect($log)->toContain('....completed', '[PROGRESS] 100%')->not->toContain('[ERROR]')
+        ->and($stored)->toHaveCount(1)->and($stored[0]['vector_blob'])->toBe(pack('f*', ...$vector))
+        ->and($stored[0]['checksum'])->toBe($checksum);
+});

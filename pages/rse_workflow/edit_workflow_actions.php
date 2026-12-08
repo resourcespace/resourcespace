@@ -7,7 +7,7 @@ include '../../include/boot.php';
 include '../../include/authenticate.php'; if (!checkperm('a')) {exit ($lang['error-permissiondenied']);} 
 require_core_feature('rse_workflow');
 include_once '../../include/rse_workflow/rse_workflow_functions.php';
-$delete_action_url = generateURL($baseurl_short . 'pages/rse_workflow/edit_workflow_actions.php');
+$actions_url = generateURL($baseurl_short . 'pages/rse_workflow/edit_workflow_actions.php');
 
 # Retrieve list of existing defined actions 
 $workflowactions = rse_workflow_get_actions();
@@ -33,18 +33,17 @@ if ($delete!="")
     }
     # Delete action
     $deleted=rse_workflow_delete_action($delete);
-    if($deleted){$noticetext=$lang['rse_workflow_action_deleted'];}
-    else{$noticetext=$lang['error'];}
+    if ($deleted) {
+        $noticetext = $lang['rse_workflow_action_deleted'];
+        $workflowactions = array_filter($workflowactions, static fn ($action) => $action['ref'] != $delete);
+    } else {
+        $noticetext = $lang['error'];
+    }
     }
     
 
     
 include '../../include/header.php';
-
-if (isset($noticetext))
-    {
-    echo "<div class=\"PageInformal\">" . $noticetext . "</div>";   
-    }
 
 ?>
 <script>
@@ -66,14 +65,11 @@ function deleteaction(ref, event)
 </script>
 
 
-<div class="BasicsBox">
-<h1><?php echo escape($lang["rse_workflow_manage_actions"]); ?></h1>
 <?php
 $links_trail = array(
     array(
         'title' => $lang["systemsetup"],
-        'href'  => $baseurl_short . "pages/admin/admin_home.php",
-        'menu' =>  true
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
     ),
     array(
         'title' => $lang["rse_workflow_manage_workflow"],
@@ -84,47 +80,45 @@ $links_trail = array(
     )
 );
 
-renderBreadcrumbs($links_trail);
+render_admin_page_header(
+    $lang['rse_workflow_manage_actions'],
+    $links_trail,
+    static function () use ($actions_url, $filterstate, $lang): void {
+        ?>
+        <form id="form_filter_action" name="form_filter_action" class="admin-header-search" method="post"
+            action="<?php echo escape($actions_url); ?>" onsubmit="return CentralSpacePost(this, false);">
+            <?php generateFormToken('form_filter_action'); ?>
+            <label for="filterstate"><?php echo escape($lang['rse_workflow_action_filter']); ?></label>
+            <select id="filterstate" name="filterstate">
+                <?php foreach (['all' => $lang['all']] + get_workflow_state_names() as $state => $label) { ?>
+                    <option value="<?php echo escape((string) $state); ?>"
+                        <?php echo (string) $state === $filterstate ? 'selected' : ''; ?>>
+                        <?php echo escape((string) $label); ?>
+                    </option>
+                <?php } ?>
+            </select>
+            <input type="submit" name="filtersubmit" value="<?php echo escape($lang['filterbutton']); ?>">
+        </form>
+        <?php
+    }
+);
 ?>
-<div class="clearerleft" ></div>
-
+<div class="main-content">
+    <?php if (isset($noticetext)) { ?>
+        <div class="PageInformal"><?php echo escape($noticetext); ?></div>
+    <?php } ?>
 <form
     id="delete-workflow-action"
     method="post"
-    action="<?php echo escape($delete_action_url); ?>">
+    action="<?php echo escape($actions_url); ?>">
     <?php generateFormToken('delete-workflow-action'); ?>
     <input type="hidden" id="delete-workflow-action-ref" name="delete" value="">
     <input type="hidden" name="filterstate" value="<?php echo escape($filterstate); ?>">
 </form>
 
-<div>
-    <form method="post" name="form_filter_action" id="form_filter_action" action="<?php echo $baseurl_short?>pages/rse_workflow/edit_workflow_actions.php">
-        <?php generateFormToken("form_filter_action"); ?>
-        <div class="Question">
-            <label for="filterstate"><?php echo escape($lang["rse_workflow_action_filter"]); ?></label>
-            <div class="tickset">
-                <div class="Inline">
-                    <select class="stdwidth" name="filterstate" id="filterstate" >
-                    <option value="all" <?php if($filterstate=="all"){echo " selected";}?>><?php echo escape($lang["all"]); ?></option>
-                    <?php
-                    for ($n=-2;$n<=3;$n++)
-                        {
-                        echo "<option value=\"" . $n ."\" " . (($n==$filterstate && is_numeric($filterstate))?" selected":"") .  ">" . $lang["status" . $n] . "</option>"; 
-                        }
-                    foreach ($additional_archive_states as $additional_archive_state)
-                        {
-                        echo "<option value=\"" . $additional_archive_state . "\"" . (($additional_archive_state==$filterstate)?" selected":"") .  ">" . ((isset($lang["status" . $additional_archive_state]))?$lang["status" . $additional_archive_state]:$additional_archive_state) . "</option>";
-                        }   
-                    ?>
-                    </select>
-             </div>
-             <div class="Inline"><input name="filtersubmit" type="submit" value="&nbsp;&nbsp;<?php echo escape($lang["searchbutton"]); ?>&nbsp;&nbsp;" onclick="preventDefault();CentralSpacePost(document.getElementById('form_filter_action'),false);"></div>
-            </div>
-        <div class="clearerleft"> </div>
-        </div>
-    </form>
-</div>
-<h2><?php echo escape($lang['rse_workflow_status_heading']); ?></h2>
+<?php if ($workflowactions === []) { ?>
+    <p><?php echo escape($lang['rse_workflow_action_none_defined']); ?></p>
+<?php } else { ?>
 <div class="Listview">
         <table class="ListviewStyle rse_workflow_table" id='rse_workflow_table'>
             <tr class="ListviewTitleStyle">
@@ -147,16 +141,8 @@ renderBreadcrumbs($links_trail);
 
 <?php
 
-if (count($workflowactions)==0)
-    {
-    echo "<tr><td colspan='7'>" . $lang["rse_workflow_action_none_defined"] . "</td></tr>";
-    }
-else
-    {
     foreach ($workflowactions as $workflowaction)
         {
-        # Show actions relevant to this status
-        if($workflowaction["ref"]==$delete){continue;}
         echo "<tr class=\"rse_workflow_link\" onclick=\"CentralSpaceLoad('" .  $baseurl . "/pages/rse_workflow/edit_action.php?ref=" . $workflowaction["ref"] . "',true);\">";
         ?>
             <td><div class="ListTitle"><?php echo escape($workflowaction["name"]); ?></div>
@@ -194,14 +180,13 @@ else
         </tr>
         <?php	
         }
-    
-    }
 ?>
 </table>
 </div>
+<?php } ?>
 
 
-<a href="<?php echo $baseurl_short?>pages/rse_workflow/edit_action.php?ref=new" onclick="event.preventDefault();CentralSpaceLoad(this,true);"><?php echo LINK_CARET . $lang["rse_workflow_action_new"]; ?></a>
+<a href="<?php echo $baseurl_short?>pages/rse_workflow/edit_action.php?ref=new" onclick="event.preventDefault();CentralSpaceLoad(this,true);"><?php echo LINK_PLUS_CIRCLE . escape($lang["rse_workflow_action_new"]); ?></a>
 
 
 </div>

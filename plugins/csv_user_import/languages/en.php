@@ -9,6 +9,8 @@ $lang['csv_user_import_processing_file'] = 'PROCESSING FILE...';
 $lang['csv_user_import_error_found'] = 'Error(s) found - aborting';
 $lang['csv_user_import_move_upload_file_failure'] = 'There was an error moving the uploaded file. Please try again or contact administrators.';
 
+$lang['csv_user_import_repeated_identity'] = 'Line [line] repeats the [column] from line [first].';
+
 // CSV conditions:
 $lang['csv_user_import_condition1'] = 'Make sure the CSV file is encoded using UTF-8';
 $lang['csv_user_import_condition2'] = 'The CSV file must have a header row';

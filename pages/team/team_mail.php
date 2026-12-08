@@ -56,23 +56,20 @@ switch ($message_type) {
         $title = $lang["sendbulkmessage"];
         break;
 }
+
+$links_trail = array(
+    array(
+        'title' => $lang["teamcentre"],
+        'href'  => $baseurl_short . "pages/team/team_home.php"
+    ),
+    array(
+        'title' => $title,
+        'help'  => "resourceadmin/user-communication"
+    )
+);
+render_admin_page_header($title, $links_trail);
 ?>
-
-<div class="BasicsBox">
-    <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["teamcentre"],
-            'href'  => $baseurl_short . "pages/team/team_home.php"
-        ),
-        array(
-            'title' => $title,
-            'help'  => "resourceadmin/user-communication"
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
-    ?>
+<div class="main-content">
 
     <form id="myform" method="post" action="<?php echo $baseurl_short?>pages/team/team_mail.php">
         <?php

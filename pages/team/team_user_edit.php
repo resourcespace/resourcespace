@@ -104,13 +104,8 @@ if (getval('loginas', '') != '') {
 }
 ?>
 
-<div class="BasicsBox">
-    <div class="RecordHeader">
-        <h1><?php echo escape($lang["edituser"]); ?></h1>
-
-        <?php
-        // Breadcrumbs links
-        renderBreadcrumbs([
+<?php
+render_admin_page_header($lang['edituser'], [
             [
                 'title' => $lang["teamcentre"],
                 'href'  => $baseurl_short . "pages/team/team_home.php"
@@ -124,8 +119,8 @@ if (getval('loginas', '') != '') {
                 'help' => 'systemadmin/creating-users'
             ]
         ]);
-        ?>
-    </div>
+?>
+<div class="main-content">
 
     <?php
     if (isset($error)) { ?>
@@ -465,7 +460,7 @@ if (getval('loginas', '') != '') {
                 <label><?php echo escape($lang["new_message"])?></label>
                 <div class="Fixed">
                     <a href="<?php echo $baseurl_short ?>pages/user/user_message.php?msgto=<?php echo (int)$ref ?>&backurl=<?php echo urlencode($pageurl) ?>" onClick="return CentralSpaceLoad(this,true);">
-                        <?php echo LINK_CARET ?><?php echo escape($lang["message"])?>
+                        <?php echo LINK_PLUS_CIRCLE . escape($lang["message"]); ?>
                     </a>
                 </div>
                 <div class="clearerleft"></div>

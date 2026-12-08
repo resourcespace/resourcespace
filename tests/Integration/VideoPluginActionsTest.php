@@ -106,6 +106,7 @@ it('generates both video containers as downloads and named alternative files', f
         'baseurl' => $server->url, 'session_autologout' => false, 'offline_job_queue' => false,
         'alternative_file_previews' => false,
     ]);
+    expect(put_resource_data($ref, ['no_file' => 0]))->toBeTrue();
     $headers = $server->signInFixtureUser($user);
     $path = '/plugins/video_tracks/pages/create_video.php?ref=' . $ref . '&for_original=true';
     $form = $server->request($path, headers: $headers);
@@ -140,6 +141,17 @@ it('generates both video containers as downloads and named alternative files', f
     }
     expect(get_alternative_files($ref))->toHaveCount(2)
         ->and(hash_file('sha256', $original))->toBe(hash_file('sha256', $source));
+    $view = $server->request('/pages/view.php?ref=' . $ref, headers: $headers);
+    expect($view['status'])->toBe(200);
+    $document = new DOMDocument();
+    $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    foreach (get_alternative_files($ref) as $alternative) {
+        $row = '//tr[@id="alt_file_preview_' . (int) $alternative['ref'] . '"]';
+        $text = $row . '//div[@class="AlternativeFileText"]';
+        expect($xpath->evaluate('string(' . $text . '/h2)'))->toBe($alternative['name'])
+            ->and($xpath->evaluate('string(' . $text . '/p[1])'))->toBe($alternative['description']);
+    }
 });
 
 /** Read the dominant RGB channel of a frame from one of the solid-colour test videos. */

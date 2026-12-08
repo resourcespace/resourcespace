@@ -13,7 +13,7 @@ if ($plugin) {
     // Accessed from plugin setup page, so adjust breadcrumbs accordingly
     $parent_page = generateURL("{$baseurl_short}pages/manage_jobs.php");
     $breadcrumbs = [
-        ['title' => $lang['systemsetup'],         'href' => "{$baseurl_short}pages/admin/admin_home.php",  'menu' => true],
+        ['title' => $lang['systemsetup'],         'href' => "{$baseurl_short}pages/admin/admin_home.php"],
         ['title' => $lang['pluginmanager'],       'href' => "{$baseurl_short}pages/team/team_plugins.php", 'menu' => false],
         ['title' => $lang['faces-configuration'], 'href' => "{$baseurl_short}plugins/faces/pages/setup.php", 'menu' => false],
         ['title' => $lang["job_configure"] . ": " . $lang["faces_detect_faces"]]
@@ -29,7 +29,7 @@ if ($plugin) {
     } else {
         $parent_page = generateURL("{$baseurl_short}pages/manage_jobs.php");
         $breadcrumbs = [
-            ['title' => $lang['systemsetup'],       'href' => "{$baseurl_short}pages/admin/admin_home.php", 'menu' => true],
+            ['title' => $lang['systemsetup'],       'href' => "{$baseurl_short}pages/admin/admin_home.php"],
             ['title' => $lang["manage_jobs_title"], 'href' => $parent_page, 'menu' => false],
             ['title' => $lang["job_configure"] . ": " . $lang["faces_detect_faces"]]
         ];
@@ -70,20 +70,14 @@ if ($job_add_error) {
     toast_notification(ToastNotificationType::Error, $job_added);
 }
 
+$breadcrumbs[array_key_last($breadcrumbs)]['help'] = 'user/manage_jobs';
+render_admin_page_header(
+    $breadcrumbs[array_key_last($breadcrumbs)]['title'],
+    $breadcrumbs,
+    description: $lang['faces_detect_faces_intro']
+);
 ?>
-
-<div class='BasicsBox'>
-    <h1>
-        <?php
-        echo escape($lang["job_configure"] . ": " . $lang["faces_detect_faces"]);
-        render_help_link('user/manage_jobs'); 
-        ?>
-    </h1>
-
-    <?php renderBreadcrumbs($breadcrumbs); ?>
-
-    <p><?php echo escape( $lang["faces_detect_faces_intro"]); ?></p>
-
+<div class="main-content BasicsBox">
     <form method="post" id="faces_detect_form" action="<?php echo generateURL("{$baseurl_short}plugins/faces/pages/offline_jobs/faces_detect.php", ["job_user" => $job_user, "plugin" => $plugin]); ?>">
         <?php generateFormToken("faces_detect_form"); ?>
         <div class="QuestionSubmit">

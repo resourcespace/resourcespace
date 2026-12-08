@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Configurare pluginul de alegere a fo
 
 $lang["format_chooser_blocked_inputs"] = '<p>Următoarele formate nu sunt suportate pentru introducere: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Următoarele formate nu sunt suportate pentru ieșire: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Vă rugăm să consultați direct fișierul config.php pentru a modifica setările profilului de culoare.';

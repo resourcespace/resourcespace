@@ -20,24 +20,35 @@ if ($delete != "" && enforcePostRequest(false)) {
 }
 
 include __DIR__ . "/../../include/header.php";
-?>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["rse_analytics"]); ?></h1>
+$links_trail = array(
+    array(
+        'title' => $lang["teamcentre"],
+        'href'  => $baseurl_short . "pages/team/team_home.php"
+    ),
+    array(
+        'title' => $lang["rse_analytics"],
+        'help'  => 'resourceadmin/analytics'
+    )
+);
+
+render_admin_page_header($lang['rse_analytics'], $links_trail, static function () use ($lang, $findtext): void {
+    ?>
+    <form class="admin-header-search" method="post" onsubmit="return CentralSpacePost(this, true);">
+        <?php generateFormToken('team_analytics_search'); ?>
+        <input type="text" name="findtext" id="findtext" maxlength="100" value="<?php echo escape($findtext); ?>"
+            aria-label="<?php echo escape($lang['find']); ?>" placeholder="<?php echo escape($lang['searchbytext']); ?>">
+        <input name="Submit" type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+        <?php if ($findtext !== '') { ?>
+            <input type="button" value="<?php echo escape($lang['clearbutton']); ?>"
+                onclick="this.form.elements.findtext.value = ''; this.form.requestSubmit();">
+        <?php } ?>
+    </form>
     <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["teamcentre"],
-            'href'  => $baseurl_short . "pages/team/team_home.php"
-        ),
-        array(
-            'title' => $lang["rse_analytics"],
-            'help'  => 'resourceadmin/analytics'
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
-
+});
+?>
+<div class="main-content">
+    <?php
     $search_sql = "";
     $params = ['i', $userref];
 
@@ -52,6 +63,7 @@ include __DIR__ . "/../../include/header.php";
     # pager
     $per_page = $default_perpage_list;
     $results = count($reports);
+    $offset = clamp_list_offset((int) $offset, (int) $per_page, $results);
     $totalpages = ceil($results / $per_page);
     $curpage = floor($offset / $per_page) + 1;
     $url = "team_analytics.php?findtext=" . urlencode($findtext) . "&offset=" . $offset;
@@ -59,12 +71,15 @@ include __DIR__ . "/../../include/header.php";
 
     <div class="TopInpageNav">
         <a href="<?php echo $baseurl_short ?>pages/team/team_analytics_edit.php" onClick="return CentralSpaceLoad(this);">
-            <?php echo LINK_CARET . escape($lang["report_create_new"]); ?>
+            <?php echo LINK_PLUS_CIRCLE . escape($lang["report_create_new"]); ?>
         </a>
 
-        <?php pager(); ?>
+        <?php if ($totalpages > 1) { pager(); } ?>
     </div>
 
+    <?php if ($results === 0) { ?>
+        <p><?php echo escape($lang['no_results_found']); ?></p>
+    <?php } else { ?>
     <form method=post id="reportsform" onSubmit="return CentralSpacePost(this,true);">
         <?php generateFormToken("reportsform"); ?>
         <input type=hidden name="delete" id="reportdelete" value="">
@@ -103,32 +118,10 @@ include __DIR__ . "/../../include/header.php";
         </table>
     </div>
     <div class="BottomInpageNav"><?php pager(true); ?></div>
+    <?php } ?>
 </div>
 
-<div class="BasicsBox">
-    <form method="post" onSubmit="return CentralSpacePost(this,true);">
-        <?php generateFormToken("team_analytics_search"); ?>
-        <div class="Question">
-            <label for="find"><?php echo escape($lang["find"]) ?><br/></label>
-            <div class="tickset">
-                <div class="Inline">
-                    <input
-                        type=text
-                        placeholder="<?php echo escape($lang['searchbytext'])?>"
-                        name="findtext"
-                        id="findtext"
-                        value="<?php echo escape($findtext)?>"
-                        maxlength="100"
-                        class="shrtwidth"
-                    />
-                    <input type="button" value="<?php echo escape($lang['clearbutton']); ?>" onClick="jQuery('#findtext').val('');form.submit();" />
-                    <input name="Submit" type="submit" value="<?php echo escape($lang["searchbutton"]); ?>" />
-                </div>
-            </div>
-            <div class="clearerleft"></div>
-        </div>
-    </form>
-</div>
+
 
 <?php
 include __DIR__ . "/../../include/footer.php";

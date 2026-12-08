@@ -2330,7 +2330,6 @@ $lang['report_average'] = 'Cyfartaledd dyddiol';
 $lang['report_maximum'] = 'Maksimum';
 $lang['report_name'] = 'Enw adroddiad';
 $lang['report_please_enter_name'] = 'Os gwelwch yn dda, rhowch enw adroddiad i arbed yr adroddiad hwn.';
-$lang['report_create_new'] = 'Creu adroddiad newydd';
 $lang['report_filter_to_collection'] = 'Cynnwys dim ond adnoddau o fewn casgliad';
 $lang['report_all_resources'] = '(heb hidlo casgliad)';
 $lang['report_no_matching_activity_types'] = 'Nid oedd y math gweithgaredd a ddewiswyd yn briodol ar gyfer hidlo casgliad. Dewiswch fath gweithgaredd arall neu ddiddymwch y casgliad.';
@@ -3624,7 +3623,6 @@ $lang['core_feature_propose_changes'] = 'Cynigion Newidiadau';
 
 $lang["search_notifications_watch_this_search"]='Gwylio\'r chwiliad hwn';
 $lang["search_notifications_watched_searches"]='Chwilio wedi\'u gwylio';
-$lang["search_notifications_introtext"]='Defnyddiwch y dudalen hon i reoli eich chwiliadau arbededig.<br /><br />Gall gweinyddwyr reoli chwiliadau a wylir ar gyfer pob defnyddiwr.';
 $lang["search_notifications_no_watched_searches"]='Dim chwiliadau gwylio a ddarganfuwyd';
 $lang["search_notifications_show_for_all_users"]='Dangos chwiliadau a wylwyd ar gyfer pob defnyddiwr';
 $lang["search_notifications_config_heading"]='Gosodiad hysbysiadau chwilio';
@@ -3872,3 +3870,52 @@ $lang['contact_sheet_force_watermarks'] = 'Defnyddio rhagolwg gyda dŵr nod fel 
 $lang['contact_sheet_force_watermark_option'] = 'Gadw i ddefnyddwyr ddewis a oes angen rhagolwg gyda dŵr nod';
 $lang['search_all_settings'] = 'Chwilio pob gosodiad';
 $lang['manage_workflow_states_and_actions'] = 'Rheoli cyflwr llif gwaith a gweithredoedd';
+
+$lang['select_user_suggestion'] = 'Dewiswch ddefnyddiwr o\'r awgrymiadau.';
+$lang['addresource-tooltip'] = 'Dechreuwch gofnod adnodd drwy nodi ei fetaddata heb uwchlwytho ffeil.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Dewiswch ffeiliau o\'ch dyfais a\'u huwchlwytho fel adnoddau newydd.';
+$lang['replaceresourcebatch-tooltip'] = 'Uwchlwythwch ffeiliau amnewid ar gyfer sawl adnodd presennol ar unwaith.';
+$lang['copyresource-tooltip'] = 'Nodwch ID adnodd i greu copi o\'r cofnod hwnnw.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Darganfyddwch gyfraniadau y mae defnyddwyr wedi dechrau ond heb eu cyflwyno eto.';
+$lang['viewuserpending-tooltip'] = 'Darganfyddwch gyfraniadau a gyflwynwyd sy\'n aros am adolygiad.';
+$lang['viewcontributedps-tooltip'] = 'Dychwelwch at eich drafftiau eich hun i\'w cwblhau cyn cyflwyno.';
+$lang['viewdeletedresources-tooltip'] = 'Darganfyddwch adnoddau sydd wedi\'u symud i\'r statws wedi\'u dileu.';
+$lang['viewduplicates-tooltip'] = 'Darganfyddwch adnoddau sydd â ffeiliau gwreiddiol gyda chyfanswm gwirio cyfatebol.';
+$lang['viewuncollectedresources-tooltip'] = 'Darganfyddwch adnoddau nad ydynt yn perthyn i unrhyw gasgliad.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Darganfyddwch adnoddau sydd â ffeiliau gwreiddiol wedi\'u storio y tu allan i\'r storfa ffeiliau.';
+$lang['managearchiveresources-tooltip'] = 'Chwilio\'r archif, ychwanegu cofnod neu adolygu adnoddau sy\'n aros i gael eu harchifo.';
+$lang['managerelatedkeywords-tooltip'] = 'Cysylltwch dermau cysylltiedig fel y gall defnyddwyr eu darganfod wrth chwilio.';
+$lang['no_requests_to_display'] = 'Nid oes ceisiadau i\'w harddangos';
+$lang['new_job'] = 'Swydd Newydd';
+
+$lang['contribution_status-2_description'] = 'Dewch o hyd i lwythiadau y gallwch eu cwblhau i\'w cyflwyno.';
+$lang['contribution_status-1_description'] = 'Gwiriwch pa un o\'ch cyflwyniadau sy\'n aros i\'w hadolygu.';
+$lang['contribution_status0_description'] = 'Porwch yr adnoddau y cyfrannoch chi sydd bellach yn weithredol.';
+$lang['contribution_status1_description'] = 'Gweler pa un o\'ch cyfraniadau sy\'n aros i gael eu harchifo.';
+$lang['contribution_status2_description'] = 'Dewch o hyd i\'ch cyfraniadau sydd wedi\'u symud i\'r archif.';
+$lang['contribution_status3_description'] = 'Gweler pa un o\'ch cyfraniadau sydd wedi\'u nodi fel wedi\'u dileu.';
+$lang['contribution_status_description'] = 'Dewch o hyd i\'r adnoddau y cyfrannoch chi sydd ar hyn o bryd yn y cyflwr "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'Torrwch';
+$lang['transform_tool_rotate'] = 'Trowch';
+$lang['transform_tool_flip_horizontal'] = 'Fflipio\'n llorweddol';
+$lang['transform_tool_flip_vertical'] = 'Fflipio\'n fertigol';
+$lang['transform_tool_adjustments'] = 'Addasiadau';
+
+$lang['contactsheetintrotext_no_preview'] = 'Dewiswch y gosodiadau ar gyfer eich taflen gyswllt, yna dewiswch "Creu" i lawrlwytho\'r PDF.';
+$lang['search_notifications_introtext'] = 'Defnyddiwch y dudalen hon i reoli eich chwiliadau wedi\'u cadw. Gall gweinyddwyr reoli chwiliadau gwyliedig ar gyfer pob defnyddiwr.';
+
+$lang['plugins-confirm-uninstall'] = 'Ydych chi\'n siŵr eich bod am ddad-osod y plugin %plugin?';
+
+$lang['new-item'] = 'Newydd';
+$lang['report_create_new'] = 'Creu adroddiad newydd';
+
+$lang['message_open_failed'] = 'Methu agor y neges. Ceisiwch eto, os gwelwch yn dda.';
+$lang['watched_search_most_recent'] = 'Adnodd mwyaf diweddar';
+$lang['watched_search_recent'] = '%d adnoddau diweddar';
+$lang['watched_search_map_area'] = 'Ardal y map ger %s';
+$lang['watched_search_invalid_map_area'] = 'Ardal y map annilys';
+$lang['watched_search_select_area'] = 'Dewiswch ardal newydd ar y map, yna cadwch eich newidiadau.';
+$lang['watched_search_view_map'] = 'Gweld ar y map';
+$lang['watched_search_edit_map'] = 'Dewiswch ardal newydd ar y map';
+$lang['watched_search_more'] = '+%d mwy';
+$lang['watched_search_unavailable_filter'] = 'Hidlydd anweithredol';

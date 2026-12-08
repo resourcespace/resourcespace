@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Instellen van het Formaat Kiezer Plu
 
 $lang["format_chooser_blocked_inputs"] = '<p>De volgende formaten worden niet ondersteund voor invoer: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>De volgende formaten worden niet ondersteund voor uitvoer: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Raadpleeg rechtstreeks config.php om de kleurprofielinstellingen te wijzigen.';

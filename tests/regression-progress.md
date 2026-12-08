@@ -9,9 +9,10 @@
 | `partial` | The cited assertions cover only some of the requested outcome or still need a successful run. |
 | `blocked` | The requested run depends on a platform, service, executable or fixture still to be supplied. |
 | `manual` | Visual judgement, a native desktop feature or an external action still needs a manual check. |
+| `retired` | The catalogue requirement was withdrawn and is excluded from actionable totals. |
 | `context` | Heading, setup text or cross-reference. |
 
-Of **791 actionable rows**, **751 (94.9%)** have full or partial automated evidence. **475 (60.1%)** are fully verified and 276 are partial. On 24 November the catalogue recorded 315 fully verified and 322 partial scenarios.
+Of **789 actionable rows**, **756 (95.8%)** have passing automated evidence. **609 (77.2%)** are fully verified and 147 are partial. 29 are blocked and 4 require manual checks.
 
 ## Coverage by area
 
@@ -21,7 +22,7 @@ Of **791 actionable rows**, **751 (94.9%)** have full or partial automated evide
 | 4–6 Editing, search and collections | New bulk-edit integration cases isolate text modes and fixed-list log effects. Display-condition tests cover OR, AND and hidden dependencies. Browser cases exercise editing, file replacement, deletion and restoration, collection membership and share revocation. Search state, ordering, field widgets and collection actions have further variants. |
 | 7–10 Administration, system, user menu and sharing | Pest covers managed requests, account scopes, tabs, jobs, saved searches, sharing and a password lifecycle. Tests also run all 23 provisioned report definitions and verify that paginating one management table preserves the others. Chromium verifies the shared upload terms gate, file upload and acceptance log entry. Specialist report data and several permission variants remain partial. |
 | 11–16 Plugins, Dash, Login, commenting, video and staticsync | Chromium verifies the saved-search Dashboard tile lifecycle, Brand Guidelines editing and reordering, and login and account flows. Pest integration covers CSV import, Action Dates, licence and consent records, Resource Usage, RSS, annotation controls and staticsync. Plugin tests also verify downloaded bookend and splice output, reject invalid TMS identifiers before connecting to ODBC and exercise face processing against a local service fixture. |
-| 17–21 SMTP, API, offline jobs, scripts and config | Pest checks signed API calls, multipart uploads, message access with remote authentication disabled, and delivery of queued archive and CSV output. Account and share email tests capture generated messages locally. Worker tests also check live progress and preview creation above the configured size limit. External mail delivery still requires separate verification. |
+| 17–21 SMTP, API, offline jobs, scripts and config | Pest checks signed API calls, multipart uploads, message access with remote authentication disabled, and delivery of queued archive and CSV output. Account and share email tests check message content. A local SMTP receiver negotiates STARTTLS, authenticates the sender and receives the generated password-reset link for the intended account. Worker tests check live progress and preview creation above the configured size limit. Delivery through an installation’s mail provider requires that provider. |
 | 22–32 Responsive UI, browsers, help, notifications, media and IIIF | Chromium verifies the responsive shell and collection bar. Firefox passes edit, upload and search-panel smoke cases. HTTP integration checks the PWA manifest and both IIIF presentation versions. The map tracks native platforms, external dependencies and remaining browser interactions. |
 
 The checkout's standalone Playwright workflow runs the example spec against the Playwright website. ResourceSpace's application browser tests run through Pest. Version claims in the catalogue are test targets to confirm against current application support and the separate development dependency requirements.
@@ -31,51 +32,69 @@ The checkout's standalone Playwright workflow runs the example spec against the 
 | Section | Verified | Existing, run pending | Partial | Untested | Blocked or manual |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1 | 2 | 0 | 1 | 0 | 5 |
-| 2 | 41 | 0 | 2 | 0 | 1 |
-| 3 | 13 | 0 | 3 | 0 | 0 |
-| 4 | 50 | 0 | 35 | 0 | 0 |
-| 5 | 35 | 0 | 33 | 0 | 0 |
-| 6 | 10 | 0 | 27 | 0 | 0 |
-| 7 | 27 | 0 | 21 | 0 | 1 |
-| 8 | 70 | 0 | 43 | 0 | 1 |
-| 9 | 31 | 0 | 6 | 0 | 1 |
-| 10 | 18 | 0 | 4 | 0 | 1 |
-| 11 | 99 | 0 | 67 | 0 | 21 |
-| 12 | 7 | 0 | 2 | 0 | 1 |
-| 13 | 12 | 0 | 4 | 0 | 0 |
-| 14 | 3 | 0 | 3 | 0 | 0 |
-| 15 | 3 | 0 | 2 | 0 | 0 |
+| 2 | 42 | 0 | 1 | 0 | 1 |
+| 3 | 14 | 0 | 2 | 0 | 0 |
+| 4 | 77 | 0 | 8 | 0 | 0 |
+| 5 | 64 | 0 | 4 | 0 | 0 |
+| 6 | 29 | 0 | 8 | 0 | 0 |
+| 7 | 32 | 0 | 17 | 0 | 0 |
+| 8 | 78 | 0 | 35 | 0 | 1 |
+| 9 | 35 | 0 | 3 | 0 | 0 |
+| 10 | 20 | 0 | 2 | 0 | 1 |
+| 11 | 121 | 0 | 46 | 0 | 20 |
+| 12 | 8 | 0 | 1 | 0 | 1 |
+| 13 | 14 | 0 | 2 | 0 | 0 |
+| 14 | 4 | 0 | 2 | 0 | 0 |
+| 15 | 5 | 0 | 0 | 0 | 0 |
 | 16 | 8 | 0 | 1 | 0 | 0 |
-| 17 | 0 | 0 | 0 | 0 | 1 |
+| 17 | 1 | 0 | 0 | 0 | 0 |
 | 18 | 3 | 0 | 1 | 0 | 0 |
 | 19 | 15 | 0 | 2 | 0 | 0 |
 | 20 | 3 | 0 | 0 | 0 | 0 |
-| 21 | 4 | 0 | 3 | 0 | 1 |
-| 22 | 3 | 0 | 5 | 0 | 0 |
+| 21 | 6 | 0 | 1 | 0 | 1 |
+| 22 | 7 | 0 | 1 | 0 | 0 |
 | 23 | 1 | 0 | 0 | 0 | 3 |
 | 24 | 1 | 0 | 1 | 0 | 0 |
 | 25 | 6 | 0 | 0 | 0 | 0 |
-| 26 | 1 | 0 | 0 | 0 | 2 |
-| 27 | 0 | 0 | 1 | 0 | 1 |
+| 26 | 1 | 0 | 0 | 0 | 0 |
+| 27 | 1 | 0 | 1 | 0 | 0 |
 | 28 | 2 | 0 | 0 | 0 | 0 |
 | 29 | 2 | 0 | 3 | 0 | 0 |
-| 30 | 3 | 0 | 3 | 0 | 0 |
+| 30 | 5 | 0 | 1 | 0 | 0 |
 | 31 | 1 | 0 | 0 | 0 | 0 |
 | 32 | 1 | 0 | 3 | 0 | 0 |
 
-Headings and setup rows are listed in the CSV and excluded from these totals.
+Headings, setup rows and the two retired legacy facial recognition checks (1028 and 1030) are excluded from these totals. The Faces plugin retains its annotation and worker checks.
 
 ### Evidence by test layer
 
 | Layer | Rows with cited evidence | Verified existing | Verified new | Partially verified |
 | --- | ---: | ---: | ---: | ---: |
-| browser | 173 | 51 | 100 | 22 |
+| browser | 258 | 51 | 193 | 14 |
 | environment matrix | 2 | 0 | 1 | 1 |
-| integration | 574 | 0 | 323 | 251 |
+| integration | 494 | 0 | 364 | 130 |
 | manual | 0 | 0 | 0 | 0 |
 | unit | 2 | 0 | 0 | 2 |
 
 The coverage percentage counts actionable items with passing full or partial evidence.
+
+## Outstanding release checks
+
+A partial result leaves part of a workflow unverified. A successful suite run
+does not close that gap. Use the outstanding behaviour to decide how to finish it.
+
+| Where to finish the check | Examples |
+| --- | --- |
+| Local Pest suite | Use the individual gaps to identify remaining paths. The Edit form now exercises all 14 metadata field types through HTTP. Managed requests, featured-collection image order and report date boundaries also have passing integration checks. |
+| Local test fixture or service | The SMTP receiver uses a disposable certificate and listens only on loopback. Controlled responses also exercise provider request construction and the application’s handling of returned data. Live provider availability and inference quality require their respective services. |
+| Additional environment | Windows installation, native Safari, supported PHP/database version combinations, upgrade from an earlier release, live SAML/TMS and inference using supported plugin models need their respective environments. These can be automated on suitable runners. |
+| Human or desktop check | Judge flicker or print appearance where no objective acceptance criterion exists. Native print dialogs and installed PWA context menus need the appropriate desktop. Local tests can still verify printable report content, shortcut URLs and their destinations. |
+| Confirm the current requirement | The two per-layout title-trimming settings (287–288), dragging a tile onto a trash target (887), and the welcome-info switch (893) describe controls absent from this revision. Confirm the intended replacement before counting these as verified or retiring them. |
+
+The default full run uses Chromium. A separate Firefox smoke run previously
+passed search, edit and upload cases. Native Safari, Edge and Opera remain
+separate browser requirements. Linux WebKit can exercise its rendering engine
+when the matching browser and system libraries are installed.
 
 ## Next coverage passes
 
@@ -84,12 +103,12 @@ The coverage percentage counts actionable items with passing full or partial evi
 | Download delivery and access (80–98, 451, 601–631) | Reuse the verified byte and archive fixtures. Extend the permitted size and share settings through the existing download routes. The external upload terms gate, uploaded collection member and acceptance log have passing browser coverage. |
 | Fields, editing and collection actions (105–211, 270–288, 318–345) | Verify permissions, persistence and logs in Pest integration. Use the row-specific gaps to select additional field, permission and layout variants. The collection tests already verify resource drag-and-drop, selection downloads and contact sheet generation. |
 | Administration, reports and jobs (348–403, 488–547, 959–979) | Assert exact visible rows and persisted results with isolated fixtures. Add the remaining report periods, list filtering, CSV and job cleanup using the existing HTTP and CLI helpers. |
-| Plugins (634–879) | Use fixture inputs for offline conversion and import, and verify application results at the service boundary. SMTP delivery, live identity providers, provider integrations and local model runners stay pending until the necessary isolated service is available. |
+| Plugins (634–879) | Use fixture inputs for offline conversion and import, and verify application results at the service boundary. The authenticated SMTP transport is covered locally. Live identity providers and third-party model results still require the corresponding services. |
 | Installations, browsers and visual checks (6–16, 997–1012, 1033–1034) | Keep checks that can run locally in the main suite. Record exact version, OS and native browser requirements for scenarios outside the Linux environment. |
 
 ## Runtime budget and commands
 
-The target is **under one hour wall clock** for the full local regression run, including setup and cleanup. The latest clean 6 December run took **44m 33s**, including **30m 48s** in Chromium. Before the browser consolidations, the full suite took 48m 19s. The 24 November run took 29 minutes 17 seconds and exercised a smaller suite. Aim for 20 minutes or less by reducing repeated browser setup and keeping configuration combinations in integration tests where the user-facing browser interaction already has coverage.
+The target is **under one hour wall clock** for the full local regression run, including setup and cleanup. A clean 6 December run of the earlier suite took **44m 33s**, including **30m 48s** in Chromium. Before the browser consolidations, the full suite took 48m 19s. The 24 November run took 29 minutes 17 seconds and exercised a smaller suite. Aim for 20 minutes or less by reducing repeated browser setup and keeping configuration combinations in integration tests where the user-facing browser interaction already has coverage.
 
 ```sh
 time composer test:full
@@ -145,6 +164,11 @@ For the Video Scenes worker case, set `RS_VIDEO_SCENES_PYTHON` to a Python inter
 The 177 former regression cases have verified Pest replacements. Revision r30152 removed the numbered files and the former runner. `composer dev:tests` runs Pest unit and integration tests. `composer test:performance` runs the standalone benchmarks, or set `RS_BENCHMARK=500` to run one of them. The working copy also contains a separate, unversioned output-escaping scanner test that runs directly with PHP.
 
 ## Verification record
+
+- The r30310 changes affected 149 named Pest cases across the unit (1), integration (92) and Chromium (56) suites. The 6 December runs provide passing results for 92 of those cases. Focused 7 December runs provide passing results for the remaining 57, including the working-copy fixes after r30310. Dataset variants count once per named case.
+- To repeat the workflow checks, run `composer test:integration -- --filter=WorkflowBatchActionTest`. For the separate message avatar regression, run `composer test:browser -- --filter=MessagePopupTest`. Both passed locally. The central VM reported the avatar failure on trunk.
+
+- On 7 December, focused reruns verified additional integration and Chromium cases for the outstanding changes. The CSV credits catalogue outcomes asserted by passing cases. The 6 December run of the intermediate suite passed 567 unit tests and 738 integration tests, with the read-only database case skipped. Its Chromium run reported an Upload Here failure. The earlier 44m 33s result predates these additions.
 
 - After consolidating the three browser workflows on 6 December, a freshly provisioned `composer test:full` completed in 44m 33s. Unit passed 564 cases, integration passed 731, and Chromium passed 144 with 2,618 assertions. The separate read-only database account remained the one prerequisite skip. An earlier focused run exposed a race between the file transfer and server-side processing. The shared upload helper now waits up to 60 seconds for the existing completion or failure signal and restores the previous timeout after the assertion. Both collection upload modes passed a focused rerun with 84 assertions.
 - On 6 December a freshly provisioned `composer test:full` finished in 48 minutes 19 seconds with exit status 0. Unit passed 564 cases (808 assertions), integration passed 731 (10,178 assertions), and Chromium passed all 150 (2,783 assertions). Integration skipped the dedicated read-only database account case because the installation has no such account configured. The Office converter and Video Scenes detector were available during the run.

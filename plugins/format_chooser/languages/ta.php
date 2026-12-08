@@ -19,3 +19,5 @@ $lang['format_chooser_remove_profile'] = 'ப்ரொஃபைலை அகற�
 $lang['downloadformat'] = 'பதிவிறக்க வடிவம்';
 $lang['are_available-2'] = 'மாற்றப்படும்';
 $lang['are_available-1'] = 'மாற்றப்படும்';
+
+$lang['format_chooser_profile_settings'] = 'நிறப் ப்ரொஃபைல் அமைப்புகளை மாற்ற config.php கோப்பை நேரடியாக அணுகவும்.';

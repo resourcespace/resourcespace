@@ -53,14 +53,16 @@ if (!isset($error[0]) && getval("save","")!=""  && enforcePostRequest(false))
 # Fetch news data
 $news=get_news($ref,"","");
 include __DIR__."/../../../include/header.php";
+render_admin_page_header($lang['news_edit'], [
+    ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'],
+    ['title' => $lang['news_manage'], 'href' => generateURL(
+        $baseurl_short . 'plugins/news/pages/news_edit.php',
+        ['offset' => (int) $offset, 'findtext' => $findtext]
+    )],
+    ['title' => $lang['news_edit']],
+]);
 ?>
-
-<p id="EditNewsBack">
-    <a href="news_edit.php?offset=<?php echo (int) $offset; ?>&findtext=<?php echo escape($findtext)?>"><?php echo LINK_CARET_BACK ?><?php echo escape($lang["news_manage"]); ?></a>
-</p>
-
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["news_edit"]); ?></h1>
+<div class="main-content">
     <span class="FormError">
     <?php 
     

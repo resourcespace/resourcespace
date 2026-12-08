@@ -49,24 +49,24 @@ $external_access_keys_query =
 $external_shares = ps_query($external_access_keys_query);
 
 include '../../include/header.php';
+
+$links_trail = array(
+    array(
+        'title' => $lang["teamcentre"],
+        'href'  => $baseurl_short . "pages/team/team_home.php"
+    ),
+    array(
+        'title' => $lang["manage_external_shares"],
+        'help'  => "user/sharing-resources"
+    )
+);
+render_admin_page_header($lang['manage_external_shares'], $links_trail);
 ?>
+<div class="main-content">
 
-<div class="BasicsBox">
-    <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["teamcentre"],
-            'href'  => $baseurl_short . "pages/team/team_home.php"
-        ),
-        array(
-            'title' => $lang["manage_external_shares"],
-            'help'  => "user/sharing-resources"
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
-    ?>
-
+    <?php if ($external_shares === []) { ?>
+        <p><?php echo escape($lang['noexternalsharing']); ?></p>
+    <?php } else { ?>
     <div class="Listview">
         <table class="ListviewStyle">
             <tbody>
@@ -91,6 +91,7 @@ include '../../include/header.php';
             </tbody>
         </table>
     </div><!-- end of Listview -->
+    <?php } ?>
 </div><!-- end of BasicBox -->
 <?php
 include '../../include/footer.php';

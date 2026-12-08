@@ -2236,7 +2236,6 @@ $lang['report_average'] = 'Moyenne quotidienne';
 $lang['report_maximum'] = 'Maximum';
 $lang['report_name'] = 'Nom du rapport';
 $lang['report_please_enter_name'] = 'Veuillez entrer un nom de rapport pour enregistrer ce rapport.';
-$lang['report_create_new'] = 'Créer un nouveau rapport.';
 $lang['report_filter_to_collection'] = 'Inclure uniquement les ressources d\'une collection';
 $lang['report_all_resources'] = '(aucun filtrage de collection)';
 $lang['report_no_matching_activity_types'] = 'Le type d\'activité sélectionné n\'était pas approprié pour le filtrage de la collection. Veuillez choisir un autre type d\'activité ou désélectionner la collection.';
@@ -3700,7 +3699,6 @@ $lang["page-title_propose_changes_propose_changes"] = 'Proposer des modification
 
 $lang["search_notifications_watch_this_search"]='Regardez cette recherche';
 $lang["search_notifications_watched_searches"]='Recherches surveillées';
-$lang["search_notifications_introtext"]='Utilisez cette page pour contrôler vos recherches enregistrées.<br /><br />Les administrateurs peuvent contrôler les recherches surveillées pour tous les utilisateurs.';
 $lang["search_notifications_no_watched_searches"]='Aucune recherche surveillée trouvée';
 $lang["search_notifications_show_for_all_users"]='Afficher les recherches suivies pour tous les utilisateurs';
 $lang["search_notifications_config_heading"]='Configuration des notifications de recherche';
@@ -3948,3 +3946,52 @@ $lang['contact_sheet_force_watermarks'] = 'Utiliser par défaut des aperçus fil
 $lang['contact_sheet_force_watermark_option'] = 'Permettre aux utilisateurs de choisir s’ils souhaitent demander des aperçus filigranés';
 $lang['search_all_settings'] = 'Rechercher dans tous les paramètres';
 $lang['manage_workflow_states_and_actions'] = 'Gérer les états et actions du flux de travail';
+
+$lang['select_user_suggestion'] = 'Sélectionnez un utilisateur parmi les suggestions.';
+$lang['addresource-tooltip'] = 'Commencez un enregistrement de ressource en saisissant ses métadonnées sans télécharger de fichier.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Choisissez des fichiers depuis votre appareil et téléchargez-les comme nouvelles ressources.';
+$lang['replaceresourcebatch-tooltip'] = 'Téléchargez des fichiers de remplacement pour plusieurs ressources existantes à la fois.';
+$lang['copyresource-tooltip'] = 'Entrez un ID de ressource pour créer une copie de cet enregistrement.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Trouvez les contributions que les utilisateurs ont commencées mais pas encore soumises.';
+$lang['viewuserpending-tooltip'] = 'Trouvez les contributions soumises en attente de révision.';
+$lang['viewcontributedps-tooltip'] = 'Retournez à vos brouillons pour les terminer avant soumission.';
+$lang['viewdeletedresources-tooltip'] = 'Trouver les ressources qui ont été déplacées à l\'état supprimé.';
+$lang['viewduplicates-tooltip'] = 'Trouver les ressources dont les fichiers originaux ont des sommes de contrôle correspondantes.';
+$lang['viewuncollectedresources-tooltip'] = 'Trouver les ressources qui n\'appartiennent à aucune collection.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Trouver les ressources dont les fichiers originaux sont stockés en dehors du magasin de fichiers.';
+$lang['managearchiveresources-tooltip'] = 'Rechercher dans l\'archive, ajouter un enregistrement ou examiner les ressources en attente d\'archivage.';
+$lang['managerelatedkeywords-tooltip'] = 'Lier les termes associés pour que les utilisateurs puissent les découvrir lors de la recherche.';
+$lang['no_requests_to_display'] = 'Aucune demande à afficher';
+$lang['new_job'] = 'Nouveau travail';
+
+$lang['contribution_status-2_description'] = 'Trouvez les téléchargements que vous pouvez finaliser pour soumission.';
+$lang['contribution_status-1_description'] = 'Vérifiez quelles soumissions attendent une révision.';
+$lang['contribution_status0_description'] = 'Parcourez les ressources que vous avez contribué et qui sont maintenant actives.';
+$lang['contribution_status1_description'] = 'Voyez quelles contributions attendent d’être archivées.';
+$lang['contribution_status2_description'] = 'Trouvez vos contributions qui ont été déplacées vers l’archive.';
+$lang['contribution_status3_description'] = 'Voyez quelles contributions ont été marquées comme supprimées.';
+$lang['contribution_status_description'] = 'Trouvez les ressources que vous avez contribué et qui sont actuellement dans l’état "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'Rogner';
+$lang['transform_tool_rotate'] = 'Pivoter';
+$lang['transform_tool_flip_horizontal'] = 'Retourner horizontalement';
+$lang['transform_tool_flip_vertical'] = 'Retourner verticalement';
+$lang['transform_tool_adjustments'] = 'Réglages';
+
+$lang['contactsheetintrotext_no_preview'] = 'Choisissez les paramètres de votre fiche contact, puis sélectionnez « Créer » pour télécharger le PDF.';
+$lang['search_notifications_introtext'] = 'Utilisez cette page pour gérer vos recherches enregistrées. Les administrateurs peuvent gérer les recherches surveillées pour tous les utilisateurs.';
+
+$lang['plugins-confirm-uninstall'] = 'Êtes-vous sûr de vouloir désinstaller le plugin %plugin ?';
+
+$lang['new-item'] = 'Nouveau';
+$lang['report_create_new'] = 'Créer un nouveau rapport';
+
+$lang['message_open_failed'] = 'Impossible d’ouvrir le message. Veuillez réessayer.';
+$lang['watched_search_most_recent'] = 'Ressource la plus récente';
+$lang['watched_search_recent'] = '%d ressources récentes';
+$lang['watched_search_map_area'] = 'Zone de la carte près de %s';
+$lang['watched_search_invalid_map_area'] = 'Zone de carte invalide';
+$lang['watched_search_select_area'] = 'Sélectionnez une nouvelle zone de carte, puis enregistrez vos modifications.';
+$lang['watched_search_view_map'] = 'Voir sur la carte';
+$lang['watched_search_edit_map'] = 'Sélectionnez une nouvelle zone de carte';
+$lang['watched_search_more'] = '+%d de plus';
+$lang['watched_search_unavailable_filter'] = 'Filtre indisponible';

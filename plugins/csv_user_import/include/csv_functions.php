@@ -14,7 +14,16 @@
  */
 function csv_user_import_process($csv_file, $user_group_id, &$messages, $processcsv = false)
 {
-    global $defaultlanguage, $languages;
+    global $defaultlanguage, $languages, $lang;
+
+    // Recheck the complete file before creating accounts in case the data has changed since preview.
+    if ($processcsv) {
+        $validation_messages = [];
+        if (!csv_user_import_process($csv_file, $user_group_id, $validation_messages)) {
+            array_push($messages, ...$validation_messages);
+            return false;
+        }
+    }
 
     $mandatory_columns = array('username', 'email');
     $possible_columns = ps_query("describe user", array());
@@ -62,6 +71,7 @@ function csv_user_import_process($csv_file, $user_group_id, &$messages, $process
     $line_count      = 0;
     $error_count     = 0;
     $max_error_count = 100;
+    $first_occurrence = ['username' => [], 'email' => []];
 
     array_push($messages, '### Processing ' . count($headers) . ' columns ###');
 
@@ -71,7 +81,7 @@ function csv_user_import_process($csv_file, $user_group_id, &$messages, $process
             continue;
         }
         // Check that the current row has the correct number of columns
-        if (!$processcsv && count($line) !== count($headers)) {
+        if (count($line) !== count($headers)) {
             array_push($messages, 'Error: Incorrect number of columns( ' . count($line) . ') found on line ' . $line_count . '. It should be ' . count($headers));
             $error_count++;
 
@@ -101,6 +111,18 @@ function csv_user_import_process($csv_file, $user_group_id, &$messages, $process
             }
 
             if ('username' === $header || 'email' === $header) {
+                // During validation the earlier rows do not yet exist in the database.
+                $identity = mb_strtolower($cell_value);
+                if (isset($first_occurrence[$header][$identity])) {
+                    $messages[] = strtr($lang['csv_user_import_repeated_identity'], [
+                        '[column]' => $header,
+                        '[line]' => (string) ($line_count + 1),
+                        '[first]' => (string) $first_occurrence[$header][$identity],
+                    ]);
+                    $error_count++;
+                    continue;
+                }
+                $first_occurrence[$header][$identity] = $line_count + 1;
                 $check = ps_value("SELECT count(*) AS value FROM user WHERE `{$header}` = ?", array("s",$cell_value), 0);
                 if (0 < $check) {
                     array_push($messages, ucfirst($header) . ' "' . $cell_value . '" exists already in ResourceSpace');
@@ -167,9 +189,8 @@ function csv_user_import_process($csv_file, $user_group_id, &$messages, $process
             }
 
             if ('lang' === $header && '' != $cell_value) {
-                $lang = $cell_value;
-                if (!array_key_exists($lang, $languages)) {
-                    array_push($messages, ucfirst($header) . ' "' .$lang . '" is not a valid language ID');
+                if (!array_key_exists($cell_value, $languages)) {
+                    array_push($messages, ucfirst($header) . ' "' . $cell_value . '" is not a valid language ID');
                     $error_count++;
                 }
             }
@@ -227,7 +248,7 @@ function csv_user_import_process($csv_file, $user_group_id, &$messages, $process
     }
 
     // Consider removing if not much is going on through each line
-    if (!$processcsv && 0 < $error_count) {
+    if (0 < $error_count) {
         array_push($messages, 'Warning: Script has found ' . $error_count . ' error(s)!');
 
         return false;

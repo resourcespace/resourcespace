@@ -2241,7 +2241,6 @@ $lang['report_average'] = 'Mitjana diària';
 $lang['report_maximum'] = 'Màxim';
 $lang['report_name'] = 'Nom del informe';
 $lang['report_please_enter_name'] = 'Si us plau, introdueix un nom per al informe per desar-lo.';
-$lang['report_create_new'] = 'Crear un nou informe.';
 $lang['report_filter_to_collection'] = 'Inclou només els recursos dins d\'una col·lecció';
 $lang['report_all_resources'] = '(no hi ha filtratge de col·leccions)';
 $lang['report_no_matching_activity_types'] = 'El tipus d\'activitat seleccionat no és apropiat per filtrar la col·lecció. Si us plau, escolliu un altre tipus d\'activitat o deseleccioneu la col·lecció.';
@@ -3679,7 +3678,6 @@ $lang["page-title_propose_changes_propose_changes"] = 'Proposar canvis';
 
 $lang["search_notifications_watch_this_search"]='Vigila aquesta cerca';
 $lang["search_notifications_watched_searches"]='Cerques seguides';
-$lang["search_notifications_introtext"]='Utilitza aquesta pàgina per controlar les teves cerques desades.<br /><br />Els administradors poden controlar les cerques seguides per tots els usuaris.';
 $lang["search_notifications_no_watched_searches"]='No s\'han trobat cerques vigilades';
 $lang["search_notifications_show_for_all_users"]='Mostra les cerques observades per tots els usuaris';
 $lang["search_notifications_config_heading"]='Configuració de notificacions de cerca';
@@ -3931,3 +3929,52 @@ $lang['contact_sheet_force_watermarks'] = 'Utilitza previsualitzacions amb marca
 $lang['contact_sheet_force_watermark_option'] = 'Permet als usuaris triar si volen sol·licitar previsualitzacions amb marca d\'aigua';
 $lang['search_all_settings'] = 'Cerca totes les configuracions';
 $lang['manage_workflow_states_and_actions'] = 'Gestiona els estats i accions del flux de treball';
+
+$lang['select_user_suggestion'] = 'Seleccione un usuari de les suggerències.';
+$lang['addresource-tooltip'] = 'Comenceu un registre de material introduint les seves metadades sense carregar cap fitxer.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Trieu fitxers del vostre dispositiu i carregueu-los com a nous materials.';
+$lang['replaceresourcebatch-tooltip'] = 'Carregueu fitxers de substitució per a diversos materials existents alhora.';
+$lang['copyresource-tooltip'] = 'Introduïu un codi de material per crear una còpia d’aquest registre.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Cerqueu contribucions que els usuaris han començat però encara no han enviat.';
+$lang['viewuserpending-tooltip'] = 'Cerqueu contribucions enviades que esperen revisió.';
+$lang['viewcontributedps-tooltip'] = 'Torneu als vostres esborranys per acabar-los abans d’enviar-los.';
+$lang['viewdeletedresources-tooltip'] = 'Cerqueu materials que s’han traslladat a l’estat eliminat.';
+$lang['viewduplicates-tooltip'] = 'Cerqueu materials els fitxers originals dels quals tenen sumes de comprovació coincidents.';
+$lang['viewuncollectedresources-tooltip'] = 'Cerqueu materials que no pertanyen a cap col·lecció.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Cerqueu materials els fitxers originals dels quals s’emmagatzemen fora de l’emmagatzematge de fitxers.';
+$lang['managearchiveresources-tooltip'] = 'Cerqueu a l’arxiu, afegiu un registre o reviseu materials que esperen ser arxivats.';
+$lang['managerelatedkeywords-tooltip'] = 'Enllaceu termes relacionats perquè els usuaris els puguin descobrir en cercar.';
+$lang['no_requests_to_display'] = 'No hi ha sol·licituds per mostrar';
+$lang['new_job'] = 'Nova tasca';
+
+$lang['contribution_status-2_description'] = 'Troba les càrregues que pots acabar de preparar per a la presentació.';
+$lang['contribution_status-1_description'] = 'Comprova quines de les teves presentacions estan pendents de revisió.';
+$lang['contribution_status0_description'] = 'Navega pels recursos que has contribuït i que ara estan actius.';
+$lang['contribution_status1_description'] = 'Consulta quines de les teves contribucions estan esperant ser arxivades.';
+$lang['contribution_status2_description'] = 'Troba les teves contribucions que s\'han traslladat a l\'arxiu.';
+$lang['contribution_status3_description'] = 'Consulta quines de les teves contribucions han estat marcades com a eliminades.';
+$lang['contribution_status_description'] = 'Troba els recursos que has contribuït i que actualment es troben en l\'estat "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'Retallar';
+$lang['transform_tool_rotate'] = 'Girar';
+$lang['transform_tool_flip_horizontal'] = 'Girar horitzontalment';
+$lang['transform_tool_flip_vertical'] = 'Girar verticalment';
+$lang['transform_tool_adjustments'] = 'Ajustaments';
+
+$lang['contactsheetintrotext_no_preview'] = 'Trieu la configuració per a la vostra fulla de contacte i, a continuació, seleccioneu "Crear" per descarregar el PDF.';
+$lang['search_notifications_introtext'] = 'Utilitzeu aquesta pàgina per controlar les vostres cerques desades. Els administradors poden controlar les cerques vigilades per a tots els usuaris.';
+
+$lang['plugins-confirm-uninstall'] = 'Esteu segur que voleu desinstal·lar el complement %plugin?';
+
+$lang['new-item'] = 'Nou';
+$lang['report_create_new'] = 'Crear un informe nou';
+
+$lang['message_open_failed'] = 'No s\'ha pogut obrir el missatge. Torneu-ho a provar.';
+$lang['watched_search_most_recent'] = 'Material més recent';
+$lang['watched_search_recent'] = '%d materials recents';
+$lang['watched_search_map_area'] = 'Àrea del mapa prop de %s';
+$lang['watched_search_invalid_map_area'] = 'Àrea del mapa no vàlida';
+$lang['watched_search_select_area'] = 'Seleccioneu una nova àrea del mapa i deseu els canvis.';
+$lang['watched_search_view_map'] = 'Veure al mapa';
+$lang['watched_search_edit_map'] = 'Seleccioneu una nova àrea del mapa';
+$lang['watched_search_more'] = '+%d més';
+$lang['watched_search_unavailable_filter'] = 'Filtre no disponible';

@@ -169,32 +169,15 @@ if (getval('sp_submit', '') !== '' && enforcePostRequest(false)) {
 }
 
 
-$links_trail = array(
-    array(
-        'title' => $lang["systemsetup"],
-        'href'  => "{$baseurl_short}pages/admin/admin_home.php"
-    ),
-    array(
-        'title' => $lang["pluginmanager"],
-        'href'  => "{$baseurl_short}pages/team/team_plugins.php"
-    ),
-    array(
-        'title' => $lang['simplesaml_configuration'],
-        'href'  => "{$baseurl_short}plugins/simplesaml/pages/setup.php"
-    ),
-    array(
-        'title' => $lang["simplesaml_sp_config"],
-        'help'  => 'plugins/simplesaml'
-    ),
-);
 include '../../../include/header.php';
-
-
+render_plugin_setup_header(
+    $lang['simplesaml_sp_config'],
+    [['title' => $lang['simplesaml_configuration'], 'href' => $baseurl_short . 'plugins/simplesaml/pages/setup.php']],
+    'plugins/simplesaml'
+);
 ?>
-<div class="BasicsBox"> 
+<div class="main-content BasicsBox plugin-setup-content">
 <?php
-renderBreadcrumbs($links_trail);
-
 if ($error_text != "") {
     ?><div class="PageInformal"><?php echo $error_text?></div><?php
 }
@@ -268,7 +251,7 @@ if ($error_text != "") {
 </script>
 
 
-</div><!-- End of BasicsBox -->
+</div>
 
 <?php
 

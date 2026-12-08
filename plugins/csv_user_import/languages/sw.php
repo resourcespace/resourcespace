@@ -18,3 +18,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'Uagizaji wa Mtumiaji wa C
 
 $lang['plugin-csv_user_import-title'] = 'Uingizaji Watumiaji wa CSV';
 $lang['plugin-csv_user_import-desc'] = 'Inatoa uwezo wa kuingiza kundi la watumiaji kulingana na faili ya CSV iliyopangwa awali';
+
+$lang['csv_user_import_repeated_identity'] = 'Mstari [line] unarudia [column] kutoka mstari [first].';

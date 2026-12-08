@@ -21,3 +21,5 @@ $lang["format_chooser_blocked_inputs"] = '<p>Format berikut tidak disokong untuk
 $lang["format_chooser_blocked_outputs"] = '<p>Format berikut tidak disokong untuk output: %s</p>';
 $lang['plugin-format_chooser-title'] = 'Pemilih Format';
 $lang['plugin-format_chooser-desc'] = 'Membolehkan anda memilih format berbeza semasa memuat turun fail yang dijana secara langsung.';
+
+$lang['format_chooser_profile_settings'] = 'Sila rujuk terus kepada config.php untuk menukar tetapan profil warna.';

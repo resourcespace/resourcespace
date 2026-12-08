@@ -113,14 +113,14 @@ ResourceSpace.Modules.MenuOverlay = (() => {
     function positionPanel(trigger, panel) {
         const r = trigger.getBoundingClientRect();
 
-        // Default: below trigger, right-aligned.
+        // Centre below the trigger where the viewport allows.
         const gap = 6;
         let top = r.bottom + gap;
-        let left = r.right - panel.offsetWidth;
+        let left = r.left + (r.width - panel.offsetWidth) / 2;
 
         // Clamp into viewport with a small margin
         const margin = 16;
-        const vw = window.innerWidth;
+        const vw = document.documentElement.clientWidth;
         const vh = window.innerHeight;
 
         left = Math.max(margin, Math.min(left, vw - panel.offsetWidth - margin));
@@ -138,7 +138,6 @@ ResourceSpace.Modules.MenuOverlay = (() => {
     function open(menu) {
         console.debug('Open menu (%o)', menu);
 
-        ResourceSpace.Modules.Header?.closeAdminMenu?.();
         ResourceSpace.Modules.Header?.closeSearchPanel?.();
 
         if (openMenu && openMenu !== menu) {
@@ -163,7 +162,7 @@ ResourceSpace.Modules.MenuOverlay = (() => {
             // Measure the closed style before applying the opening transition.
             panel.getBoundingClientRect();
             menu.classList.add('is-open');
-            panel.querySelector('[role="menuitem"], a[href]')?.focus({preventScroll: true});
+            panel.querySelector('[role="tab"][aria-selected="true"], [role="menuitem"], a[href]')?.focus({preventScroll: true});
         }
 
         if (panel.hasAttribute('data-menu-load')) {

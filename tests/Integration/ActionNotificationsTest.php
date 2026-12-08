@@ -130,13 +130,16 @@ it('routes a new account request to the configured group and the administrator a
     $fixtures->onCleanup($server->close(...));
     $headers = $server->signInFixtureUser($manager);
     $messaged = $fixtures->user('notified' . $id, $manager_group);
-    $fixtures->onCleanup(static function () use ($manager, $messaged): void {
+    $other_group = $fixtures->group('Other managers ' . $id, 's,g,t,u,a');
+    $other = $fixtures->user('otherapprover' . $id, $other_group);
+    $fixtures->onCleanup(static function () use ($manager, $messaged, $other): void {
         remove_config_option($manager, 'actions_account_requests');
         $preferences = [
             'actions_account_requests', 'user_pref_user_management_notifications', 'email_user_notifications',
         ];
         foreach ($preferences as $name) {
             remove_config_option($messaged, $name);
+            remove_config_option($other, $name);
         }
     });
     expect(save_user($messaged, [
@@ -147,6 +150,12 @@ it('routes a new account request to the configured group and the administrator a
         ->and(set_config_option($messaged, 'user_pref_user_management_notifications', true))->toBeTrue()
         ->and(set_config_option($messaged, 'email_user_notifications', false))->toBeTrue();
 
+    expect(save_user($other, [
+        'fullname' => 'Other manager', 'email' => 'other' . $id . '@example.invalid', 'approved' => 1,
+    ]))->toBeTrue()
+        ->and(set_config_option($other, 'actions_account_requests', false))->toBeTrue()
+        ->and(set_config_option($other, 'user_pref_user_management_notifications', true))->toBeTrue()
+        ->and(set_config_option($other, 'email_user_notifications', false))->toBeTrue();
     $outbox = tempnam(sys_get_temp_dir(), 'rs-account-action-');
     expect($outbox)->not->toBeFalse();
     $fixtures->onCleanup(static fn () => unlink($outbox));
@@ -154,7 +163,8 @@ it('routes a new account request to the configured group and the administrator a
         'baseurl' => $server->url, 'session_autologout' => false, 'actions_on' => true,
         'allow_account_request' => true, 'user_account_auto_creation' => true,
         'user_account_auto_creation_usergroup' => $group, 'registration_group_select' => false,
-        'auto_approve_accounts' => false, 'auto_approve_domains' => [], 'email_notify_usergroups' => [$manager_group],
+        'auto_approve_accounts' => false, 'auto_approve_domains' => [], 'email_notify_usergroups' => [],
+        'usergroup_approval_mappings' => [$manager_group => [$group], $other_group => [$other_group]],
         'rs_test_mail_outbox' => $outbox,
     ]);
     $path = '/pages/user_request.php';
@@ -183,6 +193,11 @@ it('routes a new account request to the configured group and the administrator a
         $fixtures->onCleanup(static fn () => message_remove($message['ref']));
     }
     expect(implode(' ', array_column($messages, 'message')))->toContain($email, 'Library account ' . $id);
+    $outside_messages = ps_array(
+        'SELECT m.message AS value FROM message m JOIN user_message um ON um.message = m.ref WHERE um.user = ?',
+        ['i', $other]
+    );
+    expect(implode(' ', $outside_messages))->not->toContain($email);
     $action = '/pages/user/user_actions.php?actiontype=';
     $edit = "//tr/td/a[contains(@href,'team_user_edit.php?')"
         . " and contains(concat('&',substring-after(@href,'?'),'&'),'&ref={$ref}&')]";

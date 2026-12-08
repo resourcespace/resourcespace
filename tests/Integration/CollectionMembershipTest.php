@@ -41,7 +41,7 @@ it('renders the collection log and offers sharing for an empty collection only w
     $fixtures->onCleanup($server->close(...));
     $server->configure([
         'baseurl' => $server->url, 'session_autologout' => false, 'allow_share' => true,
-        'manage_collections_share_link' => true, 'collection_allow_empty_share' => false,
+        'manage_collections_share_link' => true, 'collection_allow_empty_share' => false, 'enable_collection_copy' => true,
     ]);
     $headers = $server->sessionHeaders($session);
     $bar = '/pages/collections.php?collection=' . $collection;
@@ -73,7 +73,30 @@ it('renders the collection log and offers sharing for an empty collection only w
     $server->configure(['collection_allow_empty_share' => false]);
     $resource = $fixtures->resource(1, 0);
     expect(add_resource_to_collection($resource, $collection))->toBeTrue();
-    expect($actions()->evaluate('count(' . $share . ')'))->toBe(1.0);
+    $available = $actions();
+    expect($available->evaluate('count(' . $share . ')'))->toBe(1.0);
+
+    $shared_resource = $fixtures->resource(1, 0);
+    $copied_resource = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($shared_resource, $collection))->toBeTrue()
+        ->and(add_resource_to_collection($shared_resource, $other))->toBeTrue()
+        ->and(add_resource_to_collection($copied_resource, $other))->toBeTrue();
+    $copy = '//select[@id="collections_action_selection_bottom_' . $collection . '"]//option[@value="copy_collection"]';
+    $copy_url = $available->evaluate('string(' . $copy . '/@data-url)');
+    expect($copy_url)->toStartWith('/pages/collection_copy_resources.php?');
+    $form = $server->request($copy_url, headers: $headers);
+    $document = new DOMDocument();
+    $document->loadHTML($form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $select = '//form[@id="collection_copy_form"]//select[@name="collection_copy_from"]/option';
+    $xpath = new DOMXPath($document);
+    expect($xpath->query($select . '[@value="' . $other . '"]'))->toHaveCount(1)
+        ->and($xpath->query($select . '[@value="' . $collection . '"]'))->toHaveCount(0);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="collection_copy_form"]');
+    $copied = $server->request($copy_url, ['collection_copy_from' => $other] + $fields, $headers);
+    expect($copied['status'])->toBe(302)
+        ->and($copied['headers']['location'])->toEndWith('/pages/search.php?search=!collection' . $collection)
+        ->and(get_collection_resources($collection))->toEqualCanonicalizing([$resource, $shared_resource, $copied_resource])
+        ->and(get_collection_resources($other))->toEqualCanonicalizing([$shared_resource, $copied_resource]);
 });
 
 it('keeps membership unique and checks access for adding and removing resources', function () use (&$fixtures): void {
@@ -480,18 +503,60 @@ it('updates collection details, publishes collections and applies membership act
 it('lets another user edit members only when the collection owner allows changes', function (
     bool $public,
 ) use (&$fixtures): void {
-    $owner = get_user($GLOBALS['userref']);
+    $owner = $fixtures->user('collectionowner' . generateRandomTestID(12), 3);
     $username = 'collectioneditor' . generateRandomTestID(12);
     $editor = $fixtures->user($username);
     $outsider = $fixtures->user('collectionoutsider' . generateRandomTestID(12));
     $name = 'Editable collection ' . generateRandomTestID(12);
-    $collection = $fixtures->collection($owner['ref'], $name);
+    $collection = $fixtures->collection($owner, $name);
     $existing = $fixtures->resource(1, 0);
     $incoming = $fixtures->resource(1, 0);
 
-    save_collection($collection, $public ? ['public' => 1] : ['users' => $username]);
-    get_collection($collection);
     expect(add_resource_to_collection($existing, $collection))->toBeTrue();
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url,
+        'session_autologout' => false,
+        'enable_public_collections' => true,
+        'public_collections_confine_group' => false,
+        'CSRF_enabled' => true,
+        'collection_block_restypes' => [],
+    ]);
+    $owner_headers = $server->signInFixtureUser($owner);
+    $editor_headers = $server->signInFixtureUser($editor);
+    $xpath = static function (array $response): DOMXPath {
+        expect($response['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        return new DOMXPath($document);
+    };
+    $bar = $server->request('/pages/collections.php?collection=' . $collection, headers: $owner_headers);
+    $edit_link = $xpath($bar)->evaluate('string(//option[@value="edit_collection"]/@data-url)');
+    $edit_url = parse_url($edit_link);
+    expect($edit_url['path'] ?? null)->toBe('/pages/collection_edit.php');
+    $edit = $edit_url['path'] . '?' . $edit_url['query'];
+    $form = $server->request($edit, headers: $owner_headers);
+    $controls = $xpath($form);
+    $selector = '//form[@id="collectionform"]';
+    expect($controls->query($selector . '//textarea[@name="users"]')->length)->toBe(1)
+        ->and($controls->query($selector . '//select[@name="public"]/option[@value="1"]')->length)->toBe(1)
+        ->and($controls->query($selector . '//input[@name="allow_changes" and not(@checked)]')->length)->toBe(1);
+    $settings = array_merge(LocalTestServer::hiddenFields($form['body'], $selector), [
+        'name' => $name . ' edited',
+        'public' => $public ? 1 : 0,
+        'users' => $public ? '' : $username,
+        'redirect' => '',
+    ]);
+    $form = $server->request($edit, $settings, $owner_headers);
+    expect($xpath($form)->evaluate('string(' . $selector . '//input[@name="name"]/@value)'))->toBe($settings['name'])
+        ->and(get_collection($collection))->toMatchArray(['name' => $settings['name'], 'public' => (int) $public]);
+
+    $list = $public ? '/pages/collection_public.php' : '/pages/collection_manage.php';
+    $listed = $server->request($list . '?' . http_build_query(['find' => $name]), headers: $editor_headers);
+    $row = "//tr[td[@class='ref' and normalize-space(.)='{$collection}']]";
+    expect(trim($xpath($listed)->evaluate('string(' . $row . '/td[@class="name"]//a)')))->toBe($settings['name']);
 
     setup_user(get_user($editor));
     if ($public) {
@@ -505,19 +570,39 @@ it('lets another user edit members only when the collection owner allows changes
         ->and(remove_resource_from_collection($existing, $collection))->not->toBeTrue()
         ->and(get_collection_resources($collection))->toBe([$existing]);
 
-    setup_user($owner);
-    save_collection($collection, ['allow_changes' => 1]);
-    expect(get_collection($collection)['allow_changes'])->toBe(1);
+    $settings = array_merge($settings, LocalTestServer::hiddenFields($form['body'], $selector), [
+        'redirect' => '',
+        'allow_changes' => 'on',
+    ]);
+    $form = $server->request($edit, $settings, $owner_headers);
+    expect($xpath($form)->query($selector . '//input[@name="allow_changes" and @checked]')->length)->toBe(1)
+        ->and(get_collection($collection)['allow_changes'])->toBe(1);
     if (!$public) {
         setup_user(get_user($outsider));
         expect(collection_readable($collection))->toBeFalse()
             ->and(add_resource_to_collection($incoming, $collection))->not->toBeTrue();
     }
 
-    setup_user(get_user($editor));
-    expect(add_resource_to_collection($incoming, $collection))->toBeTrue()
-        ->and(remove_resource_from_collection($existing, $collection))->toBeTrue()
-        ->and(get_collection_resources($collection))->toBe([$incoming]);
+    // Use the membership controls and CSRF tokens rendered for this recipient.
+    $server->request('/pages/collections.php?collection=' . $collection, headers: $editor_headers);
+    $actions = [
+        [$incoming, 'addToCollection', 'add_resource_to_collection'],
+        [$existing, 'removeFromCollection', 'remove_resource_from_collection'],
+    ];
+    foreach ($actions as [$ref, $control, $action]) {
+        $view = '/pages/view.php?' . http_build_query(['ref' => $ref, 'search' => '!collection' . $collection]);
+        $resource = $server->request($view, headers: $editor_headers);
+        $link = "//a[contains(concat(' ',normalize-space(@class),' '),' {$control} ') and @data-resource-ref='{$ref}']";
+        $token = $xpath($resource)->evaluate('string(' . $link . '/@data-api-native-csrf)');
+        expect($token)->not->toBe('');
+        $post = json_decode($token, true, flags: JSON_THROW_ON_ERROR);
+        $post['authmode'] = 'native';
+        $post['query'] = http_build_query(['function' => $action, 'resource' => $ref, 'collection' => $collection]);
+        $response = $server->request('/api/index.php', $post, $editor_headers);
+        expect($response['status'])->toBe(200)
+            ->and(json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR))->toBeTrue();
+    }
+    expect(get_collection_resources($collection))->toBe([$incoming]);
 })->with([
     'public collection' => [true],
     'private collection shared with a named user' => [false],

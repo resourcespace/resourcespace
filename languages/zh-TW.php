@@ -2695,7 +2695,6 @@ $lang['report_average'] = '每日平均';
 $lang['report_maximum'] = '最大值';
 $lang['report_name'] = '報告名稱';
 $lang['report_please_enter_name'] = '請輸入報告名稱以保存此報告。';
-$lang['report_create_new'] = '建立新報告。';
 $lang['report_filter_to_collection'] = '僅包含特定資料夾中的資源';
 $lang['report_all_resources'] = '（不篩選資料夾）';
 $lang['report_no_matching_activity_types'] = '所選的活動類型不適用於資料夾篩選。請選擇其他活動類型或取消選擇資料夾。';
@@ -3628,7 +3627,6 @@ $lang['core_feature_propose_changes'] = '建議變更';
 
 $lang["search_notifications_watch_this_search"] = '關注此搜尋';
 $lang["search_notifications_watched_searches"] = '已關注的搜尋';
-$lang["search_notifications_introtext"] = '使用此頁面來控制您的已儲存搜尋。<br \\/><br \\/>管理員可以控制所有用戶的已關注搜尋。';
 $lang["search_notifications_no_watched_searches"] = '未找到已關注的搜尋';
 $lang["search_notifications_show_for_all_users"] = '顯示所有用戶的已關注搜尋';
 $lang["search_notifications_config_heading"] = '搜尋通知設定';
@@ -3876,3 +3874,53 @@ $lang['contact_sheet_force_watermarks'] = '預設在聯絡表上使用帶浮水�
 $lang['contact_sheet_force_watermark_option'] = '允許使用者選擇是否請求帶浮水印的預覽圖';
 $lang['search_all_settings'] = '搜尋所有設定';
 $lang['manage_workflow_states_and_actions'] = '管理工作流程狀態與操作';
+
+$lang['no_requests_to_display'] = '沒有可顯示的請求';
+$lang['new_job'] = '新工作';
+
+$lang['select_user_suggestion'] = '從建議中選擇使用者。';
+$lang['addresource-tooltip'] = '輸入其元資料開始資源記錄，無需上傳檔案。';
+$lang['addresourcebatchbrowser-tooltip'] = '從您的裝置選擇檔案並上傳為新資源。';
+$lang['replaceresourcebatch-tooltip'] = '一次上傳多個現有資源的替換檔案。';
+$lang['copyresource-tooltip'] = '輸入資源 ID 以建立該記錄的複本。';
+$lang['viewuserpendingsubmission-tooltip'] = '尋找使用者已開始但尚未提交的貢獻。';
+$lang['viewuserpending-tooltip'] = '尋找已提交且等待審核的貢獻。';
+$lang['viewcontributedps-tooltip'] = '返回您的草稿以完成提交前的編輯。';
+$lang['viewdeletedresources-tooltip'] = '尋找已移至刪除狀態的資源。';
+$lang['viewduplicates-tooltip'] = '尋找原始檔案具有匹配校驗和的資源。';
+$lang['viewuncollectedresources-tooltip'] = '尋找不屬於任何集合的資源。';
+$lang['team_resource_non_ingested_search-tooltip'] = '尋找原始檔案儲存在檔案庫外的資源。';
+$lang['managearchiveresources-tooltip'] = '搜尋存檔，新增記錄或檢視等待存檔的資源。';
+$lang['managerelatedkeywords-tooltip'] = '連結相關術語，讓使用者搜尋時能發現。';
+
+$lang['contribution_status-2_description'] = '尋找您可以完成準備提交的上傳項目。';
+$lang['contribution_status-1_description'] = '檢查您的提交項目中哪些正在等待審核。';
+$lang['contribution_status0_description'] = '瀏覽您已貢獻且現已啟用的資源。';
+$lang['contribution_status1_description'] = '查看您的貢獻中哪些正在等待存檔。';
+$lang['contribution_status2_description'] = '尋找已移至存檔的貢獻。';
+$lang['contribution_status3_description'] = '查看已標記為刪除的貢獻。';
+$lang['contribution_status_description'] = '尋找您貢獻且目前處於「%workflow_state_name」狀態的資源。';
+$lang['transform_tool_crop'] = '裁切';
+$lang['transform_tool_rotate'] = '旋轉';
+$lang['transform_tool_flip_horizontal'] = '水平翻轉';
+$lang['transform_tool_flip_vertical'] = '垂直翻轉';
+$lang['transform_tool_adjustments'] = '調整';
+
+$lang['contactsheetintrotext_no_preview'] = '選擇您的聯絡表設定，然後選擇「建立」以下載 PDF。';
+$lang['search_notifications_introtext'] = '使用此頁面來管理您的已儲存搜尋。管理員可以管理所有使用者的關注搜尋。';
+
+$lang['plugins-confirm-uninstall'] = '您確定要解除安裝 %plugin 外掛程式嗎？';
+
+$lang['new-item'] = '新增';
+$lang['report_create_new'] = '建立新報告';
+
+$lang['message_open_failed'] = '無法開啟訊息。請再試一次。';
+$lang['watched_search_most_recent'] = '最新資源';
+$lang['watched_search_recent'] = '最近 %d 個資源';
+$lang['watched_search_map_area'] = '%s 附近的地圖區域';
+$lang['watched_search_invalid_map_area'] = '無效的地圖區域';
+$lang['watched_search_select_area'] = '選擇新的地圖區域，然後儲存變更。';
+$lang['watched_search_view_map'] = '在地圖上檢視';
+$lang['watched_search_edit_map'] = '選擇新的地圖區域';
+$lang['watched_search_more'] = '+%d 個更多';
+$lang['watched_search_unavailable_filter'] = '不可用的篩選器';

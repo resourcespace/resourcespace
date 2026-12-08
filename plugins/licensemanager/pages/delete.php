@@ -28,11 +28,18 @@ if (getval("submitted","")!="" && enforcePostRequest(false))
     }
         
 include "../../../include/header.php";
+$title = $lang['delete_license'];
+$is_admin = checkperm('a');
+render_admin_page_header($title, [
+    [
+        'title' => $is_admin ? $lang['teamcentre'] : $lang['home'],
+        'href' => $baseurl_short . ($is_admin ? 'pages/team/team_home.php' : 'pages/home.php'),
+    ],
+    ['title' => $lang['managelicenses'], 'href' => $redirect_url],
+    ['title' => $title],
+]);
 ?>
-<div class="BasicsBox">
-<p><a href="<?php echo $redirect_url ?>" onClick="return CentralSpaceLoad(this,true);"><?php echo LINK_CARET_BACK ?><?php echo escape($lang["back"]); ?></a></p>
-
-<h1><?php echo escape($lang["delete_license"]); ?></h1>
+<div class="main-content">
 
 <form method="post" action="<?php echo $baseurl_short?>plugins/licensemanager/pages/delete.php" onSubmit="return CentralSpacePost(this,true);">
 <input type=hidden name="submitted" value="true">

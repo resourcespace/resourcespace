@@ -6,36 +6,33 @@ $section = getval("section", "");
 $page = getval("page", "");
 
 include "../include/header.php";
-?>
-<div class="BasicsBox"> 
-    <?php
-    $onClick = 'return CentralSpaceLoad(this, true);';
-
-    if ($help_modal) {
-        $onClick = 'return ModalLoad(this, true);';
-    }
-
-    if ($section == '') {
+$onClick = $help_modal ? 'return ModalLoad(this, true);' : 'return CentralSpaceLoad(this, true);';
+$title = $section !== '' ? $section : text($page !== '' ? 'knowledgebase' : 'helpandadvice');
+$close = null;
+if (getval('modal', '') === 'true') {
+    $close = static function () use ($lang): void {
         ?>
-        <div class="HelpHeader">
-            <?php if ($help_modal) { ?>
-                <div class="backtoresults">
-                    <a href="#" onclick="ModalClose();" class="closeLink icon-x" title="<?php echo escape($lang["close"]); ?>"></a>
-                </div>
-            <?php } ?>
-            <h1><?php echo escape(text($page != '' ? 'knowledgebase' : 'helpandadvice')); ?></h1>
+        <div class="backtoresults">
+            <a href="#" onclick="ModalClose(); return false;" class="closeLink icon-x"
+                aria-label="<?php echo escape($lang['close']); ?>" title="<?php echo escape($lang['close']); ?>"></a>
         </div>
-
-        <p>
-            <?php
-            if ($page != "") {
-                // Build link for the specified KnowlegeBase page
-                echo '<iframe src="https://www.resourcespace.com/knowledge-base/' . escape($page) . '?from_rs=true" style="width:1235px;height:600px;border:none;margin:-20px;" id="knowledge_base" />';
-            } else {
-                echo strip_tags_and_attributes(text("introtext"), ['a'], ['href', 'target', 'rel']);
-            }
-            ?>
-        </p>
+        <?php
+    };
+}
+render_user_page_header(
+    $title,
+    $close,
+    $section === '' && $page === '' ? text('introtext') : null,
+    formatted_description: true
+);
+?>
+<div class="main-content">
+    <?php if ($section === '') { ?>
+        <?php if ($page !== '') { ?>
+            <iframe id="knowledge_base" title="<?php echo escape($title); ?>"
+                src="https://www.resourcespace.com/knowledge-base/<?php echo escape($page); ?>?from_rs=true"
+                style="width:100%;height:600px;border:0;"></iframe>
+        <?php } ?>
 
         <div class="VerticalNav">
             <ul>
@@ -60,7 +57,6 @@ include "../include/header.php";
         <?php
     } else {
         ?>
-        <h1><?php echo escape($section); ?></h1>
         <p><?php echo strip_tags_and_attributes(text($section), ['a'], ['href']); ?></p>
         <p>
             <a onclick="<?php echo $onClick; ?>" href="<?php echo $baseurl_short?>pages/help.php">

@@ -493,16 +493,20 @@ include "../include/header.php";
     });
 </script>
 
-<iframe src="blank.html" name="resultcount" id="resultcount" style="visibility:hidden;float:right;" width=1 height=1></iframe>
-
-<div class="BasicsBox">
-    <h1><?php echo escape($archiveonly ? $lang["archiveonlysearch"] : $lang["advancedsearch"]); ?></h1>
-    <p class="tight">
-        <?php
-        echo strip_paragraph_tags(strip_tags_and_attributes(text("introtext")));
-        render_help_link("user/advanced-search");
-        ?>
-    </p>
+<?php
+$page_title = $archiveonly ? $lang['archiveonlysearch'] : $lang['advancedsearch'];
+render_page_header(
+    $page_title,
+    [
+        ['title' => $lang['searchbutton'], 'href' => $baseurl_short . 'pages/search.php'],
+        ['title' => $page_title, 'help' => 'user/advanced-search'],
+    ],
+    description: text('introtext'),
+    formatted_description: true
+);
+?>
+<div>
+    <iframe src="blank.html" name="resultcount" id="resultcount" style="visibility:hidden;float:right;" width=1 height=1></iframe>
     <form method="post" id="advancedform" action="<?php echo $baseurl ?>/pages/search_advanced.php">
         <?php generateFormToken("advancedform"); ?>
         <input type="hidden" name="submitted" id="submitted" value="yes">
@@ -545,7 +549,9 @@ include "../include/header.php";
         if ($advanced_search_buttons_top) {
             render_advanced_search_buttons();
         }
-
+        ?>
+        <div class="main-content">
+        <?php
         if ($search_includes_resources && !hook("advsearchrestypes") && !$hide_search_resource_types) { ?>
             <div class="Question">
                 <label><?php echo escape($lang["search-mode"]) ?></label>
@@ -860,14 +866,13 @@ include "../include/header.php";
 
             if ($advanced_search_contributed_by && !is_anonymous_user()) {
                 ?>
-                <div class="Question">
-                    <label><?php echo escape($lang["contributedby"]) ; ?></label>
+                <div class="Question advanced-search-contributor">
+                    <label for="autocomplete"><?php echo escape($lang["contributedby"]); ?></label>
 
                     <?php
                     $single_user_select_field_value = $properties_contributor;
                     $single_user_select_field_id = 'properties_contributor';
                     $single_user_select_field_onchange = 'UpdateResultCount();';
-                    $userselectclass = "searchWidth";
                     include "../include/user_select.php";
                     ?>
 
@@ -940,15 +945,15 @@ include "../include/header.php";
             </h1>
             <div class="AdvancedSection" id="AdvancedSearchMediaSection">
                 <?php
-                render_split_text_question($lang["pixel_height"], array('media_heightmin' => $lang['from'],'media_heightmax' => $lang['to']), $lang["pixels"], true, " class=\"stdWidth\" OnChange=\"UpdateResultCount();\"", array('media_heightmin' => $media_heightmin,'media_heightmax' => $media_heightmax));
+                render_split_text_question($lang["pixel_height"], array('media_heightmin' => $lang['from'],'media_heightmax' => $lang['to']), $lang["pixels"], true, " onchange=\"UpdateResultCount();\"", array('media_heightmin' => $media_heightmin,'media_heightmax' => $media_heightmax));
 
-                render_split_text_question($lang["pixel_width"], array('media_widthmin' => $lang['from'],'media_widthmax' => $lang['to']), $lang["pixels"], true, " class=\"stdWidth\" OnChange=\"UpdateResultCount();\"", array('media_widthmin' => $media_widthmin,'media_widthmax' => $media_widthmax));
+                render_split_text_question($lang["pixel_width"], array('media_widthmin' => $lang['from'],'media_widthmax' => $lang['to']), $lang["pixels"], true, " onchange=\"UpdateResultCount();\"", array('media_widthmin' => $media_widthmin,'media_widthmax' => $media_widthmax));
 
-                render_split_text_question($lang["filesize"], array('media_filesizemin' => $lang['from'],'media_filesizemax' => $lang['to']), $lang["megabyte-symbol"], false, " class=\"stdWidth\" OnChange=\"UpdateResultCount();\"", array('media_filesizemin' => $media_filesizemin,'media_filesizemax' => $media_filesizemax));
+                render_split_text_question($lang["filesize"], array('media_filesizemin' => $lang['from'],'media_filesizemax' => $lang['to']), $lang["megabyte-symbol"], false, " onchange=\"UpdateResultCount();\"", array('media_filesizemin' => $media_filesizemin,'media_filesizemax' => $media_filesizemax));
 
                 render_text_question($lang["file_extension_label"], "media_fileextension", "", false, " class=\"SearchWidth\" OnChange=\"UpdateResultCount();\"", $media_fileextension);
 
-                render_dropdown_question($lang["previewimage"], "properties_haspreviewimage", array("" => "","1" => $lang["yes"],"0" => $lang["no"]), $properties_haspreviewimage, " class=\"SearchWidth\" OnChange=\"UpdateResultCount();\"");
+                render_dropdown_question($lang["previewimage"], "properties_haspreviewimage", array("" => "","1" => $lang["yes"],"0" => $lang["no"]), $properties_haspreviewimage, ctx: ["input_class" => "SearchWidth", "onchange" => "UpdateResultCount();"]);
 
                 render_dropdown_question(
                     $lang["orientation"],
@@ -960,17 +965,18 @@ include "../include/header.php";
                         "square"    => $lang["square"]
                     ),
                     $properties_orientation,
-                    "class=\"SearchWidth\" onchange=\"UpdateResultCount();\""
+                    ctx: ["input_class" => "SearchWidth", "onchange" => "UpdateResultCount();"]
                 );
                 ?>
             </div><!-- End of AdvancedSearchMediaSection -->
             <?php
         }
 
-        render_advanced_search_buttons();
-        // show result count as it stands ?>
+        ?>
+        </div>
+        <?php render_advanced_search_buttons(); ?>
     </form>
-</div> <!-- BasicsBox -->
+</div>
 
 <?php
 if ($archive !== 0) {

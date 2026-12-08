@@ -632,15 +632,14 @@ function migrate_plugin_to_core_feature(string $name, bool $configured): void
         'SELECT inst_version, enabled_groups, priority, config, config_json FROM plugins WHERE name = ? FOR UPDATE',
         ['s', $name]
     )[0] ?? [];
-    $setting = 'core_feature_' . $name;
     $active = $configured || (isset($record['inst_version']) && $record['inst_version'] >= 0);
     $groups = in_array($name, CORE_FEATURES_ALL_GROUPS, true) ? '' : (string) ($record['enabled_groups'] ?? '');
-    $settings = [$setting => $active && $groups === '' ? '1' : '0'];
-    if ($active && $groups !== '' && !get_config_option([], $setting, $existing)) {
-        migrate_core_feature_group_access($setting, $groups);
+    $settings = [$name => $active && $groups === '' ? '1' : '0'];
+    if ($active && $groups !== '' && !get_config_option([], $name, $existing)) {
+        migrate_core_feature_group_access($name, $groups);
     }
     if (isset($record['priority']) && (int) $record['priority'] !== CORE_FEATURES[$name]) {
-        $settings[$setting . '_priority'] = (string) $record['priority'];
+        $settings[$name . '_priority'] = (string) $record['priority'];
     }
     foreach ($settings as $key => $value) {
         if (!get_config_option([], $key, $existing) && !set_config_option(null, $key, $value)) {
@@ -650,7 +649,7 @@ function migrate_plugin_to_core_feature(string $name, bool $configured): void
 
     if (
         (!empty($record['config_json']) || !empty($record['config']))
-        && !get_config_option([], $setting . '_options', $existing)
+        && !get_config_option([], $name . '_options', $existing)
     ) {
         if (!empty($record['config_json'])) {
             $json = $record['config_json'];
@@ -680,18 +679,17 @@ function migrate_plugin_to_core_feature(string $name, bool $configured): void
  */
 function migrate_core_feature_group_list(string $name): void
 {
-    $setting = 'core_feature_' . $name;
-    $list = $setting . '_groups';
+    $list = $name . '_groups';
     if (!get_config_option([], $list, $groups)) {
         return;
     }
 
     if ($groups !== '' && !in_array($name, CORE_FEATURES_ALL_GROUPS, true)) {
-        get_config_option([], $setting, $enabled);
+        get_config_option([], $name, $enabled);
         if ($enabled) {
-            migrate_core_feature_group_access($setting, $groups);
-            if (!set_config_option(null, $setting, '0')) {
-                throw new RuntimeException("Unable to migrate setting {$setting}.");
+            migrate_core_feature_group_access($name, $groups);
+            if (!set_config_option(null, $name, '0')) {
+                throw new RuntimeException("Unable to migrate setting {$name}.");
             }
         }
     }

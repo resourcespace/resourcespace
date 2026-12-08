@@ -86,6 +86,7 @@ $groups = ps_query(
 # pager
 $per_page = $default_perpage_list;
 $results = count($groups);
+$offset = clamp_list_offset((int) $offset, (int) $per_page, $results);
 $totalpages = ceil($results / $per_page);
 $curpage = floor($offset / $per_page) + 1;
 $url = "admin_group_management.php";
@@ -123,29 +124,36 @@ function addColumnHeader($orderName, $labelKey)
 }
 ?>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["page-title_user_group_management"]); ?></h1>
-    <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["page-title_user_group_management"],
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
+<?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["page-title_user_group_management"],
+        'help' => 'systemadmin/creating-user-groups',
+    )
+);
+render_admin_page_header($lang["page-title_user_group_management"], $links_trail, static function () use ($baseurl_short, $find, $filter_by_parent, $filter_by_permissions, $lang, $order_by): void {
     ?>
-    <p>
-        <?php
-        echo escape($lang['page-subtitle_user_group_management']);
-        render_help_link("systemadmin/creating-user-groups");
-        ?>
-    </p>
+    <form class="admin-header-search" method="post" action="<?php echo escape($baseurl_short); ?>pages/admin/admin_group_management.php" onsubmit="return CentralSpacePost(this, false);">
+        <?php generateFormToken("admin_group_management_find"); ?>
+        <input type="hidden" name="orderby" value="<?php echo escape($order_by); ?>">
+        <input type="hidden" name="filterbyparent" value="<?php echo escape($filter_by_parent); ?>">
+        <input type="hidden" name="filterbypermissions" value="<?php echo escape($filter_by_permissions); ?>">
+        <input name="find" type="text" role="searchbox" value="<?php echo escape($find); ?>"
+            aria-label="<?php echo escape($lang['property-search_filter']); ?>">
+        <input name="save" type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+    </form>
+    <?php
+}, $lang['page-subtitle_user_group_management']);
+?>
+<div class="main-content BasicsBox">
     
+    <?php if ($groups === []) { ?>
+        <p><?php echo escape($lang['no_results_found']); ?></p>
+    <?php } else { ?>
     <div class="TopInpageNav">
         <div class="TopInpageNavLeft">
             <div class="InpageNavLeftBlock">&nbsp;</div>        
@@ -237,20 +245,15 @@ function addColumnHeader($orderName, $labelKey)
         pager(false);
         ?>
     </div>
+    <?php } ?>
 </div><!-- end of BasicsBox -->
 
-<div class="BasicsBox">
+<div class="main-content BasicsBox">
     <form method="post" action="<?php echo $baseurl_short?>pages/admin/admin_group_management.php" onSubmit="return CentralSpacePost(this,false);">
         <?php generateFormToken("admin_group_management_find"); ?>
         <input type="hidden" name="orderby" value="<?php echo $order_by; ?>">
 
-        <div class="Question">
-            <label for="find"><?php echo escape($lang["property-search_filter"]); ?></label>
-            <input name="find" type="text" class="medwidth" value="<?php echo escape($find); ?>">
-            <input name="save" type="submit" value="<?php echo escape($lang["searchbutton"]); ?>">
-            <div class="clearerleft"></div>
-        </div>
-
+        <input type="hidden" name="find" value="<?php echo escape($find); ?>">
         <div class="Question">
             <label for="filterbyparent"><?php echo escape($lang['action-title_filter_by_parent_group']); ?></label>
             <div class="tickset">
@@ -313,7 +316,7 @@ function addColumnHeader($orderName, $labelKey)
     </form>
 </div>
 
-<div class="BasicsBox">
+<div class="main-content BasicsBox">
     <form method="post" action="<?php echo $baseurl_short; ?>pages/admin/admin_group_management_edit.php" onSubmit="return CentralSpacePost(this,false);">
         <?php generateFormToken("admin_group_management"); ?>
         <div class="Question">

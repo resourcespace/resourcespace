@@ -3,7 +3,7 @@ $lang['openai_gpt_title'] = 'OpenAI/Ollama मेटाडेटा प्रक
 $lang['openai_gpt_intro'] = 'OpenAI API (किंवा Ollama सारख्या सुसंगत) कडे विद्यमान डेटा किंवा संसाधन पूर्वावलोकन प्रतिमा पाठवून तयार केलेले मेटाडेटा जोडते, ज्यासाठी सानुकूलित प्रॉम्प्ट वापरला जातो. अधिक तपशीलवार माहितीसाठी <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI दस्तऐवज</a> पहा.';
 $lang['property-openai_gpt_prompt'] = 'AI प्रक्रिया प्रॉम्प्ट';
 $lang['property-openai_gpt_input_field'] = 'AI प्रक्रिया इनपुट';
-$lang['openai_gpt_model'] = 'वापरण्यासाठी OpenAI मॉडेल (उदा. \'gpt-4o\')';
+$lang['openai_gpt_model'] = 'वापरण्यासाठी OpenAI मॉडेल (उदा. \'gpt-6-luna\')';
 $lang['openai_gpt_temperature'] = '0 ते 1 दरम्यान सॅम्पलिंग तापमान (जास्त मूल्ये म्हणजे मॉडेल अधिक धोके घेईल)';
 $lang['openai_gpt_max_tokens'] = 'कमाल टोकन्स';
 $lang['openai_gpt_advanced'] = 'इशारा - हा विभाग फक्त चाचणीसाठी आहे आणि थेट प्रणालींवर बदलू नये. येथे कोणत्याही प्लगइन पर्यायांमध्ये बदल केल्यास सर्व कॉन्फिगर केलेल्या मेटाडेटा फील्डच्या वर्तनावर परिणाम होईल. काळजीपूर्वक बदला!';
@@ -43,3 +43,8 @@ $lang['ollama_endpoint'] = 'वापरण्यासाठी Ollama एन�
 
 $lang['openai_gpt_image_search'] = 'प्रगत OpenAI प्रतिमा शोध वापरा';
 $lang['openai_gpt_image_search_help'] = 'जेव्हा AI प्रक्रिया इनपुट प्रीव्ह्यू प्रतिमा असते, तेव्हा OpenAI जुळणाऱ्या प्रतिमा शोधण्यासाठी वेबवर शोध घेतो. हे जुळणारे संदर्भ प्रदान करतात जे विशिष्ट ठिकाणे, स्थळे आणि उत्पादने अधिक अचूक ओळखण्यास मदत करतात. अपलोडनंतर एक ऑफलाइन काम हे क्षेत्र भरते, त्यामुळे मेटाडेटा लगेच दिसणार नाही. प्रक्रियेसाठी ऑफलाइन कामांची रांग आणि त्याचा नियोजित कार्यकर्ता आवश्यक आहे.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'OpenAI साठी, कॉन्फिगर केलेला मॉडेल रिकामा असल्यामुळे [model] वापरला जाईल.';
+$lang['openai_gpt_model_fallback_invalid'] = 'कॉन्फिगर केलेला OpenAI मॉडेल मजकूर असणे आवश्यक आहे. ते दुरुस्त होईपर्यंत OpenAI साठी [model] वापरला जाईल.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'OpenAI साठी, कॉन्फिगर केलेला मॉडेल जुना असल्यामुळे [model] वापरला जाईल.';
+$lang['openai_gpt_model_invalid_override'] = 'OpenAI मॉडेल ओव्हरराईड अवैध किंवा रिकामा आहे आणि त्याकडे दुर्लक्ष केले गेले आहे. OpenAI साठी [model] वापरला जाईल.';

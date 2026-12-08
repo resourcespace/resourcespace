@@ -159,9 +159,29 @@ it('uses a related preview only for a resource type configured to pull an availa
     expect(save_resource_type($type, ['pull_images' => true]))->toBeTrue();
     expect($url($document))->toBe($url($photo));
 
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'session_autologout' => false, 'hide_real_filepath' => true,
+        'resource_view_use_pre' => true,
+    ]);
+    $headers = $server->signInFixtureUser($fixtures->user('relatedviewer' . generateRandomTestID(10), 3));
+    $view_image = static function (int $ref) use ($server, $headers): string {
+        $view = $server->request('/pages/view.php?ref=' . $ref, headers: $headers);
+        expect($view['status'])->toBe(200);
+        $doc = new DOMDocument();
+        $doc->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        return (new DOMXPath($doc))->evaluate('string(//img[@id="previewimage"]/@src)');
+    };
+    $image = parse_url($view_image($document));
+    expect($image['path'] ?? null)->toBe('/pages/download.php');
+    $bytes = $server->request($image['path'] . '?' . $image['query'], headers: $headers);
+    expect($bytes['status'])->toBe(200)->and(hash('sha256', $bytes['body']))->toBe(hash_file('sha256', $preview));
+
     $GLOBALS['resource_path_pull_cache'] = [];
     expect(save_resource_type($type, ['pull_images' => false]))->toBeTrue();
-    expect($url($document))->not->toBe($url($photo));
+    expect($url($document))->not->toBe($url($photo))
+        ->and($view_image($document))->toBe('');
 
     expect(save_resource_type($type, ['pull_images' => true]))->toBeTrue()
         ->and(unlink($preview))->toBeTrue();

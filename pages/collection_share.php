@@ -194,50 +194,40 @@ if (isset($show_error)) { ?>
     <?php
     exit();
 }
+
+$page_header = $lang['sharecollection'];
+if ($editing && !$editexternalurl) {
+    $page_header .= ' - ' . $lang['editingexternalshare'] . ' ' . $editaccess;
+}
+
+$breadcrumbs = [];
+$from_external_shares = $backurl === '/pages/team/team_external_shares.php';
+if ($from_external_shares) {
+    $breadcrumbs[] = ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'];
+    $breadcrumbs[] = [
+        'title' => $lang['manage_external_shares'],
+        'href' => $baseurl_short . 'pages/team/team_external_shares.php',
+    ];
+} else {
+    $breadcrumbs[] = ['title' => $lang['mycollections'], 'href' => $baseurl_short . 'pages/collection_manage.php'];
+}
+$breadcrumbs[] = ['title' => $page_header, 'help' => 'user/sharing-resources'];
+render_page_header($page_header, $breadcrumbs);
 ?>
 
-<div class="BasicsBox">     
-    <form method=post id="collectionform" action="<?php echo $baseurl_short?>pages/collection_share.php?ref=<?php echo urlencode($ref)?>">
+<div class="main-content">
+    <form method="post" id="collectionform"
+        action="<?php echo escape(generateURL($baseurl_short . 'pages/collection_share.php', ['ref' => $ref])); ?>">
         <input type="hidden" name="ref" id="ref" value="<?php echo escape($ref) ?>">
+        <?php if ($from_external_shares) { ?>
+            <input type="hidden" name="backurl" value="<?php echo escape($backurl); ?>">
+        <?php } ?>
         <input type="hidden" name="deleteaccess" id="deleteaccess" value="">
         <input type="hidden" name="editaccess" id="editaccess" value="<?php echo escape($editaccess)?>">
         <input type="hidden" name="editexpiration" id="editexpiration" value="">
         <input type="hidden" name="editaccesslevel" id="editaccesslevel" value="">
         <input type="hidden" name="editgroup" id="editgroup" value="">
         <?php generateFormToken("collectionform");
-
-        $page_header = $lang["sharecollection"];
-        if ($editing && !$editexternalurl) {
-            $page_header .= " - {$lang["editingexternalshare"]} $editaccess";
-        }
-
-        if (strpos($backurl, "/pages/team/team_external_shares.php") !== false) {
-            $links_trail = array(
-                array(
-                    'title' => $lang["teamcentre"],
-                    'href'  => $baseurl_short . "pages/team/team_home.php"
-                ),
-                array(
-                    'title' => $lang["manage_external_shares"],
-                    'href'  => $baseurl . $backurl
-                ),
-                array(
-                    'title' => $page_header,
-                    'help'  => "user/sharing-resources"
-                )
-            );
-
-            renderBreadcrumbs($links_trail);
-        } else {
-            ?>
-            <h1>
-                <?php
-                echo escape($page_header);
-                render_help_link("user/sharing-resources");
-                ?>
-            </h1>
-            <?php
-        }
 
         if (isset($warningtext)) {
             echo "<div class='PageInformal'>" . $warningtext . "</div>";
@@ -440,9 +430,9 @@ if (isset($show_error)) { ?>
                         enforceSharePassword($sharepwd);
                         $editsuccess = edit_collection_external_access($editaccess, $access, $expires, getval("usergroup", ""), $sharepwd);
                         if ($editsuccess) {
-                            echo "<span style='font-weight:bold;'>"
+                            echo "<div class='PageInformal'>"
                                 . escape($lang['changessaved'])
-                                . " - <em>" . escape($editaccess) . "</em>";
+                                . " - <em>" . escape($editaccess) . "</em></div>";
                         }
                     }
                 }

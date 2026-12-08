@@ -328,7 +328,7 @@ function job_queue_run_job($job, $clear_process_lock): string
     
     $log_file = null;
 
-    if (!empty($job_data) && triggerable_job_check($job_type)) {
+    if (triggerable_job_check($job_type)) {
         $log_file_path = get_job_queue_log_path($job_type, $job_code, $jobref);
 
         if($log_file_path === false) {

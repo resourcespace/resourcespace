@@ -48,7 +48,7 @@ it('filters system configuration and personal preferences by label and stored ch
     $upload_section = '/pages/admin/admin_system_config.php?section=SystemConfigUploadingSection';
     foreach ([
         $upload_section => ['upload_add_to_new_collection', 'upload_collection_name_required', '1'],
-        '/pages/user/user_preferences.php' => ['retina_mode', 'retina_mode', '0'],
+        '/pages/user/user_preferences.php' => ['keyboard_navigation', 'keyboard_navigation', '0'],
     ] as $path => [$unrelated, $unmodified, $upload_value]) {
         $all = $server->request($path, headers: $headers);
         expect($all['status'])->toBe(200);
@@ -67,9 +67,16 @@ it('filters system configuration and personal preferences by label and stored ch
         expect($clear['status'])->toBe(200);
         $document->loadHTML($clear['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
         $xpath = new DOMXPath($document);
+        expect($xpath->evaluate('count(//input[@name="clear_search"])'))->toBe(0.0);
+        if ($path !== $upload_section) {
+            $link = $xpath->evaluate('string(//a[contains(@href,"section=UserPreferenceUserInterfaceSection")]/@href)');
+            $section_path = parse_url($link, PHP_URL_PATH) . '?' . parse_url($link, PHP_URL_QUERY);
+            $section = $server->request($section_path, headers: $headers);
+            $document->loadHTML($section['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new DOMXPath($document);
+        }
         expect($xpath->evaluate('count(//select[@name="upload_then_edit"])'))->toBe(1.0)
-            ->and($xpath->evaluate('count(//input[@type="checkbox" and @name="' . $unrelated . '"])'))->toBe(1.0)
-            ->and($xpath->evaluate('count(//input[@name="clear_search"])'))->toBe(0.0);
+            ->and($xpath->evaluate('count(//input[@type="checkbox" and @name="' . $unrelated . '"])'))->toBe(1.0);
         if ($path === $upload_section) {
             $setting = '//input[@type="checkbox" and @name="upload_review_in_sheet"]';
             expect($xpath->query($setting)->length)->toBe(1)
@@ -143,4 +150,61 @@ it('falls back to the signed group configuration after setting up a group member
     expect(get_config_option(['user' => $user, 'usergroup' => $group], 'user_pref_resource_notifications', $value))
         ->toBeFalse()
         ->and($value)->toBeTrue();
+});
+
+it('keeps the group override separate from the member and administrator preferences', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $group = $fixtures->group('Group layouts ' . $id, 's,g,f*');
+    $reader = $fixtures->user('layoutreader' . $id, $group);
+    $admin = $fixtures->user('layoutadmin' . $id, 3);
+    $fixtures->onCleanup(static function () use ($reader, $admin, $group): void {
+        remove_config_option($reader, 'default_display');
+        remove_config_option($admin, 'default_display');
+        delete_config_option(['usergroup' => $group], 'default_display');
+    });
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $member = $server->signInFixtureUser($reader);
+    $manager = $server->signInFixtureUser($admin);
+    $system_page = '/pages/admin/admin_system_config.php?section=SystemConfigSearchSection';
+    $group_page = '/pages/admin/admin_group_config_edit.php?ref=' . $group;
+    $user_page = '/pages/user/user_preferences.php?section=UserPreferenceResultsDisplaySection';
+    $selected = static function (string $path, array $headers) use ($server): string {
+        $page = $server->request($path, headers: $headers);
+        expect($page['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        return (new DOMXPath($document))->evaluate('string(//select[@name="default_display"]/option[@selected]/@value)');
+    };
+    $save = static function (string $path, string $layout, array $headers) use ($server): void {
+        $page = $server->request($path, headers: $headers);
+        $fields = LocalTestServer::hiddenFields($page['body'], '//form[@id="SearchSystemPages"]');
+        expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+        $result = $server->request($path, $fields + [
+            'ajax' => 'true', 'autosave' => 'true', 'autosave_option_name' => 'default_display',
+            'autosave_option_value' => $layout,
+        ], $headers);
+        expect(json_decode($result['body'], true, flags: JSON_THROW_ON_ERROR)['success'])->toBeTrue();
+    };
+    $search = '/pages/search.php?search=' . urlencode('!list' . $fixtures->resource(1, 0));
+    $applied = static fn (array $headers): string => $server->request($search, headers: $headers)['cookies']['display'];
+    $default = $selected($system_page, $manager);
+    expect($default)->not->toBeEmpty()
+        ->and($selected($user_page, $member))->toBe($default)
+        ->and($applied($member))->toBe($default);
+    [$group_layout, $personal_layout] = array_values(array_diff(['thumbs', 'list', 'strip'], [$default]));
+
+    $save($group_page, $group_layout, $manager);
+    expect($selected($group_page, $manager))->toBe($group_layout)
+        ->and($selected($user_page, $member))->toBe($group_layout)
+        ->and($applied($member))->toBe($group_layout);
+
+    $save($user_page, $personal_layout, $member);
+    $save($user_page, $personal_layout, $manager);
+    expect($selected($user_page, $member))->toBe($personal_layout)
+        ->and($applied($member))->toBe($personal_layout)
+        ->and($selected($user_page, $manager))->toBe($personal_layout)
+        ->and($selected($group_page, $manager))->toBe($group_layout)
+        ->and($selected($system_page, $manager))->toBe($default);
 });

@@ -16,7 +16,7 @@ beforeEach(function () use (&$fixtures, &$user, &$session): void {
     $fixtures = new IntegrationFixtures([
         'valid_upload_paths', 'enable_thumbnail_creation_on_upload', 'image_alternatives', 'offline_job_queue',
         'minimal_preview_creation_exclude_extensions', 'minimal_previews_sizes', 'upload_then_process',
-        'previews_allow_enlarge',
+        'previews_allow_enlarge', 'resource_path_pull_cache',
     ]);
     $user = $fixtures->user('offlineuser' . generateRandomTestID(14), 3);
     $session = generateSecureKey(32);
@@ -103,6 +103,17 @@ it('creates only eligible core previews on upload and completes them in the work
         ->and($details['body'])->toContain($GLOBALS['lang']['job_text'] . ' #' . $jobs[0]['ref'])
         ->and($details['body'])->not->toContain($download, 'id="StreamLogSectionHead"')
         ->and($server->request($download, headers: $headers)['status'])->toBe(404);
+    $system_job = (int) $jobs[0]['ref'];
+    $deleted = $server->request('/pages/manage_jobs.php', [
+        'delete_job' => $system_job,
+        $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'jobform'),
+    ], $headers);
+    expect($deleted['status'])->toBe(200)
+        ->and(job_queue_get_job($system_job))->toBeEmpty()
+        ->and(ps_array(
+            'SELECT note AS value FROM activity_log WHERE remote_table = ? AND note LIKE ?',
+            ['s', 'job_queue', 's', '% create_previews job ' . $system_job]
+        ))->toBeEmpty();
 })->with(['core previews on upload' => [false], 'excluded extension' => [true]]);
 
 it('runs a requested preview job and makes successful and skipped resources visible in its downloadable log', function () use (
@@ -123,9 +134,11 @@ it('runs a requested preview job and makes successful and skipped resources visi
     $headers = $server->sessionHeaders($session);
     $collection = $fixtures->collection($user, 'Preview job ' . generateRandomTestID(12));
     $image = $fixtures->resource(1, 0, $user);
-    $text = $fixtures->resource(1, 0, $user);
-    expect(add_resource_to_collection($image, $collection))->toBeTrue()
-        ->and(add_resource_to_collection($text, $collection))->toBeTrue();
+    $inherited = $fixtures->resource(2, 0, $user);
+    $preview_only = $fixtures->resource(1, 0, $user);
+    foreach ([$image, $inherited, $preview_only] as $resource) {
+        expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+    }
     $GLOBALS['valid_upload_paths'][] = RESOURCESPACE_BASE_PATH . '/tests/Fixtures/Files';
     $GLOBALS['offline_job_queue'] = false;
     $GLOBALS['upload_then_process'] = false;
@@ -135,6 +148,28 @@ it('runs a requested preview job and makes successful and skipped resources visi
         ->toBeTrue();
     $preview = get_resource_path($image, true, 'pre', false, 'jpg');
     expect($preview)->toBeFile();
+
+    $previous = ps_value('SELECT pull_images AS value FROM resource_type WHERE ref = ?', ['i', 2], 0);
+    $fixtures->onCleanup(static fn () => save_resource_type(2, ['pull_images' => $previous]));
+    expect(save_resource_type(2, ['pull_images' => true]))->toBeTrue();
+    relate_all_resources([$image, $inherited]);
+    $GLOBALS['resource_path_pull_cache'] = [];
+    expect((int) related_resource_pull(get_resource_data($inherited))['ref'])->toBe($image);
+
+    $upload_path = '/pages/upload_preview.php?ref=' . $preview_only;
+    $upload = $server->request($upload_path, headers: $headers);
+    $upload_fields = LocalTestServer::hiddenFields($upload['body'], '//form[.//input[@name="userfile"]]');
+    expect($upload_fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $uploaded = $server->request($upload_path, $upload_fields + [
+        'userfile' => new CURLFile(testFixture('Images/image_1.jpg'), 'image/jpeg', 'preview.jpg'),
+    ], $headers);
+    $only_path = get_resource_path($preview_only, true, 'thm', false, 'jpg');
+    expect($uploaded['status'])->toBe(302)->and($only_path)->toBeFile();
+    $preview_hash = hash_file('sha256', $only_path);
+    foreach ([$inherited, $preview_only] as $fileless) {
+        expect((int) get_resource_data($fileless)['no_file'])->toBe(1);
+    }
+
     expect(unlink($preview))->toBeTrue();
     expect(is_file($preview))->toBeFalse();
 
@@ -145,7 +180,7 @@ it('runs a requested preview job and makes successful and skipped resources visi
     expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
     $saved = $server->request($path, $fields + [
         'save' => 'yes', 'process_type' => 'collections', 'refs' => (string) $collection,
-        'delete_existing' => 'yes', 'resource_types' => [1],
+        'delete_existing' => 'yes', 'resource_types' => [1, 2],
     ], $headers);
     expect($saved['status'])->toBe(302);
     $queued = job_queue_get_jobs('recreate_previews', STATUS_ACTIVE, $user);
@@ -196,9 +231,28 @@ it('runs a requested preview job and makes successful and skipped resources visi
     $details = $server->request('/pages/job_details.php?job=' . $job, headers: $headers);
     $download = '/pages/job_log_download.php?job=' . $job;
     expect($details['status'])->toBe(200)->and($details['body'])->toContain($download);
+    $document = new DOMDocument();
+    $document->loadHTML($details['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    foreach (
+        [
+        'Type' => 'recreate_previews', 'Status' => $GLOBALS['lang']['job_status_' . STATUS_COMPLETE],
+        'process_type' => 'collections', 'refs' => (string) $collection, 'delete_existing' => 'TRUE',
+        'use_existing' => 'FALSE',
+        ] as $label => $value
+    ) {
+        expect($xpath->evaluate('string(//tr[td[1]="' . $label . '"]/td[2])'))->toBe($value);
+    }
+    expect($xpath->evaluate('string(//tr[td[1]="User"]/td[2])'))->toStartWith('#' . $user . ' - ');
     $log = $server->request($download, headers: $headers);
     expect($log['status'])->toBe(200)->and($log['headers']['content-disposition'])->toContain('.log');
-    expect($log['body'])->toContain("resource #{$image}", '....completed', "resource #{$text}", '[ERROR] Failed');
+    expect($log['body'])->toMatch("/resource #{$image}\.\.\.[^\n]*\n[^\n]*\.\.\.\.completed/");
+    foreach ([$inherited, $preview_only] as $fileless) {
+        expect($log['body'])->toMatch("/resource #{$fileless}\.\.\.[^\n]*\n[^\n]*\[ERROR\] Failed - skipping/");
+    }
+    expect(hash_file('sha256', $only_path))->toBe($preview_hash);
+    $GLOBALS['resource_path_pull_cache'] = [];
+    expect((int) related_resource_pull(get_resource_data($inherited))['ref'])->toBe($image);
 
     $filter = '/pages/manage_jobs.php?' . http_build_query([
         'job_user' => $user, 'job_type' => 'recreate_previews', 'job_status' => STATUS_COMPLETE,
@@ -206,6 +260,10 @@ it('runs a requested preview job and makes successful and skipped resources visi
     $list = $server->request($filter, headers: $headers);
     expect($list['status'])->toBe(200)
         ->and($list['body'])->toContain('/pages/job_details.php?job=' . $job, 'delete_job');
+    $document->loadHTML($list['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $purge = (new DOMXPath($document))->query('//a[contains(@onclick,"purge_jobs")]');
+    expect($purge->length)->toBe(1)
+        ->and($purge->item(0)->textContent)->toContain($GLOBALS['lang']['jobs_action_purge_complete']);
     $log_path = get_job_queue_log_path_by_ref($job);
     expect($log_path)->toBeFile();
     $deleted = $server->request($filter, [
@@ -219,6 +277,37 @@ it('runs a requested preview job and makes successful and skipped resources visi
         'SELECT log_code AS value FROM activity_log WHERE remote_table = ? AND note IN (?, ?, ?)',
         array_merge(['s', 'job_queue'], ps_param_fill($log_notes, 's'))
     ))->toEqualCanonicalizing([LOG_CODE_JOB_ADDED, LOG_CODE_JOB_COMPLETED, LOG_CODE_JOB_DELETED]);
+});
+
+it('logs a purged user job and preserves active jobs and the system job logging policy', function () use (&$user): void {
+    setup_user(get_user($user));
+    expect(db_begin_transaction('test_job_purge', true))->toBeTrue();
+    try {
+        // Protect other tests' queue entries and logs from this queue-wide operation until rollback.
+        ps_query('UPDATE job_queue SET status = ? WHERE status IN (?, ?)', [
+            'i', STATUS_ACTIVE, 'i', STATUS_COMPLETE, 'i', STATUS_ERROR,
+        ]);
+        $requested = job_queue_add('recreate_previews', ['refs' => $user], $user);
+        $system = job_queue_add('create_previews', ['resource' => $user], $user);
+        $active = job_queue_add('recreate_previews', ['refs' => $user, 'use_existing' => true], $user);
+        expect($requested)->toBeInt()->and($system)->toBeInt()->and($active)->toBeInt();
+        job_queue_update($requested, [], STATUS_COMPLETE);
+        job_queue_update($system, [], STATUS_ERROR);
+        job_queue_purge(STATUS_COMPLETE);
+        expect(job_queue_get_job($requested))->toBeEmpty()
+            ->and((int) job_queue_get_job($system)['status'])->toBe(STATUS_ERROR);
+        job_queue_purge(STATUS_ERROR);
+        expect(job_queue_get_job($system))->toBeEmpty()
+            ->and((int) job_queue_get_job($active)['status'])->toBe(STATUS_ACTIVE);
+        $activity = ps_query('SELECT log_code, note FROM activity_log WHERE remote_table = ? AND note IN (?, ?, ?)', [
+            's', 'job_queue', 's', "Deleted recreate_previews job {$requested}",
+            's', "Deleted create_previews job {$system}", 's', "Deleted recreate_previews job {$active}",
+        ]);
+        expect(array_column($activity, 'note'))->toBe(["Deleted recreate_previews job {$requested}"])
+            ->and($activity[0]['log_code'])->toBe(LOG_CODE_JOB_DELETED);
+    } finally {
+        db_rollback_transaction('test_job_purge', true);
+    }
 });
 
 it('previews and then applies a collection-scoped duplicate purge without touching unrelated resources', function () use (

@@ -23,7 +23,7 @@ function core_feature_config_url(string $name): string
  */
 function get_core_feature_options(string $name): ?array
 {
-    if (!isset(CORE_FEATURES[$name]) || !get_config_option([], "core_feature_{$name}_options", $json)) {
+    if (!isset(CORE_FEATURES[$name]) || !get_config_option([], "{$name}_options", $json)) {
         return null;
     }
     return json_decode($json, true, flags: JSON_THROW_ON_ERROR);
@@ -42,7 +42,7 @@ function set_core_feature_options(string $name, array $options): bool
         return false;
     }
     $json = json_encode($options, JSON_HEX_TAG | JSON_THROW_ON_ERROR);
-    return set_config_option(null, "core_feature_{$name}_options", $json);
+    return set_config_option(null, "{$name}_options", $json);
 }
 
 /**
@@ -69,10 +69,7 @@ function get_active_core_features(): array
     get_config_options([], $options);
     $settings = array_column($options, 'value', 'parameter');
     $overrides = [];
-    $group_settings = array_map(
-        static fn(string $name): string => 'core_feature_' . $name,
-        array_diff(array_keys(CORE_FEATURES), CORE_FEATURES_ALL_GROUPS)
-    );
+    $group_settings = array_diff(array_keys(CORE_FEATURES), CORE_FEATURES_ALL_GROUPS);
     $rows = ps_query(
         'SELECT usergroup, parameter, `value` FROM user_preferences
           WHERE user IS NULL AND usergroup IS NOT NULL AND parameter IN (' . ps_param_insert(count($group_settings)) . ')',
@@ -85,9 +82,8 @@ function get_active_core_features(): array
 
     $features = [];
     foreach (CORE_FEATURES as $name => $priority) {
-        $setting = "core_feature_{$name}";
-        $default = (bool) ($settings[$setting] ?? $GLOBALS['system_wide_config_options'][$setting] ?? $GLOBALS[$setting] ?? false);
-        $groups = $overrides[$setting] ?? [];
+        $default = (bool) ($settings[$name] ?? $GLOBALS['system_wide_config_options'][$name] ?? $GLOBALS[$name] ?? false);
+        $groups = $overrides[$name] ?? [];
         if (!$default && !in_array(true, $groups, true)) {
             continue;
         }
@@ -97,12 +93,12 @@ function get_active_core_features(): array
             'group_options' => $groups,
             'enabled_groups' => '',
             'config' => null,
-            'config_json' => $settings[$setting . '_options'] ?? null,
-            'priority' => (int) ($settings[$setting . '_priority'] ?? $priority),
+            'config_json' => $settings[$name . '_options'] ?? null,
+            'priority' => (int) ($settings[$name . '_priority'] ?? $GLOBALS[$name . '_priority'] ?? $priority),
         ];
         // A request can load before the upgrade converts the old system-scoped allowlist.
-        if ($level === 35 && ($settings[$setting . '_groups'] ?? '') !== '') {
-            $features[$name]['enabled_groups'] = $settings[$setting . '_groups'];
+        if ($level === 35 && ($settings[$name . '_groups'] ?? '') !== '') {
+            $features[$name]['enabled_groups'] = $settings[$name . '_groups'];
             unset($features[$name]['system_enabled']);
         }
     }

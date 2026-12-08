@@ -175,7 +175,9 @@ it('offers only permitted access levels when editing an open resource', function
     foreach ($cases as $index => [$permissions, $expected]) {
         $group = $fixtures->group("Access {$index} {$id}", 's,g,e0,f*,' . $permissions);
         $user = $fixtures->user("editaccess{$index}{$id}", $group);
-        $edit = $server->request('/pages/edit.php?ref=' . $resource, headers: $server->signInFixtureUser($user));
+        $headers = $server->signInFixtureUser($user);
+        $path = '/pages/edit.php?ref=' . $resource;
+        $edit = $server->request($path, headers: $headers);
         expect($edit['status'])->toBe(200);
         $document = new DOMDocument();
         $document->loadHTML($edit['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
@@ -187,6 +189,56 @@ it('offers only permitted access levels when editing an open resource', function
         expect($values)->toBe($expected);
         if ($expected === []) {
             expect($xpath->evaluate('normalize-space(//label[@id="access"])'))->toBe($GLOBALS['lang']['access0']);
+        } elseif (in_array(1, $expected, true)) {
+            $fields = LocalTestServer::hiddenFields($edit['body'], '//form[@id="mainform"]');
+            expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+            $response = $server->request($path . '&autosave=true&autosave_field=Access', array_replace($fields, [
+                'access' => '1',
+            ]), $headers);
+            expect($response['status'])->toBe(200)
+                ->and((int) get_resource_data($resource, false)['access'])->toBe(RESOURCE_ACCESS_RESTRICTED);
+            // The next group opens the same initial access state.
+            expect(put_resource_data($resource, ['access' => RESOURCE_ACCESS_FULL]))->toBeTrue();
+        }
+    }
+});
+
+it('applies the reader’s type visibility to Advanced Search and the editor’s workflow grant to the edit form', function () use (
+    &$fixtures,
+): void {
+    $id = generateRandomTestID(10);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'edit_access_for_contributor' => false]);
+    $active = $fixtures->resource(1, 0);
+    $other_pending = $fixtures->resource(1, -1);
+    $document_resource = $fixtures->resource(2, 0);
+    foreach (
+        [
+        ['all', 's,g,f*,e0,e-1', true, true],
+        ['limited', 's,g,f*,e0,T2', false, false],
+        ] as [$role, $permissions, $sees_documents, $edits_pending]
+    ) {
+        $user = $fixtures->user($role . $id, $fixtures->group($role . $id, $permissions));
+        $pending = $fixtures->resource(1, -1, $user);
+        $headers = $server->signInFixtureUser($user);
+        $advanced = $server->request('/pages/search_advanced.php', headers: $headers);
+        $doc = new DOMDocument();
+        $doc->loadHTML($advanced['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($doc);
+        expect($xpath->query('//input[@name="resourcetype1"]')->length)->toBe(1)
+            ->and($xpath->query('//input[@name="resourcetype2"]')->length)->toBe((int) $sees_documents);
+        $results = $server->request(generateURL('/pages/search.php', [
+            'search' => "!list{$active}:{$document_resource}", 'archive' => '0', 'display' => 'thumbs',
+        ]), headers: $headers);
+        $doc->loadHTML($results['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($doc);
+        expect($xpath->query('//*[@id="ResourceShell' . $active . '"]')->length)->toBeGreaterThan(0)
+            ->and($xpath->query('//*[@id="ResourceShell' . $document_resource . '"]')->length > 0)->toBe($sees_documents);
+        foreach ([$active => true, $pending => $edits_pending, $other_pending => false] as $resource => $can_edit) {
+            $edit = $server->request('/pages/edit.php?ref=' . $resource, headers: $headers);
+            $doc->loadHTML($edit['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+            expect((new DOMXPath($doc))->query('//form[@id="mainform"]')->length > 0)->toBe($can_edit, $role . ' / resource ' . $resource);
         }
     }
 });

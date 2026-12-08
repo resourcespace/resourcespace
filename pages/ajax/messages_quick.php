@@ -41,11 +41,7 @@ if (count($messages) > 0) {
 
         $return_output[$message['message_id']]['unread'] = $message["seen"] == 0;
         
-        $message_text_preview = preview_from_text($message['message'], 45, 2, true);
-        $message_text_preview = strip_tags_and_attributes($message_text_preview);
-        $message_text_preview = nl2br($message_text_preview);
-
-        $return_output[$message['message_id']]['message_text_preview'] = $message_text_preview;
+        $return_output[$message['message_id']]['message_text_preview'] = preview_from_text($message['message'], 180, 1);
 
         $return_output[$message['message_id']]['message_ref'] = (int)$message["ref"];
         $return_output[$message['message_id']]['reply'] = (bool)($message["type"] & MESSAGE_ENUM_NOTIFICATION_TYPE_USER_MESSAGE);

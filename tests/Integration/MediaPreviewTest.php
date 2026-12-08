@@ -294,6 +294,27 @@ it('uses original MP3 audio and creates a playable MP3 for other supported forma
     expect(array_column($info['streams'], 'codec_name'))->toContain('mp3');
     $audio = array_values(array_filter($info['streams'], static fn (array $stream): bool => $stream['codec_type'] === 'audio'));
     expect((float) $audio[0]['duration'])->toBeGreaterThan(0.5);
+
+    $user = $fixtures->user('audio_listener_' . generateRandomTestID(10), 3);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'session_autologout' => false, 'hide_real_filepath' => true, 'mp3_player' => true,
+    ]);
+    $session = $server->signInFixtureUser($user);
+    $view = $server->request('/pages/view.php?ref=' . $resource, headers: $session);
+    expect($view['status'])->toBe(200);
+    $document = new DOMDocument();
+    $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $sources = (new DOMXPath($document))->query('//audio[@controls]/source[@type="audio/mp3"]');
+    expect($sources)->toHaveCount(1);
+    $url = parse_url($sources[0]->getAttribute('src'));
+    expect($url['path'])->toBe('/pages/download.php');
+    parse_str($url['query'], $params);
+    expect((int) $params['ref'])->toBe($resource)->and($params['ext'])->toBe('mp3');
+    $stream = $server->request($url['path'] . '?' . $url['query'], headers: $session);
+    expect($stream['status'])->toBe(200)
+        ->and(hash('sha256', $stream['body']))->toBe(hash_file('sha256', $playback));
 })->with([
     'MP3' => ['mp3', null],
     'AAC' => ['aac', 'aac'],
@@ -354,6 +375,39 @@ it('writes clean previews and tiles alongside watermarked JPEG previews', functi
             $image = imagecreatefromjpeg($tile);
             expect([imagesx($image), imagesy($image)])->toBe([$width, $height])
                 ->and(imagecolorat($image, intdiv($width, 2), intdiv($height, 2)) & 255)->toEqualWithDelta($grey, 4);
+        }
+    }
+    if (!$single) {
+        $id = generateRandomTestID(10);
+        $group = $fixtures->group('Watermarked viewers ' . $id, 's,g,w,f*');
+        $reader = $fixtures->user('markedpreview' . $id, $group);
+        $server = new LocalTestServer();
+        $fixtures->onCleanup($server->close(...));
+        $headers = $server->signInFixtureUser($reader);
+        foreach ([[RESOURCE_ACCESS_RESTRICTED, false, true], [RESOURCE_ACCESS_FULL, false, false], [RESOURCE_ACCESS_FULL, true, true]] as [$access, $mark_open, $marked]) {
+            if ((int) get_resource_data($resource, false)['access'] !== $access) {
+                expect(put_resource_data($resource, ['access' => $access]))->toBeTrue();
+            }
+            $server->configure([
+                'baseurl' => $server->url, 'session_autologout' => false, 'hide_real_filepath' => true,
+                'resource_view_use_pre' => true, 'retina_mode' => false, 'open_access_for_contributor' => false,
+                'terms_download' => false, 'watermark' => $GLOBALS['watermark'], 'watermark_open' => $mark_open,
+            ]);
+            $view = $server->request('/pages/view.php?ref=' . $resource, headers: $headers);
+            expect($view['status'])->toBe(200);
+            $document = new DOMDocument();
+            $document->loadHTML($view['body'], LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+            $preview = $document->getElementById('previewimage');
+            expect($preview)->toBeInstanceOf(DOMElement::class);
+            $url = parse_url($preview->getAttribute('src'));
+            expect($url['path'])->toBe('/pages/download.php');
+            parse_str($url['query'], $parameters);
+            expect($parameters['size'])->toBe('pre')
+                ->and((bool) ($parameters['watermarked'] ?? false))->toBe($marked);
+            $image = $server->request($url['path'] . '?' . $url['query'], headers: $headers);
+            $expected = get_resource_path($resource, true, 'pre', false, watermarked: $marked);
+            expect($image['status'])->toBe(200)
+                ->and(hash('sha256', $image['body']))->toBe(hash_file('sha256', $expected));
         }
     }
     expect(get_resource_path($resource, true, 'hpr', false))->not->toBeFile()

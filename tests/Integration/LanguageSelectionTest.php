@@ -48,7 +48,7 @@ it('applies every language offered in the chooser to the next request', function
         $xpath = new DOMXPath($translated);
         expect($xpath->evaluate('string(/html/@lang)'))->toBe($language)
             ->and($xpath->evaluate('string(//select[@name="language"]/option[@selected]/@value)'))->toBe($language);
-        $heading = trim($xpath->evaluate('string(//div[@class="BasicsBox"]/h1)'));
+        $heading = trim($xpath->evaluate('string(//*[@id="CentralSpace"]//h1)'));
         expect($heading)->not->toBeEmpty();
         if ($language === 'fr') {
             expect($heading)->toBe('Sélection de la langue');

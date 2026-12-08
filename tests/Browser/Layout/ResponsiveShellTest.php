@@ -19,23 +19,56 @@ afterEach(function () use (&$fixtures): void {
 
 test('keeps dark-mode navigation and all collection bar states usable at 360 pixels', function () use (&$fixtures): void {
     /** @var ResourceSpaceBrowserTestCase $this */
+    require_once RESOURCESPACE_BASE_PATH . '/include/dash_functions.php';
+    require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
+    $store = $fixtures->temporaryFilestore();
+    setTestConfiguration('$storagedir = ' . var_export($store, true) . '; $hide_real_filepath = true;');
     setTestConfiguration(<<<'CONFIG'
         $user_pref_appearance = 'device';
         $thumbs_default = 'hide';
         $resource_view_modal = false;
+        $video_preview_original = true;
+        $home_dash = true;
+        $managed_home_dash = false;
+        $xlthumbs = true;
         CONFIG);
     $user = (int) $GLOBALS['userref'];
     $previous = (int) get_user($user)['current_collection'];
     $collection = $fixtures->collection($user, 'Responsive ' . generateRandomTestID(12));
     $fixtures->onCleanup(static fn () => set_user_collection($user, $previous));
     set_user_collection($user, $collection);
+    $media = ['Images/image_1.jpg', 'Documents/basic.pdf', 'Videos/short_5seconds.mp4'];
     $refs = [];
     for ($i = 0; $i < 8; $i++) {
-        $ref = $fixtures->resource(1, 0);
+        if (isset($media[$i])) {
+            $file = testFixture($media[$i]);
+            $extension = pathinfo($file, PATHINFO_EXTENSION);
+            $ref = $fixtures->resource($i + 1, 0, file_extension: $extension);
+            expect(copy($file, get_resource_path($ref, true, '', true, $extension)))->toBeTrue()
+                ->and(put_resource_data($ref, ['no_file' => 0]))->toBeTrue()
+                ->and(update_field($ref, $GLOBALS['view_title_field'], 'Responsive ' . $extension))->toBeTrue();
+            if ($extension !== 'mp4') {
+                expect(create_previews($ref, extension: $extension, ingested: true, checksum_required: false, onlysizes: ['pre', 'thm']))
+                    ->toBeTrue();
+            }
+        } else {
+            $ref = $fixtures->resource(1, 0);
+        }
         expect(add_resource_to_collection($ref, $collection))->toBeTrue();
         $refs[] = $ref;
     }
 
+    $tile = create_dash_tile(
+        'pages/ajax/dash_tile.php?tltype=ftxt',
+        'pages/search.php?search=!collection' . $collection,
+        'Mobile search ' . $collection,
+        0,
+        false,
+        'append',
+        false
+    );
+    $fixtures->onCleanup(static fn () => delete_dash_tile($tile, true, true));
+    add_user_dash_tile($user, $tile, 1000, false);
     $login = visit($this->browserUrl('/login.php'))->inDarkMode();
     $page = $this->loginAsAdmin($login);
     $browser = new BrowserPage($page);
@@ -56,6 +89,9 @@ test('keeps dark-mode navigation and all collection bar states usable at 360 pix
 
     $page->page()->setViewportSize(360, 780);
     $assert_shell();
+    $tile_link = "#HomePanelContainer a.DashTile[tile='{$tile}']";
+    $browser->openAndWaitFor($this->browserUrl('/pages/home.php'), $tile_link);
+    $page->assertSeeIn($tile_link, 'Mobile search ' . $collection);
     $page->page()->locator("{$holder}.state-closed")->waitFor(['state' => 'visible']);
     $page->click($toggle)->assertVisible("{$holder}.state-actions .collection-bar-actions-section");
     $page->assertVisible("{$bar} select[name=collection]");
@@ -80,18 +116,52 @@ test('keeps dark-mode navigation and all collection bar states usable at 360 pix
         JS);
     $page->click($toggle)->assertVisible("{$holder}.state-closed");
 
-    $query = generateURL($this->browserUrl('/pages/search.php'), [
-        'search' => '!collection' . $collection, 'display' => 'thumbs',
-    ]);
+    foreach ([600, 900] as $width) {
+        $page->resize($width, 780)->click($toggle);
+        if (!$page->page()->locator("{$holder}.state-thumbs")->count()) {
+            $page->click("{$bar} .show-thumbs-button");
+        }
+        $page->assertVisible($scroller)->click("{$bar} .show-thumbs-button");
+        $page->assertVisible("{$holder}.state-actions select[name=collection]");
+        $page->assertScript(<<<'JS'
+            () => ['.collection-bar-toggle-button', '.collection-bar-actions-section select[name=collection]', '.show-thumbs-button'].every(selector => {
+                const rect = document.querySelector('#CollectionDiv ' + selector).getBoundingClientRect();
+                return rect.width > 0 && rect.left >= -1 && rect.right <= innerWidth + 1;
+            })
+            JS);
+        $page->click($toggle)->assertVisible("{$holder}.state-closed");
+    }
+    $page->resize(360, 780);
+    $query = $this->browserUrl('/pages/search.php');
+    $collection_search = ['search' => '!collection' . $collection];
     $first_result = "#CentralSpace #ResourceShell{$refs[0]}";
-    $browser->openAndWaitFor($query, $first_result);
+    $browser->click($tile_link)->waitForAjax();
+    $page->page()->locator($first_result)->waitFor(['state' => 'visible']);
     $assert_shell();
+    foreach (['list' => 'tr', 'xlthumbs' => '.xl', 'thumbs' => '.normal'] as $display => $selector) {
+        $browser->openAndWaitFor(generateURL($query, $collection_search, ['display' => $display]), "#CentralSpace {$selector}#ResourceShell{$refs[0]}");
+        $assert_shell();
+    }
     $page->page()->setViewportSize(1280, 800);
     $assert_shell();
     $page->page()->setViewportSize(360, 780);
     $page->page()->locator($first_result . ' a.resource-card-image')->click(['noWaitAfter' => true]);
     $page->page()->locator('.backtoresults .upLink')->waitFor(['state' => 'visible']);
     $assert_shell();
+    foreach ([['jpg', '#previewimage'], ['pdf', '#previewimage'], ['mp4', 'video']] as $index => [$extension, $selector]) {
+        $ref = $refs[$index];
+        $browser->openAndWaitFor($this->browserUrl("/pages/view.php?ref={$ref}"), "#CentralSpace {$selector}");
+        $page->assertSeeIn('#CentralSpace', 'Responsive ' . $extension);
+        $assert_shell();
+        $bounds = $page->script('() => {
+            const element = document.querySelector(' . encode_js_value('#CentralSpace ' . $selector) . ');
+            const rect = element.getBoundingClientRect();
+            return [rect.width, rect.left, rect.right, innerWidth];
+        }');
+        expect($bounds[0])->toBeGreaterThan(0)
+            ->and($bounds[1])->toBeGreaterThanOrEqual(-1)
+            ->and($bounds[2])->toBeLessThanOrEqual($bounds[3] + 1);
+    }
 });
 
 test('switches header menus on desktop and dismisses the account menu on mobile', function (): void {
@@ -117,18 +187,30 @@ test('switches header menus on desktop and dismisses the account menu on mobile'
     $page->click('[aria-controls="messages-menu-panel"]');
     $page->page()->locator('#messages-menu-panel')->waitFor(['state' => 'hidden']);
 
-    $page->resize(360, 780)->click('#user-menu-toggle')->assertVisible('#user-menu-panel #profile_link');
+    $close_selector = '#header-container [data-menu-trigger-close]';
+    $close_style = static fn (): array => $page->script(<<<'JS'
+        () => {
+            const style = getComputedStyle(document.querySelector('#header-container [data-menu-trigger-close]'));
+            return [style.right, style.width, style.height, style.color, style.backgroundColor];
+        }
+        JS);
+    $page->resize(360, 780)->click('#admin-menu-toggle')->assertVisible($close_selector);
+    $admin_close_styles = [];
     foreach ([360, 600] as $width) {
-        $page->resize($width, 780)->assertScript(<<<'JS'
+        $page->resize($width, 780)->hover('#admin-menu-tab-admin');
+        $admin_close_styles[$width] = $close_style();
+    }
+    $page->click($close_selector)->resize(360, 780)->click('#user-menu-toggle')
+        ->assertVisible('#user-menu-panel #profile_link');
+    foreach ([360, 600] as $width) {
+        $page->resize($width, 780)->hover('#user-menu-panel #profile_link');
+        expect($close_style())->toBe($admin_close_styles[$width]);
+        $page->assertScript(<<<'JS'
             (() => {
                 const panel = document.querySelector('#user-menu-panel').getBoundingClientRect();
                 const close = document.querySelector('.user-menu [data-menu-trigger-close]');
-                const standard = getComputedStyle(document.querySelector('#admin-menu-close'));
-                const style = getComputedStyle(close);
-                const gutter = parseFloat(standard.right);
-                return panel.left === gutter && panel.right === innerWidth - gutter && panel.bottom <= innerHeight
-                    && style.width === standard.width && style.height === standard.height
-                    && style.color === standard.color && style.backgroundColor === standard.backgroundColor;
+                const gutter = parseFloat(getComputedStyle(close).right);
+                return panel.left === gutter && panel.right === innerWidth - gutter && panel.bottom <= innerHeight;
             })()
             JS);
     }

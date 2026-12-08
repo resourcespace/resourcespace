@@ -17,7 +17,7 @@ $lang["openai_gpt_title"] = 'Usindikaji wa metadata wa OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'Huongeza metadata inayozalishwa kwa kupitisha data iliyopo au picha ya hakikisho la rasilimali kwa OpenAI API (au inayolingana, kama Ollama) na mwongozo unaoweza kubadilishwa. Rejelea <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI documentation</a> kwa maelezo zaidi.';
 $lang["property-openai_gpt_prompt"] = 'AI Usindikaji Maagizo';
 $lang["property-openai_gpt_input_field"] = 'Uingizaji wa Usindikaji wa AI';
-$lang["openai_gpt_model"] = 'Mfano wa OpenAI wa kutumia (mfano \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'Mfano wa OpenAI wa kutumia (mfano \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Shughulikia maeneo ya AI yaliyopo';
@@ -45,3 +45,8 @@ $lang['plugin-openai_gpt-desc'] = 'Usindikaji wa moja kwa moja wa metadata na pi
 
 $lang['openai_gpt_image_search'] = 'Tumia utafutaji wa picha wa OpenAI wa hali ya juu';
 $lang['openai_gpt_image_search_help'] = 'Wakati AI inapotumia picha ya awali kama ingizo, OpenAI huita picha zinazolingana mtandaoni. Picha hizi zinazolingana hutoa muktadha unaosaidia kubaini maeneo maalum, alama za kihistoria na bidhaa kwa usahihi zaidi. Kazi isiyo mtandaoni hujaza sehemu hii baada ya kupakia, hivyo metadata haitatokea mara moja. Usindikaji unahitaji foleni ya kazi isiyo mtandaoni na mfanyakazi wake aliye pangwa.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Kwa OpenAI, [model] itatumika kwa sababu mfano uliowekwa ni tupu.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Mfano wa OpenAI uliowekwa lazima uwe wa maandishi. Kwa OpenAI, [model] itatumika hadi itakaposahihishwa.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Kwa OpenAI, [model] itatumika kwa sababu mfano uliowekwa umepitwa na wakati.';
+$lang['openai_gpt_model_invalid_override'] = 'Ubadilishaji wa mfano wa OpenAI si halali au tupu na umeachwa kando. Kwa OpenAI, [model] itatumika.';

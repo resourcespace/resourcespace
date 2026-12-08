@@ -82,8 +82,7 @@ function addColumnHeader($orderName, $labelKey)
 $links_trail = array(
     array(
         'title' => $lang["systemsetup"],
-        'href'  => $baseurl_short . "pages/admin/admin_home.php",
-        'menu' =>  true
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
     ),
     array(
         'title' => $lang["admin_resource_type_fields"],
@@ -92,16 +91,25 @@ $links_trail = array(
 );
 ?>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["admin_resource_type_fields"]); ?></h1>
-
+<?php
+render_admin_page_header($lang["admin_resource_type_fields"], $links_trail, static function () use ($baseurl, $find, $lang, $url_params): void {
+    ?>
+    <form class="admin-header-search" method="post" action="<?php echo escape(generateURL($baseurl . '/pages/admin/admin_resource_type_fields.php', $url_params)); ?>" onsubmit="return CentralSpacePost(this, true);">
+        <?php generateFormToken("AdminResourceTypeFieldForm2"); ?>
+        <input type="text" role="searchbox" name="find" id="find" value="<?php echo escape($find); ?>" maxlength="100"
+            aria-label="<?php echo escape($lang['find']); ?>">
+        <input name="Submit" type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+        <?php if ($find !== '') { ?>
+            <input name="resetform" class="resetform" type="button" value="<?php echo escape($lang['clearbutton']); ?>"
+                onclick="this.form.elements.find.value = ''; this.form.requestSubmit();">
+        <?php } ?>
+    </form>
     <?php
-    renderBreadcrumbs($links_trail);
+}, text('introtext'));
+?>
+<div class="main-content BasicsBox">
+    <?php
 
-    $introtext = text("introtext");
-    if ($introtext != "") {
-        echo "<p>" . escape($introtext) . "</p>";
-    }
 
     $fields = get_resource_type_fields($restypesfilter, $field_order_by, $field_sort, $find, array(), true);
 
@@ -182,6 +190,9 @@ $links_trail = array(
         </div>
     </form>
         
+    <?php if ($fields === []) { ?>
+        <p><?php echo escape($lang['no_results_found']); ?></p>
+    <?php } else { ?>
     <div class="Listview">
         <table id="resource_type_field_table" class="ListviewStyle">
             <tr class="ListviewTitleStyle">
@@ -197,7 +208,6 @@ $links_trail = array(
                 }
                 addColumnHeader('type', 'property-field_type');
                 addColumnHeader('resource_type', 'resourcetypes');
-                addColumnHeader('exiftool_field', 'property-exiftool_field');
 
                 if (!hook('replacetabnamecolumnheader')) {
                     addColumnHeader('tab', 'property-tab_name');
@@ -250,10 +260,6 @@ $links_trail = array(
                             <?php echo escape(tidy_trim($restypestring, 30)); ?>
                         </td>
 
-                        <td>
-                            <?php echo str_replace(",","<br />",escape($fields[$n]['exiftool_field'] ?? '')); ?>
-                        </td>
-
                         <?php if (!hook('replacetabnamecolumn')) { ?>
                             <td>
                                 <?php echo escape($system_tabs[(int) $fields[$n]['tab']] ?? ''); ?>
@@ -291,33 +297,10 @@ $links_trail = array(
             </tbody>
         </table>
     </div>
+    <?php } ?>
 
     <form method="post" id="AdminResourceTypeFieldForm2" onSubmit="return CentralSpacePost(this,true);" action="<?php echo generateURL($baseurl . "/pages/admin/admin_resource_type_fields.php", $url_params); ?>" >
         <?php generateFormToken("AdminResourceTypeFieldForm2"); ?>
-        <div class="Question">
-            <label for="find"><?php echo escape($lang["find"]); ?></label>
-            <div class="tickset">
-                <div class="Inline">
-                    <input type=text name="find" id="find" value="<?php echo escape($find)?>" maxlength="100" class="shrtwidth" />
-                </div>
-                <div class="Inline">
-                    <input name="Submit" type="submit" value="<?php echo escape($lang["searchbutton"]); ?>" />
-                </div>
-                <?php if ($find != "") { ?>
-                    <div class="Inline">
-                        <input
-                            name="resetform"
-                            class="resetform"
-                            type="submit"
-                            value="<?php echo escape($lang["clearbutton"]); ?>"
-                            onclick="CentralSpaceLoad('<?php echo generateURL($baseurl . "/pages/admin/admin_resource_type_fields.php", $url_params, array("find" => "")); ?>',false);return false;"
-                        />
-                    </div>
-                <?php } ?>
-            </div>
-            <div class="clearerleft"></div>
-        </div>
-        
         <div class="Question">
             <label for="newfield"><?php echo escape($lang["admin_resource_type_field_create"]); ?></label>
             <div class="tickset">

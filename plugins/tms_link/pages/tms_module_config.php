@@ -33,6 +33,7 @@ $tms_link_applicable_resource_types = getval('tms_link_applicable_resource_types
 $tms_link_tms_rs_mappings = getval('tms_rs_mappings', [], false, 'is_array');
 
 if (getval('save', '') !== '' && enforcePostRequest(false)) {
+    plugin_setup_autosave_begin('tms_link');
     if ($id === '') {
         do {
             $new_id = uniqid();
@@ -56,6 +57,7 @@ if (getval('save', '') !== '' && enforcePostRequest(false)) {
     );
 
     tms_link_save_module_mappings_config($tms_link_modules_mappings);
+    plugin_setup_autosave_finish('tms_link');
 }
 
 if ($action == 'delete' && $id !== '' && enforcePostRequest(false)) {
@@ -91,26 +93,14 @@ if ($tms_link_module_name != '' && !in_array($tms_link_module_name, $arrtables))
 }
 
 
-// Generate back to setup page of tms plugin link
 $plugin_yaml = get_plugin_yaml('tms_link', false);
-$back_to_url = $baseurl . '/' . $plugin_yaml['config_url'];
-$back_to_link_name = LINK_CARET_BACK . str_replace(
-    '%area',
-    escape($lang['tms_link_configuration']),
-    escape($lang["back_to"])
-);
-
 include '../../../include/header.php';
+render_plugin_setup_header(
+    $lang['tms_link_tms_module_configuration'],
+    [['title' => $lang['tms_link_configuration'], 'href' => $baseurl . '/' . $plugin_yaml['config_url']]]
+);
 ?>
-<div class="BasicsBox">
-    <p>
-        <a
-            href="<?php echo $back_to_url; ?>"
-            onclick="return CentralSpaceLoad(this, true);"
-            ><?php echo $back_to_link_name; ?>
-        </a>
-    </p>
-    <h1><?php echo escape($lang["tms_link_tms_module_configuration"]); ?></h1>
+<div class="main-content BasicsBox plugin-setup-content">
     <?php
     if (isset($error)) {
         echo "<div class=\"PageInformal\">{" . escape($error) . "}</div>";
@@ -311,6 +301,10 @@ include '../../../include/header.php';
 
                 record.remove();
                 reindexTable();
+                const form = document.getElementById('TmsModuleConfigForm');
+                if (form.querySelector('[data-plugin-setup-form]')) {
+                    form.requestSubmit();
+                }
 
                 }
 
@@ -337,9 +331,16 @@ include '../../../include/header.php';
 
             </script>
         </div>
+        <?php if ($id !== '' && isset($tms_link_modules_mappings[$id])) {
+            render_plugin_setup_autosave('tms_link', 'TmsModuleConfigForm');
+            echo '<noscript>';
+        } ?>
         <div class="QuestionSubmit">
             <input name="save" type="submit" value="<?php echo escape($lang["save"]); ?>">
         </div>
+        <?php if ($id !== '' && isset($tms_link_modules_mappings[$id])) {
+            echo '</noscript>';
+        } ?>
     </form>
 </div>
 <?php

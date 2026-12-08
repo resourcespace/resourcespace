@@ -15,3 +15,5 @@ $lang['csv_user_import_condition5'] = 'lang நெடுவரிசை கா�
 $lang['page-title_csv_user_import_csv_user_import'] = 'CSV பயனர் இறக்குமதி';
 $lang['plugin-csv_user_import-title'] = 'CSV பயனர் இறக்குமதி';
 $lang['plugin-csv_user_import-desc'] = 'முன்னமைக்கப்பட்ட CSV கோப்பின் அடிப்படையில் பயனர்களின் குழுவை இறக்குமதி செய்யும் திறனை வழங்குகிறது';
+
+$lang['csv_user_import_repeated_identity'] = 'வரிசை [line] வரிசை [first] இல் உள்ள [column] ஐ மீண்டும் பயன்படுத்துகிறது.';

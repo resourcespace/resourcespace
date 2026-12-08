@@ -7,6 +7,7 @@ use Montala\ResourceSpace\Tests\Support\Browser\BrowserPage;
 use Montala\ResourceSpace\Tests\Support\Browser\EditPage;
 use Montala\ResourceSpace\Tests\Support\Browser\UiElementSelector;
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 
 $upload_fixture = new class () {
     public string $refineMetadataTitleSelector;
@@ -311,34 +312,57 @@ test('locked metadata values can be applied to all uploaded resources (single fi
 
 test('locked metadata values can be applied to all uploaded resources (multiple fields)', function () use ($upload_fixture): void {
     /** @var ResourceSpaceBrowserTestCase $this */
+    ResourceSpaceTestEnvironment::setUpDefaultTestUser();
     $resource_title = 'UploadThenEdit - ' . generateRandomTestID(16);
 
-    $page = (new EditPage($this->loginAsAdmin()->click(UiElementSelector::HeaderUploadButton->value)))
-        ->waitForAjax()
-        ->addFileToUppy(testFixture('Images/image_1.jpg'))
-        ->addFileToUppy(testFixture('Images/simple_with_embedded_metadata.jpg'))
-        ->addFileToUppy(testFixture('Videos/short_5seconds.mp4'))
-        ->uploadAndWaitFor($upload_fixture->refineMetadataTitleSelector)
-        ->assertPathIs('/pages/edit.php')
-        ->assertQueryStringHas('upload_review_mode', '1')
-        ->fillTitle($resource_title)
-        ->refineMetadataLockField($GLOBALS['view_title_field'])
-        ->waitForAjax()
-        // Select Keywords - Subject: Product
-        ->check('nodes[73][]', '274')
-        ->refineMetadataLockField(73)
-        // Select Keywords - Event: Photo shoot
-        ->check('nodes[74][]', '266')
-        ->refineMetadataLockField(74)
-        ->refineMetadataSaveAllWithLockedValues()
-        ->waitForAjax();
+    $fixtures = new IntegrationFixtures();
+    try {
+        foreach (['licensemanager', 'consentmanager'] as $plugin) {
+            $fixtures->plugin($plugin);
+            CheckDBStruct(RESOURCESPACE_BASE_PATH . '/plugins/' . $plugin . '/dbstruct');
+        }
+        require_once RESOURCESPACE_BASE_PATH . '/plugins/consentmanager/hooks/all.php';
+        require_once RESOURCESPACE_BASE_PATH . '/plugins/licensemanager/include/license_functions.php';
+        ps_query('INSERT INTO license (holder, outbound, description) VALUES (?, 0, ?)', ['s', 'Test holder', 's', $resource_title]);
+        $licence = (int) sql_insert_id();
+        $fixtures->onCleanup(static fn () => licensemanager_delete_license($licence));
+        $consent = consentmanager_create_consent($resource_title, null, null, null, '', '', 'Print', '', null, null, (string) $GLOBALS['userref']);
+        expect($consent)->toBeInt();
+        $fixtures->onCleanup(static fn () => consentmanager_delete_consent($consent));
+        $page = (new EditPage($this->loginAsAdmin()->click(UiElementSelector::HeaderUploadButton->value)))
+            ->waitForAjax()
+            ->addFileToUppy(testFixture('Images/image_1.jpg'))
+            ->addFileToUppy(testFixture('Images/simple_with_embedded_metadata.jpg'))
+            ->addFileToUppy(testFixture('Videos/short_5seconds.mp4'))
+            ->uploadAndWaitFor($upload_fixture->refineMetadataTitleSelector)
+            ->assertPathIs('/pages/edit.php')
+            ->assertQueryStringHas('upload_review_mode', '1')
+            ->fillTitle($resource_title)
+            ->refineMetadataLockField($GLOBALS['view_title_field'])
+            ->waitForAjax()
+            // Select Keywords - Subject: Product
+            ->check('nodes[73][]', '274')
+            ->refineMetadataLockField(73)
+            // Select Keywords - Event: Photo shoot
+            ->check('nodes[74][]', '266')
+            ->refineMetadataLockField(74)
+            ->select('select[name=resource_license]', (string) $licence)->click('#lock_icon_resource_license')
+            ->select('select[name=resource_consent]', (string) $consent)->click('#lock_icon_resource_consent')
+            ->refineMetadataSaveAllWithLockedValues()
+            ->waitForAjax();
 
-    $page->assertPathIs('/pages/search.php');
-    $resources = $this->expectResourceIdsByNodeName($resource_title);
-    expect($resources)->toHaveCount(3);
-    foreach ($resources as $ref) {
-        expect(get_resource_nodes($ref, 73))->toContain(274);
-        expect(get_resource_nodes($ref, 74))->toContain(266);
+        $page->assertPathIs('/pages/search.php');
+        $resources = $this->expectResourceIdsByNodeName($resource_title);
+        expect($resources)->toHaveCount(3);
+        foreach ($resources as $ref) {
+            $fixtures->trackResource($ref);
+            expect(get_resource_nodes($ref, 73))->toContain(274);
+            expect(get_resource_nodes($ref, 74))->toContain(266);
+        }
+        expect(licensemanager_get_license($licence)['resources'])->toEqualCanonicalizing($resources)
+            ->and(consentmanager_get_consent($consent)['resources'])->toEqualCanonicalizing($resources);
+    } finally {
+        $fixtures->cleanUp();
     }
 });
 

@@ -86,7 +86,7 @@ fi
 export RS_TEST_MODE=1
 SERVER_LOG=tests/.runtime/php-server.log
 SERVER_TOKEN=$(php -r 'echo bin2hex(random_bytes(32));')
-# Tests rewrite config.test.php between cases; the server should always execute the current file contents (no caching)
+# Tests change runtime configuration overrides between cases; the server should always execute the current file contents (no caching)
 RS_BROWSER_SERVER_TOKEN="$SERVER_TOKEN" php -d opcache.enable=0 -S "$SERVER_ADDRESS" -t . tests/Support/browser-server-router.php > "$SERVER_LOG" 2>&1 &
 
 SERVER_PID=$!

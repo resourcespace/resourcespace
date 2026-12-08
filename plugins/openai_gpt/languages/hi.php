@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'OpenAI/Ollama मेटाडेटा प्रो
 $lang["openai_gpt_intro"] = 'मौजूदा डेटा या संसाधन पूर्वावलोकन छवि को OpenAI API (या संगत, जैसे Ollama) के साथ एक अनुकूलन योग्य प्रॉम्प्ट के माध्यम से पास करके उत्पन्न मेटाडेटा जोड़ता है। अधिक विस्तृत जानकारी के लिए <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI दस्तावेज़</a> देखें।';
 $lang["property-openai_gpt_prompt"] = 'एआई प्रोसेसिंग प्रॉम्प्ट';
 $lang["property-openai_gpt_input_field"] = 'एआई प्रोसेसिंग इनपुट';
-$lang["openai_gpt_model"] = 'OpenAI मॉडल का उपयोग करें (जैसे \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI मॉडल का उपयोग करें (जैसे \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'मौजूदा एआई क्षेत्रों को संसाधित करें';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Ollama एंडपॉइंट का उपयो�
 
 $lang['openai_gpt_image_search'] = 'उन्नत OpenAI छवि खोज का उपयोग करें';
 $lang['openai_gpt_image_search_help'] = 'जब AI प्रसंस्करण इनपुट पूर्वावलोकन छवि होती है, तो OpenAI मेल खाने वाली छवियों के लिए वेब पर खोज करता है। ये मेल विशिष्ट स्थानों, स्थलों और उत्पादों की अधिक सटीक पहचान में मदद करने के लिए संदर्भ प्रदान करते हैं। अपलोड के बाद एक ऑफ़लाइन कार्य इस फ़ील्ड को भरता है, इसलिए मेटाडेटा तुरंत प्रदर्शित नहीं होगा। प्रसंस्करण के लिए ऑफ़लाइन कार्य कतार और इसका अनुसूचित कार्यकर्ता आवश्यक है।';
+
+$lang['openai_gpt_model_fallback_blank'] = 'OpenAI के लिए, [model] का उपयोग किया जाएगा क्योंकि कॉन्फ़िगर किया गया मॉडल खाली है।';
+$lang['openai_gpt_model_fallback_invalid'] = 'कॉन्फ़िगर किया गया OpenAI मॉडल टेक्स्ट होना चाहिए। OpenAI के लिए, इसे सही किए जाने तक [model] का उपयोग किया जाएगा।';
+$lang['openai_gpt_model_fallback_deprecated'] = 'OpenAI के लिए, [model] का उपयोग किया जाएगा क्योंकि कॉन्फ़िगर किया गया मॉडल अप्रचलित है।';
+$lang['openai_gpt_model_invalid_override'] = 'OpenAI मॉडल ओवरराइड अमान्य या खाली है और इसे नजरअंदाज कर दिया गया है। OpenAI के लिए, [model] का उपयोग किया जाएगा।';

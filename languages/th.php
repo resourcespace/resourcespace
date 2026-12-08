@@ -2343,7 +2343,6 @@ $lang['report_average'] = 'ค่าเฉลี่ยรายวัน';
 $lang['report_maximum'] = 'สูงสุด';
 $lang['report_name'] = 'ชื่อรายงาน';
 $lang['report_please_enter_name'] = 'กรุณาใส่ชื่อรายงานเพื่อบันทึกรายงานนี้';
-$lang['report_create_new'] = 'สร้างรายงานใหม่';
 $lang['report_filter_to_collection'] = 'รวมเฉพาะทรัพยากรภายในคอลเลกชัน';
 $lang['report_all_resources'] = '(ไม่มีการกรองคอลเลกชัน)';
 $lang['report_no_matching_activity_types'] = 'ประเภทกิจกรรมที่เลือกไม่เหมาะสมสำหรับการกรองคอลเลกชัน กรุณาเลือกประเภทกิจกรรมอื่นหรือยกเลิกการเลือกคอลเลกชัน';
@@ -3626,7 +3625,6 @@ $lang['core_feature_propose_changes'] = 'เสนอการเปลี่ย
 
 $lang["search_notifications_watch_this_search"]='ดูการค้นหานี้';
 $lang["search_notifications_watched_searches"]='การค้นหาที่ติดตาม';
-$lang["search_notifications_introtext"]='ใช้หน้านี้เพื่อควบคุมการค้นหาที่บันทึกไว้ของคุณ<br /><br />ผู้ดูแลระบบสามารถควบคุมการค้นหาที่ติดตามสำหรับผู้ใช้ทั้งหมด';
 $lang["search_notifications_no_watched_searches"]='ไม่พบการค้นหาที่ติดตาม';
 $lang["search_notifications_show_for_all_users"]='แสดงการค้นหาที่ติดตามสำหรับผู้ใช้ทั้งหมด';
 $lang["search_notifications_config_heading"]='การตั้งค่าการแจ้งเตือนการค้นหา';
@@ -3873,3 +3871,52 @@ $lang['contact_sheet_force_watermarks'] = 'ใช้ภาพตัวอย่�
 $lang['contact_sheet_force_watermark_option'] = 'ให้ผู้ใช้เลือกว่าจะขอภาพตัวอย่างที่มีลายน้ำหรือไม่';
 $lang['search_all_settings'] = 'ค้นหาการตั้งค่าทั้งหมด';
 $lang['manage_workflow_states_and_actions'] = 'จัดการสถานะและการดำเนินการของเวิร์กโฟลว์';
+
+$lang['select_user_suggestion'] = 'เลือกผู้ใช้จากคำแนะนำ';
+$lang['addresource-tooltip'] = 'เริ่มบันทึกทรัพยากรโดยป้อนข้อมูลเมตาโดยไม่ต้องอัปโหลดไฟล์';
+$lang['addresourcebatchbrowser-tooltip'] = 'เลือกไฟล์จากอุปกรณ์ของคุณและอัปโหลดเป็นทรัพยากรใหม่';
+$lang['replaceresourcebatch-tooltip'] = 'อัปโหลดไฟล์ทดแทนสำหรับทรัพยากรที่มีอยู่หลายรายการพร้อมกัน';
+$lang['copyresource-tooltip'] = 'ป้อนรหัสทรัพยากรเพื่อสร้างสำเนาของบันทึกนั้น';
+$lang['viewuserpendingsubmission-tooltip'] = 'ค้นหาการส่งที่ผู้ใช้เริ่มต้นแต่ยังไม่ได้ส่ง';
+$lang['viewuserpending-tooltip'] = 'ค้นหาการส่งที่ส่งแล้วซึ่งรอการตรวจสอบ';
+$lang['viewcontributedps-tooltip'] = 'กลับไปยังร่างของคุณเองเพื่อทำให้เสร็จก่อนส่ง';
+$lang['viewdeletedresources-tooltip'] = 'ค้นหาทรัพยากรที่ถูกย้ายไปยังสถานะที่ถูกลบ';
+$lang['viewduplicates-tooltip'] = 'ค้นหาทรัพยากรที่ไฟล์ต้นฉบับมีค่าแฮชตรงกัน';
+$lang['viewuncollectedresources-tooltip'] = 'ค้นหาทรัพยากรที่ไม่อยู่ในคอลเลกชันใดๆ';
+$lang['team_resource_non_ingested_search-tooltip'] = 'ค้นหาทรัพยากรที่ไฟล์ต้นฉบับถูกเก็บไว้นอกที่เก็บไฟล์';
+$lang['managearchiveresources-tooltip'] = 'ค้นหาในคลังเก็บ เพิ่มบันทึก หรือทบทวนทรัพยากรที่รอการเก็บถาวร';
+$lang['managerelatedkeywords-tooltip'] = 'เชื่อมโยงคำที่เกี่ยวข้องเพื่อให้ผู้ใช้ค้นพบเมื่อค้นหา';
+$lang['no_requests_to_display'] = 'ไม่มีคำขอให้แสดง';
+$lang['new_job'] = 'งานใหม่';
+
+$lang['contribution_status-2_description'] = 'ค้นหาการอัปโหลดที่คุณสามารถเตรียมส่งได้เสร็จสิ้น';
+$lang['contribution_status-1_description'] = 'ตรวจสอบการส่งของคุณที่รอการตรวจสอบ';
+$lang['contribution_status0_description'] = 'เรียกดูทรัพยากรที่คุณมีส่วนร่วมซึ่งกำลังใช้งานอยู่';
+$lang['contribution_status1_description'] = 'ดูว่าการมีส่วนร่วมของคุณใดรอการเก็บถาวร';
+$lang['contribution_status2_description'] = 'ค้นหาการมีส่วนร่วมของคุณที่ถูกย้ายไปยังที่เก็บถาวร';
+$lang['contribution_status3_description'] = 'ดูว่าการมีส่วนร่วมของคุณใดถูกทำเครื่องหมายว่าถูกลบ';
+$lang['contribution_status_description'] = 'ค้นหาทรัพยากรที่คุณมีส่วนร่วมซึ่งอยู่ในสถานะ "%workflow_state_name"';
+$lang['transform_tool_crop'] = 'ครอบตัด';
+$lang['transform_tool_rotate'] = 'หมุน';
+$lang['transform_tool_flip_horizontal'] = 'พลิกแนวนอน';
+$lang['transform_tool_flip_vertical'] = 'พลิกแนวตั้ง';
+$lang['transform_tool_adjustments'] = 'การปรับแต่ง';
+
+$lang['contactsheetintrotext_no_preview'] = 'เลือกการตั้งค่าสำหรับแผ่นติดต่อของคุณ จากนั้นเลือก "สร้าง" เพื่อดาวน์โหลด PDF';
+$lang['search_notifications_introtext'] = 'ใช้หน้านี้เพื่อควบคุมการค้นหาที่บันทึกไว้ของคุณ ผู้ดูแลระบบสามารถควบคุมการค้นหาที่ติดตามสำหรับผู้ใช้ทั้งหมดได้';
+
+$lang['plugins-confirm-uninstall'] = 'คุณแน่ใจหรือไม่ว่าต้องการถอนการติดตั้งปลั๊กอิน %plugin?';
+
+$lang['new-item'] = 'ใหม่';
+$lang['report_create_new'] = 'สร้างรายงานใหม่';
+
+$lang['message_open_failed'] = 'ไม่สามารถเปิดข้อความได้ กรุณาลองใหม่อีกครั้ง';
+$lang['watched_search_most_recent'] = 'ทรัพยากรล่าสุด';
+$lang['watched_search_recent'] = 'ทรัพยากร %d รายการล่าสุด';
+$lang['watched_search_map_area'] = 'พื้นที่แผนที่ใกล้ %s';
+$lang['watched_search_invalid_map_area'] = 'พื้นที่แผนที่ไม่ถูกต้อง';
+$lang['watched_search_select_area'] = 'เลือกพื้นที่แผนที่ใหม่ จากนั้นบันทึกการเปลี่ยนแปลงของคุณ';
+$lang['watched_search_view_map'] = 'ดูบนแผนที่';
+$lang['watched_search_edit_map'] = 'เลือกพื้นที่แผนที่ใหม่';
+$lang['watched_search_more'] = '+%d เพิ่มเติม';
+$lang['watched_search_unavailable_filter'] = 'ตัวกรองไม่พร้อมใช้งาน';

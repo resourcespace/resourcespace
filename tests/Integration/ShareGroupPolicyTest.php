@@ -20,7 +20,7 @@ it('shows only own, parent and child users in the restricted message and share r
     $groups = [];
     $names = [];
     $users = [];
-    foreach (['parent', 'own', 'child', 'outside'] as $role) {
+    foreach (['parent', 'own', 'child', 'mapped', 'approver', 'outside'] as $role) {
         $groups[$role] = $this->fixtures->group($role . $this->id, $role === 'own' ? 's,g,E' : 's,g');
         $names[$role] = 'recipient' . $this->id . $role;
         $user = $this->fixtures->user($names[$role], $groups[$role]);
@@ -38,7 +38,7 @@ it('shows only own, parent and child users in the restricted message and share r
 
     setup_user(get_user($sender));
     $text = 'Catalogue update ' . $this->id;
-    message_add(array_values($users), $text);
+    expect(send_user_message(array_values($names), $text))->toBeTrue();
     $message = (int) ps_value('SELECT ref AS value FROM message WHERE owner = ? AND message = ?', [
         'i', $sender, 's', $text,
     ], 0);
@@ -46,6 +46,19 @@ it('shows only own, parent and child users in the restricted message and share r
     $this->fixtures->onCleanup(static fn () => message_remove($message));
     $recipients = ps_array('SELECT user AS value FROM user_message WHERE message = ?', ['i', $message]);
     expect(array_map('intval', $recipients))->toEqualCanonicalizing([$users['parent'], $users['own'], $users['child']]);
+
+    $this->server->configure([
+        'baseurl' => $this->server->url, 'session_autologout' => false,
+        'usergroup_approval_mappings' => [
+            $groups['own'] => [$groups['mapped']], $groups['approver'] => [$groups['own']],
+        ],
+    ]);
+    $mapped = $this->server->request(generateURL('/pages/ajax/autocomplete_user.php', [
+        'term' => 'recipient' . $this->id, 'nogroups' => 'yes', 'nosmartgroups' => 'yes',
+    ]), headers: $this->server->signInFixtureUser($sender));
+    expect($mapped['status'])->toBe(200)
+        ->and(array_column(json_decode($mapped['body'], true, flags: JSON_THROW_ON_ERROR), 'value'))
+        ->toEqualCanonicalizing([$names['parent'], $names['own'], $names['child'], $names['mapped'], $names['approver']]);
 });
 
 it('applies the selected share group configuration to external resource and collection views', function (): void {

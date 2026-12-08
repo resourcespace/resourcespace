@@ -29,6 +29,22 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
         exit();
     }
 
+    $open_message = getval('open_message', 0, true);
+    if ($open_message > 0) {
+        enforcePostRequest(true);
+        if (is_anonymous_user()) {
+            http_response_code(403);
+            return;
+        }
+        $message = open_user_message($open_message);
+        if ($message === false) {
+            http_response_code(404);
+        }
+        header('Content-Type: application/json');
+        echo json_encode($message);
+        return;
+    }
+
     $user            = getval('user', 0, true);
     $seen            = getval('seen', 0, true);
     $unseen          = getval('unseen', 0, true);
@@ -172,6 +188,53 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
         failedjobs: 0
     };
 
+    var message_read_version = 0;
+    var message_read_queue = Promise.resolve();
+
+    var pending_message_reads = new Set();
+
+    function set_message_read_appearance(messageId, read) {
+        const row = jQuery('#user_messages tr[data-message-id="' + messageId + '"]');
+        row.children('td').slice(1, -1).toggleClass('MessageUnread', !read);
+        row.find('.icon-mail, .icon-mail-open').toggleClass('icon-mail-open', read).toggleClass('icon-mail', !read);
+        jQuery('#message-list #message' + messageId).toggleClass('unread', !read).removeData('ckey');
+    }
+
+    function open_message(messageId, unread, display) {
+        if (unread) {
+            pending_message_reads.add(messageId);
+            set_message_read_appearance(messageId, true);
+            update_count_pills();
+        }
+        // Reconcile with the server in click order, even when several messages are opened quickly.
+        message_read_queue = message_read_queue.then(async () => {
+            let message;
+            try {
+                message = await jQuery.post(
+                    <?php echo encode_js_value($baseurl_short . 'pages/ajax/message.php'); ?>,
+                    {open_message: messageId, ajax: true, <?php echo generateAjaxToken('open_message'); ?>},
+                    null,
+                    'json'
+                );
+            } catch (error) {
+                if (pending_message_reads.delete(messageId)) {
+                    set_message_read_appearance(messageId, false);
+                }
+                update_count_pills();
+                styledalert(<?php echo encode_js_value($lang['error']); ?>, <?php echo encode_js_value($lang['message_open_failed']); ?>);
+                return;
+            }
+            message_read_version++;
+            pending_message_reads.delete(messageId);
+            message_counts.messages = message.unread_count;
+            set_message_read_appearance(messageId, true);
+            update_count_pills();
+            if (display) {
+                display(message);
+            }
+        }).catch(console.error);
+    }
+
     function update_count_pill(selector, count)
     {
         let pill = jQuery(selector);
@@ -196,7 +259,9 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
 
         update_count_pill('span.UserMenuCountPill', usertotalcount);
         update_count_pill('span.ActionCountPill', message_counts.actions);
-        update_count_pill('span.MessageCountPill', message_counts.messages);
+        const unread = Math.max(0, message_counts.messages - pending_message_reads.size);
+        update_count_pill('span.MessageCountPill', unread);
+        jQuery('#messages-mark-all-read').toggle(unread > 0);
         update_count_pill('span.FailedJobCountPill', message_counts.userfailedjobs);
 
         update_count_pill('span.AdminRequestCountPill', message_counts.requests);
@@ -227,6 +292,7 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
             <?php
         }
         ?>
+        const readVersion = message_read_version;
         jQuery.ajax({
             url: '<?php echo $baseurl; ?>/pages/ajax/message.php?ajax=true',
             type: 'GET',
@@ -256,7 +322,9 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
                         }
                     }
 
-                    message_counts.messages = messagecount;
+                    if (readVersion === message_read_version && pending_message_reads.size === 0) {
+                        message_counts.messages = messagecount;
+                    }
                     message_counts.actions = actioncount;
                     message_counts.userfailedjobs = userfailedjobcount;
                     message_counts.requests = requestcount;
@@ -291,9 +359,8 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
                                 <?php
                                 if ($user_pref_show_notifications) {
                                     ?>
-                                    message_display(message, url, ref, function (ref) {
-                                    jQuery.get('<?php echo $baseurl; ?>/pages/ajax/message.php?ajax=true&seen=' + ref);
-                                    });
+                                    const messageId = messages[i].message_id;
+                                    message_display(message, url, ref, () => open_message(Number(messageId), true));
                                     <?php
                                 }
                                 ?>                                
@@ -302,7 +369,9 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
                     }
 
                 } else {
-                    message_counts.messages = 0;
+                    if (readVersion === message_read_version && pending_message_reads.size === 0) {
+                        message_counts.messages = 0;
+                    }
                     message_counts.actions = 0;
                     message_counts.userfailedjobs = 0;
                     message_counts.requests = 0;
@@ -345,23 +414,14 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
         {
             ref=new Date().getTime();
         }
-        if (typeof url==="undefined")
-        {
-            url="";
-        }
-        if (url!="")
-        {
-            url=decodeURIComponent(url);
-            url="<a href='" + url + "'><?php echo escape($lang['link']); ?></a>";
-        }
-        var id='message' + ref;
+        var id='notification-message-' + ref;
         if (jQuery("#" + id).length)        // already being displayed
         {
             return;
         }
 
     jQuery('div#MessageContainer')
-        .append("<div class='MessageBox' style='display: none;' id='" + id + "'>" + nl2br(DOMPurify.sanitize(message)) + "<br />" + url + "</div>")
+        .append("<div class='MessageBox' style='display: none;' id='" + id + "'>" + nl2br(DOMPurify.sanitize(message)) + "<br />" + message_link(url) + "</div>")
         .after(function()
         {
 
@@ -379,12 +439,10 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
                 jQuery("div#" + id).fadeOut("fast", function()
                 {
                     jQuery("div#" + id).remove();
-                    jQuery.get('<?php echo $baseurl; ?>/pages/ajax/message.php?ajax=true&seen=' + ref);
-                    if (typeof callback === 'function')
-                    {
-                        callback();
-                    }
                 });
+                if (typeof callback === 'function') {
+                    callback(ref);
+                }
             });
 
             jQuery("div#" + id).bind("mouseenter",function()
@@ -407,28 +465,25 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
         });
     }
     
+    function message_link(url) {
+        if (!url) {
+            return '';
+        }
+        const link = document.createElement('a');
+        link.className = 'message_link';
+        link.href = url;
+        link.textContent = <?php echo encode_js_value($lang['link']); ?>;
+        return DOMPurify.sanitize(link.outerHTML);
+    }
+
     function message_modal(message, url, ref, owner)
         {
-        if (typeof ref==="undefined")
-            {
-                ref=new Date().getTime();
-            }
-        if (typeof url==="undefined")
-            {
-                url="";
-            }
-        if (url!="")
-            {
-                url=decodeURIComponent(url);
-                url=DOMPurify.sanitize(url);
-                url="<a class='message_link' href='" + url + "'><?php echo escape($lang['link']); ?></a>";
-            }
         if (typeof owner==="undefined" || owner=='')
             {
             owner = '<?php echo escape($applicationname); ?>';
             }
 
-        jQuery("#modal_dialog").html("<div class='MessageText'>" + nl2br(DOMPurify.sanitize(message)) + "</div>" + url);
+        jQuery("#modal_dialog").html("<div class='MessageText'>" + nl2br(DOMPurify.sanitize(message)) + "</div>" + message_link(url));
         jQuery("#modal_dialog").addClass('message_dialog');
         jQuery("#modal_dialog").dialog({
             title: '<?php echo escape($lang['message'] . " " . strtolower($lang["from"])) . " "; ?>' + owner,
@@ -448,7 +503,6 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
             close: function( event, ui ) {
                 jQuery('#modal_dialog').html('');
                 jQuery("#modal_dialog").removeClass('message_dialog');
-                jQuery.get('<?php echo $baseurl; ?>/pages/ajax/message.php?ajax=true&seen=' + ref);
                 },
             classes: {'ui-dialog': 'ui-corner-all no-close'}
             });

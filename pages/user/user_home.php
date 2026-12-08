@@ -2,148 +2,150 @@
 
 include "../../include/boot.php";
 include "../../include/authenticate.php";
+
 $menu_only = getval('menu_only', '') === 'true';
 if (!$menu_only) {
     include "../../include/header.php";
-    $introtext = text("introtext");
+    render_page_header($userfullname ?: $username, description: text('introtext'));
+    ?>
+    <div class="main-content">
+    <?php
+}
+
+$render_link = static function (
+    string $url,
+    string $icon,
+    string $key,
+    array $options = []
+) use (
+    $lang,
+    $menu_only
+): void {
+    render_admin_page_link(
+        $url,
+        $icon,
+        $options['title'] ?? $lang[$key],
+        $lang[$key . '-tooltip'],
+        $options + ['compact' => $menu_only]
+    );
+};
 ?>
-<div class="BasicsBox">
-    <h1><?php echo escape(($userfullname == "" ? $username : $userfullname)) ?></h1>
-
-    <?php if (trim($introtext) != "") { ?>
-        <p><?php echo escape($introtext); ?></p>
-    <?php } ?>
-
-<?php } ?>
-    <nav class="user-menu-links" aria-label="<?php echo escape($lang['myaccount']); ?>">
-        <?php if (1 == $useracceptedterms || !$terms_login) { ?>
-            <ul>
-                <li title="<?php echo escape($lang["profile-tooltip"]); ?>">
-                    <a id="profile_link" href="<?php echo $baseurl_short?>pages/user/user_profile_edit.php" onClick="return CentralSpaceLoad(this,true);">
-                        <i aria-hidden="true" class="icon-circle-user-round"></i>
-                        <?php echo escape($lang["profile"]); ?>
-                    </a>
-                </li>
-
-                <?php if ($allow_password_change && !checkperm("p") && $userorigin == "") { ?>
-                    <li title="<?php echo escape($lang["password-tooltip"]); ?>">
-                        <a href="<?php echo $baseurl_short?>pages/user/user_change_password.php" onClick="return CentralSpaceLoad(this,true);">
-                            <i aria-hidden="true" class="icon-key-round"></i>
-                            <?php echo escape($lang["password"]); ?>
-                        </a>
-                    </li>
-                    <?php
-                }
-
-                if (!$disable_languages && $show_language_chooser) { ?>
-                    <li title="<?php echo escape($lang["languageselection-tooltip"]); ?>">
-                        <a id="language_link" href="<?php echo $baseurl_short?>pages/change_language.php" onClick="return CentralSpaceLoad(this,true);">
-                            <i aria-hidden="true" class="icon-languages"></i>
-                            <?php echo escape($lang["languageselection"]); ?>
-                        </a>
-                    </li>
-                    <?php
-                }
-
-                if ($user_preferences) { ?>
-                    <li title="<?php echo escape($lang["userpreferences-tooltip"]); ?>">
-                        <a id='user_preferences_link' href="<?php echo $baseurl_short?>pages/user/user_preferences.php" onClick="return CentralSpaceLoad(this,true);">
-                            <i aria-hidden="true" class="icon-settings"></i>
-                            <?php echo escape($lang["userpreferences"]);?>
-                        </a>
-                    </li>
-                    <?php
-                }
-
-                ?>
-            </ul>
-            <ul>
+<nav class="<?php echo $menu_only ? 'user-menu-links' : ''; ?>" aria-label="<?php echo escape($lang['myaccount']); ?>">
+    <ul class="<?php echo $menu_only ? '' : 'admin-page-link-grid'; ?>">
+        <?php
+        $show_account_links = $useracceptedterms == 1 || !$terms_login;
+        if ($show_account_links) {
+            $render_link(
+                $baseurl_short . 'pages/user/user_profile_edit.php',
+                'icon-circle-user-round',
+                'profile',
+                ['id' => 'profile_link']
+            );
+            if ($allow_password_change && !checkperm('p') && $userorigin == '') {
+                $render_link($baseurl_short . 'pages/user/user_change_password.php', 'icon-key-round', 'password');
+            }
+            if (!$disable_languages && $show_language_chooser) {
+                $render_link(
+                    $baseurl_short . 'pages/change_language.php',
+                    'icon-languages',
+                    'languageselection',
+                    ['id' => 'language_link']
+                );
+            }
+            if ($user_preferences) {
+                $render_link(
+                    $baseurl_short . 'pages/user/user_preferences.php',
+                    'icon-settings',
+                    'userpreferences',
+                    ['id' => 'user_preferences_link']
+                );
+            }
+            if ($menu_only) { ?>
+    </ul>
+    <ul>
                 <?php
-                if (!(!checkperm("d") && !(checkperm('c') && checkperm('e0')))) { ?>
-                    <li title="<?php echo escape($lang["mycontributions-tooltip"]); ?>">
-                        <a id="contribute_link" href="<?php echo $baseurl_short?>pages/contribute.php" onClick="return CentralSpaceLoad(this,true);">
-                            <i aria-hidden="true" class="icon-user-round-plus"></i>
-                            <?php echo escape($lang["mycontributions"]); ?>
-                        </a>
-                    </li>
-                    <?php
-                }
+            }
+            if (checkperm('d') || (checkperm('c') && checkperm('e0'))) {
+                $render_link(
+                    $baseurl_short . 'pages/contribute.php',
+                    'icon-user-round-plus',
+                    'mycontributions',
+                    ['id' => 'contribute_link']
+                );
+            }
+            if (!checkperm('b')) {
+                $render_link(
+                    $baseurl_short . 'pages/collection_manage.php',
+                    'icon-shopping-bag',
+                    'mycollections',
+                    ['item_id' => 'MyCollectionsUserMenuItem']
+                );
+            }
+            if ($actions_on) {
+                $render_link(
+                    $baseurl_short . 'pages/user/user_actions.php',
+                    'icon-square-check',
+                    'actions_myactions',
+                    ['id' => 'user_actions_link', 'pill' => 'ActionCountPill']
+                );
+            }
+            if ($offline_job_queue) {
+                $render_link(
+                    generateURL($baseurl_short . 'pages/manage_jobs.php', ['job_user' => $userref]),
+                    'icon-list-todo',
+                    'my_jobs',
+                    ['id' => 'user_jobs_link', 'pill' => 'FailedJobCountPill']
+                );
+            }
+            if ($allow_share) {
+                $render_link(
+                    generateURL($baseurl_short . 'pages/manage_external_shares.php', ['share_user' => $userref]),
+                    'icon-share-2',
+                    'my_shares',
+                    ['id' => 'manages_shares_link']
+                );
+            }
+            if ($home_dash && checkPermission_dashmanage()) {
+                $render_link(
+                    $baseurl_short . 'pages/user/user_dash_admin.php',
+                    'icon-layout-dashboard',
+                    'dash',
+                    ['id' => 'user_dash_edit_link']
+                );
+            }
+            if ($help_link) {
+                $render_link(
+                    $baseurl . '/pages/help.php',
+                    'icon-life-buoy',
+                    'knowledgebase',
+                    [
+                        'title' => text('helpandadvice'),
+                        'item_class' => 'HeaderLink',
+                        'navigation' => $help_modal ? 'modal' : 'central',
+                    ]
+                );
+            }
+            hook('user_home_additional_links');
+        }
 
-                if (!checkperm('b')) { ?>
-                    <li id="MyCollectionsUserMenuItem" title="<?php echo escape($lang["mycollections-tooltip"]); ?>">
-                        <a href="<?php echo $baseurl_short; ?>pages/collection_manage.php" onClick="return CentralSpaceLoad(this, true);">
-                            <i aria-hidden="true" class="icon-shopping-bag"></i>
-                            <?php echo escape($lang['mycollections']); ?>
-                        </a>
-                    </li>
-                    <?php
-                }
-
-                if ($actions_on) { ?>
-                    <li title="<?php echo escape($lang["actions_myactions-tooltip"]); ?>">
-                        <a id="user_actions_link" href="<?php echo $baseurl_short; ?>pages/user/user_actions.php" onClick="return CentralSpaceLoad(this, true);">
-                            <i aria-hidden="true" class="icon-square-check"></i>
-                            <?php echo escape($lang['actions_myactions']); ?>
-                            <span class="ActionCountPill Pill"></span>
-                        </a>
-                    </li>
-                    <?php
-                }
-
-                if ($offline_job_queue) {
-                    echo "<li title='" . escape($lang['my_jobs-tooltip']) . "'>";
-                    echo "<a id='user_jobs_link' href='" . generateURL("{$baseurl_short}pages/manage_jobs.php", ['job_user' => $userref]) . "' onClick='return CentralSpaceLoad(this, true);'><i aria-hidden='true' class='icon-list-todo'></i>" . escape($lang['my_jobs']) . "&nbsp;<span class='FailedJobCountPill Pill'></span></a>";
-                    echo "</li>";
-                }
-
-                if ($allow_share) {
-                    echo "<li title='" . escape($lang['my_shares-tooltip']) . "'>";
-                    echo "<a id='manages_shares_link'  href='" . generateURL("{$baseurl_short}pages/manage_external_shares.php", ['share_user' => $userref]) . "' onClick='return CentralSpaceLoad(this, true);'><i aria-hidden='true' class='icon-share-2'></i>" . escape($lang['my_shares']) . "</a>";
-                    echo "</li>";
-                }
-
-                if ($home_dash && checkPermission_dashmanage()) { ?>
-                    <li title="<?php echo escape($lang["dash-tooltip"]); ?>">
-                        <a id='user_dash_edit_link' href="<?php echo $baseurl_short?>pages/user/user_dash_admin.php" onClick="return CentralSpaceLoad(this,true);">
-                            <i aria-hidden="true" class="icon-layout-dashboard"></i>
-                            <?php echo escape($lang["dash"]);?>
-                        </a>
-                    </li>
-                    <?php
-                }
-
-                if ($help_link) { ?>
-                    <li class="HeaderLink">
-                        <a href="<?php echo $baseurl?>/pages/help.php" onClick="return <?php if (!$help_modal) {
-                            ?>CentralSpaceLoad(this,true);<?php
-                                } else {
-                                        ?>ModalLoad(this,true);<?php
-                                } ?>">
-                            <i aria-hidden="true" class="icon-life-buoy"></i>
-                            <?php echo escape(text('helpandadvice')); ?>
-                        </a>
-                    </li><?php
-                }
-
-                hook('user_home_additional_links');
-                ?>
-            </ul>
-        <?php }
-
-        if (!isset($password_reset_mode) || !$password_reset_mode) { ?>
-            <ul>
-                <li title="<?php echo escape($lang["logout-tooltip"]); ?>">
-                    <a href="<?php echo $baseurl?>/login.php?logout=true&amp;nc=<?php echo time()?>">
-                        <i aria-hidden="true" class="icon-log-out"></i>
-                        <?php echo escape($lang["logout"]); ?>
-                    </a>
-                </li>
-            </ul>
-        <?php } ?>
-    </nav>
+        if (empty($password_reset_mode)) {
+            if ($menu_only && $show_account_links) { ?>
+    </ul>
+    <ul>
+                <?php
+            }
+            $render_link(
+                generateURL($baseurl . '/login.php', ['logout' => 'true', 'nc' => time()]),
+                'icon-log-out',
+                'logout',
+                ['navigation' => 'direct']
+            );
+        }
+        ?>
+    </ul>
+</nav>
 <?php if (!$menu_only) { ?>
-</div>
-
-<?php
+    </div>
+    <?php
     include "../../include/footer.php";
 }

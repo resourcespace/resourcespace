@@ -2109,7 +2109,6 @@ $lang['report_average'] = 'Denný priemer';
 $lang['report_maximum'] = 'Maximum';
 $lang['report_name'] = 'Názov prehľadu';
 $lang['report_please_enter_name'] = 'Ak chcete tento prehľad uložiť, zadajte názov prehľadu.';
-$lang['report_create_new'] = 'Vytvoriť nový prehľad.';
 $lang['report_filter_to_collection'] = 'Zahrnúť iba zdroje zo zbierky';
 $lang['report_all_resources'] = '(žiadne filtrovanie zbierok)';
 $lang['report_no_matching_activity_types'] = 'Vybraný typ aktivity nebol vhodný na filtrovanie zbierok. Vyberte iný typ aktivity alebo zrušte výber zbierky.';
@@ -3723,7 +3722,6 @@ $lang["page-title_propose_changes_propose_changes"] = 'Navrhnúť zmeny';
 
 $lang["search_notifications_watch_this_search"]='Sledujte túto vyhľadávaciu požiadavku';
 $lang["search_notifications_watched_searches"]='Sledované vyhľadávania';
-$lang["search_notifications_introtext"]='Použite túto stránku na kontrolu vašich uložených vyhľadávaní.<br /><br />Administrátori môžu kontrolovať sledované vyhľadávania pre všetkých používateľov.';
 $lang["search_notifications_no_watched_searches"]='Neboli nájdené sledované vyhľadávania';
 $lang["search_notifications_show_for_all_users"]='Zobraziť sledované vyhľadávania pre všetkých používateľov';
 $lang["search_notifications_config_heading"]='Nastavenie upozornení na vyhľadávanie';
@@ -3970,3 +3968,53 @@ $lang['contact_sheet_force_watermarks'] = 'Použiť vodoznaky na náhľadoch v k
 $lang['contact_sheet_force_watermark_option'] = 'Umožniť používateľom vybrať, či chcú náhľady s vodoznakom';
 $lang['search_all_settings'] = 'Vyhľadať všetky nastavenia';
 $lang['manage_workflow_states_and_actions'] = 'Spravovať stavy a akcie pracovného postupu';
+
+$lang['viewuserpending-tooltip'] = 'Nájdite odoslané príspevky čakajúce na kontrolu.';
+$lang['viewcontributedps-tooltip'] = 'Vráťte sa k svojim konceptom a dokončite ich pred odoslaním.';
+$lang['viewdeletedresources-tooltip'] = 'Nájdite zdroje, ktoré boli presunuté do stavu odstránené.';
+$lang['viewduplicates-tooltip'] = 'Nájdite zdroje, ktorých pôvodné súbory majú zhodné kontrolné súčty.';
+$lang['viewuncollectedresources-tooltip'] = 'Nájdite zdroje, ktoré nepatria do žiadnej zbierky.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Nájdite zdroje, ktorých pôvodné súbory sú uložené mimo úložiska súborov.';
+$lang['managearchiveresources-tooltip'] = 'Prehľadávajte archív, pridajte záznam alebo skontrolujte zdroje čakajúce na archiváciu.';
+$lang['managerelatedkeywords-tooltip'] = 'Prepojte súvisiace výrazy, aby ich používatelia mohli nájsť pri vyhľadávaní.';
+$lang['no_requests_to_display'] = 'Nie sú žiadne požiadavky na zobrazenie';
+$lang['new_job'] = 'Nová úloha';
+
+$lang['select_user_suggestion'] = 'Vyberte používateľa z návrhov.';
+$lang['addresource-tooltip'] = 'Začnite záznam zdroja zadaním jeho metadát bez nahrávania súboru.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Vyberte súbory zo zariadenia a nahrajte ich ako nové zdroje.';
+$lang['replaceresourcebatch-tooltip'] = 'Nahrajte náhradné súbory pre niekoľko existujúcich zdrojov naraz.';
+$lang['copyresource-tooltip'] = 'Zadajte ID zdroja na vytvorenie kópie tohto záznamu.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Nájdite príspevky, ktoré používatelia začali, ale ešte ich neodoslali.';
+
+$lang['contribution_status-2_description'] = 'Nájdite nahrávky, ktoré môžete dokončiť na odoslanie.';
+$lang['contribution_status-1_description'] = 'Skontrolujte, ktoré z vašich príspevkov čakajú na kontrolu.';
+$lang['contribution_status0_description'] = 'Prezrite si zdroje, ktoré ste prispeli a ktoré sú teraz aktívne.';
+$lang['contribution_status1_description'] = 'Pozrite sa, ktoré z vašich príspevkov čakajú na archiváciu.';
+$lang['contribution_status2_description'] = 'Nájdite svoje príspevky, ktoré boli presunuté do archívu.';
+$lang['contribution_status3_description'] = 'Pozrite si, ktoré z vašich príspevkov boli označené ako odstránené.';
+$lang['contribution_status_description'] = 'Nájdite zdroje, ktoré ste prispeli a ktoré sú momentálne v stave "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'Orezať';
+$lang['transform_tool_rotate'] = 'Otočiť';
+$lang['transform_tool_flip_horizontal'] = 'Prevrátiť horizontálne';
+$lang['transform_tool_flip_vertical'] = 'Prevrátiť vertikálne';
+$lang['transform_tool_adjustments'] = 'Úpravy';
+
+$lang['contactsheetintrotext_no_preview'] = 'Vyberte nastavenia pre váš kontaktný list a potom vyberte „Vytvoriť“ na stiahnutie PDF.';
+$lang['search_notifications_introtext'] = 'Použite túto stránku na správu vašich uložených vyhľadávaní. Administrátori môžu spravovať sledované vyhľadávania pre všetkých používateľov.';
+
+$lang['plugins-confirm-uninstall'] = 'Naozaj chcete odinštalovať doplnok %plugin?';
+
+$lang['new-item'] = 'Nový';
+$lang['report_create_new'] = 'Vytvoriť nový report';
+
+$lang['message_open_failed'] = 'Nepodarilo sa otvoriť správu. Skúste to prosím znova.';
+$lang['watched_search_most_recent'] = 'Najnovší zdroj';
+$lang['watched_search_recent'] = 'Nedávnych %d zdrojov';
+$lang['watched_search_map_area'] = 'Oblasť mapy v blízkosti %s';
+$lang['watched_search_invalid_map_area'] = 'Neplatná oblasť mapy';
+$lang['watched_search_select_area'] = 'Vyberte novú oblasť mapy a uložte zmeny.';
+$lang['watched_search_view_map'] = 'Zobraziť na mape';
+$lang['watched_search_edit_map'] = 'Vybrať novú oblasť mapy';
+$lang['watched_search_more'] = '+%d viac';
+$lang['watched_search_unavailable_filter'] = 'Nedostupný filter';

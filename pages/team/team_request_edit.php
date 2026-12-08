@@ -40,6 +40,15 @@ if ($request === false && !isset($resulttext)) {
 include "../../include/header.php";
 ?>
 
+<?php if (!$modal) {
+    render_admin_page_header($lang['editrequestorder'], [
+        ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'],
+        ['title' => $lang['managerequestsorders'], 'href' => $backurl !== '' ? $backurl : $baseurl_short . 'pages/team/team_request.php'],
+        ['title' => $lang['editrequestorder'], 'help' => 'resourceadmin/user-resource-requests'],
+    ]);
+    ?>
+    <div class="main-content">
+<?php } else { ?>
 <div class="BasicsBox">    
     <div class="RecordHeader">
         <div class="backtoresults"> 
@@ -50,14 +59,6 @@ include "../../include/header.php";
             <?php } ?>
         </div>
 
-        <?php if (!$modal) { ?>
-            <p>
-                <a href="<?php echo $backurl != "" ? generateURL(escape($backurl)) : $baseurl_short . "pages/team/team_request.php";?>" onClick="return CentralSpaceLoad(this,true);">
-                    <?php echo LINK_CARET_BACK . $backurl != "" ? escape($lang["back"]) : escape($lang["managerequestsorders"]); ?>
-                </a>
-            </p>
-        <?php } ?>
-
         <h1>
             <?php
             echo escape($lang["editrequestorder"]);
@@ -66,6 +67,7 @@ include "../../include/header.php";
         </h1>
     </div>
 
+<?php } ?>
     <?php
     if (isset($resulttext)) {
         echo "<div class=\"PageInformal \">" . $resulttext . "</div>";

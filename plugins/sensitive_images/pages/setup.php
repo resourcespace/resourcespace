@@ -9,7 +9,6 @@ $plugin_name = 'sensitive_images';
 if (!in_array($plugin_name, $plugins))
     {plugin_activate_for_setup($plugin_name);}
 $page_heading = $lang['sensitive_images'];
-$page_intro = "<p>" . $lang['sensitive_images_help'] . "</p>";
 
 $page_def[]= config_add_single_ftype_select("sensitive_images_field", $lang["sensitive_images_field"],300,false,$TEXT_FIELD_TYPES); 
 $page_def[]= config_add_single_select("sensitive_images_blur_level",$lang["sensitive_images_blur_level"],
@@ -18,5 +17,12 @@ $page_def[]= config_add_single_select("sensitive_images_blur_level",$lang["sensi
 // Do the page generation ritual
 config_gen_setup_post($page_def, $plugin_name);
 include '../../../include/header.php';
-config_gen_setup_html($page_def, $plugin_name, null, $page_heading, $page_intro);
+config_gen_setup_html(
+    $page_def,
+    $plugin_name,
+    null,
+    $page_heading,
+    description: $lang['sensitive_images_help'],
+    formatted_description: true
+);
 include '../../../include/footer.php';

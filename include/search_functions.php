@@ -306,7 +306,8 @@ function search_form_to_search_query($fields, $fromsearchbar = false)
         if ($search != "") {
             $search .= ", ";
         }
-        $search .= join(", ", explode(" ", getval($fromsearchbar ? "search" : "allfields", ""))); # prepend 'all fields' option
+        // Preserve quoted phrases until split_keywords() processes the complete query below.
+        $search .= getval($fromsearchbar ? 'search' : 'allfields', '');
     }
     if (getval("resourceids", "") != "") {
         $listsql = "!list" . join(":", trim_array(split_keywords(getval("resourceids", ""))));
@@ -403,10 +404,13 @@ function search_form_to_search_query($fields, $fromsearchbar = false)
             case FIELD_TYPE_EXPIRY_DATE:
             case FIELD_TYPE_DATE:
             case FIELD_TYPE_DATE_RANGE:
-                $search .= ($search == "" ? "" : ", " ) . 
-                    convert_search_form_date_to_search_query($fields[$n], 
-                        $fromsearchbar ? ['html_field_name' => "field_{$fields[$n]['name']}"] : []
-                    );
+                $date_query = convert_search_form_date_to_search_query(
+                    $fields[$n],
+                    $fromsearchbar ? ['html_field_name' => "field_{$fields[$n]['name']}"] : []
+                );
+                if ($date_query !== '') {
+                    $search .= ($search === '' ? '' : ', ') . $date_query;
+                }
                 break;
 
             case FIELD_TYPE_TEXT_BOX_SINGLE_LINE: # -------- Text boxes
@@ -536,6 +540,12 @@ function refine_searchstring($search)
     // alternatives; removing the group here could broaden the search to every resource.
     $fixedkeywords = array();
     foreach ($keywords as $keyword) {
+        // A quoted field phrase is one criterion even when other filters appear alongside it.
+        if ((str_starts_with($keyword, '"') || str_starts_with($keyword, '-"')) && str_ends_with($keyword, '"')) {
+            $fixedkeywords[] = $keyword;
+            continue;
+        }
+
         if (strpos($keyword, "startdate") !== false || strpos($keyword, "enddate") !== false) {
             $keyword = str_replace(" ", "-", $keyword);
         }
@@ -2211,9 +2221,11 @@ function get_default_search_states()
 /**
 * Get the required search filter sql for the given filter for use in do_search()
 *
-* @return PreparedStatementQuery
+* @param int $filterid Filter reference.
+* @param bool $apply_access_overrides Include search visibility exceptions for owned or explicitly shared resources.
+* @return PreparedStatementQuery|false
 */
-function get_filter_sql($filterid)
+function get_filter_sql($filterid, bool $apply_access_overrides = true)
 {
     global $userref, $access_override, $custom_access_overrides_search_filter, $open_access_for_contributor;
 
@@ -2269,11 +2281,11 @@ function get_filter_sql($filterid)
         }
 
         # If custom access has been granted for the user or group, nullify the search filter, effectively selecting "true".
-        if (!$access_override && $custom_access_overrides_search_filter) {
+        if ($apply_access_overrides && !$access_override && $custom_access_overrides_search_filter) {
             $filter_ors[] = "(rca.access IS NOT null AND rca.access<>2) OR (rca2.access IS NOT null AND rca2.access<>2)";
         }
 
-        if ($open_access_for_contributor) {
+        if ($apply_access_overrides && $open_access_for_contributor) {
             $filter_ors[] = "(r.created_by = ?)";
             array_push($filter_ors_params, "i", $userref);
         }
@@ -2286,6 +2298,58 @@ function get_filter_sql($filterid)
         return $filter_add;
     }
     return false;
+}
+
+/**
+ * Get the exact metadata match predicate for a named filter, independently of account access exceptions.
+ *
+ * @param int $filter Filter reference.
+ * @return ?PreparedStatementQuery Null if the filter has no usable criteria.
+ */
+function get_filter_match_sql(int $filter): ?PreparedStatementQuery
+{
+    $query = get_filter_sql($filter, apply_access_overrides: false);
+    if (!$query instanceof PreparedStatementQuery || trim($query->sql) === '') {
+        return null;
+    }
+    $available = ps_value(
+        'SELECT 1 AS value FROM filter f WHERE f.ref = ?
+         AND EXISTS (SELECT 1 FROM filter_rule fr WHERE fr.filter = f.ref)
+         AND NOT EXISTS (
+             SELECT 1 FROM filter_rule fr LEFT JOIN filter_rule_node frn ON frn.filter_rule = fr.ref
+             LEFT JOIN node n ON n.ref = frn.node WHERE fr.filter = f.ref AND n.ref IS NULL
+         )',
+        ['i', $filter],
+        0
+    );
+    return $available ? $query : null;
+}
+
+/**
+ * Count matching resources for the filter list without loading resource records.
+ *
+ * @param array $filters Filter records from get_filters().
+ * @return array Filter references mapped to counts. Unavailable filters have no entry.
+ */
+function get_filter_match_counts(array $filters): array
+{
+    $counts = [];
+    foreach (array_chunk(array_column($filters, 'ref'), 20) as $refs) {
+        $queries = [];
+        $params = [];
+        foreach ($refs as $ref) {
+            $match = get_filter_match_sql((int) $ref);
+            if ($match === null) {
+                continue;
+            }
+            $queries[] = "SELECT ? AS ref, COUNT(*) AS match_count FROM resource r WHERE r.ref > 0 AND ($match->sql)";
+            $params = array_merge($params, ['i', $ref], $match->parameters);
+        }
+        if ($queries !== []) {
+            $counts += array_column(ps_query(implode(' UNION ALL ', $queries), $params), 'match_count', 'ref');
+        }
+    }
+    return $counts;
 }
 
 /**

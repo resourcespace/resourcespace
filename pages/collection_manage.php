@@ -259,35 +259,26 @@ if ($removeall != "" && enforcePostRequest(false)) {
 }
 
 include "../include/header.php";
-?>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["managemycollections"])?></h1>
-    <p class="tight">
-        <?php
-        echo escape(text("introtext"));
-        render_help_link("collections-public-and-themes");
+render_user_page_header(
+    $lang['managemycollections'],
+    static function () use ($baseurl_short, $find, $lang): void {
         ?>
-    </p>
-    <br />
-    <form method="post" action="<?php echo $baseurl_short?>pages/collection_manage.php">
-        <?php generateFormToken("find"); ?>
-        <div class="Question">
-            <div class="tickset">
-                <div class="Inline">
-                    <input type=text name="find" id="find" value="<?php echo escape(unescape($find)); ?>" maxlength="100" class="shrtwidth" />
-                </div>
-                <div class="Inline">
-                    <input name="Submit" type="submit" value="<?php echo escape($lang["searchbutton"]); ?>" />
-                </div>
-                <div class="Inline">
-                    <input name="Clear" type="button" onclick="document.getElementById('find').value='';submit();" value="<?php echo escape($lang["clearbutton"]); ?>" />
-                </div>
-            </div>
-            <div class="clearerleft"></div>
-        </div>
-    </form>
-
+        <form class="admin-header-search" method="post" action="<?php echo escape($baseurl_short); ?>pages/collection_manage.php">
+            <?php generateFormToken('find'); ?>
+            <input type="text" name="find" id="find" maxlength="100" value="<?php echo escape(unescape($find)); ?>"
+                aria-label="<?php echo escape($lang['searchbutton']); ?>" placeholder="<?php echo escape($lang['searchbutton']); ?>">
+            <input name="Submit" type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+            <input name="Clear" type="button" value="<?php echo escape($lang['clearbutton']); ?>"
+                onclick="this.form.elements.find.value = ''; this.form.submit();">
+        </form>
+        <?php
+    },
+    text('introtext'),
+    'collections-public-and-themes'
+);
+?>
+<div class="main-content">
     <?php
     $collections = get_user_collections($userref, $find, $col_order_by, $sort);
 
@@ -298,6 +289,7 @@ include "../include/header.php";
     }
 
     $results = count($collections);
+    $offset = clamp_list_offset((int) $offset, (int) $per_page, $results);
     $totalpages = ceil($results / $per_page);
     $curpage = floor($offset / $per_page) + 1;
 
@@ -332,6 +324,7 @@ include "../include/header.php";
     <div class="TopInpageNav">
         <div class="TopInpageNavLeft">
             <?php echo $atoz; ?>
+            <?php if ($results > 0) { ?>
             <div class="InpageNavLeftBlock">
                 <?php echo escape($lang["resultsdisplay"]); ?>:
                 <?php
@@ -363,11 +356,15 @@ include "../include/header.php";
                 }
                 ?>
             </div>
+            <?php } ?>
         </div>
-        <?php pager(false, true, array("confirm_page_change" => "return promptBeforePaging();")); ?>
+        <?php if ($totalpages > 1) { pager(false, true, array("confirm_page_change" => "return promptBeforePaging();")); } ?>
         <div class="clearerleft"></div>
     </div>
 
+    <?php if ($results === 0) { ?>
+        <p><?php echo escape($lang['no_results_found']); ?></p>
+    <?php } else { ?>
     <script>
         function check_delete_all(select_all) {
             var check_value = select_all.checked;
@@ -744,11 +741,10 @@ include "../include/header.php";
         <?php pager(false, true, array("confirm_page_change" => "return promptBeforePaging();")); ?>
         <div class="clearerleft"></div>
     </div>
-</div>
+    <?php } ?>
 
-<!--Create a collection-->
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["createnewcollection"])?></h1>
+    <!--Create a collection-->
+    <h2><?php echo escape($lang["createnewcollection"])?></h2>
     <p class="tight"><?php echo escape(text("newcollection")); ?></p>
     <form method="post" action="<?php echo $baseurl_short?>pages/collection_manage.php">
         <?php generateFormToken("newcollection"); ?>
@@ -765,12 +761,10 @@ include "../include/header.php";
             <div class="clearerleft"></div>
         </div>
     </form>
-</div>
 
-<!--Find a collection-->
-<?php if ($enable_public_collections) { ?>
-    <div class="BasicsBox">
-        <h1><?php echo escape($lang["findpubliccollection"])?></h1>
+    <!--Find a collection-->
+    <?php if ($enable_public_collections) { ?>
+        <h2><?php echo escape($lang["findpubliccollection"])?></h2>
         <p class="tight"><?php echo escape(text("findpublic")); ?></p>
         <p>
             <?php echo LINK_CARET ?>
@@ -778,11 +772,9 @@ include "../include/header.php";
                 <?php echo escape($lang["findpubliccollection"]); ?>
             </a>
         </p>
-    </div>
-<?php } ?>
+    <?php } ?>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["view_shared_collections"])?></h1>
+    <h2><?php echo escape($lang["view_shared_collections"])?></h2>
     <p>
         <a href="<?php echo $baseurl_short?>pages/view_shares.php" onclick="return CentralSpaceLoad(this,true);">
             <?php echo LINK_CARET . escape($lang["view_shared_collections"]); ?>

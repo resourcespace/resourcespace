@@ -161,6 +161,63 @@ it('starts archive search with archive alone and clears the advanced search filt
         ->and($xpath->evaluate('normalize-space(' . $access . '[1])'))->toBe($GLOBALS['lang']['all']);
 });
 
+it('submits each Advanced Search access level and keeps confidential matches out of reader results', function () use (
+    &$fixtures,
+    &$server,
+    $advancedSearchXPath,
+): void {
+    $id = generateRandomTestID(12);
+    $admin = $server->signInFixtureUser($fixtures->user('accessadmin' . $id, 3));
+    $group = $fixtures->group('Access search readers ' . $id, 's,g,f*');
+    $reader = $server->signInFixtureUser($fixtures->user('accessreader' . $id, $group));
+    $title = (int) $GLOBALS['view_title_field'];
+    $refs = [];
+    $errors = [];
+    foreach ([RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED, RESOURCE_ACCESS_CONFIDENTIAL] as $level) {
+        $ref = $fixtures->resource(1, 0);
+        expect(update_field($ref, $title, $id, $errors))->toBeTrue();
+        if ($level !== RESOURCE_ACCESS_FULL) {
+            expect(put_resource_data($ref, ['access' => $level]))->toBeTrue();
+        }
+        $refs[$level] = $ref;
+    }
+    $path = '/pages/search_advanced.php';
+    $response = $server->request($path, headers: $admin);
+    $xpath = $advancedSearchXPath($response);
+    $options = '//form[@id="advancedform"]//select[@name="access"]/option';
+    $form = LocalTestServer::hiddenFields($response['body'], '//form[@id="advancedform"]');
+    $filtered_cards = static function (array $fields, array $headers) use ($server, $path): array {
+        $submitted = $server->request($path, $fields, $headers);
+        expect($submitted['status'])->toBe(302);
+        $location = parse_url($submitted['headers']['location']);
+        expect($location['path'])->toEndWith('/pages/search.php');
+        $results = $server->request($location['path'] . '?' . $location['query'], headers: $headers);
+        expect($results['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($results['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $cards = (new DOMXPath($document))->query('//*[@id="CentralSpace"]//*[starts-with(@id, "ResourceShell")]');
+        return array_map(
+            static fn (DOMElement $card): int => (int) substr($card->getAttribute('id'), strlen('ResourceShell')),
+            iterator_to_array($cards)
+        );
+    };
+
+    $criteria = ['resourcetype1' => 'yes', 'archive' => [0], "field_{$title}" => $id];
+    foreach ($refs as $level => $ref) {
+        $option = $xpath->query($options . '[@value="' . $level . '"]')->item(0);
+        expect($option)->not->toBeNull();
+        $fields = ['access' => $option->getAttribute('value')] + $criteria + $form;
+        expect(trim($option->textContent))->toBe($GLOBALS['lang']['access' . $level])
+            ->and($filtered_cards($fields, $admin))->toBe([$ref]);
+    }
+    $response = $server->request($path, headers: $reader);
+    expect($advancedSearchXPath($response)->evaluate('count(' . $options . ')'))->toBe(0.0);
+    $form = LocalTestServer::hiddenFields($response['body'], '//form[@id="advancedform"]');
+    expect($filtered_cards($criteria + $form, $reader))->toEqualCanonicalizing([
+        $refs[RESOURCE_ACCESS_FULL], $refs[RESOURCE_ACCESS_RESTRICTED],
+    ]);
+});
+
 it('renders configured text and fixed-list fields on normal and XL thumbnail cards', function () use (
     &$fixtures,
     &$server,
@@ -285,7 +342,19 @@ it('links the served PWA manifest and shows Help and Advice according to configu
     expect($manifest_url['path'])->toBe('/manifest.json');
     $manifest = $server->request($manifest_url['path']);
     expect($manifest['status'])->toBe(200);
-    expect(json_decode($manifest['body'], true, flags: JSON_THROW_ON_ERROR)['display'])->toBe('standalone');
+    $settings = json_decode($manifest['body'], true, flags: JSON_THROW_ON_ERROR);
+    expect($settings['display'])->toBe('standalone');
+    $shortcuts = array_column($settings['shortcuts'], 'url', 'short_name');
+    expect($shortcuts)->toMatchArray([
+        'Recent' => './pages/search.php?search=!last1000',
+        'Advanced search' => './pages/search_advanced.php',
+    ]);
+    $recent_resource = $fixtures->resource(1, 0);
+    $recent = $server->request(substr($shortcuts['Recent'], 1), headers: $headers);
+    expect($recent['status'])->toBe(200)
+        ->and($recent['body'])->toContain('id="ResourceShell' . $recent_resource . '"');
+    $advanced = $server->request(substr($shortcuts['Advanced search'], 1), headers: $headers);
+    expect($advanced['status'])->toBe(200)->and($advanced['body'])->toContain('id="advancedform"');
 
     $article = $server->request('/pages/help.php?page=user/searching', headers: $headers);
     expect($article['status'])->toBe(200)->and($article['body'])
@@ -407,12 +476,30 @@ it('links Recent to the configured search and returns the requested number of ne
     expect(array_slice($recent($query['search']), 0, count($expected)))->toBe($expected)
         ->and($recent('!last5'))->toBe(array_slice($expected, 0, 5));
 
+    $settings = '/pages/admin/admin_system_config.php?section=SystemConfigGeneralSection';
+    $settings_page = $server->request($settings, headers: $headers);
+    $controls = LocalTestServer::hiddenFields($settings_page['body'], '//form[@id="SearchSystemPages"]');
+    foreach (['use_theme_as_home', 'use_recent_as_home'] as $option) {
+        expect($settings_page['body'])->toContain('id="' . $option . '"');
+        $prior = null;
+        $saved = get_config_option([], $option, $prior);
+        $fixtures->onCleanup(static fn () => $saved
+            ? set_config_option(null, $option, $prior)
+            : delete_config_option([], $option));
+    }
+
     foreach ([
         '/pages/home.php' => [false, false],
         '/pages/collections_featured.php' => [true, false],
         '/pages/search.php' => [false, true],
     ] as $expected_path => [$featured, $recent_home]) {
-        $server->configure(['use_theme_as_home' => $featured, 'use_recent_as_home' => $recent_home]);
+        foreach (['use_theme_as_home' => $featured, 'use_recent_as_home' => $recent_home] as $option => $value) {
+            $updated = $server->request($settings, $controls + [
+                'ajax' => 'true', 'autosave' => 'true', 'autosave_option_name' => $option,
+                'autosave_option_value' => $value ? '1' : '0',
+            ], $headers);
+            expect(json_decode($updated['body'], true, flags: JSON_THROW_ON_ERROR)['success'])->toBeTrue();
+        }
         $landing = $server->request('/index.php', headers: $headers);
         expect($landing['status'])->toBe(302);
         $destination = parse_url($landing['headers']['location'], PHP_URL_PATH);
@@ -473,5 +560,63 @@ it('renders configured metadata fields and tooltip text in the appropriate searc
                 expect($node->getAttribute('title'))->toBe($tooltip);
             }
         }
+    }
+});
+
+it('submits the simple search resource type and calendar selectors and returns only matching cards', function () use (
+    &$fixtures,
+    &$server,
+    $advancedSearchXPath,
+): void {
+    $term = 'calendar' . generateRandomTestID(10);
+    $headers = $server->signInFixtureUser($fixtures->user($term, 3));
+    $shortname = 'calendar' . generateRandomTestID(8);
+    $date = $fixtures->field('Search calendar date', 0, FIELD_TYPE_DATE, $shortname, true);
+    $config = ['simple_search' => 1];
+    expect(save_resource_type_field($date, array_intersect_key(get_resource_type_field_columns(), $config), $config))->toBeTrue();
+    $title = (int) $GLOBALS['view_title_field'];
+    $refs = [];
+    $errors = [];
+    foreach (
+        [
+        [1, '2020-07-15'], [1, '2020-07-02'], [2, '2020-07-15'], [1, '2020-04-15'], [1, '2019-07-15'],
+        ] as [$type, $value]
+    ) {
+        $ref = $fixtures->resource($type, 0);
+        expect(update_field($ref, $date, $value, $errors))->toBeTrue()
+            ->and(update_field($ref, $title, $term, $errors))->toBeTrue();
+        $refs[] = $ref;
+    }
+
+    $form = '//form[@id="simple_search_form"]';
+    foreach ([false, true] as $by_day) {
+        $server->configure([
+            'baseurl' => $server->url, 'date_field' => $date, 'searchbyday' => $by_day,
+            'minyear' => 2019, 'default_display' => 'thumbs', 'hide_search_resource_types' => false,
+            'daterange_search' => false,
+        ]);
+        $response = $server->request('/pages/search_advanced.php', headers: $headers);
+        $xpath = $advancedSearchXPath($response);
+        $action = parse_url($xpath->evaluate("string({$form}/@action)"), PHP_URL_PATH);
+        $question = "{$form}//div[@id='simplesearch_{$date}']";
+        expect($action)->toBe('/pages/search.php')
+            ->and($xpath->evaluate("count({$form}//select[@name='restypes[]']/option[@value='1'])"))->toBe(1.0)
+            ->and($xpath->evaluate("count({$question}//select[@name='field_{$shortname}-y']/option[normalize-space()='2020'])"))->toBe(1.0)
+            ->and($xpath->evaluate("count({$question}//select[@name='field_{$shortname}-m']/option[@value='07'])"))->toBe(1.0)
+            ->and($xpath->evaluate("count({$question}//select[@name='field_{$shortname}-d']/option[@value='15'])"))->toBe($by_day ? 1.0 : 0.0);
+        $fields = ['search' => $term, 'restypes' => [1], "field_{$shortname}-y" => '2020', "field_{$shortname}-m" => '07'];
+        if ($by_day) {
+            $fields["field_{$shortname}-d"] = '15';
+        }
+        $results = $server->request($action, $fields + LocalTestServer::hiddenFields($response['body'], $form), $headers);
+        expect($results['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($results['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $cards = (new DOMXPath($document))->query('//*[@id="CentralSpace"]//*[starts-with(@id, "ResourceShell")]');
+        $found = array_map(
+            static fn (DOMElement $card): int => (int) substr($card->getAttribute('id'), strlen('ResourceShell')),
+            iterator_to_array($cards)
+        );
+        expect($found)->toEqualCanonicalizing($by_day ? [$refs[0]] : [$refs[0], $refs[1]]);
     }
 });

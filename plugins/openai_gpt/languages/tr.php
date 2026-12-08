@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'OpenAI/Ollama meta verisi işleme';
 $lang["openai_gpt_intro"] = 'Mevcut verileri veya bir kaynak önizleme görüntüsünü özelleştirilebilir bir istemle OpenAI API\'sine (veya Ollama gibi uyumlu bir API\'ye) geçirerek oluşturulan meta verileri ekler. Daha ayrıntılı bilgi için <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI belgelerine</a> başvurun.';
 $lang["property-openai_gpt_prompt"] = 'Yapay Zeka İşleme İsteği';
 $lang["property-openai_gpt_input_field"] = 'Yapay Zeka İşleme Girişi';
-$lang["openai_gpt_model"] = 'OpenAI modeli kullanılacak (örn. \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI modeli kullanılacak (örn. \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Kaynağı';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Mevcut AI alanlarını işleyin';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Ollama kullanılacak uç nokta (ör. http://[IP]:114
 
 $lang['openai_gpt_image_search'] = 'Gelişmiş OpenAI görsel aramasını kullan';
 $lang['openai_gpt_image_search_help'] = 'AI işlem girdisi önizleme resmi olduğunda, OpenAI eşleşen görselleri webde arar. Bu eşleşmeler, belirli yerleri, simge yapıları ve ürünleri daha doğru tanımlamaya yardımcı olan bağlam sağlar. Yüklemeden sonra bu alan çevrimdışı bir görev tarafından doldurulur, bu nedenle meta veriler hemen görünmez. İşlem için çevrimdışı görev kuyruğu ve planlanmış çalışan gereklidir.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'OpenAI için, yapılandırılan model boş olduğu için [model] kullanılacaktır.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Yapılandırılan OpenAI modeli metin olmalıdır. OpenAI için, düzeltilene kadar [model] kullanılacaktır.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'OpenAI için, yapılandırılan model kullanımdan kaldırıldığı için [model] kullanılacaktır.';
+$lang['openai_gpt_model_invalid_override'] = 'OpenAI model geçersiz veya boş ve göz ardı edildi. OpenAI için [model] kullanılacaktır.';

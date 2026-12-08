@@ -172,12 +172,13 @@ if (!isset($php_path) || '' == $php_path) {
 
 config_gen_setup_post($page_def, $plugin_name);
 include '../../../include/header.php';
-
-if (isset($error)) {
-    echo "<div class=\"PageInformal\">{$error}</div>";
-}
-
-config_gen_setup_html($page_def, $plugin_name, null, $lang['emu_configuration']);
+config_gen_setup_html(
+    $page_def,
+    $plugin_name,
+    null,
+    $lang['emu_configuration'],
+    errors: isset($error) ? [$error] : []
+);
 ?>
 
 <script>

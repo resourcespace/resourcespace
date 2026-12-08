@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'CSV-brugerimport';
 $lang["plugin-csv_user_import-desc"] = 'Giver mulighed for at importere en batch af brugere baseret på en forudformateret CSV-fil';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Brugerimport';
+
+$lang['csv_user_import_repeated_identity'] = 'Linje [line] gentager [column] fra linje [first].';

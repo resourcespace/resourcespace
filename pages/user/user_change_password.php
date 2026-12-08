@@ -93,36 +93,37 @@ if (getval("save", "") != "" && enforcePostRequest(false)) {
 
 include "../../include/header.php";
 
+$title = empty($last_active) ? $lang['newpassword'] : $lang['changeyourpassword'];
+$intro = text($password_reset_mode && empty($last_active) ? 'introtext_new' : 'introtext');
+
 if ($is_authenticated_ctx) {
-    ?><div class="BasicsBox"><?php
+    $custom_header = hook('replaceuserpreferencesheader');
+    if (!$custom_header) {
+        render_user_page_header($title, description: $intro);
+    }
+    ?>
+    <div class="main-content">
+    <?php if ($custom_header) { ?>
+        <p><?php echo escape($intro); ?></p>
+    <?php }
 } else {
     include '../../include/login_background.php';
     ?>
     <div id="LoginHeader">
-        <img alt="" src="<?php echo get_header_image(); ?>" class="LoginHeaderImg">
+        <?php render_header_logo('', 'LoginHeaderImg'); ?>
     </div>
+    <?php if (!hook('replaceuserpreferencesheader')) { ?>
+        <h1><?php echo escape($title); ?></h1>
+    <?php } ?>
+    <p><?php echo escape($intro); ?></p>
     <?php
 }
 
 if ($userpassword == "b58d18f375f68d13587ce8a520a87919") {
-    ?><div class="FormError" style="margin:0;"><?php echo escape($lang['secureyouradminaccount']);?></div><p></p><?php
+    ?><div class="FormError" style="margin:0;"><?php echo escape($lang['secureyouradminaccount']); ?></div><?php
 }
 
-if (!hook("replaceuserpreferencesheader")) { ?>
-    <p>
-    <h1><?php echo escape(empty($last_active) ? $lang["newpassword"] : $lang["changeyourpassword"]); ?></h1>
-    <?php
-}
-
-if ($password_reset_mode && empty($last_active)) {
-    // The user is a new account setting a password for the first time
-    echo escape(text("introtext_new"));
-} else {
-    echo escape(text("introtext"));
-} ?>
-</p>
-
-<?php if (getval("expired", "") != "") {
+if (getval("expired", "") != "") {
     ?><div class="FormError">!! <?php echo escape($lang["password_expired"]); ?> !!</div><?php
 } ?>
 
@@ -136,7 +137,7 @@ if ($password_reset_mode && empty($last_active)) {
         hook('additionaluserpreferences');
         ?>
         <div class="Question">
-            <label for="password"><?php echo escape($lang["currentpassword"]); ?></label>
+            <label for="currentpassword"><?php echo escape($lang["currentpassword"]); ?></label>
             <input
                 type="password"
                 class="stdwidth"
@@ -197,7 +198,6 @@ if (!$password_reset_mode) {
 }
 
 if ($is_authenticated_ctx) {
-    // Close BasicsBox container
     ?></div><?php
 }
 include "../../include/footer.php";

@@ -41,6 +41,8 @@ final class LocalTestServer
             ['RS_TEST_MODE' => '1', 'RS_BROWSER_SERVER_TOKEN' => $token]
         );
         $this->process->setTimeout(null);
+        // The server writes an access log for every request. Its background process has no log reader.
+        $this->process->disableOutput();
         $this->process->start();
 
         $deadline = microtime(true) + 5;

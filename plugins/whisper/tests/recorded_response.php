@@ -9,9 +9,10 @@ use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
  *
  * @param int $ref Resource fixture containing audio.
  * @param IntegrationFixtures $fixtures Registers cleanup of the command and temporary recogniser output.
+ * @param callable|null $process Invokes the desired worker entry point while the recorded recogniser is on PATH.
  * @return bool Whether the worker processed the resource.
  */
-function process_recorded_whisper_response(int $ref, IntegrationFixtures $fixtures): bool
+function process_recorded_whisper_response(int $ref, IntegrationFixtures $fixtures, ?callable $process = null): bool
 {
     $resource = get_resource_data($ref);
     $source = get_resource_path($ref, true, '', false, $resource['file_extension']);
@@ -43,7 +44,7 @@ function process_recorded_whisper_response(int $ref, IntegrationFixtures $fixtur
     $path = getenv('PATH');
     try {
         putenv('PATH=' . $bin . PATH_SEPARATOR . $path);
-        return whisper_process($ref);
+        return $process === null ? whisper_process($ref) : $process();
     } finally {
         putenv('PATH=' . $path);
     }

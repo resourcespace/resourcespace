@@ -116,8 +116,8 @@ database/configuration/storage. The browser runner rejects parallel execution.
   private assets. Keep new fixtures small and add them with `svn add`.
 
 Use `setTestConfiguration()` for configuration loaded by subsequent browser
-requests. It appends PHP to the marked block in `include/config.test.php`;
-`setTestConfiguration('')` clears that block. Use literal PHP/nowdoc strings so
+requests. It appends PHP to an SVN-ignored file in `tests/.runtime/`.
+`setTestConfiguration('')` clears the overrides. Use literal PHP/nowdoc strings so
 the test process does not interpolate configuration variable names:
 
 ```php
@@ -129,8 +129,8 @@ afterAll(fn () => setTestConfiguration(''));
 ```
 
 Clear per-test overrides in per-test teardown when they are not intended for the
-whole file. Account for file-level overrides before clearing the shared block.
-Writing the block does not reload globals in the already booted test process;
+whole file. Account for file-level overrides before clearing the shared overrides.
+Writing the file does not reload globals in the already booted test process;
 for an integration test, explicitly set and restore the relevant runtime globals
 when appropriate. Never edit `include/config.php`. Do not leave test overrides or
 generated runtime files in the final diff.
@@ -200,6 +200,9 @@ Scope UI assertions to the relevant resource/field. Pass dynamic PHP values to
 JavaScript through `encode_js_value()` rather than raw interpolation.
 
 ## Verification and handoff
+
+When adding a feature or changing a workflow, add or update the Pest assertions
+for the affected behaviour. Run those tests as part of verifying the change.
 
 Run syntax checks for changed PHP and the focused suite through its appropriate
 runner. Broaden coverage when the change affects shared helpers or several

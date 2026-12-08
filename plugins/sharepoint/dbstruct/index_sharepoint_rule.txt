@@ -1,0 +1,2 @@
+sharepoint_rule,1,due,1,enabled,A,0,,,,BTREE,,
+sharepoint_rule,1,due,2,next_run,A,0,,,,BTREE,,

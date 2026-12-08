@@ -47,11 +47,13 @@ if (!isset($error) && $export != "" && enforcePostRequest(false)) {
 include '../../include/header.php';
 
 ?>
-<div class="BasicsBox">
-    <p>
-        <a href="<?php echo $baseurl_short; ?>pages/admin/admin_home.php" onClick="return CentralSpaceLoad(this, true);"><?php echo LINK_CARET_BACK ?><?php echo escape($lang['back']); ?></a>
-    </p>
-    <h1><?php echo escape($lang['exportdata']); ?></h1>
+<?php
+render_admin_page_header($lang['exportdata'], [
+    ['title' => $lang['systemsetup'], 'href' => $baseurl_short . 'pages/admin/admin_home.php'],
+    ['title' => $lang['exportdata'], 'help' => 'admin/download-config'],
+], description: $lang['exportdata-instructions'], formatted_description: true);
+?>
+<div class="main-content BasicsBox">
     <?php
     if (isset($error)) {
         echo "<div class=\"FormError\">" . $lang["error"] . ":&nbsp;" . escape($error) . "</div>";
@@ -59,8 +61,6 @@ include '../../include/header.php';
         echo "<div class=\"PageInformal\">" . escape($message) . "</div>";
     }
     ?>
-    <p><?php echo strip_tags_and_attributes($lang['exportdata-instructions']);
-    render_help_link("admin/download-config");?></p>
     
     <form method="post" action="<?php echo $baseurl_short?>pages/admin/admin_download_config.php" onSubmit="return CentralSpacePost(this,true);">
         <input type="hidden" name="export" value="true" />

@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'Procesarea metadatelor OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'Adaugă metadate generate prin transmiterea datelor existente sau a unei imagini de previzualizare a resursei către API-ul OpenAI (sau compatibil, cum ar fi Ollama) cu un prompt personalizabil. Consultă <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>documentația OpenAI</a> pentru informații mai detaliate.';
 $lang["property-openai_gpt_prompt"] = 'Solicitare procesare AI';
 $lang["property-openai_gpt_input_field"] = 'Procesare AI Input';
-$lang["openai_gpt_model"] = 'Model OpenAI de utilizat (de ex. \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'Model OpenAI de utilizat (de ex. \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Procesează câmpurile AI existente';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Vă rugăm să traduceți: Endpointul Ollama de util
 
 $lang['openai_gpt_image_search'] = 'Folosește căutarea avansată de imagini OpenAI';
 $lang['openai_gpt_image_search_help'] = 'Când intrarea pentru procesarea AI este imaginea de previzualizare, OpenAI caută pe web imagini potrivite. Aceste potriviri oferă context care ajută la identificarea mai precisă a locurilor, reperelor și produselor specifice. Un proces offline completează acest câmp după încărcare, astfel metadatele nu vor apărea imediat. Procesarea necesită coada de sarcini offline și lucrătorul programat al acesteia.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Pentru OpenAI, [model] va fi utilizat deoarece modelul configurat este gol.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Modelul OpenAI configurat trebuie să fie text. Pentru OpenAI, [model] va fi utilizat până la corectare.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Pentru OpenAI, [model] va fi utilizat deoarece modelul configurat este învechit.';
+$lang['openai_gpt_model_invalid_override'] = 'Suprascrierea modelului OpenAI este invalidă sau goală și a fost ignorată. Pentru OpenAI, [model] va fi utilizat.';

@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'Importazione Utenti CSV';
 $lang["plugin-csv_user_import-desc"] = 'Fornisce la possibilità di importare un batch di utenti basato su un file CSV preformattato';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'Importazione Utenti CSV';
+
+$lang['csv_user_import_repeated_identity'] = 'La riga [line] ripete il valore di [column] dalla riga [first].';

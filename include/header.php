@@ -315,12 +315,11 @@ $page_title = get_page_title($pagename, pluginname());
                             ?> onclick="return CentralSpaceLoad(this, true);"<?php
                         }
                         ?>>
-                            <img src="<?php echo sanitise_url(get_header_image(false, true)); ?>" alt="<?php echo escape($applicationname . " - " . $homepage_name); ?>">
+                            <?php render_header_logo($applicationname . " - " . $homepage_name); ?>
                         </a>
                     </div>
 
                 <?php
-                $show_admin_menu = false;
                 if (
                     isset($username)
                     && !in_array($pagename, $not_authenticated_pages)
@@ -351,24 +350,26 @@ $page_title = get_page_title($pagename, pluginname());
                                 <?php
                             }
                         } else {
-                            $show_admin_menu = checkperm("t") && ($useracceptedterms == 1 || !$terms_login);
-                            if ($show_admin_menu) { ?>
-                                <a
-                                    id="admin-menu-toggle"
-                                    class="get-menu-content"
-                                    href="<?php echo $baseurl; ?>/pages/team/team_home.php"
-                                    aria-expanded="false"
-                                    aria-controls="admin-menu-panel"
-                                    aria-label="<?php echo escape($lang['teamcentre']); ?>"
-                                    title="<?php echo escape($lang['teamcentre']); ?>"
-                                >
-                                    <span class="wrap-icon" aria-hidden="true">
-                                        <?php
-                                        render_icon_wrapper_component(Icon::Settings);
-                                        ?>
-                                        <span class="AdminMenuCountPill Pill"></span>
-                                    </span>
-                                </a>
+                            if (checkperm('t') && ($useracceptedterms == 1 || !$terms_login)) { ?>
+                                <div class="menu admin-menu" data-menu>
+                                    <a
+                                        id="admin-menu-toggle"
+                                        class="get-menu-content" data-menu-trigger
+                                        href="<?php echo $baseurl; ?>/pages/team/team_home.php"
+                                        aria-expanded="false"
+                                        aria-controls="admin-menu-panel"
+                                        aria-label="<?php echo escape($lang['teamcentre']); ?>"
+                                        title="<?php echo escape($lang['teamcentre']); ?>"
+                                    >
+                                        <span class="wrap-icon" aria-hidden="true">
+                                            <?php
+                                            render_icon_wrapper_component(Icon::Settings);
+                                            ?>
+                                            <span class="AdminMenuCountPill Pill"></span>
+                                        </span>
+                                    </a>
+                                    <?php include __DIR__ . '/admin_megamenu.php'; ?>
+                                </div>
                                 <?php
                             }
                             ?>
@@ -429,10 +430,6 @@ $page_title = get_page_title($pagename, pluginname());
                 <?php } ?>
                 </div>
 
-
-                <?php if ($show_admin_menu) { ?>
-                    <?php include __DIR__ . "/admin_megamenu.php"; ?>
-                <?php } ?>
 
                 <div id="search-panel-background" style="display: none;"></div>
             </header>
@@ -512,11 +509,7 @@ if (!$disable_geocoding) {
         });
 
         <?php if (isset($user_pref_appearance) && $user_pref_appearance == "device" && !$ajax) { ?>
-            // Run on page load if using device default for appearance
-            updateHeaderImage();
-
-            // Listen for changes to colour scheme
-            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateHeaderImage);
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setThemePreference);
         <?php } ?>
     });
 </script>

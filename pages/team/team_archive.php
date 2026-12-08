@@ -7,32 +7,27 @@ if (!checkperm("i")) {
 }
 
 include "../../include/header.php";
+
+$links_trail = array(
+    array(
+        'title' => $lang["teamcentre"],
+        'href'  => $baseurl_short . "pages/team/team_home.php"
+    ),
+    array(
+        'title' => $lang["managearchiveresources"],
+        'help'  => "resourceadmin/archives"
+    )
+);
+render_admin_page_header($lang['managearchiveresources'], $links_trail, description: text('introtext'));
 ?>
-
-<div class="BasicsBox"> 
-    <h1><?php echo escape($lang["managearchiveresources"]); ?></h1>
-    <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["teamcentre"],
-            'href'  => $baseurl_short . "pages/team/team_home.php"
-        ),
-        array(
-            'title' => $lang["managearchiveresources"],
-            'help'  => "resourceadmin/archives"
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
-    ?>
+<div class="main-content">
   
-    <p><?php echo escape(text("introtext")); ?></p>
 
     <div class="VerticalNav">
         <ul>
             <li>
                 <a href="<?php echo $baseurl_short?>pages/edit.php?ref=-<?php echo (int) $userref?>&single=true&status=2" onClick="return CentralSpaceLoad(this,true);">
-                    <?php echo LINK_CARET . escape($lang["newarchiveresource"]); ?>
+                    <?php echo LINK_PLUS_CIRCLE . escape($lang["newarchiveresource"]); ?>
                 </a>
             </li>
             <li>

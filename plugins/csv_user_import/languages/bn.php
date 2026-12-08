@@ -18,3 +18,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'CSV ব্যবহার
 
 $lang['plugin-csv_user_import-title'] = 'CSV ব্যবহারকারী আমদানি';
 $lang['plugin-csv_user_import-desc'] = 'পূর্ব-ফরম্যাট করা CSV ফাইলের ভিত্তিতে ব্যবহারকারীদের একটি ব্যাচ আমদানি করার ক্ষমতা প্রদান করে';
+
+$lang['csv_user_import_repeated_identity'] = 'লাইন [line] লাইন [first] থেকে [column] পুনরাবৃত্তি করে।';

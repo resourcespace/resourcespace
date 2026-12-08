@@ -69,3 +69,69 @@ it('extracts legible text into the configured field and honours the extension fi
         $fixtures->cleanUp();
     }
 });
+
+it('recognises both pages of a scanned PDF through the ordinary upload and preview hooks', function (): void {
+    if (!(new ExecutableFinder())->find('tesseract') || !get_utility_path('ghostscript') || !get_utility_path('im-convert')) {
+        $this->markTestSkipped('Scanned PDF recognition requires Tesseract, Ghostscript and ImageMagick.');
+    }
+    require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
+    $fixtures = new IntegrationFixtures([
+        'plugins', 'hook_cache', 'lang', 'tesseract_field', 'tesseract_extensions', 'pdf_pages',
+        'enable_thumbnail_creation_on_upload', 'upload_then_process', 'offline_job_queue',
+        'non_image_types_generate_preview_only', 'dUseCIEColor',
+    ]);
+    try {
+        $directory = $fixtures->temporaryFilestore();
+        $fixtures->plugin('tesseract');
+        CheckDBStruct(dirname(__DIR__, 2) . '/dbstruct');
+        register_plugin_language('tesseract');
+        register_plugin('tesseract');
+        if (!in_array('tesseract', $GLOBALS['plugins'], true)) {
+            $GLOBALS['plugins'][] = 'tesseract';
+        }
+        $GLOBALS['hook_cache'] = [];
+        $field = $fixtures->field('OCR ' . generateRandomTestID(12));
+        $GLOBALS['tesseract_field'] = $field;
+        $GLOBALS['tesseract_extensions'] = 'pdf';
+        $GLOBALS['pdf_pages'] = 2;
+        $GLOBALS['enable_thumbnail_creation_on_upload'] = true;
+        $GLOBALS['offline_job_queue'] = false;
+        $GLOBALS['upload_then_process'] = false;
+        $GLOBALS['non_image_types_generate_preview_only'] = false;
+
+        // Embed raster pages only, so indexed PDF text cannot satisfy the OCR assertion.
+        $pdf = new TCPDF('L', 'mm', [180, 60]);
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(false);
+        $pdf->SetAutoPageBreak(false);
+        $labels = ['Catalogue cover', 'Archive index'];
+        foreach ($labels as $page => $label) {
+            $raster = imagecreatetruecolor(900, 260);
+            imagefill($raster, 0, 0, imagecolorallocate($raster, 255, 255, 255));
+            imagettftext(
+                $raster,
+                48,
+                0,
+                60,
+                150,
+                imagecolorallocate($raster, 0, 0, 0),
+                RESOURCESPACE_BASE_PATH . '/gfx/fonts/vera.ttf',
+                $label
+            );
+            $path = $directory . '/scan-' . $page . '.png';
+            expect(imagepng($raster, $path))->toBeTrue();
+            $pdf->AddPage();
+            $pdf->Image($path, 5, 5, 165, 48);
+        }
+        $source = $directory . '/scanned-document.pdf';
+        $pdf->Output($source, 'F');
+        $ref = $fixtures->resource(2, 0);
+        expect(upload_file($ref, no_exif: true, file_path: $source, deletesource: false))->toBeTrue();
+        expect(get_resource_path($ref, true, 'scr', false, 'jpg', page: 2))->toBeFile();
+        $text = preg_replace('/\s+/', ' ', trim((string) get_data_by_field($ref, $field)));
+        expect($text)->toBe(implode(' ', $labels))
+            ->and((int) ps_value('SELECT tesseract_processed AS value FROM resource WHERE ref = ?', ['i', $ref], 0))->toBe(1);
+    } finally {
+        $fixtures->cleanUp();
+    }
+});

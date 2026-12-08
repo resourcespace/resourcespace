@@ -179,4 +179,19 @@ it('serves the configured IIIF version with public metadata and an image deliver
     $image = $server->request(parse_url($thumb, PHP_URL_PATH));
     expect($image['status'])->toBe(200)->and($image['headers']['content-type'])->toStartWith('image/jpeg');
     expect(array_slice(getimagesizefromstring($image['body']), 0, 2))->toBe([20, 10]);
+    $painting = $v2
+        ? $json['sequences'][0]['canvases'][0]['images'][0]['resource']
+        : $json['items'][0]['items'][0]['items'][0]['body'];
+    $image_url = $painting[$v2 ? '@id' : 'id'];
+    expect($image_url)->toBe($server->url . '/iiif/image/' . $resource . '/full/max/0/default.jpg');
+    $image_path = parse_url($image_url, PHP_URL_PATH);
+    $full = $server->request($image_path);
+    expect($full['status'])->toBe(200)->and(hash('sha256', $full['body']))
+        ->toBe(hash_file('sha256', get_resource_path($resource, true, '', false, 'jpg')));
+
+    // A server capped at the preview width must serve that derivative from the same advertised link.
+    $server->configure(['iiif_max_width' => 30, 'iiif_max_height' => 10]);
+    $limited = $server->request($image_path);
+    expect($limited['status'])->toBe(200)->and(hash('sha256', $limited['body']))
+        ->toBe(hash_file('sha256', get_resource_path($resource, true, 'pre', false, 'jpg')));
 })->with(['Presentation 2' => '2', 'Presentation 3' => '3.0']);

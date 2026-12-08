@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 
 $fixtures = null;
@@ -56,4 +57,57 @@ it('applies staged hits to the resource hit count', function () use (&$fixtures)
     copy_hitcount_to_live();
 
     expect((int) get_resource_data($resource, false)['hit_count'])->toBe(2);
+});
+
+it('creates a fileless record from the resource administration menu', function () use (&$fixtures): void {
+    $user = $fixtures->user('recordcreator' . generateRandomTestID(10), 3);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'edit_autosave' => false]);
+    $headers = $server->signInFixtureUser($user);
+    $menu = $server->request('/pages/team/team_resource.php', headers: $headers);
+    $document = new DOMDocument();
+    $document->loadHTML($menu['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $link = (new DOMXPath($document))->evaluate('string(//a[contains(@href,"recordonly=true")]/@href)');
+    expect($menu['status'])->toBe(200)->and($link)->toContain('noupload=true');
+    $page = $server->request($link, headers: $headers);
+    $fixtures->trackResource(-$user);
+    $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $form = '//form[@id="mainform"]';
+    $action = (new DOMXPath($document))->evaluate('string(' . $form . '/@action)');
+    $fields = LocalTestServer::hiddenFields($page['body'], $form);
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier'])->and($action)->toContain('recordonly=true');
+    $xpath = new DOMXPath($document);
+    foreach ($xpath->query($form . '//select[@name and not(@disabled)]') as $select) {
+        $option = $xpath->query('option[@selected] | optgroup/option[@selected]', $select)->item(0)
+            ?? $xpath->query('option | optgroup/option', $select)->item(0);
+        if ($option instanceof DOMElement && !$select->hasAttribute('multiple')) {
+            $fields[$select->getAttribute('name')] = $option->getAttribute('value');
+        }
+    }
+    $title = 'Fileless record ' . generateRandomTestID(10);
+    $saved = $server->request($action, array_replace($fields, [
+        'field_' . $GLOBALS['view_title_field'] => $title, 'save' => $GLOBALS['lang']['save'],
+    ]), $headers);
+    $refs = ps_array('SELECT ref AS value FROM resource WHERE created_by = ? AND ref > 0', ['i', $user]);
+    foreach ($refs as $ref) {
+        $fixtures->trackResource((int) $ref);
+    }
+    $result = json_decode($saved['body'], true);
+    if (!isset($result['redirecturl'])) {
+        $document->loadHTML($saved['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $errors = (new DOMXPath($document))->evaluate('string(//*[contains(@class,"FieldSaveError")])');
+        expect(isset($result['redirecturl']))->toBeTrue('Record save returned HTTP ' . $saved['status'] . '. ' . trim($errors));
+    }
+    expect($refs)->toHaveCount(1);
+    $ref = (int) $refs[0];
+    expect($saved['status'])->toBe(200)->and((int) get_resource_data($ref)['no_file'])->toBe(1);
+    $route = parse_url($result['redirecturl']);
+    parse_str($route['query'], $parameters);
+    expect($route['path'])->toEndWith('/pages/view.php')->and((int) $parameters['ref'])->toBe($ref);
+    $view = $server->request($route['path'] . '?' . $route['query'], headers: $headers);
+    $record = get_resource_data($ref, false);
+    expect($view['status'])->toBe(200)->and($view['body'])->toContain($title)
+        ->and((int) $record['has_image'])->toBe(RESOURCE_PREVIEWS_NONE)
+        ->and(get_resource_path($ref, true, '', false, (string) $record['file_extension']))->not->toBeFile();
 });

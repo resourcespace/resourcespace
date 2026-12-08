@@ -1355,7 +1355,7 @@ function get_active_users()
     }
 
     # Returns a list of all active users, i.e. users still logged on with a last-active time within the last 2 hours.
-    return ps_query("SELECT u.ref, u.username, round((unix_timestamp(now()) - unix_timestamp(u.last_active)) / 60, 0) t 
+    return ps_query("SELECT u.ref, u.username, u.profile_image, round((unix_timestamp(now()) - unix_timestamp(u.last_active)) / 60, 0) t
                     from user u left outer join usergroup g on u.usergroup = g.ref 
                     $sql order by t;", $sql_params);
 }
@@ -1456,7 +1456,7 @@ function make_password()
  */
 function bulk_mail($userlist, $subject, $text, $html = false, $message_type = MESSAGE_ENUM_NOTIFICATION_TYPE_EMAIL, $url = "")
 {
-    global $email_from,$lang,$applicationname;
+    global $email_from, $lang, $applicationname, $userref;
 
     # Attempt to resolve all users in the string $userlist to user references.
     if (trim($userlist) == "") {
@@ -1496,7 +1496,7 @@ function bulk_mail($userlist, $subject, $text, $html = false, $message_type = ME
             # strip the tags out
             $body = strip_tags($body);
         }
-        message_add($user_refs, $body, $url, null, $message_type);
+        message_add($user_refs, $body, $url, $userref, $message_type);
     }
 
     # Return an empty string (all OK).
@@ -2208,6 +2208,29 @@ function open_access_to_group($group, $resource, $expires)
 }
 
 /**
+ * Get the groups the current user can select as internal share or message recipients.
+ * Approval mappings extend the normal parent, own and immediate child group scope.
+ *
+ * @return list<int>|null Permitted group references, or null when recipients are unrestricted.
+ */
+function get_share_recipient_usergroups(): ?array
+{
+    if (!checkperm('E')) {
+        return null;
+    }
+    global $usergroup, $usergroupparent;
+
+    $children = ps_array('SELECT ref AS value FROM usergroup WHERE parent = ?', ['i', $usergroup], 'usergroup');
+    $groups = array_merge(
+        [$usergroup, $usergroupparent],
+        $children,
+        get_approver_usergroups($usergroup),
+        get_usergroup_approvers($usergroup)
+    );
+    return array_values(array_unique(array_filter(array_map('intval', $groups))));
+}
+
+/**
  * Grants open access to the user list for the specified resource.
  *
  * @param  string $userlist
@@ -2219,23 +2242,28 @@ function resolve_open_access($userlist, $resource, $expires)
 {
     global $open_internal_access,$lang;
 
+    $allowed_groups = get_share_recipient_usergroups();
     $groupids = resolve_userlist_groups_smart($userlist);
     debug("smart_groups: list=" . $groupids);
     if ($groupids != '') {
         $groupids = explode(",", $groupids);
         foreach ($groupids as $group) {
-            open_access_to_group($group, $resource, $expires);
+            if ($allowed_groups === null || in_array((int) $group, $allowed_groups, true)) {
+                open_access_to_group($group, $resource, $expires);
+            }
         }
         $userlist = remove_groups_smart_from_userlist($userlist);
     }
     if ($userlist != '') {
         $userlist_array = explode(",", $userlist);
         debug("smart_groups: userlist=" . $userlist);
-        foreach ($userlist_array as $option) {
-            #user
-            $userid = ps_value("select ref value from user where username=?", array("s",$option), "");
-            if ($userid != "") {
-                open_access_to_user($userid, $resource, $expires);
+        $users = ps_query(
+            'SELECT ref, usergroup FROM user WHERE username IN (' . ps_param_insert(count($userlist_array)) . ')',
+            ps_param_fill($userlist_array, 's')
+        );
+        foreach ($users as $user) {
+            if ($allowed_groups === null || in_array((int) $user['usergroup'], $allowed_groups, true)) {
+                open_access_to_user($user['ref'], $resource, $expires);
             }
         }
     }
@@ -2280,9 +2308,10 @@ function resolve_user_emails($user_list)
     global $lang, $user_select_internal;
 
     $emails_key_required = array();
+    $allowed_groups = get_share_recipient_usergroups();
 
     foreach ($user_list as $user) {
-        $email_details = ps_query("SELECT ref, email, approved, account_expires FROM user WHERE username = ?", ['s', $user]);
+        $email_details = ps_query("SELECT ref, email, approved, account_expires, usergroup FROM user WHERE username = ?", ['s', $user]);
         if (
             isset($email_details[0])
             && !(is_null($email_details[0]['account_expires']) || trim($email_details[0]['account_expires']) === '')
@@ -2303,6 +2332,10 @@ function resolve_user_emails($user_list)
             $emails_key_required['emails'][]       = $user;
             $emails_key_required['key_required'][] = true;
 
+            continue;
+        }
+
+        if ($allowed_groups !== null && !in_array((int) $email_details[0]['usergroup'], $allowed_groups, true)) {
             continue;
         }
 

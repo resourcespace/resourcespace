@@ -1,0 +1,8 @@
+sharepoint_map,0,rule_item,1,rule_id,A,0,,,,BTREE,,
+sharepoint_map,0,rule_item,2,item_id,A,0,,,,BTREE,,
+sharepoint_map,0,rule_resource,1,rule_id,A,0,,,,BTREE,,
+sharepoint_map,0,rule_resource,2,resource,A,0,,,,BTREE,,
+sharepoint_map,1,item_owner,1,item_id,A,0,,,,BTREE,,
+sharepoint_map,1,item_owner,2,rule_id,A,0,,,,BTREE,,
+sharepoint_map,1,rule_checkpoint,1,rule_id,A,0,,,,BTREE,,
+sharepoint_map,1,rule_checkpoint,2,ref,A,0,,,,BTREE,,

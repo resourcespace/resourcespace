@@ -5,8 +5,9 @@ declare(strict_types=1);
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestScript;
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
+use Montala\ResourceSpace\Tests\Support\QueuedPluginJob;
 
-it('detects faces then tags only resources in the selected collection', function (): void {
+it('detects faces then tags only resources in the selected collection', function (bool $queued): void {
     $fixtures = new IntegrationFixtures();
     try {
         $fixtures->plugin('faces');
@@ -55,14 +56,40 @@ it('detects faces then tags only resources in the selected collection', function
             'faces_confidence_threshold' => 0.7, 'faces_tag_threshold' => 0.5,
             'userref' => $GLOBALS['userref'], 'userpermissions' => $GLOBALS['userpermissions'],
         ];
-        LocalTestScript::run('plugins/faces/scripts/faces_detect.php', $settings);
+        if ($queued) {
+            $jobs = new QueuedPluginJob($fixtures, $server);
+            $line = 'Detecting faces for resource #' . $refs[1];
+            $log = $jobs->run('faces', 'faces_detect', [], $settings, $line, static fn () => ps_query(
+                'SELECT ref FROM resource WHERE ref = ? FOR UPDATE',
+                ['i', $refs[1]]
+            ));
+            expect($log)->toContain('[PROGRESS] 100%', '....completed')->not->toContain('[ERROR]');
+        } else {
+            LocalTestScript::run('plugins/faces/scripts/faces_detect.php', $settings);
+        }
         $tag = static fn (int $ref): array => ps_query('SELECT node FROM resource_face WHERE resource = ?', ['i', $ref]);
         expect($tag($refs[0]))->toBe([['node' => null]])->and($tag($refs[1]))->toBe([['node' => null]]);
-        LocalTestScript::run('plugins/faces/scripts/faces_tag.php', $settings, ['-c' . $collection]);
+        if ($queued) {
+            $log = $jobs->run(
+                'faces',
+                'faces_tag',
+                ['collection_refs' => (string) $collection],
+                $settings,
+                'Tagging faces for resource #' . $refs[0],
+                static fn () => ps_query(
+                    'SELECT ref FROM resource_face WHERE resource = ? FOR UPDATE',
+                    ['i', $refs[0]]
+                )
+            );
+            expect($log)->toContain('[PROGRESS] 100%', '....completed')
+                ->not->toContain('[ERROR]', 'resource #' . $refs[1]);
+        } else {
+            LocalTestScript::run('plugins/faces/scripts/faces_tag.php', $settings, ['-c' . $collection]);
+        }
         expect((int) $tag($refs[0])[0]['node'])->toBe($node)->and($tag($refs[1]))->toBe([['node' => null]])
             ->and(array_map('intval', get_resource_nodes($refs[0], $field)))->toBe([$node])
             ->and(get_resource_nodes($refs[1], $field))->toBeEmpty();
     } finally {
         $fixtures->cleanUp();
     }
-});
+})->with(['standalone commands' => false, 'user-triggered jobs' => true]);

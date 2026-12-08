@@ -2356,7 +2356,6 @@ $lang['report_average'] = 'දෛනික සාමාන්‍යය';
 $lang['report_maximum'] = 'උපරිමය';
 $lang['report_name'] = 'වාර්තා නම';
 $lang['report_please_enter_name'] = 'මෙම වාර්තාව සුරැකීමට වාර්තා නමක් ඇතුළත් කරන්න.';
-$lang['report_create_new'] = 'නව වාර්තාවක් සාදන්න.';
 $lang['report_filter_to_collection'] = 'සංග්‍රහයක ඇති සම්පත් පමණක් ඇතුළත් කරන්න';
 $lang['report_all_resources'] = '(සංග්‍රහ පෙරහන් කිරීමක් නැත)';
 $lang['report_no_matching_activity_types'] = 'තෝරාගත් ක්‍රියාකාරකම් වර්ගය සංග්‍රහ පෙරහන් කිරීමට සුදුසු නොවේ. කරුණාකර වෙනත් ක්‍රියාකාරකම් වර්ගයක් තෝරන්න හෝ සංග්‍රහය ඉවත් කරන්න.';
@@ -3723,7 +3722,6 @@ $lang['checknow'] = 'දැන් පරීක්ෂා කරන්න';
 $lang['columnheader-enabled'] = 'සක්‍රීයයි';
 $lang['columnheader-last-found'] = 'අවසන් වතාවට හමුවූයේ';
 $lang['search_notifications_watched_searches-tooltip'] = 'ඔබගේ සුරක්ෂිත සෙවීම් පාලනය කරන්න';
-$lang['search_notifications_introtext'] = 'ඔබගේ සුරක්ෂිත සෙවීම් පාලනය කිරීමට මෙම පිටුව භාවිතා කරන්න.<br /><br />පරිපාලකවරුන්ට සියලු පරිශීලකයින් සඳහා නිරීක්ෂණය කරන ලද සෙවීම් පාලනය කළ හැක.';
 
 $lang['logconfirmrevert'] = 'ඔබට මෙම වෙනස ආපසු හැරීමට අවශ්‍යද?';
 $lang['revertingwillapply'] = 'ආපසු හැරීමෙන් මෙම වෙනස ක්‍රියාත්මක වේ:';
@@ -3949,3 +3947,53 @@ $lang['contact_sheet_force_watermarks'] = 'දෘශ්‍ය පත්‍රි
 $lang['contact_sheet_force_watermark_option'] = 'පරිශීලකයින්ට වතුර ලකුණු ඇති පෙරදසුනක් ඉල්ලීමට අවසර දෙන්න';
 $lang['search_all_settings'] = 'සියලු සැකසුම් සෙවීම';
 $lang['manage_workflow_states_and_actions'] = 'වැඩපිළිවෙළ තත්ත්ව සහ ක්‍රියා කළමනාකරණය';
+
+$lang['select_user_suggestion'] = 'ආරෝපණයන්ගෙන් පරිශීලකයෙකු තෝරන්න.';
+$lang['addresource-tooltip'] = 'ගොනුවක් උඩුගත කිරීමකින් තොරව එහි මූලාශ්‍ර දත්ත ඇතුළත් කර සම්පත් වාර්තාවක් ආරම්භ කරන්න.';
+$lang['addresourcebatchbrowser-tooltip'] = 'ඔබගේ උපාංගයෙන් ගොනු තෝරා නව සම්පත් ලෙස උඩුගත කරන්න.';
+$lang['replaceresourcebatch-tooltip'] = 'පවතින සම්පත් කිහිපයකට වෙනස් කරන ගොනු එක්වර උඩුගත කරන්න.';
+$lang['copyresource-tooltip'] = 'ඒ වාර්තාවේ පිටපතක් සාදීමට සම්පත් හැඳුනුම් අංකයක් ඇතුළත් කරන්න.';
+$lang['viewuserpendingsubmission-tooltip'] = 'පරිශීලකයන් ආරම්භ කර ඇති නමුත් ඉදිරිපත් කර නොමැති දායකතා සොයන්න.';
+$lang['viewuserpending-tooltip'] = 'සමාලෝචනය සඳහා බලා සිටින ඉදිරිපත් කළ දායකතා සොයන්න.';
+$lang['viewcontributedps-tooltip'] = 'ඉදිරිපත් කිරීමට පෙර අවසන් කිරීමට ඔබේම කෙටුම්පත් වෙත ආපසු යන්න.';
+$lang['viewdeletedresources-tooltip'] = 'මකා දැමූ තත්වයට ගෙනයාමට ලක්වූ සම්පත් සොයන්න.';
+$lang['viewduplicates-tooltip'] = 'මුල් ගොනු සමාන පරීක්ෂණ සාරාංශ ඇති සම්පත් සොයන්න.';
+$lang['viewuncollectedresources-tooltip'] = 'කිසිදු සංග්‍රහයකට අයත් නොවන සම්පත් සොයන්න.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'මුල් ගොනු ගොනුගොඩ තැන්පතුවෙන් පිටත ගබඩා කර ඇති සම්පත් සොයන්න.';
+$lang['managearchiveresources-tooltip'] = 'සංග්‍රහය සෙවීම, වාර්තාවක් එක් කිරීම හෝ සංග්‍රහයට බලාපොරොත්තු වන සම්පත් සමාලෝචනය කරන්න.';
+$lang['managerelatedkeywords-tooltip'] = 'සම්බන්ධිත පද සම්බන්ධ කර පරිශීලකයින්ට සෙවීමේදී සොයා ගැනීමට හැකිවන්න.';
+$lang['no_requests_to_display'] = 'පෙන්වීමට ඉල්ලීම් නොමැත';
+$lang['new_job'] = 'නව රැකියාව';
+
+$lang['contribution_status-2_description'] = 'ඉදිරිපත් කිරීමට සූදානම් කිරීමට ඔබට අවසන් කළ හැකි උඩුගත කිරීම් සොයන්න.';
+$lang['contribution_status-1_description'] = 'ඔබගේ ඉදිරිපත් කිරීම් අතර සමාලෝචනය සඳහා බලාපොරොත්තු වනවාදැයි පරීක්ෂා කරන්න.';
+$lang['contribution_status0_description'] = 'ඔබ දායක වූ සහ දැන් සක්‍රීය වන සම්පත් සෙවීම.';
+$lang['contribution_status1_description'] = 'සංග්‍රහයට යැවීමට බලාපොරොත්තු වන ඔබගේ දායකත්වයන් බලන්න.';
+
+$lang['contribution_status2_description'] = 'ඔබගේ සංග්‍රහයට මාරු කරන ලද දායකතා සොයන්න.';
+$lang['contribution_status3_description'] = 'ඔබගේ මකා දමන ලද දායකතා බලන්න.';
+$lang['contribution_status_description'] = '"%workflow_state_name" තත්ත්වයේ පවතින ඔබ දායක වූ සම්පත් සොයන්න.';
+$lang['transform_tool_crop'] = 'කපන්න';
+$lang['transform_tool_rotate'] = 'ආවර්තනය කරන්න';
+$lang['transform_tool_flip_horizontal'] = 'අඩි අසලින් හැරවන්න';
+$lang['transform_tool_flip_vertical'] = 'ඇල අසලින් හැරවන්න';
+$lang['transform_tool_adjustments'] = 'සංශෝධන';
+
+$lang['contactsheetintrotext_no_preview'] = 'ඔබගේ සම්බන්ධතා පත්‍රිකාව සඳහා සැකසුම් තෝරා, පසුව "තනන්න" තෝරා PDF බාගත කරන්න.';
+$lang['search_notifications_introtext'] = 'ඔබගේ සුරක්ෂිත සෙවීම් පාලනය කිරීමට මෙම පිටුව භාවිතා කරන්න. පරිපාලකයින්ට සියලු පරිශීලකයින් සඳහා නිරීක්ෂණය කරන සෙවීම් පාලනය කළ හැක.';
+
+$lang['plugins-confirm-uninstall'] = 'ඔබට %plugin ප්ලගිනය ඉවත් කිරීමට අවශ්‍ය බවට විශ්වාසද?';
+
+$lang['new-item'] = 'නව';
+$lang['report_create_new'] = 'නව වාර්තාවක් සාදන්න';
+
+$lang['message_open_failed'] = 'පණිවිඩය විවෘත කළ නොහැක. කරුණාකර නැවත උත්සාහ කරන්න.';
+$lang['watched_search_most_recent'] = 'අලුත්ම සම්පත';
+$lang['watched_search_recent'] = 'අලුත් %d සම්පත්';
+$lang['watched_search_map_area'] = '%s අසළ සිතියමේ ප්‍රදේශය';
+$lang['watched_search_invalid_map_area'] = 'අවලංගු සිතියම් ප්‍රදේශය';
+$lang['watched_search_select_area'] = 'නව සිතියම් ප්‍රදේශයක් තෝරා, ඔබගේ වෙනස්කම් සුරකින්න.';
+$lang['watched_search_view_map'] = 'සිතියම මත බලන්න';
+$lang['watched_search_edit_map'] = 'නව සිතියම් ප්‍රදේශයක් තෝරන්න';
+$lang['watched_search_more'] = '+%d තවත්';
+$lang['watched_search_unavailable_filter'] = 'ලබා ගත නොහැකි පෙරහන්';

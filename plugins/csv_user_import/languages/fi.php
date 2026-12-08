@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'CSV-käyttäjätuonti';
 $lang["plugin-csv_user_import-desc"] = 'Mahdollistaa käyttäjäerän tuomisen ennalta muotoillun CSV-tiedoston perusteella';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Käyttäjän Tuonti';
+
+$lang['csv_user_import_repeated_identity'] = 'Rivi [line] toistaa sarakkeen [column] riviltä [first].';

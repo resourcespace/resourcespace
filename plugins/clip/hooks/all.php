@@ -4,6 +4,32 @@ use Montala\ResourceSpace\UserInterfaceComponents\Icon;
 
 include_once dirname(__FILE__, 2) . '/include/clip_functions.php';
 
+/**
+ * Describe a CLIP command in the watched searches list.
+ *
+ * @param string $command Leading special search term.
+ * @return string|null Translated plain text, or null for commands handled elsewhere.
+ */
+function HookClipAllWatchedsearchdescription(string $command): ?string
+{
+    global $lang;
+
+    if (preg_match('/^!(clipsimilar|clipspecific|clipduplicate)([0-9]+)$/D', $command, $parts)) {
+        $labels = [
+            'clipsimilar' => 'clip-visually-similar-images',
+            'clipspecific' => 'clip-search-upload-image',
+            'clipduplicate' => 'clip-duplicate-images',
+        ];
+        return $lang[$labels[$parts[1]]] . ' #' . $parts[2];
+    }
+
+    return match ($command) {
+        '!clipsearch' => $lang['clip-natural-language-search'],
+        '!clipduplicates' => $lang['clip-duplicate-images'],
+        default => null,
+    };
+}
+
 function HookClipAllAddspecialsearch($search, $select, $sql_join, $sql_filter)
 {
     global $clip_search_cutoff, $clip_similar_cutoff, $clip_duplicate_cutoff, $clip_results_limit_search, $clip_results_limit_similar, $clip_service_url, $clip_query_time, $clip_enable_full_duplicate_search;

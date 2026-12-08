@@ -512,7 +512,7 @@ if(!$editaccess)
             }
         }
 
-    if($editaccess && empty($propose_changes) && $changes_to_review_counter == 0)
+    if ($editaccess && $changes_to_review_counter === 0)
         {
         ?>
         <div id="message" class="Question ProposeChangesQuestion">

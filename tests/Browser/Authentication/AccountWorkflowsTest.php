@@ -80,13 +80,31 @@ test('changing group permissions hides the denied resource type and metadata fie
     $admin_browser = new BrowserPage($admin);
     $group_url = generateURL($this->browserUrl('/pages/admin/admin_group_management_edit.php'), ['ref' => $group]);
     $permissions_input = '#mainform textarea[name=permissions]';
-    $permissions = "s,g,e0,T2,f{$allowed},f{$readonly},F*,F-{$allowed}";
+    $permissions = 's,g,e0,T2,f*';
     $admin_browser->openAndWaitFor($group_url, $permissions_input);
     $admin->fill($permissions_input, $permissions);
     $admin->page()->locator('#mainform input[name=buttonsave]')->click(['noWaitAfter' => true]);
     $admin->page()->locator($permissions_input)->waitFor(['state' => 'detached']);
     clear_query_cache('usergroup');
     expect(get_usergroup($group)['permissions'])->toBe($permissions);
+
+    $permissions_url = generateURL($this->browserUrl('/pages/admin/admin_group_permissions.php'), ['ref' => $group]);
+    $checkbox = static fn (string $permission): string => '#permissions input[name="checked_' . base64_encode($permission) . '"]';
+    $admin_browser->openAndWaitFor($permissions_url, $checkbox('f*'))->startAjaxTracking();
+    foreach (['f*', 'F*'] as $wildcard) {
+        $admin->assertChecked($checkbox($wildcard))->uncheck($checkbox($wildcard));
+        $admin_browser->waitForAjax();
+        $admin->assertNotChecked($checkbox($wildcard));
+    }
+    foreach (['f' . $allowed, 'f' . $readonly, 'F-' . $allowed] as $permission) {
+        $admin->assertNotChecked($checkbox($permission))->check($checkbox($permission));
+        $admin_browser->waitForAjax();
+        $admin->assertChecked($checkbox($permission));
+    }
+    clear_query_cache('usergroup');
+    $saved = explode(',', get_usergroup($group)['permissions']);
+    expect($saved)->toContain('F*', 'f' . $allowed, 'f' . $readonly, 'F-' . $allowed)
+        ->not->toContain('f*')->not->toContain('f' . $field)->not->toContain('F-' . $readonly);
 
     $reader = $this->loginAs($username, $password);
     $browser = new BrowserPage($reader);

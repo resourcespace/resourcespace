@@ -21,3 +21,5 @@ $lang["format_chooser_blocked_inputs"] = '<p>مندرجہ ذیل فارمیٹس 
 $lang["format_chooser_blocked_outputs"] = '<p>مندرجہ ذیل فارمیٹس آؤٹ پٹ کے لیے معاونت یافتہ نہیں ہیں: %s</p>';
 $lang['plugin-format_chooser-title'] = 'فارمیٹ منتخب کنندہ';
 $lang['plugin-format_chooser-desc'] = 'فائلوں کو ڈاؤن لوڈ کرتے وقت مختلف فارمیٹس منتخب کرنے کی اجازت دیتا ہے جو فوری طور پر تیار کیے جاتے ہیں۔';
+
+$lang['format_chooser_profile_settings'] = 'براہ کرم رنگ پروفائل کی ترتیبات تبدیل کرنے کے لیے براہ راست config.php سے رجوع کریں۔';

@@ -9,7 +9,7 @@ require_once dirname(__DIR__, 2) . '/include/file_functions.php';
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures(['license_attach_upload', 'multiple', 'upload_review_mode', 'hook_return_value', 'resource', 'locked_fields']);
+    $fixtures = new IntegrationFixtures(['lang', 'license_attach_upload', 'multiple', 'upload_review_mode', 'hook_return_value', 'resource', 'locked_fields']);
     if (!is_plugin_activated('licensemanager')) {
         expect(activate_plugin('licensemanager'))->toBeTrue();
         $fixtures->onCleanup(static fn () => deactivate_plugin('licensemanager'));
@@ -21,6 +21,7 @@ afterEach(function () use (&$fixtures): void {
 });
 
 it('manages a licence and delivers its attachment through the plugin pages', function () use (&$fixtures): void {
+    register_plugin_language('licensemanager');
     $id = generateRandomTestID(12);
     $user = $fixtures->user('licenceoperator' . $id, 3);
     $session = generateSecureKey(32);
@@ -51,7 +52,19 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
     $collection = $fixtures->collection($user, 'Licence assets ' . $id);
     expect(add_resource_to_collection($resource, $collection))->toBeTrue()
         ->and(add_resource_to_collection($other, $collection))->toBeTrue();
-    [$create_page, $fields] = $form_submission('edit', ['ref' => 'new', 'resource' => $outside]);
+    $document = new DOMDocument();
+    $navigation = $server->request('/pages/team/team_home.php', headers: $headers);
+    $document->loadHTML($navigation['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $href = (new DOMXPath($document))->evaluate('string(//a[contains(@href,"licensemanager/pages/list.php")]/@href)');
+    expect($href)->toEndWith($base . 'list.php');
+    $list = $server->request(parse_url($href, PHP_URL_PATH), headers: $headers);
+    expect($list['status'])->toBe(200)->and($list['body'])->toContain('edit.php?ref=new');
+    $view = $server->request('/pages/view.php?ref=' . $outside, headers: $headers);
+    $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $href = (new DOMXPath($document))->evaluate('string(//a[contains(@href,"licensemanager/pages/edit.php?ref=new")]/@href)');
+    expect(parse_url($href, PHP_URL_PATH))->toBe($base . 'edit.php');
+    parse_str(parse_url($href, PHP_URL_QUERY), $params);
+    [$create_page, $fields] = $form_submission('edit', $params);
     expect($fields['resource'])->toBe((string) $outside);
     expect($create_page)->toContain('id="resources">' . $outside . '</textarea>');
 
@@ -89,7 +102,6 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
     expect($linked())->toBe([$outside]);
     require_once dirname(__DIR__, 2) . '/hooks/edit.php';
     require_once dirname(__DIR__, 2) . '/include/license_functions.php';
-    register_plugin_language('licensemanager');
     $GLOBALS['license_attach_upload'] = true;
     $GLOBALS['upload_review_mode'] = true;
     $GLOBALS['multiple'] = false;
@@ -115,7 +127,16 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
         ->and(hash('sha256', $download['body']))->toBe(hash_file('sha256', $source));
 
     foreach ([false, true] as $unlink) {
-        [, $batch] = $form_submission('batch', ['collection' => $collection] + ($unlink ? ['unlink' => 'true'] : []));
+        $menu = $server->request('/pages/ajax/load_actions.php?' . http_build_query([
+            'actiontype' => 'collection', 'ref' => $collection, 'page' => 'collections',
+        ]), headers: $headers);
+        $document->loadHTML($menu['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $label = $GLOBALS['lang'][$unlink ? 'unlinklicense' : 'linklicense'];
+        $href = (new DOMXPath($document))->evaluate('string(//option[normalize-space(.)="' . $label . '"]/@data-url)');
+        expect(parse_url($href, PHP_URL_PATH))->toBe($base . 'batch.php');
+        parse_str(parse_url($href, PHP_URL_QUERY), $params);
+        expect((int) $params['collection'])->toBe($collection)->and(!empty($params['unlink']))->toBe($unlink);
+        [, $batch] = $form_submission('batch', $params);
         $result = $server->request($base . 'batch.php', ['ref' => $ref] + $batch, $headers);
         expect($result['status'])->toBeIn([302, 303]);
         expect($linked())->toEqualCanonicalizing($unlink ? [$outside] : [$resource, $other, $outside]);

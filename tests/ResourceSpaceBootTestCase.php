@@ -18,6 +18,7 @@ abstract class ResourceSpaceBootTestCase extends TestCase
     {
         parent::setUp();
 
+        logTestStart($this);
         ResourceSpaceTestEnvironment::resetRuntimeState();
     }
 }

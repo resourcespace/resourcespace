@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'Обработка метаданных OpenAI/Olla
 $lang["openai_gpt_intro"] = 'Добавляет метаданные, сгенерированные путем передачи существующих данных или предварительного изображения ресурса в API OpenAI (или совместимый, такой как Ollama) с настраиваемым запросом. Обратитесь к <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>документации OpenAI</a> для получения более подробной информации.';
 $lang["property-openai_gpt_prompt"] = 'Запрос на обработку ИИ';
 $lang["property-openai_gpt_input_field"] = 'Обработка входных данных ИИ';
-$lang["openai_gpt_model"] = 'OpenAI модель для использования (например, \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI модель для использования (например, \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Обработать существующие поля ИИ';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Ollama конечная точка для испол
 
 $lang['openai_gpt_image_search'] = 'Использовать расширенный поиск изображений OpenAI';
 $lang['openai_gpt_image_search_help'] = 'Когда AI обрабатывает изображение предпросмотра, OpenAI ищет в интернете совпадающие изображения. Эти совпадения дают контекст, который помогает точнее определить конкретные места, достопримечательности и продукты. После загрузки поле заполняется офлайн-задачей, поэтому метаданные не появятся сразу. Обработка требует очереди офлайн-задач и её планировщика.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Для OpenAI будет использована модель [model], так как настроенная модель пуста.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Настроенная модель OpenAI должна быть текстовой. Для OpenAI будет использована модель [model] до исправления.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Для OpenAI будет использована модель [model], так как настроенная модель устарела.';
+$lang['openai_gpt_model_invalid_override'] = 'Переопределение модели OpenAI недействительно или пусто и было проигнорировано. Для OpenAI будет использована модель [model].';

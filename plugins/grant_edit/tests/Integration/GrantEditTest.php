@@ -45,8 +45,21 @@ it('limits the grant control to configured groups and enables editing for the se
     $server->request($edit, array_replace($fields, [
         'users' => $group_grant ? $GLOBALS['lang']['group'] . ': ' . $name : $user_name,
     ]), $headers);
+    $title_field = (int) $GLOBALS['view_title_field'];
     foreach ($sessions as $recipient => $session) {
         $page = $server->request($edit, headers: $session);
-        expect(str_contains($page['body'], 'id="mainform"'))->toBe($group_grant || $recipient === $first);
+        $can_edit = $group_grant || $recipient === $first;
+        expect(str_contains($page['body'], 'id="mainform"'))->toBe($can_edit);
+        if ($can_edit) {
+            $title = "Edited by recipient {$recipient} {$id}";
+            $form = LocalTestServer::hiddenFields($page['body'], '//form[@id="mainform"]');
+            $saved = $server->request($edit . '&autosave=true&autosave_field=' . $title_field, array_replace(
+                $form,
+                ['field_' . $title_field => $title]
+            ), $session);
+            expect($saved['status'])->toBe(200)
+                ->and(json_decode($saved['body'], true, flags: JSON_THROW_ON_ERROR)['result'])->toBe('SAVED')
+                ->and(get_data_by_field($resource, $title_field))->toBe($title);
+        }
     }
 })->with(['individual recipient' => [false], 'current group members' => [true]]);

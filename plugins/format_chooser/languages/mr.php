@@ -18,3 +18,5 @@ $lang['format_chooser_blocked_inputs'] = '<p>खालील फॉरमॅट 
 $lang['format_chooser_blocked_outputs'] = '<p>खालील फॉरमॅट आउटपुटसाठी समर्थित नाहीत: %s</p>';
 $lang['plugin-format_chooser-title'] = 'फॉरमॅट निवडणारा';
 $lang['plugin-format_chooser-desc'] = 'फायली डाउनलोड करताना वेगवेगळे फॉरमॅट निवडण्याची परवानगी देते, जे ऑन-द-फ्लाय तयार होतात.';
+
+$lang['format_chooser_profile_settings'] = 'कृपया रंग प्रोफाइल सेटिंग्ज बदलण्यासाठी थेट config.php पहा.';

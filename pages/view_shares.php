@@ -30,11 +30,15 @@ include "../include/header.php";
     <?php
     $collections = get_user_collections($userref, "!shared");
     $results = count($collections);
+    $offset = clamp_list_offset((int) $offset, (int) $per_page, $results);
     $totalpages = ceil($results / $per_page);
     $curpage = floor($offset / $per_page) + 1;
     $url = $baseurl_short . "pages/view_shares.php?coluser=" . $userref;
     ?>
     
+    <?php if ($results === 0) { ?>
+        <p><?php echo escape($lang['no_results_found']); ?></p>
+    <?php } else { ?>
     <div class="TopInpageNav"><?php pager(false); ?></div>
     
     <?php for ($n = $offset; (($n < count($collections)) && ($n < ($offset + $per_page))); $n++) { ?>
@@ -171,6 +175,7 @@ include "../include/header.php";
     }
     ?>  
     <div class="BottomInpageNav"><?php pager(false); ?></div>
+    <?php } ?>
 </div><!--  End of BasicsBox -->
 
 <?php

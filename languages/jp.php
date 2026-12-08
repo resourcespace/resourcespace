@@ -2273,7 +2273,6 @@ $lang['report_average'] = '日々の平均';
 $lang['report_maximum'] = '最大 (さいだい)';
 $lang['report_name'] = 'レポート名';
 $lang['report_please_enter_name'] = 'このレポートを保存するために、レポート名を入力してください。';
-$lang['report_create_new'] = '新しいレポートを作成する。';
 $lang['report_filter_to_collection'] = 'コレクション内のリソースのみを含める。';
 $lang['report_all_resources'] = '(コレクションのフィルタリングなし)';
 $lang['report_no_matching_activity_types'] = '選択されたアクティビティタイプはコレクションフィルタリングに適していませんでした。別のアクティビティタイプを選択するか、コレクションの選択を解除してください。';
@@ -3701,7 +3700,6 @@ $lang["page-title_propose_changes_propose_changes"] = '変更を提案する';
 
 $lang["search_notifications_watch_this_search"]='この検索を見てください。';
 $lang["search_notifications_watched_searches"]='ウォッチした検索';
-$lang["search_notifications_introtext"]='このページを使用して、保存された検索を制御します。<br /><br />管理者は、すべてのユーザーのウォッチされた検索を制御できます。';
 $lang["search_notifications_no_watched_searches"]='監視された検索は見つかりませんでした。';
 $lang["search_notifications_show_for_all_users"]='すべてのユーザーの視聴済み検索を表示する。';
 $lang["search_notifications_config_heading"]='検索通知の設定';
@@ -3949,3 +3947,52 @@ $lang['search_all_settings'] = 'すべての設定を検索';
 $lang['manage_workflow_states_and_actions'] = 'ワークフローの状態とアクションを管理';
 
 $lang['watermark_single_image_scale'] = '透かしのサイズ（短いプレビューの寸法の%）';
+
+$lang['select_user_suggestion'] = '候補からユーザーを選択してください。';
+$lang['addresource-tooltip'] = 'ファイルをアップロードせずにメタデータを入力してリソースレコードを開始します。';
+$lang['addresourcebatchbrowser-tooltip'] = 'デバイスからファイルを選択し、新しいリソースとしてアップロードします。';
+$lang['replaceresourcebatch-tooltip'] = '複数の既存リソースの置換ファイルを一度にアップロードします。';
+$lang['copyresource-tooltip'] = 'リソースIDを入力して、そのレコードのコピーを作成します。';
+$lang['viewuserpendingsubmission-tooltip'] = 'ユーザーが開始したがまだ提出していない寄稿を見つけます。';
+$lang['viewuserpending-tooltip'] = 'レビュー待ちの提出済み寄稿を見つけます。';
+$lang['viewcontributedps-tooltip'] = '提出前に完了するために自分の下書きに戻ります。';
+$lang['viewdeletedresources-tooltip'] = '削除状態に移動されたリソースを見つけます。';
+$lang['viewduplicates-tooltip'] = '元ファイルのチェックサムが一致するリソースを見つけます。';
+$lang['viewuncollectedresources-tooltip'] = 'どのコレクションにも属さないリソースを見つけます。';
+$lang['team_resource_non_ingested_search-tooltip'] = '元ファイルがファイルストア外に保存されているリソースを見つけます。';
+$lang['managearchiveresources-tooltip'] = 'アーカイブを検索し、レコードを追加するか、アーカイブ待ちのリソースを確認します。';
+$lang['managerelatedkeywords-tooltip'] = '関連用語をリンクして、ユーザーが検索時に発見できるようにします。';
+$lang['no_requests_to_display'] = '表示するリクエストはありません';
+$lang['new_job'] = '新しいジョブ';
+
+$lang['contribution_status-2_description'] = '提出準備を完了できるアップロードを見つけてください。';
+$lang['contribution_status-1_description'] = 'レビュー待ちの提出物を確認してください。';
+$lang['contribution_status0_description'] = '現在アクティブなあなたが提供したリソースを閲覧してください。';
+$lang['contribution_status1_description'] = 'アーカイブ待ちのあなたの投稿を確認してください。';
+$lang['contribution_status2_description'] = 'アーカイブに移動されたあなたの投稿を見つけてください。';
+$lang['contribution_status3_description'] = '削除済みとしてマークされたあなたの投稿を確認してください。';
+$lang['contribution_status_description'] = '現在「%workflow_state_name」状態にあるあなたが提供したリソースを見つけてください。';
+$lang['transform_tool_crop'] = 'トリミング';
+$lang['transform_tool_rotate'] = '回転';
+$lang['transform_tool_flip_horizontal'] = '左右反転';
+$lang['transform_tool_flip_vertical'] = '上下反転';
+$lang['transform_tool_adjustments'] = '調整';
+
+$lang['contactsheetintrotext_no_preview'] = 'コンタクトシートの設定を選択し、「作成」を選択してPDFをダウンロードしてください。';
+$lang['search_notifications_introtext'] = 'このページでは保存した検索を管理できます。管理者はすべてのユーザーの監視検索を管理できます。';
+
+$lang['plugins-confirm-uninstall'] = '%plugin プラグインをアンインストールしてもよろしいですか？';
+
+$lang['new-item'] = '新規';
+$lang['report_create_new'] = '新しいレポートを作成';
+
+$lang['message_open_failed'] = 'メッセージを開くことができません。もう一度お試しください。';
+$lang['watched_search_most_recent'] = '最新のリソース';
+$lang['watched_search_recent'] = '最近の %d 件のリソース';
+$lang['watched_search_map_area'] = '%s 付近の地図エリア';
+$lang['watched_search_invalid_map_area'] = '無効な地図エリア';
+$lang['watched_search_select_area'] = '新しい地図エリアを選択し、変更を保存してください。';
+$lang['watched_search_view_map'] = '地図で表示';
+$lang['watched_search_edit_map'] = '新しい地図エリアを選択';
+$lang['watched_search_more'] = '+%d 件以上';
+$lang['watched_search_unavailable_filter'] = '利用できないフィルター';

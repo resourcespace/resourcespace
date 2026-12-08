@@ -76,6 +76,7 @@ include "../include/header.php";
     <?php
     $collections = search_public_collections($find, $col_order_by, $sort, $public_collections_exclude_themes, false, true, $override_group_restrict == "true");
     $results = count($collections);
+    $offset = clamp_list_offset((int) $offset, (int) $per_page, $results);
     $totalpages = ceil($results / $per_page);
     $curpage = floor($offset / $per_page) + 1;
 
@@ -116,7 +117,8 @@ include "../include/header.php";
 
     <div class="TopInpageNav">
         <div class="TopInpageNavLeft">
-            <?php echo $atoz; ?> 
+            <?php echo $atoz; ?>
+            <?php if ($results > 0) { ?>
             <div class="InpageNavLeftBlock">
                 <?php echo escape($lang["resultsdisplay"])?>:
                 <?php
@@ -146,11 +148,15 @@ include "../include/header.php";
                     <?php
                 } ?>
             </div> 
+            <?php } ?>
         </div>
-        <?php pager(false); ?>
+        <?php if ($totalpages > 1) { pager(false); } ?>
         <div class="clearerleft"></div>
     </div>
 
+    <?php if ($results === 0) { ?>
+        <p><?php echo escape($lang['no_results_found']); ?></p>
+    <?php } else { ?>
     <form method=post id="collectionform" onsubmit="return CentralSpacePost(this,true);" action="<?php echo $baseurl_short?>pages/collection_public.php">
         <?php generateFormToken("collectionform"); ?>
         <input type=hidden name="add" id="collectionadd" value="">
@@ -171,9 +177,6 @@ include "../include/header.php";
         $collcount = count($collections);
 
         switch ($collcount) {
-            case 0:
-                echo strip_tags_and_attributes($lang["total-collections-0"]);
-                break;
             case 1:
                 echo strip_tags_and_attributes($lang["total-collections-1"]);
                 break;
@@ -330,6 +333,7 @@ include "../include/header.php";
     </form>
 
     <div class="BottomInpageNav"><?php pager(false); ?></div>
+    <?php } ?>
 </div>
 
 <?php

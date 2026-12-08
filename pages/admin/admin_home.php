@@ -120,20 +120,6 @@ include "../../include/header.php";
             </li>
         <?php } ?>
         
-        <li>
-            <a href="<?php echo $baseurl_short?>pages/team/team_plugins.php" onClick="return CentralSpaceLoad(this,true);">
-                <span class="admin-page-link-icon">    
-                    <i aria-hidden="true" class="icon-plug "></i>
-                </span>
-                <span class="admin-page-link-title">
-                    <?php echo escape($lang["pluginssetup"]); ?>
-                </span>
-                <span class="admin-page-link-description">
-                    <?php echo escape($lang['pluginssetup-tooltip']); ?>
-                </span>
-            </a>
-        </li>
-
         <?php
         if (checkperm('a')) {
             ?>
@@ -243,20 +229,6 @@ include "../../include/header.php";
                     </span>
                     <span class="admin-page-link-description">
                         <?php echo escape($lang['systemlog-tooltip']); ?>
-                    </span>
-                </a>
-            </li>
-
-            <li>
-                <a href="<?php echo $baseurl_short?>pages/admin/admin_system_performance.php" onClick="return CentralSpaceLoad(this,true);">
-                    <span class="admin-page-link-icon">
-                        <i aria-hidden="true" class="icon-zap "></i>
-                    </span>
-                    <span class="admin-page-link-title">
-                        <?php echo escape($lang["system_performance"]); ?>
-                    </span>
-                    <span class="admin-page-link-description">
-                        <?php echo escape($lang['system_performance-tooltip']); ?>
                     </span>
                 </a>
             </li>

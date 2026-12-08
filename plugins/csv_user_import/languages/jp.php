@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'CSVユーザーインポート';
 $lang["plugin-csv_user_import-desc"] = '[高度] 事前にフォーマットされたCSVファイルに基づいてユーザーのバッチをインポートする機能を提供します';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSVユーザーインポート';
+
+$lang['csv_user_import_repeated_identity'] = '行[line]は行[first]の[column]を繰り返しています。';

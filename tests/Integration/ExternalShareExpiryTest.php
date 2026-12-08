@@ -73,28 +73,37 @@ it('reopens a resource share with the saved access and expiry choices', function
         return [$selected->getAttribute('value'), $xpath->query($options . '[@value=""]')->length === 1];
     };
 
-    foreach ([1, 3, 7] as $days) {
-        $server->configure(['resource_share_expire_days_default' => $days, 'resource_share_expire_never' => false]);
-        expect($expiry($path))->toBe([date('Y-m-d', strtotime("+{$days} days")), false]);
-    }
-
     setup_user(get_user($user));
-    $future = date('Y-m-d', strtotime('+10 days'));
-    $key = generate_resource_access_key($resource, $user, RESOURCE_ACCESS_FULL, $future, '');
-    expect($key)->toBeString()->not->toBeEmpty();
+    $server->configure(['resource_share_expire_days_default' => 3, 'resource_share_expire_never' => false]);
+    [$selected, $offers_never] = $expiry($path);
+    expect($offers_never)->toBeFalse()->and($selected)->toBe(date('Y-m-d', strtotime('+3 days')));
+    $submit = static function (string $url, array $values) use ($server, $headers): void {
+        $page = $server->request($url, headers: $headers);
+        $fields = LocalTestServer::hiddenFields($page['body'], '//form[@id="resourceshareform"]');
+        expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+        expect($server->request($url, array_replace($fields, $values), $headers)['status'])->toBe(200);
+    };
+    $submit($path, ['generateurl' => 'yes', 'access' => RESOURCE_ACCESS_FULL, 'expires' => $selected]);
+    $records = get_resource_external_access($resource);
+    expect($records)->toHaveCount(1)->and(substr($records[0]['expires'], 0, 10))->toBe($selected);
+    $key = $records[0]['access_key'];
     $fixtures->onCleanup(static fn () => delete_resource_access_key($resource, $key));
     $edit = $path . '&editaccess=' . $key;
+    expect(edit_resource_external_access($key, RESOURCE_ACCESS_FULL, ''))->toBeTrue();
+    foreach ([1, 3, 7] as $days) {
+        $server->configure(['resource_share_expire_days_default' => $days]);
+        $default = date('Y-m-d', strtotime("+{$days} days"));
+        expect($expiry($path))->toBe([$default, false])->and($expiry($edit))->toBe([$default, false]);
+    }
+    $future = date('Y-m-d', strtotime('+10 days'));
+    $submit($edit, ['editexternalurl' => 'yes', 'access' => RESOURCE_ACCESS_FULL, 'expires' => $future]);
     expect($expiry($edit))->toBe([$future, false]);
 
     $server->configure(['resource_share_expire_never' => true, 'resource_share_expire_days_default' => 0]);
-    $form = $server->request($edit, headers: $headers);
-    $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="resourceshareform"]');
-    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
-    $save = $server->request($edit, array_replace($fields, [
+    $submit($edit, [
         'editexternalurl' => 'yes', 'access' => RESOURCE_ACCESS_RESTRICTED, 'expires' => '',
-    ]), $headers);
-    expect($save['status'])->toBe(200)
-        ->and($expiry($edit))->toBe(['', true]);
+    ]);
+    expect($expiry($edit))->toBe(['', true]);
     $record = get_resource_external_access($resource);
     expect($record)->toHaveCount(1)
         ->and((int) $record[0]['access'])->toBe(RESOURCE_ACCESS_RESTRICTED)
@@ -109,8 +118,12 @@ it('opens the generated external URL with the selected recipient access until ex
     $owner = $fixtures->user('sharer' . $id, 3);
     $resource = $fixtures->resource(1, 0, $owner, file_extension: 'jpg');
     $title = 'Shared photo ' . $id;
+    $field = $fixtures->field('Internal notes ' . $id);
+    $private_note = 'Internal catalogue note ' . $id;
+    $recipient_group = $fixtures->group('External readers ' . $id, "s,g,f*,f-{$field}");
     $fixture = testFixture('Images/image_1.jpg');
     expect(update_field($resource, $GLOBALS['view_title_field'], $title))->toBeTrue()
+        ->and(update_field($resource, $field, $private_note))->toBeTrue()
         ->and(copy($fixture, get_resource_path($resource, true, '', true, 'jpg')))->toBeTrue();
 
     $target = $resource;
@@ -128,18 +141,26 @@ it('opens the generated external URL with the selected recipient access until ex
         'baseurl' => $server->url, 'anonymous_login' => null, 'allow_share' => true,
         'share_password_required' => false, 'restricted_full_download' => false,
         'exiftool_write' => false, 'bypass_share_screen' => false,
+        'allowed_external_share_groups' => [3, $recipient_group],
+        'social_media_links' => ['facebook', 'twitter', 'linkedin'],
     ]);
     $owner_headers = $server->signInFixtureUser($owner);
+    $owner_view = $server->request('/pages/view.php?ref=' . $resource, headers: $owner_headers);
+    expect($owner_view['status'])->toBe(200)->and($owner_view['body'])->toContain($private_note);
     $path = "/pages/{$page}?ref={$target}";
     $form = $server->request($path . ($collection_share ? '&generateurl=true' : ''), headers: $owner_headers);
     $selector = "//form[@id='{$form_id}']";
     $fields = LocalTestServer::hiddenFields($form['body'], $selector);
-    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $document = new DOMDocument();
+    $document->loadHTML($form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $option = "{$selector}//select[@name='usergroup']/option[@value='{$recipient_group}']";
+    expect((new DOMXPath($document))->query($option)->length)->toBe(1)
+        ->and($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
     $created = $server->request($path, array_replace($fields, [
         'generateurl' => 'yes', 'access' => $access, 'expires' => date('Y-m-d', strtotime('+3 days')),
+        'usergroup' => $recipient_group,
     ]), $owner_headers);
     expect($created['status'])->toBe(200);
-    $document = new DOMDocument();
     $document->loadHTML($created['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($document);
     $url = $xpath->evaluate("string({$selector}//input[@class='URLDisplay' and contains(@value, 'k=')]/@value)");
@@ -157,6 +178,31 @@ it('opens the generated external URL with the selected recipient access until ex
             ->toBe($key);
     }
 
+    $links = $xpath->query("//tr[td/div[@class='ListTitle']/a[normalize-space(.)='{$key}']]//a[@target='_blank']");
+    $providers = [
+        'www.facebook.com' => ['/sharer/sharer.php', 'u'],
+        'twitter.com' => ['/intent/tweet', 'url'],
+        'www.linkedin.com' => ['/shareArticle', 'url'],
+    ];
+    $found = [];
+    foreach ($links as $link) {
+        $destination = parse_url($link->getAttribute('href'));
+        $host = $destination['host'] ?? '';
+        if (!isset($providers[$host])) {
+            continue;
+        }
+        [$expected_path, $parameter] = $providers[$host];
+        parse_str($destination['query'], $arguments);
+        expect($destination['scheme'])->toBe('https')->and($destination['path'])->toBe($expected_path);
+        $shared = parse_url($arguments[$parameter]);
+        parse_str($shared['query'], $posted_params);
+        expect($shared['host'])->toBe(parse_url($server->url, PHP_URL_HOST))
+            ->and($shared['port'])->toBe(parse_url($server->url, PHP_URL_PORT))
+            ->and($posted_params)->toBe($params);
+        $found[] = $host;
+    }
+    expect($found)->toEqualCanonicalizing(array_keys($providers));
+
     $guest = $server->sessionHeaders('');
     $public_path = '/?' . $query;
     $opened = $server->request($public_path, headers: $guest);
@@ -165,6 +211,11 @@ it('opens the generated external URL with the selected recipient access until ex
     expect($destination['path'])->toBe($collection_share ? '/pages/search.php' : '/pages/view.php');
     $view = $server->request($destination['path'] . '?' . $destination['query'], headers: $guest);
     expect($view['status'])->toBe(200)->and($view['body'])->toContain($title);
+    if ($collection_share) {
+        $view = $server->request(generateURL('/pages/view.php', ['ref' => $resource, 'k' => $key]), headers: $guest);
+    }
+    expect($view['status'])->toBe(200)
+        ->and($view['body'])->toContain($title)->not->toContain($private_note);
 
     $download = $server->request('/pages/download.php?' . http_build_query([
         'ref' => $resource, 'ext' => 'jpg', 'k' => $key,

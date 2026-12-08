@@ -198,17 +198,30 @@ else
     }
         
 include "../../../include/header.php";
+$title = $ref === 'new' ? $lang['new_license'] : $lang['edit_license'];
+if ($resource !== '') {
+    ?>
+    <div class="BasicsBox">
+        <p><a href="<?php echo escape($redirect_url); ?>" onclick="return CentralSpaceLoad(this, true);">
+            <?php echo LINK_CARET_BACK . escape($lang['backtoresourceview']); ?>
+        </a></p>
+        <h1><?php echo escape($title); ?></h1>
+    <?php
+} else {
+    $is_admin = checkperm('a');
+    render_admin_page_header($title, [
+        [
+            'title' => $is_admin ? $lang['teamcentre'] : $lang['home'],
+            'href' => $baseurl_short . ($is_admin ? 'pages/team/team_home.php' : 'pages/home.php'),
+        ],
+        ['title' => $lang['managelicenses'], 'href' => $redirect_url],
+        ['title' => $title],
+    ]);
+    ?>
+    <div class="main-content">
+    <?php
+}
 ?>
-<div class="BasicsBox">
-
-<?php if ($resource!="") { ?>
-<p><a href="<?php echo $redirect_url ?>" onClick="return CentralSpaceLoad(this,true);"><?php echo LINK_CARET_BACK ?><?php echo escape($lang["backtoresourceview"]); ?></a></p>
-<?php } else { ?>
-<p><a href="<?php echo $redirect_url ?>" onClick="return CentralSpaceLoad(this,true);"><?php echo LINK_CARET_BACK ?><?php echo escape($lang["back"]); ?></a></p>
-<?php } ?>
-
-
-<h1><?php echo escape($ref == "new" ? $lang["new_license"] : $lang["edit_license"]); ?></h1>
 
 <form method="post" action="<?php echo $baseurl_short?>plugins/licensemanager/pages/edit.php" enctype="multipart/form-data">
 <input type=hidden name="submitted" value="true">

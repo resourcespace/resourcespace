@@ -50,28 +50,24 @@ if (getval("save", "") != "" && enforcePostRequest(false)) {
 
 include "../../include/header.php";
 $s = explode(",", $access);
-?>
 
-<div class="BasicsBox">
-    <h1><?php echo escape("{$lang["groupaccess"]}: {$plugin}"); ?></h1>
-    <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["pluginmanager"],
-            'href'  => $baseurl_short . "pages/team/team_plugins.php"
-        ),
-        array(
-            'title' => $lang["groupaccess"] . ': ' . $plugin,
-            'help'  => "systemadmin/managing_plugins"
-        )
-    );
-    renderBreadcrumbs($links_trail);
-    ?>
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["pluginmanager"],
+        'href'  => $baseurl_short . "pages/team/team_plugins.php"
+    ),
+    array(
+        'title' => $lang["groupaccess"] . ': ' . $plugin,
+        'help'  => "systemadmin/managing_plugins"
+    )
+);
+render_admin_page_header($links_trail[2]['title'], $links_trail);
+?>
+<div class="main-content">
 
     <form onSubmit="return CentralSpacePost(this,true);" method="post" action="<?php echo $baseurl_short?>pages/team/team_plugins_groups.php?save=true">
         <?php generateFormToken("team_plugins_groups"); ?>

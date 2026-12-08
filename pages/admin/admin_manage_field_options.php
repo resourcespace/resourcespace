@@ -394,6 +394,7 @@ $url = generateURL(
 $offset      = (int) getval('offset', 0, true);
 $per_page    = (int) getval('per_page_list', $default_perpage_list, true);
 $count_nodes = get_nodes_count($field, $filter_by_name);
+$offset = clamp_list_offset($offset, $per_page, $count_nodes);
 $totalpages  = ceil($count_nodes / $per_page);
 $curpage     = floor($offset / $per_page) + 1;
 
@@ -415,80 +416,78 @@ $last_page_url    = generateURL(
     )
 );
 
-if ($offset > $count_nodes || $offset < 0) {
-    $offset = 0;
-}
-
 include '../../include/header.php';
 
 ?>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang['manage_metadata_field_options'] . (isset($field_data['title']) ? ': ' . i18n_get_translated($field_data['title']) : '')); ?></h1>
-    <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["admin_resource_type_fields"],
-            'href'  => $baseurl_short . "pages/admin/admin_resource_type_fields.php"
-        ),
-        array(
-            'title' => $lang["admin_resource_type_field"] . ": " . i18n_get_translated($field_data["title"]),
-            'href'  => $baseurl_short . "pages/admin/admin_resource_type_field_edit.php?ref=" . $field
-        ),
-        array(
-            'title' => $lang['manage_metadata_field_options'] . (isset($field_data['title']) ? ': ' . i18n_get_translated($field_data['title']) : '')
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
+<?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["admin_resource_type_fields"],
+        'href'  => $baseurl_short . "pages/admin/admin_resource_type_fields.php"
+    ),
+    array(
+        'title' => $lang["admin_resource_type_field"] . ": " . i18n_get_translated($field_data["title"]),
+        'href'  => $baseurl_short . "pages/admin/admin_resource_type_field_edit.php?ref=" . $field
+    ),
+    array(
+        'title' => $lang['manage_metadata_field_options'] . (isset($field_data['title']) ? ': ' . i18n_get_translated($field_data['title']) : ''),
+        'help' => 'resourceadmin/modifying-field-options',
+    )
+);
+render_admin_page_header($lang['manage_metadata_field_options'] . (isset($field_data['title']) ? ': ' . i18n_get_translated($field_data['title']) : ''), $links_trail, FIELD_TYPE_CATEGORY_TREE == $field_data['type'] ? null : static function () use ($baseurl, $field, $filter_by_name, $lang): void {
     ?>
+    <form id="FilterNodeOptions" class="admin-header-search" method="get"
+        action="<?php echo escape($baseurl . '/pages/admin/admin_manage_field_options.php'); ?>">
+        <input type="hidden" name="field" value="<?php echo escape($field); ?>">
+        <input type="text" role="searchbox" name="filter_by_name" value="<?php echo escape($filter_by_name); ?>"
+            aria-label="<?php echo escape($lang['name']); ?>" placeholder="<?php echo escape($lang['name']); ?>">
+        <button type="submit"><?php echo escape($lang['filterbutton']); ?></button>
+        <button type="button" onclick="this.form.elements.filter_by_name.value = ''; this.form.requestSubmit();">
+            <?php echo escape($lang['clearbutton']); ?>
+        </button>
+    </form>
+    <?php
+}, $lang['manage_metadata_text']);
+?>
+<div class="main-content BasicsBox">
 
-    <p>
-        <?php
-            echo escape($lang['manage_metadata_text']);
-            render_help_link("resourceadmin/modifying-field-options");
-        ?>
-    </p>
 
     <div id="AdminManageMetadataFieldOptions" class="ListView">
-        <?php if (FIELD_TYPE_CATEGORY_TREE != $field_data['type']) { ?>
-            <form id="FilterNodeOptions" class="FormFilter" method="GET" action="<?php echo $baseurl; ?>/pages/admin/admin_manage_field_options.php">
-                <input type="hidden" name="field" value="<?php echo escape($field); ?>">
-                <fieldset>
-                    <legend><?php echo escape($lang['filter_label']); ?></legend>
-                    <div class="FilterItemContainer">
-                        <label><?php echo escape($lang['name']); ?></label>
-                        <input type="text" name="filter_by_name" value="<?php echo escape($filter_by_name); ?>">
-                    </div>
-                    <button type="submit"><?php echo escape($lang['filterbutton']); ?></button>
-                    <button class="ClearButton" type="submit" onCLick="ClearFilterForm('FilterNodeOptions'); return false;"><?php echo escape($lang['clearbutton']); ?></button>
-                </fieldset>
-            </form>
+        <?php
+        if (FIELD_TYPE_CATEGORY_TREE != $field_data['type']) {
+            // Render existing nodes
+            $nodes = get_nodes($field, null, true, $offset, $per_page, $filter_by_name, true, (bool)$field_data['automatic_nodes_ordering']);
+
+            if (0 == count($nodes)) {
+                $fieldinfo = get_resource_type_field($field);
+                migrate_resource_type_field_check($fieldinfo);
+                $nodes = get_nodes($field, null, false, $offset, $per_page, $filter_by_name, true);
+            }
+        }
+        ?>
+        <p id="field-options-empty"<?php echo ($field_data['type'] == FIELD_TYPE_CATEGORY_TREE ? $count_nodes : $nodes) ? ' hidden' : ''; ?>>
+            <?php echo escape($lang['no-options-available']); ?>
+        </p>
+        <?php if ($totalpages > 1 && FIELD_TYPE_CATEGORY_TREE != $field_data['type']) { ?>
+
             <!-- Pager -->
             <div class="TopInpageNav">
                 <div class="TopInpageNavRight">
-                    <?php
-                    pager(true, false);
-                    $draw_pager = true;
-                    ?>
+                    <?php pager(true, false); ?>
                 </div>
             </div>
             <div class="clearerleft"></div>
         <?php } ?>
         
+        <?php if (FIELD_TYPE_CATEGORY_TREE != $field_data['type']) { ?>
         <div class="Listview">
             <table class="ListviewStyle">
-                <?php
-                // When editing a category tree we won't show the table headers since the data
-                // will move to the right every time we go one level deep
-                if (FIELD_TYPE_CATEGORY_TREE != $field_data['type']) {
-                    ?>
-                    <thead>
+                    <thead<?php echo $nodes ? '' : ' hidden'; ?>>
                         <tr class="ListviewTitleStyle">
                             <th><?php echo escape($lang['name']); ?></th>
                             <th><?php echo escape($lang['resources']); ?></th>
@@ -501,16 +500,7 @@ include '../../include/header.php';
 
                     <tbody>
                         <?php
-                        // Render existing nodes
-                        $nodes = get_nodes($field, null, true, $offset, $per_page, $filter_by_name, true, (bool)$field_data['automatic_nodes_ordering']);
-
-                        if (0 == count($nodes)) {
-                            $fieldinfo = get_resource_type_field($field);
-                            migrate_resource_type_field_check($fieldinfo);
-                            $nodes = get_nodes($field, null, false, $offset, $per_page, $filter_by_name, true);
-                        }
-
-                        $node_index = getval('offset', 0, true);
+                        $node_index = $offset;
 
                         $archive_states=join(",", array_merge(range(-2, 3), $additional_archive_states));
 
@@ -605,20 +595,14 @@ include '../../include/header.php';
                         render_new_node_record($new_node_record_form_action, false);
                         ?>
                     </tbody>
-                    <?php
-                }
-                ?>
             </table>
         </div>
+        <?php } ?>
 
-        <?php if (FIELD_TYPE_CATEGORY_TREE != $field_data['type']) { ?>
+        <?php if ($totalpages > 1 && FIELD_TYPE_CATEGORY_TREE != $field_data['type']) { ?>
             <div class="BottomInpageNav">
                 <div class="BottomInpageNavRight">  
-                    <?php
-                    if (isset($draw_pager)) {
-                        pager(false, false);
-                    }
-                    ?>
+                    <?php pager(false, false); ?>
                 </div>
                 <div class="clearerleft"></div>
             </div>
@@ -742,6 +726,8 @@ include '../../include/header.php';
                     new_node_parent_children.before(response);
                 }
 
+                jQuery('#field-options-empty').prop('hidden', true);
+                jQuery('#AdminManageMetadataFieldOptions thead').prop('hidden', false);
                 initial_new_option_name = new_option_name.val();
 
                 new_option_name.val('');
@@ -797,13 +783,17 @@ include '../../include/header.php';
             <?php echo generateAjaxToken("DeleteNode"); ?>
         };
 
-        jQuery.post(post_url, post_data);
-        jQuery('#node_' + ref).remove();
-        jQuery('#node_' + ref + '_children').remove();
+        jQuery.post(post_url, post_data, function () {
+            jQuery('#node_' + ref).remove();
+            jQuery('#node_' + ref + '_children').remove();
 
-        <?php if (FIELD_TYPE_CATEGORY_TREE == $field_data['type']) { ?>
-            jQuery('#CentralSpace').trigger('reloadParentSelectors', ref);
-        <?php } ?>
+            <?php if (FIELD_TYPE_CATEGORY_TREE == $field_data['type']) { ?>
+                jQuery('#CentralSpace').trigger('reloadParentSelectors', ref);
+            <?php } ?>
+            if (!document.querySelector('#CentralSpace input[name="option_name"]')) {
+                CentralSpaceLoad(window.location.href);
+            }
+        });
 
         return true;
     }
@@ -934,16 +924,6 @@ include '../../include/header.php';
         document.getElementById('option_' + ref + '_order_by_apply').style.display='none';
     }
 
-    function ClearFilterForm(filter_form_id) {
-        var input_elements = jQuery("#" + filter_form_id + " input[type=text]");
-
-        for (var index = input_elements.length - 1; index >= 0; index--) {
-            input_elements[index].value = '';
-        }
-
-        document.getElementById(filter_form_id).submit();
-    }
-
     initParentSelectors();
 
     <?php if (FIELD_TYPE_CATEGORY_TREE == $field_data['type']) { ?>
@@ -984,7 +964,7 @@ include '../../include/header.php';
     ?>
 </script>
 
-<div class="BasicsBox">
+<div class="main-content BasicsBox">
     <h3><?php echo escape($lang['import_export']); ?></h3>
 
     <?php

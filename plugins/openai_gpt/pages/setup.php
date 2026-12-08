@@ -12,7 +12,6 @@ if (!in_array($plugin_name, $plugins)) {
 
 $page_heading = $lang['openai_gpt_title'];
 
-$page_intro = "<p>" . $lang['openai_gpt_intro'] . "</p>";
 
 if (!(isset($openai_gpt_provider_override) && $openai_gpt_provider_override)) {
     $page_def[] = config_add_single_select("openai_gpt_provider", $lang["openai_gpt_provider"], ["openai" => $lang["openai_gpt"], "ollama" => $lang["ollama_name"]]);
@@ -44,9 +43,10 @@ if ($provider == "openai" && $openai_gpt_token_limit !== 0 && $openai_gpt_token_
     $page_def[] = config_add_html("<div class='Question'><strong>" . escape($lang["openai_gpt_limit_warning"]) . "</strong><div class='clearerleft'></div></div>");
 }
 
-// Can't use old model since move to chat API
-if (trim($openai_gpt_model) == "text-davinci-003") {
-    $openai_gpt_model = $openai_gpt_fallback_model;
+// Keep the saved string visible; malformed values need a safe, editable input value.
+$model_config = openai_gpt_resolve_model();
+if (!is_string($openai_gpt_model)) {
+    $openai_gpt_model = '';
 }
 
 // Build configuration variable descriptions
@@ -55,12 +55,21 @@ if (!(isset($openai_gpt_hide_api_key) && $openai_gpt_hide_api_key)) {
 	$page_def[] = config_add_text_input("openai_gpt_api_key", $lang["openai_gpt_api_key"]);
 }
 
- // Can be forced in configuration
-if (!isset($openai_gpt_model_override)) {
+// Only a usable override locks the model input.
+if ($model_config['source'] !== 'override') {
     $page_def[] = config_add_text_input("openai_gpt_model", $lang["openai_gpt_model"]);
 } else {
-    $page_def[] = config_add_html("<div class='Question'><label>" . escape($lang["openai_gpt_model"]) . "</label><div class='Fixed'>" . escape(str_replace("[model]", $openai_gpt_model_override, escape($lang["openai_gpt_model_override"]))) . "</div><div class='clearerleft'></div></div>");
+    $page_def[] = config_add_html(
+        "<div class='Question'>\n"
+        . '    <label>' . escape($lang['openai_gpt_model']) . "</label>\n"
+        . "    <div class='Fixed'>"
+        . escape(str_replace('[model]', $model_config['model'], $lang['openai_gpt_model_override']))
+        . "</div>\n    <div class='clearerleft'></div>\n</div>"
+    );
 }
+
+// Fill the notice after saving so it reflects any newly submitted model value.
+$page_def['model_notice'] = config_add_html('');
 
 $page_def[] = config_add_html("<div class='Question'><label>" . escape($lang["openai_gpt_token_limit"]) . "</label><div class='Fixed'>" . escape($token_limit) . "</div><div class='clearerleft'></div></div>");
 $page_def[] = config_add_html("<div class='Question'><label>" . escape($tokens_used_label) . "</label><div class='Fixed'>" . escape($tokens_used_text) . "</div><div class='clearerleft'></div></div>");
@@ -94,12 +103,39 @@ $page_def[] = config_add_boolean_select("openai_gpt_overwrite_data", $lang['open
 
 if (job_trigger_permission_check()) {
     $page_def[] = config_add_section_header("Offline Jobs");
-    $page_def[] = config_add_html("<p>" . escape($lang["openai_gpt_process_existing_configure"]) . " <input type=\"button\" value=\"" . escape($lang["job_configure"]) . "\" onclick=\"window.location.href='" . 
+    $page_def[] = config_add_html("<p>" . escape($lang["openai_gpt_process_existing_configure"]) . " <input type=\"button\" value=\"" . escape($lang["job_configure"]) . "\" data-plugin-setup-navigation onclick=\"window.location.href='" .
                                     generateURL($baseurl_short . "plugins/openai_gpt/pages/offline_jobs/process_gpt_existing.php", ['job_user' => 0, 'plugin' => 1]) . "'\"></p>");
 }
 
 // Do the page generation ritual
 config_gen_setup_post($page_def, $plugin_name);
+if (getval('submit', '') != '' || getval('save', '') != '') {
+    $model_config = openai_gpt_resolve_model();
+}
+
+$model_notices = [];
+if ($model_config['invalid_override']) {
+    $model_notices[] = $lang['openai_gpt_model_invalid_override'];
+}
+if ($model_config['source'] === 'fallback') {
+    $model_notices[] = $lang['openai_gpt_model_fallback_' . $model_config['reason']];
+}
+$model_notice_html = '';
+foreach ($model_notices as $notice) {
+    $model_notice_html .= '    <p>'
+        . escape(str_replace('[model]', $model_config['model'], $notice)) . "</p>\n";
+}
+if ($model_notice_html !== '') {
+    $page_def['model_notice'] = config_add_html("<div class='Question'>\n" . $model_notice_html . '</div>');
+}
+
 include '../../../include/header.php';
-config_gen_setup_html($page_def, $plugin_name, null, $page_heading, $page_intro);
+config_gen_setup_html(
+    $page_def,
+    $plugin_name,
+    null,
+    $page_heading,
+    description: $lang['openai_gpt_intro'],
+    formatted_description: true
+);
 include '../../../include/footer.php';

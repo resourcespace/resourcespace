@@ -21,3 +21,5 @@ $lang["format_chooser_blocked_inputs"] = '<p>فورماتەکانی خوارەو
 $lang["format_chooser_blocked_outputs"] = '<p>فورماتەکانی خوارەوە پشتگیری نەکراون بۆ دەرخستن: %s</p>';
 $lang['plugin-format_chooser-title'] = 'هەڵبژاردنی فۆرمات';
 $lang['plugin-format_chooser-desc'] = 'دەبێت هەڵبژاردنی فۆرماتە جۆراوجۆرەکان بکەیت کاتێک فایلەکان دابەزێنیت کە بە شێوەیەکی ڕاستەوخۆ دروست دەکرێن.';
+
+$lang['format_chooser_profile_settings'] = 'Ji bo guhertina mîhengên profîla rengê, ji kerema xwe rastî config.php-ê binêre.';

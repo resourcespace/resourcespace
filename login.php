@@ -163,14 +163,13 @@ if (getval("langupdate", "") != "") {
 
 $autocomplete_attr = $login_autocomplete ? '' : ' autocomplete="off"';
 $aria_describedby_attr = $error == '' ? '' : ' aria-describedby="error-panel"';
-$login_header_img_src = get_header_image(false, true);
 
 include "include/header.php";
 include "include/login_background.php";
 ?>
 
 <div id="LoginHeader">
-    <img src="<?php echo $login_header_img_src; ?>" class="LoginHeaderImg" alt="<?php echo escape($applicationname); ?>">
+    <?php render_header_logo($applicationname, 'LoginHeaderImg'); ?>
 </div>
 
 <?php if ($error != "" || !empty($error_fields)) { ?>

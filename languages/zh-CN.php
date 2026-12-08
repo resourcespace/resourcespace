@@ -2235,7 +2235,6 @@ $lang['report_average'] = '每日平均。';
 $lang['report_maximum'] = '最大值';
 $lang['report_name'] = '报告名称';
 $lang['report_please_enter_name'] = '请输入报告名称以保存此报告。';
-$lang['report_create_new'] = '创建新报告。';
 $lang['report_filter_to_collection'] = '仅包括集合内的资源';
 $lang['report_all_resources'] = '（无集合过滤）';
 $lang['report_no_matching_activity_types'] = '所选活动类型不适用于集合过滤。请选择其他活动类型或取消选择集合。';
@@ -3715,7 +3714,6 @@ $lang["page-title_propose_changes_propose_changes"] = '建议更改';
 
 $lang["search_notifications_watch_this_search"]='请观看此搜索。';
 $lang["search_notifications_watched_searches"]='已查看的搜索';
-$lang["search_notifications_introtext"]='使用此页面来控制您保存的搜索。<br /><br />管理员可以控制所有用户的观察搜索。';
 $lang["search_notifications_no_watched_searches"]='未找到已监视的搜索。';
 $lang["search_notifications_show_for_all_users"]='显示所有用户的已查看搜索。';
 $lang["search_notifications_config_heading"]='搜索通知设置';
@@ -3962,3 +3960,54 @@ $lang['contact_sheet_force_watermarks'] = '默认在联系单上使用带水印�
 $lang['contact_sheet_force_watermark_option'] = '允许用户选择是否请求带水印的预览图';
 $lang['search_all_settings'] = '搜索所有设置';
 $lang['manage_workflow_states_and_actions'] = '管理工作流状态和操作';
+
+$lang['select_user_suggestion'] = '从建议中选择用户。';
+$lang['addresource-tooltip'] = '通过输入元数据开始资源记录，无需上传文件。';
+$lang['addresourcebatchbrowser-tooltip'] = '从您的设备选择文件并上传为新资源。';
+$lang['replaceresourcebatch-tooltip'] = '一次上传多个现有资源的替换文件。';
+$lang['copyresource-tooltip'] = '输入资源编号以创建该记录的副本。';
+$lang['viewuserpendingsubmission-tooltip'] = '查找用户已开始但尚未提交的贡献。';
+$lang['viewuserpending-tooltip'] = '查找已提交且等待审核的贡献。';
+$lang['viewcontributedps-tooltip'] = '返回您的草稿以完成提交前的编辑。';
+$lang['viewdeletedresources-tooltip'] = '查找已被移至已删除状态的资源。';
+$lang['viewduplicates-tooltip'] = '查找原始文件具有匹配校验和的资源。';
+$lang['viewuncollectedresources-tooltip'] = '查找不属于任何收藏夹的资源。';
+$lang['team_resource_non_ingested_search-tooltip'] = '查找原始文件存储在文件库外的资源。';
+$lang['managearchiveresources-tooltip'] = '搜索存档，添加记录或查看等待存档的资源。';
+$lang['managerelatedkeywords-tooltip'] = '关联相关术语，方便用户搜索时发现。';
+$lang['no_requests_to_display'] = '没有请求可显示';
+$lang['new_job'] = '新任务';
+
+$lang['transform_tool_flip_vertical'] = '垂直翻转';
+$lang['transform_tool_adjustments'] = '调整';
+
+$lang['contribution_status-2_description'] = '查找您可以完成准备提交的上传内容。';
+$lang['contribution_status-1_description'] = '检查您的提交中哪些正在等待审核。';
+$lang['contribution_status0_description'] = '浏览您贡献的现已激活的资源。';
+$lang['contribution_status1_description'] = '查看您的贡献中哪些正在等待存档。';
+$lang['contribution_status2_description'] = '查找已移至存档的贡献。';
+$lang['contribution_status3_description'] = '查看已标记为删除的贡献。';
+$lang['transform_tool_crop'] = '裁剪';
+$lang['transform_tool_rotate'] = '旋转';
+$lang['transform_tool_flip_horizontal'] = '水平翻转';
+
+$lang['contribution_status_description'] = '查找您贡献的当前处于 "%workflow_state_name" 状态的资源。';
+
+$lang['contactsheetintrotext_no_preview'] = '选择您的联系单设置，然后选择“创建”以下载 PDF。';
+$lang['search_notifications_introtext'] = '使用此页面管理您的已保存搜索。管理员可以管理所有用户的关注搜索。';
+
+$lang['plugins-confirm-uninstall'] = '您确定要卸载 %plugin 插件吗？';
+
+$lang['new-item'] = '新建';
+$lang['report_create_new'] = '创建新报告';
+
+$lang['message_open_failed'] = '无法打开消息。请重试。';
+$lang['watched_search_most_recent'] = '最新资源';
+$lang['watched_search_recent'] = '最近 %d 个资源';
+$lang['watched_search_map_area'] = '%s 附近的地图区域';
+$lang['watched_search_invalid_map_area'] = '无效的地图区域';
+$lang['watched_search_select_area'] = '选择新的地图区域，然后保存更改。';
+$lang['watched_search_view_map'] = '在地图上查看';
+$lang['watched_search_edit_map'] = '选择新的地图区域';
+$lang['watched_search_more'] = '+%d 个更多';
+$lang['watched_search_unavailable_filter'] = '不可用的筛选器';

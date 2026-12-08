@@ -134,7 +134,7 @@ $css_color_scheme = $_COOKIE['css_color_scheme'] ?? 'light';
 $graph_dark_mode = false;
 
 if (
-    isset($user_pref_appearance)
+    !$print && isset($user_pref_appearance)
     && (
         $user_pref_appearance == "dark" ||
         ($user_pref_appearance == "device" && $css_color_scheme == "dark")
@@ -145,16 +145,14 @@ if (
 
 
 if (!$from_dash) {
-    $title = get_translated_activity_type($activity_type);
-    if (isset($lang["report-graph-by-" . $type])) {
-        $title .= " " . $lang["report-graph-by-" . $type];
-    }
+    $activity_title = get_translated_activity_type($activity_type);
+    $chart_title = $lang['report-graph-by-' . $type] ?? '';
+    $title = trim($activity_title . ' ' . $chart_title);
     ?>
-    <h2>
+    <div class="analytics-chart-heading">
+        <h3><?php echo escape($chart_title ?: $activity_title); ?></h3>
         <?php
-        echo escape($title);
-        # Add to dash tile function
-        if ($report !== "") {
+        if ($report !== '' && !$print) {
             $graph_params = [
                 'activity_type' => $activity_type,
                 'groups'        => $groups,
@@ -185,34 +183,28 @@ if (!$from_dash) {
                     ]
                 ); 
             ?>
-            &nbsp;&nbsp;
             <a
-                style="white-space:nowrap;"
                 class="ReportAddToDash"
-                href="<?php echo $add_to_dash_url; ?>"
+                href="<?php echo escape($add_to_dash_url); ?>"
                 onClick="return CentralSpaceLoad(this,true);">
-                <i aria-hidden="true" class="icon-square-plus"></i>&nbsp;<?php echo  escape($lang["report_add_to_dash"]) ?>
+                <?php echo LINK_PLUS_CIRCLE . escape($lang['report_add_to_dash']); ?>
             </a>
         <?php 
         }
         ?>
-    </h2>
+    </div>
     <?php
 }
 
 if ($type != "summary" && !$from_dash) {
     $id = "placeholder" . $type . $n;
     ?><!-- Start chart canvas -->
-    <div
-        <?php if ($print) { ?>
-            style="width:50%;height:40%;"
-        <?php } else { ?>
-            style="width:100%;height:80%;"
-        <?php } ?>>
+    <div class="analytics-chart-plot">
         <?php if ($type == 'line') { ?>
             <script>
                 const chartstyling<?php echo escape($id)?> = {
                     responsive: true,
+                    maintainAspectRatio: false,
                     plugins: {
                         legend: {
                             display: false,
@@ -224,11 +216,13 @@ if ($type != "summary" && !$from_dash) {
                             time: {
                                 unit:'day',
                                 displayFormats :{
-                                    day: 'dd-MM-YYY',
+                                    day: 'dd MMM yy',
                                 }
                             },
                             unit: 'seconds',
                             ticks: {
+                                maxRotation: 0,
+                                maxTicksLimit: 7,
                                 color: '<?php echo $graph_dark_mode ? "white": "default"; ?>',
                             },
                             grid: {
@@ -248,6 +242,7 @@ if ($type != "summary" && !$from_dash) {
             <script>
                 const chartstyling<?php echo escape($id)?> = {
                     responsive: true,
+                    maintainAspectRatio: false,
                     plugins: {
                         legend: {
                             display: false,
@@ -268,15 +263,8 @@ if ($type != "summary" && !$from_dash) {
             </script>
         <?php } ?>
 
-    <canvas 
-        id="<?php echo escape($id) ?>"
-        style="margin-left:auto; margin-right:auto; display:block;
-            <?php if ($from_dash) { ?>
-                width:220px;height:105px;
-            <?php } else { ?>
-                width:100%;height:80%;
-            <?php } ?>"
-    ></canvas>
+        <canvas id="<?php echo escape($id); ?>" role="img" aria-label="<?php echo escape($title); ?>"></canvas>
+    </div>
     <?php
 }
 
@@ -297,7 +285,7 @@ if ($type == "pie") {
     if (count($data) == 0 && !$from_dash) {
         ?>
         <p><?php echo escape($lang["report_no_data"]) ?></p>
-        <script>jQuery("#placeholder<?php echo escape($type . $n) ?>").hide();</script>
+        <script>jQuery("#placeholder<?php echo escape($type . $n) ?>").parent().hide();</script>
         <?php
         exit();
     } 
@@ -329,7 +317,7 @@ if ($type == "piegroup") {
     if (count($data) == 0 && !$from_dash) {
         ?>
         <p><?php echo escape($lang["report_no_data"]) ?></p>
-        <script>jQuery("#placeholder<?php echo escape($type . $n) ?>").hide();</script>
+        <script>jQuery("#placeholder<?php echo escape($type . $n) ?>").parent().hide();</script>
         <?php
         exit();
     }
@@ -364,7 +352,7 @@ if ($type == "pieresourcetype") {
     if (count($data) == 0 && !$from_dash) {
         ?>
         <p class='analytics-nodata'><?php echo escape($lang["report_no_data"]) ?></p>
-        <script>jQuery("#placeholder<?php echo escape($type . $n) ?>").hide();</script>
+        <script>jQuery("#placeholder<?php echo escape($type . $n) ?>").parent().hide();</script>
         <?php
         exit();
     }
@@ -381,7 +369,7 @@ if ($type == "line") {
     if (count($data) == 0 && !$from_dash) {
         ?>
         <p><?php echo escape($lang["report_no_data"]) ?></p>
-        <script>jQuery("#placeholder<?php echo escape($type . $n) ?>").hide();</script>
+        <script>jQuery("#placeholder<?php echo escape($type . $n) ?>").parent().hide();</script>
         <?php
         exit();
     }
@@ -441,27 +429,15 @@ if ($type == "summary") {
         die();
     }
     ?>
-    <table style="width:100%;" class="ReportSummary">
+    <table class="ReportSummary" role="presentation">
         <tr>
             <td>
-                <?php if ($from_dash) {
-                    echo "<span style=\"display:block;\">" . escape($lang["report_total"]) . "</span>";
-                } else {
-                    echo escape($lang["report_total"]);
-                } ?>
-                <span class="ReportMetric">
-                    <?php echo escape($total); ?>
-                </span>
+                <?php echo escape($lang['report_total']); ?>
+                <span class="ReportMetric"><?php echo escape($total); ?></span>
             </td>
             <td>
-                <?php if ($from_dash) {
-                    echo "<span style=\"display:block;\">" . escape($lang["report_average"]) . "</span>";
-                } else {
-                    echo escape($lang["report_average"]);
-                } ?>
-                <span class="ReportMetric">
-                    <?php echo escape($average); ?>
-                </span>
+                <?php echo escape($lang['report_average']); ?>
+                <span class="ReportMetric"><?php echo escape($average); ?></span>
             </td>
         </tr>
     </table>
@@ -471,6 +447,3 @@ if ($type == "summary") {
 if ($from_dash) {
     ob_clean();
 }
-?>
-</div>
-<!-- End chart canvas -->

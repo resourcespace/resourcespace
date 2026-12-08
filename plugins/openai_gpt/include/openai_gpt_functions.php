@@ -21,11 +21,12 @@ function openai_gpt_update_field(
     bool $run_image_search = false
 ) {
     global $valid_ai_field_types, $FIXED_LIST_FIELD_TYPES,$language, $defaultlanguage, $openai_gpt_message_input_JSON, 
-    $openai_gpt_message_output_json, $openai_gpt_message_text, $openai_gpt_processed, $openai_gpt_api_key,$openai_gpt_model,
+    $openai_gpt_message_output_json, $openai_gpt_message_text, $openai_gpt_processed, $openai_gpt_api_key,
     $openai_gpt_temperature,$openai_gpt_example_json_user,$openai_gpt_example_json_assistant,$openai_gpt_example_text_user,
     $openai_gpt_example_text_assistant,$openai_gpt_max_tokens, $openai_gpt_max_data_length, $openai_gpt_system_message,
-    $openai_gpt_fallback_model, $openai_gpt_message_output_text, $openai_gpt_model_override, $lang, $language, $languages, $openai_gpt_language,
-    $openai_gpt_token_limit, $openai_gpt_token_limit_days, $openai_gpt_endpoint, $ollama_endpoint, $ollama_hide_endpoint, $ollama_model, $ollama_model_override;
+    $openai_gpt_message_output_text, $lang, $language, $languages, $openai_gpt_language, $openai_gpt_token_limit, 
+    $openai_gpt_token_limit_days, $openai_gpt_endpoint, $ollama_endpoint, $ollama_hide_endpoint, $ollama_model, 
+    $ollama_model_override;
 
     // Don't update if not a valid field type
     if (!in_array($target_field["type"],$valid_ai_field_types)) {
@@ -213,11 +214,9 @@ function openai_gpt_update_field(
                 debug("openai_gpt error - missing API key for OpenAI");
             }
 
-            // Can't use old model since move to chat API
-            $model = trim($openai_gpt_model) == "text-davinci-003" ? $openai_gpt_fallback_model : $openai_gpt_model;
-            if (isset($openai_gpt_model_override)) {
-                $model = $openai_gpt_model_override;
-            }
+            $model_config = openai_gpt_resolve_model();
+            $model = $model_config['model'];
+
         }
 
         debug("openai_gpt - sending $provider request prompt " . json_encode($messages));
@@ -303,7 +302,7 @@ function openai_gpt_update_field(
  * @param array     $messages           Array of prompt messages to generate response from API.
  *                                      See https://platform.openai.com/docs/guides/chat/introduction for more information
  * @param float     $temperature        Value between 0 and 1 - higher values means model will take more risks. Default 0.
- * @param int       $max_tokens         The maximum number of completions to generate, default 2048
+ * @param int       $max_tokens         Maximum tokens to generate per completion, including reasoning tokens where applicable, default 2048
  * 
  * @return string   The first API response text output
  * 
@@ -314,19 +313,25 @@ function openai_gpt_generate_completions($endpoint, $api_key, $model, $messages,
 
     $provider = openai_gpt_get_provider();
 
-    debug("openai_gpt_generate_completions() \$provider=" . $provider . " \$model = '" . $model . "', \$prompt = '" . json_encode($messages) . "' \$temperature = '" . $temperature . "', \$max_tokens = " . $max_tokens);
-    
-    $messagestring = json_encode($messages);
-
-    if (isset($openai_response_cache[md5($endpoint . $model . $messagestring)])) {
-        return $openai_response_cache[md5($endpoint . $model . $messagestring)];
-    }
-
     // $temperature must be between 0 and 1
     $temperature = floatval($temperature);
-    if ($temperature > 1 || $temperature < 0) {
-        debug("openai_gpt invalid temperature value set : '" . $temperature . "'");
+    $invalid_temperature = $temperature > 1 || $temperature < 0;
+    $requested_temperature = $temperature;
+    if ($invalid_temperature) {
         $temperature = 0;
+    }
+    $max_tokens = (int) $max_tokens;
+
+    // Return cached responses before preparing the request.
+    $cache_key = md5(json_encode([$provider, $endpoint, $model, $messages, $temperature, $max_tokens]));
+    if (isset($openai_response_cache[$cache_key])) {
+        debug("openai_gpt_generate_completions() cache hit - returning cached response");
+        return $openai_response_cache[$cache_key];
+    }
+
+    debug("openai_gpt_generate_completions() \$provider=" . $provider . " \$model = '" . $model . "', \$prompt = '" . json_encode($messages) . "' \$temperature = '" . $temperature . "', \$max_tokens = " . $max_tokens);
+    if ($invalid_temperature) {
+        debug("openai_gpt invalid temperature value set : '" . $requested_temperature . "'");
     }
 
     if ($api_key !== "") {
@@ -342,12 +347,23 @@ function openai_gpt_generate_completions($endpoint, $api_key, $model, $messages,
     }
 
     // Set the data to send with the request
-    $data = [
-        "model"       => $model,
-        "messages"    => $messages,
-        "temperature" => $temperature,
-        "max_tokens"  => (int) $max_tokens,
-    ];
+    if ($provider === 'openai' && $model === 'gpt-6-luna') {
+        // Request shape for gpt-6-luna
+        $data = [
+            "model"                 => $model,
+            "messages"              => $messages,
+            "temperature"           => $temperature,
+            "max_completion_tokens" => $max_tokens,
+            "reasoning_effort"      => "none",
+        ];
+    } else {
+        $data = [
+            "model"       => $model,
+            "messages"    => $messages,
+            "temperature" => $temperature,
+            "max_tokens"  => $max_tokens,
+        ];
+    }
 
     // Initialize cURL
     $ch = curl_init($endpoint);
@@ -373,7 +389,7 @@ function openai_gpt_generate_completions($endpoint, $api_key, $model, $messages,
 
     if (json_last_error() !== JSON_ERROR_NONE) {
         debug("openai_gpt error - invalid JSON response received from API: " . json_last_error_msg() . " " . trim($response));
-        $openai_response_cache[md5($endpoint . $model . $messagestring)] = false;
+        $openai_response_cache[$cache_key] = false;
         return false;
     }
 
@@ -381,7 +397,7 @@ function openai_gpt_generate_completions($endpoint, $api_key, $model, $messages,
 
     if (!empty($error)) {
         debug("openai_gpt_generate_completions API error - type:" . $error["type"] . ", message: " . $error["message"]);
-        $openai_response_cache[md5($endpoint . $model . $messagestring)] = false;
+        $openai_response_cache[$cache_key] = false;
         return false;
     }
 
@@ -397,11 +413,57 @@ function openai_gpt_generate_completions($endpoint, $api_key, $model, $messages,
     // Return the text from the completions
     if (isset($response_data["choices"][0]["message"]["content"])) {
         $return = $response_data["choices"][0]["message"]["content"];
-        $openai_response_cache[md5($endpoint . $model . $messagestring)] = $return;
+        $openai_response_cache[$cache_key] = $return;
         return $return;
     }
 
     return false;
+}
+
+/**
+ * Resolve the OpenAI model without changing the saved configuration.
+ *
+ * A nonblank string override takes precedence, including explicitly overridden deprecated models.
+ * Invalid or blank overrides are ignored. Other configured model names are preserved, except that
+ * invalid, blank and deprecated configured values use the fallback model. This does not select
+ * Ollama models or validate model availability with a provider.
+ *
+ * @return array{model: string, source: string, reason: string|null, invalid_override: bool}
+ *     The effective model; its source (override, configured or fallback); the fallback reason
+ *     (invalid, blank or deprecated); and whether an invalid or blank override was ignored.
+ */
+function openai_gpt_resolve_model(): array
+{
+    global $openai_gpt_model, $openai_gpt_model_override, $openai_gpt_fallback_model,
+        $openai_gpt_deprecated_models;
+
+    $invalid_override = isset($openai_gpt_model_override);
+    if (is_string($openai_gpt_model_override) && trim($openai_gpt_model_override) !== '') {
+        return [
+            'model' => trim($openai_gpt_model_override),
+            'source' => 'override',
+            'reason' => null,
+            'invalid_override' => false,
+        ];
+    }
+
+    $model = is_string($openai_gpt_model) ? trim($openai_gpt_model) : '';
+    $reason = null;
+    
+    if (!is_string($openai_gpt_model)) {
+        $reason = 'invalid';
+    } elseif ($model === '') {
+        $reason = 'blank';
+    } elseif (in_array($model, $openai_gpt_deprecated_models, true)) {
+        $reason = 'deprecated';
+    }
+
+    return [
+        'model' => $reason === null ? $model : $openai_gpt_fallback_model,
+        'source' => $reason === null ? 'configured' : 'fallback',
+        'reason' => $reason,
+        'invalid_override' => $invalid_override,
+    ];
 }
 
 /**

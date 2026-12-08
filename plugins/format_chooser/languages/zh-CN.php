@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = '设置格式选择插件';
 
 $lang["format_chooser_blocked_inputs"] = '<p>以下格式不支持输入：%s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>以下格式不支持输出：%s</p>';
+$lang['format_chooser_profile_settings'] = '请直接查看 config.php 以更改颜色配置文件设置。';

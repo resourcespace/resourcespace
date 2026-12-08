@@ -2470,7 +2470,6 @@ $lang['report_average'] = 'రోజువారీ సగటు';
 $lang['report_maximum'] = 'గరిష్టం';
 $lang['report_name'] = 'రిపోర్ట్ పేరు';
 $lang['report_please_enter_name'] = 'దయచేసి ఈ రిపోర్ట్‌ను సేవ్ చేయడానికి రిపోర్ట్ పేరును నమోదు చేయండి.';
-$lang['report_create_new'] = 'కొత్త రిపోర్ట్ సృష్టించండి.';
 $lang['report_filter_to_collection'] = 'కలెక్షన్‌లోని వనరులను మాత్రమే చేర్చండి';
 $lang['report_all_resources'] = '(ఏ కలెక్షన్ ఫిల్టరింగ్ లేదు)';
 $lang['report_no_matching_activity_types'] = 'ఎంచుకున్న కార్యకలాప రకం కలెక్షన్ ఫిల్టరింగ్‌కు సరిపోలలేదు. దయచేసి మరో కార్యకలాప రకాన్ని ఎంచుకోండి లేదా కలెక్షన్‌ను తొలగించండి.';
@@ -3689,7 +3688,6 @@ $lang['core_feature_propose_changes'] = 'మార్పులు ప్రత�
 
 $lang['search_notifications_watch_this_search'] = 'ఈ శోధనను పర్యవేక్షించండి';
 $lang['search_notifications_watched_searches'] = 'పర్యవేక్షించిన శోధనలు';
-$lang['search_notifications_introtext'] = 'మీ సేవ్ చేసిన శోధనలను నియంత్రించడానికి ఈ పేజీని ఉపయోగించండి.<br /><br />నిర్వాహకులు అన్ని వినియోగదారుల కోసం పర్యవేక్షించిన శోధనలను నియంత్రించవచ్చు.';
 $lang['search_notifications_no_watched_searches'] = 'ఏ పర్యవేక్షించిన శోధనలూ కనుగొనబడలేదు';
 $lang['search_notifications_show_for_all_users'] = 'అన్ని వినియోగదారుల కోసం పర్యవేక్షించిన శోధనలను చూపించు';
 $lang['search_notifications_config_heading'] = 'శోధన నోటిఫికేషన్ల సెటప్';
@@ -3937,3 +3935,52 @@ $lang['contact_sheet_force_watermarks'] = 'కాంటాక్ట్ షీట
 $lang['contact_sheet_force_watermark_option'] = 'వాడుకరులు నీటి గుర్తు ఉన్న ప్రివ్యూలను కోరాలా అనేది ఎంచుకునేందుకు అనుమతించండి';
 $lang['search_all_settings'] = 'అన్ని సెట్టింగులను శోధించండి';
 $lang['manage_workflow_states_and_actions'] = 'వర్క్‌ఫ్లో స్థితులు మరియు చర్యలను నిర్వహించండి';
+
+$lang['select_user_suggestion'] = 'సూచనల నుండి ఒక వినియోగదారుని ఎంచుకోండి.';
+$lang['addresource-tooltip'] = 'ఫైల్‌ను అప్‌లోడ్ చేయకుండా దాని మెటాడేటాను నమోదు చేసి వనరు రికార్డును ప్రారంభించండి.';
+$lang['addresourcebatchbrowser-tooltip'] = 'మీ పరికరం నుండి ఫైళ్లను ఎంచుకుని వాటిని కొత్త వనరులుగా అప్‌లోడ్ చేయండి.';
+$lang['replaceresourcebatch-tooltip'] = 'కొన్ని ఉన్న వనరులకు ప్రత్యామ్నాయ ఫైళ్లను ఒకేసారి అప్‌లోడ్ చేయండి.';
+$lang['copyresource-tooltip'] = 'ఆ రికార్డును కాపీ చేయడానికి వనరు IDని నమోదు చేయండి.';
+$lang['viewuserpendingsubmission-tooltip'] = 'వినియోగదారులు ప్రారంభించి ఇంకా సమర్పించని కాంట్రిబ్యూషన్లను కనుగొనండి.';
+$lang['viewuserpending-tooltip'] = 'సమీక్ష కోసం వేచి ఉన్న సమర్పించిన కాంట్రిబ్యూషన్లను కనుగొనండి.';
+$lang['viewcontributedps-tooltip'] = 'సమర్పణకు ముందు మీ స్వంత డ్రాఫ్ట్‌లకు తిరిగి వెళ్లండి.';
+$lang['viewdeletedresources-tooltip'] = 'తొలగించిన స్థితికి మార్చబడిన వనరులను కనుగొనండి.';
+$lang['viewduplicates-tooltip'] = 'మూల ఫైళ్లకు సరిపోలే చెక్సమ్స్ ఉన్న వనరులను కనుగొనండి.';
+$lang['viewuncollectedresources-tooltip'] = 'ఏ సేకరణకు చెందని వనరులను కనుగొనండి.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'మూల ఫైళ్లు ఫైల్స్టోర్ వెలుపల నిల్వ చేయబడిన వనరులను కనుగొనండి.';
+$lang['managearchiveresources-tooltip'] = 'ఆర్కైవ్‌ను శోధించండి, రికార్డును జోడించండి లేదా ఆర్కైవ్ కోసం వేచి ఉన్న వనరులను సమీక్షించండి.';
+$lang['managerelatedkeywords-tooltip'] = 'వినియోగదారులు శోధిస్తున్నప్పుడు కనుగొనడానికి సంబంధిత పదాలను లింక్ చేయండి.';
+$lang['no_requests_to_display'] = 'ప్రదర్శించడానికి అభ్యర్థనలు లేవు';
+$lang['new_job'] = 'కొత్త పని';
+
+$lang['contribution_status-2_description'] = 'మీరు సమర్పణ కోసం సిద్ధం చేయగల అప్‌లోడ్లను కనుగొనండి.';
+$lang['contribution_status-1_description'] = 'మీ సమర్పణలు సమీక్ష కోసం ఎదురుచూస్తున్నవి ఏవో తనిఖీ చేయండి.';
+$lang['contribution_status0_description'] = 'మీరు అందించిన ప్రస్తుతం సక్రియమైన వనరులను బ్రౌజ్ చేయండి.';
+$lang['contribution_status1_description'] = 'మీ సహకారాలు ఆర్కైవ్ కోసం ఎదురుచూస్తున్నవి ఏవో చూడండి.';
+$lang['contribution_status2_description'] = 'ఆర్కైవ్‌కు తరలించబడిన మీ సహకారాలను కనుగొనండి.';
+$lang['contribution_status3_description'] = 'తొలగించబడినట్లు గుర్తించబడిన మీ సహకారాలను చూడండి.';
+$lang['contribution_status_description'] = 'మీరు అందించిన వనరులను ప్రస్తుతం "%workflow_state_name" స్థితిలో కనుగొనండి.';
+$lang['transform_tool_crop'] = 'క్రాప్ చేయండి';
+$lang['transform_tool_rotate'] = 'తిరగండి';
+$lang['transform_tool_flip_horizontal'] = 'అడ్డంగా తిప్పండి';
+$lang['transform_tool_flip_vertical'] = 'గొడవుగా తిప్పండి';
+$lang['transform_tool_adjustments'] = 'సర్దుబాట్లు';
+
+$lang['contactsheetintrotext_no_preview'] = 'మీ కాంటాక్ట్ షీట్ కోసం సెట్టింగులను ఎంచుకుని, తరువాత PDF డౌన్లోడ్ చేసుకోవడానికి "సృష్టించు"ని ఎంచుకోండి.';
+$lang['search_notifications_introtext'] = 'మీ సేవ్ చేసిన శోధనలను నియంత్రించడానికి ఈ పేజీని ఉపయోగించండి. నిర్వాహకులు అన్ని వినియోగదారుల కోసం పర్యవేక్షించిన శోధనలను నియంత్రించవచ్చు.';
+
+$lang['plugins-confirm-uninstall'] = 'మీరు %plugin ప్లగిన్‌ను అన్‌ఇన్‌స్టాల్ చేయాలనుకుంటున్నారా?';
+
+$lang['new-item'] = 'కొత్తది';
+$lang['report_create_new'] = 'కొత్త నివేదికను సృష్టించండి';
+
+$lang['message_open_failed'] = 'సందేశాన్ని తెరవలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.';
+$lang['watched_search_most_recent'] = 'తాజా వనరు';
+$lang['watched_search_recent'] = 'తాజా %d వనరులు';
+$lang['watched_search_map_area'] = '%s సమీపంలోని మ్యాప్ ప్రాంతం';
+$lang['watched_search_invalid_map_area'] = 'చెల్లని మ్యాప్ ప్రాంతం';
+$lang['watched_search_select_area'] = 'కొత్త మ్యాప్ ప్రాంతాన్ని ఎంచుకుని, మీ మార్పులను సేవ్ చేయండి.';
+$lang['watched_search_view_map'] = 'మ్యాప్‌లో చూడండి';
+$lang['watched_search_edit_map'] = 'కొత్త మ్యాప్ ప్రాంతాన్ని ఎంచుకోండి';
+$lang['watched_search_more'] = '+%d మరిన్ని';
+$lang['watched_search_unavailable_filter'] = 'అందుబాటులో లేని ఫిల్టర్';

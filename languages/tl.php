@@ -2417,7 +2417,6 @@ $lang['report_average'] = 'Pangkaraniwang araw-araw';
 $lang['report_maximum'] = 'Sukdulan';
 $lang['report_name'] = 'Pangalan ng ulat';
 $lang['report_please_enter_name'] = 'Mangyaring maglagay ng pangalan ng ulat upang mai-save ang ulat na ito.';
-$lang['report_create_new'] = 'Lumikha ng bagong ulat';
 $lang['report_filter_to_collection'] = 'Isama lamang ang mga mapagkukunan sa loob ng isang koleksyon';
 $lang['report_all_resources'] = '(walang pag-filter ng koleksyon)';
 $lang['report_no_matching_activity_types'] = 'Ang napiling uri ng aktibidad ay hindi angkop para sa pag-filter ng koleksyon. Mangyaring pumili ng ibang uri ng aktibidad o alisin ang pagpili sa koleksyon.';
@@ -3629,7 +3628,6 @@ $lang['core_feature_propose_changes'] = 'Iminungkahi ang mga Pagbabago';
 
 $lang["search_notifications_watch_this_search"] = 'Panoorin ang paghahanap na ito';
 $lang["search_notifications_watched_searches"] = 'Nanonood na mga paghahanap';
-$lang["search_notifications_introtext"] = 'Gamitin ang pahinang ito upang kontrolin ang iyong mga na-save na paghahanap.<br /><br />Maaaring kontrolin ng mga administrador ang mga pinapanood na paghahanap para sa lahat ng mga gumagamit.';
 $lang["search_notifications_no_watched_searches"] = 'Walang nahanap na mga sinubaybayang paghahanap';
 $lang["search_notifications_show_for_all_users"] = 'Ipakita ang mga napanood na paghahanap para sa lahat ng mga gumagamit';
 $lang["search_notifications_config_heading"] = 'Pagsasaayos ng mga abiso sa paghahanap';
@@ -3878,3 +3876,53 @@ $lang['contact_sheet_force_watermarks'] = 'Gamitin ang mga preview na may waterm
 $lang['contact_sheet_force_watermark_option'] = 'Hayaan ang mga gumagamit na pumili kung hihilingin ang mga preview na may watermark';
 $lang['search_all_settings'] = 'Maghanap sa lahat ng mga setting';
 $lang['manage_workflow_states_and_actions'] = 'Pamahalaan ang mga estado at aksyon ng workflow';
+
+$lang['select_user_suggestion'] = 'Pumili ng isang user mula sa mga mungkahi.';
+$lang['addresource-tooltip'] = 'Simulan ang talaan ng yaman sa pamamagitan ng pagpasok ng metadata nito nang hindi nag-a-upload ng file.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Pumili ng mga file mula sa iyong device at i-upload bilang mga bagong yaman.';
+$lang['replaceresourcebatch-tooltip'] = 'I-upload ang mga kapalit na file para sa ilang umiiral na yaman nang sabay-sabay.';
+$lang['copyresource-tooltip'] = 'Ipasok ang ID ng yaman upang gumawa ng kopya ng talaan na iyon.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Hanapin ang mga kontribusyon na sinimulan ng mga user ngunit hindi pa naisusumite.';
+$lang['viewuserpending-tooltip'] = 'Hanapin ang mga naisumiteng kontribusyon na naghihintay ng pagsusuri.';
+$lang['viewcontributedps-tooltip'] = 'Bumalik sa iyong sariling mga draft upang tapusin ang mga ito bago isumite.';
+$lang['viewdeletedresources-tooltip'] = 'Hanapin ang mga yaman na nailipat sa tinanggal na estado.';
+$lang['viewduplicates-tooltip'] = 'Hanapin ang mga yaman na ang orihinal na mga file ay may magkatugmang mga checksum.';
+
+$lang['viewuncollectedresources-tooltip'] = 'Hanapin ang mga yaman na hindi kabilang sa anumang koleksyon.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Hanapin ang mga yaman na ang orihinal na mga file ay nakaimbak sa labas ng filestore.';
+$lang['managearchiveresources-tooltip'] = 'Maghanap sa archive, magdagdag ng tala o suriin ang mga yaman na naghihintay ng pag-archive.';
+$lang['managerelatedkeywords-tooltip'] = 'I-link ang mga kaugnay na termino upang madiskubre ng mga gumagamit kapag naghahanap.';
+$lang['no_requests_to_display'] = 'Walang mga kahilingan na ipapakita';
+$lang['new_job'] = 'Bagong trabaho';
+
+$lang['contribution_status-2_description'] = 'Hanapin ang mga upload na maaari mong tapusin para sa pagsusumite.';
+$lang['contribution_status-1_description'] = 'Suriin kung alin sa iyong mga pagsusumite ang naghihintay ng pagsusuri.';
+$lang['contribution_status0_description'] = 'Mag-browse ng mga yaman na iyong naiambag na kasalukuyang aktibo.';
+$lang['contribution_status1_description'] = 'Tingnan kung alin sa iyong mga kontribusyon ang naghihintay na ma-archive.';
+$lang['contribution_status2_description'] = 'Hanapin ang iyong mga kontribusyon na nailipat na sa archive.';
+$lang['contribution_status3_description'] = 'Tingnan kung alin sa iyong mga kontribusyon ang minarkahan bilang tinanggal.';
+$lang['contribution_status_description'] = 'Hanapin ang mga yaman na iyong naiambag na kasalukuyang nasa estado na "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'I-crop';
+$lang['transform_tool_rotate'] = 'I-ikot';
+$lang['transform_tool_flip_horizontal'] = 'I-flip nang pahalang';
+$lang['transform_tool_flip_vertical'] = 'I-flip nang patayo';
+$lang['transform_tool_adjustments'] = 'Mga pagsasaayos';
+
+$lang['contactsheetintrotext_no_preview'] = 'Piliin ang mga setting para sa iyong contact sheet, pagkatapos ay piliin ang "Gumawa" upang i-download ang PDF.';
+$lang['search_notifications_introtext'] = 'Gamitin ang pahinang ito upang kontrolin ang iyong mga na-save na paghahanap. Maaaring kontrolin ng mga administrador ang mga pinanood na paghahanap para sa lahat ng mga gumagamit.';
+
+$lang['plugins-confirm-uninstall'] = 'Sigurado ka bang gusto mong i-uninstall ang %plugin plugin?';
+
+$lang['new-item'] = 'Bago';
+$lang['report_create_new'] = 'Lumikha ng bagong ulat';
+
+$lang['message_open_failed'] = 'Hindi mabuksan ang mensahe. Pakisubukang muli.';
+$lang['watched_search_most_recent'] = 'Pinakabagong yaman';
+$lang['watched_search_recent'] = 'Mga kamakailang %d na yaman';
+$lang['watched_search_map_area'] = 'Lugar sa mapa malapit sa %s';
+$lang['watched_search_invalid_map_area'] = 'Hindi wastong lugar sa mapa';
+$lang['watched_search_select_area'] = 'Pumili ng bagong lugar sa mapa, pagkatapos i-save ang iyong mga pagbabago.';
+$lang['watched_search_view_map'] = 'Tingnan sa mapa';
+$lang['watched_search_edit_map'] = 'Pumili ng bagong lugar sa mapa';
+$lang['watched_search_more'] = '+%d pa';
+$lang['watched_search_unavailable_filter'] = 'Hindi magagamit na filter';

@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Aseta Muoto Valitsija Laajennus';
 
 $lang["format_chooser_blocked_inputs"] = '<p>Seuraavat formaatit eivät ole tuettuja syötteessä: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Seuraavat formaatit eivät ole tuettuja tulosteessa: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Muuta väriprofiilin asetuksia suoraan tiedostossa config.php.';

@@ -2417,7 +2417,6 @@ $lang['report_average'] = 'Purata harian';
 $lang['report_maximum'] = 'Maksimum';
 $lang['report_name'] = 'Nama laporan';
 $lang['report_please_enter_name'] = 'Sila masukkan nama laporan untuk menyimpan laporan ini.';
-$lang['report_create_new'] = 'Buat laporan baru';
 $lang['report_filter_to_collection'] = 'Sertakan hanya sumber dalam koleksi';
 $lang['report_all_resources'] = '(tanpa penapisan koleksi)';
 $lang['report_no_matching_activity_types'] = 'Jenis aktiviti yang dipilih tidak sesuai untuk penapisan koleksi. Sila pilih jenis aktiviti lain atau nyahpilih koleksi.';
@@ -3628,7 +3627,6 @@ $lang['core_feature_propose_changes'] = 'Cadangkan Perubahan';
 
 $lang["search_notifications_watch_this_search"] = 'Tonton carian ini';
 $lang["search_notifications_watched_searches"] = 'Carian yang diperhatikan';
-$lang["search_notifications_introtext"] = 'Gunakan halaman ini untuk mengawal carian yang disimpan anda.<br /><br />Pentadbir boleh mengawal carian yang dipantau untuk semua pengguna.';
 $lang["search_notifications_no_watched_searches"] = 'Tiada carian yang dipantau ditemui';
 $lang["search_notifications_show_for_all_users"] = 'Tunjukkan carian yang ditonton untuk semua pengguna';
 $lang["search_notifications_config_heading"] = 'Tetapan pemberitahuan carian';
@@ -3875,3 +3873,52 @@ $lang['contact_sheet_force_watermarks'] = 'Gunakan pratonton bertanda air secara
 $lang['contact_sheet_force_watermark_option'] = 'Benarkan pengguna memilih sama ada untuk meminta pratonton bertanda air';
 $lang['search_all_settings'] = 'Cari semua tetapan';
 $lang['manage_workflow_states_and_actions'] = 'Urus status dan tindakan aliran kerja';
+
+$lang['select_user_suggestion'] = 'Pilih pengguna daripada cadangan.';
+$lang['addresource-tooltip'] = 'Mulakan rekod sumber dengan memasukkan metadata tanpa memuat naik fail.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Pilih fail dari peranti anda dan muat naik sebagai sumber baru.';
+$lang['replaceresourcebatch-tooltip'] = 'Muat naik fail pengganti untuk beberapa sumber sedia ada sekaligus.';
+$lang['copyresource-tooltip'] = 'Masukkan ID sumber untuk membuat salinan rekod tersebut.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Cari sumbangan yang telah dimulakan oleh pengguna tetapi belum dihantar.';
+$lang['viewuserpending-tooltip'] = 'Cari sumbangan yang telah dihantar dan menunggu semakan.';
+$lang['viewcontributedps-tooltip'] = 'Kembali ke draf anda sendiri untuk menyelesaikannya sebelum penghantaran.';
+$lang['viewdeletedresources-tooltip'] = 'Cari sumber yang telah dipindahkan ke status dipadamkan.';
+$lang['viewduplicates-tooltip'] = 'Cari sumber yang fail asalnya mempunyai checksum yang sepadan.';
+$lang['viewuncollectedresources-tooltip'] = 'Cari sumber yang tidak tergolong dalam mana-mana koleksi.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Cari sumber yang fail asalnya disimpan di luar stor fail.';
+$lang['managearchiveresources-tooltip'] = 'Cari arkib, tambah rekod atau semak sumber yang menunggu pengarkiban.';
+$lang['managerelatedkeywords-tooltip'] = 'Pautkan istilah berkaitan supaya pengguna dapat menemui mereka semasa mencari.';
+$lang['no_requests_to_display'] = 'Tiada permintaan untuk dipaparkan';
+$lang['new_job'] = 'Kerja baru';
+
+$lang['contribution_status-2_description'] = 'Cari muat naik yang anda boleh siapkan untuk penghantaran.';
+$lang['contribution_status-1_description'] = 'Semak mana-mana sumbangan anda yang sedang menunggu semakan.';
+$lang['contribution_status0_description'] = 'Layari sumber yang anda sumbangkan yang kini aktif.';
+$lang['contribution_status1_description'] = 'Lihat sumbangan anda yang sedang menunggu untuk diarkibkan.';
+$lang['contribution_status2_description'] = 'Cari sumbangan anda yang telah dipindahkan ke arkib.';
+$lang['contribution_status3_description'] = 'Lihat sumbangan anda yang telah ditandakan sebagai dipadamkan.';
+$lang['contribution_status_description'] = 'Cari sumber yang anda sumbangkan yang kini berada dalam keadaan "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'Potong';
+$lang['transform_tool_rotate'] = 'Putar';
+$lang['transform_tool_flip_horizontal'] = 'Balik secara mendatar';
+$lang['transform_tool_flip_vertical'] = 'Balik secara menegak';
+$lang['transform_tool_adjustments'] = 'Penyesuaian';
+
+$lang['contactsheetintrotext_no_preview'] = 'Pilih tetapan untuk helaian kenalan anda, kemudian pilih "Cipta" untuk memuat turun PDF.';
+$lang['search_notifications_introtext'] = 'Gunakan halaman ini untuk mengawal carian yang disimpan anda. Pentadbir boleh mengawal carian yang dipantau untuk semua pengguna.';
+
+$lang['plugins-confirm-uninstall'] = 'Adakah anda pasti mahu nyahpasang pemalam %plugin?';
+
+$lang['new-item'] = 'Baru';
+$lang['report_create_new'] = 'Buat laporan baru';
+
+$lang['message_open_failed'] = 'Tidak dapat membuka mesej. Sila cuba lagi.';
+$lang['watched_search_most_recent'] = 'Sumber paling terkini';
+$lang['watched_search_recent'] = '%d sumber terkini';
+$lang['watched_search_map_area'] = 'Kawasan peta berhampiran %s';
+$lang['watched_search_invalid_map_area'] = 'Kawasan peta tidak sah';
+$lang['watched_search_select_area'] = 'Pilih kawasan peta baru, kemudian simpan perubahan anda.';
+$lang['watched_search_view_map'] = 'Lihat pada peta';
+$lang['watched_search_edit_map'] = 'Pilih kawasan peta baru';
+$lang['watched_search_more'] = '+%d lagi';
+$lang['watched_search_unavailable_filter'] = 'Penapis tidak tersedia';

@@ -297,7 +297,8 @@ function get_plugin_config($name)
     }
 
     # Need verbatim queries here
-    $configs = ps_query("SELECT config, config_json from plugins where name = ?", array("s", $name), 'plugins');
+    $cache = ($GLOBALS['plugin_setup_autosave_writing'] ?? null) === $name ? '' : 'plugins';
+    $configs = ps_query("SELECT config, config_json from plugins where name = ?", array("s", $name), $cache);
     $configs = $configs[0] ?? [];
 
     if (!array_key_exists('config', $configs) || is_null($configs['config_json'])) {
@@ -349,8 +350,10 @@ function set_plugin_config($plugin_name, $config)
 
     ps_query("UPDATE plugins SET config = ?, config_json = ? WHERE name = ?", array("s", $config_ser_bin, "s", $config_ser_json, "s", $plugin_name));
 
-    // Clear query cache
-    clear_query_cache("plugins");
+    // An autosave clears the cache once its transaction becomes visible to other requests.
+    if (($GLOBALS['plugin_setup_autosave_writing'] ?? null) !== $plugin_name) {
+        clear_query_cache('plugins');
+    }
 
     return true;
 }
@@ -405,6 +408,112 @@ function get_active_plugins()
 }
 
 /**
+ * Identify the stored plugin settings and any additional state represented by a setup form.
+ *
+ * @param string $plugin_name Registered plugin name.
+ * @param ?callable $state Optional reader of additional settings, e.g. mapping table rows.
+ * @param bool $lock Lock the plugin row for the duration of the current save transaction.
+ * @return ?string Opaque version, or null when the plugin record no longer exists.
+ */
+function plugin_setup_version(string $plugin_name, ?callable $state = null, bool $lock = false): ?string
+{
+    // On GET use the snapshot that populated the form, even if another administrator has saved since bootstrap.
+    $record = null;
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && in_array($plugin_name, $GLOBALS['plugins'] ?? [], true)) {
+        $loaded = array_column($GLOBALS['active_plugins'] ?? [], null, 'name');
+        $record = $loaded[$plugin_name] ?? null;
+    }
+    if ($record === null) {
+        $rows = ps_query(
+            'SELECT config, config_json, inst_version IS NOT NULL AS active FROM plugins WHERE name = ?'
+                . ($lock ? ' FOR UPDATE' : ''),
+            ['s', $plugin_name]
+        );
+        if ($rows === []) {
+            return null;
+        }
+        $record = $rows[0];
+    }
+    $snapshot = [$record['config'], $record['config_json'], (bool) ($record['active'] ?? true)];
+    if ($state !== null) {
+        $snapshot[] = $state();
+    }
+    return hash_hmac('sha256', serialize($snapshot), $GLOBALS['scramble_key']);
+}
+
+/**
+ * Lock and check the displayed settings before processing an autosave through its existing form.
+ *
+ * @param string $plugin_name Registered plugin name.
+ * @param ?callable $state Optional additional state used when rendering this form.
+ * @return void Ends stale or unavailable autosaves with an error response.
+ */
+function plugin_setup_autosave_begin(string $plugin_name, ?callable $state = null): void
+{
+    if (!isset($_POST['plugin_setup_version'])) {
+        return;
+    }
+    require_once __DIR__ . '/ajax_functions.php';
+    if (!db_begin_transaction('plugin_setup', true)) {
+        ajax_send_response(500, ajax_response_fail(ajax_build_message($GLOBALS['lang']['error_fail_save'])));
+    }
+    $version = plugin_setup_version($plugin_name, $state, true);
+    if ($version === null || !hash_equals($version, getval('plugin_setup_version', ''))) {
+        db_rollback_transaction('plugin_setup', true);
+        ajax_send_response(
+            409,
+            ajax_response_fail(ajax_build_message($GLOBALS['lang']['systemconfig_option_list_conflict']))
+        );
+    }
+    $GLOBALS['plugin_setup_autosave_writing'] = $plugin_name;
+}
+
+/**
+ * Commit an autosave and return the version the next change must match.
+ *
+ * @param string $plugin_name Registered plugin name.
+ * @param ?callable $state Optional additional state used when rendering this form.
+ * @param string $message Plain text feedback for the saved settings.
+ * @return void Ends a successful autosave request. Manual form posts continue normally.
+ */
+function plugin_setup_autosave_finish(string $plugin_name, ?callable $state = null, string $message = ''): void
+{
+    if (!isset($_POST['plugin_setup_version'])) {
+        return;
+    }
+    $version = plugin_setup_version($plugin_name, $state);
+    if (!db_end_transaction('plugin_setup', true)) {
+        ajax_send_response(500, ajax_response_fail(ajax_build_message($GLOBALS['lang']['error_fail_save'])));
+    }
+    unset($GLOBALS['plugin_setup_autosave_writing']);
+    clear_query_cache('plugins');
+    ajax_send_response(200, ajax_response_ok(['version' => $version, 'message' => $message]));
+}
+
+/**
+ * Enable change-based saves for a setup form, using its existing controls, token and POST action.
+ *
+ * @param string $plugin_name Registered plugin name.
+ * @param string $form_id ID of the form containing this status element.
+ * @param ?callable $state Optional reader of extra settings for detecting concurrent changes.
+ * @return void
+ */
+function render_plugin_setup_autosave(string $plugin_name, string $form_id, ?callable $state = null): void
+{
+    global $lang;
+    ?>
+    <div class="AutoSaveStatus" hidden>
+        <span data-plugin-setup-form="<?php echo escape($form_id); ?>"
+            data-version="<?php echo escape(plugin_setup_version($plugin_name, $state) ?? ''); ?>"
+            data-saving="<?php echo escape($lang['saving']); ?>"
+            data-saved="<?php echo escape($lang['saved']); ?>"
+            data-error="<?php echo escape($lang['error_fail_save']); ?>"
+            role="status" aria-live="polite"></span>
+    </div>
+    <?php
+}
+
+/**
  * Generate the first half of the "guts" of a plugin setup page from a page definition array. This
  * function deals with processing the POST that comes (usually) as a result of clicking on the Save
  * Configuration button.
@@ -427,12 +536,16 @@ function get_active_plugins()
  * @param $page_def mixed an array whose elements are generated by calls to config_add_xxxx functions
  *        each of which describes how one of the plugin's configuration variables.
  * @param $plugin_name string the name of the plugin for which the function is being invoked.
- * @return void|string Returns NULL
+ * @param string $message Optional plain text feedback for an autosave.
+ * @return void
  */
-function config_gen_setup_post($page_def, $plugin_name)
+function config_gen_setup_post($page_def, $plugin_name, string $message = '')
 {
+    $GLOBALS['plugin_setup_autosave_enabled'][$plugin_name] = true;
     if ((getval('submit', '') != '' || getval('save', '') != '') && enforcePostRequest(false)) {
-        $config = array();
+        plugin_setup_autosave_begin($plugin_name);
+        $stored = isset($_POST['plugin_setup_version']) ? get_plugin_config($plugin_name) : null;
+        $config = is_array($stored) ? $stored : [];
         foreach ($page_def as $def) {
             $array_offset = "";
             if (preg_match("/\[[\"|']?\w+[\"|']?\]/", $def[1], $array_offset)) {
@@ -488,6 +601,7 @@ function config_gen_setup_post($page_def, $plugin_name)
         }
 
         set_plugin_config($plugin_name, $config);
+        plugin_setup_autosave_finish($plugin_name, message: $message);
 
         if (getval('submit', '') != '') {
             redirect('pages/team/team_plugins.php');
@@ -519,31 +633,36 @@ function config_gen_setup_post($page_def, $plugin_name)
  *          typically a $lang[] variable.
  * @param $plugin_page_frontm string front matter for the setup page in html format. This material is
  *          placed after the page heading and before the form. Default: '' (i.e., no front matter).
+ * @param array $errors Plain-text feedback to show before the front matter and form.
+ * @param string $description Introduction displayed in the page header.
+ * @param bool $formatted_description Preserve permitted markup and links in the introduction.
+ * @param bool $custom_autosave Whether a custom POST handler implements the autosave protocol.
  */
-function config_gen_setup_html($page_def, $plugin_name, $upload_status, $plugin_page_heading, $plugin_page_frontm = '')
-{
-    global $lang,$baseurl_short;
+function config_gen_setup_html(
+    $page_def,
+    $plugin_name,
+    $upload_status,
+    $plugin_page_heading,
+    $plugin_page_frontm = '',
+    array $errors = [],
+    string $description = '',
+    bool $formatted_description = false,
+    bool $custom_autosave = false
+) {
+    global $lang;
+
+    $autosave = $custom_autosave || !empty($GLOBALS['plugin_setup_autosave_enabled'][$plugin_name]);
+    render_plugin_setup_header(
+        $plugin_page_heading,
+        description: $description,
+        formatted_description: $formatted_description
+    );
     ?>
-    <div class="BasicsBox">
-        <h1><?php echo strip_tags_and_attributes($plugin_page_heading, ['a'], ['href', 'target']); ?></h1>
+    <div class="main-content BasicsBox plugin-setup-content">
         <?php
-        $links_trail = array(
-            array(
-                'title' => $lang["systemsetup"],
-                'href'  => $baseurl_short . "pages/admin/admin_home.php",
-                'menu' =>  true
-            ),
-            array(
-                'title' => $lang["pluginmanager"],
-                'href'  => $baseurl_short . "pages/team/team_plugins.php"
-            ),
-            array(
-                'title' => $plugin_page_heading
-            )
-        );
-
-        renderBreadcrumbs($links_trail);
-
+        foreach ($errors as $error) {
+            render_top_page_error_style($error);
+        }
         if ($plugin_page_frontm != '') {
             echo $plugin_page_frontm;
         }
@@ -557,6 +676,11 @@ function config_gen_setup_html($page_def, $plugin_name, $upload_status, $plugin_
         <form id="form1" name="form1" method="post" action="<?php echo escape($_SERVER["PHP_SELF"]); ?>">
             <?php
             generateFormToken("form1");
+            if ($autosave) {
+                ?>
+                <button type="submit" name="save" value="1" data-plugin-setup-default hidden></button>
+                <?php
+            }
 
             foreach ($page_def as $def) {
                 $array_offset = "";
@@ -644,14 +768,59 @@ function config_gen_setup_html($page_def, $plugin_name, $upload_status, $plugin_
                 }
             }
             ?>
+            <?php if ($autosave) {
+                render_plugin_setup_autosave($plugin_name, 'form1');
+                echo '<noscript>';
+            } ?>
             <div class="Question">
                 <input type="submit" name="save" id="save" value="<?php echo escape($lang['plugins-saveconfig']); ?>">
                 <input type="submit" name="submit" id="submit" value="<?php echo escape($lang['plugins-saveandexit']); ?>">
                 <div class="clearerleft"></div>
             </div>
+            <?php if ($autosave) {
+                echo '</noscript>';
+            } ?>
         </form>
     </div>
     <?php
+}
+
+/**
+ * Render the common header for a plugin configuration page.
+ *
+ * @param string $title Translated heading; may contain a help link.
+ * @param array $parent_links Intermediate breadcrumbs below the Plugins page.
+ * @param string|null $help Optional Knowledge Base path for the current breadcrumb.
+ * @param string $description Introduction displayed in the page header.
+ * @param bool $formatted_description Preserve permitted markup and links in the introduction.
+ * @return void
+ */
+function render_plugin_setup_header(
+    string $title,
+    array $parent_links = [],
+    ?string $help = null,
+    string $description = '',
+    bool $formatted_description = false
+): void {
+    global $lang, $baseurl_short;
+
+    $formatted_title = preg_match('/<\/?[a-z][\w-]*(?:\s[^>]*)?\/?>/i', $title) === 1;
+    $crumb = ['title' => $formatted_title ? strip_tags($title) : $title];
+    if ($help !== null) {
+        $crumb['help'] = $help;
+    }
+    render_page_header(
+        $formatted_title ? $title : html_entity_decode($title, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+        [
+            ['title' => $lang['systemconfig'], 'href' => $baseurl_short . 'pages/admin/admin_system_config.php'],
+            ['title' => $lang['pluginmanager'], 'href' => $baseurl_short . 'pages/team/team_plugins.php'],
+            ...$parent_links,
+            $crumb,
+        ],
+        description: $description,
+        formatted_description: $formatted_description,
+        formatted_title: $formatted_title
+    );
 }
 
 /**
@@ -663,8 +832,7 @@ function config_gen_setup_html($page_def, $plugin_name, $upload_status, $plugin_
 function config_section_header($title, $description)
 {
     ?>
-    <div class="Question">
-        <br />
+    <div class="Question plugin-setup-section">
         <h2><?php echo escape($title); ?></h2>
         <?php if ($description != "") { ?>
             <p><?php echo escape($description); ?></p>

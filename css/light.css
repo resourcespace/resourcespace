@@ -279,12 +279,6 @@ input:checked + .customFieldLabel, .keywordselected {
     color:black;
 }
 
-.ReportSheet {background-color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); color: black;}
-.ReportSheet  h2 {color:black;}
-.ReportSheet  p {color:black;}
-.ReportSummary {background-color:white;color:black;border-collapse:collapse;}
-.ReportSummary td {border:1px solid #888;color:black;}
-.ReportMetric {color:black;}
 .SearchBreadcrumbs > span {color: #6a6a6a;}
 .BreadcrumbsBox a, .BreadcrumbsBox a:link, .BreadcrumbsBox a:visited { color: #474747; }
 .BreadcrumbsBoxTheme {background-color: rgba(0, 0, 0, 0.51);margin: 0 1em 1em 0; padding: 6px 8px; color: white;border-radius:6px;}
@@ -346,7 +340,8 @@ input:checked + .customFieldLabel, .keywordselected {
 
 #HomeSiteText h1,#HomeSiteText .welcome-text-content {color:#fff;}
 
-button, input[type=submit], input[type=button], .RecordPanel .RecordDownloadSpace .DownloadDBlend a, .UploadButton a {
+button, input[type=submit], input[type=button], .RecordPanel .RecordDownloadSpace .DownloadDBlend a, .UploadButton a,
+.ui-dialog-buttonpane button.ui-button {
     background-color: var(--colour-brand-primary-default);
     box-shadow: 0 1px 3px rgba(0,0,0,0.25);
 }
@@ -377,9 +372,8 @@ input:focus, textarea:focus, select:focus, .RecordPanel .RecordDownloadSpace .Do
 .ListViewBulkActions .DisabledLink:hover {color: #666666;}
 
 .QuestionSubmit.QuestionSticky {
-    background-color: #f2f2f2;
-    border-top: 1px solid #c1c1c1;
-    box-shadow: 0 -12px 15px -12px #bbbbbb;
+    background-color: var(--colour-surface-page-title-background);
+    border-top: 1px solid var(--colour-surface-400);
 }
 .Question #capswarning {color: red;}
 
@@ -533,7 +527,8 @@ a.Enabled, a:visited.Enabled {
     color: white;
 }
 
-button, input[type=submit], input[type=button], .RecordPanel .RecordDownloadSpace .DownloadDBlend a, .UploadButton a {
+button, input[type=submit], input[type=button], .RecordPanel .RecordDownloadSpace .DownloadDBlend a, .UploadButton a,
+.ui-dialog-buttonpane button.ui-button {
     border: 1px solid transparent;
     color: #fff;
 }
@@ -544,6 +539,7 @@ input[type="submit"]:disabled {
     box-shadow: unset;
 }
 
+.config-title-row input[type="search"],
 input[type="text"], input[type="password"], input[type="number"], input[type="email"], input[type="date"], textarea, select, .sp-replacer {
     border: 1px solid rgba(0,0,0,0.25);
     box-shadow: inset 0 1px 2px 0 rgba(0,0,0,0.1);
@@ -606,11 +602,6 @@ a.HomePanel:active {
     box-shadow: 0 1px 10px 5px rgba(0, 0, 0, 0.1);
 }
 
-.ui-dialog .ui-dialog-buttonpane button {
-    background-color: #1679c0;
-    color: white;
-}
-
 .ui-button, .ui-button:active {
     border: 1px solid #c5c5c5;
 }
@@ -627,39 +618,6 @@ a.HomePanel:active {
 
 .tickbox:not(:checked) + label {
     opacity: 0.5; /* Makes it look disabled */
-}
-
-/* Quick message modal */
-.messages-modal {
-    background: white;
-}
-
-.message-body {
-    background-color: white;
-}
-
-.messages-modal h1 {
-    color: #333;
-}
-
-.message:hover {
-    background: #f3f3f3;
-}
-
-.message-username {
-    color: black;
-}
-
-.message-text {
-    color: gray;
-}
-
-.message-divider {
-    background: #e7e7e7;
-}
-
-.message-full-text a {
-    color: #222222;
 }
 
 div.SaveError > input {

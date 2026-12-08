@@ -34,7 +34,7 @@ if ($submitted) {
 
         redirect(generateURL($baseurl_short . "pages/upload_batch.php", $upload_params));
         exit();
-    } elseif ($mode == "fetch_local" && $offline_job_queue) {
+    } elseif ($mode == "fetch_local" && $offline_job_queue && enforcePostRequest(false)) {
         // Create offline job to retrieve files
         $replace_batch_local_data = array(
             'import_path'           => $batch_replace_local_folder,
@@ -62,23 +62,19 @@ if ($submitted) {
 $allfields = get_resource_type_fields();
 
 include "../include/header.php";
-?>
 
-<div class="BasicsBox">
+render_admin_page_header($lang['replaceresourcebatch'], [
+    ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'],
+    ['title' => $lang['manageresources'], 'href' => $baseurl_short . 'pages/team/team_resource.php'],
+    ['title' => $lang['replaceresourcebatch'], 'help' => 'resourceadmin/batch-replace'],
+], description: $lang['batch_replace_filename_intro']);
+?>
+<div class="main-content">
     <?php if (isset($info_text)) { ?>
         <div class="PageInformal"><?php echo escape($info_text); ?></div>
     <?php } ?>
 
-    <h1><?php echo escape($lang["replaceresourcebatch"]); ?></h1>
-
-    <p>
-        <?php
-        echo escape($lang["batch_replace_filename_intro"]);
-        render_help_link("resourceadmin/batch-replace");
-        ?>
-    </p>
-
-    <form action="<?php echo $baseurl_short?>pages/upload_replace_batch.php">
+    <form id="batch-replace-form" method="post" action="<?php echo escape($baseurl_short . 'pages/upload_replace_batch.php'); ?>">
         <?php generateFormToken("upload_replace_batch"); ?>
         <input id="batch_replace_mode" type="hidden" name="batch_replace_mode" value="<?php echo escape($mode); ?>" />
         <input id="submit" type="hidden" name="submit" value="true" />
@@ -94,6 +90,7 @@ include "../include/header.php";
                                 id="batch_replace_alternatives_0"
                                 name="batch_replace_alternatives"
                                 value="0"
+                                <?php echo !$batch_replace_alternatives ? 'checked' : ''; ?>
                             >
                             <?php echo escape($lang["batch_replace_upload_resources"]); ?>
                         </label>
@@ -107,6 +104,7 @@ include "../include/header.php";
                                 id="batch_replace_alternatives_1"
                                 name="batch_replace_alternatives"
                                 value="1"
+                                <?php echo $batch_replace_alternatives ? 'checked' : ''; ?>
                             >
                             <?php echo escape($lang["batch_replace_upload_alternatives"]); ?>
                         </label>
@@ -121,13 +119,13 @@ include "../include/header.php";
             <div class="clearerleft"></div>
         </div>
 
-        <div class="Question replace_originals" id="question_filename_field" <?php echo ($filename_field == 0) ? "style='display:none;'" : ''; ?>>
+        <div class="Question replace_originals" id="question_filename_field">
             <label for="filename_field"><?php echo escape($lang["batch_replace_filename_field_select"]); ?></label>
-            <select  class="stdwidth" name="filename_field" id="filename_field">
-                <option value="0">
+            <select class="stdwidth" name="filename_field" id="filename_field" <?php echo $filename_field == 0 ? 'disabled' : ''; ?>>
+                <option value="0"></option>
                 <?php foreach ($allfields as $metadatafield) { ?>
                     <option value="<?php echo $metadatafield["ref"]; ?>" <?php echo ($metadatafield["ref"] == $filename_field) ? " selected" : ''; ?>>
-                        <?php echo i18n_get_translated($metadatafield["title"]); ?>
+                        <?php echo escape(i18n_get_translated($metadatafield["title"])); ?>
                     </option>    
                 <?php } ?>
             </select>
@@ -169,7 +167,7 @@ include "../include/header.php";
             </div>
         <?php } ?>
 
-        <div class="Question">
+        <div class="QuestionSubmit">
             <input type="submit" value="<?php echo escape($lang["start"]); ?>" name="upload" id="upload_button" />
             <div class="clearerleft"></div>
         </div>
@@ -177,40 +175,8 @@ include "../include/header.php";
 </div>
 
 <script>
-jQuery(document).ready(function() {
-    function alternativesChanged() {
-        var alternatives = jQuery('input[name="batch_replace_alternatives"]:checked').val()
-        var $originals_fields = jQuery('.replace_originals');
-        var $alternatives_fields = jQuery('.replace_alternatives');
-
-        if (alternatives === '1') {
-            $originals_fields.hide();
-            $alternatives_fields.show();
-        } else {
-            $originals_fields.show();
-            $alternatives_fields.hide();
-        }
-    }
-
-    function filenameChanged() {
-        var useResourceID = jQuery('#use_resourceid').is(':checked');
-        if(useResourceID){
-            jQuery('#question_filename_field').slideUp();
-            jQuery('#filename_field').prop('disabled',true);
-        } else {
-            jQuery('#question_filename_field').slideDown();
-            jQuery('#filename_field').prop('disabled',false);
-        }
-    }
-
-    // Initialise page
-    var $checked = jQuery('input[name="batch_replace_alternatives"]:checked');
-    if ($checked.length === 0) {
-        jQuery('input[name="batch_replace_alternatives"][value="0"]').prop('checked', true);
-    }
-
-    jQuery('input[name="batch_replace_alternatives"]').on('change', alternativesChanged);
-    jQuery('input[name="use_resourceid"]').on('change', filenameChanged);
+document.getElementById('use_resourceid').addEventListener('change', function () {
+    this.form.elements.filename_field.disabled = this.checked;
 });
 </script>
 

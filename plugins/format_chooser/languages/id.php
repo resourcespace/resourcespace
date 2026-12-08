@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Pengaturan Plugin Pemilih Format';
 
 $lang["format_chooser_blocked_inputs"] = '<p>Format berikut tidak didukung untuk input: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Format berikut tidak didukung untuk output: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Silakan konsultasikan langsung config.php untuk mengubah pengaturan profil warna.';

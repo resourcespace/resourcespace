@@ -149,27 +149,6 @@ $system_config_hide = array();
 // disables SQL transaction logging.
 $system_read_only = false;
 
-// Optional features managed in Admin > System > System configuration.
-$core_feature_conditional_terms = false;
-$core_feature_cookies_notification = false;
-$core_feature_csv_upload = false;
-$core_feature_embeddocument = false;
-$core_feature_embedslideshow = false;
-$core_feature_embedvideo = false;
-$core_feature_lightbox_preview = true;
-$core_feature_propose_changes = false;
-$core_feature_rse_search_notifications = true;
-$core_feature_rse_version = true;
-$core_feature_rse_workflow = true;
-$core_feature_track_field_history = false;
-$core_feature_transform = true;
-$core_feature_video_timestamp_links = false;
-
-foreach (CORE_FEATURES as $feature_name => $feature_priority) {
-    ${'core_feature_' . $feature_name . '_priority'} = $feature_priority;
-}
-unset($feature_name, $feature_priority);
-
 // List of active plugins, enabled by default and cannot be disabled in the UI.
 $plugins = ['licensemanager', 'consentmanager'];
 
@@ -294,6 +273,10 @@ $ghostscript_executable = 'gs';
 // =============================================================================
 // Interface branding and appearance
 // =============================================================================
+
+// Display the cookie notification.
+$cookies_notification = false;
+$cookies_notification_allow_using_site_on_no_feedback = false;
 
 // The name of your implementation / installation (e.g. 'MyCompany Resource System')
 $applicationname = "ResourceSpace";
@@ -694,6 +677,9 @@ $inactive_user_disable_days = 0;
 // Security, access control and workflow
 // =============================================================================
 
+// Enable configurable workflow actions.
+$rse_workflow = true;
+
 // If ResourceSpace is behind a proxy, enabling this will mean the "X-Forwarded-For" Apache header is used for the IP
 // address. Do not enable this if you are not using such a proxy as it will mean IP addresses can be easily faked.
 $ip_forwarded_for = false;
@@ -853,6 +839,11 @@ $browser_check_message = "Performing browser checks...";
 // =============================================================================
 // Search forms, filters and suggestions
 // =============================================================================
+
+// Notify users of changes to watched searches.
+$rse_search_notifications = true;
+$search_notification_max_thumbnails = 3;
+$only_show_changes = false;
 
 // How many results trigger the 'suggestion' feature, -1 disables the feature WARNING - there is a significant
 // performance penalty for enabling this feature as it attempts to find the most popular keywords for the entire result
@@ -1320,6 +1311,20 @@ $featured_collections_root_collection = 0;
 // Sharing and external access
 // =============================================================================
 
+// Embeds. A resource type of zero allows all eligible resource types.
+$embeddocument = false;
+$embeddocument_resourcetype = 0;
+
+$embedslideshow = false;
+$embedslideshow_max_size = 1000;
+$embedslideshow_min_size = 100;
+$embedslideshow_textfield = false;
+$embedslideshow_resourcedatatextfield = "";
+$embedslideshow_dynamic_size = false;
+
+$embedvideo = false;
+$embedvideo_resourcetype = 0;
+
 // Uncomment and set the next line to allow anonymous access. You must set this to the USERNAME of the USER who will
 // represent all your anonymous users Note that collections will be shared among all anonymous users - it's therefore
 // usually best to turn off all collections functionality for the anonymous user.
@@ -1397,6 +1402,13 @@ $social_media_links = array("facebook", "twitter", "linkedin");
 // =============================================================================
 // Downloads, usage and terms
 // =============================================================================
+
+// Require download terms when the configured field matches the specified value.
+$conditional_terms = false;
+$conditional_terms_field = 0;
+$conditional_terms_value = "";
+
+$conditional_terms_fieldvars = ['conditional_terms_field'];
 
 // Allow download of original file for resources with "Restricted" access. For the tailor made preview sizes /
 // downloads, this value is set per preview size in the system setup.
@@ -1636,6 +1648,9 @@ $prevent_external_requests = false;
 // =============================================================================
 // Uploads, templates and replacement
 // =============================================================================
+
+// Enable CSV metadata imports.
+$csv_upload = false;
 
 // When batch uploading, show the 'add resources to collection' selection box
 $enable_add_collection_on_upload = true;
@@ -1892,6 +1907,23 @@ $file_integrity_ignore_resource_types = [];
 // Resource editing and metadata controls
 // =============================================================================
 
+// Allow users to propose metadata changes for review.
+$propose_changes = false;
+$propose_changes_always_allow = false;
+$propose_changes_allow_open = true;
+$propose_changes_notify_admin = true;
+$propose_changes_notify_contributor = false;
+$propose_changes_notify_addresses = [];
+$actions_propose_changes = false;
+
+// Keep previous resource file versions.
+$rse_version = true;
+$rse_version_override_groups = [];
+
+// Record edit history for the configured metadata fields.
+$track_field_history = false;
+$track_fields = [];
+
 // Automatically order checkbox lists (alphabetically)
 $auto_order_checkbox = true;
 
@@ -2130,6 +2162,76 @@ $log_export_offline_limit = 100000;
 // =============================================================================
 // Resource view, related resources and ratings
 // =============================================================================
+
+// Open image previews in a lightbox.
+$lightbox_preview = true;
+
+// Enable the image transformation tools.
+$transform = true;
+$cropper_default_target_format = 'JPG';
+$cropper_allowed_extensions = ['TIF', 'TIFF', 'JPG', 'JPEG', 'PNG', 'GIF', 'BMP', 'PSD'];
+$cropper_formatarray = ['TIF', 'JPEG', 'JPG', 'PNG'];
+$cropper_cropsize = 'pre';
+$cropper_use_filename_as_title = false;
+$cropper_allow_scale_up = true; // if false, scaling parameters that would result in enlargement are ignored
+$cropper_rotation = true; // if true, enables flipping and rotation of images
+$cropper_transform_original = false;
+$cropper_use_repage = true;
+$cropper_jpeg_rgb = true; // when creating a jpeg, make sure it is RGB
+$cropper_enable_batch = false; // enable batch transform of collections
+$cropper_enable_alternative_files = true;
+$cropper_enable_replace_slideshow = true;
+$cropper_restricteduse_groups = [];
+$cropper_resolutions = [];
+$cropper_quality_select = false;
+$cropper_srgb_option = false;
+$use_system_icc_profile_config = false;
+$cropper_preset_sizes = [
+    "Facebook"  => [
+        "Profile Photo"             => "180x180",
+        "Cover Photo"               => "851x315",
+        "Feed post"                 => "1200x630",
+        "Story"                     => "1080x1920",
+        "Fundraiser image"          => "800x300",
+        "Facebook ad"               => "1080x1080",
+        "Carousel"                  => "1200x1200",
+    ],
+    "X"  => [
+        "Profile Photo" => "400x400",
+        "Header Photo" => "1500x500",
+        "Image from a post with shared link" => "1200x628",
+        "Post sharing a single image" => "1080x1080",
+    ],
+    "Instagram"  => [
+        "Profile Picture" => "320x320",
+        "Photo Thumbnails" => "161x161",
+        "Photo Size (Instagram App)" => "1080x1080",
+        "Instagram Stories" => "1080x1920",
+    ],
+    "LinkedIn"  => [
+        "Personal Profile Image" => "400x400",
+        "Personal Background Image" => "1584x396",
+        "Company Logo Image" => "300x300",
+        "Company Main Image" => "1128x191",
+        "Shared Link" => "1200x627",
+        "Shared Image" => "1200x627",
+        "Life Tab: Main Image" => "1128x376",
+    ],
+    "Pinterest"  => [
+        "Profile Picture" => "165x165",
+        "Pins (main page)" => "236",
+        "Pins (on board)" => "236",
+        "Pins (expanded)" => "600x900",
+        "Pin Board (large thumbnail)" => "222x150",
+        "Pin Board (smaller thumbnail)" => "55x55",
+    ],
+    "YouTube"  => [
+        "Channel Profile Image" => "800x800",
+        "Channel Cover Art" => "2560x1440",
+        "Channel cover: Safe area for logos and text" => "1235x338",
+        "Video Uploads" => "1280x720",
+    ],
+];
 
 // Enable the 'related resources' field when editing resources.
 $enable_related_resources = true;
@@ -2446,6 +2548,9 @@ $icc_embed_source_profile = false;
 // =============================================================================
 // Video and audio preview generation and playback
 // =============================================================================
+
+// Link timestamps in metadata to the video player.
+$video_timestamp_links = false;
 
 // Video Resolution selection: ability to use the original playback file and any files created via $ffmpeg_alternatives
 // for resolution selection options on the view page. Since $video_view_play_hover hides the control bar its use will
@@ -3075,26 +3180,6 @@ $annotate_show_author = false;
 $annotate_exclude_restypes = [];
 
 // =============================================================================
-// Facial recognition
-// =============================================================================
-
-// Enable facial recognition. Requires the OpenCV and Python dependencies used by the facial recognition scripts.
-$facial_recognition = false;
-
-// Dynamic keyword list field ID used to store detected or suggested person names.
-$facial_recognition_tag_field = null;
-
-// Directory for facial recognition models and data. Prefer a location outside the web root; create it first if it is
-// outside $storagedir.
-$facial_recognition_face_recognizer_models_location = '';
-
-// Metadata field ID which can mark a resource as being part of the training set. Note: all facial recognition resource
-// annotations will be used (i.e. you can't pick annotations). This is important because tagging e.g. the side of a
-// face or the back of a head may be useful for users but using those annotations to train the software will pollute
-// your training set and make facial recognition ineffective. Set this to -1 to override and use all annotations
-$facial_recognition_mark_for_training_field = 0;
-
-// =============================================================================
 // API access and logging
 // =============================================================================
 
@@ -3665,107 +3750,3 @@ $staticsync_prefer_embedded_title = true;
 
 // Do we allow deletion of files located in $syncdir through the UI?
 $staticsync_allow_syncdir_deletion = false;
-
-// Download terms
-$conditional_terms_field = 0;
-$conditional_terms_value = "";
-
-$conditional_terms_fieldvars = ['conditional_terms_field'];
-
-// Cookie consent
-$cookies_notification_allow_using_site_on_no_feedback = false;
-
-// Embeds. A resource type of zero allows all eligible resource types.
-$embeddocument_resourcetype = 0;
-
-$embedslideshow_max_size = 1000;
-$embedslideshow_min_size = 100;
-$embedslideshow_textfield = false;
-$embedslideshow_resourcedatatextfield = "";
-$embedslideshow_dynamic_size = false;
-
-$embedvideo_resourcetype = 0;
-
-// Metadata change proposals
-$propose_changes_always_allow = false;
-$propose_changes_allow_open = true;
-$propose_changes_notify_admin = true;
-$propose_changes_notify_contributor = false;
-$propose_changes_notify_addresses = [];
-$actions_propose_changes = false;
-
-// Watched searches
-$search_notification_max_thumbnails = 3;
-$only_show_changes = false;
-
-// Version control
-$rse_version_override_groups = [];
-
-// Field edit history
-$track_fields = [];
-
-// Image tools
-$cropper_default_target_format = 'JPG';
-$cropper_allowed_extensions = ['TIF', 'TIFF', 'JPG', 'JPEG', 'PNG', 'GIF', 'BMP', 'PSD'];
-$cropper_formatarray = ['TIF', 'JPEG', 'JPG', 'PNG'];
-$cropper_cropsize = 'pre';
-$cropper_use_filename_as_title = false;
-$cropper_allow_scale_up = true; // if false, scaling parameters that would result in enlargement are ignored
-$cropper_rotation = true; // if true, enables flipping and rotation of images
-$cropper_transform_original = false;
-$cropper_use_repage = true;
-$cropper_jpeg_rgb = true; // when creating a jpeg, make sure it is RGB
-$cropper_enable_batch = false; // enable batch transform of collections
-$cropper_enable_alternative_files = true;
-$cropper_enable_replace_slideshow = true;
-$cropper_restricteduse_groups = [];
-$cropper_resolutions = [];
-$cropper_quality_select = false;
-$cropper_srgb_option = false;
-$use_system_icc_profile_config = false;
-$cropper_preset_sizes = [
-    "Facebook"  => [
-        "Profile Photo"             => "180x180",
-        "Cover Photo"               => "851x315",
-        "Feed post"                 => "1200x630",
-        "Story"                     => "1080x1920",
-        "Fundraiser image"          => "800x300",
-        "Facebook ad"               => "1080x1080",
-        "Carousel"                  => "1200x1200",
-    ],
-    "X"  => [
-        "Profile Photo" => "400x400",
-        "Header Photo" => "1500x500",
-        "Image from a post with shared link" => "1200x628",
-        "Post sharing a single image" => "1080x1080",
-    ],
-    "Instagram"  => [
-        "Profile Picture" => "320x320",
-        "Photo Thumbnails" => "161x161",
-        "Photo Size (Instagram App)" => "1080x1080",
-        "Instagram Stories" => "1080x1920",
-    ],
-    "LinkedIn"  => [
-        "Personal Profile Image" => "400x400",
-        "Personal Background Image" => "1584x396",
-        "Company Logo Image" => "300x300",
-        "Company Main Image" => "1128x191",
-        "Shared Link" => "1200x627",
-        "Shared Image" => "1200x627",
-        "Life Tab: Main Image" => "1128x376",
-    ],
-    "Pinterest"  => [
-        "Profile Picture" => "165x165",
-        "Pins (main page)" => "236",
-        "Pins (on board)" => "236",
-        "Pins (expanded)" => "600x900",
-        "Pin Board (large thumbnail)" => "222x150",
-        "Pin Board (smaller thumbnail)" => "55x55",
-    ],
-    "YouTube"  => [
-        "Channel Profile Image" => "800x800",
-        "Channel Cover Art" => "2560x1440",
-        "Channel cover: Safe area for logos and text" => "1235x338",
-        "Video Uploads" => "1280x720",
-    ],
-];

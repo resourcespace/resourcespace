@@ -5,8 +5,29 @@ declare(strict_types=1);
 use Montala\ResourceSpace\CommandPlaceholderArg;
 use Montala\ResourceSpace\Tests\ResourceSpaceBootTestCase;
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
+
+$save_preference = static function (LocalTestServer $server, array $headers, string $name, bool $enabled): void {
+    $section = match ($name) {
+        'exiftool_write_option' => 'UserPreferenceMetadataSection',
+        'autorotation_preference' => 'UserPreferenceUploadOptionsSection',
+    };
+    $path = '/pages/user/user_preferences.php?section=' . $section;
+    $page = $server->request($path, headers: $headers);
+    $document = new DOMDocument();
+    $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    expect($xpath->query('//input[@type="checkbox" and @name="' . $name . '"]')->length)->toBe(1);
+    $form = LocalTestServer::hiddenFields($page['body'], '//form[@id="SearchSystemPages"]');
+    expect($form)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $response = $server->request($path, [
+        'ajax' => 'true', 'autosave' => 'true', 'autosave_option_name' => $name,
+        'autosave_option_value' => $enabled ? '1' : '0',
+    ] + $form, $headers);
+    expect(json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR)['success'])->toBeTrue();
+};
 
 $fixtures = null;
 $tool = null;
@@ -55,7 +76,7 @@ it('prefers the later embedded metadata mapping and imports separate keyword val
     expect(get_data_by_field($resource, $field))->toBe('Apples');
 });
 
-it('writes editable metadata without exporting fields marked read-only or modifying the original', function () use (&$fixtures, &$tool): void {
+it('writes editable metadata without exporting fields marked read-only or modifying the original', function () use (&$fixtures, &$tool, $save_preference): void {
     $resource = $fixtures->resource(1, 0, file_extension: 'jpg');
     $original = get_resource_path($resource, true, '', true, 'jpg');
     expect(imagejpeg(imagecreatetruecolor(48, 32), $original))->toBeTrue();
@@ -72,21 +93,38 @@ it('writes editable metadata without exporting fields marked read-only or modify
         expect(update_field($resource, $field, $value, $errors))->toBeTrue();
     }
     $hash = hash_file('sha256', $original);
-    $copy = write_metadata($original, $resource);
-    expect($copy)->toBeString()->toBeFile();
+    $reader = $fixtures->user('metadatareader' . generateRandomTestID(12), 3);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'session_autologout' => false, 'exiftool_write' => true,
+        'force_exiftool_write_metadata' => false, 'exiftool_remove_existing' => false,
+        'download_usage' => false, 'terms_download' => false, 'save_as' => false,
+    ]);
+    $headers = $server->signInFixtureUser($reader);
+    $copy = get_temp_dir(false) . '/downloaded-' . generateRandomTestID(12) . '.jpg';
     $fixtures->onCleanup(static function () use ($copy): void {
         if (is_file($copy)) {
             unlink($copy);
         }
     });
-
-    $result = run_command("{$tool} -j -XMP:Title -IPTC:Credit -EXIF:Model %%IMAGE%%", true, [
-        '%%IMAGE%%' => new CommandPlaceholderArg($copy, is_valid_rs_path(...)),
-    ]);
-    $metadata = json_decode($result, true, flags: JSON_THROW_ON_ERROR)[0];
-    expect($metadata['Title'] ?? null)->toBe('Editable copyright café')
-        ->and($metadata)->not->toHaveKeys(['Credit', 'Model'])
-        ->and(hash_file('sha256', $original))->toBe($hash);
+    foreach ([true, false] as $write) {
+        $save_preference($server, $headers, 'exiftool_write_option', $write);
+        $download = $server->request('/pages/download.php?ref=' . $resource . '&ext=jpg', headers: $headers);
+        expect($download['headers']['content-disposition'] ?? '')->toContain('attachment');
+        expect(file_put_contents($copy, $download['body']))->toBeGreaterThan(0)
+            ->and(getimagesize($copy)[2])->toBe(IMAGETYPE_JPEG);
+        $result = run_command("{$tool} -j -XMP:Title -IPTC:Credit -EXIF:Model %%IMAGE%%", true, [
+            '%%IMAGE%%' => new CommandPlaceholderArg($copy, is_valid_rs_path(...)),
+        ]);
+        $metadata = json_decode($result, true, flags: JSON_THROW_ON_ERROR)[0];
+        expect($metadata['Title'] ?? null)->toBe($write ? 'Editable copyright café' : null)
+            ->and(array_intersect_key($metadata, array_flip(['Credit', 'Model'])))->toBeEmpty()
+            ->and(hash_file('sha256', $original))->toBe($hash);
+        if (!$write) {
+            expect(hash_file('sha256', $copy))->toBe($hash);
+        }
+    }
 });
 
 it('strips embedded metadata from a generated copy and leaves a readable image without a backup', function () use (&$fixtures, &$tool): void {
@@ -157,30 +195,51 @@ it('imports the date portion and retains the time only in a date-time field', fu
 it('honours upload rotation and removes original EXIF metadata from generated thumbnails', function (
     bool $rotate,
     bool $extract_icc,
-) use (&$fixtures, &$tool): void {
+) use (
+    &$fixtures,
+    &$tool,
+    $save_preference
+): void {
     /** @var ResourceSpaceBootTestCase $this */
     if (!get_utility_path('im-convert')) {
         $this->markTestSkipped('Preview generation requires ImageMagick.');
     }
 
-    $GLOBALS['camera_autorotation'] = true;
-    $GLOBALS['icc_extraction'] = $extract_icc;
-    $GLOBALS['enable_thumbnail_creation_on_upload'] = true;
-    $GLOBALS['offline_job_queue'] = false;
-    $GLOBALS['upload_then_process'] = false;
-    $GLOBALS['valid_upload_paths'][] = get_temp_dir(false);
-    $source = get_temp_dir(false) . '/orientation_' . generateRandomTestID(12) . '.jpg';
-    $fixtures->onCleanup(static function () use ($source): void {
-        if (is_file($source)) {
-            unlink($source);
-        }
-    });
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'session_autologout' => false, 'camera_autorotation' => true,
+        'camera_autorotation_checked' => !$rotate, 'icc_extraction' => $extract_icc,
+        'imagemagick_mpr' => false, 'upload_then_edit' => true, 'offline_job_queue' => false,
+        'upload_then_process' => false, 'enable_thumbnail_creation_on_upload' => true,
+    ]);
+    $user = $fixtures->user('imageuploader' . generateRandomTestID(12), 3);
+    $session = generateSecureKey(32);
+    ps_query('UPDATE user SET approved = 1, session = ?, last_active = NOW() WHERE ref = ?', ['s', $session, 'i', $user]);
+    $headers = $server->sessionHeaders($session);
+    $save_preference($server, $headers, 'autorotation_preference', $rotate);
+
+    $upload_session = generateSecureKey(64);
+    $directory = get_temp_dir() . '/tus/upload_' . hash('sha256', $upload_session . $GLOBALS['scramble_key']);
+    expect(mkdir($directory, 0700, true))->toBeTrue();
+    $fixtures->onCleanup(static fn () => rcRmdir($directory));
+    $name = 'orientation.jpg';
+    $source = $directory . '/' . get_tus_upload_filename($name, '', 2);
     expect(imagejpeg(imagecreatetruecolor(96, 64), $source))->toBeTrue();
     $tags = ['%%IMAGE%%' => new CommandPlaceholderArg($source, is_valid_rs_path(...))];
     run_command("{$tool} -overwrite_original -Orientation#=6 -EXIF:Artist=UploadedFixture %%IMAGE%%", true, $tags);
 
-    $resource = $fixtures->resource(1, 0);
-    expect(upload_file($resource, true, autorotate: $rotate, file_path: $source, deletesource: false))->toBeTrue();
+    $upload = $server->request('/pages/upload_batch.php', [
+        'ajax' => 'true', 'processupload' => 'true', 'upload_session' => $upload_session,
+        'file_name' => $name, 'key' => 2, 'no_exif' => 'yes', 'file_size' => filesize_unlimited($source),
+        $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'upload_batch'),
+    ], $headers);
+    $result = json_decode($upload['body'], true, flags: JSON_THROW_ON_ERROR);
+    expect($result['status'])->toBeTrue();
+    $resource = $fixtures->trackResource((int) $result['id']);
+    if ($extract_icc) {
+        expect(get_resource_path($resource, true, '', false, 'icc'))->not->toBeFile();
+    }
     $original = get_resource_path($resource, true, '', false, 'jpg');
     $thumbnail = get_resource_path($resource, true, 'thm', false, 'jpg');
     expect($thumbnail)->toBeFile();

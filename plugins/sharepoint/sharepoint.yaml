@@ -1,0 +1,10 @@
+name: sharepoint
+title: Microsoft SharePoint
+author: Montala Limited
+version: 1.0
+desc: Import files from SharePoint Online and publish ResourceSpace assets to Microsoft 365 libraries.
+icon: cloud
+icon-colour: seagreen
+category: Integrations
+config_url: /plugins/sharepoint/pages/setup.php
+disable_group_select: 1

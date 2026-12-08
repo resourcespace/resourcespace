@@ -2398,7 +2398,6 @@ $lang['report_average'] = '일일 평균';
 $lang['report_maximum'] = '최대';
 $lang['report_name'] = '보고서 이름';
 $lang['report_please_enter_name'] = '이 보고서를 저장할 보고서 이름을 입력하세요.';
-$lang['report_create_new'] = '새 보고서 만들기';
 $lang['report_filter_to_collection'] = '컬렉션 내의 리소스만 포함';
 $lang['report_all_resources'] = '(컬렉션 필터링 없음)';
 $lang['report_no_matching_activity_types'] = '선택한 활동 유형이 컬렉션 필터링에 적합하지 않습니다. 다른 활동 유형을 선택하거나 컬렉션을 선택 해제하세요.';
@@ -3641,7 +3640,6 @@ $lang["page-title_propose_changes_propose_changes"] = '변경 제안';
 
 $lang["search_notifications_watch_this_search"]='이 검색을 주시하십시오';
 $lang["search_notifications_watched_searches"]='감시된 검색';
-$lang["search_notifications_introtext"]='이 페이지를 사용하여 저장된 검색을 관리하십시오.<br /><br />관리자는 모든 사용자의 감시된 검색을 제어할 수 있습니다.';
 $lang["search_notifications_no_watched_searches"]='감시된 검색 결과가 없습니다';
 $lang["search_notifications_show_for_all_users"]='모든 사용자의 감시된 검색 표시';
 $lang["search_notifications_config_heading"]='검색 알림 설정';
@@ -3889,3 +3887,53 @@ $lang['contact_sheet_force_watermarks'] = '연락처 시트에서 기본적으�
 $lang['contact_sheet_force_watermark_option'] = '사용자가 워터마크 미리보기 요청 여부를 선택하도록 허용';
 $lang['search_all_settings'] = '모든 설정 검색';
 $lang['manage_workflow_states_and_actions'] = '워크플로 상태 및 작업 관리';
+
+$lang['select_user_suggestion'] = '추천 목록에서 사용자를 선택하세요.';
+$lang['addresource-tooltip'] = '파일을 업로드하지 않고 메타데이터를 입력하여 리소스 기록을 시작합니다.';
+$lang['addresourcebatchbrowser-tooltip'] = '장치에서 파일을 선택하여 새 리소스로 업로드합니다.';
+$lang['replaceresourcebatch-tooltip'] = '여러 기존 리소스에 대한 교체 파일을 한 번에 업로드합니다.';
+$lang['copyresource-tooltip'] = '리소스 ID를 입력하여 해당 기록의 복사본을 만듭니다.';
+$lang['viewuserpendingsubmission-tooltip'] = '사용자가 시작했지만 아직 제출하지 않은 기여를 찾습니다.';
+$lang['viewuserpending-tooltip'] = '검토를 기다리는 제출된 기여를 찾습니다.';
+$lang['viewcontributedps-tooltip'] = '제출 전에 완료하기 위해 자신의 초안으로 돌아갑니다.';
+$lang['viewdeletedresources-tooltip'] = '삭제 상태로 이동된 리소스를 찾습니다.';
+$lang['viewduplicates-tooltip'] = '원본 파일의 체크섬이 일치하는 리소스를 찾습니다.';
+$lang['viewuncollectedresources-tooltip'] = '어떤 컬렉션에도 속하지 않은 리소스를 찾습니다.';
+$lang['team_resource_non_ingested_search-tooltip'] = '원본 파일이 파일 저장소 외부에 저장된 리소스를 찾습니다.';
+$lang['managearchiveresources-tooltip'] = '아카이브를 검색하고, 기록을 추가하거나 아카이브 대기 중인 리소스를 검토합니다.';
+$lang['managerelatedkeywords-tooltip'] = '관련 용어를 연결하여 사용자가 검색 시 발견할 수 있도록 합니다.';
+$lang['no_requests_to_display'] = '표시할 요청이 없습니다';
+$lang['new_job'] = '새 작업';
+
+$lang['contribution_status-2_description'] = '제출 준비를 완료할 수 있는 업로드를 찾으십시오.';
+$lang['contribution_status-1_description'] = '검토를 기다리는 제출물을 확인하십시오.';
+$lang['contribution_status0_description'] = '현재 활성 상태인 귀하가 기여한 리소스를 찾아보십시오.';
+$lang['contribution_status1_description'] = '보관 대기 중인 귀하의 기여물을 확인하십시오.';
+$lang['contribution_status2_description'] = '보관함으로 이동된 귀하의 기여물을 찾으십시오.';
+$lang['contribution_status3_description'] = '삭제된 것으로 표시된 귀하의 기여물을 확인하십시오.';
+$lang['contribution_status_description'] = '현재 "%workflow_state_name" 상태에 있는 귀하가 기여한 리소스를 찾으십시오.';
+$lang['transform_tool_crop'] = '자르기';
+$lang['transform_tool_rotate'] = '회전';
+$lang['transform_tool_flip_horizontal'] = '수평 뒤집기';
+
+$lang['transform_tool_flip_vertical'] = '수직 뒤집기';
+$lang['transform_tool_adjustments'] = '조정';
+
+$lang['contactsheetintrotext_no_preview'] = '연락처 시트 설정을 선택한 후 "생성"을 선택하여 PDF를 다운로드하세요.';
+$lang['search_notifications_introtext'] = '이 페이지를 사용하여 저장된 검색을 관리할 수 있습니다. 관리자는 모든 사용자의 감시 검색을 제어할 수 있습니다.';
+
+$lang['plugins-confirm-uninstall'] = '%plugin 플러그인을 제거하시겠습니까?';
+
+$lang['new-item'] = '새로 만들기';
+$lang['report_create_new'] = '새 보고서 만들기';
+
+$lang['message_open_failed'] = '메시지를 열 수 없습니다. 다시 시도해 주세요.';
+$lang['watched_search_most_recent'] = '가장 최근 리소스';
+$lang['watched_search_recent'] = '최근 %d개 리소스';
+$lang['watched_search_map_area'] = '%s 근처 지도 영역';
+$lang['watched_search_invalid_map_area'] = '잘못된 지도 영역';
+$lang['watched_search_select_area'] = '새 지도 영역을 선택한 후 변경 사항을 저장하세요.';
+$lang['watched_search_view_map'] = '지도에서 보기';
+$lang['watched_search_edit_map'] = '새 지도 영역 선택';
+$lang['watched_search_more'] = '+%d개 더';
+$lang['watched_search_unavailable_filter'] = '사용할 수 없는 필터';

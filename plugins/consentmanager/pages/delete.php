@@ -26,16 +26,18 @@ if (getval("submitted", "") != "" && enforcePostRequest(false)) {
 }
 
 include "../../../include/header.php";
+$title = $lang['delete_consent'];
+$is_admin = checkperm('t');
+render_admin_page_header($title, [
+    [
+        'title' => $is_admin ? $lang['teamcentre'] : $lang['home'],
+        'href' => $baseurl_short . ($is_admin ? 'pages/team/team_home.php' : 'pages/home.php'),
+    ],
+    ['title' => $lang['manageconsents'], 'href' => $redirect_url],
+    ['title' => $title],
+]);
 ?>
-
-<div class="BasicsBox">
-    <p>
-        <a href="<?php echo $redirect_url ?>" onClick="return CentralSpaceLoad(this,true);">
-            <?php echo LINK_CARET_BACK . escape($lang["back"]); ?>
-        </a>
-    </p>
-
-    <h1><?php echo escape($lang["delete_consent"]); ?></h1>
+<div class="main-content">
 
     <form method="post" action="<?php echo $baseurl_short?>plugins/consentmanager/pages/delete.php" onSubmit="return CentralSpacePost(this,true);">
         <input type=hidden name="submitted" value="true">

@@ -151,50 +151,33 @@ if ('true' === $ajax && getval("static", "") != "") {
 }
 
 include '../../include/header.php';
+
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["manage_slideshow"],
+        'help' => 'resourceadmin/homepage-slideshow',
+    )
+);
+render_admin_page_header($lang["manage_slideshow"], $links_trail, description: $lang['manage-slideshow-instructions']);
 ?>
+<div class="main-content BasicsBox">
 
-<style>
-    button:disabled,
-    button[disabled] {
-        color: #666666;
-        cursor: not-allowed;
-        background: white;
-        box-shadow: unset;
-    }
-</style>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["manage_slideshow"]); ?></h1>
-    <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["manage_slideshow"]
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
-    ?>
-
-    <p>
-        <?php
-        echo escape($lang['manage-slideshow-instructions']);
-        render_help_link("resourceadmin/homepage-slideshow");
-        ?>
-    </p>
-
+    <?php if ($slideshow_files === []) { ?>
+        <p><?php echo escape($lang['no_results_found']); ?></p>
+    <?php } else { ?>
     <div class="Listview">
-        <table class="ListviewStyle">
+        <table class="ListviewStyle slideshow-table">
             <tbody>
                 <tr class="ListviewTitleStyle">
                     <th><?php echo escape($lang["preview"]); ?></th>
                     <th><?php echo escape($lang["home_page"]); ?></th>
                     <th><?php echo escape($lang["login_word"]); ?></th>
-                    <th><?php echo escape($lang["tools"]); ?></th>
+                    <th class="slideshow-tools-heading"><?php echo escape($lang["tools"]); ?></th>
                 </tr>
 
                 <?php
@@ -245,6 +228,7 @@ include '../../include/header.php';
                             <input
                                 type="checkbox"
                                 name="homepage_show"
+                                aria-label="<?php echo escape($lang['home_page']); ?>"
                                 value="1"
                                 onclick="SetSlideshowFlag(this);"
                                 <?php echo $homepage_show; ?>
@@ -255,6 +239,7 @@ include '../../include/header.php';
                             <input
                                 type="checkbox"
                                 name="login_show"
+                                aria-label="<?php echo escape($lang['login_word']); ?>"
                                 value="1"
                                 onclick="SetSlideshowFlag(this);"
                                 <?php echo $login_show; ?>
@@ -262,28 +247,31 @@ include '../../include/header.php';
                         </td>
 
                         <td>
-                            <button
-                                id="slideshow_<?php echo (int) $slideshow_ref; ?>_moveup"
-                                type="submit" slideMoveUpButton
-                                onclick="ReorderSlideshowImage(this, 'moveup');"
-                                <?php echo $moveup_disabled; ?>>
-                                <?php echo escape($lang['action-move-up']); ?>
-                            </button>
-                            <button
-                                id="slideshow_<?php echo (int) $slideshow_ref; ?>_movedown"
-                                type="submit" slideMoveDownButton 
-                                onclick="ReorderSlideshowImage(this, 'movedown');"
-                                <?php echo $movedown_disabled; ?>>
-                                <?php echo escape($lang['action-move-down']); ?>
-                            </button>
-                            <?php hook('render_replace_button_for_manage_slideshow', '', array($slideshow_ref, $slideshow_file_info)); ?>
-                            <button
-                                id="slideshow_<?php echo (int) $slideshow_ref; ?>_delete"
-                                type="submit" slideDeleteButton
-                                onclick="DeleteSlideshowImage(this);"
-                                <?php echo $delete_btn_disabled; ?>>
-                                <?php echo escape($lang['action-delete']); ?>
-                            </button>
+                            <div class="slideshow-actions" role="group" aria-label="<?php echo escape($lang['tools']); ?>">
+                                <span class="slideshow-order">
+                                    <button type="button" slideMoveUpButton
+                                        id="slideshow_<?php echo (int) $slideshow_ref; ?>_moveup"
+                                        aria-label="<?php echo escape($lang['action-move-up']); ?>"
+                                        title="<?php echo escape($lang['action-move-up']); ?>"
+                                        onclick="ReorderSlideshowImage(this, 'moveup');"<?php echo $moveup_disabled; ?>>
+                                        <i aria-hidden="true" class="icon-arrow-up"></i>
+                                    </button>
+                                    <button type="button" slideMoveDownButton
+                                        id="slideshow_<?php echo (int) $slideshow_ref; ?>_movedown"
+                                        aria-label="<?php echo escape($lang['action-move-down']); ?>"
+                                        title="<?php echo escape($lang['action-move-down']); ?>"
+                                        onclick="ReorderSlideshowImage(this, 'movedown');"<?php echo $movedown_disabled; ?>>
+                                        <i aria-hidden="true" class="icon-arrow-down"></i>
+                                    </button>
+                                </span>
+                                <?php hook('render_replace_button_for_manage_slideshow', '', [$slideshow_ref, $slideshow_file_info]); ?>
+                                <button type="button" slideDeleteButton
+                                    id="slideshow_<?php echo (int) $slideshow_ref; ?>_delete"
+                                    onclick="DeleteSlideshowImage(this);"<?php echo $delete_btn_disabled; ?>>
+                                    <i aria-hidden="true" class="icon-trash-2"></i>
+                                    <?php echo escape($lang['action-delete']); ?>
+                                </button>
+                            </div>
                             <?php hook('render_replace_slideshow_form_for_manage_slideshow', '', array($slideshow_ref, $slideshow_files)); ?>
                         </td>
                     </tr>
@@ -293,6 +281,7 @@ include '../../include/header.php';
             </tbody>
         </table>
     </div>
+    <?php } ?>
 
     <div id="slideshow_static_image" class="Question">
         <label for="slideshow_static_image_checkbox"><?php echo escape($lang["slideshow_use_static_image"]); ?></label>
@@ -313,7 +302,7 @@ include '../../include/header.php';
         var input = jQuery(element);
 
         // Extract reference from row identifier r from "slideshow_r"
-        var slideshow_row_id = element.parentElement.parentElement.id.substr(10);
+        var slideshow_row_id = element.closest('tr').id.substr(10);
 
         var flag_value = 0;
         if (element.checked) {
@@ -349,7 +338,7 @@ include '../../include/header.php';
         var post_url  = '<?php echo $manageurl ?>';
 
         // Extract reference from row identifier r from "slideshow_r"
-        var slideshow_row_id = element.parentElement.parentElement.id.substr(10);
+        var slideshow_row_id = element.closest('tr').id.substr(10);
 
         var post_data = {
             ajax: true,
@@ -359,29 +348,20 @@ include '../../include/header.php';
         };
 
         jQuery.post(post_url, post_data, function(response) {
-            if (response.sibling !== false) {
-                // Establish row elements and their corresponding button elements
-                var moving_row      = jQuery('#slideshow_' + slideshow_row_id);
-                var moving_moveup   = jQuery('#slideshow_' + slideshow_row_id + '_moveup');
-                var moving_movedown = jQuery('#slideshow_' + slideshow_row_id + '_movedown');
-                var target_row      = jQuery('#slideshow_' + response.sibling);
-                var target_moveup   = jQuery('#slideshow_' + response.sibling + '_moveup');
-                var target_movedown = jQuery('#slideshow_' + response.sibling + '_movedown');
-                
-                // Swap rows
-                if(direction == 'moveup')
-                    {
-                    jQuery(moving_row).insertBefore(target_row);
-                }
-                else // movedown
-                    {
-                    jQuery(moving_row).insertAfter(target_row);
+            if (response.sibling != null && response.sibling !== false) {
+                const movingRow = jQuery(element.closest('tr'));
+                const targetRow = jQuery('#slideshow_' + response.sibling);
+                if (direction === 'moveup') {
+                    movingRow.insertBefore(targetRow);
+                } else {
+                    movingRow.insertAfter(targetRow);
                 }
 
-                // Swap row identifiers
-                jQuery(moving_row).attr("id","slideshow_"+response.sibling);
-                jQuery(target_row).attr("id","slideshow_"+slideshow_row_id);
-                
+                // Slide references identify positions, so editing must follow the new position as well.
+                movingRow.attr('id', 'slideshow_' + response.sibling);
+                targetRow.attr('id', 'slideshow_' + slideshow_row_id);
+                movingRow.find('[name="manage_slideshow_id"]').val(response.sibling);
+                targetRow.find('[name="manage_slideshow_id"]').val(slideshow_row_id);
                 ResetSlideshowButtons();
             }
         }, 'json').fail(function(data, textStatus, jqXHR) {
@@ -395,7 +375,7 @@ include '../../include/header.php';
         var post_url  = '<?php echo $manageurl ?>';
 
         // Extract reference from row identifier r from "slideshow_r"
-        var slideshow_row_id = element.parentElement.parentElement.id.substr(10);
+        var slideshow_row_id = element.closest('tr').id.substr(10);
 
         var post_data = {
             ajax: true,

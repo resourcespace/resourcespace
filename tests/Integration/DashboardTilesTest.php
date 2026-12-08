@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 require_once RESOURCESPACE_BASE_PATH . '/include/dash_functions.php';
 
@@ -51,4 +52,61 @@ it('isolates personal tiles and persists ordering and deletion of shared tiles',
         ->and($membership($a))->toContain($personal)->not->toContain($shared)
         ->and($membership($b))->not->toContain($shared)
         ->and(can_edit_tile($personal, 0, $a))->toBeTrue();
+});
+
+it('applies dashboard management permissions to shared and personal tile creation', function () use (&$fixtures): void {
+    $suffix = generateRandomTestID(12);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'home_dash' => true, 'managed_home_dash' => false]);
+    $members = [];
+    foreach (['manager' => 's,g,dta', 'personal' => 's,g', 'viewer' => 's,g,dtu'] as $role => $permissions) {
+        $group = $fixtures->group('Dashboard ' . $role . ' ' . $suffix, $permissions);
+        $members[$role] = $fixtures->user($role . $suffix, $group);
+    }
+    $create = '/pages/dash_tile.php?create=true&tltype=ftxt';
+    $heading = '<h1>' . escape($GLOBALS['lang']['manage_dash_tiles']) . '</h1>';
+    foreach ($members as $role => $user) {
+        $headers = $server->signInFixtureUser($user);
+        $own = $server->request('/pages/user/user_dash_admin.php', headers: $headers);
+        $default = $server->request('/pages/team/team_dash_admin.php', headers: $headers);
+        $page = $server->request($create, headers: $headers);
+        $managed = $role === 'manager';
+        if ($managed) {
+            expect($default['status'])->toBe(200)->and($default['body'])->toContain($heading);
+        } else {
+            expect(trim($default['body']))->toBe($GLOBALS['lang']['error-permissiondenied']);
+        }
+        if ($role === 'viewer') {
+            expect($own['status'])->toBe(302)
+                ->and($own['headers']['location'])->toContain('/pages/user/user_home.php')
+                ->and(trim($page['body']))->toBe($GLOBALS['lang']['error-permissiondenied']);
+            continue;
+        }
+
+        expect($own['status'])->toBe(200)->and($own['body'])->toContain($heading)
+            ->and(str_contains($page['body'], 'id="all_users_true"'))->toBe($managed);
+        $form = LocalTestServer::hiddenFields($page['body'], '//form[@id="create_dash"]');
+        expect($form)->toHaveKeys(['submitdashtile', $GLOBALS['CSRF_token_identifier']]);
+        $title = $role . ' tile ' . $suffix;
+        $fixtures->onCleanup(static function () use ($title): void {
+            foreach (ps_array('SELECT ref AS value FROM dash_tile WHERE title = ?', ['s', $title]) as $tile) {
+                delete_dash_tile($tile, true, true);
+            }
+        });
+        $saved = $server->request($create, array_replace($form, [
+            'title' => $title, 'freetext' => $title, 'default_order_by' => 'append',
+            'tile_audience' => $managed ? 'true' : 'false',
+        ]), $headers);
+        expect($saved['status'])->toBe(302);
+        $tiles = ps_query('SELECT ref, all_users FROM dash_tile WHERE title = ?', ['s', $title]);
+        expect($tiles)->toHaveCount(1)->and((bool) $tiles[0]['all_users'])->toBe($managed);
+        $assigned = array_map('intval', ps_array(
+            'SELECT user AS value FROM user_dash_tile WHERE dash_tile = ?',
+            ['i', $tiles[0]['ref']]
+        ));
+        foreach ($members as $member) {
+            expect(in_array($member, $assigned, true))->toBe($managed || $member === $user);
+        }
+    }
 });

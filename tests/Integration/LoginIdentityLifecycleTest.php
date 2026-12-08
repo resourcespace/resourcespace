@@ -52,9 +52,24 @@ it('accepts a mixed-case username with an apostrophe and directs first login to 
     $server = new LocalTestServer();
     $fixtures->onCleanup($server->close(...));
     $server->configure([
-        'baseurl' => $server->url, 'terms_login' => true, 'case_insensitive_username' => true,
+        'baseurl' => $server->url, 'terms_login' => false, 'case_insensitive_username' => true,
         'password_brute_force_delay' => 0, 'anonymous_login' => null,
     ]);
+    $prior = null;
+    $had_setting = get_config_option([], 'terms_login', $prior);
+    $fixtures->onCleanup(static fn () => $had_setting
+        ? set_config_option(null, 'terms_login', $prior)
+        : delete_config_option([], 'terms_login'));
+    $admin = $fixtures->user('termsadmin' . $id, 3);
+    $admin_headers = $server->signInFixtureUser($admin);
+    $settings = '/pages/admin/admin_system_config.php?section=SystemConfigUserAccountsSection';
+    $page = $server->request($settings, headers: $admin_headers);
+    $controls = LocalTestServer::hiddenFields($page['body'], '//form[@id="SearchSystemPages"]');
+    expect($page['body'])->toContain('id="terms_login"');
+    $saved = $server->request($settings, $controls + [
+        'ajax' => 'true', 'autosave' => 'true', 'autosave_option_name' => 'terms_login', 'autosave_option_value' => '1',
+    ], $admin_headers);
+    expect(json_decode($saved['body'], true, flags: JSON_THROW_ON_ERROR)['success'])->toBeTrue();
     $guest = $server->sessionHeaders('');
     $login = $server->request('/login.php', headers: $guest);
     $document = new DOMDocument();
@@ -69,4 +84,20 @@ it('accepts a mixed-case username with an apostrophe and directs first login to 
         ->and($signed_in['body'])->toContain('/pages/terms.php');
     $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user], '');
     expect($session)->not->toBeEmpty();
+    $headers = $server->sessionHeaders($session);
+    $home = $server->request('/pages/home.php', headers: $headers);
+    expect($home['status'])->toBe(302);
+    $location = parse_url($home['headers']['location']);
+    expect($location['path'])->toBe('/pages/terms.php');
+    $terms = $server->request($location['path'] . '?' . $location['query'], headers: $headers);
+    $fields = LocalTestServer::hiddenFields($terms['body'], '//form[contains(@action, "pages/terms.php")]');
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $unchecked = $server->request('/pages/terms.php', $fields + ['save' => 'yes'], $headers);
+    expect($unchecked['status'])->toBe(200)
+        ->and($unchecked['body'])->toContain('id="iaccept"')
+        ->and(ps_value('SELECT accepted_terms AS value FROM user WHERE ref = ?', ['i', $user], null))->toBe(0);
+    $accepted = $server->request('/pages/terms.php', $fields + ['save' => 'yes', 'iaccept' => 'on'], $headers);
+    expect($accepted['status'])->toBe(302)
+        ->and(parse_url($accepted['headers']['location'], PHP_URL_PATH))->toBe('/pages/home.php')
+        ->and($server->request('/pages/home.php', headers: $headers)['status'])->toBe(200);
 });

@@ -39,98 +39,71 @@ if (getval("newuser", "") != "" && !hook("replace_create_user_save") && enforceP
     }
 }
 
-function show_team_user_filter_search()
+/**
+ * Render the group selector for the user directory.
+ *
+ * @return void
+ */
+function show_team_user_filter_search(): void
 {
-    global $baseurl_short,$lang,$group,$find;
-    $groups = get_usergroups(true);
+    global $baseurl_short, $lang, $group;
     ?>
-    <div class="BasicsBox">
-        <form method="get" action="<?php echo $baseurl_short?>pages/team/team_user.php">
-            <div class="Question">  
-                <label for="group"><?php echo escape($lang["group"]); ?></label>
-                <div class="tickset">
-                    <div class="Inline">
-                        <select name="group" id="group" onChange="this.form.submit();">
-                            <option value="0" <?php echo ($group == 0) ? " selected" : ''; ?>>
-                                <?php echo escape($lang["all"]); ?>
-                            </option>
-                            <?php for ($n = 0; $n < count($groups); $n++) { ?>
-                                <option
-                                    value="<?php echo (int) $groups[$n]["ref"]; ?>"
-                                    <?php echo ($group == $groups[$n]["ref"]) ? " selected" : ''; ?>>
-                                    <?php echo escape($groups[$n]["name"]); ?>
-                                </option>
-                            <?php } ?>
-                        </select>
-                    </div>
-                </div>
-                <div class="clearerleft"></div>
-            </div>
-        </form>
-    </div>
-
-    <div class="BasicsBox">
-        <form method="get" action="<?php echo $baseurl_short?>pages/team/team_user.php">
-            <div class="Question">
-                <label for="find"><?php echo escape($lang["searchusers"])?></label>
-                <div class="tickset">
-                    <div class="Inline">
-                        <input type=text name="find" id="find" value="<?php echo escape($find) ?>" maxlength="100" class="shrtwidth" />
-                    </div>
-                    <div class="Inline">
-                        <input name="Submit" type="submit" value="<?php echo escape($lang["searchbutton"])?>" />
-                    </div>
-                </div>
-                <div class="clearerleft"></div>
-            </div>
-        </form>
-    </div>
+    <form class="user-directory-filter" method="get" action="<?php echo escape($baseurl_short); ?>pages/team/team_user.php">
+        <label for="group"><?php echo escape($lang['group']); ?></label>
+        <select name="group" id="group" onchange="this.form.submit();">
+            <option value="0"><?php echo escape($lang['all']); ?></option>
+            <?php foreach (get_usergroups(true) as $user_group) { ?>
+                <option value="<?php echo (int) $user_group['ref']; ?>" <?php if ($group == $user_group['ref']) { ?>selected<?php } ?>>
+                    <?php echo escape($user_group['name']); ?>
+                </option>
+            <?php } ?>
+        </select>
+    </form>
     <?php
 }
 
 include "../../include/header.php";
-?>
 
-<div class="BasicsBox"> 
-    <h1><?php echo escape($lang["manageusers"]); ?></h1>
-    <?php
-    // Breadcrumbs links
-    if (strpos($backurl, "pages/admin/admin_group_management.php") !== false) {
-        // Came from Manage user groups page
-        $links_trail = array(
-            array(
-                'title' => $lang["systemsetup"],
-                'href'  => $baseurl_short . "pages/admin/admin_home.php",
-                'menu' =>  true
-            ),
-            array(
-                'title' => $lang["page-title_user_group_management"],
-                'href'  => $backurl
-            )
-        );
-    } else {
-        // Assume we came from Manage users page
-        $links_trail = array(
-            array(
-                'title' => $lang["teamcentre"],
-                'href'  => $baseurl_short . "pages/team/team_home.php"
-            )
-        );
-    }
-
-    $links_trail[] = array(
-        'title' => $lang["manageusers"],
+// Breadcrumbs links
+if (strpos($backurl, "pages/admin/admin_group_management.php") !== false) {
+    // Came from Manage user groups page
+    $links_trail = array(
+        array(
+            'title' => $lang["systemsetup"],
+            'href'  => $baseurl_short . "pages/admin/admin_home.php"
+        ),
+        array(
+            'title' => $lang["page-title_user_group_management"],
+            'href'  => $backurl
+        )
     );
+} else {
+    // Assume we came from Manage users page
+    $links_trail = array(
+        array(
+            'title' => $lang["teamcentre"],
+            'href'  => $baseurl_short . "pages/team/team_home.php"
+        )
+    );
+}
 
-    renderBreadcrumbs($links_trail);
+$links_trail[] = array(
+    'title' => $lang["manageusers"],
+    'help' => 'systemadmin/creating-users',
+);
+
+render_admin_page_header($lang['manageusers'], $links_trail, static function () use ($baseurl_short, $lang, $find): void {
     ?>
+    <form class="admin-header-search" method="get" action="<?php echo escape($baseurl_short); ?>pages/team/team_user.php">
+        <input type="text" name="find" id="find" maxlength="100" value="<?php echo escape($find); ?>"
+            aria-label="<?php echo escape($lang['searchusers']); ?>" placeholder="<?php echo escape($lang['searchusers']); ?>">
+        <input name="Submit" type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+    </form>
+    <?php
+}, text('introtext'));
+?>
+<div class="main-content">
 
-    <p class="PageIntrotext">
-        <?php
-        echo escape(text("introtext"));
-        render_help_link('systemadmin/creating-users');
-        ?>
-    </p>
 
     <?php if (isset($error)) { ?>
         <div class="FormError">!! <?php echo $error?> !!</div>
@@ -140,7 +113,6 @@ include "../../include/header.php";
         show_team_user_filter_search();
     }
 
-    $groups     = get_usergroups(true);
     # Fetch users
     $usersfound = false;
 
@@ -160,11 +132,9 @@ include "../../include/header.php";
     $totalpages = ceil($results / $per_page);
     $curpage    = floor($offset / $per_page) + 1;
 
-    $pageurl = generateURL(
+    $directory_url = generateURL(
         $baseurl_short . "pages/team/team_user.php",
-        ["group"     => $group,
-        "order_by"  => $order_by,
-        "find"      => $find]
+        ['group' => $group, 'order_by' => $order_by, 'find' => $find, 'offset' => $offset]
     );
 
     # Create an a-z index
@@ -198,7 +168,8 @@ include "../../include/header.php";
 
     <div class="TopInpageNav">
         <div class="TopInpageNavLeft">
-            <?php echo $atoz?>
+            <?php echo $atoz; ?>
+            <?php if ($results > 0) { ?>
             <div class="InpageNavLeftBlock">
                 <?php echo escape($lang["resultsdisplay"])?>:
                 <?php
@@ -246,12 +217,16 @@ include "../../include/header.php";
                     <?php
                 } ?>
             </div>
+            <?php } ?>
         </div>
-        <?php pager(false, true, ['url' => generateURL($baseurl_short . "pages/team/team_user.php", ["group" => $group, "order_by"  => $order_by, "find" => $find]), 'per_page' => $per_page]); ?>
+        <?php if ($totalpages > 1) { pager(false, true, ['url' => generateURL($baseurl_short . "pages/team/team_user.php", ["group" => $group, "order_by"  => $order_by, "find" => $find]), 'per_page' => $per_page]); } ?>
         <div class="clearerleft"></div>
     </div>
 
-    <div class="Listview">
+    <?php if ($users === []) { ?>
+        <p><?php echo escape($lang['no_results_found']); ?></p>
+    <?php } else { ?>
+    <div class="Listview user-directory-list">
         <?php
         function addColumnHeader($orderName, $labelKey)
         {
@@ -299,24 +274,17 @@ include "../../include/header.php";
             </tr>
 
             <?php
-            // Parse $url var as this is being manipulated by the pager(). This allows us to build correct URLs later on (e.g for team_user_edit_url)
-            $url_parse = parse_url($pageurl);
-            $url_qs = [];
-            if (isset($url_parse['query'])) {
-                parse_str($url_parse['query'], $url_qs);
-            }
-
             for ($n = 0; ($n < count($users) && $n < ($offset + $per_page)); $n++) {
                 $team_user_edit_params = array(
                     'ref' => $users[$n]["ref"],
-                    'backurl' => generateURL($url_parse['path'], $url_qs, ['offset' => $offset]),
+                    'backurl' => $directory_url,
                 );
 
                 $team_user_edit_url = generateURL("{$baseurl}/pages/team/team_user_edit.php", $team_user_edit_params);
 
                 $team_user_log_params = array(
                     'actasuser' => $users[$n]["ref"],
-                    'backurl' => generateURL($url_parse['path'], $url_qs, ['offset' => $offset]),
+                    'backurl' => $directory_url,
                 );
 
                 $team_user_log_url = generateURL("{$baseurl}/pages/admin/admin_system_log.php", $team_user_log_params);
@@ -371,73 +339,69 @@ include "../../include/header.php";
         </table>
     </div>
 
-    <div class="BottomInpageNav">
-        <div class="BottomInpageNavLeft">
+    <div class="BottomInpageNav user-directory-summary">
+        <div>
             <strong><?php echo escape($lang["total"] . ": " . $results); ?> </strong>
             <?php echo escape($lang["users"]); ?>
         </div>
 
         <?php pager(false); ?>
     </div>
-</div>
+    <?php } ?>
 
-<?php if (!$team_user_filter_top) {
-    show_team_user_filter_search();
-} ?>
-
-<div class="BasicsBox">
-    <form id="new_user_form" method="post" action="<?php echo $baseurl_short?>pages/team/team_user.php">
-        <?php generateFormToken("create_new_user"); ?>
-        <div class="Question">
-            <label for="newuser"><?php echo escape($lang["createuserwithusername"])?></label>
-            <div class="tickset">
-                <div class="Inline">
-                    <input type=text name="newuser" id="newuser" maxlength="50" class="shrtwidth" />
+    <div class="user-directory-tools">
+        <div class="user-directory-actions">
+            <?php if (!$team_user_filter_top) {
+                show_team_user_filter_search();
+            } ?>
+            <form id="new_user_form" method="post" action="<?php echo escape($baseurl_short); ?>pages/team/team_user.php">
+                <?php generateFormToken('create_new_user'); ?>
+                <label for="newuser"><?php echo escape($lang['createuserwithusername']); ?></label>
+                <div class="user-directory-create">
+                    <input type="text" name="newuser" id="newuser" maxlength="50" required>
+                    <input name="Submit" id="create_user_button" type="submit" value="<?php echo escape($lang['create']); ?>">
                 </div>
-                <div class="Inline">
-                    <input name="Submit" id="create_user_button" type="submit" value="<?php echo escape($lang["create"])?>" />
-                </div>
-            </div>
-            <div class="clearerleft"></div>
-        </div>
-    </form>
-</div>
-
-<?php
-hook('render_options_to_create_users');
-
-if ($user_purge) {
-    ?>
-    <div class="BasicsBox">
-        <div class="Question">
-            <label><?php echo escape($lang["purgeusers"])?></label>
-            <div class="Fixed">
-                <a onClick="return CentralSpaceLoad(this,true);" href="<?php echo $baseurl ?>/pages/team/team_user_purge.php">
-                    <?php echo LINK_CARET . escape($lang["purgeusers"])?>
+            </form>
+            <?php if ($user_purge) { ?>
+                <a class="user-directory-purge" href="<?php echo escape($baseurl_short); ?>pages/team/team_user_purge.php"
+                    onclick="return CentralSpaceLoad(this, true);">
+                    <i class="icon-user-minus" aria-hidden="true"></i>
+                    <?php echo escape($lang['purgeusers']); ?>
                 </a>
-            </div>
-            <div class="clearerleft"></div>
+            <?php } ?>
         </div>
-    </div>
-    <?php
-}
-?>
 
-<div class="BasicsBox">
-    <div class="Question">
-        <label><?php echo escape($lang["usersonline"])?></label>
-        <div class="Fixed">
-            <?php
-            $active = get_active_users();
-            for ($n = 0; $n < count($active); $n++) {
-                if ($n > 0) {
-                    echo", ";
-                }
-                echo "<b><a href='" . generateURL($baseurl . '/pages/team/team_user_edit.php', ['ref' => $active[$n]['ref'], 'backurl' => generateURL($url, ['offset' => $offset])]) . "' onClick='return CentralSpaceLoad(this,true);'>" . escape($active[$n]["username"]) . "</a></b> (" . escape($active[$n]["t"]) . ")";
-            }
-            ?>
-        </div>
-        <div class="clearerleft"></div>
+        <?php hook('render_options_to_create_users'); ?>
+
+        <section class="user-directory-online">
+            <h2><?php echo escape($lang['usersonline']); ?></h2>
+            <?php $active_users = get_active_users(); ?>
+            <?php if ($active_users === []) { ?>
+                <p><?php echo escape($lang['nothing-to-display']); ?></p>
+            <?php } else { ?>
+                <ul>
+                    <?php
+                    foreach ($active_users as $active_user) {
+                        $profile_image = get_profile_image('', $active_user['profile_image']);
+                        $edit_url = generateURL(
+                            $baseurl_short . 'pages/team/team_user_edit.php',
+                            ['ref' => $active_user['ref'], 'backurl' => $directory_url]
+                        );
+                        ?>
+                        <li>
+                            <a href="<?php echo escape($edit_url); ?>" onclick="return CentralSpaceLoad(this, true);">
+                                <?php if ($profile_image !== '') { ?>
+                                    <img src="<?php echo escape($profile_image); ?>" alt="" width="28" height="28" loading="lazy">
+                                <?php } else { ?>
+                                    <i class="icon-user-round" aria-hidden="true"></i>
+                                <?php } ?>
+                                <span><?php echo escape($active_user['username']); ?> (<?php echo (int) $active_user['t']; ?>)</span>
+                            </a>
+                        </li>
+                    <?php } ?>
+                </ul>
+            <?php } ?>
+        </section>
     </div>
 </div>
 

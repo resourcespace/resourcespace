@@ -2349,7 +2349,6 @@ $lang['report_average'] = 'Napi átlag';
 $lang['report_maximum'] = 'Maximum';
 $lang['report_name'] = 'Jelentés neve';
 $lang['report_please_enter_name'] = 'Kérlek, adj meg egy jelentésnevet a jelentés mentéséhez.';
-$lang['report_create_new'] = 'Új jelentés létrehozása';
 $lang['report_filter_to_collection'] = 'Csak a gyűjteményen belüli erőforrásokat tartalmazzon';
 $lang['report_all_resources'] = '(nincs gyűjtemény szűrés)';
 $lang['report_no_matching_activity_types'] = 'A kiválasztott tevékenység típus nem volt megfelelő a gyűjtemény szűréséhez. Kérjük, válasszon egy másik tevékenység típust, vagy törölje a gyűjtemény kijelölését.';
@@ -3632,7 +3631,6 @@ $lang['core_feature_propose_changes'] = 'Változtatások javaslata';
 
 $lang["search_notifications_watch_this_search"] = 'Nézd meg ezt a keresést';
 $lang["search_notifications_watched_searches"] = 'Figyelt keresések';
-$lang["search_notifications_introtext"] = 'Használja ezt az oldalt a mentett keresései kezelésére.<br /><br />A rendszergazdák irányíthatják a figyelt kereséseket minden felhasználó számára.';
 $lang["search_notifications_no_watched_searches"] = 'Nincs megfigyelt keresés található';
 $lang["search_notifications_show_for_all_users"] = 'Mutasd a megfigyelt kereséseket minden felhasználó számára';
 $lang["search_notifications_config_heading"] = 'Keresési értesítések beállítása';
@@ -3880,3 +3878,53 @@ $lang['contact_sheet_force_watermarks'] = 'Alapértelmezettként vízjeles előn
 $lang['contact_sheet_force_watermark_option'] = 'Engedélyezze a felhasználóknak, hogy válasszanak vízjeles előnézet kérését';
 $lang['search_all_settings'] = 'Az összes beállítás keresése';
 $lang['manage_workflow_states_and_actions'] = 'Munkafolyamat állapotok és műveletek kezelése';
+
+$lang['select_user_suggestion'] = 'Válasszon ki egy felhasználót a javaslatok közül.';
+$lang['addresource-tooltip'] = 'Kezdje el egy erőforrás rekordját a metaadatok megadásával fájl feltöltése nélkül.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Válasszon fájlokat az eszközéről, és töltse fel őket új erőforrásként.';
+$lang['replaceresourcebatch-tooltip'] = 'Töltsön fel helyettesítő fájlokat több meglévő erőforráshoz egyszerre.';
+$lang['copyresource-tooltip'] = 'Adjon meg egy erőforrás azonosítót a rekord másolatának létrehozásához.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Keresse meg azokat a hozzájárulásokat, amelyeket a felhasználók elkezdtek, de még nem nyújtottak be.';
+$lang['viewuserpending-tooltip'] = 'Keresse meg a benyújtott hozzájárulásokat, amelyek felülvizsgálatra várnak.';
+$lang['viewcontributedps-tooltip'] = 'Térjen vissza a saját vázlataihoz, hogy befejezze azokat a benyújtás előtt.';
+$lang['viewdeletedresources-tooltip'] = 'Keresse meg azokat az erőforrásokat, amelyeket törölt állapotba helyeztek.';
+$lang['viewduplicates-tooltip'] = 'Keresse meg azokat az erőforrásokat, amelyek eredeti fájljai egyező ellenőrzőösszeggel rendelkeznek.';
+$lang['viewuncollectedresources-tooltip'] = 'Keresse meg azokat az erőforrásokat, amelyek nem tartoznak egyetlen gyűjteményhez sem.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Keresse meg azokat az erőforrásokat, amelyek eredeti fájljai a fájltáron kívül vannak tárolva.';
+$lang['managearchiveresources-tooltip'] = 'Keresse az archívumot, adjon hozzá rekordot vagy tekintse át az archiválásra váró erőforrásokat.';
+$lang['managerelatedkeywords-tooltip'] = 'Kapcsolja össze a kapcsolódó kifejezéseket, hogy a felhasználók megtalálhassák azokat keresés közben.';
+$lang['no_requests_to_display'] = 'Nincs megjeleníthető kérés';
+$lang['new_job'] = 'Új feladat';
+
+$lang['transform_tool_rotate'] = 'Forgatás';
+$lang['transform_tool_flip_horizontal'] = 'Vízszintes tükrözés';
+$lang['transform_tool_flip_vertical'] = 'Függőleges tükrözés';
+$lang['transform_tool_adjustments'] = 'Beállítások';
+
+$lang['contribution_status-2_description'] = 'Keresse meg a feltöltéseket, amelyeket befejezhet a beküldéshez.';
+$lang['contribution_status-1_description'] = 'Ellenőrizze, mely beküldései várnak felülvizsgálatra.';
+$lang['contribution_status0_description'] = 'Böngéssze azokat az erőforrásokat, amelyeket Ön közreműködött és amelyek most aktívak.';
+$lang['contribution_status1_description'] = 'Nézze meg, mely közreműködései várnak archiválásra.';
+$lang['contribution_status2_description'] = 'Keresse meg azokat a közreműködéseit, amelyeket áthelyeztek az archívumba.';
+$lang['contribution_status3_description'] = 'Nézze meg, mely közreműködéseit töröltként jelölték meg.';
+$lang['contribution_status_description'] = 'Keresse meg azokat az erőforrásokat, amelyeket Ön közreműködött és amelyek jelenleg a "%workflow_state_name" állapotban vannak.';
+$lang['transform_tool_crop'] = 'Kivágás';
+
+$lang['contactsheetintrotext_no_preview'] = 'Válassza ki a kontaktlap beállításait, majd kattintson a "Létrehozás" gombra a PDF letöltéséhez.';
+$lang['search_notifications_introtext'] = 'Ezen az oldalon kezelheti elmentett kereséseit. A rendszergazdák az összes felhasználó figyelt kereséseit is kezelhetik.';
+
+$lang['plugins-confirm-uninstall'] = 'Biztosan el szeretné távolítani a %plugin bővítményt?';
+
+$lang['new-item'] = 'Új';
+$lang['report_create_new'] = 'Új jelentés létrehozása';
+
+$lang['message_open_failed'] = 'Nem sikerült megnyitni az üzenetet. Kérjük, próbálja újra.';
+$lang['watched_search_most_recent'] = 'Legfrissebb erőforrás';
+$lang['watched_search_recent'] = 'Legutóbbi %d erőforrás';
+$lang['watched_search_map_area'] = 'Térképrészlet itt: %s';
+$lang['watched_search_invalid_map_area'] = 'Érvénytelen térképrészlet';
+$lang['watched_search_select_area'] = 'Válasszon új térképrészletet, majd mentse a módosításokat.';
+$lang['watched_search_view_map'] = 'Megtekintés a térképen';
+$lang['watched_search_edit_map'] = 'Új térképrészlet kiválasztása';
+$lang['watched_search_more'] = '+ %d további';
+$lang['watched_search_unavailable_filter'] = 'Nem elérhető szűrő';

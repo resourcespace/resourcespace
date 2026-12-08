@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'फॉर्मेट चूजर �
 
 $lang["format_chooser_blocked_inputs"] = '<p>निम्नलिखित प्रारूप इनपुट के लिए समर्थित नहीं हैं: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>निम्नलिखित प्रारूप आउटपुट के लिए समर्थित नहीं हैं: %s</p>';
+$lang['format_chooser_profile_settings'] = 'रंग प्रोफ़ाइल सेटिंग्स बदलने के लिए कृपया सीधे config.php देखें।';

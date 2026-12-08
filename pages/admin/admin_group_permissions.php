@@ -99,37 +99,29 @@ $permissions_done = array();
 include "../../include/header.php";
 ?>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["page-title_user_group_permissions_edit"] . " - " . $group["name"]); ?></h1>
-    <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["page-title_user_group_management"],
-            'href'  => $baseurl_short . "pages/admin/admin_group_management.php"
-        ),
-        array(
-            'title' => $lang["page-title_user_group_management_edit"],
-            'href'  => generateURL("{$baseurl_short}pages/admin/admin_group_management_edit.php", $url_params),
-        ),
-        array(
-            'title' => $lang["page-title_user_group_permissions_edit"] . " - " . escape($group["name"])
-        )
-    );
+<?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["page-title_user_group_management"],
+        'href'  => $baseurl_short . "pages/admin/admin_group_management.php"
+    ),
+    array(
+        'title' => $lang["page-title_user_group_management_edit"],
+        'href'  => generateURL("{$baseurl_short}pages/admin/admin_group_management_edit.php", $url_params),
+    ),
+    array(
+        'title' => $lang["page-title_user_group_permissions_edit"] . " - " . escape($group["name"]),
+        'help' => 'systemadmin/all-user-permissions',
+    )
+);
+render_admin_page_header($lang["page-title_user_group_permissions_edit"] . " - " . $group["name"], $links_trail, description: $lang['page-subtitle_user_group_permissions_edit']);
+?>
+<div class="main-content BasicsBox">
 
-    renderBreadcrumbs($links_trail);
-    ?>
-
-    <p>
-        <?php
-        echo escape($lang['page-subtitle_user_group_permissions_edit']);
-        render_help_link("systemadmin/all-user-permissions");
-        ?>
-    </p>
 
     <?php if (getval("submitted", false)) { ?>
         <div class="PageInformal"><?php echo escape($lang['changessaved']);?></div>

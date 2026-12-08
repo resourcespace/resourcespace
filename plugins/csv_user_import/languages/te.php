@@ -15,3 +15,5 @@ $lang['csv_user_import_condition5'] = 'lang కాలమ్ కనుగొన�
 $lang['page-title_csv_user_import_csv_user_import'] = 'CSV యూజర్ దిగుమతి';
 $lang['plugin-csv_user_import-title'] = 'CSV యూజర్ దిగుమతి';
 $lang['plugin-csv_user_import-desc'] = 'ముందుగా ఫార్మాట్ చేసిన CSV ఫైల్ ఆధారంగా యూజర్లను బ్యాచ్‌గా దిగుమతి చేసుకునే సామర్థ్యాన్ని అందిస్తుంది';
+
+$lang['csv_user_import_repeated_identity'] = 'లైన్ [line] లైన్ [first] నుండి [column] ను పునరావృతం చేస్తుంది.';

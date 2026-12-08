@@ -127,16 +127,10 @@ if (getval("submitted","")!="" && enforcePostRequest(getval("ajax", false)))
 
 include '../../include/header.php';
 
-?>
-
-<div class="BasicsBox">
-<h1><?php echo escape($lang["rse_workflow_edit_state"]); render_help_link("plugins/workflow");?></h1> 
-<?php
 $links_trail = array(
     array(
         'title' => $lang["systemsetup"],
-        'href'  => $baseurl_short . "pages/admin/admin_home.php",
-        'menu' =>  true
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
     ),
     array(
         'title' => $lang["rse_workflow_manage_workflow"],
@@ -147,15 +141,13 @@ $links_trail = array(
         'href'  => $baseurl_short . "pages/rse_workflow/edit_workflow_states.php"
     ),
     array(
-        'title' => $lang["rse_workflow_edit_state"]
+        'title' => $lang["rse_workflow_edit_state"],
+        'help' => 'plugins/workflow'
     )
 );
 
-renderBreadcrumbs($links_trail);
-?>
-</div>
+render_admin_page_header($lang["rse_workflow_edit_state"], $links_trail);
 
-<?php
 if($errortext!="") {
     toast_notification(ToastNotificationType::Error, $lang['rse_workflow_state_check_fields']);
 }
@@ -165,7 +157,7 @@ elseif ($saved) {
 
 $workflowstate_url = generateURL($baseurl_short."pages/rse_workflow/edit_state.php",["code"=>$code]);
 ?>
-<div class="BasicsBox">
+<div class="main-content">
 
 <form id="form_workflow_state" name="form_workflow_state" method="post" action="<?php echo $workflowstate_url;?>">
     <?php generateFormToken("form_workflow_state"); ?>

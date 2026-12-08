@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'Importació d\'usuaris CSV';
 $lang["plugin-csv_user_import-desc"] = '[Avançat] Proporciona la capacitat d\'importar un lot d\'usuaris basat en un fitxer CSV preformatat';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'Importació d\'Usuaris CSV';
+
+$lang['csv_user_import_repeated_identity'] = 'La línia [line] repeteix el [column] de la línia [first].';

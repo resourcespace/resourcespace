@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Opsæt Formatvælger-plugin';
 
 $lang["format_chooser_blocked_inputs"] = '<p>Følgende formater understøttes ikke til input: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Følgende formater understøttes ikke til output: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Kontakt venligst direkte config.php for at ændre farveprofilindstillingerne.';

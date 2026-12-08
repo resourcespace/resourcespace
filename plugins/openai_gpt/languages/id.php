@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'Pengolahan metadata OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'Menambahkan metadata yang dihasilkan dengan mengirimkan data yang ada atau gambar pratinjau sumber ke API OpenAI (atau yang kompatibel, seperti Ollama) dengan prompt yang dapat disesuaikan. Lihat <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>dokumentasi OpenAI</a> untuk informasi lebih rinci.';
 $lang["property-openai_gpt_prompt"] = 'Prompt Pemrosesan AI';
 $lang["property-openai_gpt_input_field"] = 'Pemrosesan Input AI';
-$lang["openai_gpt_model"] = 'Model OpenAI yang akan digunakan (misalnya \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'Model OpenAI yang akan digunakan (misalnya \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Proses bidang AI yang ada';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Harap terjemahkan: Ollama endpoint yang digunakan (m
 
 $lang['openai_gpt_image_search'] = 'Gunakan pencarian gambar OpenAI tingkat lanjut';
 $lang['openai_gpt_image_search_help'] = 'Saat input pemrosesan AI adalah gambar pratinjau, OpenAI mencari web untuk gambar yang cocok. Kecocokan ini memberikan konteks yang membantu mengidentifikasi tempat, landmark, dan produk tertentu dengan lebih akurat. Pekerjaan offline mengisi bidang ini setelah unggahan, sehingga metadata tidak akan muncul segera. Pemrosesan memerlukan antrean pekerjaan offline dan pekerja terjadwalnya.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Untuk OpenAI, [model] akan digunakan karena model yang dikonfigurasi kosong.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Model OpenAI yang dikonfigurasi harus berupa teks. Untuk OpenAI, [model] akan digunakan sampai diperbaiki.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Untuk OpenAI, [model] akan digunakan karena model yang dikonfigurasi sudah usang.';
+$lang['openai_gpt_model_invalid_override'] = 'Override model OpenAI tidak valid atau kosong dan telah diabaikan. Untuk OpenAI, [model] akan digunakan.';

@@ -48,8 +48,8 @@ importers:
         specifier: ^2.30.0
         version: 2.30.0
       dompurify:
-        specifier: ^3.4.8
-        version: 3.4.8
+        specifier: ^3.5.1
+        version: 3.5.1
       heatmap.js:
         specifier: ^2.0.5
         version: 2.0.5
@@ -63,8 +63,8 @@ importers:
         specifier: 0.2.3
         version: 0.2.3
       jquery-validation:
-        specifier: ^1.22.0
-        version: 1.22.0(jquery@4.1.0)
+        specifier: ^1.22.1
+        version: 1.22.1(jquery@4.1.0)
       jstree:
         specifier: ^3.3.17
         version: 3.3.17
@@ -84,8 +84,8 @@ importers:
         specifier: ^1.5.3
         version: 1.5.3(leaflet@1.9.4)
       lightbox2:
-        specifier: ^2.11.5
-        version: 2.11.5
+        specifier: ^2.12.0
+        version: 2.12.0
       openseadragon:
         specifier: ^2.4.2
         version: 2.4.2
@@ -684,8 +684,8 @@ packages:
   dom-walk@0.1.2:
     resolution: {integrity: sha512-6QvTW9mrGeIegrFXdtQi9pk7O/nSK6lSdXW2eqUspN5LWD7UTji2Fqw5V2YLjBpHEoU9Xl/eUWNpDeZvoyOv2w==}
 
-  dompurify@3.4.8:
-    resolution: {integrity: sha512-yb1cEmaOum7wFvOCSQxyfgVlv5D47Rc30iZWoMpbDIWTnJ6grDDQyu2KFJzB2k7u0pMuJcQ1zphH//fFnw2tjQ==}
+  dompurify@3.5.1:
+    resolution: {integrity: sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==}
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -863,13 +863,16 @@ packages:
   jquery-ui@1.14.2:
     resolution: {integrity: sha512-1gSl7PUjyipa2adSr780Ujk16faicrV7PjPPzPtvWk7tTqBnsqp67NNV9jZK2+BIxUPXWSnIUU/LBCgwgGZE+Q==}
 
-  jquery-validation@1.22.0:
-    resolution: {integrity: sha512-W/e+/suHHWHxdE9Byt9eMtYchy6a+RG9pqGTDiqz6DWcgwhrxVh2OVl8jCi3NSkmACeOW/wiPgLN3KM63+aSWg==}
+  jquery-validation@1.22.1:
+    resolution: {integrity: sha512-ePLXLWK7Rh5eR652YsuIu7YPeGlCXrsJUteVw5iZopiU17yaMd3FaDggs6yyNMl56p8TYVeDRmKGK3fPZrMeQw==}
     peerDependencies:
       jquery: ^1.7 || ^2.0 || ^3.1 || ^4.0
 
   jquery@3.7.1:
     resolution: {integrity: sha512-m4avr8yL8kmFN8psrbFFFmB/If14iN5o9nw/NgnnM+kybDJpRsAynV2BsfpTYrTRysYUdADVD7CkUUizgkpLfg==}
+
+  jquery@3.8.0:
+    resolution: {integrity: sha512-AOYt0viqPysMUTq45O8gF9DuOnBT3Il/8WtM/TT8z/2QeGsZ70ImwSJtNFxznn2R71v8yIgaEunOGo82OY/f0g==}
 
   jquery@4.1.0:
     resolution: {integrity: sha512-tnN2N83S+xD3yhmdBP4nnJ1XOO0Fl586rG23FA5h/JAe8XN3W9a1zGwDMltBptn+UpcqEKicnO61+jQ0EiF2fw==}
@@ -912,8 +915,8 @@ packages:
   leaflet@1.9.4:
     resolution: {integrity: sha512-nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA==}
 
-  lightbox2@2.11.5:
-    resolution: {integrity: sha512-IsDqv/D9pjgh7GvwTNvmHF98+nrIcOD17fraXgtx8ivq469y95l5ycLi6SeZAZHdeyD3cGLjYwbDX8SRfWx5fA==}
+  lightbox2@2.12.0:
+    resolution: {integrity: sha512-RqMxVb15JXhsrE24wdC2yNT/lc4JY/cWnaPTEfaCMofN4sPcnSihERJga3zcEnldJrttDLtWvWuMEiuDoOqvjA==}
     deprecated: 'Lightbox2 is in maintenance mode. Lightbox3 is available: https://lokeshdhakar.com/projects/lightbox3/'
 
   lodash._baseiteratee@4.7.0:
@@ -1901,7 +1904,7 @@ snapshots:
 
   dom-walk@0.1.2: {}
 
-  dompurify@3.4.8:
+  dompurify@3.5.1:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
@@ -2112,11 +2115,13 @@ snapshots:
     dependencies:
       jquery: 4.1.0
 
-  jquery-validation@1.22.0(jquery@4.1.0):
+  jquery-validation@1.22.1(jquery@4.1.0):
     dependencies:
       jquery: 4.1.0
 
   jquery@3.7.1: {}
+
+  jquery@3.8.0: {}
 
   jquery@4.1.0: {}
 
@@ -2154,7 +2159,9 @@ snapshots:
 
   leaflet@1.9.4: {}
 
-  lightbox2@2.11.5: {}
+  lightbox2@2.12.0:
+    dependencies:
+      jquery: 3.8.0
 
   lodash._baseiteratee@4.7.0:
     dependencies:

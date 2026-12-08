@@ -3,11 +3,47 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
+use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Pest\Browser\Playwright\Playwright;
 
 test('user can log in', function (): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $this->loginAsAdmin();
+});
+
+test('accepting cookies on the mobile login page opens the dashboard and remembers the choice', function (): void {
+    $fixtures = new IntegrationFixtures();
+    try {
+        $fixtures->coreFeature('cookies_notification');
+        $option = 'cookies_notification_allow_using_site_on_no_feedback';
+        expect(set_core_feature_options('cookies_notification', [$option => false]))->toBeTrue();
+        $login = visit($this->browserUrl('/login.php'))->withTimezone('Europe/London')->withLocale('en');
+        $login->page()->setViewportSize(360, 780);
+        $login->assertVisible('#CookiesUseWrapper');
+        $fits = <<<'JS'
+            (() => [...document.querySelectorAll('#CookieUseMessage, #CookiesUseActions input')].every(el => {
+                const box = el.getBoundingClientRect();
+                return box.width > 0 && box.left >= 0 && box.right <= document.documentElement.clientWidth + 1;
+            }))()
+            JS;
+        $login->assertScript($fits, true)->click('#CookiesUseActions input[onclick*="accept"]')
+            ->assertScript('getCookie("accepted_cookies_use")', '1');
+        // Submit in the context that accepted cookies on the sign-in page.
+        $login->type('#loginform input[name="username"]', 'admin')
+            ->type('#loginform input[name="password"]', 'admin123')
+            ->click('#loginform input[type="submit"]')
+            ->assertVisible('#HomePanelContainer')->assertNotPresent('#CookiesUseWrapper');
+
+        expect(set_core_feature_options('cookies_notification', [$option => true]))->toBeTrue();
+        // A fresh browser context has no consent cookie and may sign in before choosing.
+        $page = $this->loginAsAdmin();
+        $page->page()->setViewportSize(360, 780);
+        $page->assertVisible('#CookiesUseWrapper')->assertScript($fits, true);
+        $page->click('#CookiesUseActions input[onclick*="accept"]');
+        $page->page()->locator('#CookiesUseWrapper')->waitFor(['state' => 'hidden']);
+    } finally {
+        $fixtures->cleanUp();
+    }
 });
 
 test('ensure required fields and anti-spam input need to be filled on "Apply for an account"', function (): void {

@@ -174,6 +174,18 @@ function set_config_option($user_id, $param_name, $param_value, ?string $activit
 }
 
 /**
+ * Identify switches and related settings whose values are managed by administrators.
+ *
+ * @param string $name Configuration parameter to check.
+ * @return bool Whether the parameter belongs to one of the registered built-in features.
+ */
+function is_managed_feature_setting(string $name): bool
+{
+    $feature = preg_replace('/_(groups|options|priority)$/D', '', $name);
+    return isset(CORE_FEATURES[$feature]);
+}
+
+/**
  * Save or update config option for user group.
  *
  * @param  int     $usergroup_id   User group id
@@ -187,9 +199,8 @@ function set_usergroup_config_option(int $usergroup_id, string $param_name, ?str
         return false;
     }
 
-    if (str_starts_with($param_name, 'core_feature_')) {
-        $feature = substr($param_name, strlen('core_feature_'));
-        if (!isset(CORE_FEATURES[$feature]) || in_array($feature, CORE_FEATURES_ALL_GROUPS, true)) {
+    if (is_managed_feature_setting($param_name)) {
+        if (!isset(CORE_FEATURES[$param_name]) || in_array($param_name, CORE_FEATURES_ALL_GROUPS, true)) {
             return false;
         }
         if ($param_value === 'inherit') {
@@ -383,9 +394,8 @@ function get_config_option(array $config_type, $name, &$returned_value, $default
     }
 
     $query = "SELECT `value` FROM user_preferences WHERE parameter = ? AND " . $user_query;
-    $core_feature_options = str_starts_with($name, 'core_feature_') && str_ends_with($name, '_options')
-        && isset(CORE_FEATURES[substr($name, 13, -8)]);
-    if ($core_feature_options || $name === 'download_usage_options' || in_array($name, CONFIG_SEARCH_FIELD_LISTS, true)) {
+    $feature_options = str_ends_with($name, '_options') && isset(CORE_FEATURES[substr($name, 0, -8)]);
+    if ($feature_options || $name === 'download_usage_options' || in_array($name, CONFIG_SEARCH_FIELD_LISTS, true)) {
         // Read the current value on the same writable connection used by the autosave lock.
         db_set_connection_mode('read_write');
         $config_option = ps_query($query, $params, logthis: 0)[0]['value'] ?? null;
@@ -402,7 +412,7 @@ function get_config_option(array $config_type, $name, &$returned_value, $default
         return false;
     }
 
-    $json_option = $core_feature_options || $name === 'download_usage_options';
+    $json_option = $feature_options || $name === 'download_usage_options';
     $returned_value = $json_option ? $config_option : unescape($config_option);
     return true;
 }
@@ -535,7 +545,7 @@ function process_config_options(array $config_type): void
 
     if (get_config_options($config_type, $config_options)) {
         foreach ($config_options as $config_option) {
-            if ($config_type !== [] && str_starts_with($config_option['parameter'], 'core_feature_')) {
+            if ($config_type !== [] && is_managed_feature_setting($config_option['parameter'])) {
                 // Feature access is controlled by administrators. Resolve group exceptions below.
                 continue;
             }
@@ -572,7 +582,7 @@ function process_config_options(array $config_type): void
     }
     if (isset($config_type['usergroup'])) {
         foreach (array_keys(CORE_FEATURES) as $feature) {
-            $GLOBALS['core_feature_' . $feature] = core_feature_enabled($feature, (int) $config_type['usergroup']);
+            $GLOBALS[$feature] = core_feature_enabled($feature, (int) $config_type['usergroup']);
         }
     }
 }
@@ -1941,20 +1951,15 @@ function get_header_image(bool $full = false, bool $for_header = false, string $
 {
     global $linkedheaderimgsrc, $linkedheaderimgsrc_dark, $baseurl_short, $baseurl, $storageurl, $user_pref_appearance;
 
-    $css_color_scheme = $_COOKIE['css_color_scheme'] ?? 'light';
+    $appearance = in_array($force_appearance, ['light', 'dark'], true) ? $force_appearance : $user_pref_appearance;
+    if ($appearance === 'device') {
+        $appearance = $_COOKIE['css_color_scheme'] ?? 'light';
+    }
 
-    // Use custom header image
-    if (trim($linkedheaderimgsrc) != "" || trim($linkedheaderimgsrc_dark) != "") {
-        if ($force_appearance == "dark") {
-            $header_img_src = trim($linkedheaderimgsrc_dark) != "" ? $linkedheaderimgsrc_dark : $linkedheaderimgsrc;
-        } elseif ($force_appearance == "light") {
-            $header_img_src = trim($linkedheaderimgsrc) != "" ? $linkedheaderimgsrc : $linkedheaderimgsrc_dark;
-        } elseif ($user_pref_appearance == "light" && trim($linkedheaderimgsrc) != "") {
-            $header_img_src = $linkedheaderimgsrc;
-        } elseif ($user_pref_appearance == "dark" && trim($linkedheaderimgsrc_dark) != "" || ($user_pref_appearance == "device" && $css_color_scheme == "dark")) {
-            $header_img_src = $linkedheaderimgsrc_dark;
-        } else {
-            $header_img_src = trim($linkedheaderimgsrc) != "" ? $linkedheaderimgsrc : $linkedheaderimgsrc_dark;
+    if (trim($linkedheaderimgsrc) !== '' || trim($linkedheaderimgsrc_dark) !== '') {
+        $header_img_src = $appearance === 'dark' ? $linkedheaderimgsrc_dark : $linkedheaderimgsrc;
+        if (trim($header_img_src) === '') {
+            $header_img_src = $appearance === 'dark' ? $linkedheaderimgsrc : $linkedheaderimgsrc_dark;
         }
 
         if (substr($header_img_src, 0, 4) !== 'http') {
@@ -1977,22 +1982,7 @@ function get_header_image(bool $full = false, bool $for_header = false, string $
             }
         }
     } else {
-        // Use default ResourceSpace logo
-        if ($for_header) {
-            // If displaying in header then take into account user appearance preference
-            if ($force_appearance == "dark") {
-                $header_img_src = $baseurl . '/gfx/titles/title.svg';
-            } elseif ($force_appearance == "light") {
-                $header_img_src = $baseurl . '/gfx/titles/title-black.svg';
-            } elseif ($user_pref_appearance == 'dark' || ($user_pref_appearance == "device" && $css_color_scheme == "dark")) {
-                $header_img_src = $baseurl . '/gfx/titles/title.svg';
-            } else {
-                $header_img_src = $baseurl . '/gfx/titles/title-black.svg';
-            }
-        } else {
-            // When displaying in other places simply return the default logo
-            $header_img_src = $baseurl . '/gfx/titles/title-black.svg';
-        }
+        $header_img_src = $baseurl . ($for_header && $appearance === 'dark' ? '/gfx/titles/title.svg' : '/gfx/titles/title-black.svg');
     }
 
     return $header_img_src;
@@ -2647,26 +2637,81 @@ function config_add_fixed_input(string $label, string $value, string $helptext =
 function render_system_config_banner(string $filter, string $only_modified, string $url, ?string $section_title = null): void
 {
     global $lang;
+    render_admin_page_header(
+        $section_title ?? $lang['systemconfig'],
+        $section_title === null ? [] : [
+            ['title' => $lang['systemconfig'], 'href' => $url],
+            ['title' => $section_title],
+        ],
+        static fn () => render_config_filter_by_search($filter, $only_modified, $url, true),
+        $section_title === null ? $lang['systemconfig_description'] : null
+    );
+}
+
+/**
+ * Render the available settings categories, linking each card to its own page.
+ *
+ * @param string $url Base URL for the settings page.
+ * @param array $sections Section IDs mapped to language keys and icon classes.
+ * @param bool $compact Show links in the header dropdown.
+ * @param bool $include_plugins Include plugin management on the System Configuration menu.
+ * @return void
+ */
+function render_config_section_menu(string $url, array $sections, bool $compact = false, bool $include_plugins = false): void
+{
+    global $lang, $baseurl_short;
     ?>
-    <div class="page-title">
-        <div class="config-banner-content">
-            <div class="config-title-row">
-                <h1><?php echo escape($section_title ?? $lang['systemconfig']); ?></h1>
-                <?php render_config_filter_by_search($filter, $only_modified, $url, true); ?>
-            </div>
-            <?php if ($section_title === null) { ?>
-                <p><?php echo escape($lang['systemconfig_description']); ?></p>
-                <?php
-            } else {
-                renderBreadcrumbs([
-                    ['title' => $lang['systemconfig'], 'href' => $url],
-                    ['title' => $section_title],
-                ]);
-            }
-            ?>
-        </div>
-    </div>
+    <ul class="<?php echo $compact ? 'admin-menu-links' : 'admin-page-link-grid'; ?>">
+        <?php
+        foreach ($sections as $id => [$label, $icon]) {
+            render_admin_page_link(
+                generateURL($url, ['section' => $id]),
+                $icon,
+                $lang[$label],
+                options: ['compact' => $compact]
+            );
+        }
+        if ($include_plugins) {
+            render_admin_page_link(
+                $baseurl_short . 'pages/team/team_plugins.php',
+                'icon-plug',
+                $lang['pluginssetup'],
+                $lang['pluginssetup-tooltip'],
+                ['compact' => $compact]
+            );
+        }
+        ?>
+    </ul>
     <?php
+}
+
+/**
+ * Get the personal settings categories available to the current user.
+ *
+ * @return array Section IDs mapped to language keys and icon classes, in display order.
+ */
+function user_preference_sections(): array
+{
+    global $useremail, $actions_on, $force_exiftool_write_metadata, $camera_autorotation;
+
+    $sections = [
+        'UserPreferenceResultsDisplaySection' => ['resultsdisplay', 'icon-layout-grid'],
+        'UserPreferenceUserInterfaceSection' => ['userpreference_user_interface', 'icon-monitor-cog'],
+    ];
+    if ($useremail != '') {
+        $sections['UserPreferenceEmailSection'] = ['email', 'icon-mail'];
+    }
+    $sections['UserPreferenceMessageSection'] = ['mymessages', 'icon-message-square'];
+    if ($actions_on) {
+        $sections['UserPreferenceActionSection'] = ['actions_myactions', 'icon-square-check'];
+    }
+    if (!$force_exiftool_write_metadata) {
+        $sections['UserPreferenceMetadataSection'] = ['metadata', 'icon-form'];
+    }
+    if ($camera_autorotation) {
+        $sections['UserPreferenceUploadOptionsSection'] = ['upload-options', 'icon-upload'];
+    }
+    return $sections;
 }
 
 /**
@@ -3440,32 +3485,31 @@ function config_core_feature_definitions(array $features, array $enable_disable_
             : $lang['core_feature_use_system_default'];
     }
     foreach ($features as $feature) {
-        $setting = 'core_feature_' . $feature;
         if (
-            in_array($setting, $system_config_hide, true)
-            || (in_array($feature, $disabled_plugins, true) && !$system_wide_config_options[$setting])
+            in_array($feature, $system_config_hide, true)
+            || (in_array($feature, $disabled_plugins, true) && !$system_wide_config_options[$feature])
         ) {
             continue;
         }
-        $label = $lang[$setting];
+        $label = $lang['core_feature_' . $feature];
         if ($group !== null) {
             $control = config_add_single_select(
-                $setting,
+                $feature,
                 $label,
                 ['inherit' => $inherit_label] + $enable_disable_options,
                 autosave: true
             );
-            $control['selected'] = $direct[$setting] ?? 'inherit';
+            $control['selected'] = $direct[$feature] ?? 'inherit';
             $page_def[] = $control;
             continue;
         }
-        $page_def[] = config_add_boolean_select($setting, $label, autosave: true, checkbox: true);
+        $page_def[] = config_add_boolean_select($feature, $label, autosave: true, checkbox: true);
         foreach (core_feature_setup_definitions($feature) as $definition) {
             $parent = match ($definition[1]) {
                 'embedslideshow_resourcedatatextfield' => 'embedslideshow_textfield',
                 'cropper_enable_batch' => 'cropper_transform_original',
                 'cropper_srgb_option' => 'cropper_jpeg_rgb',
-                default => $setting,
+                default => $feature,
             };
             $page_def[] = config_with_parent($definition, $parent, $definition[1] !== 'cropper_srgb_option');
         }

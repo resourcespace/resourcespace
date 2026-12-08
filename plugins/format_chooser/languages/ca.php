@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Configuració del complement de sele
 
 $lang["format_chooser_blocked_inputs"] = '<p>Els formats següents no són compatibles per a la introducció: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Els formats següents no són compatibles per a la sortida: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Consulteu directament el fitxer config.php per canviar la configuració del perfil de color.';

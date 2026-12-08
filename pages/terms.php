@@ -36,16 +36,9 @@ if (is_string($newurl)) {
 }
 
 $terms_save = getval('save', '');
-$terms_url_accepted = "";
-
-if ('' != $terms_save && enforcePostRequest(false)) {
-    $terms_iaccept = getval('iaccept', '');
-    if ('on' == $terms_iaccept) {
-        ps_query("UPDATE user SET accepted_terms = 1 WHERE ref = ?", array("i",$userref));
-        $terms_url_accepted = (strpos($url, "?") ? "&" : "?") . "iaccept=" . $terms_iaccept;
-    }
-
-    $url .= $terms_url_accepted;
+if ('' != $terms_save && enforcePostRequest(false) && getval('iaccept', '') === 'on') {
+    ps_query("UPDATE user SET accepted_terms = 1 WHERE ref = ?", array("i",$userref));
+    $url .= (str_contains($url, '?') ? '&' : '?') . 'iaccept=on';
 
     if (strpos($url, 'download_progress.php') !== false || strpos($url, 'download.php') !== false) {
         $temp_download_key = download_link_generate_key((isset($userref) ? $userref : $k), $ref);
@@ -68,8 +61,9 @@ if ('' != $terms_save && enforcePostRequest(false)) {
     redirect($url);
 }
 
-if (!
-    (
+if (
+    $terms_save === ''
+    && !(
         (
             $terms_upload 
             && 
@@ -129,6 +123,9 @@ include "../include/header.php";
         <?php generateFormToken("terms"); ?>
         <input type=hidden name="url" value="<?php echo escape($url)?>">
         <input type=hidden name="ref" value="<?php echo escape($ref)?>">
+        <?php if ($upload) { ?>
+            <input type="hidden" name="upload" value="1">
+        <?php } ?>
         
         <div class="Question">
             <label for="iaccept"><?php echo escape($lang["iaccept"]); ?></label>

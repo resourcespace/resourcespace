@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
 use Montala\ResourceSpace\Tests\Support\Browser\BrowserPage;
+use Montala\ResourceSpace\Tests\Support\Browser\SimpleSearchPage;
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 
@@ -21,54 +22,155 @@ test('a metadata phrase search preserves results and sorting as the user browses
     /** @var ResourceSpaceBrowserTestCase $this */
     setTestConfiguration(<<<'CONFIG'
         $results_display_array = [1, 20, 50];
-        $default_perpage = 1;
+        $default_perpage = 20;
+        $date_column = true;
+        $popularity_sort = true;
+        $orderbyrating = true;
+        $colour_sort = true;
+        $random_sort = true;
         $order_by_resource_id = true;
+        $sort_fields = [$view_title_field];
+        $default_sort = 'relevance';
         $default_display = 'thumbs';
         $resource_view_modal = false;
+        $advanced_search_archive_select = true;
         CONFIG);
     $suffix = generateRandomTestID(16);
-    $shortname = 'browserphrase';
+    $shortname = 'phrase' . generateRandomTestID(8);
     $field = $fixtures->field('Phrase search field', 0, FIELD_TYPE_TEXT_BOX_SINGLE_LINE, $shortname, true);
+    $tooltip = 'Find an exact phrase ' . $suffix;
+    $columns = array_intersect_key(get_resource_type_field_columns(), ['tooltip_text' => true]);
+    expect(save_resource_type_field($field, $columns, ['tooltip_text' => $tooltip]))->toBeTrue();
     $first = $fixtures->resource(1, 0);
-    $second = $fixtures->resource(1, 0);
-    $control = $fixtures->resource(1, 0);
+    $second = $fixtures->resource(2, 1);
+    $wrong_type = $fixtures->resource(3, 0);
+    $wrong_state = $fixtures->resource(1, 2);
+    $wrong_phrase = $fixtures->resource(1, 0);
     $errors = [];
-    expect(update_field($first, $field, "winter {$suffix} sky", $errors))->toBeTrue()
-        ->and(update_field($second, $field, "winter {$suffix} lake", $errors))->toBeTrue()
-        ->and(update_field($control, $field, "unrelated spring sky", $errors))->toBeTrue();
+    foreach ([$first, $second, $wrong_type, $wrong_state] as $ref) {
+        expect(update_field($ref, $field, "winter {$suffix} sky", $errors))->toBeTrue();
+    }
+    expect(update_field($wrong_phrase, $field, "{$suffix} winter sky", $errors))->toBeTrue()
+        ->and(update_field($first, $GLOBALS['date_field'], '2020-05-01', $errors))->toBeTrue()
+        ->and(update_field($second, $GLOBALS['date_field'], '2015-05-01', $errors))->toBeTrue();
 
     $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
-    $phrase = "{$shortname}:\"winter {$suffix}\"";
-    $search = generateURL($this->browserUrl('/pages/search.php'), [
-        'search' => $phrase, 'per_page' => 20, 'order_by' => 'resourceid', 'sort' => 'ASC',
-        'display' => 'thumbs',
-    ]);
+    $browser->openAndWaitFor($this->browserUrl('/pages/search_advanced.php'), '#SearchGlobal');
+    $input = "#advancedform input[name=field_{$field}]";
+    $page->hover($input);
+    expect($page->script('document.querySelector("#advancedform [title]:hover")?.title'))->toBe($tooltip);
+    $page->check('#SearchGlobal')->uncheck('#SearchGlobal')
+        ->check('input[name="resourcetype1"]')->check('input[name="resourcetype2"]');
+    $states = $page->script("Array.from(document.querySelectorAll('#question_archive input:checked'), el => el.value)");
+    foreach ($states as $state) {
+        $page->uncheck(sprintf('#question_archive input[value="%d"]', (int) $state));
+    }
+    $page->check('#question_archive input[value="0"]')->check('#question_archive input[value="1"]')
+        ->fill($input, '"winter ' . $suffix . '"');
+    $browser->click('#advancedform > .QuestionSubmit:last-of-type input[name="dosearch"]')->waitForAjax();
     $first_result = "#CentralSpace #ResourceShell{$first}";
     $second_result = "#CentralSpace #ResourceShell{$second}";
-    $browser->openAndWaitFor($search, $first_result);
-    $page->assertVisible($second_result)->assertNotPresent("#CentralSpace #ResourceShell{$control}");
+    $page->assertVisible($first_result)->assertVisible($second_result);
+    foreach ([$wrong_type, $wrong_state, $wrong_phrase] as $ref) {
+        $page->assertNotPresent("#CentralSpace #ResourceShell{$ref}");
+    }
 
+    $sort_options = $page->script(
+        "Array.from(document.getElementById('sort_order_selection').options, el => el.value)"
+    );
+    expect($sort_options)->toEqualCanonicalizing([
+        'relevance', 'popularity', 'rating', 'date', 'colour', 'resourceid', 'random',
+        'resourcetype', 'modified', 'field' . $GLOBALS['view_title_field'],
+    ]);
+    $page->page()->locator('#sort_order_selection')->selectOption('date');
+    $browser->waitForAjax();
     $browser->click('.update_result_order_button')->waitForAjax();
     $per_page = $page->page()->locator('#resultsdisplay option[value*="per_page=1&"]')->getAttribute('value');
     expect($per_page)->toBeString();
     $page->page()->locator('#resultsdisplay')->selectOption($per_page);
     $browser->waitForAjax();
-    $page->assertVisible($second_result);
-    $page->assertNotPresent($first_result);
+    $page->assertVisible($second_result)->assertNotPresent($first_result);
     $browser->click('#CentralSpace .nextPageLink')->waitForAjax();
     $page->assertVisible($first_result)->assertNotPresent($second_result);
 
     parse_str((string) parse_url($page->page()->url(), PHP_URL_QUERY), $before);
+    expect($before['search'])->toBe('"' . $shortname . ':winter ' . $suffix . '"')
+        ->and($before['archive'])->toBe('0,1')
+        ->and($before['restypes'])->toBe('1,2')
+        ->and($before['order_by'])->toBe('date')
+        ->and($before['sort'])->toBe('ASC')
+        ->and($before['per_page'])->toBe('1')
+        ->and($before['offset'])->toBe('1');
     $page->page()->locator("{$first_result} a.resource-card-image")->click(['noWaitAfter' => true]);
     $page->page()->locator('.backtoresults .upLink')->waitFor(['state' => 'visible']);
-    $page->assertPathIs('/pages/view.php');
+    $page->assertPathIs('/pages/view.php')->assertQueryStringHas('ref', (string) $first);
     $browser->click('.backtoresults .upLink')->waitForAjax();
-    $page->assertVisible($first_result)->assertNotPresent($second_result);
-    parse_str((string) parse_url($page->page()->url(), PHP_URL_QUERY), $params);
-    expect($params['search'] ?? null)->toBe($before['search'])
-        ->and($params['sort'] ?? null)->toBe('DESC')
-        ->and($params['per_page'] ?? null)->toBe('1');
+    $page->assertVisible($first_result)->assertNotPresent($second_result)->assertValue('#sort_order_selection', 'date');
+    parse_str((string) parse_url($page->page()->url(), PHP_URL_QUERY), $after);
+    foreach (['search', 'archive', 'restypes', 'order_by', 'sort', 'per_page', 'offset'] as $key) {
+        expect($after[$key] ?? null)->toBe($before[$key], $key);
+    }
+
+    $browser->openAndWaitFor($this->browserUrl('/pages/search_advanced.php'), $input);
+    expect($page->script("getCookie('search') || ''"))->toContain($shortname);
+    $page->page()->locator('#search_advanced_access')->selectOption((string) RESOURCE_ACCESS_RESTRICTED);
+    $page->fill($input, $suffix);
+    $browser->click('#advancedform > .QuestionSubmit:last-of-type input[name=resetform]')->waitForAjax();
+    $page->assertValue($input, '')->assertChecked('#SearchGlobal')->assertChecked('#question_archive input[value="0"]');
+    expect($page->script("document.querySelectorAll('#question_archive input:checked').length"))->toBe(1)
+        ->and($page->script("document.querySelector('#search_advanced_access').selectedIndex"))->toBe(0)
+        ->and($page->script("document.querySelectorAll('.SearchTypeItemCheckbox:not(:checked)').length"))->toBe(0)
+        ->and($page->script("getCookie('search') || ''"))->toBe('');
+});
+
+test('saves all matching results from the Actions menu across visible workflow states', function () use (
+    &$fixtures,
+): void {
+    $user = (int) $GLOBALS['userref'];
+    $original_collection = (int) get_user($user)['current_collection'];
+    $fixtures->onCleanup(static fn () => set_user_collection($user, $original_collection));
+    $term = 'allstates' . generateRandomTestID(12);
+    $target = $fixtures->collection($user, $term);
+
+    $active = $fixtures->resource(1, 0);
+    $pending = $fixtures->resource(1, -1);
+    $archived = $fixtures->resource(1, 2);
+    $existing_member = $fixtures->resource(1, 0);
+    $non_match = $fixtures->resource(1, 0);
+    $errors = [];
+    foreach ([$active, $pending, $archived] as $ref) {
+        expect(update_field($ref, $GLOBALS['view_title_field'], $term, $errors))->toBeTrue();
+    }
+    expect(update_field($non_match, $GLOBALS['view_title_field'], 'Unrelated fixture', $errors))->toBeTrue()
+        ->and(add_resource_to_collection($existing_member, $target))->toBeTrue();
+    setTestConfiguration(<<<'CONFIG'
+        $results_display_array = [1, 10];
+        $default_perpage = 1;
+        $search_all_workflow_states = false;
+        CONFIG);
+    $page = $this->loginAsAdmin();
+    $browser = new BrowserPage($page);
+    $url = generateURL($this->browserUrl('/pages/search.php'), [
+        'search' => $term, 'order_by' => 'resourceid', 'sort' => 'ASC', 'display' => 'thumbs', 'per_page' => 1,
+    ]);
+    $action = '#CentralSpace select:has(option[value="save_search_items_to_collection"])';
+    $browser->openAndWaitFor($url, "#ResourceShell{$active}");
+    $current = '#CollectionDiv select[name=collection]';
+    $page->page()->locator($current)->selectOption($target);
+    $browser->waitForAjax();
+    $page->assertValue($current, (string) $target);
+    $page->page()->locator($action)->selectOption('save_search_items_to_collection');
+    $browser->waitForAjax();
+    expect(get_collection_resources($target))->toEqualCanonicalizing([$active, $existing_member]);
+
+    setTestConfiguration('$search_all_workflow_states = true;');
+    $browser->openAndWaitFor($url, "#ResourceShell{$active}");
+    $page->assertVisible('#CentralSpace .nextPageLink')
+        ->assertNotPresent("#ResourceShell{$pending}")->assertNotPresent("#ResourceShell{$archived}");
+    $page->page()->locator($action)->selectOption('save_search_items_to_collection');
+    $browser->waitForAjax();
+    expect(get_collection_resources($target))->toEqualCanonicalizing([$active, $pending, $archived, $existing_member]);
 });
 
 test('keeps shift and page selections when switching search layouts and can clear them', function () use (
@@ -182,9 +284,23 @@ test('keeps shift and page selections when switching search layouts and can clea
         ->and(get_data_by_field($third, $title_field))->toBe($old_title);
 });
 
-test('switches between resource metadata and featured collection criteria on Advanced Search', function (): void {
+test('switches between resource metadata and featured collection criteria on Advanced Search', function () use (&$fixtures): void {
     /** @var ResourceSpaceBrowserTestCase $this */
-    setTestConfiguration('$search_includes_themes = true;');
+    setTestConfiguration('$search_includes_themes = true; $default_display = "thumbs";');
+    $term = 'gallery' . generateRandomTestID(10);
+    $owner = (int) $GLOBALS['userref'];
+    $category = $fixtures->collection($owner, 'Collection categories');
+    $featured = $fixtures->collection($owner, 'Gallery ' . $term);
+    $elsewhere = $fixtures->collection($owner, 'Other gallery');
+    foreach ([$category => 0, $featured => $category, $elsewhere => $category] as $ref => $parent) {
+        save_collection($ref, ['featured_collections_changes' => [
+            'update_parent' => $parent, 'force_featured_collection_type' => true,
+        ]]);
+    }
+    $member = $fixtures->resource(1, 0);
+    $other = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($member, $featured))->toBeTrue()
+        ->and(add_resource_to_collection($other, $elsewhere))->toBeTrue();
     $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     $checkbox = '#SearchFeaturedCollectionsCheckbox';
@@ -210,6 +326,16 @@ test('switches between resource metadata and featured collection criteria on Adv
     $page->page()->locator($checkbox)->uncheck();
     $page->assertVisible($resources);
     $page->page()->locator($collections)->waitFor(['state' => 'hidden']);
+    $page->page()->locator($checkbox)->check();
+    $page->fill('#advancedform input[name=field_collection_title]', $term);
+    $browser->click('#advancedform > .QuestionSubmit:last-of-type input[name=dosearch]')->waitForAjax();
+    $link = "#CentralSpace .ImageWrapper a[href$='collection{$featured}'] img";
+    $page->assertVisible($link)
+        ->assertNotPresent("#CentralSpace a[href$='collection{$elsewhere}']")
+        ->assertNotPresent("#CentralSpace #ResourceShell{$member}");
+    $page->page()->locator($link)->click(['timeout' => 15_000]);
+    $page->page()->locator("#CentralSpace #ResourceShell{$member}")->waitFor(['state' => 'visible', 'timeout' => 15_000]);
+    $page->assertNotPresent("#CentralSpace #ResourceShell{$other}");
 });
 
 test('search card deletion requires confirmation for both archive and permanent deletion', function () use (
@@ -267,28 +393,162 @@ test('normal and XL thumbnail titles honour the configured line limit', function
     $ref = $fixtures->resource(1, 0);
     $field = (int) $GLOBALS['view_title_field'];
     $title = trim(str_repeat('Detailed catalogue description of an illustrated manuscript ', 12));
+    $caption = $fixtures->field('Card caption', 1, FIELD_TYPE_TEXT_BOX_MULTI_LINE);
+    $keywords = $fixtures->field('Card subjects', 1, FIELD_TYPE_CHECK_BOX_LIST);
+    $original_joins = $GLOBALS['data_joins'];
+    $fixtures->onCleanup(static function () use ($original_joins): void {
+        $GLOBALS['data_joins'] = $original_joins;
+    });
+    $GLOBALS['data_joins'] = array_merge($original_joins, [$caption, $keywords]);
+    check_db_structs();
+    $description = trim(str_repeat('Illustrated catalogue of historical buildings ', 4));
+    $subjects = [
+        'Architectural drawings and illustrated designs',
+        'Conservation and restoration of historic buildings',
+        'Landscape design and local heritage',
+    ];
+    foreach ($subjects as $order => $name) {
+        set_node(null, $keywords, $name, null, $order + 1);
+    }
     $errors = [];
-    expect(update_field($ref, $field, $title, $errors))->toBeTrue();
-    setTestConfiguration(<<<'CONFIG'
-        $xlthumbs = true;
-        $thumbs_display_fields = [$view_title_field];
-        $thumbs_display_extended_fields = [$view_title_field];
-        $thumbs_display_extended_field_lines = 2;
+    expect(update_field($ref, $field, $title, $errors))->toBeTrue()
+        ->and(update_field($ref, $caption, $description, $errors))->toBeTrue()
+        ->and(update_field($ref, $keywords, implode(NODE_NAME_STRING_SEPARATOR, $subjects), $errors))->toBeTrue();
+    setTestConfiguration(<<<CONFIG
+        \$xlthumbs = true;
+        \$data_joins[] = {$caption};
+        \$data_joins[] = {$keywords};
+        \$thumbs_display_fields = [{$field}, {$caption}, {$keywords}];
+        \$thumbs_display_extended_field_lines = 2;
         CONFIG);
     $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
     $browser = new BrowserPage($page);
     foreach (['thumbs' => 'normal', 'xlthumbs' => 'xl'] as $display => $class) {
-        $card = "#ResourceShell{$ref}.{$class} .resource-card-title";
+        $extended = $display === 'thumbs' ? $caption : $keywords;
+        $single_line = $display === 'thumbs' ? $keywords : $caption;
+        setTestConfiguration("\$thumbs_display_extended_fields = [{$field}, {$extended}];");
+        $shell = "#ResourceShell{$ref}.{$class}";
+        $card = $shell . ' .resource-card-title';
         $browser->openAndWaitFor(generateURL($this->browserUrl('/pages/search.php'), [
             'search' => '!list' . $ref, 'display' => $display,
         ]), $card);
-        $metrics = $page->script('() => {
-            const title = document.querySelector(' . encode_js_value($card) . ');
-            const style = getComputedStyle(title);
-            return [style.webkitLineClamp, title.clientHeight, parseFloat(style.lineHeight), title.scrollHeight];
-        }');
-        expect($metrics[0])->toBe('2')
-            ->and(abs($metrics[1] - 2 * $metrics[2]))->toBeLessThan(2)
-            ->and($metrics[3])->toBeGreaterThan($metrics[1]);
+        $page->assertSeeIn($shell . ' .ResourceTypeField' . $caption, $description);
+        foreach ($subjects as $name) {
+            $page->assertSeeIn($shell . ' .ResourceTypeField' . $keywords, $name);
+        }
+        $line_counts = [
+            $card => 2,
+            $shell . ' .ResourceTypeField' . $extended => 2,
+            $shell . ' .ResourceTypeField' . $single_line => 1,
+        ];
+        foreach ($line_counts as $selector => $lines) {
+            $metrics = $page->script('() => {
+                const element = document.querySelector(' . encode_js_value($selector) . ');
+                const style = getComputedStyle(element);
+                return {
+                    height: element.clientHeight, lineHeight: parseFloat(style.lineHeight),
+                    width: element.clientWidth, scrollWidth: element.scrollWidth,
+                    scrollHeight: element.scrollHeight, clamp: style.webkitLineClamp
+                };
+            }');
+            expect(abs($metrics['height'] - $lines * $metrics['lineHeight']))->toBeLessThan(2, $selector);
+            if ($lines === 1) {
+                expect($metrics['scrollWidth'])->toBeGreaterThan($metrics['width'], $selector);
+            } else {
+                expect($metrics['clamp'])->toBe('2')
+                    ->and($metrics['scrollHeight'])->toBeGreaterThan($metrics['height'], $selector);
+            }
+        }
     }
+});
+
+test('selecting a category tree leaf returns its resources from either search form', function (bool $simple) use (
+    &$fixtures,
+): void {
+    setTestConfiguration('$category_tree_open = false; $category_tree_add_parents = false;');
+    $shortname = 'searchbranch' . generateRandomTestID(8);
+    $field = $fixtures->field('Transport categories', 0, FIELD_TYPE_CATEGORY_TREE, $shortname, true);
+    $settings = ['simple_search' => 1, 'advanced_search' => 1];
+    expect(save_resource_type_field($field, array_intersect_key(get_resource_type_field_columns(), $settings), $settings))
+        ->toBeTrue();
+    $parent = set_node(null, $field, 'Transport', null, 10);
+    $boat = set_node(null, $field, 'Boat', $parent, 10);
+    $car = set_node(null, $field, 'Car', $parent, 20);
+    $match = $fixtures->resource(1, 0);
+    $sibling = $fixtures->resource(1, 0);
+    $parent_only = $fixtures->resource(1, 0);
+    add_resource_nodes($match, [$parent, $boat]);
+    add_resource_nodes($sibling, [$parent, $car]);
+    add_resource_nodes($parent_only, [$parent]);
+
+    $page = $this->loginAsAdmin();
+    $browser = new BrowserPage($page);
+    if ($simple) {
+        (new SimpleSearchPage($page))->toggleSearchFilterPanel();
+        $tree = "#searchbar_search_tree_{$field}";
+        $toggle = "#simplesearch_{$field} #field_{$shortname} > a";
+        $submit = '#searchbutton';
+    } else {
+        $browser->openAndWaitFor($this->browserUrl('/pages/search_advanced.php'), '#AdvancedSearchGlobalSectionHead');
+        $question = "#advancedform [data-question_field_ref='{$field}']";
+        if (!$page->page()->locator($question)->isVisible()) {
+            $browser->click('#AdvancedSearchGlobalSectionHead');
+        }
+        $tree = "#search_tree_{$field}";
+        $toggle = $question . ' a[onclick*="style.display"]';
+        $submit = '#advancedform > .QuestionSubmit:last-of-type input[name=dosearch]';
+    }
+    $browser->click($toggle);
+    $browser->click($tree . ' li[id="' . $parent . '"] > i.jstree-ocl');
+    $browser->click($tree . ' a[id="' . $boat . '_anchor"]');
+    $page->assertPresent('input.' . substr($tree, 1) . "_nodes[value='{$boat}']");
+    $browser->click($toggle)->click($submit)->waitForAjax();
+    $page->page()->locator("#CentralSpace #ResourceShell{$match}")->waitFor(['state' => 'visible']);
+    $page->assertNotPresent("#CentralSpace #ResourceShell{$sibling}")
+        ->assertNotPresent("#CentralSpace #ResourceShell{$parent_only}");
+})->with(['simple search' => true, 'advanced search' => false]);
+
+test('a saved query in the collection bar opens the current matching resources', function () use (&$fixtures): void {
+    setTestConfiguration('$thumbs_default = "show";');
+    $user = (int) $GLOBALS['userref'];
+    $original_collection = (int) get_user($user)['current_collection'];
+    $fixtures->onCleanup(static fn () => set_user_collection($user, $original_collection));
+    $term = 'savedquery' . generateRandomTestID(10);
+    $target = $fixtures->collection($user, 'Saved searches ' . $term);
+    $old = $fixtures->resource(1, 0);
+    $new = $fixtures->resource(1, 0);
+    $wrong_type = $fixtures->resource(2, 0);
+    $title = (int) $GLOBALS['view_title_field'];
+    expect(update_field($old, $title, $term))->toBeTrue()
+        ->and(update_field($wrong_type, $title, $term))->toBeTrue();
+
+    $page = $this->loginAsAdmin();
+    $browser = new BrowserPage($page);
+    $browser->openAndWaitFor(generateURL($this->browserUrl('/pages/search.php'), [
+        'search' => $term, 'restypes' => '1', 'archive' => '0', 'display' => 'thumbs',
+    ]), "#CentralSpace #ResourceShell{$old}");
+    $current = '#CollectionDiv select[name=collection]';
+    $page->page()->locator($current)->selectOption($target);
+    $browser->waitForAjax();
+    $page->assertValue($current, (string) $target);
+    $action = '#CentralSpace select:has(option[value=save_search_to_collection])';
+    $page->page()->locator($action)->selectOption('save_search_to_collection');
+    $browser->waitForAjax();
+    $link = '#CollectionDiv [data-saved-search=yes] a.collection-bar-resource-card-link';
+    $page->assertPresent($link);
+    expect(array_column(get_saved_searches($target), 'search'))->toBe([$term])
+        ->and(get_collection_resources($target))->toBeEmpty();
+    expect(update_field($old, $title, 'Previous match'))->toBeTrue()
+        ->and(update_field($new, $title, $term))->toBeTrue();
+
+    if ($page->page()->locator('#CollectionDiv .collection-bar-holder.state-closed')->count()) {
+        $browser->click('#CollectionDiv .collection-bar-toggle-button');
+    }
+    if (!$page->page()->locator('#CollectionDiv .collection-bar-holder.state-thumbs')->count()) {
+        $browser->click('#CollectionDiv .show-thumbs-button');
+    }
+    $browser->click($link)->waitForAjax();
+    $page->page()->locator("#CentralSpace #ResourceShell{$new}")->waitFor(['state' => 'visible']);
+    $page->assertNotPresent("#CentralSpace #ResourceShell{$old}")
+        ->assertNotPresent("#CentralSpace #ResourceShell{$wrong_type}");
 });

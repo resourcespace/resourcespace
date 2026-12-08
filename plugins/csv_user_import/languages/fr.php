@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'Importation d\'utilisateurs CSV';
 $lang["plugin-csv_user_import-desc"] = '[Avancé] Permet d\'importer un lot d\'utilisateurs à partir d\'un fichier CSV pré-formaté';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'Importation d\'utilisateurs CSV';
+
+$lang['csv_user_import_repeated_identity'] = 'La ligne [line] répète le [column] de la ligne [first].';

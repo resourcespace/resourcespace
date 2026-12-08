@@ -79,26 +79,47 @@ if ($create_email && $can_access_admin_area && enforcePostRequest(getval("ajax",
 
         # Create a new periodic e-mail report
         create_periodic_email($userref, $report, $period, getval('email_days', 1, true), $user_group_selection, $search_params);
-        ?>
-        <script type="text/javascript">
-            alert("<?php echo escape($lang["newemailreportcreated"]); ?>");
-        </script>
-        <?php
+        $report_notice = $lang['newemailreportcreated'];
     } else {
-        ?>
-        <script type="text/javascript">
-            alert("<?php echo escape($lang["report-select-required"]); ?>");
-        </script>
-        <?php
+        $report_notice = $lang['report-select-required'];
     }
 }
 
-if ($delete > 0 && $can_access_admin_area) {
-    if ('yes' == getval('delete_confirmed', '') && enforcePostRequest(getval("ajax", false))) {
+$delete_report = $delete > 0 && $can_access_admin_area;
+$delete_confirmed = $delete_report && getval('delete_confirmed', '') === 'yes' && enforcePostRequest(getval('ajax', false));
+$unsubscribe_confirmed = !$delete_report && $unsubscribe > 0 && getval('unsubscription_confirmed', '') === 'yes'
+    && enforcePostRequest(getval('ajax', false));
+
+$links_trail = [];
+if ($run_report_on_search_results) {
+    $links_trail[] = [
+        'title' => $lang['searchresults'],
+        'href' => generateURL($baseurl_short . 'pages/search.php', $search_params),
+    ];
+} elseif ($can_access_admin_area && mb_strpos($backurl, 'pages/admin/admin_report_management.php') !== false) {
+    $links_trail[] = ['title' => $lang['systemsetup'], 'href' => $baseurl_short . 'pages/admin/admin_home.php'];
+    $links_trail[] = [
+        'title' => $lang['page-title_report_management'],
+        'href' => $baseurl_short . 'pages/admin/admin_report_management.php',
+    ];
+} elseif ($can_access_admin_area) {
+    $links_trail[] = ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'];
+}
+$show_intro = !$delete_report && $unsubscribe <= 0;
+$links_trail[] = ['title' => $lang['viewreports'], 'help' => $show_intro ? 'resourceadmin/reports-and-statistics' : null];
+render_admin_page_header($lang['viewreports'], $links_trail, description: $show_intro ? text('introtext') : null);
+?>
+<div class="main-content">
+    <?php if (isset($report_notice)) { ?>
+        <div class="PageInformal"><?php echo escape($report_notice); ?></div>
+    <?php }
+
+if ($delete_report) {
+    if ($delete_confirmed) {
         delete_periodic_report($delete);
         ?>
         <div class="BasicsBox">
-            <h1><?php echo escape($lang['deleted']); ?></h1>
+            <h2><?php echo escape($lang['deleted']); ?></h2>
             <p><?php echo escape($lang['report_periodic_email_deletion_confirmed']); ?></p>
         </div>
         <?php
@@ -121,17 +142,13 @@ if ($delete > 0 && $can_access_admin_area) {
         <?php
     }
 
-    include '../../include/footer.php';
-    exit();
-}
-
-if ($unsubscribe > 0) {
-    if ('yes' == getval('unsubscription_confirmed', '') && enforcePostRequest(getval("ajax", false))) {
+} elseif ($unsubscribe > 0) {
+    if ($unsubscribe_confirmed) {
         $unsubscribe_user = getval("unsubscribe_user", $userref, true);
         unsubscribe_user_from_periodic_report($unsubscribe_user, $unsubscribe);
         ?>
         <div class="BasicsBox">
-            <h1><?php echo escape($lang["unsubscribed"]); ?></h1>
+            <h2><?php echo escape($lang["unsubscribed"]); ?></h2>
             <p><?php echo escape($lang["youhaveunsubscribedreport"]); ?></p>
         </div>
         <?php
@@ -154,43 +171,6 @@ if ($unsubscribe > 0) {
         <?php
     }
 } else {
-    # Normal behaviour.
-    ?>
-    <div class="BasicsBox">
-        <h1><?php echo escape($lang['viewreports']); ?></h1>
-        <?php
-        if ($run_report_on_search_results) {
-            $links_trail = [
-                [
-                    'title' => $lang['searchresults'],
-                    'href'  => generateURL("{$baseurl_short}pages/search.php", $search_params),
-                ],
-            ];
-        } elseif (mb_strpos($backurl, "pages/admin/admin_report_management.php") !== false) {
-            // Arrived from Manage reports page
-            $links_trail = array(
-                array(
-                    'title' => $lang["systemsetup"],
-                    'href'  => $baseurl_short . "pages/admin/admin_home.php",
-                    'menu' =>  true
-                ),
-                array(
-                    'title' => $lang["page-title_report_management"],
-                    'href'  => $baseurl_short . "pages/admin/admin_report_management.php"
-                )
-            );
-        } else {
-            $links_trail = array(
-                array(
-                    'title' => $lang["teamcentre"],
-                    'href'  => $baseurl_short . "pages/team/team_home.php"
-                )
-            );
-        }
-
-        $links_trail[] = ['title' => $lang['viewreports']];
-        renderBreadcrumbs($links_trail);
-
         $reports = get_reports();
         $report_options = [];
 
@@ -205,12 +185,6 @@ if ($unsubscribe > 0) {
         }
         $error = (empty($report_options) ? $lang['report_error_no_reports_supporting_search_results'] : '');
         ?>
-        <p>
-            <?php
-            echo escape(text("introtext"));
-            render_help_link('resourceadmin/reports-and-statistics');
-            ?>
-        </p>
         <?php render_top_page_error_style($error); ?>
         <form method="post" action="<?php echo $baseurl ?>/pages/team/team_report.php" onSubmit="if (!do_download) {return CentralSpacePost(this);}">
             <?php generateFormToken("team_report"); ?>
@@ -326,7 +300,6 @@ if ($unsubscribe > 0) {
             </div>
         </form>
         <?php echo $output; ?>
-    </div>
     <script>
         jQuery(function() {
             update_view_as_search_results_btn(jQuery('#report'));
@@ -380,5 +353,7 @@ if ($unsubscribe > 0) {
     </script>
     <?php
 }
-
+?>
+</div>
+<?php
 include "../../include/footer.php";

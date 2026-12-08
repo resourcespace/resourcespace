@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Nastavit plugin pro výběr formátu
 
 $lang["format_chooser_blocked_inputs"] = '<p>Následující formáty nejsou podporovány pro zadání: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Následující formáty nejsou podporovány pro výstup: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Pro změnu nastavení barevného profilu prosím přímo upravte soubor config.php.';

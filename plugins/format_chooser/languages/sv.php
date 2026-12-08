@@ -26,3 +26,4 @@ $lang["page-title_format_chooser_setup"] = 'Inställning av formatval-plugin';
 
 $lang["format_chooser_blocked_inputs"] = '<p>Följande format stöds inte för inmatning: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Följande format stöds inte för utmatning: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Vänligen ändra färgprofilsinställningarna direkt i config.php.';

@@ -12,7 +12,6 @@ if(!in_array($plugin_name, $plugins))
     {plugin_activate_for_setup($plugin_name);}
 $plugin_page_heading = $lang['video_tracks_title'];
 
-$page_def[] = config_add_html("<h2>" . $lang['video_tracks_intro'] . "</h2>");
 $page_def[] = config_add_boolean_select('video_tracks_convert_vtt', $lang['video_tracks_convert_vtt']);
 $page_def[] = config_add_text_list_input('video_tracks_permitted_video_extensions', $lang['video_tracks_permitted_video_extensions']);
 $page_def[] = config_add_text_list_input('video_tracks_audio_extensions', $lang['video_tracks_audio_extensions']);
@@ -25,5 +24,5 @@ $page_def[] = config_add_boolean_select('video_tracks_allow_original_custom_form
 config_gen_setup_post($page_def, $plugin_name);
         
 include '../../../include/header.php';
-config_gen_setup_html($page_def, $plugin_name, null, $plugin_page_heading);
+config_gen_setup_html($page_def, $plugin_name, null, $plugin_page_heading, description: $lang['video_tracks_intro']);
 include '../../../include/footer.php';

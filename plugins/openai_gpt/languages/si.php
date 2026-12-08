@@ -3,7 +3,7 @@ $lang['openai_gpt_title'] = 'OpenAI/Ollama මූලාශ්‍ර දත්ත
 $lang['openai_gpt_intro'] = 'OpenAI API (හෝ Ollama වැනි අනුකූල සේවාවක්) වෙත පවතින දත්ත හෝ සම්පත් පෙරදසුනේ රූපය යොමු කිරීමෙන් ජනනය කරන ලද මූලාශ්‍ර දත්ත එක් කරයි, අභිරුචි කළ හැකි ප්‍රොම්ප්ට් සමඟ. වැඩි විස්තර සඳහා <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI ලේඛනය</a> බලන්න.';
 $lang['property-openai_gpt_prompt'] = 'AI සැකසුම් ප්‍රොම්ප්ට්';
 $lang['property-openai_gpt_input_field'] = 'AI සැකසුම් ආදාන';
-$lang['openai_gpt_model'] = 'භාවිතා කළ යුතු OpenAI ආදර්ශය (උදා. \'gpt-4o\')';
+$lang['openai_gpt_model'] = 'භාවිතා කළ යුතු OpenAI ආදර්ශය (උදා. \'gpt-6-luna\')';
 $lang['openai_gpt_temperature'] = '0 සිට 1 දක්වා සාම්පල උෂ්ණත්වය (ඉහළ අගයන් මොඩලය වැඩි අවදානම් ගනු ඇත)';
 $lang['openai_gpt_max_tokens'] = 'උපරිම ටෝකන්';
 $lang['openai_gpt_advanced'] = 'අවවාදය - මෙම කොටස පරීක්ෂණ සඳහා පමණක් වන අතර සජීව පද්ධතිවල වෙනස් නොකළ යුතුය. මෙහි ඇති ඕනෑම ප්ලගිනයේ විකල්ප වෙනස් කිරීම මූලාශ්‍ර දත්ත ක්ෂේත්‍ර සියල්ලේ හැසිරීමට බලපායි. සැලකිලිමත් වන්න!';
@@ -45,3 +45,8 @@ $lang['openai_gpt_api_key'] = 'OpenAI API යතුර. ඔබේ API යතු�
 
 $lang['openai_gpt_image_search'] = 'උසස් OpenAI රූප සෙවීම භාවිතා කරන්න';
 $lang['openai_gpt_image_search_help'] = 'AI සැකසුම් ආදානය ලෙස පෙරදසුනේ රූපය වන විට, OpenAI වෙබ් අඩවියෙන් සමාන රූප සෙවීම සිදු කරයි. මෙම සමානතා විශේෂ ස්ථාන, සංකේත හා නිෂ්පාදන නිවැරදිව හඳුනා ගැනීමට උපකාරී වන පරිදි පසුබැසීම සපයයි. උඩුගත කිරීමෙන් පසු මෙම ක්ෂේත්‍රය නිශ්ක්‍රිය කාර්යයක් පිරවීම නිසා මූලාශ්‍ර දත්ත වහාම පෙන්වන්නේ නැත. සැකසුම සඳහා නිශ්ක්‍රිය කාර්ය මාලාව සහ එහි නියමිත කාර්ය මණ්ඩලය අවශ්‍ය වේ.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'OpenAI සඳහා, සැකසුම් කළ ආදර්ශය හිස් බැවින් [model] භාවිතා කෙරේ.';
+$lang['openai_gpt_model_fallback_invalid'] = 'සැකසුම් කළ OpenAI ආදර්ශය පෙළ විය යුතුය. OpenAI සඳහා, එය නිවැරදි කරන තුරු [model] භාවිතා කෙරේ.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'OpenAI සඳහා, සැකසුම් කළ ආදර්ශය පැරණි බැවින් [model] භාවිතා කෙරේ.';
+$lang['openai_gpt_model_invalid_override'] = 'OpenAI ආදර්ශය අතිරේකය වලංගු නොවන හෝ හිස් වන අතර නොසලකා හැරී ඇත. OpenAI සඳහා, [model] භාවිතා කෙරේ.';

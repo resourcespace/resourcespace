@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'CSV उपयोगकर्ता आ�
 $lang["plugin-csv_user_import-desc"] = '[उन्नत] पूर्व-स्वरूपित CSV फ़ाइल के आधार पर उपयोगकर्ताओं के एक बैच को आयात करने की क्षमता प्रदान करता है';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV उपयोगकर्ता आयात';
+
+$lang['csv_user_import_repeated_identity'] = 'पंक्ति [line] पंक्ति [first] से [column] दोहराती है।';

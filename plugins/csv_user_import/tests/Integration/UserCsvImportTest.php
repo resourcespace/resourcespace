@@ -9,7 +9,8 @@ require_once dirname(__DIR__, 2) . '/include/csv_functions.php';
 $fixtures = null;
 $import_file = null;
 beforeEach(function () use (&$fixtures, &$import_file): void {
-    $fixtures = new IntegrationFixtures();
+    $fixtures = new IntegrationFixtures(['lang']);
+    register_plugin_language('csv_user_import');
     $import_file = tmpfile();
     expect($import_file)->not->toBeFalse();
 });
@@ -112,3 +113,32 @@ it('reports missing, duplicate and malformed user CSV values before writing any 
     );
     expect(get_user_by_username($unused))->toBeFalse();
 });
+
+it('flags repeated usernames and emails in one upload before any accounts are created', function (
+    bool $optional
+) use (&$import_file): void {
+    $id = generateRandomTestID(12);
+    $username = 'csvreader' . $id;
+    $email = $username . '@example.invalid';
+    $columns = ['username', 'email'];
+    $rows = [[$username, $email], [strtoupper($username), 'other' . $email], ['another' . $id, strtoupper($email)]];
+    if ($optional) {
+        $columns = [...$columns, 'password', 'fullname'];
+    }
+    fputcsv($import_file, $columns, escape: '');
+    $password = 'Csv7!' . $id;
+    foreach ($rows as $row) {
+        fputcsv($import_file, $optional ? [...$row, $password, 'Shared full name'] : $row, escape: '');
+    }
+    fflush($import_file);
+    $messages = [];
+    $file = stream_get_meta_data($import_file)['uri'];
+    expect(csv_user_import_process($file, 2, $messages))->toBeFalse()
+        ->and($messages)->toContain('Line 3 repeats the username from line 2.', 'Line 4 repeats the email from line 2.')
+        ->and(get_user_by_username($username))->toBeFalse()
+        ->and(get_user_by_username('another' . $id))->toBeFalse();
+    $messages = [];
+    expect(csv_user_import_process($file, 2, $messages, true))->toBeFalse()
+        ->and(get_user_by_username($username))->toBeFalse()
+        ->and(get_user_by_username('another' . $id))->toBeFalse();
+})->with(['minimum columns' => [false], 'selected columns' => [true]]);

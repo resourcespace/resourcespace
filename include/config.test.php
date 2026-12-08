@@ -37,6 +37,7 @@ foreach ($savedconfigs as $savedconfig) {
 // Save existing $baseurl so tests will still use valid URLs
 // $saved_url = $baseurl != "http://my.site/resourcespace" ? $baseurl : "http://localhost";
 include RESOURCESPACE_BASE_PATH . '/include/config.default.php';
+include RESOURCESPACE_BASE_PATH . '/include/config.deprecated.php';
 eval(file_get_contents(RESOURCESPACE_BASE_PATH . '/include/config.new_installs.php'));
 // $baseurl = $saved_url;
 

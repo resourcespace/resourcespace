@@ -245,3 +245,75 @@ it('emails a pending account request to its approver and confirms receipt', func
             ->and($inbox[0]['url'])->toEndWith('?u=' . $ref);
     }
 })->with(['email only' => false, 'email and inbox notification' => true]);
+
+it('delivers internal share emails and access grants only to eligible recipient groups', function (bool $collection_share): void {
+    $groups = [];
+    $names = [];
+    $users = [];
+    foreach (['own', 'parent', 'child', 'outside'] as $role) {
+        $group_name = $role . $this->id;
+        $groups[$role] = $this->fixtures->group($group_name, $role === 'own' ? 's,g,f*,e0,v,E' : 's,g');
+        $names[$role] = 'member' . $group_name;
+        $users[$role] = $this->fixtures->user($names[$role], $groups[$role]);
+        expect(save_user($users[$role], [
+            'approved' => 1, 'fullname' => $role, 'email' => $names[$role] . '@example.invalid',
+        ]))->toBeTrue();
+        $recipient = $users[$role];
+        expect(set_config_option($recipient, 'email_user_notifications', true))->toBeTrue();
+        $this->fixtures->onCleanup(static fn () => remove_config_option($recipient, 'email_user_notifications'));
+    }
+    expect(save_usergroup($groups['own'], ['parent' => $groups['parent']]))->toBeTrue()
+        ->and(save_usergroup($groups['child'], ['parent' => $groups['own']]))->toBeTrue();
+    $sender = $this->fixtures->user('sender' . $this->id, $groups['own']);
+    $headers = $this->server->signInFixtureUser($sender);
+    $this->server->configure([
+        'baseurl' => $this->server->url, 'rs_test_mail_outbox' => $this->outbox,
+        'allow_share' => true, 'session_autologout' => false,
+    ]);
+    $resource = $this->fixtures->resource(1, 0);
+    $path = '/pages/resource_email.php?ref=' . $resource;
+    $form_id = 'resourceform';
+    if ($collection_share) {
+        $collection = $this->fixtures->collection($sender, 'Share selection ' . $this->id);
+        expect(add_resource_to_collection($resource, $collection, true))->toBeTrue();
+        $path = '/pages/collection_email.php?ref=' . $collection;
+        $form_id = 'collectionform';
+    }
+    $page = $this->server->request($path, headers: $headers);
+    $fields = LocalTestServer::hiddenFields($page['body'], "//form[@id='{$form_id}']");
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier'])
+        ->and($page['body'])->toContain('name="grant_internal_access"');
+    $recipients = [$names['own'], $names['parent'], $names['outside']];
+    foreach (['child', 'outside'] as $role) {
+        $recipients[] = $GLOBALS['lang']['groupsmart'] . ': ' . $role . $this->id;
+    }
+    $reason = 'Review this selection ' . $this->id;
+    $sent = $this->server->request($path, $fields + [
+        'save' => 'yes', 'users' => implode(',', $recipients), 'message' => $reason, 'grant_internal_access' => 'on',
+    ], $headers);
+    if ($collection_share) {
+        expect($sent['body'])->toContain(escape($GLOBALS['lang']['email_error_user_list_some_skipped']));
+        $members = ps_array('SELECT user AS value FROM user_collection WHERE collection = ?', ['i', $collection]);
+        expect(array_map('intval', $members))->toEqualCanonicalizing([$users['own'], $users['parent'], $users['child']]);
+    } else {
+        expect($sent['status'])->toBe(302);
+    }
+    $addresses = [];
+    foreach (file($this->outbox, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        $letter = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
+        if (str_contains($letter['message'], $reason)) {
+            $addresses[] = $letter['email'];
+        }
+    }
+    $expected = array_map(static fn (string $name): string => $name . '@example.invalid', [
+        $names['own'], $names['parent'], $names['child'],
+    ]);
+    expect($addresses)->toEqualCanonicalizing($expected);
+    $grants = ps_query('SELECT user, usergroup FROM resource_custom_access WHERE resource = ?', ['i', $resource]);
+    $individuals = array_values(array_map('intval', array_filter(array_column($grants, 'user'))));
+    $granted_groups = array_values(array_map('intval', array_filter(array_column($grants, 'usergroup'))));
+    expect($individuals)->toEqualCanonicalizing($collection_share
+        ? [$users['own'], $users['parent'], $users['child']]
+        : [$users['own'], $users['parent']])
+        ->and($granted_groups)->toEqualCanonicalizing($collection_share ? [] : [$groups['child']]);
+})->with(['resource email' => [false], 'collection email' => [true]]);

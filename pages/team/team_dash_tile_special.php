@@ -8,25 +8,20 @@ if (!((checkperm("h") && !checkperm("hdta")) || (checkperm("dta") && !checkperm(
 
 include "../../include/dash_functions.php";
 include "../../include/header.php";
+
+$links_trail = array(
+    array(
+        'title' => $lang["teamcentre"],
+        'href'  => $baseurl_short . "pages/team/team_home.php"
+    ),
+    array(
+        'title' => $lang["specialdashtiles"],
+        'help'  => "user/manage-dash-tile"
+    )
+);
+render_admin_page_header($lang['specialdashtiles'], $links_trail);
 ?>
-
-<div class="BasicsBox"> 
-    <h1><?php echo escape($lang["specialdashtiles"]); ?></h1>
-
-    <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["teamcentre"],
-            'href'  => $baseurl_short . "pages/team/team_home.php"
-        ),
-        array(
-            'title' => $lang["specialdashtiles"],
-            'help'  => "user/manage-dash-tile"
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
-    ?>
+<div class="main-content">
 
     <p>
         <a href="<?php echo $baseurl_short?>pages/team/team_dash_tile.php" onClick="return CentralSpaceLoad(this,true);">
@@ -52,7 +47,7 @@ include "../../include/header.php";
                     "title"          => "Knowledge Base"
                 ]); ?>"
             >
-                <?php echo escape($lang["createdashtilefreetext"]);?>
+                <?php echo LINK_PLUS_CIRCLE . escape($lang["createdashtilefreetext"]); ?>
             </a>
         </li>
         <li>
@@ -67,7 +62,7 @@ include "../../include/header.php";
                     "link"           => "pages/edit.php?ref=-[userref]&uploader=batch"
                 ]); ?>"
             >
-                <?php echo escape($lang["createdashtileuserupload"]);?>
+                <?php echo LINK_PLUS_CIRCLE . escape($lang["createdashtileuserupload"]); ?>
             </a>
         </li>
     </ul>
@@ -84,7 +79,7 @@ include "../../include/header.php";
                     "link"          => "/pages/search.php?search=&archive=-2"
                 ]); ?>"
             >
-                <?php echo escape($lang["createdashtilependingsubmission"]);?>
+                <?php echo LINK_PLUS_CIRCLE . escape($lang["createdashtilependingsubmission"]); ?>
             </a>
         </li>
         <li>
@@ -98,7 +93,7 @@ include "../../include/header.php";
                     "link"          => "/pages/search.php?search=&archive=-1"
                 ]); ?>"
             >
-                <?php echo escape($lang["createdashtilependingreview"]);?>
+                <?php echo LINK_PLUS_CIRCLE . escape($lang["createdashtilependingreview"]); ?>
             </a>
         </li>
         <?php
@@ -117,7 +112,7 @@ include "../../include/header.php";
                         "url"               => "pages/ajax/dash_tile.php?tltype=thmsl&tlstyle=multi&promimg="
                     ]); ?>"
                 >
-                    <?php echo escape($lang["createdashtilethemeselector"]);?>
+                    <?php echo LINK_PLUS_CIRCLE . escape($lang["createdashtilethemeselector"]); ?>
                 </a>
             </li>
             <?php

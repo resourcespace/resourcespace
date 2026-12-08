@@ -28,7 +28,8 @@ test('a collection can be created and renamed and its resource membership can be
 
     $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
-    $browser->openAndWaitFor($this->browserUrl('/pages/collection_manage.php'), '#newcollection');
+    $browser->click('#user-menu-toggle')->click('#user-menu-panel #MyCollectionsUserMenuItem a');
+    $page->assertVisible('#newcollection');
     $page->fill('#newcollection', $name);
     $page->page()->locator('form:has(#newcollection) input[type=submit]')->click(['noWaitAfter' => true]);
     $page->page()->locator('#collectionform input[name=name]')->waitFor(['state' => 'visible']);
@@ -38,7 +39,7 @@ test('a collection can be created and renamed and its resource membership can be
     $fixtures->trackCollection($collection);
     $page->assertValue('#collectionform input[name=name]', $name)->fill('#collectionform input[name=name]', $renamed);
     $browser->click('#collectionform input[name=save]')->waitForAjax();
-    expect(get_collection($collection)['name'])->toBe($renamed);
+    expect(get_collection($collection))->toMatchArray(['name' => $renamed, 'type' => COLLECTION_TYPE_STANDARD]);
 
     $view = generateURL($this->browserUrl('/pages/view.php'), ['ref' => $resource]);
     $browser->openAndWaitFor($view, 'a.addToCollection');
@@ -54,6 +55,85 @@ test('a collection can be created and renamed and its resource membership can be
     $page->script("document.querySelector('a.removeFromCollection').click()");
     $browser->waitForAjax();
     expect(array_map('intval', get_collection_resources($collection)))->not->toContain($resource);
+});
+
+test('the collection bar can view, empty and delete collections', function () use (&$fixtures): void {
+    setTestConfiguration('$thumbs_default = "actions"; $default_display = "thumbs";');
+    $user = (int) $GLOBALS['userref'];
+    $previous = (int) get_user($user)['current_collection'];
+    $fixtures->onCleanup(static fn () => set_user_collection($user, $previous));
+    $target = $fixtures->collection($user, 'Empty ' . generateRandomTestID(12));
+    $other = $fixtures->collection($user, 'Delete ' . generateRandomTestID(12));
+    $first = $fixtures->resource(1, 0);
+    $shared = $fixtures->resource(1, 0);
+    $outside = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($first, $target))->toBeTrue()
+        ->and(add_resource_to_collection($shared, $target))->toBeTrue()
+        ->and(add_resource_to_collection($shared, $other))->toBeTrue()
+        ->and(add_resource_to_collection($outside, $other))->toBeTrue();
+    set_user_collection($user, $target);
+
+    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $browser = new BrowserPage($page);
+    $menu = "#CollectionDiv #collections_action_selection_bottom_{$target}";
+    $browser->select($menu, 'view_all_resources_in_collection')->waitForAjax();
+    $page->assertVisible("#CentralSpace #ResourceShell{$first}")
+        ->assertVisible("#CentralSpace #ResourceShell{$shared}")
+        ->assertNotPresent("#CentralSpace #ResourceShell{$outside}");
+    parse_str((string) parse_url($page->page()->url(), PHP_URL_QUERY), $query);
+    expect($query['search'] ?? null)->toBe('!collection' . $target);
+
+    $page->script('window.confirm = message => { window.collectionPrompt = message; return false; }');
+    $browser->select($menu, 'empty_collection')->waitForAjax();
+    expect($page->script('window.collectionPrompt'))->toBe($GLOBALS['lang']['emptycollectionareyousure'])
+        ->and(get_collection_resources($target))->toEqualCanonicalizing([$first, $shared]);
+
+    $page->script('window.confirm = () => true');
+    $browser->select($menu, 'empty_collection')->waitForAjax();
+    $page->assertSeeIn('#CollectionDiv #col-item-count', '0 ' . $GLOBALS['lang']['items']);
+    expect(get_collection($target))->toBeArray()
+        ->and(get_collection_resources($target))->toBe([])
+        ->and(get_collection_resources($other))->toEqualCanonicalizing([$shared, $outside]);
+
+    $browser->select('#CollectionDiv #collection', (string) $other)->waitForAjax();
+    $other_menu = "#CollectionDiv #collections_action_selection_bottom_{$other}";
+    $browser->select($other_menu, 'delete_collection')->waitForAjax();
+    expect(get_collection($other))->toBeFalse()
+        ->and(get_collection($target))->toBeArray();
+    foreach ([$first, $shared, $outside] as $ref) {
+        expect(get_resource_data($ref, false))->toMatchArray(['archive' => 0]);
+    }
+});
+
+test('the collection bar deletes only the confirmed collection members', function () use (&$fixtures): void {
+    setTestConfiguration('$thumbs_default = "actions"; $resource_deletion_state = 3;');
+    $user = (int) $GLOBALS['userref'];
+    $previous = (int) get_user($user)['current_collection'];
+    $fixtures->onCleanup(static fn () => set_user_collection($user, $previous));
+    $target = $fixtures->collection($user, 'Delete members ' . generateRandomTestID(12));
+    $first = $fixtures->resource(1, 0);
+    $second = $fixtures->resource(1, 0);
+    $outside = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($first, $target))->toBeTrue()
+        ->and(add_resource_to_collection($second, $target))->toBeTrue();
+    set_user_collection($user, $target);
+
+    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $browser = new BrowserPage($page);
+    $menu = "#CollectionDiv #collections_action_selection_bottom_{$target}";
+    $page->script('window.confirm = message => { window.collectionPrompt = message; return false; }');
+    $browser->select($menu, 'delete_all_in_collection')->waitForAjax();
+    expect($page->script('window.collectionPrompt'))->toBe($GLOBALS['lang']['deleteallsure']);
+    foreach ([$first, $second] as $ref) {
+        expect(get_resource_data($ref, false))->toMatchArray(['archive' => 0]);
+    }
+
+    $page->script('window.confirm = () => true');
+    $browser->select($menu, 'delete_all_in_collection')->waitForAjax();
+    expect(get_collection($target))->toBeArray()
+        ->and(get_resource_data($first, false))->toMatchArray(['archive' => 3])
+        ->and(get_resource_data($second, false))->toMatchArray(['archive' => 3])
+        ->and(get_resource_data($outside, false))->toMatchArray(['archive' => 0]);
 });
 
 test('collection bar thumbnails display their BlurHash until the preview loads', function () use (&$fixtures): void {
@@ -231,10 +311,49 @@ test('collection bar creates a named collection with Enter or the tick and resto
             expect($created)->toBe(0);
             $page->assertSelected('#CollectionDiv #collection', $before);
         } else {
-            expect($created)->toBeGreaterThan(0);
+            expect($created)->toBeGreaterThan(0)
+                ->and(get_collection($created)['type'])->toBe(COLLECTION_TYPE_STANDARD);
             $page->assertSelected('#CollectionDiv #collection', (string) $created);
         }
     }
+});
+
+test('the reduced collection bar and management checkbox hide and restore the chosen collection', function () use (
+    &$fixtures,
+): void {
+    setTestConfiguration('$thumbs_default = "hide";');
+    $id = generateRandomTestID(12);
+    $username = 'collectionbar' . $id;
+    $password = 'Collection1!' . $id;
+    $user = $fixtures->user($username, 3);
+    expect(save_user($user, ['fullname' => 'Collection editor', 'password' => $password, 'approved' => 1]))
+        ->toBeTrue();
+    $default = (int) get_user($user)['current_collection'];
+    $target = $fixtures->collection($user, 'Hide ' . $id);
+    expect(add_resource_to_collection($fixtures->resource(1, 0), $target))->toBeTrue();
+
+    $page = $this->loginAs($username, $password, visit($this->browserUrl('/login.php')));
+    $browser = new BrowserPage($page);
+    $page->assertPresent('.collection-bar-holder.state-closed');
+    $browser->click('.collection-bar-toggle-button')->assertVisible('.collection-bar-holder.state-actions');
+    $selector = '#CollectionDiv #collection';
+    $option = $selector . " option[value='{$target}']";
+    $browser->select($selector, (string) $target)->waitForAjax();
+    $menu = "#CollectionDiv #collections_action_selection_bottom_{$target}";
+    $page->assertSelected($selector, (string) $target)->assertVisible($menu);
+    $browser->select($menu, 'hide_collection')->waitForAjax();
+    $page->assertNotPresent($option)->assertSelected($selector, (string) $default);
+
+    $browser->click('#user-menu-toggle')->click('#user-menu-panel #MyCollectionsUserMenuItem a')->waitForAjax();
+    $checkbox = "#CentralSpace tr:has(select[data-col-id='{$target}']) .collectionin input";
+    $page->assertVisible($checkbox)->assertNotChecked($checkbox);
+    $browser->click($checkbox)->waitForAjax();
+    $page->assertChecked($checkbox)->assertPresent($option);
+
+    $browser->select($selector, (string) $target)->waitForAjax();
+    $page->assertSelected($selector, (string) $target);
+    $browser->click($checkbox)->waitForAjax();
+    $page->assertNotChecked($checkbox)->assertNotPresent($option);
 });
 
 test('collection manager trash deletes a single checked collection and then multiple checked collections', function () use (&$fixtures): void {
@@ -248,7 +367,11 @@ test('collection manager trash deletes a single checked collection and then mult
     expect(add_resource_to_collection($resource, $ids[0]))->toBeTrue();
     $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
     $browser = new BrowserPage($page);
-    $browser->openAndWaitFor(generateURL($this->browserUrl('/pages/collection_manage.php'), ['find' => $prefix]), '#check_' . $ids[0]);
+    $control = $fixtures->collection($user, 'Unrelated ' . generateRandomTestID(12));
+    $browser->openAndWaitFor($this->browserUrl('/pages/collection_manage.php'), '#find');
+    $page->type('#find', $prefix)->click('form:has(#find) input[name="Submit"]')
+        ->assertValue('#find', $prefix)->assertPresent('#check_' . $ids[0])
+        ->assertPresent('#check_' . $ids[3])->assertNotPresent('#check_' . $control);
     $page->script('window.confirm = () => true');
     foreach ([[$ids[0]], [$ids[1], $ids[2]]] as $selection) {
         foreach ($selection as $id) {
@@ -266,14 +389,19 @@ test('collection manager trash deletes a single checked collection and then mult
 });
 
 test('dragging a search result onto the open collection bar adds just that resource', function () use (&$fixtures): void {
-    $user = (int) $GLOBALS['userref'];
-    $previous = (int) get_user($user)['current_collection'];
-    $fixtures->onCleanup(static fn () => set_user_collection($user, $previous));
-    $collection = $fixtures->collection($user, 'Drop ' . generateRandomTestID(12));
+    setTestConfiguration('$default_collection_sort = "collection"; $default_display = "thumbs";');
+    $suffix = generateRandomTestID(12);
+    $group = $fixtures->group('Collection editor ' . $suffix, 's,g,f*');
+    $username = 'collector_' . $suffix;
+    $password = 'Editor!' . $suffix;
+    $user = $fixtures->user($username, $group);
+    expect(save_user($user, ['fullname' => $username, 'approved' => 1, 'password' => $password]))->toBeTrue();
+    $collection = $fixtures->collection((int) $GLOBALS['userref'], 'Drop ' . $suffix, allowchanges: 1, public: true);
+    expect(add_collection($user, $collection))->toBeTrue();
     set_user_collection($user, $collection);
     $resource = $fixtures->resource(1, 0);
     $other = $fixtures->resource(1, 0);
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAs($username, $password, visit($this->browserUrl('/login.php')));
     $browser = new BrowserPage($page);
     $card = "#CentralSpace #ResourceShell{$resource}.ui-draggable";
     $browser->openAndWaitFor($this->browserUrl("/pages/search.php?search=!list{$resource}:{$other}&display=thumbs"), $card);
@@ -288,13 +416,56 @@ test('dragging a search result onto the open collection bar adds just that resou
     $page->assertPresent("#CollectionDiv #ResourceShell{$resource}")
         ->assertMissing("#CollectionDiv #ResourceShell{$other}");
     expect(array_map('intval', get_collection_resources($collection)))->toBe([$resource]);
+
+    $last = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($other, $collection))->toBeTrue()
+        ->and(add_resource_to_collection($last, $collection))->toBeTrue();
+    update_collection_order([$resource, $other, $last], $collection);
+    $list = $this->browserUrl("/pages/search.php?search=!collection{$collection}&display=thumbs&sort=ASC&order_by=");
+    $row = '#CollectionDiv .collection-bar-thumbnail-row';
+    $results = '#CentralSpaceResources';
+    $drag_before = static function (string $container, int $from, int $before) use ($page): void {
+        $source = $page->page()->locator("{$container} #ResourceShell{$from}");
+        $destination = $page->page()->locator("{$container} #ResourceShell{$before}");
+        $source->dragTo($destination, ['targetPosition' => ['x' => 8, 'y' => 15]]);
+    };
+    $browser->openAndWaitFor($list . 'collection', $row . '.ui-sortable');
+    $drag_before($row, $last, $resource);
+    $browser->waitForAjax();
+    expect(get_collection_resources($collection))->toBe([$last, $resource, $other]);
+    $browser->select("#CollectionDiv #collections_action_selection_bottom_{$collection}", 'view_all_resources_in_collection')
+        ->waitForAjax();
+    $tile_ids = "Array.from(document.querySelectorAll('#CentralSpaceResources .resource-card'), card => card.id)";
+    $page->assertScript($tile_ids, ["ResourceShell{$last}", "ResourceShell{$resource}", "ResourceShell{$other}"]);
+    $thumbnail = "{$row} #ResourceShell{$other}";
+    $page->page()->locator($thumbnail)->hover();
+    $browser->click($thumbnail . ' a.removeFromCollection')->waitForAjax();
+    expect(get_collection_resources($collection))->toBe([$last, $resource]);
+    $page->assertMissing($thumbnail);
+
+    $browser->openAndWaitFor($list . 'collection', $results . '.ui-sortable');
+    $drag_before($results, $resource, $last);
+    $browser->waitForAjax();
+    expect(get_collection_resources($collection))->toBe([$resource, $last]);
+    $browser->openAndWaitFor($list . 'resourceid', $results . '.ui-sortable');
+    $drag_before($results, $last, $resource);
+    $page->assertSeeIn('.toastify-Error', $GLOBALS['lang']['reorder_invalid']);
+    expect(get_collection_resources($collection))->toBe([$resource, $last]);
+
+    save_collection($collection, ['allow_changes' => 0]);
+    $browser->openAndWaitFor($list . 'collection', "{$results} #ResourceShell{$last}");
+    $page->assertNotPresent($results . '.ui-sortable');
+    $drag_before($results, $last, $resource);
+    $page->assertScript($tile_ids, ["ResourceShell{$resource}", "ResourceShell{$last}"]);
+    expect(get_collection_resources($collection))->toBe([$resource, $last]);
 });
 
 test('collection manager public and shared links list collections with the corresponding visibility', function () use (&$fixtures): void {
     setTestConfiguration('$enable_public_collections = true;');
     $user = (int) $GLOBALS['userref'];
     $id = generateRandomTestID(12);
-    $public = $fixtures->collection($user, 'Public ' . $id, public: true);
+    $public = $fixtures->collection($user, 'Zebra ' . $id, public: true);
+    $fixtures->collection($user, 'Alpine ' . $id, public: true);
     $shared = $fixtures->collection($user, 'Shared ' . $id);
     $private = $fixtures->collection($user, 'Private ' . $id);
     $recipient = $fixtures->user('recipient' . $id);
@@ -303,11 +474,17 @@ test('collection manager public and shared links list collections with the corre
     $browser = new BrowserPage($page);
     $manage = $this->browserUrl('/pages/collection_manage.php');
     $public_link = '#CentralSpace a[href$="/pages/collection_public.php"]';
-    $browser->openAndWaitFor($manage, $public_link)->click($public_link)->waitForAjax();
+    $browser->click('#user-menu-toggle')->click('#user-menu-panel #MyCollectionsUserMenuItem a')
+        ->click($public_link)->waitForAjax();
     $browser->fill('#pc_searchform #find', $id)->click('#pc_searchform input[type=submit]')->waitForAjax();
-    $page->assertSeeIn('#CentralSpace', 'Public ' . $id)
-        ->assertDontSeeIn('#CentralSpace', 'Shared ' . $id)
-        ->assertDontSeeIn('#CentralSpace', 'Private ' . $id);
+    $table = '#CentralSpace #collectionform';
+    $page->assertSeeIn($table, 'Zebra ' . $id)->assertSeeIn($table, 'Alpine ' . $id)
+        ->assertDontSeeIn($table, 'Shared ' . $id)->assertDontSeeIn($table, 'Private ' . $id);
+    $total = str_replace('%number', '2', strip_tags($GLOBALS['lang']['total-collections-2']));
+    $page->assertSeeIn($table, $total);
+    $browser->click('#CentralSpace .TopInpageNav a[href*="&find=Z&"]')->waitForAjax();
+    $page->assertValue('#pc_searchform #find', 'Z')->assertSeeIn($table, 'Zebra ' . $id)
+        ->assertDontSeeIn($table, 'Alpine ' . $id);
     $shared_link = '#CentralSpace a[href$="/pages/view_shares.php"]';
     $browser->openAndWaitFor($manage, $shared_link)->click($shared_link)->waitForAjax();
     foreach ([$public, $shared] as $visible) {
@@ -354,15 +531,20 @@ test('collection preview actions rotate and brighten the image and recreate thum
     $initial = $brightness();
     $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
     $browser = new BrowserPage($page);
+    $check_corrections = static function () use ($browser, $preview, $dimensions, $brightness, $initial, $original, $hash): void {
+        $browser->select('#tweak', 'rotateclock')->waitForAjax();
+        expect(array_slice(getimagesize($preview), 0, 2))->toBe(array_reverse($dimensions));
+        $browser->select('#tweak', 'gammaplus')->waitForAjax();
+        expect($brightness())->toBeGreaterThan($initial);
+        $browser->select('#tweak', 'restore')->waitForAjax();
+        expect(array_slice(getimagesize($preview), 0, 2))->toBe($dimensions)
+            ->and($brightness())->toEqualWithDelta($initial, 2)
+            ->and(hash_file('sha256', $original))->toBe($hash);
+    };
+    $browser->openAndWaitFor($this->browserUrl('/pages/edit.php?ref=' . $resource), '#question_imagecorrection #tweak');
+    $check_corrections();
     chooseManagedCollectionAction($browser, generateURL($this->browserUrl('/pages/collection_manage.php'), ['find' => $name]), $collection, 'edit_previews');
-    $browser->select('#tweak', 'rotateclock')->waitForAjax();
-    expect(array_slice(getimagesize($preview), 0, 2))->toBe(array_reverse($dimensions));
-    $browser->select('#tweak', 'gammaplus')->waitForAjax();
-    expect($brightness())->toBeGreaterThan($initial);
-    $browser->select('#tweak', 'restore')->waitForAjax();
-    expect(array_slice(getimagesize($preview), 0, 2))->toBe($dimensions)
-        ->and($brightness())->toEqualWithDelta($initial, 2)
-        ->and(hash_file('sha256', $original))->toBe($hash);
+    $check_corrections();
 
     // Keep the larger previews as the only possible source for the deleted thumbnail.
     expect(unlink($original))->toBeTrue()->and(unlink($thumb))->toBeTrue();

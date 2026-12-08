@@ -2309,7 +2309,6 @@ $lang['report_average'] = 'தினசரி சராசரி';
 $lang['report_maximum'] = 'அதிகபட்சம்';
 $lang['report_name'] = 'அறிக்கை பெயர்';
 $lang['report_please_enter_name'] = 'இந்த அறிக்கையை சேமிக்க ஒரு அறிக்கை பெயரை உள்ளிடவும்.';
-$lang['report_create_new'] = 'புதிய அறிக்கையை உருவாக்கவும்.';
 $lang['report_filter_to_collection'] = 'ஒரு தொகுப்புக்குள் உள்ள வளங்களை மட்டும் சேர்க்கவும்';
 $lang['report_all_resources'] = '(தொகுப்பு வடிகட்டல் இல்லை)';
 $lang['report_no_matching_activity_types'] = 'தேர்ந்தெடுக்கப்பட்ட செயல்பாட்டு வகை தொகுப்பு வடிகட்டலுக்கு பொருத்தமில்லை. மற்றொரு செயல்பாட்டு வகையை தேர்ந்தெடுக்கவும் அல்லது தொகுப்பை தேர்விலிருந்து நீக்கவும்.';
@@ -3722,7 +3721,6 @@ $lang['columnheader-last-found'] = 'கடைசியாக கண்டுப�
 $lang['search_notifications_watched_searches-tooltip'] = 'உங்கள் சேமிக்கப்பட்ட தேடல்களை கட்டுப்படுத்தவும்';
 $lang['page-title_watched_searches'] = 'கண்காணிக்கப்பட்ட தேடல்கள்';
 $lang['core_feature_rse_search_notifications'] = 'தேடல் அறிவிப்புகள்';
-$lang['search_notifications_introtext'] = 'உங்கள் சேமிக்கப்பட்ட தேடல்களை கட்டுப்படுத்த இந்த பக்கத்தை பயன்படுத்தவும்.<br /><br />நிர்வாகிகள் அனைத்து பயனர்களுக்குமான கண்காணிக்கப்பட்ட தேடல்களை கட்டுப்படுத்த முடியும்.';
 
 $lang['rse_version_configuration'] = 'வள பதிப்பு (rse_version) அமைப்பு';
 $lang['rse_version_override_groups'] = 'வளத்தை மாற்றும் போது உள்ள கோப்பை பாதுகாப்பதை பின்வரும் பயனர் குழுக்கள் API அழைப்புகள் மீற முடியும்';
@@ -3949,3 +3947,54 @@ $lang['contact_sheet_force_watermarks'] = 'தொடர்பு தாள்க
 $lang['contact_sheet_force_watermark_option'] = 'பயனர்களுக்கு நீர்முத்திரையிடப்பட்ட முன்னோட்டங்களை கோர விருப்பத்தைத் தேர்ந்தெடுக்க அனுமதிக்கவும்';
 $lang['search_all_settings'] = 'அனைத்து அமைப்புகளையும் தேடு';
 $lang['manage_workflow_states_and_actions'] = 'வேலைநிலை நிலைகள் மற்றும் நடவடிக்கைகளை நிர்வகிக்கவும்';
+
+$lang['viewdeletedresources-tooltip'] = 'நீக்கப்பட்ட நிலையில் மாற்றப்பட்ட வளங்களை கண்டறியவும்.';
+$lang['viewduplicates-tooltip'] = 'மூல கோப்புகளுக்கு பொருந்தும் சேக்சம்களை கொண்ட வளங்களை கண்டறியவும்.';
+$lang['viewuncollectedresources-tooltip'] = 'எந்த சேமிப்புக்கும் சேர்ந்திராத வளங்களை கண்டறியவும்.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'மூல கோப்புகள் கோப்பகத்திற்கு வெளியே சேமிக்கப்பட்டுள்ள வளங்களை கண்டறியவும்.';
+$lang['managearchiveresources-tooltip'] = 'காப்பகத்தை தேடவும், பதிவைச் சேர்க்கவும் அல்லது காப்பகத்திற்கு காத்திருக்கும் வளங்களை மதிப்பாய்வு செய்யவும்.';
+$lang['managerelatedkeywords-tooltip'] = 'பயனர்கள் தேடும் போது தொடர்புடைய சொற்களை இணைக்கவும்.';
+$lang['no_requests_to_display'] = 'காண்பிக்க வேண்டிய கோரிக்கைகள் இல்லை';
+$lang['new_job'] = 'புதிய வேலை';
+
+$lang['select_user_suggestion'] = 'பரிந்துரைகளில் இருந்து ஒரு பயனரை தேர்ந்தெடுக்கவும்.';
+$lang['addresource-tooltip'] = 'கோப்பை பதிவேற்றாமல் அதன் மெட்டாடேட்டாவை உள்ளிடுவதன் மூலம் ஒரு வள பதிவைத் தொடங்கவும்.';
+$lang['addresourcebatchbrowser-tooltip'] = 'உங்கள் சாதனத்திலிருந்து கோப்புகளைத் தேர்ந்தெடுத்து அவற்றை புதிய வளங்களாக பதிவேற்றவும்.';
+$lang['replaceresourcebatch-tooltip'] = 'பல உள்ள வளங்களுக்கு மாற்று கோப்புகளை ஒரே நேரத்தில் பதிவேற்றவும்.';
+$lang['copyresource-tooltip'] = 'அந்த பதிவின் நகலை உருவாக்க ஒரு வள ஐடியை உள்ளிடவும்.';
+$lang['viewuserpendingsubmission-tooltip'] = 'பயனர்கள் துவங்கி இன்னும் சமர்ப்பிக்காத பங்களிப்புகளை கண்டறியவும்.';
+$lang['viewuserpending-tooltip'] = 'சரிபார்ப்புக்காக காத்திருக்கும் சமர்ப்பிக்கப்பட்ட பங்களிப்புகளை கண்டறியவும்.';
+$lang['viewcontributedps-tooltip'] = 'சமர்ப்பிப்புக்கு முன் உங்கள் சொந்த வரைபடங்களுக்கு திரும்பி அவற்றை முடிக்கவும்.';
+
+$lang['contribution_status_description'] = 'நீங்கள் வழங்கிய வளங்களை தற்போது "%workflow_state_name" நிலையில் காண்க.';
+$lang['transform_tool_crop'] = 'அரைக்கவும்';
+$lang['transform_tool_rotate'] = 'சுழற்றவும்';
+$lang['transform_tool_flip_horizontal'] = 'கிடுக்கி திருப்பவும்';
+$lang['transform_tool_flip_vertical'] = 'நிலையற்ற திருப்பவும்';
+$lang['transform_tool_adjustments'] = 'சீரமைப்புகள்';
+
+$lang['contribution_status-2_description'] = 'நீங்கள் சமர்ப்பிக்க தயாராக முடிக்கக்கூடிய பதிவேற்றங்களை கண்டறியவும்.';
+$lang['contribution_status-1_description'] = 'உங்கள் சமர்ப்பிப்புகளில் எவை மதிப்பாய்வுக்காக காத்திருக்கின்றன என்பதை சரிபார்க்கவும்.';
+$lang['contribution_status0_description'] = 'நீங்கள் வழங்கிய மற்றும் தற்போது செயல்பாட்டில் உள்ள வளங்களை உலாவவும்.';
+$lang['contribution_status1_description'] = 'உங்கள் எந்த பங்களிப்புகள் காப்பகப்படுத்தப்பட காத்திருக்கின்றன என்பதை காணவும்.';
+$lang['contribution_status2_description'] = 'காப்பகத்திற்கு மாற்றப்பட்ட உங்கள் பங்களிப்புகளை கண்டறியவும்.';
+$lang['contribution_status3_description'] = 'நீங்கள் அழிக்கப்பட்டதாக குறிக்கப்பட்ட பங்களிப்புகளை காணவும்.';
+
+$lang['contactsheetintrotext_no_preview'] = 'உங்கள் தொடர்பு பட்டியலுக்கான அமைப்புகளை தேர்ந்தெடுத்து, பின்னர் "உருவாக்கு" என்பதைத் தேர்ந்தெடுத்து PDF ஐ பதிவிறக்கவும்.';
+$lang['search_notifications_introtext'] = 'உங்கள் சேமிக்கப்பட்ட தேடல்களை கட்டுப்படுத்த இந்தப் பக்கத்தைப் பயன்படுத்தவும். நிர்வாகிகள் அனைத்து பயனர்களுக்குமான கண்காணிக்கப்பட்ட தேடல்களை கட்டுப்படுத்த முடியும்.';
+
+$lang['plugins-confirm-uninstall'] = '%plugin பிளக்கினை நீக்க விரும்புகிறீர்களா?';
+
+$lang['new-item'] = 'புதியது';
+$lang['report_create_new'] = 'புதிய அறிக்கையை உருவாக்கவும்';
+
+$lang['message_open_failed'] = 'செய்தியை திறக்க முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.';
+$lang['watched_search_most_recent'] = 'சமீபத்திய வளம்';
+$lang['watched_search_recent'] = 'சமீபத்திய %d வளங்கள்';
+$lang['watched_search_map_area'] = '%s அருகிலுள்ள வரைபட பகுதி';
+$lang['watched_search_invalid_map_area'] = 'தவறான வரைபட பகுதி';
+$lang['watched_search_select_area'] = 'புதிய வரைபட பகுதியைத் தேர்ந்தெடுத்து, பின்னர் உங்கள் மாற்றங்களைச் சேமிக்கவும்.';
+$lang['watched_search_view_map'] = 'வரைபடத்தில் காண்க';
+$lang['watched_search_edit_map'] = 'புதிய வரைபட பகுதியைத் தேர்ந்தெடுக்கவும்';
+$lang['watched_search_more'] = '+%d மேலும்';
+$lang['watched_search_unavailable_filter'] = 'கிடைக்காத வடிகட்டி';

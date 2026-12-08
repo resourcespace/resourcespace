@@ -142,26 +142,25 @@ $existingrestypes = $fielddata["resource_types"] ? explode(",", (string)$fieldda
     <?php } ?>
 </script>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["admin_resource_type_field"] . ": " . i18n_get_translated($fielddata["title"])); ?></h1>
+<?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["admin_resource_type_fields"],
+        'href'  => $backurl
+    ),
+    array(
+        'title' => $lang["admin_resource_type_field"] . ": " . i18n_get_translated($fielddata["title"]),
+        'help'  => "resourceadmin/configure-metadata-field"
+    )
+);
+render_admin_page_header($lang["admin_resource_type_field"] . ": " . i18n_get_translated($fielddata["title"]), $links_trail);
+?>
+<div class="main-content BasicsBox">
     <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["admin_resource_type_fields"],
-            'href'  => $backurl
-        ),
-        array(
-            'title' => $lang["admin_resource_type_field"] . ": " . i18n_get_translated($fielddata["title"]),
-            'help'  => "resourceadmin/configure-metadata-field"
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
 
     $url_params_edit = array(
         "ref" => (int)$fielddata["ref"],

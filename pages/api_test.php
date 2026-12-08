@@ -55,22 +55,14 @@ if (getval("submitting", "") != "" && $api_function != "") {
 }
 ?>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang['api-test-tool']); ?></h1>
+<?php
+render_admin_page_header($lang['api-test-tool'], [
+    ['title' => $lang['systemsetup'], 'href' => $baseurl_short . 'pages/admin/admin_home.php'],
+    ['title' => $lang['api-test-tool'], 'help' => 'api/'],
+], description: $lang['api-help'], formatted_description: true);
+?>
+<div class="main-content">
 
-    <?php
-    renderBreadcrumbs([
-        ['title' => $lang["systemsetup"], 'href'  => $baseurl_short . "pages/admin/admin_home.php", 'menu' => true],
-        ['title' => $lang['api-test-tool']]
-    ]);
-    ?>
-
-    <p>
-        <?php
-        echo strip_tags_and_attributes($lang["api-help"]);
-        render_help_link("api/");
-        ?>
-    </p>
 
     <form id="api-form" method="post" action="<?php echo $baseurl_short?>pages/api_test.php" onSubmit="return CentralSpacePost(this);">
         <?php generateFormToken("api-form"); ?>

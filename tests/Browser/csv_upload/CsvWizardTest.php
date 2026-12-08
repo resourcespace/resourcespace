@@ -22,11 +22,12 @@ afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
-it('maps CSV columns and creates the requested records', function (bool $alternatives) use (&$fixtures, &$temp): void {
+it('maps CSV columns and creates the requested records', function (bool $alternatives, bool $match_title) use (&$fixtures, &$temp): void {
     $id = generateRandomTestID(12);
+    $password = 'Import1!' . $id;
     $user = $fixtures->user('csvwizard' . $id, 3);
-    expect(save_user($user, ['fullname' => 'Catalogue user', 'password' => $id, 'approved' => 1]))->toBeTrue();
-    $page = $this->loginAs('csvwizard' . $id, $id);
+    expect(save_user($user, ['fullname' => 'Catalogue user', 'password' => $password, 'approved' => 1]))->toBeTrue();
+    $page = $this->loginAs('csvwizard' . $id, $password);
     $form = '#upload_csv_form';
     $link = 'a[href$="/pages/csv_upload/csv_upload.php"]';
     $browser = new BrowserPage($page);
@@ -35,7 +36,13 @@ it('maps CSV columns and creates the requested records', function (bool $alterna
     $file = $temp . '/input.csv';
     if ($alternatives) {
         $resource = $fixtures->resource(1, 0);
-        file_put_contents($file, "Resource ID,Filename,Name,Description\n{$resource},detail.png,Detail,Detail for {$id}\n");
+        $match = (string) $resource;
+        if ($match_title) {
+            $match = 'Alternative target ' . $id;
+            $errors = [];
+            expect(update_field($resource, (int) $GLOBALS['view_title_field'], $match, $errors))->toBeTrue();
+        }
+        file_put_contents($file, "Identifier,Filename,Name,Description\n{$match},detail.png,Detail,Detail for {$id}\n");
     } else {
         $sample = $page->page()->locator('a[href$="csv_upload_example.csv"]')->getAttribute('href');
         expect($sample)->toBe('../../documentation/csv_upload_example.csv');
@@ -60,7 +67,7 @@ it('maps CSV columns and creates the requested records', function (bool $alterna
         ) {
             $page->select('#' . $field, (string) $index);
         }
-        $page->select('#id_column_match', '0')->click($form . ' input[type=submit]')
+        $page->select('#id_column_match', $match_title ? (string) $GLOBALS['view_title_field'] : '0')->click($form . ' input[type=submit]')
             ->assertSee('Step 4 - Checking CSV data')->assertPresent('#upload_csv_form #submit');
         $page->click($form . ' #submit')->assertSee('Step 5 - Processing CSV');
         $alts = get_alternative_files($resource);
@@ -93,4 +100,8 @@ it('maps CSV columns and creates the requested records', function (bool $alterna
     expect((int) job_queue_get_job($job)['status'])->toBe(STATUS_COMPLETE)
         ->and(array_map(static fn ($ref) => get_data_by_field($ref, $GLOBALS['view_title_field']), $resources))
         ->toEqualCanonicalizing([$id . ' 1', $id . ' 2', $id . ' 3']);
-})->with(['alternative file records' => [true], 'offline resource import' => [false]]);
+})->with([
+    'alternative by resource ID' => [true, false],
+    'alternative by title' => [true, true],
+    'offline resource import' => [false, false],
+]);

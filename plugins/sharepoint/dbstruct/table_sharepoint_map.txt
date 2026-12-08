@@ -1,0 +1,5 @@
+ref,int(11),NO,PRI,,auto_increment
+rule_id,int(11),NO,,,
+resource,int(11),NO,,,
+item_id,varbinary(255),NO,,,
+data,mediumtext,NO,,,

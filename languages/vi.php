@@ -2398,7 +2398,6 @@ $lang['report_average'] = 'Trung bình hàng ngày';
 $lang['report_maximum'] = 'Tối đa';
 $lang['report_name'] = 'Tên báo cáo';
 $lang['report_please_enter_name'] = 'Vui lòng nhập tên báo cáo để lưu báo cáo này.';
-$lang['report_create_new'] = 'Tạo báo cáo mới';
 $lang['report_filter_to_collection'] = 'Chỉ bao gồm các tài nguyên trong một bộ sưu tập';
 $lang['report_all_resources'] = '(không lọc bộ sưu tập)';
 $lang['report_no_matching_activity_types'] = 'Loại hoạt động đã chọn không phù hợp để lọc bộ sưu tập. Vui lòng chọn loại hoạt động khác hoặc bỏ chọn bộ sưu tập.';
@@ -3633,7 +3632,6 @@ $lang['core_feature_propose_changes'] = 'Đề xuất Thay đổi';
 
 $lang["search_notifications_watch_this_search"] = 'Theo dõi tìm kiếm này';
 $lang["search_notifications_watched_searches"] = 'Tìm kiếm đã theo dõi';
-$lang["search_notifications_introtext"] = 'Sử dụng trang này để kiểm soát các tìm kiếm đã lưu của bạn.<br /><br />Quản trị viên có thể kiểm soát các tìm kiếm được theo dõi cho tất cả người dùng.';
 $lang["search_notifications_no_watched_searches"] = 'Không tìm thấy tìm kiếm đã theo dõi';
 $lang["search_notifications_show_for_all_users"] = 'Hiển thị các tìm kiếm đã xem cho tất cả người dùng';
 $lang["search_notifications_config_heading"] = 'Cài đặt thông báo tìm kiếm';
@@ -3881,3 +3879,52 @@ $lang['contact_sheet_force_watermarks'] = 'Mặc định sử dụng bản xem t
 $lang['contact_sheet_force_watermark_option'] = 'Cho phép người dùng chọn có yêu cầu bản xem trước có hình mờ hay không';
 $lang['search_all_settings'] = 'Tìm kiếm tất cả cài đặt';
 $lang['manage_workflow_states_and_actions'] = 'Quản lý trạng thái và hành động quy trình làm việc';
+
+$lang['select_user_suggestion'] = 'Chọn một người dùng từ các đề xuất.';
+$lang['addresource-tooltip'] = 'Bắt đầu một hồ sơ tài nguyên bằng cách nhập siêu dữ liệu mà không cần tải lên tệp.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Chọn tệp từ thiết bị của bạn và tải lên dưới dạng tài nguyên mới.';
+$lang['replaceresourcebatch-tooltip'] = 'Tải lên các tệp thay thế cho nhiều tài nguyên hiện có cùng lúc.';
+$lang['copyresource-tooltip'] = 'Nhập mã tài nguyên để tạo bản sao của hồ sơ đó.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Tìm các đóng góp mà người dùng đã bắt đầu nhưng chưa gửi.';
+$lang['viewuserpending-tooltip'] = 'Tìm các đóng góp đã gửi đang chờ xem xét.';
+$lang['viewcontributedps-tooltip'] = 'Quay lại bản nháp của bạn để hoàn thành trước khi gửi.';
+$lang['viewdeletedresources-tooltip'] = 'Tìm tài nguyên đã được chuyển sang trạng thái đã xóa.';
+$lang['viewduplicates-tooltip'] = 'Tìm tài nguyên có tệp gốc có checksum trùng khớp.';
+$lang['viewuncollectedresources-tooltip'] = 'Tìm tài nguyên không thuộc bộ sưu tập nào.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Tìm tài nguyên có tệp gốc được lưu trữ bên ngoài kho tệp.';
+$lang['managearchiveresources-tooltip'] = 'Tìm kiếm trong kho lưu trữ, thêm bản ghi hoặc xem lại các tài nguyên đang chờ lưu trữ.';
+$lang['managerelatedkeywords-tooltip'] = 'Liên kết các thuật ngữ liên quan để người dùng có thể khám phá khi tìm kiếm.';
+$lang['no_requests_to_display'] = 'Không có yêu cầu nào để hiển thị';
+$lang['new_job'] = 'Công việc mới';
+
+$lang['contribution_status-2_description'] = 'Tìm các tệp tải lên mà bạn có thể hoàn tất để chuẩn bị gửi.';
+$lang['contribution_status-1_description'] = 'Kiểm tra các đóng góp của bạn đang chờ xem xét.';
+$lang['contribution_status0_description'] = 'Duyệt các tài nguyên bạn đã đóng góp hiện đang hoạt động.';
+$lang['contribution_status1_description'] = 'Xem các đóng góp của bạn đang chờ lưu trữ.';
+$lang['contribution_status2_description'] = 'Tìm các đóng góp của bạn đã được chuyển vào kho lưu trữ.';
+$lang['contribution_status3_description'] = 'Xem các đóng góp của bạn đã được đánh dấu là đã xóa.';
+$lang['contribution_status_description'] = 'Tìm các tài nguyên bạn đã đóng góp hiện đang ở trạng thái "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'Cắt';
+$lang['transform_tool_rotate'] = 'Xoay';
+$lang['transform_tool_flip_horizontal'] = 'Lật ngang';
+$lang['transform_tool_flip_vertical'] = 'Lật dọc';
+$lang['transform_tool_adjustments'] = 'Điều chỉnh';
+
+$lang['contactsheetintrotext_no_preview'] = 'Chọn các thiết lập cho bảng liên hệ của bạn, sau đó chọn "Tạo" để tải xuống PDF.';
+$lang['search_notifications_introtext'] = 'Sử dụng trang này để kiểm soát các tìm kiếm đã lưu của bạn. Quản trị viên có thể kiểm soát các tìm kiếm được theo dõi cho tất cả người dùng.';
+
+$lang['plugins-confirm-uninstall'] = 'Bạn có chắc chắn muốn gỡ cài đặt plugin %plugin không?';
+
+$lang['new-item'] = 'Mới';
+$lang['report_create_new'] = 'Tạo báo cáo mới';
+
+$lang['message_open_failed'] = 'Không thể mở tin nhắn. Vui lòng thử lại.';
+$lang['watched_search_most_recent'] = 'Tài nguyên mới nhất';
+$lang['watched_search_recent'] = '%d tài nguyên gần đây';
+$lang['watched_search_map_area'] = 'Khu vực bản đồ gần %s';
+$lang['watched_search_invalid_map_area'] = 'Khu vực bản đồ không hợp lệ';
+$lang['watched_search_select_area'] = 'Chọn khu vực bản đồ mới, sau đó lưu thay đổi của bạn.';
+$lang['watched_search_view_map'] = 'Xem trên bản đồ';
+$lang['watched_search_edit_map'] = 'Chọn khu vực bản đồ mới';
+$lang['watched_search_more'] = '+%d nữa';
+$lang['watched_search_unavailable_filter'] = 'Bộ lọc không khả dụng';

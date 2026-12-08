@@ -21,15 +21,18 @@ $csv_file = $csv_dir . DIRECTORY_SEPARATOR  . 'csv_user_import.csv';
 $messages = array();
 
 include '../../../include/header.php';
+$show_upload_form = (!isset($_FILES[$fd]) || 0 < $_FILES[$fd]['error']) && !$process_csv;
+render_admin_page_header(
+    $lang['csv_user_import'],
+    description: $show_upload_form ? $lang['csv_user_import_intro'] : null
+);
 ?>
-<div class="BasicsBox">
-    <h1><?php echo escape($lang['csv_user_import']); ?></h1>
+<div class="main-content BasicsBox">
 
     <?php
     // CSV upload form
-    if ((!isset($_FILES[$fd]) || 0 < $_FILES[$fd]['error']) && !$process_csv) {
+    if ($show_upload_form) {
         ?>
-        <p><?php echo escape($lang['csv_user_import_intro']); ?></p>
         <ul>
             <?php
             $i = 1;

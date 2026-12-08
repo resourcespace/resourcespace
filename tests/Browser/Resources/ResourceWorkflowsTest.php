@@ -14,7 +14,7 @@ $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'valid_upload_paths', 'offline_job_queue', 'upload_then_process', 'enable_thumbnail_creation_on_upload',
-        '_GET', '_POST', '_REQUEST', '_FILES', 'image_alternatives',
+        '_GET', '_POST', '_REQUEST', '_FILES', 'image_alternatives', 'get_required_fields',
     ]);
     $_GET = $_POST = $_REQUEST = $_FILES = [];
     $GLOBALS['image_alternatives'] = [];
@@ -58,15 +58,22 @@ test('tabbing out of single and multiline metadata saves both changes and displa
     &$fixtures,
 ): void {
     /** @var ResourceSpaceBrowserTestCase $this */
-    setTestConfiguration('$edit_autosave = true;');
+    setTestConfiguration('$edit_autosave = true; $edit_contributed_by = true;');
     $resource = $fixtures->resource(1, 0);
     $field = $fixtures->field('Edit notes', 1, FIELD_TYPE_TEXT_BOX_MULTI_LINE);
+    $number = $fixtures->field('Catalogue number', 1);
+    $username = 'contributor' . generateRandomTestID(10);
+    $contributor = $fixtures->user($username);
+    expect(save_user($contributor, ['fullname' => 'Catalogue contributor', 'approved' => 1]))->toBeTrue();
     $title_field = (int) $GLOBALS['view_title_field'];
     $title = 'Auto-saved ' . generateRandomTestID(10);
     $notes = "Catalogue first line\nCatalogue second line";
     $inputs = [$title_field => ['input', $title], $field => ['textarea', $notes]];
     $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
+    $manage = $this->browserUrl('/pages/admin/admin_resource_type_field_edit.php?ref=' . $number);
+    $browser->openAndWaitFor($manage, '#field_constraint')->select('#field_constraint', '1')->waitForAjax();
+    expect((int) get_resource_type_field($number)['field_constraint'])->toBe(1);
     $edit = generateURL($this->browserUrl('/pages/edit.php'), ['ref' => $resource]);
     $browser->openAndWaitFor($edit, "input[name=field_{$title_field}]");
 
@@ -79,6 +86,20 @@ test('tabbing out of single and multiline metadata saves both changes and displa
         expect(str_replace("\r\n", "\n", $stored))->toBe($value);
     }
 
+    $numeric = $page->page()->locator("input[type=number][name=field_{$number}]");
+    $numeric->press('q');
+    $page->assertValue("input[name=field_{$number}]", '');
+    $numeric->press('1');
+    $numeric->press('q');
+    $numeric->press('2');
+    $numeric->press('Tab');
+    $page->assertScript("document.getElementById('AutoSaveStatus{$number}').textContent", $GLOBALS['lang']['saved']);
+    expect(get_data_by_field($resource, $number))->toBe('12');
+
+    $page->fill('#created_byautocomplete', $username);
+    $browser->click(".userselect .ui-menu-item:has-text('Catalogue contributor')")->waitForAjax();
+    $page->assertValue('#created_byusers', $username);
+    expect((int) get_resource_data($resource, false)['created_by'])->toBe($contributor);
     $view = generateURL($this->browserUrl('/pages/view.php'), ['ref' => $resource]);
     $browser->openAndWaitFor($view, '#CentralSpace .RecordHeader');
     $page->assertSee($title)->assertSee('Catalogue first line')->assertSee('Catalogue second line');
@@ -126,12 +147,21 @@ test('autosaves date parts and rejects an impossible date before switching to th
         'h' => ['14', '2024-02-29 14:00'], 'i' => ['05', '2024-02-29 14:05'],
     ]);
 
-    $page->page()->locator("#field_{$date_time}-d")->selectOption('30');
-    $alert = '.ui-dialog:visible';
-    $page->assertSeeIn($alert, $GLOBALS['lang']['invalid_date_generic'])
-        ->assertMissing($alert . ' .ui-dialog-titlebar-close');
-    $page->click($alert . ' .ui-dialog-buttonpane button');
-    expect(get_data_by_field($resource, $date_time))->toBe('2024-02-29 14:05');
+    foreach (
+        [
+        [$date, '31', '15', '2024-06-15'],
+        [$date_time, '30', '29', '2024-02-29 14:05'],
+        ] as [$field, $impossible, $previous_day, $stored]
+    ) {
+        $day = "#field_{$field}-d";
+        $page->page()->locator($day)->selectOption($impossible);
+        $alert = '.ui-dialog:visible';
+        $page->assertSeeIn($alert, $GLOBALS['lang']['invalid_date_generic'])
+            ->assertMissing($alert . ' .ui-dialog-titlebar-close');
+        $page->click($alert . ' .ui-dialog-buttonpane button');
+        $page->assertSelected($day, $previous_day);
+        expect(get_data_by_field($resource, $field))->toBe($stored);
+    }
 
     setTestConfiguration('$use_native_input_for_date_field = true;');
     $native = "input#field_{$date}[type=date]";
@@ -150,7 +180,7 @@ test('bulk editing changes the selected resources and leaves a control resource 
     $second = $fixtures->resource(1, 0);
     $control = $fixtures->resource(1, 0);
     $title_field = (int) $GLOBALS['view_title_field'];
-    $medium = $fixtures->field('Batch media ' . generateRandomTestID(12), 1, FIELD_TYPE_CHECK_BOX_LIST);
+    $medium = $fixtures->field('Batch media ' . generateRandomTestID(12), 0, FIELD_TYPE_CHECK_BOX_LIST);
     $nodes = [];
     for ($index = 1; $index <= 6; $index++) {
         $nodes[] = set_node(null, $medium, 'Medium ' . $index, null, $index);
@@ -187,13 +217,96 @@ test('bulk editing changes the selected resources and leaves a control resource 
     $page->page()->locator($more)->click();
     expect($page->page()->locator($visible_values)->count())->toBe(6);
     $page->assertMissing($more);
-    $page->uncheck($medium_checkbox);
+    $mode = "select[name=modeselect_{$medium}]";
+    $logs = static fn (int $resource): array => array_column(
+        get_resource_log($resource, -1, ['r.type' => LOG_CODE_EDITED, 'r.resource_type_field' => $medium])['data'],
+        'diff'
+    );
+    $first_log = $logs($first);
+    $second_log = $logs($second);
+    $page->select($mode, 'AP')->click("label[for=nodes_{$nodes[1]}]");
     $page->check("[name=editthis_field_{$title_field}]")->script('window.confirm = () => true');
     (new EditPage($page))->fillTitle($title)->refineMetadataSaveAndNext()->waitForAjax();
 
     expect(get_data_by_field($first, $title_field, true))->toBe($title)
         ->and(get_data_by_field($second, $title_field, true))->toBe($title)
-        ->and(get_data_by_field($control, $title_field, true))->toBe($control_title);
+        ->and(get_data_by_field($control, $title_field, true))->toBe($control_title)
+        ->and(get_resource_nodes($second, $medium))->toEqualCanonicalizing([$nodes[0], $nodes[1]])
+        ->and($logs($first))->toBe($first_log)
+        ->and($logs($second))->toBe(array_merge(['+ Medium 2'], $second_log));
+
+    $open_bulk_edit(['collection' => $collection, 'search' => '!collection' . $collection], 'edit_all_in_collection');
+    $page->check($medium_checkbox)->select($mode, 'RM')->click("label[for=nodes_{$nodes[2]}]");
+    $page->script('window.alert = () => {}; window.confirm = () => true;');
+    $page->check('#editresourcetype')->select('#resourcetype', '2');
+    (new EditPage($page))->refineMetadataSaveAndNext()->waitForAjax();
+    expect(get_resource_nodes($first, $medium))->toEqualCanonicalizing(array_values(array_diff($nodes, [$nodes[2]])))
+        ->and(get_resource_nodes($second, $medium))->toEqualCanonicalizing([$nodes[0], $nodes[1]])
+        ->and($logs($first))->toBe(array_merge(['- Medium 3'], $first_log))
+        ->and($logs($second))->toBe(array_merge(['+ Medium 2'], $second_log))
+        ->and((int) get_resource_data($first, false)['resource_type'])->toBe(2)
+        ->and((int) get_resource_data($second, false)['resource_type'])->toBe(2)
+        ->and((int) get_resource_data($control, false)['resource_type'])->toBe(1);
+});
+
+test('publishing checks missing metadata on the collection and individual edit forms', function () use (&$fixtures): void {
+    $field_name = 'Publication clearance';
+    $field = $fixtures->field($field_name, 1);
+    $columns = array_intersect_key(get_resource_type_field_columns(), ['required' => true]);
+    expect(save_resource_type_field($field, $columns, ['required' => 1]))->toBeTrue();
+    unset($GLOBALS['get_required_fields'][1]);
+    $missing = $fixtures->resource(1, -2);
+    $complete = $fixtures->resource(1, -2);
+    $discard = $fixtures->resource(1, -2);
+    $collection = $fixtures->collection((int) $GLOBALS['userref'], 'Awaiting publication ' . generateRandomTestID(8));
+    $errors = [];
+    foreach (get_required_fields(1) as $required) {
+        $required_ref = (int) $required['ref'];
+        expect(update_field($complete, $required_ref, 'Recorded', $errors))->toBeTrue();
+        if ($required_ref !== $field) {
+            expect(update_field($missing, $required_ref, 'Recorded', $errors))->toBeTrue();
+        }
+    }
+    expect(add_resource_to_collection($missing, $collection))->toBeTrue()
+        ->and(add_resource_to_collection($complete, $collection))->toBeTrue();
+
+    $page = $this->loginAsAdmin();
+    $browser = new BrowserPage($page);
+    $url = generateURL($this->browserUrl('/pages/search.php'), [
+        'collection' => $collection, 'search' => '!collection' . $collection, 'archive' => -2, 'display' => 'thumbs',
+    ]);
+    $menu = '#CentralSpace select:has(option[value=edit_all_in_collection])';
+    $browser->openAndWaitFor($url, "#ResourceShell{$missing}")->select($menu, 'edit_all_in_collection');
+    $browser->check('#editthis_status')->select('#status', '0');
+    $page->script('window.confirm = () => true');
+    $browser->click('#edit_save_button');
+    $toast = '.toastify-Error';
+    $page->assertSeeIn($toast, $GLOBALS['lang']['error-edit_status_change_missing_required_fields'])
+        ->assertSeeIn($toast, (string) $missing);
+    expect((int) get_resource_data($missing, false)['archive'])->toBe(-2)
+        ->and((int) get_resource_data($complete, false)['archive'])->toBe(0);
+
+    setTestConfiguration('$edit_autosave = true;');
+    $browser->openAndWaitFor($this->browserUrl("/pages/edit.php?ref={$missing}"), '#status')->select('#status', '0');
+    $message = str_replace(
+        ['%%STATUS%%', '%%FIELDS%%'],
+        [$GLOBALS['lang']['status0'], $field_name],
+        $GLOBALS['lang']['requiredfields-status-required_fields']
+    );
+    $page->assertSeeIn('#modal_dialog', $message)->assertSelected('#status', '-2');
+    expect((int) get_resource_data($missing, false)['archive'])->toBe(-2);
+    $page->click('.ui-dialog:visible .ui-dialog-buttonpane button');
+    $input = $page->page()->locator("input[name=field_{$field}]");
+    $input->fill('Approved');
+    $input->press('Tab');
+    $page->assertScript("document.getElementById('AutoSaveStatus{$field}').textContent", $GLOBALS['lang']['saved']);
+    $page->select('#status', '0')->assertScript("document.getElementById('status_checksum').value", '0');
+    expect((int) get_resource_data($missing, false)['archive'])->toBe(0);
+
+    $browser->openAndWaitFor($this->browserUrl("/pages/edit.php?ref={$discard}"), '#status')->select('#status', '3');
+    $page->assertScript("document.getElementById('status_checksum').value", '3');
+    expect((int) get_resource_data($discard, false)['archive'])->toBe(3)
+        ->and(get_resource_nodes($discard, $field))->toBe([]);
 });
 
 test('shows expiry and metadata warnings before revealing the download tools', function () use (&$fixtures): void {
@@ -252,16 +365,35 @@ test('replacing an original regenerates its preview', function () use (&$fixture
 
 test('a deleted resource can be restored through its workflow status', function () use (&$fixtures): void {
     /** @var ResourceSpaceBrowserTestCase $this */
+    setTestConfiguration('$advanced_search_archive_select = true; $resource_view_modal = false; $default_display = "thumbs";');
     $resource = $fixtures->resource(1, 0);
+    $other = $fixtures->resource(1, 0);
     expect(upload_file($resource, no_exif: true, file_path: testFixture('Images/image_1.jpg'), deletesource: false))
         ->toBeTrue();
+    $search_term = 'workflow' . generateRandomTestID(10);
+    foreach ([$resource, $other] as $ref) {
+        update_field($ref, $GLOBALS['view_title_field'], $search_term);
+    }
+    $original = get_resource_path($resource, true, '', false, 'jpg');
+    expect($original)->toBeFile();
     $page = $this->loginAsAdmin();
+    $browser = new BrowserPage($page);
     $view = generateURL($this->browserUrl('/pages/view.php'), ['ref' => $resource]);
     $delete = 'a[onclick*="delete_resource"]';
     (new BrowserPage($page))->openAndWaitFor($view, $delete);
     $page->script('window.confirm = () => true');
     (new BrowserPage($page))->click($delete)->waitForAjax();
     expect((int) get_resource_data($resource, false)['archive'])->toBe(3);
+
+    $browser->openAndWaitFor($this->browserUrl('/pages/search_advanced.php'), '#allfields');
+    $page->fill('#allfields', $search_term);
+    $states = $page->script("Array.from(document.querySelectorAll('#question_archive input:checked'), el => el.value)");
+    foreach ($states as $state) {
+        $page->uncheck(sprintf('#question_archive input[value="%d"]', (int) $state));
+    }
+    $page->check('#question_archive input[value="3"]');
+    $browser->click('#advancedform > .QuestionSubmit:last-of-type input[name=dosearch]')->waitForAjax();
+    $page->assertVisible("#CentralSpace #ResourceShell{$resource}")->assertNotPresent("#CentralSpace #ResourceShell{$other}");
 
     $edit = generateURL($this->browserUrl('/pages/edit.php'), ['ref' => $resource, 'archive' => 3]);
     (new BrowserPage($page))->openAndWaitFor($edit, '#status');
@@ -273,11 +405,24 @@ test('a deleted resource can be restored through its workflow status', function 
 
     (new BrowserPage($page))->openAndWaitFor($view, '#ResourceDownloadOptions');
     $page->assertPathIs('/pages/view.php');
+    $page->script('window.confirm = () => true');
+    $browser->click($delete)->waitForAjax();
+    $browser->openAndWaitFor($view, $delete);
+    $page->assertSeeIn($delete, $GLOBALS['lang']['action-delete_permanently']);
+    $page->script('window.confirm = () => false');
+    $browser->click($delete)->waitForAjax();
+    expect((int) get_resource_data($resource, false)['archive'])->toBe(3)->and($original)->toBeFile();
+    $page->script('window.confirm = () => true');
+    $browser->click($delete)->waitForAjax();
+    clearstatcache(true, $original);
+    expect(get_resource_data($resource, false))->toBeFalse()->and(is_file($original))->toBeFalse()
+        ->and((int) get_resource_data($other, false)['archive'])->toBe(0);
 });
 
 test('conditional metadata controls follow checkbox changes on the resource edit page', function () use (
     &$fixtures,
 ): void {
+    setTestConfiguration('$edit_autosave = false; $category_tree_open = true;');
     $ref = $fixtures->resource(1, 0);
     $parent = $fixtures->field('Season', 0, FIELD_TYPE_CHECK_BOX_LIST, 'testseason');
     $qualifier = $fixtures->field('Audience', 1, FIELD_TYPE_CHECK_BOX_LIST, 'testaudience');
@@ -298,6 +443,24 @@ test('conditional metadata controls follow checkbox changes on the resource edit
         $selectors[] = '#nodes_' . $node;
     }
 
+    $cases = [];
+    foreach (
+        [
+        FIELD_TYPE_DROP_DOWN_LIST => 0, FIELD_TYPE_RADIO_BUTTONS => 1,
+        FIELD_TYPE_DYNAMIC_KEYWORDS_LIST => 0, FIELD_TYPE_CATEGORY_TREE => 1,
+        ] as $type => $resource_type
+    ) {
+        $shortname = 'condition' . $type;
+        $dependency = $fixtures->field('Condition source ' . $type, $resource_type, $type, $shortname);
+        $shown = set_node(null, $dependency, 'Displayed', null, 10);
+        $other = set_node(null, $dependency, 'Other', null, 20);
+        $subject = $fixtures->field('Conditional notes ' . $type, $resource_type);
+        $condition = $shortname . '=Displayed|Alternate;testseason=Winter|Summer';
+        expect(save_resource_type_field($subject, $columns, ['display_condition' => $condition]))->toBeTrue();
+        $cases[$type] = [
+            'dependency' => $dependency, 'shown' => $shown, 'other' => $other, 'subject' => $subject, 'scope' => $resource_type,
+        ];
+    }
     $page = $this->loginAsAdmin();
     (new BrowserPage($page))->openAndWaitFor($this->browserUrl('/pages/edit.php?ref=' . $ref), "#nodes_{$winter}");
     $check = static function (array $visible) use ($page, $selectors): void {
@@ -319,33 +482,101 @@ test('conditional metadata controls follow checkbox changes on the resource edit
     $page->uncheck("#nodes_{$summer}");
     $check([false, false, false]);
 
+    $set_dependency = static function (int $type, array $case, bool $matches) use ($page): void {
+        $field = $case['dependency'];
+        $node = $matches ? $case['shown'] : $case['other'];
+        switch ($type) {
+            case FIELD_TYPE_DROP_DOWN_LIST:
+                $page->select("select[name='nodes[{$field}]']", (string) $node);
+                break;
+            case FIELD_TYPE_RADIO_BUTTONS:
+                $page->check("input[name='nodes[{$field}]'][value='{$node}']");
+                break;
+            case FIELD_TYPE_DYNAMIC_KEYWORDS_LIST:
+                if ($matches) {
+                    $page->fill("#field_{$field}_selector", 'Displayed');
+                    $page->page()->locator(".ui-menu-item:visible:has-text('Displayed')")->click();
+                } else {
+                    $page->click("#nodeselected{$case['shown']} a.RemoveKeyword");
+                }
+                break;
+            case FIELD_TYPE_CATEGORY_TREE:
+                $page->click("#tree_{$field} a[id='{$case['shown']}_anchor']");
+                break;
+        }
+    };
+    foreach ($cases as $type => $case) {
+        $candidate = "input[name=field_{$case['subject']}]";
+        $page->assertMissing($candidate);
+        $set_dependency($type, $case, true);
+        $page->assertMissing($candidate);
+        $page->check("#nodes_{$summer}")->assertVisible($candidate);
+        $set_dependency($type, $case, false);
+        $page->assertMissing($candidate)->uncheck("#nodes_{$summer}");
+    }
+
+    $document = $fixtures->resource(2, 0);
+    $global_cases = array_filter($cases, static fn (array $case): bool => $case['scope'] === 0);
+    add_resource_nodes($document, [$winter, ...array_column($global_cases, 'shown')]);
+    (new BrowserPage($page))->openAndWaitFor($this->browserUrl('/pages/edit.php?ref=' . $document), "#nodes_{$winter}");
+    foreach ($cases as $case) {
+        $input = "input[name=field_{$case['subject']}]";
+        if ($case['scope'] === 0) {
+            $page->assertVisible($input);
+        } else {
+            $page->assertNotPresent($input);
+        }
+    }
+
     $suffix = generateRandomTestID(12);
-    $group = $fixtures->group('Conditional reader ' . $suffix, "s,g,e0,f*,f-{$parent},F{$parent}");
+    $denied = array_map(static fn (array $case): string => 'f-' . $case['dependency'] . ',F' . $case['dependency'], $cases);
+    $group = $fixtures->group('Conditional reader ' . $suffix, "s,g,e0,f*,f-{$parent},F{$parent}," . implode(',', $denied));
     $name = 'conditional' . $suffix;
     $user = $fixtures->user($name, $group);
     $password = 'Editor!' . $suffix;
     $account = ['fullname' => 'Conditional editor', 'password' => $password, 'approved' => 1];
     expect(save_user($user, $account))->toBeTrue();
-    expect(add_resource_nodes($ref, [$winter]))->toBeTrue();
+    expect(add_resource_nodes($ref, [$winter, ...array_column($cases, 'shown')]))->toBeTrue();
     $reader = $this->loginAs($name, $password);
     $view = new BrowserPage($reader);
     $edit = $this->browserUrl('/pages/edit.php?ref=' . $ref);
     $view->openAndWaitFor($edit, $selectors[0]);
     $reader->assertVisible($selectors[1])->assertNotPresent("#nodes_{$winter}");
+    foreach ($cases as $case) {
+        $reader->assertVisible("input[name=field_{$case['subject']}]")
+            ->assertNotPresent("input[name=field_{$case['dependency']}_displayed]");
+    }
     delete_resource_nodes($ref, [$winter]);
     $view->openAndWaitFor($edit, "#nodes_{$staff}");
     $reader->assertNotPresent("#nodes_{$winter}");
     $reader->page()->locator($selectors[0])->waitFor(['state' => 'hidden']);
     $reader->page()->locator($selectors[1])->waitFor(['state' => 'hidden']);
+    foreach ($cases as $case) {
+        $reader->assertMissing("input[name=field_{$case['subject']}]");
+    }
 });
 
 test('opens and clears a category tree and honours parent and child selection settings', function () use (&$fixtures): void {
-    setTestConfiguration('$category_tree_open = false; $category_tree_add_parents = true; $category_tree_remove_children = false;');
+    setTestConfiguration(<<<'CONFIG'
+        $edit_autosave = true;
+        $category_tree_open = false;
+        $category_tree_add_parents = true;
+        $category_tree_remove_children = false;
+        CONFIG);
     $resource = $fixtures->resource(1, 0);
     $field = $fixtures->field('Catalogue categories ' . generateRandomTestID(8), 1, FIELD_TYPE_CATEGORY_TREE);
     $parent = set_node(null, $field, 'Transport', null, 1);
     $child = set_node(null, $field, 'Bicycle', $parent, 1);
+    $train = set_node(null, $field, 'Train', $parent, 2);
+    $checkbox = $fixtures->field('Catalogue formats', 1, FIELD_TYPE_CHECK_BOX_LIST);
+    $paper = set_node(null, $checkbox, 'Paper', null, 1);
+    $digital = set_node(null, $checkbox, 'Digital', null, 2);
+    add_resource_nodes($resource, [$paper]);
     $page = $this->loginAsAdmin();
+    $await_selection = static function (int $field_ref, int $type, array $nodes) use ($page): void {
+        $checksum = get_resource_field_checksum(['type' => $type], $nodes);
+        $page->assertScript("document.getElementById('field_{$field_ref}_checksum').value", $checksum);
+    };
     $browser = new BrowserPage($page);
     $box = ".Question:has(#tree_{$field})";
     $tree = "#tree_" . $field;
@@ -356,14 +587,32 @@ test('opens and clears a category tree and honours parent and child selection se
     $page->click($tree . ' li[id="' . $parent . '"] > i.jstree-ocl');
     $page->click($tree . ' a[id="' . $child . '_anchor"]');
     $page->assertPresent("#nodes_" . $parent)->assertPresent("#nodes_" . $child);
+    $await_selection($field, FIELD_TYPE_CATEGORY_TREE, [$parent, $child]);
     $page->click($tree . ' a[id="' . $parent . '_anchor"]');
     $page->assertNotPresent("#nodes_" . $parent)->assertPresent("#nodes_" . $child);
+    $await_selection($field, FIELD_TYPE_CATEGORY_TREE, [$child]);
     $page->click($toggle);
     $page->page()->locator($tree)->waitFor(['state' => 'hidden']);
     $page->click($toggle)->assertVisible($tree);
     $page->script('window.confirm = () => true');
     $page->click($box . ' a[onclick*="clearCategoryTree"]');
     $page->assertNotPresent("#nodes_" . $parent)->assertNotPresent("#nodes_" . $child);
+    $await_selection($field, FIELD_TYPE_CATEGORY_TREE, []);
+    $page->click($tree . ' a[id="' . $train . '_anchor"]');
+    $await_selection($field, FIELD_TYPE_CATEGORY_TREE, [$parent, $train]);
+
+    $page->assertChecked("#nodes_{$paper}")->click("label[for=nodes_{$digital}]");
+    $await_selection($checkbox, FIELD_TYPE_CHECK_BOX_LIST, [$paper, $digital]);
+    $page->click("label[for=nodes_{$paper}]");
+    $await_selection($checkbox, FIELD_TYPE_CHECK_BOX_LIST, [$digital]);
+    expect(get_resource_nodes($resource, $checkbox))->toBe([$digital])
+        ->and(get_resource_nodes($resource, $field))->toEqualCanonicalizing([$parent, $train]);
+
+    $browser->openAndWaitFor($this->browserUrl('/pages/view.php?ref=' . $resource), '#CentralSpace .RecordHeader');
+    $pill = static fn (int $node): string =>
+        '#CentralSpace a[href$="' . rawurlencode(NODE_TOKEN_PREFIX . $node) . '"] .fixedlistnodepill';
+    $page->assertSeeIn($pill($parent), 'Transport')->assertSeeIn($pill($train), 'Train')
+        ->assertSeeIn($pill($digital), 'Digital')->assertNotPresent($pill($child))->assertNotPresent($pill($paper));
 });
 
 test('copies metadata from the supplied resource ID and saves it on the edited resource', function () use (&$fixtures): void {

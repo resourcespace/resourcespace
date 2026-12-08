@@ -95,7 +95,7 @@ foreach ($tms_link_modules_mappings as $tms_link_module_index => $tms_link_modul
                     <input type=\"text\" class=\"medwidth\" value=\"{$tms_link_applicable_resource_types}\" disabled>
                 </td>
                 <td>
-                    <button type=\"button\" id=\"edit_tms_module_{$tms_link_module_index}\" onclick=\"edit_tms_module_mapping('{$tms_link_module_index}');\">{$lang['action-edit']}</button>
+                    <button type=\"button\" id=\"edit_tms_module_{$tms_link_module_index}\" data-plugin-setup-navigation onclick=\"edit_tms_module_mapping('{$tms_link_module_index}');\">{$lang['action-edit']}</button>
                     <button type=\"button\" id=\"delete_tms_module_{$tms_link_module_index}\" onclick=\"delete_tms_module_mapping(this, '{$tms_link_module_index}');\">{$lang['action-delete']}</button>
                 </td>
             </tr>";
@@ -197,8 +197,11 @@ if (trim($tms_link_log_directory) != "") {
 }
 
 include __DIR__ . '/../../../include/header.php';
-if (isset($errortext)) {
-    echo "<div class=\"PageInformal\">" . escape($errortext) . "</div>";
-}
-config_gen_setup_html($page_def, $plugin_name, null, $plugin_page_heading);
+config_gen_setup_html(
+    $page_def,
+    $plugin_name,
+    null,
+    $plugin_page_heading,
+    errors: isset($errortext) ? [$errortext] : []
+);
 include __DIR__ . '/../../../include/footer.php';

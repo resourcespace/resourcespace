@@ -3828,8 +3828,8 @@ function transform_apply_icc_profile(int $ref, string $original_file_path): arra
     global $icc_preview_options, $icc_preview_profile_embed, $icc_preview_profile, $imagemagick_preserve_profiles, $icc_embed_source_profile;
 
     if ($imagemagick_preserve_profiles) {
-        // Don't touch the ICC profile
-        return array();
+        // A forced sRGB conversion can discard the embedded source profile.
+        return ['srgb' => false];
     }
 
     $targetprofile = __DIR__ . '/../iccprofiles/' . $icc_preview_profile;

@@ -21,3 +21,5 @@ $lang["format_chooser_blocked_inputs"] = '<p>ਹੇਠਾਂ ਦਿੱਤੇ ਫ
 $lang["format_chooser_blocked_outputs"] = '<p>ਹੇਠਾਂ ਦਿੱਤੇ ਫਾਰਮੈਟ ਆਉਟਪੁਟ ਲਈ ਸਮਰਥਿਤ ਨਹੀਂ ਹਨ: %s</p>';
 $lang['plugin-format_chooser-title'] = 'ਫਾਰਮੈਟ ਚੁਣਨ ਵਾਲਾ';
 $lang['plugin-format_chooser-desc'] = 'ਤੁਹਾਨੂੰ ਫਾਇਲਾਂ ਨੂੰ ਡਾਊਨਲੋਡ ਕਰਦੇ ਸਮੇਂ ਵੱਖ-ਵੱਖ ਫਾਰਮੈਟ ਚੁਣਨ ਦੀ ਆਗਿਆ ਦਿੰਦਾ ਹੈ ਜੋ ਤੁਰੰਤ ਤਿਆਰ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।';
+
+$lang['format_chooser_profile_settings'] = 'ਕਿਰਪਾ ਕਰਕੇ ਰੰਗ ਪ੍ਰੋਫਾਈਲ ਸੈਟਿੰਗਾਂ ਬਦਲਣ ਲਈ ਸਿੱਧਾ config.php ਨੂੰ ਵੇਖੋ।';

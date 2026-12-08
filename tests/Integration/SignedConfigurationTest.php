@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
+use Symfony\Component\Process\InputStream;
+use Symfony\Component\Process\Process;
+
 $saved_signing = [];
 $saved_signing_flag = null;
 beforeEach(function () use (&$saved_signing, &$saved_signing_flag): void {
@@ -117,5 +122,57 @@ it('lists only group overrides that need signing and preserves stored code in pr
         if ($should_report) {
             expect($report)->toContain($group_label . $stored . "\n");
         }
+    }
+});
+
+it('signs a group override at the CLI prompt and applies it to the group member', function () use (&$saved_signing): void {
+    // The web and CLI processes both use this test installation's signing key.
+    $GLOBALS['scramble_key'] = $saved_signing['scramble_key'];
+    $fixtures = new IntegrationFixtures();
+    try {
+        $id = generateRandomTestID(10);
+        $group = $fixtures->group('Signing example ' . $id, 's,g');
+        $member = $fixtures->user('signedmember' . $id, $group);
+        $marker = 'Signed publication ' . $id;
+        $code = '$applicationname = ' . var_export($marker, true) . ';';
+        expect(save_usergroup($group, ['config_options' => $code]))->toBeTrue();
+
+        $input = new InputStream();
+        $process = new Process([
+            PHP_BINARY, '-d', 'output_buffering=0', '-d', 'implicit_flush=1', RESOURCESPACE_BASE_PATH . '/pages/tools/resign_all_code.php',
+        ], RESOURCESPACE_BASE_PATH, ['RS_TEST_MODE' => '1']);
+        $process->setTimeout(8);
+        $process->setInput($input);
+        $prompt = "usergroup -> config_options -> {$group} needs signing\n-----------------------------\n"
+            . $code . "\n-----------------------------\nIs this code safe? (y/n)";
+        $output = '';
+        $approved = false;
+        $status = $process->run(static function (string $type, string $text) use ($input, $prompt, &$output, &$approved): void {
+            if ($type !== Process::OUT) {
+                return;
+            }
+            $output .= $text;
+            if (str_ends_with($output, 'Is this code safe? (y/n)')) {
+                // Confirm only this test's exact group and known, harmless assignment.
+                $expected = str_ends_with($output, $prompt);
+                $input->write($expected ? "y\n" : "n\n");
+                $approved = $approved || $expected;
+                $output = '';
+            }
+        });
+        $input->close();
+        expect($status)->toBe(0)->and($approved)->toBeTrue();
+        $stored = ps_value('SELECT config_options AS value FROM usergroup WHERE ref = ?', ['i', $group], '');
+        expect(eval_check_signed($stored))->toBe($code);
+
+        $server = new LocalTestServer();
+        $fixtures->onCleanup($server->close(...));
+        $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+        $page = $server->request('/pages/home.php', headers: $server->signInFixtureUser($member));
+        $document = new DOMDocument();
+        $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        expect($page['status'])->toBe(200)->and((new DOMXPath($document))->evaluate('string(//title)'))->toContain($marker);
+    } finally {
+        $fixtures->cleanUp();
     }
 });

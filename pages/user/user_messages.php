@@ -24,47 +24,43 @@ if (getval("allseen", "") != "") {
 }
 
 include "../../include/header.php";
+render_user_page_header($lang['mymessages'], description: $lang['mymessages_introtext'], help: 'user/messages');
 ?>
-<div class="BasicsBox">
+<div class="main-content">
     <div class="VerticalNav">
         <ul>
-            <h1><?php echo escape($lang["mymessages"])?></h1>
-            <p><?php echo escape($lang["mymessages_introtext"]);
-            render_help_link('user/messages'); ?></p>
-
             <?php if ($user_preferences) { ?>
                 <li>
-                    <a href="<?php echo $baseurl_short?>pages/user/user_preferences.php" onClick="return CentralSpaceLoad(this,true);">
+                    <a href="<?php echo escape(generateURL($baseurl_short . 'pages/user/user_preferences.php', ['section' => 'UserPreferenceMessageSection'])); ?>"
+                        onclick="return CentralSpaceLoad(this, true);">
                         <?php echo LINK_CARET . "&nbsp;" . escape($lang["userpreferences"]); ?>
                     </a>
                 </li>
                 <li>
                     <a href="<?php echo $baseurl_short?>pages/user/user_message.php" onClick="return CentralSpaceLoad(this,true);">
-                        <?php echo LINK_CARET . "&nbsp;" . escape($lang["new_message"]); ?>
+                        <?php echo LINK_PLUS_CIRCLE . escape($lang["new_message"]); ?>
                     </a>
                 </li>
             <?php }
 
-            $messages = array();
-            // If no messages get out of here with a message
+            $messages = [];
             if (!message_get($messages, $userref, true, true, $sort, $msg_order_by)) {
                 ?>
-                </ul>
-                </div> <!-- End of VerticalNav -->
-                </div> <!-- End of BasicsBox -->
+        </ul>
+    </div>
+    <p><?php echo escape($lang['mymessages_youhavenomessages']); ?></p>
+</div>
                 <?php
-                echo escape($lang['mymessages_youhavenomessages']);
                 include "../../include/footer.php";
                 return;
             }
 
             $results = count($messages);
+            $offset = clamp_list_offset((int) $offset, (int) $per_page, $results);
             $totalpages = ceil($results / $per_page);
             $curpage = floor($offset / $per_page) + 1;
 
             $unread = false;
-
-            // If there are unread messages show option to mark all as read
             foreach ($messages as $message) {
                 if ($message['seen'] == 0) {
                     $unread = true;
@@ -73,7 +69,7 @@ include "../../include/header.php";
             }
 
             if ($unread) { ?>
-                <li>
+                <li id="messages-mark-all-read">
                     <a href="<?php echo generateURL("{$baseurl_short}pages/user/user_messages.php", ['allseen' => $userref]); ?>" onclick="return CentralSpaceLoad(this,true);">    <?php echo LINK_CARET . "&nbsp;" . escape($lang['mymessages_markallread']); ?>
                     </a>
                 </li>
@@ -202,24 +198,25 @@ include "../../include/header.php";
                     $message = mb_substr($message, 0, $div_pos);
                     $message = str_replace(array('<p>', '</p>'), '', $message);
                 }
-                $url_encoded = urlencode($messages[$n]["url"]);
                 $unread_css = ($messages[$n]["seen"] == 0 ? " MessageUnread" : "");
                 $userbyname = get_user_by_username($messages[$n]["owner"]);
                 $user = get_user($userbyname);
                 if (!$user) {
                     $user = array('fullname' => $applicationname,'groupname' => '');
                 }
+                $sender = trim($user['fullname'] ?? '') !== '' ? $user['fullname'] : $user['username'];
                 ?>
-                <tr>
+                <tr data-message-id="<?php echo (int) $messages[$n]['message_id']; ?>">
                     <td><input type="checkbox" class="message-checkbox" data-message="<?php echo (int)$messages[$n]['ref'];?>" id="message-checkbox-<?php echo (int)$messages[$n]['ref'];?>"></td>
                     <td class="SingleLine<?php echo $unread_css; ?>"><?php echo nicedate($messages[$n]["created"], true, true, true); ?></td>
                     <td class="<?php echo $unread_css; ?>"><?php echo escape((string)$messages[$n]["owner"]); ?></td>
-                    <td class="SingleLine<?php echo $unread_css; ?>"><?php echo escape((isset($user['fullname']) && trim($user['fullname']) != "") ? $user['fullname'] : $user['username']); ?></td>
+                    <td class="SingleLine<?php echo $unread_css; ?>"><?php echo escape($sender); ?></td>
                     <?php if ($messages_actions_usergroup) { ?>
                         <td class="<?php echo $unread_css; ?>"><?php echo $user['groupname']; ?></td>
                     <?php } ?>
                     <td class="<?php echo $unread_css; ?>">
-                        <a href="#Header" onclick="show_message(<?php echo (int)$messages[$n]['message_id']; ?>)"><?php echo $message; ?></a>
+                        <a href="#Header" data-sender="<?php echo escape($sender); ?>"
+                            onclick="show_message(<?php echo (int) $messages[$n]['message_id']; ?>, this.dataset.sender); return false;"><?php echo $message; ?></a>
                     </td>
                     <td class="SingleLine<?php echo $unread_css; ?>"><?php echo nicedate($messages[$n]["expires"]); ?></td>
                     <td class="<?php echo $unread_css; ?>"><?php echo $messages[$n]["seen"] == 0 ? '<i class="icon-mail"></i>' : '<i class="icon-mail-open"></i>'; ?></td>
@@ -243,7 +240,7 @@ include "../../include/header.php";
             <?php } ?>
         </table>
     </div>
-</div> <!-- End of BasicsBox -->
+</div>
 
 <script>
     // Array of selected message refs
@@ -379,24 +376,13 @@ include "../../include/header.php";
         display_message_actions(selected_messages.length > 0);
         }
 
-    function show_message(ref)
-        {
-        // Show full message in modal
-        api("get_user_message",{'ref': ref},function(response)
-            {
-            console.debug(response);
-            if(response.length != false)
-                {
-                msgtext   = response['message'];
-                msgurl    = response['url'];
-                msgowner  = response['msgowner'];
-                message_modal(msgtext,msgurl,ref,msgowner);
-                }
-            },
-            <?php echo generate_csrf_js_object('get_user_message'); ?>
-        );
-        }
- 
+    function show_message(ref, sender) {
+        const unread = jQuery('#user_messages tr[data-message-id="' + ref + '"] .MessageUnread').length > 0;
+        open_message(ref, unread, function (message) {
+            message_modal(message.message, message.url, ref, sender);
+        });
+    }
+
 </script>
 
 <?php

@@ -25,14 +25,7 @@ $findtext = getval("findtext", "");
 $page = getval("page", "");
 $name = getval("name", "");
 
-$extended = false;
-
-if ($findpage != "" || $findname != "" || $findtext != "") {
-  # Extended view - show the language and user group columns when searching as multiple languages/groups may be returned rather than
-  # the single entry returned when not searching.
-    $extended = true;
-    $groups = get_usergroups();
-}
+$extended = $findpage !== '' || $findname !== '' || $findtext !== '';
 
 if ($page && $name && enforcePostRequest(false)) {
     redirect($baseurl_short . "pages/admin/admin_content_edit.php?page=$page&name=$name&offset=$offset&save=true&custom=1");
@@ -41,34 +34,53 @@ if ($page && $name && enforcePostRequest(false)) {
 include "../../include/header.php";
 ?>
 
-<div class="BasicsBox" style="position:relative;">
-    <h1><?php echo escape($lang["managecontent"]); ?></h1>
+<?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["managecontent"],
+    )
+);
+render_admin_page_header($lang["managecontent"], $links_trail, static function () use ($baseurl_short, $findpage, $findname, $findtext, $lang): void {
+    ?>
+    <form class="admin-header-search" method="post" action="<?php echo $baseurl_short?>pages/admin/admin_content.php" onsubmit="return CentralSpacePost(this);">
+        <?php generateFormToken("admin_content_find"); ?>
+        <?php foreach ([
+            ['findpage', $findpage, $lang['searchbypage']],
+            ['findname', $findname, $lang['searchbyname']],
+            ['findtext', $findtext, $lang['searchbytext']],
+        ] as [$name, $value, $label]) { ?>
+            <input type="text" role="searchbox" placeholder="<?php echo escape($label); ?>" aria-label="<?php echo escape($label); ?>"
+                name="<?php echo escape($name); ?>" id="<?php echo escape($name); ?>"
+                value="<?php echo escape($value); ?>" maxlength="100" class="shrtwidth">
+        <?php } ?>
+        <input type="button" value="<?php echo escape($lang['clearall']); ?>"
+            onclick="jQuery(this.form).find('input[role=searchbox]').val(''); this.form.requestSubmit();">
+        <input name="Submit" type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+    </form>
     <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["managecontent"],
-        )
-    );
+}, text('introtext'));
+?>
+<div class="main-content BasicsBox" style="position:relative;">
+    <?php
 
-    renderBreadcrumbs($links_trail);
-
-    $int_text = text("introtext");
-    echo empty($int_text) ? "" : "<p>" . escape($int_text) . "</p>";
     $text = get_all_site_text($findpage, $findname, $findtext);
 
     # pager
     $per_page = $default_perpage_list;
     $results = count($text);
+    $offset = clamp_list_offset((int) $offset, (int) $per_page, $results);
     $totalpages = ceil($results / $per_page);
     $curpage = floor($offset / $per_page) + 1;
     $url = $baseurl_short . "pages/admin/admin_content.php?findpage=" . urlencode($findpage) . "&findname=" . urlencode($findname) . "&findtext=" . urlencode($findtext);
     ?>
     
+    <?php if ($text === []) { ?>
+        <p><?php echo escape($lang['no_results_found']); ?></p>
+    <?php } else { ?>
     <div style="float:right;margin-top:-5px;">
         <div class="TopInpageNav">
             <?php pager();?>
@@ -110,23 +122,15 @@ include "../../include/header.php";
                     </td>
                     
                     <?php if ($extended) {
-                    # Extended view. Show the language and group when searching, as these variants are expanded out when searching.
-
-                    # Resolve the user group name.
-                        $group_resolved = $lang["deleted"];
-                        if ($text[$n]["group"] == "") {
-                            $group_resolved = $lang["all"];
-                        } else {
-                        # resolve
-                            foreach ($groups as $group) {
-                                if ($group["ref"] == $text[$n]["group"]) {
-                                    $group_resolved = $group["name"];
-                                }
-                            }
+                        $group = $text[$n]['group'];
+                        $group_name = $lang['all'];
+                        if ($group !== null && $group !== '') {
+                            $group_names ??= get_usergroups(false, '', true);
+                            $group_name = $group_names[$group] ?? $lang['deleted'];
                         }
                         ?>
-                        <td><?php echo $text[$n]["language"]; ?></td>
-                        <td><?php echo $group_resolved ?></td>
+                        <td><?php echo escape($text[$n]['language']); ?></td>
+                        <td><?php echo escape($group_name); ?></td>
                     <?php } ?>
                     
                     <td>
@@ -155,29 +159,13 @@ include "../../include/header.php";
         pager(false);
         ?>
     </div>
+    <?php } ?>
 </div>
 
-<div class="BasicsBox">
-    <form method="post" action="<?php echo $baseurl_short?>pages/admin/admin_content.php" onsubmit="return CentralSpacePost(this);">
-        <?php generateFormToken("admin_content_find"); ?>
-        <div class="Question">
-            <label for="find"><?php echo escape($lang["searchcontent"]); ?><br/><?php echo escape($lang["searchcontenteg"]); ?></label>
-            <div class="tickset">
-                <div class="Inline">
-                    <input type=text placeholder="<?php echo escape($lang['searchbypage']); ?>" name="findpage" id="findpage" value="<?php echo escape($findpage)?>" maxlength="100" class="shrtwidth" />
-                    <input type=text placeholder="<?php echo escape($lang['searchbyname']); ?>" name="findname" id="findname" value="<?php echo escape($findname)?>" maxlength="100" class="shrtwidth" />
-                    <input type=text placeholder="<?php echo escape($lang['searchbytext']); ?>" name="findtext" id="findtext" value="<?php echo escape($findtext)?>" maxlength="100" class="shrtwidth" />
-                    <input type="button" value="<?php echo escape($lang['clearall']); ?>" onClick="jQuery('#findtext').val('');jQuery('#findpage').val('');jQuery('#findname').val('');form.submit();" />
-                    <input name="Submit" type="submit" value="<?php echo escape($lang["searchbutton"]); ?>" />
-                </div>
-            </div>
-            <div class="clearerleft"></div>
-        </div>
-    </form>
-</div>
+
 
 <?php if ($site_text_custom_create) { ?>
-    <div class="BasicsBox">
+    <div class="main-content BasicsBox">
         <form method="post" action="<?php echo $baseurl_short?>pages/admin/admin_content.php">
         <input type="hidden" name="custom" value="1"/>
             <?php generateFormToken("admin_content_new"); ?>

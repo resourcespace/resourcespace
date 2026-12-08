@@ -3,12 +3,14 @@ include "../../../include/boot.php";
 include "../../../include/authenticate.php"; if (!checkperm("u")) {exit ("Permission denied.");}
 
 
+require_once __DIR__ . '/../include/simpleldap_functions.php';
 $plugin_name="simpleldap";
 if(!in_array($plugin_name, $plugins))
     {plugin_activate_for_setup($plugin_name);}
     
 
-if (getval("submit","")!="" || getval("save","")!="" || getval("testConnflag","")!="" && enforcePostRequest(false))
+$saving = getval('submit', '') !== '' || getval('save', '') !== '';
+if (($saving || getval('testConnflag', '') !== '') && enforcePostRequest(false))
     {
     $simpleldap['fallbackusergroup'] = getval('fallbackusergroup','');
     $simpleldap['domain'] = getval('domain','');
@@ -32,35 +34,17 @@ if (getval("submit","")!="" || getval("save","")!="" || getval("testConnflag",""
     
     
     
-    $ldapgroups = $_REQUEST['ldapgroup'];
-    $rsgroups = $_REQUEST['rsgroup'];
-    $priority = $_REQUEST['priority'];
+    if ($saving) {
+        plugin_setup_autosave_begin($plugin_name, 'simpleldap_get_group_mappings');
+        simpleldap_save_group_mappings(
+            getval('ldapgroup', [], false, 'is_array'),
+            getval('rsgroup', [], false, 'is_array'),
+            getval('priority', [], false, 'is_array')
+        );
+        set_plugin_config($plugin_name, ['simpleldap' => $simpleldap]);
+        plugin_setup_autosave_finish($plugin_name, 'simpleldap_get_group_mappings');
+    }
 
-    if (count($ldapgroups) > 0)
-        {
-        ps_query('delete from simpleldap_groupmap where rsgroup is not null');
-        }
-
-    for ($i=0; $i < count($ldapgroups); $i++)
-        {
-        if ($ldapgroups[$i] <> '' && $rsgroups[$i] <> '' && is_numeric($rsgroups[$i]))
-            {
-            ps_query("replace into simpleldap_groupmap (ldapgroup,rsgroup,priority) values (?, ?, ?)", 
-                [
-                's', $ldapgroups[$i],
-                'i', $rsgroups[$i],
-                'i', (($priority[$i]!="")? $priority[$i] : null)
-                ]    
-            );      
-            }
-        } 
-
-
-    if (getval("submit","")!="" || getval("save","")!="")
-        {
-        set_plugin_config("simpleldap",array("simpleldap"=>$simpleldap));
-        }
-        
     if (getval("submit","")!="")
         {
         redirect("pages/team/team_plugins.php");
@@ -107,11 +91,16 @@ foreach(
 
 if(getval("testConnflag","")!="" && getval("submit","")=="" && getval("save","")=="")
         {
+        render_plugin_setup_header(
+            $lang['simpleldap_test'] . ' ' . escape($simpleldap['ldapserver']) . ':' . escape($simpleldap['port']),
+            [[
+                'title' => $lang['page-title_simpleldap_setup'],
+                'href' => get_plugin_path('simpleldap', true) . '/pages/setup.php',
+            ]]
+        );
         ?>
-        <div class="BasicsBox"> 
+        <div class="main-content BasicsBox plugin-setup-content">
         <?php
-        echo "<h1>" . escape($lang["simpleldap_test"]) . " " . escape($simpleldap['ldapserver']) . ":" . escape($simpleldap['port']) . "</h1>";
-        
         debug("LDAP - Connecting to LDAP server: " . $simpleldap['ldapserver'] . " on port " . $simpleldap['port']);
         $dstestconn=  @fsockopen($simpleldap['ldapserver'], $simpleldap['port'], $errno, $errstr, 5);
         
@@ -243,19 +232,13 @@ if(getval("testConnflag","")!="" && getval("submit","")=="" && getval("save","")
         
 
 
+render_plugin_setup_header($lang['page-title_simpleldap_setup']);
 ?>
-<div class="BasicsBox"> 
-  <h2>&nbsp;</h2>
- 
-<?php 
-if (!function_exists('ldap_connect'))
-    {
-    echo "<div class=\"PageInformal\">" . escape($lang["simpleldap_extension_required"]) . "</div>";
-    }
-    
-?>
- <h1>SimpleLDAP Configuration</h1>
-  
+<div class="main-content BasicsBox plugin-setup-content">
+<?php if (!function_exists('ldap_connect')) { ?>
+    <div class="PageInformal"><?php echo escape($lang['simpleldap_extension_required']); ?></div>
+<?php } ?>
+
 <form id="form1" name="form1" enctype= "multipart/form-data" method="post" action="<?php echo get_plugin_path("simpleldap",true) . "/pages/setup.php";?>">
 <?php
 generateFormToken("simpleldap_setup");
@@ -312,7 +295,7 @@ config_text_field("notification_email",$lang['simpleldap_notification_email'],$s
 </tr>
 
 <?php
-    $grouplist = ps_query('SELECT ldapgroup, rsgroup, `priority` FROM simpleldap_groupmap WHERE rsgroup IS NOT NULL OR `priority` IS NOT NULL ORDER BY `priority` DESC;');
+    $grouplist = simpleldap_get_group_mappings();
     for($i = 0; $i < count($grouplist)+1; $i++){
         if ($i >= count($grouplist)){
             $thegroup = array();
@@ -326,7 +309,7 @@ config_text_field("notification_email",$lang['simpleldap_notification_email'],$s
         }
 ?>
 <tr id='<?php echo $rowid; ?>'>
-   <td><input type='text' name='ldapgroup[]' value='<?php echo $thegroup['ldapgroup']; ?>' /></td>
+   <td><input type='text' name='ldapgroup[]' value='<?php echo escape($thegroup['ldapgroup']); ?>' /></td>
    <td><select name='rsgroup[]'><option value=''></option>
     <?php   
         foreach ($rsgroups as $rsgroup){
@@ -338,7 +321,7 @@ config_text_field("notification_email",$lang['simpleldap_notification_email'],$s
         } 
     ?></select>
     </td>
-    <td><input type='text' name='priority[]' value='<?php echo $thegroup['priority']; ?>' /></td>
+    <td><input type='text' name='priority[]' value='<?php echo escape($thegroup['priority'] ?? ''); ?>' /></td>
 </tr>
 <?php } ?>
 </table>
@@ -349,16 +332,15 @@ config_text_field("notification_email",$lang['simpleldap_notification_email'],$s
 
 <div class="Question">
     <input type="hidden" name="testConnflag" id="testConnflag" value="" />
-    <input type="submit" name="testConn" onclick="jQuery('#testConnflag').val('true');ModalPost(this.form,true);return false;" value="<?php echo escape($lang['simpleldap_test']); ?>" />
+    <input type="button" name="testConn" onclick="jQuery('#testConnflag').val('true');ModalPost(this.form,true);jQuery('#testConnflag').val('');return false;" value="<?php echo escape($lang['simpleldap_test']); ?>" />
  </div>
 <div class="clearerleft"></div>
 
-<div class="Question">
-<input type="submit" name="save" value="<?php echo escape($lang["save"]); ?>">
-<input type="submit" name="submit" value="<?php echo escape($lang["plugins-saveandexit"]); ?>">
-
-</div>
-<div class="clearerleft"></div>
+<?php render_plugin_setup_autosave($plugin_name, 'form1', 'simpleldap_get_group_mappings'); ?>
+<noscript>
+    <input type="submit" name="save" value="<?php echo escape($lang['save']); ?>">
+    <input type="submit" name="submit" value="<?php echo escape($lang['plugins-saveandexit']); ?>">
+</noscript>
 
 </form>
 </div>  

@@ -78,8 +78,7 @@ test('Upload here preserves advanced search values through upload', function (bo
                 ->click('#UploadOptionsSectionHead')
                 ->select('collection_add', 'false')
                 ->addFileToUppy(testFixture('Images/image_1.jpg'))
-                ->click(UiElementSelector::UppyActionUploadButton->value)
-                ->waitForAjax();
+                ->uploadAndWaitFor('#CentralSpace input[name="field_' . $GLOBALS['view_title_field'] . '"]');
         }
 
         // Inspect the inherited values before changing any metadata.
@@ -376,8 +375,7 @@ test('Upload here inherits metadata from a smart collection', function (bool $up
                 ->click('#UploadOptionsSectionHead')
                 ->select('collection_add', 'false')
                 ->addFileToUppy(testFixture('Images/image_1.jpg'))
-                ->click(UiElementSelector::UppyActionUploadButton->value)
-                ->waitForAjax();
+                ->uploadAndWaitFor('#CentralSpace input[name="field_' . $GLOBALS['view_title_field'] . '"]');
         }
 
         $page

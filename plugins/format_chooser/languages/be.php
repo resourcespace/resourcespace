@@ -21,3 +21,5 @@ $lang["format_chooser_blocked_inputs"] = '<p>Наступныя фарматы �
 $lang["format_chooser_blocked_outputs"] = '<p>Наступныя фарматы не падтрымліваюцца для вываду: %s</p>';
 $lang['plugin-format_chooser-title'] = 'Выбар фармату';
 $lang['plugin-format_chooser-desc'] = 'Дазваляе выбіраць розныя фарматы пры загрузцы файлаў, якія ствараюцца на ляту.';
+
+$lang['format_chooser_profile_settings'] = 'Калі ласка, звярніцеся непасрэдна да config.php, каб змяніць налады каляровага профілю.';

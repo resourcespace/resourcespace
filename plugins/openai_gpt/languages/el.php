@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'Επεξεργασία μεταδεδομένων O
 $lang["openai_gpt_intro"] = 'Προσθέτει μεταδεδομένα που δημιουργούνται περνώντας υπάρχοντα δεδομένα ή μια προεπισκόπηση πόρου στην OpenAI API (ή συμβατή, όπως η Ollama) με μια προσαρμόσιμη προτροπή. Ανατρέξτε στην <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>τεκμηρίωση της OpenAI</a> για περισσότερες λεπτομέρειες.';
 $lang["property-openai_gpt_prompt"] = 'Προτροπή Επεξεργασίας Τεχνητής Νοημοσύνης';
 $lang["property-openai_gpt_input_field"] = 'Είσοδος Επεξεργασίας Τεχνητής Νοημοσύνης';
-$lang["openai_gpt_model"] = 'OpenAI μοντέλο προς χρήση (π.χ. \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI μοντέλο προς χρήση (π.χ. \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Επεξεργασία υπαρχόντων πεδίων AI';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Τέλειο σημείο πρόσβασης για 
 
 $lang['openai_gpt_image_search'] = 'Χρησιμοποιήστε προηγμένη αναζήτηση εικόνων OpenAI';
 $lang['openai_gpt_image_search_help'] = 'Όταν η είσοδος επεξεργασίας AI είναι η εικόνα προεπισκόπησης, το OpenAI αναζητά στο διαδίκτυο αντίστοιχες εικόνες. Αυτές οι αντιστοιχίες παρέχουν πλαίσιο που βοηθά στην ακριβέστερη αναγνώριση συγκεκριμένων τόπων, ορόσημων και προϊόντων. Μια εργασία εκτός σύνδεσης συμπληρώνει αυτό το πεδίο μετά τη μεταφόρτωση, οπότε τα μεταδεδομένα δεν θα εμφανιστούν αμέσως. Η επεξεργασία απαιτεί την ουρά εργασιών εκτός σύνδεσης και τον προγραμματισμένο εργαζόμενό της.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Για το OpenAI, θα χρησιμοποιηθεί το [model] επειδή το ρυθμισμένο μοντέλο είναι κενό.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Το ρυθμισμένο μοντέλο OpenAI πρέπει να είναι κειμένου. Για το OpenAI, θα χρησιμοποιηθεί το [model] μέχρι να διορθωθεί.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Για το OpenAI, θα χρησιμοποιηθεί το [model] επειδή το ρυθμισμένο μοντέλο είναι παρωχημένο.';
+$lang['openai_gpt_model_invalid_override'] = 'Η παράκαμψη μοντέλου OpenAI είναι άκυρη ή κενή και έχει αγνοηθεί. Για το OpenAI, θα χρησιμοποιηθεί το [model].';

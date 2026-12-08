@@ -17,7 +17,7 @@ $lang["openai_gpt_title"] = 'Pagproseso ng metadata ng OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'Nagdaragdag ng metadata na nabuo sa pamamagitan ng pagpapasa ng umiiral na data o isang preview na imahe ng mapagkukunan sa OpenAI API (o katugma, tulad ng Ollama) gamit ang isang nako-customize na prompt. Sumangguni sa <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI documentation</a> para sa mas detalyadong impormasyon.';
 $lang["property-openai_gpt_prompt"] = 'AI Pagpoproseso ng Prompt';
 $lang["property-openai_gpt_input_field"] = 'Pag-input ng AI Processing';
-$lang["openai_gpt_model"] = 'OpenAI model na gagamitin (hal. \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI model na gagamitin (hal. \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Iproseso ang umiiral na mga larangan ng AI';
@@ -45,3 +45,8 @@ $lang['plugin-openai_gpt-desc'] = 'Awtomatikong pagproseso ng metadata at mga im
 
 $lang['openai_gpt_image_search'] = 'Gamitin ang advanced na OpenAI image search';
 $lang['openai_gpt_image_search_help'] = 'Kapag ang input ng AI processing ay ang preview na larawan, naghahanap ang OpenAI sa web para sa mga katugmang larawan. Ang mga tugmang ito ay nagbibigay ng konteksto na tumutulong upang mas tumpak na matukoy ang mga partikular na lugar, palatandaan, at produkto. Pinupunan ng offline na trabaho ang patlang na ito pagkatapos ng pag-upload, kaya hindi agad lalabas ang metadata. Nangangailangan ang pagproseso ng offline job queue at ang naka-iskedyul na worker nito.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Para sa OpenAI, gagamitin ang [model] dahil ang naka-configure na modelo ay blangko.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Ang naka-configure na OpenAI na modelo ay dapat na teksto. Para sa OpenAI, gagamitin ang [model] hanggang ito ay maitama.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Para sa OpenAI, gagamitin ang [model] dahil ang naka-configure na modelo ay lipas na.';
+$lang['openai_gpt_model_invalid_override'] = 'Ang override ng OpenAI na modelo ay hindi wasto o blangko at ito ay nilaktawan. Para sa OpenAI, gagamitin ang [model].';

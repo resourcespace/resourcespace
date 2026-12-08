@@ -23,24 +23,21 @@ if ($show_usergroups_dash) {
 }
 
 include "../../include/header.php";
+
+$links_trail = array(
+    array(
+        'title' => $lang["teamcentre"],
+        'href'  => $baseurl_short . "pages/team/team_home.php"
+    ),
+    array(
+        'title' => $show_usergroups_dash ? $lang['manage_user_group_dash_tiles'] . ' - ' . $user_groups[$selected_user_group] : $lang["manage_all_dash"],
+        'help'  => "user/manage-dash-tile"
+    )
+);
+render_admin_page_header($links_trail[1]['title'], $links_trail);
 ?>
-
-<div class="BasicsBox">
-    <h1><?php echo $show_usergroups_dash ? $lang['manage_user_group_dash_tiles'] . ' - ' . escape($user_groups[$selected_user_group]) : $lang["manage_all_dash"]; ?></h1>
-
+<div class="main-content">
     <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["teamcentre"],
-            'href'  => $baseurl_short . "pages/team/team_home.php"
-        ),
-        array(
-            'title' => $show_usergroups_dash ? $lang['manage_user_group_dash_tiles'] . ' - ' . $user_groups[$selected_user_group] : $lang["manage_all_dash"],
-            'help'  => "user/manage-dash-tile"
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
 
     $href = "{$baseurl_short}pages/team/team_dash_admin.php";
     if ($show_usergroups_dash) {

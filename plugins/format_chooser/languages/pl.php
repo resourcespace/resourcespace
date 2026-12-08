@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Ustawienia wtyczki wyboru formatu';
 
 $lang["format_chooser_blocked_inputs"] = '<p>Poniższych formatów nie obsługuje się do wprowadzania: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Poniższych formatów nie obsługuje się do wyjścia: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Proszę bezpośrednio edytować plik config.php, aby zmienić ustawienia profilu kolorów.';

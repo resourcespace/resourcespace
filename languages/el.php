@@ -2207,7 +2207,6 @@ $lang['report_average'] = 'Ημερήσιος μέσος όρος';
 $lang['report_maximum'] = 'Μέγιστο (Megisto)';
 $lang['report_name'] = 'Όνομα αναφοράς';
 $lang['report_please_enter_name'] = 'Παρακαλώ εισάγετε ένα όνομα αναφοράς για να αποθηκεύσετε αυτήν την αναφορά.';
-$lang['report_create_new'] = 'Δημιουργία νέας αναφοράς.';
 $lang['report_filter_to_collection'] = 'Συμπεριλάβετε μόνο τους πόρους που βρίσκονται εντός μιας συλλογής';
 $lang['report_all_resources'] = '(χωρίς φιλτράρισμα συλλογών)';
 $lang['report_no_matching_activity_types'] = 'Ο επιλεγμένος τύπος δραστηριότητας δεν ήταν κατάλληλος για το φιλτράρισμα συλλογής. Παρακαλώ επιλέξτε άλλο τύπο δραστηριότητας ή αποεπιλέξτε τη συλλογή.';
@@ -3712,7 +3711,6 @@ $lang["page-title_propose_changes_propose_changes"] = 'Προτείνετε Αλ
 
 $lang["search_notifications_watch_this_search"]='Παρακολουθήστε αυτήν την αναζήτηση';
 $lang["search_notifications_watched_searches"]='Παρακολουθούμενες αναζητήσεις';
-$lang["search_notifications_introtext"]='Χρησιμοποιήστε αυτήν τη σελίδα για να ελέγχετε τις αποθηκευμένες αναζητήσεις σας.<br /><br />Οι διαχειριστές μπορούν να ελέγχουν τις παρακολουθούμενες αναζητήσεις για όλους τους χρήστες.';
 $lang["search_notifications_no_watched_searches"]='Δε βρέθηκαν παρακολουθούμενες αναζητήσεις';
 $lang["search_notifications_show_for_all_users"]='Εμφάνιση των αναζητήσεων που έχουν πραγματοποιηθεί από όλους τους χρήστες';
 $lang["search_notifications_config_heading"]='Ρύθμιση ειδοποιήσεων αναζήτησης';
@@ -3959,3 +3957,52 @@ $lang['contact_sheet_force_watermarks'] = 'Χρήση προεπισκοπήσε
 $lang['contact_sheet_force_watermark_option'] = 'Επιτρέψτε στους χρήστες να επιλέξουν αν θέλουν να ζητήσουν προεπισκοπήσεις με υδατογράφημα';
 $lang['search_all_settings'] = 'Αναζήτηση σε όλες τις ρυθμίσεις';
 $lang['manage_workflow_states_and_actions'] = 'Διαχείριση καταστάσεων ροής εργασίας και ενεργειών';
+
+$lang['select_user_suggestion'] = 'Επιλέξτε έναν χρήστη από τις προτάσεις.';
+$lang['addresource-tooltip'] = 'Ξεκινήστε μια εγγραφή πόρου εισάγοντας τα μεταδεδομένα χωρίς να ανεβάσετε αρχείο.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Επιλέξτε αρχεία από τη συσκευή σας και ανεβάστε τα ως νέους πόρους.';
+$lang['replaceresourcebatch-tooltip'] = 'Ανεβάστε αρχεία αντικατάστασης για πολλούς υπάρχοντες πόρους ταυτόχρονα.';
+$lang['copyresource-tooltip'] = 'Εισάγετε ένα αναγνωριστικό πόρου για να δημιουργήσετε ένα αντίγραφο αυτής της εγγραφής.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Βρείτε συνεισφορές που έχουν ξεκινήσει οι χρήστες αλλά δεν έχουν υποβληθεί ακόμη.';
+$lang['viewuserpending-tooltip'] = 'Βρείτε υποβληθείσες συνεισφορές που περιμένουν έγκριση.';
+$lang['viewcontributedps-tooltip'] = 'Επιστρέψτε στα δικά σας προσχέδια για να τα ολοκληρώσετε πριν την υποβολή.';
+$lang['viewdeletedresources-tooltip'] = 'Βρείτε πόρους που έχουν μετακινηθεί στην κατάσταση διαγραφής.';
+$lang['viewduplicates-tooltip'] = 'Βρείτε πόρους των οποίων τα πρωτότυπα αρχεία έχουν ταιριαστά αθροίσματα ελέγχου.';
+$lang['viewuncollectedresources-tooltip'] = 'Βρείτε πόρους που δεν ανήκουν σε καμία συλλογή.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Βρείτε πόρους των οποίων τα πρωτότυπα αρχεία αποθηκεύονται εκτός του αποθηκευτικού χώρου αρχείων.';
+$lang['managearchiveresources-tooltip'] = 'Αναζητήστε στο αρχείο, προσθέστε μια εγγραφή ή ελέγξτε πόρους που αναμένουν αρχειοθέτηση.';
+$lang['managerelatedkeywords-tooltip'] = 'Συνδέστε σχετικούς όρους ώστε οι χρήστες να μπορούν να τους ανακαλύψουν κατά την αναζήτηση.';
+$lang['no_requests_to_display'] = 'Δεν υπάρχουν αιτήματα για εμφάνιση';
+$lang['new_job'] = 'Νέα εργασία';
+
+$lang['contribution_status-2_description'] = 'Βρείτε τις μεταφορτώσεις που μπορείτε να ολοκληρώσετε για υποβολή.';
+$lang['contribution_status-1_description'] = 'Ελέγξτε ποιες από τις υποβολές σας αναμένουν έλεγχο.';
+$lang['contribution_status0_description'] = 'Περιηγηθείτε στους πόρους που έχετε συνεισφέρει και είναι τώρα ενεργοί.';
+$lang['contribution_status1_description'] = 'Δείτε ποιες από τις συνεισφορές σας περιμένουν αρχειοθέτηση.';
+$lang['contribution_status2_description'] = 'Βρείτε τις συνεισφορές σας που έχουν μετακινηθεί στο αρχείο.';
+$lang['contribution_status3_description'] = 'Δείτε ποιες από τις συνεισφορές σας έχουν επισημανθεί ως διαγραμμένες.';
+$lang['contribution_status_description'] = 'Βρείτε τους πόρους που έχετε συνεισφέρει και βρίσκονται αυτή τη στιγμή στην κατάσταση "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'Περικοπή';
+$lang['transform_tool_rotate'] = 'Περιστροφή';
+$lang['transform_tool_flip_horizontal'] = 'Αναστροφή οριζόντια';
+$lang['transform_tool_flip_vertical'] = 'Αναστροφή κάθετα';
+$lang['transform_tool_adjustments'] = 'Ρυθμίσεις';
+
+$lang['contactsheetintrotext_no_preview'] = 'Επιλέξτε τις ρυθμίσεις για το φύλλο επαφών σας και στη συνέχεια επιλέξτε "Δημιουργία" για να κατεβάσετε το PDF.';
+$lang['search_notifications_introtext'] = 'Χρησιμοποιήστε αυτή τη σελίδα για να ελέγξετε τις αποθηκευμένες αναζητήσεις σας. Οι διαχειριστές μπορούν να ελέγχουν τις παρακολουθούμενες αναζητήσεις για όλους τους χρήστες.';
+
+$lang['plugins-confirm-uninstall'] = 'Είστε βέβαιοι ότι θέλετε να απεγκαταστήσετε το πρόσθετο %plugin;';
+
+$lang['new-item'] = 'Νέο';
+$lang['report_create_new'] = 'Δημιουργία νέας αναφοράς';
+
+$lang['message_open_failed'] = 'Αδυναμία ανοίγματος του μηνύματος. Παρακαλώ δοκιμάστε ξανά.';
+$lang['watched_search_most_recent'] = 'Πιο πρόσφατος πόρος';
+$lang['watched_search_recent'] = 'Πρόσφατοι %d πόροι';
+$lang['watched_search_map_area'] = 'Περιοχή χάρτη κοντά σε %s';
+$lang['watched_search_invalid_map_area'] = 'Μη έγκυρη περιοχή χάρτη';
+$lang['watched_search_select_area'] = 'Επιλέξτε μια νέα περιοχή χάρτη και αποθηκεύστε τις αλλαγές σας.';
+$lang['watched_search_view_map'] = 'Προβολή στο χάρτη';
+$lang['watched_search_edit_map'] = 'Επιλέξτε νέα περιοχή χάρτη';
+$lang['watched_search_more'] = '+%d ακόμη';
+$lang['watched_search_unavailable_filter'] = 'Μη διαθέσιμο φίλτρο';

@@ -17,7 +17,7 @@ $lang["openai_gpt_title"] = 'Xử lý siêu dữ liệu OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'Thêm siêu dữ liệu được tạo ra bằng cách chuyển dữ liệu hiện có hoặc hình ảnh xem trước tài nguyên đến API OpenAI (hoặc tương thích, như Ollama) với một lời nhắc có thể tùy chỉnh. Tham khảo <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>tài liệu OpenAI</a> để biết thông tin chi tiết hơn.';
 $lang["property-openai_gpt_prompt"] = 'Lời nhắc xử lý AI';
 $lang["property-openai_gpt_input_field"] = 'Xử lý đầu vào AI';
-$lang["openai_gpt_model"] = 'Mô hình OpenAI để sử dụng (ví dụ: \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'Mô hình OpenAI để sử dụng (ví dụ: \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Xử lý các trường AI hiện có';
@@ -45,3 +45,8 @@ $lang['plugin-openai_gpt-desc'] = 'Xử lý tự động siêu dữ liệu và h
 
 $lang['openai_gpt_image_search'] = 'Sử dụng tìm kiếm hình ảnh OpenAI nâng cao';
 $lang['openai_gpt_image_search_help'] = 'Khi đầu vào xử lý AI là hình ảnh xem trước, OpenAI tìm kiếm trên web các hình ảnh phù hợp. Những kết quả này cung cấp ngữ cảnh giúp xác định chính xác hơn các địa điểm, điểm mốc và sản phẩm cụ thể. Một công việc ngoại tuyến sẽ điền trường này sau khi tải lên, vì vậy siêu dữ liệu sẽ không xuất hiện ngay lập tức. Việc xử lý yêu cầu hàng đợi công việc ngoại tuyến và công nhân được lên lịch của nó.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Đối với OpenAI, sẽ sử dụng [model] vì mô hình được cấu hình đang để trống.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Mô hình OpenAI được cấu hình phải là văn bản. Đối với OpenAI, sẽ sử dụng [model] cho đến khi được sửa chữa.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Đối với OpenAI, sẽ sử dụng [model] vì mô hình được cấu hình đã lỗi thời.';
+$lang['openai_gpt_model_invalid_override'] = 'Ghi đè mô hình OpenAI không hợp lệ hoặc để trống và đã bị bỏ qua. Đối với OpenAI, sẽ sử dụng [model].';

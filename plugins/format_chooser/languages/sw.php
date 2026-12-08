@@ -21,3 +21,5 @@ $lang["format_chooser_blocked_inputs"] = '<p>Miundo ifuatayo haijaungwa mkono kw
 $lang["format_chooser_blocked_outputs"] = '<p>Miundo ifuatayo haijaungwa mkono kwa pato: %s</p>';
 $lang['plugin-format_chooser-title'] = 'Chagua Muundo';
 $lang['plugin-format_chooser-desc'] = 'Inakuwezesha kuchagua miundo tofauti wakati wa kupakua faili zinazozalishwa papo hapo.';
+
+$lang['format_chooser_profile_settings'] = 'Tafadhali rejea config.php moja kwa moja ili kubadilisha mipangilio ya wasifu wa rangi.';

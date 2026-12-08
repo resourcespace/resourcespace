@@ -28,34 +28,58 @@ if (getval("create","")!="")
 
 include __DIR__."/../../../include/header.php";
 
-?>
+$list_url = $baseurl_short . 'plugins/news/pages/news_edit.php';
+render_admin_page_header(
+    $lang['news_manage'],
+    [
+        ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'],
+        ['title' => $lang['news_manage']],
+    ],
+    static function () use ($lang, $findtext, $list_url): void {
+        ?>
+        <form method="post" id="SearchSystemPages" class="admin-header-search" action="<?php echo escape($list_url); ?>">
+            <?php generateFormToken('news_search'); ?>
+            <input type="text" role="searchbox" name="findtext" id="findtext" maxlength="100"
+                value="<?php echo escape($findtext); ?>" aria-label="<?php echo escape($lang['news_search']); ?>"
+                placeholder="<?php echo escape($lang['searchbytext']); ?>">
+            <input type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+            <?php if ($findtext !== '') { ?>
+                <input type="button" value="<?php echo escape($lang['clearbutton']); ?>"
+                    onclick="this.form.elements.findtext.value = ''; this.form.requestSubmit();">
+            <?php } ?>
+        </form>
+        <?php
+    },
+    $lang['news_intro']
+);
 
-<div class="BasicsBox"> 
-  <h1><?php echo escape($lang["news_manage"]); ?></h1>
-  <h2><?php echo escape($lang["news_intro"]); ?></h2>
- 
-<?php 
 $news=get_news("","",$findtext);
 
 # pager
 $per_page = $default_perpage_list;
 $results=count($news);
+$offset = clamp_list_offset((int) $offset, (int) $per_page, $results);
 $totalpages=ceil($results/$per_page);
 $curpage=floor($offset/$per_page)+1;
-$url="news_edit.php?findtext=".urlencode($findtext)."&offset=". $offset;
+$url = generateURL($list_url, ['findtext' => $findtext, 'offset' => $offset]);
 ?>
+<div class="main-content">
+    <p>
+        <a href="<?php echo escape(generateURL(
+            $baseurl_short . 'plugins/news/pages/news_content_edit.php',
+            ['ref' => 'new']
+        )); ?>">
+            <?php echo LINK_PLUS_CIRCLE . escape($lang['news_add']); ?>
+        </a>
+    </p>
 
-<div class="BasicsBox">
-    <form method="post">
-        <?php generateFormToken("news_add"); ?> 
-        <input name="create" type="submit" value="<?php echo escape($lang["news_add"]); ?>"/>
-    </form>
-</div>
-
+<?php if ($news === []) { ?>
+    <p><?php echo escape($lang['no_results_found']); ?></p>
+<?php } else { ?>
 <div class="TopInpageNav"><?php pager();    ?></div>
 
 
-<form method=post id="newsform">
+<form method="post" id="newsform" action="<?php echo escape($list_url); ?>">
     <?php generateFormToken("newsform"); ?>
 <input type=hidden name="delete" id="newsdelete" value="">
 
@@ -82,7 +106,10 @@ for ($n=$offset;(($n<count($news)) && ($n<($offset+$per_page)));$n++)
     
     <td>
     <div class="ListTools">
-        <a href="news_content_edit.php?ref=<?php echo $news[$n]["ref"]; ?>&backurl=<?php echo urlencode($url . "&offset=" . $offset . "&findtext=" . escape($findtext))?>"><?php echo LINK_CARET . $lang["action-edit"]; ?> </a>
+        <a href="<?php echo escape(generateURL(
+            $baseurl_short . 'plugins/news/pages/news_content_edit.php',
+            ['ref' => $news[$n]['ref'], 'offset' => $offset, 'findtext' => $findtext, 'backurl' => $url]
+        )); ?>"><?php echo LINK_CARET . escape($lang['action-edit']); ?></a>
         <a href="#" onclick="if (confirm('<?php echo escape($lang["confirm-deletion"]); ?>')) {document.getElementById('newsdelete').value='<?php echo $news[$n]["ref"]; ?>';document.getElementById('newsform').submit();} return false;"><?php echo LINK_CARET . $lang["action-delete"]; ?></a>
         </div>
     </td>
@@ -94,28 +121,9 @@ for ($n=$offset;(($n<count($news)) && ($n<($offset+$per_page)));$n++)
 </table>
 </div>
 <div class="BottomInpageNav"><?php pager(true); ?></div>
+</form>
+<?php } ?>
 </div>
-
-<div class="BasicsBox">
-    <form method="post">
-        <?php generateFormToken("news_search"); ?>
-        <div class="Question">
-            <label for="find"><?php echo escape($lang["news_search"]); ?><br/></label>
-            <div class="tickset">
-             <div class="Inline">           
-            <input type=text placeholder="<?php echo escape($lang['searchbytext']); ?>" name="findtext" id="findtext" value="<?php echo escape($findtext)?>" maxlength="100" class="shrtwidth" />
-            
-            <input type="button" value="<?php echo escape($lang['clearbutton']); ?>" onClick="$('findtext').value='';form.submit();" />
-            <input name="Submit" type="submit" value="&nbsp;&nbsp;<?php echo escape($lang["searchbutton"]); ?>&nbsp;&nbsp;" />
-             
-            </div>
-            </div>
-            <div class="clearerleft"> 
-            </div>
-        </div>
-    </form>
-</div>
-
 
 <?php
 

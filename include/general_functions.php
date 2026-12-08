@@ -443,8 +443,8 @@ function newlines($text)
 }
 
 /**
- * Returns a list of all available editable site text (content). If $find is specified
- * a search is performed across page, name and text fields.
+ * Find editable site text by page, name or text. Results keep the first match for
+ * each name in language and key order, with matching site overrides applied.
  *
  * @param  string $findpage
  * @param  string $findname
@@ -453,96 +453,69 @@ function newlines($text)
  */
 function get_all_site_text($findpage = "", $findname = "", $findtext = "")
 {
-    global $defaultlanguage,$languages,$applicationname,$storagedir,$homeanim_folder, $language;
+    global $defaultlanguage, $languages, $language, $lang, $plugins;
+    // Language packs can refer to these installation settings.
+    global $applicationname, $storagedir, $homeanim_folder;
 
     $findname = trim($findname);
     $findpage = trim($findpage);
     $findtext = trim($findtext);
 
-    $return = array();
-
-    // en should always be included as it is the fallback language of the system
-    $search_languages = array('en');
-
-    if ('en' == $language) {
-        $search_languages = array('en');
-    } else {
-        $search_languages = array($language, 'en');
+    $search_languages = $language === 'en' ? ['en'] : [$language, 'en'];
+    if ($findtext !== '') {
+        $search_languages += array_keys($languages);
     }
 
-    // When searching text, search all languages to pick up matches for languages other than the default. Add array so that default is first then we can skip adding duplicates.
-    if ('' != $findtext) {
-        $search_languages = $search_languages + array_keys($languages);
-    }
-
-        global $language, $lang; // Need to save these for later so we can revert after search
-        $languagesaved = $language;
-        $langsaved = $lang;
-
-    foreach ($search_languages as $search_language) {
-        # Reset $lang and include the appropriate file to search.
-        $lang = array();
-
-        # Include language file
-        $searchlangfile = __DIR__ . "/../languages/" . safe_file_name($search_language) . ".php";
-        if (file_exists($searchlangfile)) {
-            include $searchlangfile;
-        }
-        include __DIR__ . "/../languages/" . safe_file_name($search_language) . ".php";
-
-        # Include plugin languages in reverse order as per boot.php
-        global $plugins;
-        $language = $search_language;
-        for ($n = count($plugins) - 1; $n >= 0; $n--) {
-            if (!isset($plugins[$n])) {
-                continue;
+    // The list displays the first matching row for each name, in language and key order.
+    $rows = [];
+    $saved_language = $language;
+    $saved_lang = $lang;
+    $language_plugins = array_reverse($plugins);
+    try {
+        foreach ($search_languages as $search_language) {
+            $lang = [];
+            $langfile = __DIR__ . '/../languages/' . safe_file_name($search_language) . '.php';
+            if (is_file($langfile)) {
+                include $langfile;
             }
-            register_plugin_language($plugins[$n]);
-        }
-
-        # Find language strings.
-        ksort($lang);
-        foreach ($lang as $key => $text) {
-            $pagename = "";
-            $s = explode("__", $key);
-            if (count($s) > 1) {
-                $pagename = $s[0];
-                $key = $s[1];
+            $language = $search_language;
+            foreach ($language_plugins as $plugin) {
+                register_plugin_language($plugin);
             }
 
-            if (
-                !is_array($text) # Do not support overrides for array values (used for months)... complex UI needed and very unlikely to need overrides.
-                &&
-                ($findname == "" || stripos($key, $findname) !== false)
-                &&
-                ($findpage == "" || stripos($pagename, $findpage) !== false)
-                &&
-                ($findtext == "" || stripos($text, $findtext) !== false)
-            ) {
-                $testrow = array();
-                $testrow["page"] = $pagename;
-                $testrow["name"] = $key;
-                $testrow["text"] = $text;
-                $testrow["language"] = $defaultlanguage;
-                $testrow["group"] = "";
-                // Make sure this isn't already set for default/another language
-                if (!in_array($testrow, $return)) {
-                    $row["page"] = $pagename;
-                    $row["name"] = $key;
-                    $row["text"] = $text;
-                    $row["language"] = $search_language;
-                    $row["group"] = "";
-                    $return[] = $row;
+            // Sort just the matches so unrelated entries do not add work to a narrow search.
+            $matches = [];
+            foreach ($lang as $key => $text) {
+                if (is_array($text) || ($findtext !== '' && stripos($text, $findtext) === false)) {
+                    continue;
+                }
+                $parts = explode('__', $key, 3);
+                $page = isset($parts[1]) ? $parts[0] : '';
+                $name = $parts[1] ?? $key;
+                if (
+                    !isset($rows[$name])
+                    && ($findname === '' || stripos($name, $findname) !== false)
+                    && ($findpage === '' || stripos($page, $findpage) !== false)
+                ) {
+                    $matches[$key] = [
+                        'page' => $page,
+                        'name' => $name,
+                        'text' => $text,
+                        'language' => $search_language,
+                        'group' => '',
+                    ];
                 }
             }
+            ksort($matches);
+            foreach ($matches as $match) {
+                $rows[$match['name']] ??= $match;
+            }
         }
+    } finally {
+        $language = $saved_language;
+        $lang = $saved_lang;
     }
 
-        // Need to revert to saved values
-        $language = $languagesaved;
-        $lang = $langsaved;
-
-        # If searching, also search overridden text in site_text and return that also.
     if ($findtext != "" || $findpage != "" || $findname != "") {
         if ($findtext != "") {
             $search = "text LIKE ? HAVING language = ? OR language = ? ORDER BY (CASE WHEN language = ? THEN 3 WHEN language = ? THEN 2 ELSE 1 END)";
@@ -562,40 +535,25 @@ function get_all_site_text($findpage = "", $findname = "", $findtext = "")
         $site_text = ps_query("select `page`, `name`, `text`, ref, `language`, specific_to_group, custom from site_text where $search", $search_param);
 
         foreach ($site_text as $text) {
-            $row["page"] = $text["page"];
-            $row["name"] = $text["name"];
-            $row["text"] = $text["text"];
-            $row["language"] = $text["language"];
-            $row["group"] = $text["specific_to_group"];
-            // Make sure we dont'include the default if we have overwritten
-            $customisedtext = false;
-            for ($n = 0; $n < count($return); $n++) {
-                if ($row["page"] == $return[$n]["page"] && $row["name"] == $return[$n]["name"] && $row["language"] == $return[$n]["language"] && $row["group"] == $return[$n]["group"]) {
-                    $customisedtext = true;
-                    $return[$n] = $row;
-                }
-            }
-            if (!$customisedtext) {
-                $return[] = $row;
+            $name = $text['name'];
+            $first = $rows[$name] ?? null;
+            if (
+                $first === null
+                || ($first['page'] === $text['page']
+                    && $first['language'] === $text['language']
+                    && $first['group'] == $text['specific_to_group'])
+            ) {
+                $rows[$name] = [
+                    'page' => $text['page'],
+                    'name' => $name,
+                    'text' => $text['text'],
+                    'language' => $text['language'],
+                    'group' => $text['specific_to_group'],
+                ];
             }
         }
     }
-
-    // Clean returned array so it contains unique records by name
-    $unique_returned_records = array();
-    $existing_lang_names     = array();
-    $i                       = 0;
-
-    foreach ($return as $returned_record) {
-        if (!in_array($returned_record['name'], $existing_lang_names)) {
-            $existing_lang_names[$i]     = $returned_record['name'];
-            $unique_returned_records[$i] = $returned_record;
-        }
-
-        $i++;
-    }
-    // Reverse again so that the default language appears first in results
-    return array_values($unique_returned_records);
+    return array_values($rows);
 }
 
 /**
@@ -1612,6 +1570,23 @@ function rs_quoted_printable_encode_subject($string, $encoding = 'UTF-8')
     }
 
     return '=?' . $encoding . '?q?' . $result . '?=';
+}
+
+/**
+ * Keep a requested result offset within the available pages after filtering or removing records.
+ *
+ * @param int $offset Requested row offset.
+ * @param int $per_page Number of results per page.
+ * @param int $result_count Total number of matching results.
+ * @return int The requested offset, or the start of the last available page.
+ */
+function clamp_list_offset(int $offset, int $per_page, int $result_count): int
+{
+    if ($per_page < 1 || $result_count < 1) {
+        return 0;
+    }
+
+    return $offset < $result_count ? max(0, $offset) : intdiv($result_count - 1, $per_page) * $per_page;
 }
 
 /**
@@ -5256,6 +5231,12 @@ function get_system_status(bool $basic = false)
     $return['results']['download_bandwidth_last_30_days_gb'] = [
         'status' => 'OK',
         'total' => round(daily_stat_past_month_by_activity('Downloaded KB') / (1024 * 1024), 3)
+    ];
+
+    // Return resources uploaded in the last 30 days
+    $return['results']['uploads_last_30_days'] = [
+        'status' => 'OK',
+        'total' => daily_stat_past_month_by_activity('Resource upload'),
     ];
 
     // Return file extensions with counts

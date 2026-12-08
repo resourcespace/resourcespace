@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'CSV-Benutzerimport';
 $lang["plugin-csv_user_import-desc"] = 'Ermöglicht das Importieren einer Benutzergruppe basierend auf einer vorformatierten CSV-Datei';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Benutzerimport';
+
+$lang['csv_user_import_repeated_identity'] = 'Zeile [line] wiederholt [column] aus Zeile [first].';

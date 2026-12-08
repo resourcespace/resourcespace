@@ -12,167 +12,120 @@ if (!checkperm("t")) {
 }
 
 include "../../include/header.php";
+
+render_admin_page_header($lang['manageresources'], [
+    ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'],
+    ['title' => $lang['manageresources']],
+], description: $lang['manageresources-tooltip']);
 ?>
-
-<div class="BasicsBox"> 
-    <h1><?php echo escape($lang["manageresources"]); ?></h1>
-
-    <div class="VerticalNav">
-        <ul>
-            <?php
-            // Check if user can create resources
-            if (checkperm("c")) {
-                // Test if Add Single Resource is allowed.
-                if ($upload_methods['single_upload']) {
-                    ?>
-                    <li>
-                        <i aria-hidden="true" class="icon-file"></i>&nbsp;
-                        <a href="<?php echo $baseurl_short?>pages/edit.php?ref=-<?php echo $userref?>&amp;noupload=true&amp;recordonly=true" onClick="return CentralSpaceLoad(this,true);">
-                            <?php echo escape($lang["addresource"]); ?>
-                        </a>
-                    </li>
-                    <?php
-                }
-
-                if ($upload_methods['in_browser_upload']) {
-                    // Test if Add Resource Batch - In Browser is allowed.
-                    $url = ($upload_then_edit) ? "upload_batch.php" : "edit.php?ref=-$userref&amp;uploader=batch";
-                    ?>
-                    <li>
-                        <i aria-hidden="true" class="icon-upload"></i>&nbsp;
-                        <a href="<?php echo $baseurl_short?>pages/<?php echo $url?>" onClick="return CentralSpaceLoad(this,true);">
-                            <?php echo escape($lang["addresourcebatchbrowser"]); ?>
-                        </a>
-                    </li>
-                    <?php
-                }
-
-                $no_exif = '';
-                if (!$metadata_read_default) {
-                    $no_exif = '&no_exif=yes';
-                }
-                ?>
-
-                <li>
-                    <i aria-hidden="true" class="icon-files"></i>&nbsp;
-                    <a href="<?php echo $baseurl_short?>pages/upload_replace_batch.php" onClick="return CentralSpaceLoad(this,true);">
-                        <?php echo escape($lang["replaceresourcebatch"]); ?>
-                    </a>
-                </li>    
-
-                <li>
-                    <i aria-hidden="true" class="icon-copy"></i>&nbsp;
-                    <a href="<?php echo $baseurl_short?>pages/team/team_copy.php" onClick="return CentralSpaceLoad(this,true);">
-                        <?php echo escape($lang["copyresource"]); ?>
-                    </a>
-                </li>
-
-                <?php if (checkperm("e-2")) { ?>
-                    <li>
-                        <i aria-hidden="true" class="icon-user-round-plus"></i>&nbsp;
-                        <a href="<?php echo $baseurl_short?>pages/search.php?search=&archive=-2&resetrestypes=true" onClick="return CentralSpaceLoad(this,true);">
-                            <?php echo escape($lang["viewuserpendingsubmission"]); ?>
-                        </a>
-                    </li>
-                    <?php
-                }
-
-                if (checkperm("e-1")) { ?>
-                    <li>
-                        <i aria-hidden="true" class="icon-user-round-plus"></i>&nbsp;
-                        <a href="<?php echo $baseurl_short?>pages/search.php?search=&archive=-1&resetrestypes=true" onClick="return CentralSpaceLoad(this,true);">
-                            <?php echo escape($lang["viewuserpending"]); ?>
-                        </a>
-                    </li>
-                    <?php
-                }
-
-                if (checkperm("e-2")) { ?>
-                    <li>
-                        <i aria-hidden="true" class="icon-user-round-plus"></i>&nbsp;
-                        <a href="<?php echo $baseurl_short?>pages/search.php?search=!contributions<?php echo $userref?>&archive=-2&resetrestypes=true" onClick="return CentralSpaceLoad(this,true);">
-                            <?php echo escape($lang["viewcontributedps"]); ?>
-                        </a>
-                    </li>
-                    <?php
-                }
-
-                # If deleting resources is configured AND the deletion state is '3' (deleted) AND the user has permission to edit resources in this state, then show a link to list deleted resources.
-                if (isset($resource_deletion_state) && $resource_deletion_state == 3 && checkperm("e3")) { ?>
-                    <li>
-                        <i aria-hidden="true" class="icon-trash-2"></i>&nbsp;
-                        <a href="<?php echo $baseurl_short?>pages/search.php?search=&archive=3&resetrestypes=true" onClick="return CentralSpaceLoad(this,true);">
-                            <?php echo escape($lang["viewdeletedresources"]); ?>
-                        </a>
-                    </li>
-                    <?php
-                }
-
-                if ($file_checksums) {
-                    // File checksums must be enabled for duplicate searching to work
-                    // also, rememember that it only works for resources that have a checksum
-                    // so if you're using offline generation of checksum hashes, make sure they have been updated
-                    // before running this search.
-                    ?>
-                    <li>
-                        <i aria-hidden="true" class="icon-files"></i>&nbsp;
-                        <a href="<?php echo $baseurl_short?>pages/search.php?search=<?php echo urlencode("!duplicates")?>" onClick="return CentralSpaceLoad(this,true);">
-                            <?php echo escape($lang["viewduplicates"]); ?>
-                        </a>
-                    </li>
-                    <?php
-                } ?>
-
-                <li>
-                    <i aria-hidden="true" class="icon-funnel"></i>&nbsp;
-                    <a href="<?php echo $baseurl_short?>pages/search.php?search=<?php echo urlencode("!unused")?>" onClick="return CentralSpaceLoad(this,true);">
-                        <?php echo escape($lang["viewuncollectedresources"]); ?>
-                    </a>
-                </li>
-
-                <?php if (checkperm('a')) { ?>
-                    <li>
-                        <i aria-hidden="true" class="icon-file-question-mark"></i>&nbsp;
-                        <a href="<?php echo $baseurl_short?>pages/search.php?search=!noningested" onClick="return CentralSpaceLoad(this,true);" title="<?php echo escape($lang["team_resource_non_ingested_search"]); ?>">
-                            <?php echo escape($lang["team_resource_non_ingested_search"]); ?>
-                        </a>
-                    </li><?php
-                } ?>
-
-                <li>
-                    <i aria-hidden="true" class="icon-triangle-alert"></i>&nbsp;
-                    <a href="<?php echo $baseurl_short?>pages/search.php?search=!integrityfail" onClick="return CentralSpaceLoad(this,true);" title="<?php echo escape($lang["team_resource_integrity_fail_info"]); ?>">
-                        <?php echo escape($lang["team_resource_integrity_fail"]); ?>
-                    </a>
-                </li>
-
-                <?php if (checkperm("i")) { ?>
-                    <li>
-                        <i aria-hidden="true" class="icon-archive"></i>&nbsp;
-                        <a href="<?php echo $baseurl?>/pages/team/team_archive.php" onClick="return CentralSpaceLoad(this,true);">
-                            <?php echo escape($lang["managearchiveresources"]); ?>
-                        </a>
-                    </li>
-                    <?php
-                }
-
-                // Check if user can manage keywords and fields
-                if (checkperm("k")) { ?>
-                    <li>
-                        <i aria-hidden="true" class="icon-link"></i>&nbsp;
-                        <a href="<?php echo $baseurl_short?>pages/team/team_related_keywords.php" onClick="return CentralSpaceLoad(this,true);">
-                            <?php echo escape($lang["managerelatedkeywords"]); ?>
-                        </a>
-                    </li>
-                    <?php
-                }
+<div class="main-content">
+    <ul class="admin-page-link-grid">
+        <?php
+        if (checkperm('c')) {
+            $pages = $baseurl_short . 'pages/';
+            if ($upload_methods['single_upload']) {
+                render_admin_page_link(
+                    generateURL($pages . 'edit.php', ['ref' => -$userref, 'noupload' => 'true', 'recordonly' => 'true']),
+                    'icon-file',
+                    $lang['addresource'],
+                    $lang['addresource-tooltip']
+                );
             }
-        hook("menuitem");
+            if ($upload_methods['in_browser_upload']) {
+                $upload_url = $upload_then_edit
+                    ? $pages . 'upload_batch.php'
+                    : generateURL($pages . 'edit.php', ['ref' => -$userref, 'uploader' => 'batch']);
+                render_admin_page_link(
+                    $upload_url, 'icon-upload',
+                    $lang['addresourcebatchbrowser'],
+                    $lang['addresourcebatchbrowser-tooltip']
+                );
+            }
+            render_admin_page_link(
+                $pages . 'upload_replace_batch.php', 'icon-files',
+                $lang['replaceresourcebatch'],
+                $lang['replaceresourcebatch-tooltip']
+            );
+            render_admin_page_link(
+                $pages . 'team/team_copy.php', 'icon-copy',
+                $lang['copyresource'],
+                $lang['copyresource-tooltip']
+            );
+
+            $search = $pages . 'search.php';
+            $pending = ['search' => '', 'archive' => -2, 'resetrestypes' => 'true'];
+            if (checkperm('e-2')) {
+                render_admin_page_link(
+                    generateURL($search, $pending), 'icon-user-round-plus',
+                    $lang['viewuserpendingsubmission'],
+                    $lang['viewuserpendingsubmission-tooltip']
+                );
+            }
+            if (checkperm('e-1')) {
+                render_admin_page_link(
+                    generateURL($search, $pending, ['archive' => -1]), 'icon-user-round-plus',
+                    $lang['viewuserpending'],
+                    $lang['viewuserpending-tooltip']
+                );
+            }
+            if (checkperm('e-2')) {
+                render_admin_page_link(
+                    generateURL($search, $pending, ['search' => '!contributions' . $userref]), 'icon-user-round-plus',
+                    $lang['viewcontributedps'],
+                    $lang['viewcontributedps-tooltip']
+                );
+            }
+            if (isset($resource_deletion_state) && $resource_deletion_state == 3 && checkperm('e3')) {
+                render_admin_page_link(
+                    generateURL($search, $pending, ['archive' => 3]), 'icon-trash-2',
+                    $lang['viewdeletedresources'],
+                    $lang['viewdeletedresources-tooltip']
+                );
+            }
+            if ($file_checksums) {
+                render_admin_page_link(
+                    generateURL($search, ['search' => '!duplicates']), 'icon-files',
+                    $lang['viewduplicates'],
+                    $lang['viewduplicates-tooltip']
+                );
+            }
+            render_admin_page_link(
+                generateURL($search, ['search' => '!unused']), 'icon-funnel',
+                $lang['viewuncollectedresources'],
+                $lang['viewuncollectedresources-tooltip']
+            );
+            if (checkperm('a')) {
+                render_admin_page_link(
+                    generateURL($search, ['search' => '!noningested']), 'icon-file-question-mark',
+                    $lang['team_resource_non_ingested_search'],
+                    $lang['team_resource_non_ingested_search-tooltip']
+                );
+            }
+            render_admin_page_link(
+                generateURL($search, ['search' => '!integrityfail']),
+                'icon-triangle-alert',
+                $lang['team_resource_integrity_fail'],
+                $lang['team_resource_integrity_fail_info']
+            );
+            if (checkperm('i')) {
+                render_admin_page_link(
+                    $pages . 'team/team_archive.php', 'icon-archive',
+                    $lang['managearchiveresources'],
+                    $lang['managearchiveresources-tooltip']
+                );
+            }
+            if (checkperm('k')) {
+                render_admin_page_link(
+                    $pages . 'team/team_related_keywords.php', 'icon-link',
+                    $lang['managerelatedkeywords'],
+                    $lang['managerelatedkeywords-tooltip']
+                );
+            }
+        }
+        hook('menuitem');
         ?>
-        </ul>
-    </div>
+    </ul>
 </div>
 
 <?php
 include "../../include/footer.php";
-?>

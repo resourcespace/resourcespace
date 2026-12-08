@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Ayarlar Format Seçici Eklentisi';
 
 $lang["format_chooser_blocked_inputs"] = '<p>Aşağıdaki formatlar giriş için desteklenmiyor: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Aşağıdaki formatlar çıktı için desteklenmiyor: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Renk profili ayarlarını değiştirmek için lütfen doğrudan config.php dosyasına bakınız.';

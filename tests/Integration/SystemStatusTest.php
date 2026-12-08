@@ -39,3 +39,30 @@ it('reports cron that has not run recently', function () use (&$fixtures): void 
     expect($cron['status'])->toBe('FAIL')
         ->and($cron['severity'])->toBe(SEVERITY_WARNING);
 });
+
+it('totals recorded uploads for today and the preceding 29 days', function () use (&$fixtures): void {
+    $group = $fixtures->group('Upload statistics ' . generateRandomTestID(12), 's,g');
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM daily_stat WHERE usergroup = ?', ['i', $group]));
+    $initial = get_system_status()['results']['uploads_last_30_days']['total'];
+    $today = new DateTimeImmutable('today');
+    $activities = [
+        ['Resource upload', $today, 2],
+        ['Resource upload', $today->modify('-29 days'), 3],
+        ['Resource upload', $today->modify('-30 days'), 7],
+        ['Resource upload', $today->modify('+1 day'), 13],
+        ['Resource download', $today, 11],
+    ];
+    
+    foreach ($activities as [$activity, $date, $count]) {
+        ps_query(
+            'INSERT INTO daily_stat (year, month, day, usergroup, activity_type, count) VALUES (?, ?, ?, ?, ?, ?)',
+            [
+                'i', $date->format('Y'), 'i', $date->format('n'), 'i', $date->format('j'),
+                'i', $group, 's', $activity, 'i', $count,
+            ]
+        );
+    }
+
+    expect(get_system_status()['results']['uploads_last_30_days'])->toBe(['status' => 'OK', 'total' => $initial + 5])
+        ->and(get_system_status(true))->toBe(['status' => 'OK']);
+});

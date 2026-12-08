@@ -11,15 +11,19 @@ $offline_archive_fieldshort=ps_value("SELECT name AS value FROM resource_type_fi
 
 
 include '../../../include/header.php';
+
+render_admin_page_header($lang['offline_archive_view_completed'], [
+    ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'],
+    ['title' => $lang['offline_archive_administer_archive'], 'href' => $baseurl_short . 'plugins/offline_archive/pages/administer_archive.php'],
+    ['title' => $lang['offline_archive_view_completed']],
+]);
 ?>
-<div class='BasicsBox'>
+<div class="main-content">
 
-<div>
-    <a href="<?php echo $baseurl ?>/plugins/offline_archive/pages/administer_archive.php" onClick="return CentralSpaceLoad(this,true);" ><?php echo LINK_CARET . escape($lang["offline_archive_administer_archive"]) ?></a>
-</div>
 
-<p><h1><?php echo escape($lang["offline_archive_view_completed"]) ?></h1><p>
-
+<?php if ($completedarchives === []) { ?>
+    <p><?php echo escape($lang['no_results_found']); ?></p>
+<?php } else { ?>
 <div class="Listview">
     <table id="offline_archive_table" class="ListviewStyle offline_archive_table">
         <tr class="ListviewTitleStyle">
@@ -42,6 +46,7 @@ include '../../../include/header.php';
         ?>
     </table>
 </div>
+<?php } ?>
 </div>
 <?php
 include '../../../include/footer.php';

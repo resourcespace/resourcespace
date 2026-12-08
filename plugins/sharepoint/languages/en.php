@@ -1,0 +1,124 @@
+<?php
+
+$lang['sharepoint_title'] = 'Microsoft SharePoint';
+$lang['sharepoint_intro'] = 'Import files from SharePoint Online or publish approved ResourceSpace assets'
+    . ' to a document library.';
+$lang['sharepoint_connection'] = 'Microsoft 365 connection';
+$lang['sharepoint_tenant_id'] = 'Microsoft Entra tenant ID';
+$lang['sharepoint_client_id'] = 'Application (client) ID';
+$lang['sharepoint_service_user'] = 'ResourceSpace service user';
+$lang['sharepoint_no_service_user'] = 'Select a service user';
+$lang['sharepoint_client_secret'] = 'Application (client) secret';
+$lang['sharepoint_secret_guidance'] = 'Leave blank to keep the saved secret. Enter a new value to replace it.';
+$lang['sharepoint_secret_saved'] = 'A client secret is saved.';
+$lang['sharepoint_secret_missing'] = 'No client secret is saved.';
+$lang['sharepoint_secret_clear'] = 'Clear the saved client secret';
+$lang['sharepoint_secret_override'] = 'This server is using the RS_SHAREPOINT_CLIENT_SECRET override.';
+$lang['sharepoint_secret_invalid'] = 'Enter a valid client secret, or leave the field blank to clear it.';
+$lang['sharepoint_invalid_app_ids'] = 'Enter valid Microsoft Entra tenant and application IDs.';
+$lang['sharepoint_open_connection'] = 'Test connection and browse SharePoint';
+$lang['sharepoint_open_import'] = 'Import from SharePoint';
+$lang['sharepoint_open_publish'] = 'Publish to SharePoint';
+$lang['sharepoint_open_activity'] = 'Synchronisation activity';
+$lang['sharepoint_test'] = 'Test connection';
+$lang['sharepoint_connected'] = 'Microsoft Entra accepted the application credentials.';
+$lang['sharepoint_browse'] = 'Browse site';
+$lang['sharepoint_site_url'] = 'SharePoint site URL or site ID';
+$lang['sharepoint_libraries'] = 'Document libraries';
+$lang['sharepoint_folders'] = 'Folder preview';
+$lang['sharepoint_select_import'] = 'Create import rule for this folder';
+$lang['sharepoint_select_publish'] = 'Create publishing rule for this folder';
+$lang['sharepoint_more'] = 'Next page';
+$lang['sharepoint_preview_help'] = 'Open a folder to browse its contents. Creating a rule opens an editable draft.';
+$lang['sharepoint_new'] = 'New rule';
+$lang['sharepoint_edit'] = 'Edit rule';
+$lang['sharepoint_name'] = 'Rule name';
+$lang['sharepoint_enabled'] = 'Enabled';
+$lang['sharepoint_site_id'] = 'Site ID';
+$lang['sharepoint_drive_id'] = 'Document library (drive ID)';
+$lang['sharepoint_folder_id'] = 'Folder ID (root for the whole library)';
+$lang['sharepoint_interval_minutes'] = 'Synchronisation interval in minutes';
+$lang['sharepoint_resource_type'] = 'Destination resource type';
+$lang['sharepoint_initial_state'] = 'Initial workflow state';
+$lang['sharepoint_collection'] = 'Collection';
+$lang['sharepoint_import_collection'] = 'Destination collection';
+$lang['sharepoint_no_collection'] = 'No destination collection';
+$lang['sharepoint_source'] = 'Publishing source';
+$lang['sharepoint_source_all'] = 'All eligible resources';
+$lang['sharepoint_filter'] = 'Filter';
+$lang['sharepoint_select_filter'] = 'Select a filter';
+$lang['sharepoint_manage_filters'] = 'Manage ResourceSpace filters';
+$lang['sharepoint_filter_unavailable'] = 'The publishing filter or its conditions are unavailable. Review the rule.';
+$lang['sharepoint_defaults'] = 'Initial field values (JSON, for example {"8":"Photograph"})';
+$lang['sharepoint_columns'] = 'Mapped columns (JSON, for example {"Title":8})';
+$lang['sharepoint_include_subfolders'] = 'Include subfolders';
+$lang['sharepoint_update_existing'] = 'Update previously imported files';
+$lang['sharepoint_removal_state'] = 'When source files are removed';
+$lang['sharepoint_saved_search'] = 'Saved search reference in the collection (0 for the collection itself)';
+$lang['sharepoint_rendition'] = 'File to publish';
+$lang['sharepoint_original'] = 'Original file';
+$lang['sharepoint_removed'] = 'When a resource leaves the source';
+$lang['sharepoint_ineligible'] = 'When a resource is archived, deleted, restricted or expired';
+$lang['sharepoint_remove'] = 'Remove the managed SharePoint copy';
+$lang['sharepoint_retain'] = 'Retain the existing copy';
+$lang['sharepoint_immutable'] = 'The rule location and direction are fixed. Create a new rule to use another location.';
+$lang['sharepoint_overlap'] = 'Import and publishing rules must use separate document libraries.';
+$lang['sharepoint_invalid'] = 'Check the rule name, interval, metadata fields and resource settings.';
+$lang['sharepoint_invalid_mapping'] = 'Enter a JSON object with valid field references and internal column names.';
+$lang['sharepoint_invalid_location'] = 'Select a valid SharePoint site, document library and folder accessible to this'
+    . ' application.';
+$lang['sharepoint_identity'] = 'Configure an approved, unexpired ResourceSpace synchronisation account.';
+$lang['sharepoint_admin_advisory'] = 'Synchronisation will run with this account’s elevated ResourceSpace access.'
+    . ' A dedicated account with limited permissions is recommended for production.';
+$lang['sharepoint_worker_error'] = 'Synchronisation failed. Check the rule settings, permissions and file'
+    . ' availability.';
+$lang['sharepoint_busy'] = 'This rule is busy. Please try again when its current batch finishes.';
+$lang['sharepoint_disabled'] = 'Enable this rule before requesting synchronisation.';
+$lang['sharepoint_no_rules'] = 'There are no synchronisation rules to display.';
+$lang['sharepoint_no_activity'] = 'There is no synchronisation activity to display.';
+$lang['sharepoint_last_success'] = 'Last successful synchronisation';
+$lang['sharepoint_last_attempt'] = 'Last attempt';
+$lang['sharepoint_next_run'] = 'Next scheduled';
+$lang['sharepoint_assets'] = 'Mapped assets';
+$lang['sharepoint_status'] = 'Status';
+$lang['sharepoint_run'] = 'Queue synchronisation';
+$lang['sharepoint_cron_help'] = 'ResourceSpace cron processes queued rules. Check this page after cron runs.';
+$lang['sharepoint_rebuild'] = 'Rebuild checkpoint';
+$lang['sharepoint_enable'] = 'Enable';
+$lang['sharepoint_disable'] = 'Disable';
+$lang['sharepoint_delete'] = 'Delete rule';
+$lang['sharepoint_confirm_delete'] = 'Delete this rule and its tracking information? Existing files in both systems'
+    . ' will be kept.';
+$lang['sharepoint_save'] = 'Save rule';
+$lang['sharepoint_actions'] = 'Actions';
+$lang['sharepoint_rule_help'] = 'Choose a location using the SharePoint browser or enter its identifiers below.'
+    . ' Due rules run when ResourceSpace cron runs.';
+$lang['sharepoint_event'] = 'Activity';
+$lang['sharepoint_time'] = 'Time';
+$lang['sharepoint_never'] = '–';
+$lang['sharepoint_idle'] = 'Idle';
+$lang['sharepoint_queued'] = 'Queued';
+$lang['sharepoint_complete'] = 'Complete';
+$lang['sharepoint_continuing'] = 'Continuing';
+$lang['sharepoint_error'] = 'Error';
+$lang['sharepoint_running'] = 'Running';
+$lang['sharepoint_test_delta'] = 'Test incremental import access';
+$lang['sharepoint_delta_ok'] = 'The application can read the delta feed for this library.';
+$lang['sharepoint_delta_failed'] = 'Microsoft Graph did not return a delta checkpoint for this library.';
+$lang['sharepoint_paused'] = 'Disabled';
+$lang['sharepoint_preview'] = 'Preview rule';
+$lang['sharepoint_preview_note'] = 'This sample covers up to 20 entries. File checks and content comparisons take'
+    . ' place during synchronisation.';
+$lang['sharepoint_preview_cli'] = 'Set the ResourceSpace PHP CLI path to preview rules in the browser, or use the'
+    . ' worker’s --preview option.';
+$lang['sharepoint_preview_failed'] = 'The preview could not finish. Check the service account and location, or run'
+    . ' the CLI preview for diagnostics.';
+$lang['sharepoint_source_unknown'] = 'The service account could not read the source collection or saved search.';
+$lang['sharepoint_effect_skip'] = 'Skip';
+$lang['sharepoint_effect_scan'] = 'Scan subfolder';
+$lang['sharepoint_effect_check'] = 'Check for changes';
+$lang['sharepoint_effect_import'] = 'Import candidate';
+$lang['sharepoint_effect_publish'] = 'Publish candidate';
+$lang['sharepoint_effect_remove'] = 'Remove managed copy';
+$lang['sharepoint_effect_retain'] = 'Retain managed copy';
+$lang['sharepoint_last_test'] = 'Last credential test';

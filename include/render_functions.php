@@ -1678,32 +1678,36 @@ function render_text_question($label, $input, $additionaltext="", $numeric=false
     }
     
 /**
-* render_split_text_question - Used to display a question with two inputs e.g. for a from/to range
-* 
-* @param string $label  Label of question
-* @param array  $inputs  Array of input names and labels(eg. array('pixelwidthmin'=>'From','pixelwidthmin'=>'To')
-* @param string $additionaltext (optional)  Text to to display after input
-* @param boolean $numeric                   Set to true to force numeric input
-*/
-function render_split_text_question($label, $inputs = array(), $additionaltext="", $numeric=false, $extra="", $currentvals=array())
-    {
+ * Render labelled lower and upper bounds with a shared unit.
+ *
+ * @param string $label Range title
+ * @param array $inputs Input names mapped to their labels
+ * @param string $additionaltext Unit displayed beside the range
+ * @param bool $numeric Use a numeric keyboard for whole-number bounds
+ * @param string $extra Trusted input attributes supplied by the caller
+ * @param array $currentvals Values keyed by input name
+ * @return void
+ */
+function render_split_text_question($label, $inputs = array(), $additionaltext = "", $numeric = false, $extra = "", $currentvals = array())
+{
+    $title_id = 'range-' . array_key_first($inputs);
     ?>
-    <div class="Question" id = "pixelwidth">
-        <label><?php echo $label; ?></label>
-        <div>
-        <?php
-        foreach ($inputs as $inputname=>$inputtext)
-            {
-            echo "<div class=\"SplitSearch\">" . $inputtext . "</div>\n";
-            echo "<input name=\"" . $inputname . "\" class=\"SplitSearch\" type=\"text\"". ($numeric?"numericinput":"") . "\" value=\"" . $currentvals[$inputname] . "\"" . $extra . " />\n";
-            }
-        echo $additionaltext;
-        ?>
+    <div class="Question" role="group" aria-labelledby="<?php echo escape($title_id); ?>">
+        <span id="<?php echo escape($title_id); ?>"><?php echo escape($label); ?></span>
+        <div class="search-range">
+            <?php foreach ($inputs as $name => $caption) { ?>
+                <label>
+                    <span><?php echo escape($caption); ?></span>
+                    <input type="text" name="<?php echo escape($name); ?>"
+                        <?php if ($numeric) { ?>inputmode="numeric"<?php } ?>
+                        value="<?php echo escape((string) ($currentvals[$name] ?? '')); ?>" <?php echo $extra; ?>>
+                </label>
+            <?php } ?>
+            <span><?php echo escape($additionaltext); ?></span>
         </div>
     </div>
-    <div class="clearerleft"> </div>
     <?php
-    }
+}
 
 /**
 * render_dropdown_question - Used to display a question with a dropdown selector
@@ -2785,6 +2789,217 @@ function render_date_range_field($name,$value,$forsearch=true,$autoupdate=false,
     }
 
 /**
+ * Display the site or group logo for the active appearance, following device changes live.
+ *
+ * @param string $alt Alternative text for the logo.
+ * @param string $class Optional image class used by the surrounding layout.
+ * @return void
+ */
+function render_header_logo(string $alt, string $class = ''): void
+{
+    global $linkedheaderimgsrc, $linkedheaderimgsrc_dark, $user_pref_appearance;
+
+    $device = $user_pref_appearance === 'device';
+    $src = sanitise_url(get_header_image(false, true, $device ? 'light' : ''));
+    $dark_src = $device ? sanitise_url(get_header_image(false, true, 'dark')) : $src;
+    if (trim($linkedheaderimgsrc) !== '' && trim($linkedheaderimgsrc_dark) === '') {
+        $class = trim($class . ' header-logo-dark-fallback');
+    }
+    ?>
+    <picture>
+        <?php if ($dark_src !== $src) { ?>
+            <source media="(prefers-color-scheme: dark)" srcset="<?php echo escape($dark_src); ?>">
+        <?php } ?>
+        <img src="<?php echo escape($src); ?>" class="<?php echo escape($class); ?>" alt="<?php echo escape($alt); ?>">
+    </picture>
+    <?php
+}
+
+/**
+ * Render the heading, optional page controls and breadcrumb trail for a page.
+ *
+ * @param string $title Translated page title
+ * @param array $breadcrumbs Links accepted by renderBreadcrumbs()
+ * @param callable|null $controls Renders the page's existing search or actions
+ * @param string|null $description Optional introductory text
+ * @param bool $formatted_description Allow site-text formatting and links in the introduction
+ * @param bool $formatted_title Allow permitted markup in plugin-supplied headings
+ * @return void
+ */
+function render_page_header(
+    string $title,
+    array $breadcrumbs = [],
+    ?callable $controls = null,
+    ?string $description = null,
+    bool $formatted_description = false,
+    bool $formatted_title = false
+): void {
+    ?>
+    <div class="page-title">
+        <div class="config-banner-content">
+            <div class="config-title-row">
+                <h1><?php echo $formatted_title
+                    ? strip_paragraph_tags(strip_tags_and_attributes($title, ['a'], ['href', 'target']))
+                    : escape($title); ?></h1>
+                <?php if ($controls !== null) { ?>
+                    <div class="admin-page-controls">
+                        <?php $controls(); ?>
+                    </div>
+                <?php } ?>
+            </div>
+            <?php if ($breadcrumbs !== []) {
+                renderBreadcrumbs($breadcrumbs);
+            }
+            if ($description !== null && $description !== '') { ?>
+                <p><?php echo $formatted_description
+                    ? strip_paragraph_tags(strip_tags_and_attributes($description, ['a'], ['href', 'target', 'rel']))
+                    : escape($description); ?></p>
+            <?php } ?>
+        </div>
+    </div>
+    <?php
+}
+
+/**
+ * Render a management page using the shared page header.
+ *
+ * @param string $title Translated page title
+ * @param array $breadcrumbs Links accepted by renderBreadcrumbs()
+ * @param callable|null $controls Renders the page's search or actions
+ * @param string|null $description Optional introductory text
+ * @param bool $formatted_description Preserve permitted markup and links in the introduction
+ * @return void
+ */
+function render_admin_page_header(
+    string $title,
+    array $breadcrumbs = [],
+    ?callable $controls = null,
+    ?string $description = null,
+    bool $formatted_description = false
+): void {
+    render_page_header($title, $breadcrumbs, $controls, $description, $formatted_description);
+}
+
+/**
+ * Render a User menu destination with a breadcrumb back to the account page.
+ *
+ * @param string $title Translated page title
+ * @param callable|null $controls Renders the page's search or actions
+ * @param string|null $description Optional introductory text
+ * @param string|null $help Optional Knowledge Base path for the current page
+ * @param array $parents Intermediate breadcrumb links between the account page and the current page
+ * @param bool $formatted_description Allow site-text formatting and links in the introduction
+ * @return void
+ */
+function render_user_page_header(
+    string $title,
+    ?callable $controls = null,
+    ?string $description = null,
+    ?string $help = null,
+    array $parents = [],
+    bool $formatted_description = false
+): void {
+    global $baseurl_short, $userfullname, $username;
+
+    render_page_header($title, [
+        ['title' => $userfullname ?: $username, 'href' => $baseurl_short . 'pages/user/user_home.php'],
+        ...$parents,
+        ['title' => $title, 'help' => $help],
+    ], $controls, $description, $formatted_description);
+}
+
+/**
+ * Render an autocomplete filter for a single user, submitting the selected user's reference.
+ *
+ * @param string $name Reference field name
+ * @param int $ref Currently selected user, or zero for all users
+ * @param string $label Translated filter label
+ * @return void
+ */
+function render_single_user_filter(string $name, int $ref, string $label): void
+{
+    global $baseurl_short, $lang;
+
+    $username = $ref > 0 ? (get_user($ref)['username'] ?? '') : '';
+    $source = generateURL($baseurl_short . 'pages/ajax/autocomplete_user.php', ['nogroups' => 1, 'getrefs' => 1]);
+    ?>
+    <label for="<?php echo escape($name . '-search'); ?>"><?php echo escape($label); ?></label>
+    <input type="text" id="<?php echo escape($name . '-search'); ?>" autocomplete="off"
+        placeholder="<?php echo escape($lang['searchusers']); ?>" value="<?php echo escape($username); ?>">
+    <input type="hidden" name="<?php echo escape($name); ?>" id="<?php echo escape($name); ?>"
+        value="<?php echo $username === '' ? '' : $ref; ?>">
+    <script>
+        jQuery(function () {
+            const search = document.getElementById(<?php echo encode_js_value($name . '-search'); ?>);
+            const ref = search.form.elements[<?php echo encode_js_value($name); ?>];
+            const selectUser = <?php echo encode_js_value($lang['select_user_suggestion']); ?>;
+            jQuery(search).on('input', function () {
+                ref.value = '';
+                this.setCustomValidity(this.value ? selectUser : '');
+            }).autocomplete({
+                source: <?php echo encode_js_value($source); ?>,
+                classes: {'ui-autocomplete': 'userselect'},
+                select: function (event, ui) {
+                    ref.value = ui.item.ref;
+                    search.setCustomValidity('');
+                }
+            });
+        });
+    </script>
+    <?php
+}
+
+/**
+ * Render a navigation card, or a compact link for the account dropdown.
+ *
+ * @param string $url Destination URL
+ * @param string $icon Icon class
+ * @param string $title Translated link text
+ * @param string $description Optional translated description
+ * @param array $options Optional compact layout, anchor id, item_id, item_class, pill class
+ *                       and navigation mode (central, modal or direct).
+ * @return void
+ */
+function render_admin_page_link(
+    string $url,
+    string $icon,
+    string $title,
+    string $description = '',
+    array $options = []
+): void {
+    $compact = $options['compact'] ?? false;
+    $onclick = match ($options['navigation'] ?? 'central') {
+        'direct' => null,
+        'modal' => 'return ModalLoad(this, true);',
+        default => 'return CentralSpaceLoad(this, true);',
+    };
+    ?>
+    <li
+        <?php if ($compact && $description !== '') { ?>title="<?php echo escape($description); ?>"<?php } ?>
+        <?php if (isset($options['item_id'])) { ?>id="<?php echo escape($options['item_id']); ?>"<?php } ?>
+        <?php if (isset($options['item_class'])) { ?>class="<?php echo escape($options['item_class']); ?>"<?php } ?>>
+        <a href="<?php echo escape($url); ?>"
+            <?php if (isset($options['id'])) { ?>id="<?php echo escape($options['id']); ?>"<?php } ?>
+            <?php if ($onclick !== null) { ?>onclick="<?php echo escape($onclick); ?>"<?php } ?>>
+            <?php if ($compact) { ?>
+                <i aria-hidden="true" class="<?php echo escape($icon); ?>"></i>
+                <?php echo escape($title); ?>
+            <?php } else { ?>
+                <span class="admin-page-link-icon"><i aria-hidden="true" class="<?php echo escape($icon); ?>"></i></span>
+                <span class="admin-page-link-title"><?php echo escape($title); ?></span>
+                <?php if ($description !== '') { ?>
+                    <span class="admin-page-link-description"><?php echo escape($description); ?></span>
+                <?php } ?>
+            <?php }
+            if (isset($options['pill'])) { ?>
+                <span class="<?php echo escape($options['pill']); ?> Pill"></span>
+            <?php } ?>
+        </a>
+    </li>
+    <?php
+}
+
+/**
 * Renders a full breadcrumbs trail.
 * 
 * @param array  $links     List of link "objects" that create the trail
@@ -3267,7 +3482,7 @@ function render_share_options($shareopts=array())
     $editgroup = $shareopts['editgroup'] ?? getval('editgroup', '');
 
     if (
-        $editexpiration === "" && $resource_share_expire_days_default > 0
+        ($editexpiration ?? '') === '' && $resource_share_expire_days_default > 0
         || $editexpiration != "" && date('Y-m-d', strtotime($editexpiration)) < date('Y-m-d',time())
         ) {
         $editexpiration = date('Y-m-d',time() + (60*60*24*$resource_share_expire_days_default));
@@ -5158,19 +5373,14 @@ function render_featured_collections(array $ctx, array $items)
             $fc_category_url = generateURL("{$baseurl_short}pages/collections_featured.php", $general_url_params, array("parent" => $fc["ref"]));
             $fc_category_has_children = (isset($fc["has_children"]) ? (bool) $fc["has_children"] : false);
 
-            $fc_category_has_resources = !empty(
-                get_featured_collection_categ_sub_fcs(
-                    $fc,
-                    array("all_fcs" => $all_fcs)
-                )
-            );
-
-
             $render_ctx["href"] = $fc_category_url;
             $render_ctx["tools"] = array();
 
-            if(checkPermission_dashmanage() && $fc_category_has_resources)
-                {
+            if (
+                trim($k) === ''
+                && checkPermission_dashmanage()
+                && !empty(get_featured_collection_categ_sub_fcs($fc, ['all_fcs' => $all_fcs]))
+            ) {
                 $render_ctx["tools"][] = array(
                     "href" => generateURL(
                         "{$baseurl_short}pages/dash_tile.php",
@@ -5187,7 +5397,7 @@ function render_featured_collections(array $ctx, array $items)
                     ),
                     "icon" => 'icon-layout-dashboard',
                     "text" => $lang["add_to_dash"]);
-                }
+            }
 
             $render_ctx["tools"][] = array(
                 "href" => generateURL("{$baseurl_short}pages/collection_share.php", array("ref" => $fc["ref"])),
@@ -5695,11 +5905,17 @@ function render_audio_download_link($resource, $ref, $k, $ffmpeg_audio_extension
  *       "modal"=>true,
  *       );
  * 
+ * @param string|null $empty_message Optional translated paragraph to show in place of an empty table.
  * @return void
  */
-function render_table($tabledata)
-    {
+function render_table($tabledata, ?string $empty_message = null)
+{
     global $list_display_array, $lang, $default_perpage_list;
+    if ($tabledata['data'] === [] && $empty_message !== null) {
+        echo '<p>' . escape($empty_message) . '</p>';
+        return;
+    }
+
     $modal = isset($tabledata["modal"]) && $tabledata["modal"];
     $alertcolumn = count(array_column($tabledata["data"],'alerticon')) > 0;
     if(isset($tabledata["pager"]))
@@ -5740,9 +5956,8 @@ function render_table($tabledata)
         echo "</div> <!-- End of InpageNavLeftBlock per page div -->";
         echo "<div class='TablePagerHolder'>";
         pager(false, true,$pageroptions);
-        echo "</div>";
+        echo "</div></div>";
         }
-    echo '</div>';
     echo "<div class='Listview " . (isset($tabledata["class"]) ? escape($tabledata["class"]) : "") . "'>\n";
     echo "<table border='0' cellspacing='0' cellpadding='0' class='ListviewStyle'>\n";
     echo "<tbody><tr class='ListviewTitleStyle'>\n";
@@ -5753,7 +5968,7 @@ function render_table($tabledata)
     foreach($tabledata["headers"] as $header=>$headerdetails)
         {
         echo "<th " . ($headerdetails["name"]==$lang["tools"] ? "class='ListTools'" : "") . (isset($headerdetails["width"]) ? ("style='width:" . escape($headerdetails["width"]) . "'") : "") . ">";
-        if($headerdetails["sortable"])
+        if (!empty($headerdetails["sortable"]))
             {
             $revsort = ($tabledata["sort"]=="ASC") ? "DESC" : "ASC";
             echo "<a href='" . generateURL($tabledata["defaulturl"],$tabledata["params"],array($tabledata["orderbyname"]=>$header,$tabledata["sortname"]=>($tabledata["orderby"] == $header ? $revsort : $tabledata["sort"]))) . "' onclick='return " . ($modal ? "Modal" : "CentralSpace") . "Load(this, true);'>" . escape($headerdetails["name"]);
@@ -5808,16 +6023,16 @@ function render_table($tabledata)
                         echo "<div class='ListTools'>";
                         foreach($rowdata["tools"] as $toolitem)
                             {
-                            echo "<a aria-hidden='true' href='" . escape($toolitem["url"]) . "' class=\"" . escape($toolitem['url:class'] ?? '') . "\" onclick='";
+                            echo "<a href='" . escape($toolitem["url"]) . "' class=\"" . escape($toolitem['url:class'] ?? '') . "\" onclick='";
                             if(isset($toolitem["onclick"]))
                                 {
                                 echo escape($toolitem["onclick"]);
                                 }
                             else
                                 {
-                                echo "return " . ($toolitem["modal"] ? "Modal" : "return CentralSpace") . "Load(this,true);";
+                                echo "return " . ($toolitem["modal"] ? "Modal" : "CentralSpace") . "Load(this,true);";
                                 }
-                            echo "' title='" . escape($toolitem["text"]) . "'><i class='" . escape($toolitem["icon"]) . "'></i>&nbsp;" . escape($toolitem["text"]) . "</a>";
+                            echo "' title='" . escape($toolitem["text"]) . "'><i aria-hidden='true' class='" . escape($toolitem["icon"]) . "'></i>&nbsp;" . escape($toolitem["text"]) . "</a>";
                             }
                         echo "</div>";
                         }

@@ -32,28 +32,34 @@ $sql .= " ORDER BY {$order_by}";
 $sizes = ps_query($sql, $params);
 ?>
 
-<div class="BasicsBox"> 
-    <h1><?php echo escape($lang["page-title_size_management"]); ?></h1>
-    <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["page-title_size_management"]
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
+<?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["page-title_size_management"],
+        'help' => 'systemadmin/manage_sizes',
+    )
+);
+render_admin_page_header($lang["page-title_size_management"], $links_trail, static function () use ($baseurl_short, $find, $lang): void {
     ?>
-    <p>
-        <?php
-        echo escape($lang['page-subtitle_size_management']);
-        render_help_link('systemadmin/manage_sizes');
-        ?>
-    </p>
+    <form class="admin-header-search" method="post" action="<?php echo escape($baseurl_short . 'pages/admin/admin_size_management.php'); ?>"
+        onsubmit="return CentralSpacePost(this, false);">
+        <?php generateFormToken('admin_size_management'); ?>
+        <input name="find" type="text" role="searchbox" value="<?php echo escape($find); ?>"
+            aria-label="<?php echo escape($lang['property-search_filter']); ?>">
+        <input name="save" type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+        <?php if ($find !== '') { ?>
+            <input name="buttonsave" type="button" value="<?php echo escape($lang['clearbutton']); ?>"
+                onclick="CentralSpaceLoad('admin_size_management.php', false);">
+        <?php } ?>
+    </form>
+    <?php
+}, $lang['page-subtitle_size_management']);
+?>
+<div class="main-content BasicsBox">
 
     <?php
     function addColumnHeader($orderName, $labelKey)
@@ -81,6 +87,9 @@ $sizes = ps_query($sql, $params);
     }
     ?>
 
+    <?php if ($sizes === []) { ?>
+        <p><?php echo escape($lang['no_results_found']); ?></p>
+    <?php } else { ?>
     <div class="Listview">
         <table class="ListviewStyle">
             <tr class="ListviewTitleStyle">
@@ -168,34 +177,12 @@ $sizes = ps_query($sql, $params);
             ?>
         </table>
     </div>
+    <?php } ?>
 </div><!-- end of BasicsBox -->
 
-<div class="BasicsBox">
-    <form method="post" action="<?php echo $baseurl_short?>pages/admin/admin_size_management.php" onSubmit="return CentralSpacePost(this,false);">
-        <?php generateFormToken("admin_size_management"); ?>
-        <div class="Question">
-            <label for="find"><?php echo escape($lang["property-search_filter"]); ?></label>
-            <input name="find" type="text" class="medwidth" value="<?php echo escape($find); ?>">
-            <input name="save" type="submit" value="<?php echo escape($lang["searchbutton"]); ?>">
-            <div class="clearerleft"></div>
-        </div>
 
-        <?php if ($find != "") { ?>
-            <div class="QuestionSubmit">
-                <input
-                    name="buttonsave"
-                    type="button"
-                    onclick="CentralSpaceLoad('admin_size_management.php',false);"
-                    value="<?php echo escape($lang["clearbutton"]); ?>"
-                >
-            </div>
-            <?php
-        }
-        ?>
-    </form>
-</div>
 
-<div class="BasicsBox">
+<div class="main-content BasicsBox">
     <form method="post" action="<?php echo $baseurl_short; ?>pages/admin/admin_size_management_edit.php" onSubmit="return CentralSpacePost(this,false);">
         <?php generateFormToken("admin_size_management_edit"); ?>
         <div class="Question">

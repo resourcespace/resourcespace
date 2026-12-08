@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'CSV-användarimport';
 $lang["plugin-csv_user_import-desc"] = 'Ger möjlighet att importera en batch av användare baserat på en förformaterad CSV-fil';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Användarimport';
+
+$lang['csv_user_import_repeated_identity'] = 'Rad [line] upprepar [column] från rad [first].';

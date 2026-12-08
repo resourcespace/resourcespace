@@ -544,22 +544,13 @@ else
 
 include "../../include/header.php";
 
-?>
-
-<div class="BasicsBox">
-<h1><?php echo escape($saveaction == "original" ? $lang['imagetoolstransformoriginal'] : $lang['imagetoolstransform']); ?></h1>
-
-<?php
-# slider, sound, controls
-
 if (strpos($return_to_url, "pages/admin/admin_manage_slideshow.php") !== false)
     {
     // Arrived from Manage slideshow page
     $links_trail = array(
         array(
             'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
+            'href'  => $baseurl_short . "pages/admin/admin_home.php"
         ),
         array(
             'title' => $lang["manage_slideshow"],
@@ -577,30 +568,22 @@ else
     );
     }
 
-$links_trail[] = array('title' => $saveaction == "original" ? $lang['imagetoolstransformoriginal'] : $lang['imagetoolstransform'],   
-    'help'  => "plugins/transform",
-    );
-
-renderBreadcrumbs($links_trail);
-
+$title = $saveaction === 'original' ? $lang['imagetoolstransformoriginal'] : $lang['imagetoolstransform'];
+$links_trail[] = ['title' => $title, 'help' => 'plugins/transform'];
+$blurb = $cropperestricted ? $lang['transformblurbrestricted']
+    : ($saveaction === 'original' ? $lang['transformblurb-original'] : $lang['transformblurb']);
 ?>
-<p><?php
-    if($cropperestricted) {
-        echo strip_tags_and_attributes($lang['transformblurbrestricted']);
-    } else {
-        $blurb = $saveaction == "original" ? $lang['transformblurb-original'] : $lang['transformblurb'];
-        echo strip_tags_and_attributes($blurb);
-    }?>
-</p>
-
-
-<div id="cropdiv">
-    <div id='cropimgdiv' onmouseover='unfocus_widths();' >
-        
-        <div id="crop_imgholder" style="width: <?php echo (int) $cropwidth; ?>px; height: <?php echo (int) $cropheight; ?>px;">
-            <img alt="" src="<?php echo $crop_pre_url . "&v=" . time(); ?>" id='cropimage' />
-        </div>
-    </div>
+<div class="transform-page">
+    <?php render_admin_page_header($title, $links_trail); ?>
+    <div class="main-content transform-editor">
+        <p class="transform-instructions"><?php echo strip_tags_and_attributes($blurb); ?></p>
+        <div id="cropdiv">
+            <div id="cropimgdiv"<?php if (!$cropperestricted) { ?> onmouseover="unfocus_widths();"<?php } ?>>
+                <div id="crop_imgholder" style="width: <?php echo (int) $cropwidth; ?>px;
+                    aspect-ratio: <?php echo (int) $cropwidth . ' / ' . (int) $cropheight; ?>;">
+                    <img alt="" src="<?php echo escape($crop_pre_url . '&v=' . time()); ?>" id="cropimage">
+                </div>
+            </div>
     <?php
         
     if(!$cropperestricted)
@@ -825,8 +808,16 @@ renderBreadcrumbs($links_trail);
                 }); 
             }
         
-        jQuery('#cropimage').on('load', function () {
-            jQuery('#crop_imgholder').width(this.naturalWidth).height(this.naturalHeight);
+        // jQuery UI fires remove before CentralSpace or the modal replaces this image.
+        jQuery('#cropimage').on('remove', function () {
+            if (cropper === this.cropper) {
+                cropper = null;
+            }
+            this.cropper?.destroy();
+        }).on('load', function () {
+            const holder = document.getElementById('crop_imgholder');
+            holder.style.width = this.naturalWidth + 'px';
+            holder.style.aspectRatio = this.naturalWidth + ' / ' + this.naturalHeight;
             CentralSpaceHideProcessing();
             if (restoreCrop) {
                 restoreCrop = false;
@@ -961,36 +952,36 @@ renderBreadcrumbs($links_trail);
     if('' === trim($manage_slideshow_action))
         {
         $imagetools[] = array(
-            "name"      => "Crop",
+            "name"      => $lang['transform_tool_crop'],
             "action"    => "toggleCropper();jQuery('.imagetools_actions').hide();jQuery('#croptools').show();jQuery('#imagetools_crop_actions').show();return false;",
             "icon"      => "icon-crop",
             );
         }
     $imagetools[] = array(
-        "name"      => "Reset",
+        "name"      => $lang['job_reset'],
         "action"    => "cropReload('reset');return false;",
         "icon"      => "icon-history",
         );
     if($cropper_rotation)
         {
         $imagetools[] = array(
-            "name"      => "Rotate",
+            "name"      => $lang['transform_tool_rotate'],
             "action"    => "cropReload('rotate');return false;",
             "icon"      => "icon-rotate-cw",
             );
         }
     $imagetools[] = array(
-        "name"      => "Flip horizontally",
+        "name"      => $lang['transform_tool_flip_horizontal'],
         "action"    => "cropReload('flipx');return false;",
         "icon"      => "icon-flip-horizontal",
         );
     $imagetools[] = array(
-        "name"      => "Flip vertically",
+        "name"      => $lang['transform_tool_flip_vertical'],
         "action"    => "cropReload('flipy');return false;",
         "icon"      => "icon-flip-vertical",
         );
     $imagetools[] = array(
-        "name"      => "Adjustments",
+        "name"      => $lang['transform_tool_adjustments'],
         "action"    => "jQuery('.imagetools_actions').hide();jQuery('#croptools').show();jQuery('#imagetools_corrections_actions').show();return false;",
         "icon"      => "icon-sliders-horizontal",
         );
@@ -999,47 +990,26 @@ renderBreadcrumbs($links_trail);
     
     ?>
     <div id="imagetool-toolbar">
-        <table style="margin:auto;">
-        <?php
-        foreach($imagetools as $imagetool)
-            {
-            ?>
-            <tr class="toolbar-icon">
-                <td>
-                    <a
-                        href="#"
-                        onclick="<?php echo escape($imagetool["action"]); ?>"
-                        title="<?php echo escape($imagetool["name"]); ?>">
-                        <span class="<?php echo escape($imagetool["icon"]); ?>"></span>
-                    </a>
-                </td>
-            </tr>
-            <?php
-            }
-            ?>            
-        </table>
+        <?php foreach ($imagetools as $imagetool) { ?>
+            <button type="button" class="toolbar-icon" onclick="<?php echo escape($imagetool['action']); ?>"
+                title="<?php echo escape($imagetool['name']); ?>" aria-label="<?php echo escape($imagetool['name']); ?>">
+                <i aria-hidden="true" class="<?php echo escape($imagetool['icon']); ?>"></i>
+            </button>
+        <?php } ?>
     </div>
-    <div>
-    <p>
-        <?php
-        # MP calculation
-        $mp=round(($origwidth*$origheight)/1000000,1);
-        if ($mp > 0){
-                $orig_mptext = "($mp  " . $lang["megapixel-short"] . ")";
-        } else {
-                $orig_mptext = '';
-        }
-        
-        echo escape($lang['originalsize']) . ": ";
-        echo escape($origwidth) . "x" . escape($origheight);
-        echo "&nbsp;" . escape($lang['pixels']) . " $orig_mptext";
-        ?>
+    <p class="transform-image-size">
+        <?php echo escape($lang['originalsize']); ?>
+        <?php echo (int) $origwidth; ?> &times; <?php echo (int) $origheight; ?> <?php echo escape($lang['pixels']); ?>
+        <?php $megapixels = round(($origwidth * $origheight) / 1000000, 1);
+        if ($megapixels > 0) { ?>
+            (<?php echo escape($megapixels . ' ' . $lang['megapixel-short']); ?>)
+        <?php } ?>
     </p>
-    </div>
-</div>
+        </div>
 
-
-<form name='imagetools_form' id="imagetools_form" method="POST" action="<?php echo $baseurl_short?>pages/transform/crop.php" onsubmit="return validate_transform(this);">
+        <form name="imagetools_form" id="imagetools_form" method="post"
+            action="<?php echo escape($baseurl_short . 'pages/transform/crop.php'); ?>"
+            onsubmit="return validate_transform(this);">
         <!-- Standard form inputs -->
         <input type='hidden' name='xcoord' id='xcoord' value='0' />
         <input type='hidden' name='ycoord' id='ycoord' value='0' />
@@ -1051,7 +1021,7 @@ renderBreadcrumbs($links_trail);
         <input type='hidden' name='lastHeightSetting' id='lastHeightSetting' value='' />
         <input type='hidden' name='origwidth' id='origwidth'  value='<?php echo $origwidth ?>' />
         <input type='hidden' name='origheight' id='origheight'  value='<?php echo $origheight ?>' />
-        <input type='hidden' name='tfactions' id='tfactions'  value='<?php echo $tfactions ?>' />
+        <input type='hidden' name='tfactions' id='tfactions'  value='<?php echo escape($tfactions); ?>' />
         <?php generateFormToken("imagetools_form"); ?>
 
     <div class="FloatingOptions">
@@ -1082,13 +1052,7 @@ renderBreadcrumbs($links_trail);
                     // if the system is configured to support a type selector for alt files, show it
                     if (isset($alt_types) && count($alt_types) > 1)
                         {
-                        echo "<tr><td style='text-align:right'>\n<label for='alt_type'>". escape($lang["alternatetype"]).":</label></td><td colspan='3'><select name='alt_type' id='alt_type'>";
-                        foreach($alt_types as $thealttype)
-                            {
-                            $thealttype = escape($thealttype);
-                            echo "\n   <option value='$thealttype' >$thealttype</option>";
-                            }
-                        echo "</select>\n</td></tr>";
+                        render_dropdown_question($lang['alternatetype'], 'alt_type', array_combine($alt_types, $alt_types));
                         }
                     else
                         {
@@ -1124,11 +1088,11 @@ renderBreadcrumbs($links_trail);
             <?php
             if($replace_resource_preserve_option && $replace_resource_preserve_default)
             {?>
-                        <input type='checkbox' name='keep_original' value="1" checked />
+                        <input type='checkbox' id='keep_original' name='keep_original' value="1" checked />
             <?php
             } else {
             ?>
-                        <input type='checkbox' name='keep_original' value="0" />
+                        <input type='checkbox' id='keep_original' name='keep_original' value="0" />
             <?php    
             }
             ?>
@@ -1166,7 +1130,7 @@ renderBreadcrumbs($links_trail);
 
         </div>
 
-        <div id="croptools" class="toolbox" style="display:none;">
+        <div id="croptools" style="display:none;">
         <!-- Crop actions -->
         <div class="imagetools_actions" id="imagetools_crop_actions" style="display:none;">
             
@@ -1184,7 +1148,7 @@ renderBreadcrumbs($links_trail);
             </div>
 
             <div class="Question">
-                <label for="preset"><?php echo escape($lang["transform_preset_sizes"]); ?></label>
+                <label for="size_preset_select"><?php echo escape($lang["transform_preset_sizes"]); ?></label>
                 <select class="stdwidth" onchange="setCropperSize(this.value);" id="size_preset_select">
                     <option value=""><?php echo escape($lang["select"]); ?></option>
                     <?php
@@ -1223,7 +1187,7 @@ renderBreadcrumbs($links_trail);
                 {?>
                 <div class="Question">
                     <label for="quality"><?php echo escape($lang['property-quality']); ?></label>
-                    <select name='quality'  class="stdwidth" >
+                    <select name='quality' id='quality' class="stdwidth" >
                     <?php 
                     foreach ($image_quality_presets as $image_quality_preset) 
                         {
@@ -1249,7 +1213,7 @@ renderBreadcrumbs($links_trail);
                 {?>
                 <div class="Question">
                     <label for="resolution"><?php echo strip_tags_and_attributes($lang['cropper_resolution_select']); ?></label>
-                    <select name='resolution' class="stdwidth" >
+                    <select name='resolution' id='resolution' class="stdwidth" >
                     <option value='' selected></option>
                     <?php 
                     foreach ($cropper_resolutions as $cropper_resolution)
@@ -1269,15 +1233,10 @@ renderBreadcrumbs($links_trail);
             </div>
         </div>
     </div>
-
-             
-</form>
-
+            </div>
+        </form>
+    </div>
 </div>
 
-<?php  
-
-    
+<?php
 include "../../include/footer.php";
-
-

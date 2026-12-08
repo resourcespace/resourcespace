@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'OpenAI/Ollama Metadatenverarbeitung';
 $lang["openai_gpt_intro"] = 'Fügt Metadaten hinzu, die durch das Übergeben vorhandener Daten oder eines Vorschauimages einer Ressource an die OpenAI API (oder kompatible, wie Ollama) mit einem anpassbaren Prompt generiert werden. Weitere Informationen finden Sie in der <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI-Dokumentation</a>.';
 $lang["property-openai_gpt_prompt"] = 'AI-Verarbeitungsaufforderung';
 $lang["property-openai_gpt_input_field"] = 'KI-Verarbeitung Eingabe';
-$lang["openai_gpt_model"] = 'OpenAI-Modell zur Verwendung (z.B. \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI-Modell zur Verwendung (z.B. \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Quelle';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Verarbeiten Sie vorhandene KI-Felder';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Ollama-Endpunkt zur Verwendung (z.B. http://[IP]:114
 
 $lang['openai_gpt_image_search'] = 'Verwenden Sie die erweiterte OpenAI-Bildsuche';
 $lang['openai_gpt_image_search_help'] = 'Wenn die KI-Verarbeitungseingabe das Vorschaubild ist, durchsucht OpenAI das Web nach passenden Bildern. Diese Übereinstimmungen liefern Kontext, der hilft, bestimmte Orte, Sehenswürdigkeiten und Produkte genauer zu identifizieren. Ein Offline-Job füllt dieses Feld nach dem Hochladen aus, sodass die Metadaten nicht sofort angezeigt werden. Die Verarbeitung erfordert die Offline-Job-Warteschlange und deren geplanten Arbeiter.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Für OpenAI wird [model] verwendet, da das konfigurierte Modell leer ist.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Das konfigurierte OpenAI-Modell muss ein Textmodell sein. Für OpenAI wird [model] verwendet, bis es korrigiert wird.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Für OpenAI wird [model] verwendet, da das konfigurierte Modell veraltet ist.';
+$lang['openai_gpt_model_invalid_override'] = 'Die OpenAI-Modellüberschreibung ist ungültig oder leer und wurde ignoriert. Für OpenAI wird [model] verwendet.';

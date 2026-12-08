@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 
 $fixtures = null;
@@ -68,6 +69,35 @@ it('searches only resources in the featured collection categories available to a
         $GLOBALS['userpermissions'] = ['s', 'f*', ...$permissions];
         $results = do_search(NODE_TOKEN_PREFIX . $node);
         expect(array_column((array) $results, 'ref'))->toEqualCanonicalizing($expected);
+    }
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'enable_themes' => true]);
+    $groups = [
+        ['all', 'j*', true, true],
+        ['selected', "j{$category}", false, true],
+        ['exception', "j*,-j{$subcategory}", true, false],
+    ];
+    setup_user(get_user($owner));
+    foreach ($groups as [$role, $permissions, $sees_other, $sees_child]) {
+        $group = $fixtures->group($role . $id, 's,g,f*,' . $permissions);
+        $headers = $server->signInFixtureUser($fixtures->user('browser' . $role . $id, $group));
+        foreach (
+            [
+            [0, ['Mountains ' . $id => true, 'Seasons ' . $id => $sees_other]],
+            [$category, ['Cuillin ' . $id => $sees_child]],
+            ] as [$parent, $titles]
+        ) {
+            $page = $server->request('/pages/collections_featured.php?parent=' . $parent, headers: $headers);
+            expect($page['status'])->toBe(200);
+            $document = new DOMDocument();
+            $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+            foreach ($titles as $title => $visible) {
+                $count = (new DOMXPath($document))->query('//a[.//h2[normalize-space(.)="' . $title . '"]]');
+                expect($count->length > 0)->toBe($visible, $role . ' / ' . $title);
+            }
+        }
     }
 });
 

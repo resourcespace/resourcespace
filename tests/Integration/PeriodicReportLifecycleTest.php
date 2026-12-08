@@ -7,7 +7,7 @@ use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures(['userpermissions']);
+    $fixtures = new IntegrationFixtures(['userpermissions', 'rs_test_mail_outbox', 'use_error_exception']);
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
@@ -140,4 +140,118 @@ it('finds the permitted report’s resource thumbnails and applies the requested
         ->and($find($usable, '2'))->toBe([$document]);
     $GLOBALS['userpermissions'] = array_values(array_diff($GLOBALS['userpermissions'], ['t']));
     expect($find($usable))->toBeEmpty();
+});
+
+it('runs reports for each selected period and delivers the scheduled report to its selected groups', function () use (
+    &$fixtures,
+): void {
+    require_once RESOURCESPACE_BASE_PATH . '/include/reporting_functions.php';
+    $id = generateRandomTestID(12);
+    $groups = [
+        $fixtures->group('Report operators ' . $id, 's,t,m'),
+        $fixtures->group('Editorial ' . $id, 's'),
+        $fixtures->group('Archive ' . $id, 's'),
+    ];
+    $emails = [];
+    foreach (['owner', 'unselected', 'editor', 'archivist'] as $index => $role) {
+        $username = $role . $id;
+        $recipient = $fixtures->user($username, $groups[max(0, $index - 1)]);
+        $emails[$role] = $username . '@example.invalid';
+        expect(save_user($recipient, ['fullname' => $role, 'approved' => 1, 'email' => $emails[$role]]))->toBeTrue();
+        if ($role === 'owner') {
+            $owner = $recipient;
+        }
+    }
+    $today = new DateTimeImmutable('today');
+    $resources = [];
+    foreach ([1, 4, 10, 50, 200, 500] as $age) {
+        $ref = $fixtures->resource(1, 0);
+        $resources[] = $ref;
+        ps_query('UPDATE resource SET creation_date = ? WHERE ref = ?', [
+            's', $today->modify("-{$age} days")->format('Y-m-d'), 'i', $ref,
+        ]);
+    }
+    $name = 'Dated assets ' . $id;
+    $query = 'SELECT ref AS Asset FROM resource WHERE ref IN (' . implode(',', $resources) . ')'
+        . " AND DATE(creation_date) BETWEEN DATE('[from-y]-[from-m]-[from-d]') AND DATE('[to-y]-[to-m]-[to-d]') ORDER BY ref";
+    ps_query('INSERT INTO report (name, query) VALUES (?, ?)', ['s', $name, 's', $query]);
+    $report = sql_insert_id();
+    $fixtures->onCleanup(static function () use ($report): void {
+        ps_query('DELETE FROM report_periodic_emails WHERE report = ?', ['i', $report]);
+        ps_query('DELETE FROM report WHERE ref = ?', ['i', $report]);
+    });
+    $outbox = tempnam(sys_get_temp_dir(), 'rs-report-');
+    expect($outbox)->not->toBeFalse();
+    $fixtures->onCleanup(static fn () => unlink($outbox));
+    $GLOBALS['rs_test_mail_outbox'] = $outbox;
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'session_autologout' => false, 'reporting_periods_default' => [7, 30, 100, 365],
+        'rs_test_mail_outbox' => $outbox,
+    ]);
+    $headers = $server->signInFixtureUser($owner);
+    $path = '/pages/team/team_report.php';
+    $page = $server->request($path, headers: $headers);
+    $document = new DOMDocument();
+    $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $fields = LocalTestServer::hiddenFields($page['body'], '//form[.//select[@name="period"]]');
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier'])
+        ->and($xpath->query("//select[@name='report']/option[@value='{$report}']")->length)->toBe(1);
+    $date_inputs = [];
+    foreach (['from' => 10, 'to' => 4] as $prefix => $age) {
+        $date = $today->modify("-{$age} days");
+        foreach (['y' => 'Y', 'm' => 'm', 'd' => 'd'] as $part => $format) {
+            $date_inputs[$prefix . '-' . $part] = $date->format($format);
+        }
+    }
+    foreach (
+        [
+        [7, [], array_slice($resources, 0, 2)], [30, [], array_slice($resources, 0, 3)],
+        [100, [], array_slice($resources, 0, 4)], [365, [], array_slice($resources, 0, 5)],
+        [0, ['period_days' => '2'], [$resources[0]]], [-1, $date_inputs, [$resources[1], $resources[2]]],
+        ] as [$period, $inputs, $expected]
+    ) {
+        expect($xpath->query("//select[@name='period']/option[@value='{$period}']")->length)->toBe(1);
+        $results = $server->request($path, $fields + $inputs + ['report' => $report, 'save' => 'yes', 'period' => $period], $headers);
+        expect($results['status'])->toBe(200);
+        $table = new DOMDocument();
+        $table->loadHTML($results['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $actual = [];
+        foreach ((new DOMXPath($table))->query('//table[@class="InfoTable"]//tr[not(td/strong)]/td') as $cell) {
+            $actual[] = (int) $cell->textContent;
+        }
+        expect($actual)->toBe($expected, 'Report period ' . $period);
+    }
+
+    foreach (array_slice($groups, 1) as $group) {
+        expect($xpath->query("//select[@name='user_group_selection[]']/option[@value='{$group}']")->length)->toBe(1);
+    }
+    $request = $server->request($path, $fields + [
+        'report' => $report, 'period' => '7', 'createemail' => 'yes', 'email_days' => '7',
+        'report_receiver' => 'specific_user_groups', 'user_group_selection' => array_slice($groups, 1),
+    ], $headers);
+    expect($request['body'])->toContain(escape($GLOBALS['lang']['newemailreportcreated']));
+    $schedule = ps_query('SELECT ref, user_groups, last_sent FROM report_periodic_emails WHERE report = ?', ['i', $report]);
+    expect($schedule)->toHaveCount(1)
+        ->and($schedule[0]['user_groups'])->toBe(implode(',', array_slice($groups, 1)))
+        ->and($schedule[0]['last_sent'])->toBeNull();
+
+    // The cron job normally starts in a fresh process after the account details have been saved.
+    unset($GLOBALS['udata_cache'][$owner]);
+    require RESOURCESPACE_BASE_PATH . '/batch/cron_jobs/004_send_periodic_reports.php';
+    expect(ps_value('SELECT last_sent AS value FROM report_periodic_emails WHERE ref = ?', ['i', $schedule[0]['ref']], null))
+        ->not->toBeNull();
+    require RESOURCESPACE_BASE_PATH . '/batch/cron_jobs/004_send_periodic_reports.php';
+    $addresses = [];
+    foreach (file($outbox, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        $message = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
+        if (str_starts_with($message['subject'], $name)) {
+            $addresses[] = $message['email'];
+            expect($message['message'])->toContain('<td>' . $resources[0] . '</td>', '<td>' . $resources[1] . '</td>')
+                ->not->toContain('<td>' . $resources[2] . '</td>');
+        }
+    }
+    expect($addresses)->toEqualCanonicalizing([$emails['owner'], $emails['editor'], $emails['archivist']]);
 });

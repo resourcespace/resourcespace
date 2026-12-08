@@ -2282,7 +2282,6 @@ $lang['report_average'] = 'Gemiddelde per dag';
 $lang['report_maximum'] = 'Maximum';
 $lang['report_name'] = 'Rapportnaam';
 $lang['report_please_enter_name'] = 'Voer alstublieft een rapportnaam in om dit rapport op te slaan.';
-$lang['report_create_new'] = 'Nieuw rapport aanmaken.';
 $lang['report_filter_to_collection'] = 'Alleen bronnen binnen een collectie opnemen';
 $lang['report_all_resources'] = 'Geen collectiefiltering';
 $lang['report_no_matching_activity_types'] = 'Het geselecteerde activiteitstype was niet geschikt voor collectiefiltering. Kies alstublieft een ander activiteitstype of deselecteer de collectie.';
@@ -3687,7 +3686,6 @@ $lang["page-title_propose_changes_propose_changes"] = 'Wijzigingen Voorstellen';
 
 $lang["search_notifications_watch_this_search"]='Bekijk deze zoekopdracht';
 $lang["search_notifications_watched_searches"]='Bekeken zoekopdrachten';
-$lang["search_notifications_introtext"]='Gebruik deze pagina om uw opgeslagen zoekopdrachten te beheren.<br /><br />Beheerders kunnen bekeken zoekopdrachten voor alle gebruikers beheren.';
 $lang["search_notifications_no_watched_searches"]='Geen gevolgde zoekopdrachten gevonden';
 $lang["search_notifications_show_for_all_users"]='Toon bekeken zoekopdrachten voor alle gebruikers';
 $lang["search_notifications_config_heading"]='Instellen van zoekmeldingen';
@@ -3936,3 +3934,52 @@ $lang['contact_sheet_force_watermarks'] = 'Gebruik standaard watermerk previews 
 $lang['contact_sheet_force_watermark_option'] = 'Laat gebruikers kiezen of ze watermerk previews willen aanvragen';
 $lang['search_all_settings'] = 'Zoek alle instellingen';
 $lang['manage_workflow_states_and_actions'] = 'Beheer workflowstatussen en acties';
+
+$lang['select_user_suggestion'] = 'Selecteer een gebruiker uit de suggesties.';
+$lang['addresource-tooltip'] = 'Begin een resource-record door de metadata in te voeren zonder een bestand te uploaden.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Kies bestanden van uw apparaat en upload ze als nieuwe bronnen.';
+$lang['replaceresourcebatch-tooltip'] = 'Upload vervangende bestanden voor meerdere bestaande bronnen tegelijk.';
+$lang['copyresource-tooltip'] = 'Voer een resource-ID in om een kopie van dat record te maken.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Vind bijdragen die gebruikers zijn begonnen maar nog niet hebben ingediend.';
+$lang['viewuserpending-tooltip'] = 'Vind ingediende bijdragen die wachten op beoordeling.';
+$lang['viewcontributedps-tooltip'] = 'Ga terug naar uw eigen concepten om deze af te ronden voordat u ze indient.';
+$lang['viewdeletedresources-tooltip'] = 'Vind bronnen die naar de verwijderde status zijn verplaatst.';
+$lang['viewduplicates-tooltip'] = 'Vind bronnen waarvan de originele bestanden overeenkomende checksums hebben.';
+$lang['viewuncollectedresources-tooltip'] = 'Vind bronnen die niet tot een collectie behoren.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Vind bronnen waarvan de originele bestanden buiten de filestore zijn opgeslagen.';
+$lang['managearchiveresources-tooltip'] = 'Doorzoek het archief, voeg een record toe of bekijk bronnen die wachten op archivering.';
+$lang['managerelatedkeywords-tooltip'] = 'Koppel gerelateerde termen zodat gebruikers ze kunnen ontdekken tijdens het zoeken.';
+$lang['no_requests_to_display'] = 'Er zijn geen verzoeken om weer te geven';
+$lang['new_job'] = 'Nieuwe taak';
+
+$lang['contribution_status-2_description'] = 'Vind uploads die je kunt afronden voor inzending.';
+$lang['contribution_status-1_description'] = 'Controleer welke van je inzendingen wachten op beoordeling.';
+$lang['contribution_status0_description'] = 'Blader door de bronnen die je hebt bijgedragen en die nu actief zijn.';
+$lang['contribution_status1_description'] = 'Bekijk welke van je bijdragen wachten om gearchiveerd te worden.';
+$lang['contribution_status2_description'] = 'Vind je bijdragen die naar het archief zijn verplaatst.';
+$lang['contribution_status3_description'] = 'Bekijk welke van je bijdragen als verwijderd zijn gemarkeerd.';
+$lang['contribution_status_description'] = 'Vind de bronnen die je hebt bijgedragen en die zich momenteel in de staat "%workflow_state_name" bevinden.';
+$lang['transform_tool_crop'] = 'Bijsnijden';
+$lang['transform_tool_rotate'] = 'Draaien';
+$lang['transform_tool_flip_horizontal'] = 'Horizontaal spiegelen';
+$lang['transform_tool_flip_vertical'] = 'Verticaal spiegelen';
+$lang['transform_tool_adjustments'] = 'Aanpassingen';
+
+$lang['contactsheetintrotext_no_preview'] = 'Kies de instellingen voor uw contactblad en selecteer vervolgens "Aanmaken" om de PDF te downloaden.';
+$lang['search_notifications_introtext'] = 'Gebruik deze pagina om uw opgeslagen zoekopdrachten te beheren. Beheerders kunnen de bekeken zoekopdrachten voor alle gebruikers beheren.';
+
+$lang['plugins-confirm-uninstall'] = 'Weet u zeker dat u de %plugin plug-in wilt verwijderen?';
+
+$lang['new-item'] = 'Nieuw';
+$lang['report_create_new'] = 'Nieuw rapport aanmaken';
+
+$lang['message_open_failed'] = 'Kan het bericht niet openen. Probeer het opnieuw.';
+$lang['watched_search_most_recent'] = 'Meest recente bron';
+$lang['watched_search_recent'] = 'Recente %d bronnen';
+$lang['watched_search_map_area'] = 'Kaartgebied nabij %s';
+$lang['watched_search_invalid_map_area'] = 'Ongeldig kaartgebied';
+$lang['watched_search_select_area'] = 'Selecteer een nieuw kaartgebied en sla vervolgens uw wijzigingen op.';
+$lang['watched_search_view_map'] = 'Bekijk op kaart';
+$lang['watched_search_edit_map'] = 'Selecteer een nieuw kaartgebied';
+$lang['watched_search_more'] = '+%d meer';
+$lang['watched_search_unavailable_filter'] = 'Filter niet beschikbaar';

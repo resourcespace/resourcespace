@@ -5,7 +5,6 @@ ResourceSpace.Modules.Header = (() => {
     let stickyHeaderLastScrollTop = 0;
     const updateCssHeaderVarsObserver = new ResizeObserver(updateCssHeaderVars);
     let updateCssHeaderVarsInProgress = false;
-    let adminMenuLastSectionTrigger = null;
     const isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 
     function init() {
@@ -18,15 +17,9 @@ ResourceSpace.Modules.Header = (() => {
         // For mobile devices, make only the header search be "sticky"
         const mq_mobile = ResourceSpace.media.max('tablet');
         mq_mobile.addEventListener('change', makeStickyHeader);
-        mq_mobile.addEventListener('change', handleAdminMenuViewportChange);
-        document.getElementById('menu-overlay')?.addEventListener('click', closeAdminMenu);
+        bindAdminMenu();
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeAdminMenu();
-                closeSearchPanel(true);
-                return;
-            }
-            trapAdminMenuFocus(e);
+            if (e.key === 'Escape') closeSearchPanel(true);
         });
         makeStickyHeader(mq_mobile);
 
@@ -51,75 +44,9 @@ ResourceSpace.Modules.Header = (() => {
 
         header.addEventListener('click', (e) => {
 
-            const adminMenuToggle = e.target.closest('#admin-menu-toggle');
-            const adminMenuClose = e.target.closest('#admin-menu-close');
             const background = e.target.matches('#search-panel-background');
-            const adminMenuSectionTitle = e.target.closest('.admin-menu-section-title');
-            const adminMenuBack = e.target.closest('#admin-menu-back');
-            const adminMenuSectionTrigger = e.target.closest('.admin-menu-section-trigger');
-
-            if (adminMenuSectionTitle) {
-                e.preventDefault();
-                CentralSpaceLoad(adminMenuSectionTitle, true);
-                return;
-            }
-
-            if (adminMenuSectionTrigger) {
-                e.preventDefault();
-
-                const section = adminMenuSectionTrigger.closest('.admin-menu-section');
-
-                adminMenuLastSectionTrigger = adminMenuSectionTrigger;
-
-                const sectionLabel = document.getElementById('admin-menu-section-label');
-                if (sectionLabel) {
-                    sectionLabel.textContent = adminMenuSectionTrigger.getAttribute('aria-label');
-                    sectionLabel.hidden = false;
-                }
-
-                document
-                    .querySelectorAll('#admin-menu-content .admin-menu-section')
-                    .forEach((item) => {
-                        item.classList.remove('admin-menu-section-active');
-                    });
-
-                section.classList.add('admin-menu-section-active');
-
-                document
-                    .getElementById('admin-menu-panel')
-                    ?.classList.add('admin-menu-mobile-section-open');
-
-                document
-                    .getElementById('admin-menu-back')
-                    ?.removeAttribute('hidden');
-
-                document.getElementById('admin-menu-close')?.focus();
-
-                return;
-            }            
-
-            if (adminMenuBack) {
-                e.preventDefault();
-                resetAdminMenuMobileState();
-                adminMenuLastSectionTrigger?.focus();
-                return;
-            }
-
-            if (adminMenuToggle) {
-                e.preventDefault();
-                toggleAdminMenu(e);
-                return;
-            }
-
-            if (adminMenuClose) {
-                e.preventDefault();
-                closeAdminMenu();
-                return;
-            }
-
             if (background) {
                 ResourceSpace.Modules.MenuOverlay?.closeOpenMenu();
-                closeAdminMenu();
                 closeSearchPanel();
                 return;
             }
@@ -259,7 +186,6 @@ ResourceSpace.Modules.Header = (() => {
 
         if (isOpen) {
             ResourceSpace.Modules.MenuOverlay?.closeOpenMenu();
-            closeAdminMenu();
             updateMenuOverlay(false, true);
 
             if (is_small_screen) {
@@ -282,101 +208,68 @@ ResourceSpace.Modules.Header = (() => {
     }
 
 
-    function toggleAdminMenu(e) {
-        if (e?.stopPropagation) {
-            e.stopPropagation();
-        }
+    function bindAdminMenu() {
+        const menu = header.querySelector('.admin-menu');
+        if (!menu) return;
 
-        const toggle = document.getElementById('admin-menu-toggle');
-        const panel = document.getElementById('admin-menu-panel');
-        const closeButton = document.getElementById('admin-menu-close');
-        const isMobile = ResourceSpace.media.max('tablet').matches;
-
-        if (!toggle || !panel) {
-            return;
-        }
-
-        const isOpen = toggle.getAttribute('aria-expanded') !== 'true';
-        panel.inert = !isOpen;
-
-        if (isOpen) {
-            ResourceSpace.Modules.MenuOverlay?.closeOpenMenu();
-            closeSearchPanel();
-
-            toggle.setAttribute('aria-expanded', 'true');
-            panel.hidden = false;
-
-            if (closeButton) {
-                closeButton.hidden = false;
+        const tabs = Array.from(menu.querySelectorAll('[role="tab"]'));
+        function selectTab(selected) {
+            for (const tab of tabs) {
+                const active = tab === selected;
+                tab.setAttribute('aria-selected', String(active));
+                tab.tabIndex = active ? 0 : -1;
+                document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
             }
-
-            panel.getBoundingClientRect();
-            panel.classList.add('admin-menu-open');
-            if (isMobile) closeButton?.focus();
-
-            updateMenuOverlay(isMobile, true);
-
-        } else {
-            toggle.setAttribute('aria-expanded', 'false');
-            panel.classList.remove('admin-menu-open');
-
-            if (closeButton) {
-                closeButton.hidden = true;
+            for (const row of menu.querySelectorAll('.admin-menu-error-row, .admin-menu-info-row')) {
+                row.hidden = selected !== tabs[0];
             }
-
-            updateMenuOverlay(isMobile, false);
-
-            hideAfterTransition(panel, () => toggle.getAttribute('aria-expanded') !== 'true');
         }
+
+        if (tabs.length) {
+            menu.querySelector('[data-menu-trigger]').addEventListener('click', (event) => {
+                if (event.currentTarget.getAttribute('aria-expanded') === 'false') selectTab(tabs[0]);
+            });
+            for (const [index, tab] of tabs.entries()) {
+                tab.addEventListener('click', () => selectTab(tab));
+                tab.addEventListener('keydown', (event) => {
+                    let next;
+                    switch (event.key) {
+                        case 'Home': next = tabs[0]; break;
+                        case 'End': next = tabs[tabs.length - 1]; break;
+                        case 'ArrowLeft': next = tabs[(index + tabs.length - 1) % tabs.length]; break;
+                        case 'ArrowRight': next = tabs[(index + 1) % tabs.length]; break;
+                        default: return;
+                    }
+                    event.preventDefault();
+                    selectTab(next);
+                    next.focus();
+                });
+            }
+        }
+
+        menu.addEventListener('keydown', (event) => {
+            if (event.key !== 'Tab' || !menu.classList.contains('is-open') || !ResourceSpace.media.max('tablet').matches) {
+                return;
+            }
+            const focusable = [...menu.querySelectorAll('[data-menu-panel] a[href], button:not([tabindex="-1"])')]
+                .filter(element => element.getClientRects().length > 0);
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && event.target === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && event.target === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        });
     }
 
     function closeAdminMenu() {
-        const toggle = document.getElementById('admin-menu-toggle');
-
-        if (toggle?.getAttribute('aria-expanded') === 'true') {
-            toggleAdminMenu(toggle);
-            toggle.focus();
-        }
-
-        resetAdminMenuMobileState();
-    }
-
-    function resetAdminMenuMobileState() {
-        const panel = document.getElementById('admin-menu-panel');
-
-        if (!panel) {
-            return;
-        }
-
-        panel.classList.remove('admin-menu-mobile-section-open');
-
-        panel
-            .querySelectorAll('.admin-menu-section-active')
-            .forEach((section) => {
-                section.classList.remove('admin-menu-section-active');
-            });
-
-        document
-            .getElementById('admin-menu-back')
-            ?.setAttribute('hidden', '');
-
-        const sectionLabel = document.getElementById('admin-menu-section-label');
-        if (sectionLabel) {
-            sectionLabel.hidden = true;
-            sectionLabel.textContent = '';
-        }
-    }
-
-    function handleAdminMenuViewportChange(e) {
-        const toggle = document.getElementById('admin-menu-toggle');
-        const isOpen = toggle?.getAttribute('aria-expanded') === 'true';
-
-        if (isOpen) {
-            updateMenuOverlay(e.matches, true);
-        }
-
-        if (!e.matches) {
-            resetAdminMenuMobileState();
+        const trigger = document.getElementById('admin-menu-toggle');
+        if (trigger?.getAttribute('aria-expanded') === 'true') {
+            ResourceSpace.Modules.MenuOverlay.closeOpenMenu();
+            trigger.focus();
         }
     }
 
@@ -407,40 +300,6 @@ ResourceSpace.Modules.Header = (() => {
             searchBackground.stop(true, true).show();
         }
     }
-
-    function trapAdminMenuFocus(e) {
-        if (
-            e.key !== 'Tab'
-            || !ResourceSpace.media.max('tablet').matches
-            || document.getElementById('admin-menu-toggle')?.getAttribute('aria-expanded') !== 'true'
-        ) {
-            return;
-        }
-
-        const panel = document.getElementById('admin-menu-panel');
-        const closeButton = document.getElementById('admin-menu-close');
-
-        const focusable = [
-            ...panel.querySelectorAll('a[href], button:not([hidden])'),
-            closeButton,
-        ].filter((element) => element && element.getClientRects().length > 0);
-
-        if (focusable.length === 0) {
-            return;
-        }
-
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-
-        if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault();
-            last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first.focus();
-        }
-    }
-
 
     function reloadSearchBar() {
         console.debug('Reloading the search (filter) panel container...');

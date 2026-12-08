@@ -28,16 +28,21 @@ if (getval("reload", "") != "") {
 }
 
 include "../../include/header.php";
-?>
 
-<div class="BasicsBox"> 
-    <h1><?php echo escape($lang["manageresearchrequests"])?></h1>
-    <p>
-        <?php
-        echo strip_paragraph_tags(strip_tags_and_attributes(text("introtext")));
-        render_help_link('resourceadmin/user-research-requests');
-        ?>
-    </p>
+render_admin_page_header($lang['manageresearchrequests'], [
+    ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'],
+    ['title' => $lang['manageresearchrequests'], 'help' => 'resourceadmin/user-research-requests'],
+], static function () use ($baseurl_short, $lang, $find): void {
+    ?>
+    <form method="get" action="<?php echo escape($baseurl_short); ?>pages/team/team_research.php">
+        <input type="text" name="find" id="find" maxlength="100" value="<?php echo escape($find); ?>"
+            aria-label="<?php echo escape($lang['searchresearchrequests']); ?>" placeholder="<?php echo escape($lang['searchresearchrequests']); ?>">
+        <input name="Submit" type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+    </form>
+    <?php
+}, text('introtext'), formatted_description: true);
+?>
+<div class="main-content">
     
     <?php
     $requests = get_research_requests($find, $order_by, $sort);
@@ -45,11 +50,15 @@ include "../../include/header.php";
     # pager
     $per_page = 10;
     $results = count($requests);
+    $offset = clamp_list_offset((int) $offset, (int) $per_page, $results);
     $totalpages = ceil($results / $per_page);
     $curpage = floor($offset / $per_page) + 1;
     $url = "team_research.php?find=" . urlencode($find) . "&order_by=" . $order_by . "&sort=" . $sort . "&find=" . urlencode($find) . "";
     ?>
 
+    <?php if ($requests === []) { ?>
+        <p><?php echo escape($lang['no_requests_to_display']); ?></p>
+    <?php } else { ?>
     <div class="TopInpageNav"><?php pager(); ?></div>
 
     <div class="Listview">
@@ -105,32 +114,18 @@ include "../../include/header.php";
             ?>
         </table>
     </div>
+    <?php } ?>
     <div class="BottomInpageNav">
         <div class="InpageNavLeftBlock">
             <a href="<?php echo $baseurl_short?>pages/research_request.php?assign=true" onClick="return CentralSpaceLoad(this,true);">
-                <?php echo LINK_CARET ?><?php echo escape($lang["createresearchforuser"])?>
+                <?php echo LINK_PLUS_CIRCLE . escape($lang["createresearchforuser"]); ?>
             </a>
         </div>
-        <?php pager(false); ?>
+        <?php if ($totalpages > 1) { pager(false); } ?>
     </div>
 </div>
 
-<div class="BasicsBox">
-    <form method="GET" action="<?php echo $baseurl_short?>pages/team/team_research.php">
-        <div class="Question">
-            <label for="findpublic"><?php echo escape($lang["searchresearchrequests"]); ?></label>
-            <div class="tickset">
-                <div class="Inline">
-                    <input type=text name="find" id="find" value="<?php echo escape($find); ?>" maxlength="100" class="shrtwidth" />
-                </div>
-                <div class="Inline">
-                    <input name="Submit" type="submit" value="<?php echo escape($lang["searchbutton"]); ?>" />
-                </div>
-            </div>
-            <div class="clearerleft"></div>
-        </div>
-    </form>
-</div>
+
 
 <?php
 include "../../include/footer.php";

@@ -78,6 +78,10 @@ $page_size = count($activity_log_records);
 $all_records = $page_size < $per_page && ($offset === 0 || $page_size > 0)
     ? $offset + $page_size
     : get_activity_log($log_search, null, null, $log_tables_where_statements, $table, $table_reference, true);
+if ($page_size === 0 && $all_records > 0) {
+    $offset = clamp_list_offset($offset, $per_page, $all_records);
+    $activity_log_records = get_activity_log($log_search, $offset, $per_page, $log_tables_where_statements, $table, $table_reference);
+}
 $totalpages = ceil($all_records / $per_page);
 $curpage = floor($offset / $per_page) + 1;
 // End of paging functionality
@@ -85,82 +89,80 @@ $curpage = floor($offset / $per_page) + 1;
 include "../../include/header.php";
 ?>
 
-<div class="BasicsBox">
-    <?php
-    $title = $lang["systemlog"];
-    if ($table != '' && $table_reference > 0 && array_key_exists($table, $tables_data)) {
-        $table_data = $tables_data[$table];
-        $table_reference_data = call_user_func_array($table_data['get_data_function'], $table_data['get_data_function_params']);
+<?php
+$title = $lang["systemlog"];
+if ($table != '' && $table_reference > 0 && array_key_exists($table, $tables_data)) {
+    $table_data = $tables_data[$table];
+    $table_reference_data = call_user_func_array($table_data['get_data_function'], $table_data['get_data_function_params']);
 
-        if ($table_reference_data !== false) {
-            $title .= " - {$table_data['display_title']}: {$table_reference_data[$table_data['title_column']]}";
-        }
+    if ($table_reference_data !== false) {
+        $title .= " - {$table_data['display_title']}: {$table_reference_data[$table_data['title_column']]}";
     }
+}
 
-    // Breadcrumbs
-    if (strpos($backurl, 'pages/admin/admin_resource_type_fields.php') !== false) {
-        $links_trail = [
-            ['title' => $lang["systemsetup"], 'href' => "{$baseurl_short}pages/admin/admin_home.php"],
-            ['title' => $lang["admin_resource_type_fields"], 'href' => $backurl],
-        ];
-    } elseif (strpos($backurl, "pages/team/team_user.php") !== false) {
-        // Arrived from Manage users page
-        $links_trail = array(
-            array(
-                'title' => $lang["teamcentre"],
-                'href'  => $baseurl_short . "pages/team/team_home.php"
-            ),
-            array(
-                'title' => $lang["manageusers"],
-                'href'  => $backurl
-            )
-        );
-    } elseif (strpos($backurl, "pages/team/team_user_edit.php") !== false) {
-        // Arrived from edit user page. This may also have a separate backurl
-        $back2url = $baseurl_short . "pages/team/team_user.php";
-        $url_parse = parse_url($backurl);
-        if (isset($url_parse['query'])) {
-            parse_str($url_parse['query'], $url2_qs);
-            if (strpos($url2_qs["backurl"] ?? "", "pages/team/team_user.php") !== false) {
-                $back2url = $url2_qs["backurl"];
-            }
-        }
-
-        $links_trail = array(
-            array(
-                'title' => $lang["teamcentre"],
-                'href'  => $baseurl_short . "pages/team/team_home.php"
-            ),
-            array(
-                'title' => $lang["manageusers"],
-                'href'  => $back2url,
-            ),
-            array(
-                'title' => $lang["edituser"],
-                'href'  => $backurl
-            )
-        );
-    } else {
-        $links_trail = [
-            ['title' => $lang["systemsetup"], 'href' => "{$baseurl_short}pages/admin/admin_home.php"]
-        ];
-    }
-    $links_trail[] = array(
-        'title' => escape($title)
+// Breadcrumbs
+if (strpos($backurl, 'pages/admin/admin_resource_type_fields.php') !== false) {
+    $links_trail = [
+        ['title' => $lang["systemsetup"], 'href' => "{$baseurl_short}pages/admin/admin_home.php"],
+        ['title' => $lang["admin_resource_type_fields"], 'href' => $backurl],
+    ];
+} elseif (strpos($backurl, "pages/team/team_user.php") !== false) {
+    // Arrived from Manage users page
+    $links_trail = array(
+        array(
+            'title' => $lang["teamcentre"],
+            'href'  => $baseurl_short . "pages/team/team_home.php"
+        ),
+        array(
+            'title' => $lang["manageusers"],
+            'href'  => $backurl
+        )
     );
-    ?>
+} elseif (strpos($backurl, "pages/team/team_user_edit.php") !== false) {
+    // Arrived from edit user page. This may also have a separate backurl
+    $back2url = $baseurl_short . "pages/team/team_user.php";
+    $url_parse = parse_url($backurl);
+    if (isset($url_parse['query'])) {
+        parse_str($url_parse['query'], $url2_qs);
+        if (strpos($url2_qs["backurl"] ?? "", "pages/team/team_user.php") !== false) {
+            $back2url = $url2_qs["backurl"];
+        }
+    }
 
-    <h1><?php echo escape($title); ?></h1>
-    <?php renderBreadcrumbs($links_trail); ?>
-    <?php
-    render_log_filters(
+    $links_trail = array(
+        array(
+            'title' => $lang["teamcentre"],
+            'href'  => $baseurl_short . "pages/team/team_home.php"
+        ),
+        array(
+            'title' => $lang["manageusers"],
+            'href'  => $back2url,
+        ),
+        array(
+            'title' => $lang["edituser"],
+            'href'  => $backurl
+        )
+    );
+} else {
+    $links_trail = [
+        ['title' => $lang["systemsetup"], 'href' => "{$baseurl_short}pages/admin/admin_home.php"]
+    ];
+}
+$links_trail[] = array(
+    'title' => escape($title)
+);
+render_admin_page_header($title, $links_trail, static fn () => render_log_filters(
         $log_filters,
         $baseurl_short . 'pages/admin/admin_system_log.php',
         ['backurl' => $backurl],
         array_unique(array_merge(array_keys($tables_data), $no_reference_data_tables))
-    );
-    ?>
+    ));
+?>
+<div class="main-content BasicsBox">
 
+    <?php if ($activity_log_records === []) { ?>
+        <p><?php echo escape($lang['no_results_found']); ?></p>
+    <?php } else { ?>
     <div class="TopInpageNav">
         <div class="TopInpageNavLeft">&nbsp;</div>
         <?php pager(false); ?>
@@ -282,6 +284,7 @@ include "../../include/header.php";
             <?php pager(false, false); ?>
         </div>
     </div>
+    <?php } ?>
 </div> <!-- End of BasicBox -->
 
 <?php

@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'Impor Pengguna CSV';
 $lang["plugin-csv_user_import-desc"] = 'Menyediakan kemampuan untuk mengimpor sekelompok pengguna berdasarkan file CSV yang telah diformat sebelumnya';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'Impor Pengguna CSV';
+
+$lang['csv_user_import_repeated_identity'] = 'Baris [line] mengulangi [column] dari baris [first].';

@@ -2295,7 +2295,6 @@ $lang['report_average'] = 'Promedio diario';
 $lang['report_maximum'] = 'Máximo';
 $lang['report_name'] = 'Nombre del informe';
 $lang['report_please_enter_name'] = 'Por favor, ingrese un nombre para guardar este informe.';
-$lang['report_create_new'] = 'Crear nuevo informe.';
 $lang['report_filter_to_collection'] = 'Incluir solamente recursos dentro de una colección';
 $lang['report_all_resources'] = '(sin filtrado de colección)';
 $lang['report_no_matching_activity_types'] = 'El tipo de actividad seleccionado no es apropiado para filtrar colecciones. Por favor, elija otro tipo de actividad o deseleccione la colección.';
@@ -3690,7 +3689,6 @@ $lang["page-title_propose_changes_propose_changes"] = 'Proponer Cambios';
 
 $lang["search_notifications_watch_this_search"]='Observar esta búsqueda';
 $lang["search_notifications_watched_searches"]='Búsquedas guardadas';
-$lang["search_notifications_introtext"]='Utilice esta página para controlar sus búsquedas guardadas.<br /><br />Los administradores pueden controlar las búsquedas vigiladas para todos los usuarios.';
 $lang["search_notifications_no_watched_searches"]='No se encontraron búsquedas guardadas';
 $lang["search_notifications_show_for_all_users"]='Mostrar búsquedas realizadas por todos los usuarios';
 $lang["search_notifications_config_heading"]='Configuración de notificaciones de búsqueda';
@@ -3941,3 +3939,54 @@ $lang['watermark_positions'] = array (
   'South' => 'Abajo centro',
   'SouthEast' => 'Abajo a la derecha',
 );
+
+$lang['viewdeletedresources-tooltip'] = 'Encontrar recursos que han sido movidos al estado eliminado.';
+$lang['viewduplicates-tooltip'] = 'Encontrar recursos cuyos archivos originales tienen sumas de verificación coincidentes.';
+$lang['viewuncollectedresources-tooltip'] = 'Encontrar recursos que no pertenecen a ninguna colección.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Encontrar recursos cuyos archivos originales están almacenados fuera del almacén de archivos.';
+$lang['managearchiveresources-tooltip'] = 'Buscar en el archivo, añadir un registro o revisar recursos pendientes de archivado.';
+$lang['managerelatedkeywords-tooltip'] = 'Vincular términos relacionados para que los usuarios puedan descubrirlos al buscar.';
+$lang['no_requests_to_display'] = 'No hay solicitudes para mostrar';
+$lang['new_job'] = 'Nuevo trabajo';
+
+$lang['select_user_suggestion'] = 'Seleccione un usuario de las sugerencias.';
+$lang['addresource-tooltip'] = 'Inicie un registro de recurso ingresando sus metadatos sin subir un archivo.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Elija archivos de su dispositivo y cárguelos como nuevos recursos.';
+$lang['replaceresourcebatch-tooltip'] = 'Cargue archivos de reemplazo para varios recursos existentes a la vez.';
+$lang['copyresource-tooltip'] = 'Ingrese un ID de recurso para crear una copia de ese registro.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Encuentre contribuciones que los usuarios han comenzado pero aún no han enviado.';
+$lang['viewuserpending-tooltip'] = 'Encuentre contribuciones enviadas que están esperando revisión.';
+$lang['viewcontributedps-tooltip'] = 'Regrese a sus propios borradores para terminarlos antes de enviarlos.';
+
+$lang['contribution_status-2_description'] = 'Encuentre las cargas que puede terminar de preparar para su envío.';
+$lang['contribution_status-1_description'] = 'Verifique cuáles de sus envíos están pendientes de revisión.';
+$lang['contribution_status0_description'] = 'Explore los recursos que ha contribuido y que ahora están activos.';
+$lang['contribution_status1_description'] = 'Vea cuáles de sus contribuciones están esperando ser archivadas.';
+$lang['contribution_status2_description'] = 'Encuentre sus contribuciones que han sido movidas al archivo.';
+$lang['contribution_status3_description'] = 'Vea cuáles de sus contribuciones han sido marcadas como eliminadas.';
+
+$lang['contribution_status_description'] = 'Encuentre los recursos que contribuyó y que están actualmente en el estado "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'Recortar';
+$lang['transform_tool_rotate'] = 'Rotar';
+$lang['transform_tool_flip_horizontal'] = 'Voltear horizontalmente';
+$lang['transform_tool_flip_vertical'] = 'Voltear verticalmente';
+$lang['transform_tool_adjustments'] = 'Ajustes';
+
+$lang['contactsheetintrotext_no_preview'] = 'Seleccione la configuración para su hoja de contactos y luego seleccione "Crear" para descargar el PDF.';
+$lang['search_notifications_introtext'] = 'Utilice esta página para controlar sus búsquedas guardadas. Los administradores pueden controlar las búsquedas vigiladas para todos los usuarios.';
+
+$lang['plugins-confirm-uninstall'] = '¿Está seguro que desea desinstalar el plugin %plugin?';
+
+$lang['new-item'] = 'Nuevo';
+$lang['report_create_new'] = 'Crear nuevo informe';
+
+$lang['message_open_failed'] = 'No se pudo abrir el mensaje. Por favor, intente nuevamente.';
+$lang['watched_search_most_recent'] = 'Recurso más reciente';
+$lang['watched_search_recent'] = '%d recursos recientes';
+$lang['watched_search_map_area'] = 'Área del mapa cerca de %s';
+$lang['watched_search_invalid_map_area'] = 'Área del mapa inválida';
+$lang['watched_search_select_area'] = 'Seleccione una nueva área del mapa y guarde sus cambios.';
+$lang['watched_search_view_map'] = 'Ver en el mapa';
+$lang['watched_search_edit_map'] = 'Seleccione una nueva área del mapa';
+$lang['watched_search_more'] = '+%d más';
+$lang['watched_search_unavailable_filter'] = 'Filtro no disponible';

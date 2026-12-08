@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'CSV-gebruikersimport';
 $lang["plugin-csv_user_import-desc"] = 'Biedt de mogelijkheid om een batch gebruikers te importeren op basis van een vooraf geformatteerd CSV-bestand';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Gebruikersimport';
+
+$lang['csv_user_import_repeated_identity'] = 'Regel [line] herhaalt de [column] van regel [first].';

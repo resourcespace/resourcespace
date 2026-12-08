@@ -30,7 +30,7 @@ it('preserves plugin settings across activation changes', function () use (&$fix
         }
     });
     expect(mkdir($directory, 0700, true))->toBeTrue();
-    file_put_contents($directory . '/' . $name . '.yaml', "name: {$name}\nversion: 1.0\ndesc: Core plugin lifecycle fixture\nauthor: Tests\n");
+    file_put_contents($directory . '/' . $name . '.yaml', "name: {$name}\nversion: 1.0\ndesc: Core plugin lifecycle fixture\ncategory: Administration\ntitle: Lifecycle fixture\nauthor: Tests\n");
     expect(activate_plugin($name))->toBeTrue('Plugin activation failed');
     $config = ['label' => 'Café 日本語', 'enabled' => true, 'values' => ['first', 'second'], 'count' => 42];
     expect(set_plugin_config($name, $config) && get_plugin_config($name) === $config)->toBeTrue('Plugin config round trip failed');
@@ -50,7 +50,28 @@ it('preserves plugin settings across activation changes', function () use (&$fix
     expect(!is_plugin_activated($name) && !in_array($name, array_column(get_active_plugins(), 'name')))->toBeTrue('Deactivated plugin still active');
     expect(get_plugin_config($name) === $config)->toBeTrue('Deactivation lost plugin configuration');
     expect(activate_plugin($name) && get_plugin_config($name) === $config)->toBeTrue('Reactivation lost stored configuration');
-    purge_plugin_config($name);
+    $admin = $fixtures->user('pluginmanager' . generateRandomTestID(12), 3);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($admin);
+    $path = '/pages/team/team_plugins.php';
+    $form = $server->request($path, headers: $headers);
+    $tokens = LocalTestServer::hiddenFields($form['body'], '//form[@id="anc-post"]');
+    expect($tokens)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $disabled = $server->request($path, $tokens + ['deactivate' => '#' . $name], $headers);
+    expect($disabled['status'])->toBe(302)->and(get_plugin_config($name))->toBe($config);
+    $form = $server->request($path, headers: $headers);
+    $document = new DOMDocument();
+    $document->loadHTML($form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $link = (new DOMXPath($document))->evaluate('string(//a[@class="p-purge" and @href="#' . $name . '"]/@href)');
+    expect($link)->toBe('#' . $name);
+    $tokens = LocalTestServer::hiddenFields($form['body'], '//form[@id="anc-post"]');
+    $purged = $server->request($path, $tokens + ['purge' => $link], $headers);
+    $document->loadHTML($purged['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    expect($purged['status'])->toBe(200)
+        ->and((new DOMXPath($document))->query('//a[@class="p-purge" and @href="#' . $name . '"]')->length)->toBe(0)
+        ->and(is_plugin_activated($name))->toBeFalse();
     expect(get_plugin_config($name) === null)->toBeTrue('Plugin configuration purge failed');
     expect(!activate_plugin('missing_plugin_' . generateRandomTestID(8)))->toBeTrue('Missing plugin activation succeeded');
 });

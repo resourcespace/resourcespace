@@ -73,26 +73,24 @@ if ($save != '') {
 }
 ?>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["editcontent"]); ?></h1>
-
+<?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["managecontent"],
+        'href'  => $baseurl_short . "pages/admin/admin_content.php?nc=" . time() . "&findpage=" . urlencode($findpage) . "&findname=" . urlencode($findname) . "&findtext=" . urlencode($findtext) . "&offset=" . urlencode($offset)
+    ),
+    array(
+        'title' => $lang["editcontent"]
+    )
+);
+render_admin_page_header($lang["editcontent"], $links_trail);
+?>
+<div class="main-content BasicsBox">
     <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["managecontent"],
-            'href'  => $baseurl_short . "pages/admin/admin_content.php?nc=" . time() . "&findpage=" . urlencode($findpage) . "&findname=" . urlencode($findname) . "&findtext=" . urlencode($findtext) . "&offset=" . urlencode($offset)
-        ),
-        array(
-            'title' => $lang["editcontent"]
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
 
     if ($html_validation !== true && $html_validation !== '') { ?>
         <div class="PageInformal"><?php echo escape($lang['error_check_html_first']); ?></div>

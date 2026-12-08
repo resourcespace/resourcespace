@@ -12,21 +12,14 @@ if (getval("save", "") != "" && enforcePostRequest(false)) {
 }
 
 include "../include/header.php";
+render_user_page_header($lang['languageselection'], description: text('introtext'), help: 'user/language-options');
 ?>
-
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["languageselection"]); ?></h1>
-    <p>
-        <?php
-        echo escape(text("introtext"));
-        render_help_link('user/language-options');
-        ?>
-    </p>
+<div class="main-content">
     <form method="post" action="<?php echo $baseurl_short?>pages/change_language.php">
         <?php generateFormToken("change_language"); ?>
         <div class="Question">
-            <label for="password"><?php echo escape($lang["language"]); ?></label>
-            <select class="stdwidth" name="language">
+            <label for="language"><?php echo escape($lang["language"]); ?></label>
+            <select class="stdwidth" name="language" id="language">
                 <?php reset($languages);
                 foreach ($languages as $key => $value) { ?>
                     <option

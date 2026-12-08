@@ -25,11 +25,24 @@ it('serves the generated slideshow preview and direct link with the selected siz
         $fixtures->onCleanup($server->close(...));
         $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
         $headers = $server->signInFixtureUser($admin);
-        $path = '/pages/collection_share.php?ref=' . $collection . '&embedslideshow=true';
+        $results = $server->request('/pages/search.php?search=!collection' . $collection, headers: $headers);
+        expect($results['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($results['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        $action = parse_url($xpath->evaluate('string(//*[@id="CentralSpace"]//option[@value="share_collection"]/@data-url)'));
+        expect($action['path'])->toBe('/pages/collection_share.php');
+        parse_str($action['query'], $parameters);
+        expect((int) $parameters['ref'])->toBe($collection);
+        $share = $server->request($action['path'] . '?' . $action['query'], headers: $headers);
+        expect($share['status'])->toBe(200);
+        $document->loadHTML($share['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $href = (new DOMXPath($document))->evaluate('string(//a[contains(@href,"embedslideshow=true")]/@href)');
+        expect($href)->toBe('collection_share.php?ref=' . $collection . '&embedslideshow=true');
+        $path = dirname($action['path']) . '/' . $href;
         $form = $server->request($path, headers: $headers);
         $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="collectionform"]');
         expect($form['body'])->toContain('name="generateslideshow"');
-        $document = new DOMDocument();
         foreach (['pre' => 4, 'scr' => 0] as $size => $seconds) {
             $response = $server->request($path, array_replace($fields, [
                 'generateslideshow' => '1', 'size' => $size, 'transition' => $seconds,

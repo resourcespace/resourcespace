@@ -52,25 +52,32 @@ $url_params = array(
     'archive'        => getval('archive', ''),
     'consent_status' => getval('consent_status', '')
 );
+render_admin_page_header(
+    $lang['manageconsents'],
+    [
+        [
+            'title' => $is_admin ? $lang['teamcentre'] : $lang['home'],
+            'href' => $baseurl_short . ($is_admin ? 'pages/team/team_home.php' : 'pages/home.php'),
+        ],
+        ['title' => $lang['manageconsents']],
+    ],
+    static function () use ($lang, $findtext): void {
+        ?>
+        <div class="admin-header-search">
+            <input type="text" role="searchbox" name="findtext" id="findtext" maxlength="100" form="consentlist"
+                value="<?php echo escape($findtext); ?>" aria-label="<?php echo escape($lang['consentsearch']); ?>"
+                placeholder="<?php echo escape($lang['searchbytext']); ?>">
+            <input type="submit" form="consentlist" value="<?php echo escape($lang['searchbutton']); ?>">
+            <?php if ($findtext !== '') { ?>
+                <input type="button" form="consentlist" value="<?php echo escape($lang['clearbutton']); ?>"
+                    onclick="this.form.elements.findtext.value = ''; this.form.requestSubmit();">
+            <?php } ?>
+        </div>
+        <?php
+    }
+);
 ?>
-
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["manageconsents"]); ?></h1>
-
-    <?php
-    $links_trail = array(
-        array(
-            'title' => !$is_admin ? escape($lang["home"]) : escape($lang["teamcentre"]),
-            'href'  => $baseurl_short . (!$is_admin ? "pages/home.php" : "pages/team/team_home.php")
-        ),
-        array(
-            'title' => $lang["manageconsents"]
-        )
-    );
-
-    renderBreadcrumbs($links_trail);
-    ?>
-        
+<div class="main-content">
     <form method=post id="consentlist" action="<?php echo $baseurl_short ?>plugins/consentmanager/pages/list.php" onSubmit="CentralSpacePost(this);return false;">
         <?php generateFormToken("consentlist"); ?>
         <input type=hidden name="delete" id="consentdelete" value="">
@@ -80,6 +87,9 @@ $url_params = array(
 
         # pager
         $per_page = $default_perpage_list;
+        $consent_offset = clamp_list_offset($consent_offset, $per_page, count($consents));
+        $offset = $consent_offset;
+        $consent_list_params['consent_offset'] = $consent_offset;
         $consent_states = consentmanager_consent_display_statuses(array_column(array_slice($consents, $offset, $per_page), 'ref'));
         $results = count($consents);
         $totalpages = ceil($results / $per_page);
@@ -93,6 +103,9 @@ $url_params = array(
             </a>
         </p>
 
+        <?php if ($consents === []) { ?>
+            <p><?php echo escape($lang['no_results_found']); ?></p>
+        <?php } else { ?>
         <div class="Listview consent-table">
             <table class="ListviewStyle">
                 <tr class="ListviewTitleStyle">
@@ -157,6 +170,7 @@ $url_params = array(
                 ?>
             </table>
         </div>
+        <?php } ?>
 
         <div class="consent-list-controls">
             <input type="hidden" name="request_find" value="<?php echo escape($request_find); ?>">
@@ -170,12 +184,6 @@ $url_params = array(
                     </option>
                 <?php } ?>
             </select>
-            <label for="findtext"><?php echo escape($lang['consentsearch']); ?></label>
-            <input type="search" placeholder="<?php echo escape($lang['searchbytext']); ?>" name="findtext"
-                id="findtext" value="<?php echo escape($findtext); ?>" maxlength="100" class="shrtwidth">
-            <input type="button" value="<?php echo escape($lang['clearbutton']); ?>"
-                onclick="this.form.elements.findtext.value=''; CentralSpacePost(this.form);">
-            <input type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
             <?php if ($totalpages > 1) {
                 consentmanager_render_pager([
                     'curpage' => (int) $curpage,

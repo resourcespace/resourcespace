@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
 use Montala\ResourceSpace\Tests\Support\Browser\EditPage;
 use Montala\ResourceSpace\Tests\Support\Browser\UiElementSelector;
+use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 
 beforeAll(fn() => setTestConfiguration(<<<'PHP'
     $upload_then_edit = false;
@@ -131,30 +133,66 @@ test('uploaded resources can be added to a new named collection', function (): v
 
 test('uploading without a collection records the Web Uploader in the resource log', function (): void {
     /** @var ResourceSpaceBrowserTestCase $this */
+    ResourceSpaceTestEnvironment::setUpDefaultTestUser();
     $resource_title = 'EditThenUpload - ' . generateRandomTestID(16);
 
-    $page = (new EditPage($this->loginAsAdmin()->click(UiElementSelector::HeaderUploadButton->value)))
-        ->waitForAjax()
-        ->fillTitle($resource_title)
-        ->select('collection_add', 'false')
-        ->click('Next')
-        ->waitForAjax()
-        ->addFileToUppy(testFixture('Images/image_1.jpg'))
-        ->uploadSavedMetadata();
+    $fixtures = new IntegrationFixtures();
+    $previous_configuration = getTestConfiguration();
+    $id = generateRandomTestID(10);
+    $group = $fixtures->group('Upload defaults ' . $id, get_usergroup(3)['permissions']);
+    $username = 'upload_defaults_' . $id;
+    $user = $fixtures->user($username, $group);
+    $password = 'Upload!' . $id;
+    $note_name = 'uploadnote' . $id;
+    $note = $fixtures->field('Upload note ' . $id, 1, FIELD_TYPE_TEXT_BOX_SINGLE_LINE, $note_name);
+    $defaults = get_resource_type_field($GLOBALS['view_title_field'])['name'] . '=' . $resource_title
+        . ';' . $note_name . '=Catalogue';
+    $fixtures->onCleanup(static function () use ($fixtures, $user): void {
+        foreach (ps_array('SELECT ref AS value FROM resource WHERE created_by = ? AND ref > 0', ['i', $user]) as $ref) {
+            $fixtures->trackResource($ref);
+        }
+    });
+    try {
+        expect(save_usergroup($group, ['resource_defaults' => $defaults]))->toBeTrue();
+        expect(save_user($user, ['fullname' => $username, 'approved' => 1, 'password' => $password]))->toBeTrue();
+        setTestConfiguration(<<<'PHP'
+            $upload_then_edit = false;
+            $override_status_default = -1;
+            $override_access_default = 1;
+            $show_status_and_access_on_upload = true;
+            PHP);
+        $page = (new EditPage($this->loginAs($username, $password, visit($this->browserUrl('/login.php')))->click(UiElementSelector::HeaderUploadButton->value)))
+            ->waitForAjax()
+            ->assertValue("input[name=field_{$GLOBALS['view_title_field']}]", $resource_title)
+            ->assertValue("input[name=field_{$note}]", 'Catalogue')
+            ->assertSelected('#status', '-1')
+            ->assertSelected('#access', '1')
+            ->select('collection_add', 'false')
+            ->click('Next')
+            ->waitForAjax()
+            ->addFileToUppy(testFixture('Images/image_1.jpg'))
+            ->uploadSavedMetadata();
 
-    $ref = $this->expectResourceIdByNodeName($resource_title);
+        $ref = $this->expectResourceIdByNodeName($resource_title);
 
-    expect(ps_array(
-        'SELECT collection AS value FROM collection_resource WHERE resource = ?',
-        ['i', $ref]
-    ))->toBe([]);
-    $page
-        ->navigate($this->browserUrl("/pages/view.php?ref={$ref}"))
-        ->waitForAjax()
-        ->assertSee($resource_title)
-        ->click('#view_log_link')
-        ->waitForAjax()
-        ->assertSee('Created from Web Uploader');
+        $data = get_resource_data($ref, false);
+        expect((int) $data['archive'])->toBe(-1)->and((int) $data['access'])->toBe(RESOURCE_ACCESS_RESTRICTED)
+            ->and(get_data_by_field($ref, $note))->toBe('Catalogue');
+        expect(ps_array(
+            'SELECT collection AS value FROM collection_resource WHERE resource = ?',
+            ['i', $ref]
+        ))->toBe([]);
+        $page
+            ->navigate($this->browserUrl("/pages/view.php?ref={$ref}"))
+            ->waitForAjax()
+            ->assertSee($resource_title)
+            ->click('#view_log_link')
+            ->waitForAjax()
+            ->assertSee('Created from Web Uploader');
+    } finally {
+        $fixtures->cleanUp();
+        setTestConfiguration($previous_configuration, false);
+    }
 });
 
 test('embedded metadata is not imported when disabled for an upload', function (): void {

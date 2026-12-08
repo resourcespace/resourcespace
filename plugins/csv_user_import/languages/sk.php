@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'CSV Uvoz Uporabnikov';
 $lang["plugin-csv_user_import-desc"] = 'Omogoča uvoz serije uporabnikov na podlagi vnaprej oblikovane CSV datoteke';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'Import používateľov z CSV';
+
+$lang['csv_user_import_repeated_identity'] = 'Riadok [line] opakuje [column] z riadku [first].';

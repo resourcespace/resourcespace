@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'フォーマット選択プラグイ
 
 $lang["format_chooser_blocked_inputs"] = '<p>次のフォーマットは入力に対応していません: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>次のフォーマットは出力に対応していません: %s</p>';
+$lang['format_chooser_profile_settings'] = 'カラープロファイル設定を変更するには、直接config.phpをご参照ください。';

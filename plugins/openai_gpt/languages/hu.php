@@ -16,7 +16,7 @@ $lang["openai_gpt_title"] = 'OpenAI/Ollama metaadat-feldolgozás';
 $lang["openai_gpt_intro"] = 'Hozzáadja a meglévő adatok vagy egy erőforrás előnézeti kép átadásával generált metaadatokat az OpenAI API-hoz (vagy kompatibilis, például Ollama) egy testreszabható prompttal. További részletes információkért lásd a <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI dokumentációt</a>.';
 $lang["property-openai_gpt_prompt"] = 'AI Feldolgozási Kérdés';
 $lang["property-openai_gpt_input_field"] = 'AI Feldolgozási Bemenet';
-$lang["openai_gpt_model"] = 'OpenAI modell használata (pl. \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI modell használata (pl. \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Forrás';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Feldolgozza a meglévő AI mezőket';
@@ -44,3 +44,8 @@ $lang['plugin-openai_gpt-desc'] = 'Metaadatok és képek automatikus feldolgozá
 
 $lang['openai_gpt_image_search'] = 'Használjon fejlett OpenAI képkutatást';
 $lang['openai_gpt_image_search_help'] = 'Amikor az AI feldolgozási bemenet az előnézeti kép, az OpenAI a weben keres hasonló képeket. Ezek a találatok kontextust adnak, amely segít pontosabban azonosítani konkrét helyeket, nevezetességeket és termékeket. Egy offline folyamat tölti ki ezt a mezőt feltöltés után, így a metaadatok nem jelennek meg azonnal. A feldolgozáshoz szükséges az offline feladat sor és az ütemezett munkás.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Az OpenAI esetében a [model] kerül használatra, mert a beállított modell üres.';
+$lang['openai_gpt_model_fallback_invalid'] = 'A beállított OpenAI modellnek szövegnek kell lennie. Az OpenAI esetében a [model] kerül használatra, amíg ezt ki nem javítják.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Az OpenAI esetében a [model] kerül használatra, mert a beállított modell elavult.';
+$lang['openai_gpt_model_invalid_override'] = 'Az OpenAI modell felülírása érvénytelen vagy üres, ezért figyelmen kívül hagytuk. Az OpenAI esetében a [model] kerül használatra.';

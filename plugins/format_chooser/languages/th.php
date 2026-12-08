@@ -21,3 +21,5 @@ $lang["format_chooser_blocked_inputs"] = '<p>รูปแบบต่อไป�
 $lang["format_chooser_blocked_outputs"] = '<p>รูปแบบต่อไปนี้ไม่รองรับสำหรับการส่งออก: %s</p>';
 $lang['plugin-format_chooser-title'] = 'ตัวเลือกฟอร์แมต';
 $lang['plugin-format_chooser-desc'] = 'ช่วยให้คุณเลือกฟอร์แมตต่างๆ เมื่อดาวน์โหลดไฟล์ที่สร้างขึ้นแบบทันทีทันใด';
+
+$lang['format_chooser_profile_settings'] = 'โปรดแก้ไขการตั้งค่าโปรไฟล์สีโดยตรงในไฟล์ config.php.';

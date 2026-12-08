@@ -71,40 +71,36 @@ if ($ajax && 'get_sheetstyle_fields' == getval('action', '')) {
 }
 
 include '../include/header.php';
+$can_read_collection = collection_readable($collection);
+$breadcrumbs = [];
+if (!checkperm('b')) {
+    $breadcrumbs[] = ['title' => $lang['mycollections'], 'href' => $baseurl_short . 'pages/collection_manage.php'];
+}
+$breadcrumbs[] = ['title' => $lang['contactsheetconfiguration'], 'help' => 'user/contact-sheet'];
+$intro = $lang[$contact_sheet_previews ? 'contactsheetintrotext' : 'contactsheetintrotext_no_preview'];
+render_page_header(
+    $lang['contactsheetconfiguration'],
+    $breadcrumbs,
+    description: $can_read_collection ? $intro : null,
+    formatted_description: true
+);
 ?>
 
-<div class="BasicsBox" >
-    <h1><?php echo escape($lang['contactsheetconfiguration']); ?></h1>
-
-    <?php
-    # Check access
-    if (!collection_readable($collection)) {
-        echo escape($lang["no_access_to_collection"]);
-        echo "</div></div>";
-        include "../include/footer.php";
-        exit();
-    }
-    ?>
-
-    <p>
+<div class="main-content contact-sheet-layout">
+    <?php if (!$can_read_collection) { ?>
+        <p><?php echo escape($lang['no_access_to_collection']); ?></p>
+</div>
         <?php
-        echo strip_tags_and_attributes($lang["contactsheetintrotext"]);
-        render_help_link("user/contact-sheet");
-        ?>
-    </p>
-    
-    <?php if ($error != "" && isset($lang[$error])) {
+        include '../include/footer.php';
+        return;
+    }
+    if ($error != "" && isset($lang[$error])) {
         echo "<div class='PageInformal' name='error' id='error'>" . escape($lang[$error]) . "</div>";
     } ?>
 
-    <!-- each time the form is modified, the variables are sent to contactsheet.php with preview=true
-    contactsheet.php makes just the first page of the pdf (with col size images) 
-    and then thumbnails it for the ajax request. This creates a very small but helpful 
-    preview image that can be judged before initiating a download of sometimes several MB.-->
     <form method="post" name="contactsheetform" id="contactsheetform" action="<?php echo $baseurl_short; ?>pages/ajax/contactsheet.php">
         <?php generateFormToken("contactsheetform"); ?>
         <input type=hidden name="c" value="<?php echo escape($collection); ?>">
-        <input type=hidden name="field_value_limit" value="<?php echo escape($field_value_limit); ?>">
         <?php
         if (!$contactsheet_sorting) {
             ?>
@@ -112,11 +108,10 @@ include '../include/header.php';
             <?php
         }
         ?>
-        <div style="width:450px;float:left;margin-top:0;" >
-            <div id="contact-sheet--collectionname" class="Question">
-                <label><?php echo escape($lang["collectionname"]); ?></label>
-                <span><?php echo i18n_get_collection_name($collectiondata); ?></span>
-                <div class="clearerleft"></div>
+        <div class="contact-sheet-settings">
+            <div id="contact-sheet--collectionname">
+                <span><?php echo escape($lang['collectionname']); ?></span>
+                <h2><?php echo i18n_get_collection_name($collectiondata); ?></h2>
             </div>
 
             <div class="Question">
@@ -202,7 +197,7 @@ include '../include/header.php';
                 ?>
                 <div class="Question">
                     <label for="field_value_limit"><?php echo escape($lang["contactsheet_data_field_value_limit"]); ?></label>
-                    <input type="number" name='field_value_limit' value='<?php echo urlencode($field_value_limit); ?>'>
+                    <input type="number" id="field_value_limit" name="field_value_limit" value="<?php echo escape($field_value_limit); ?>">
                     <div class="clearerleft"></div>
                 </div>
                 <?php
@@ -329,10 +324,10 @@ include '../include/header.php';
             }
             ?>
 
-            <div class="Question">
-                <label for="selected_contact_sheet_fields">
+            <div class="Question contact-sheet-metadata">
+                <span id="contact-sheet-fields-label" class="contact-sheet-label">
                     <?php echo escape($contactsheet_use_field_templates ? $lang['contact_sheet_field_template_fields'] : $lang['contact_sheet_select_fields']); ?>
-                </label>
+                </span>
                 <?php
                 if ($contactsheet_use_field_templates) {
                     $fieldlist = '';
@@ -344,7 +339,7 @@ include '../include/header.php';
                     <?php
                 } else {
                     ?>
-                    <fieldset name="selected_contact_sheet_fields[]" id="selected_contact_sheet_fields" class="MultiRTypeSelect" style="width:420px;">
+                    <fieldset id="selected_contact_sheet_fields" aria-labelledby="contact-sheet-fields-label">
                         <?php
                         foreach ($available_contact_sheet_fields as $contact_sheet_field) {
                             ?>
@@ -403,18 +398,20 @@ include '../include/header.php';
                     <?php
                 }
                 ?>
-                <div class="updatePreviewButton">
-                    <a href="#" onclick="jQuery().rsContactSheet('preview','<?php echo (int) $collection; ?>','<?php echo $filename_uid; ?>'); return false;">
-                        <i aria-hidden="true" class="icon-refresh-cw"></i>
-                        <?php echo escape($lang["contact_sheet_update_preview"]); ?>
-                    </a>
-                </div>
+                <?php if ($contact_sheet_previews) { ?>
+                    <div class="updatePreviewButton">
+                        <a href="#" onclick="jQuery().rsContactSheet('preview','<?php echo (int) $collection; ?>','<?php echo $filename_uid; ?>'); return false;">
+                            <i aria-hidden="true" class="icon-refresh-cw"></i>
+                            <?php echo escape($lang["contact_sheet_update_preview"]); ?>
+                        </a>
+                    </div>
+                <?php } ?>
                 <div class="clearerleft"></div>
             </div>
 
             <div class="Question">
                 <label for="size"><?php echo escape($lang["size"]); ?></label>
-                <select class="shrtwidth" name="size" id="size" style="width: 300px;" onchange="jQuery().rsContactSheet('revert','<?php echo (int) $collection; ?>','<?php echo $filename_uid; ?>');">
+                <select class="shrtwidth" name="size" id="size" onchange="jQuery().rsContactSheet('revert','<?php echo (int) $collection; ?>','<?php echo $filename_uid; ?>');">
                     <?php echo $papersize_select; ?>
                 </select>
                 <div class="clearerleft"> </div>
@@ -458,8 +455,8 @@ include '../include/header.php';
             ?>
 
             <div id="ThumbnailOptions" class="Question">
-                <label for="ThumbnailOptions"><?php echo escape($lang["columns"]); ?></label>
-                <select class="shrtwidth" name="columns" id="ThumbnailOptions" onchange="jQuery().rsContactSheet('revert','<?php echo (int) $collection; ?>','<?php echo $filename_uid; ?>');">
+                <label for="contact-sheet-columns"><?php echo escape($lang["columns"]); ?></label>
+                <select class="shrtwidth" name="columns" id="contact-sheet-columns" onchange="jQuery().rsContactSheet('revert','<?php echo (int) $collection; ?>','<?php echo $filename_uid; ?>');">
                     <?php echo $columns_select ?>
                 </select>
                 <div class="clearerleft"></div>
@@ -503,24 +500,14 @@ include '../include/header.php';
             <div class="QuestionSubmit">
                 <input name="save" type="submit" value="<?php echo escape($lang["create"]); ?>" />
             </div>
-        </div> <!-- end of small BasicBox -->
-    </form>
-</div>
-
-<div>
-    <!-- this is the container for some Ajax fun. The image will go here...-->
-    <?php
-    $cs_size = explode("x", $contact_sheet_preview_size);
-    $height  = $cs_size[1];
-
-    if ($contact_sheet_previews) {
-        ?>
-        <div style="float:left;padding:0px -50px 15px 0;height:<?php echo escape($height) ?>px;margin-top:-15px;margin-right:-50px">
-            <img alt="" id="contact-sheet--previewimage" name="previewimage" src=""/>
         </div>
-        <?php
-    }
-    ?>
+    </form>
+    <?php if ($contact_sheet_previews) { ?>
+        <aside class="contact-sheet-preview" aria-labelledby="contact-sheet-preview-title">
+            <h2 id="contact-sheet-preview-title"><?php echo escape($lang['preview']); ?></h2>
+            <img id="contact-sheet--previewimage" name="previewimage" alt="<?php echo escape($lang['contactsheet']); ?>">
+        </aside>
+    <?php } ?>
 </div>
 
 <script>

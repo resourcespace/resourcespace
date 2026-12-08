@@ -120,16 +120,10 @@ if (isset($saveerror)) {
     }
 }
 
-?>
-        
-<div class="BasicsBox">
-<h1><?php echo escape($lang["rse_workflow_action_edit_action"]); ?></h1>
-<?php
 $links_trail = array(
     array(
         'title' => $lang["systemsetup"],
-        'href'  => $baseurl_short . "pages/admin/admin_home.php",
-        'menu' =>  true
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
     ),
     array(
         'title' => $lang["rse_workflow_manage_workflow"],
@@ -144,9 +138,10 @@ $links_trail = array(
     )
 );
 
-renderBreadcrumbs($links_trail);
+render_admin_page_header($lang["rse_workflow_action_edit_action"], $links_trail);
 $workflowaction_url = generateURL($baseurl_short . "pages/rse_workflow/edit_action.php",['ref'=>$ref]);
 ?>
+<div class="main-content">
 
 <form id="form_workflow_action" name="form_workflow_action" method="post" action="<?php echo $workflowaction_url;?>">
     <?php generateFormToken("form_workflow_action"); ?>

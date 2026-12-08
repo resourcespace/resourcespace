@@ -3,23 +3,58 @@
 
 include '../include/boot.php';
 include '../include/authenticate.php';
+$repair_watch = (int) getval('repair_watch', 0, false, 'is_int_loose');
+$area = getval('area', '');
+$initial_bounds = null;
+if ($repair_watch || $area !== '') {
+    include_once '../include/rse_search_notifications/search_notifications_functions.php';
+    $initial_bounds = search_notification_geo_bounds($area);
+}
+if ($repair_watch) {
+    require_core_feature('rse_search_notifications');
+    $all_users = getval('allusers', '') === '1';
+    $list_params = array_filter([
+        'allusers' => (int) $all_users,
+        'find' => getval('find', ''),
+        'orderby' => getval('orderby', '', false, 'is_int_loose'),
+        'offset' => getval('offset', '', false, 'is_int_loose'),
+    ], 'strlen');
+    $return_url = generateURL($watched_searches_url, $list_params);
+    $repair_url = generateURL($baseurl . '/pages/geo_search.php', ['repair_watch' => $repair_watch] + $list_params);
+    if (getval('save_area', '') !== '') {
+        if (!enforcePostRequest(getval('ajax', false))) {
+            exit;
+        }
+        if (!search_notification_repair_map($repair_watch, $area)) {
+            http_response_code(400);
+            exit(escape($lang['error_invalid_input']));
+        }
+        redirect($return_url);
+    }
+    if (!search_notification_repairable_map($repair_watch)) {
+        http_response_code(403);
+        exit(escape($lang['error-permissiondenied']));
+    }
+}
+$show_saved_area = $initial_bounds !== null && !$repair_watch;
 include '../include/header.php';
 
 if ($geo_search_heatmap) { ?>
     <script src="<?php echo $baseurl?>/lib/heatmap.js/heatmap.js"></script>
     <script src="<?php echo $baseurl?>/lib/heatmap.js/leaflet-heatmap.js"></script>
     <?php
-} ?>
+}
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["geographicsearch"]); ?></h1>
-    <p>
-        <?php
-        echo escape($lang["geographicsearch_help"]);
-        render_help_link("user/geographic-search");
-        ?>
-    </p>
-
+render_page_header(
+    $lang['geographicsearch'],
+    [
+        ['title' => $lang['searchbutton'], 'href' => $baseurl_short . 'pages/search.php'],
+        ['title' => $lang['geographicsearch'], 'help' => 'user/geographic-search'],
+    ],
+    description: $lang[$repair_watch ? 'watched_search_select_area' : 'geographicsearch_help']
+);
+?>
+<div class="main-content">
     <?php
     // Setup initial map variables.
     $zoomslider = 'false';
@@ -45,15 +80,23 @@ if ($geo_search_heatmap) { ?>
     <!-- Drag mode selector -->
     <div id="GeoDragMode">
         <?php echo escape($lang['geodragmode']); ?>:&nbsp;
-        <input type="radio" name="dragmode" id="dragmodepan" onclick="map1.editTools.stopDrawing();" />
+        <input type="radio" name="dragmode" id="dragmodepan" <?php echo $show_saved_area ? 'checked' : ''; ?> onclick="map1.editTools.stopDrawing();" />
         <label for="dragmodepan"><?php echo escape($lang['geodragmodepan']); ?></label>&nbsp;
-        <input type="radio" name="dragmode" id="dragmodearea" checked="checked" onClick="map1.editTools.startRectangle();" />
+        <input type="radio" name="dragmode" id="dragmodearea" <?php echo $show_saved_area ? '' : 'checked'; ?> onClick="map1.editTools.startRectangle();" />
         <label for="dragmodearea"><?php echo escape($lang['geodragmodeareaselect']); ?></label>
     </div>
 
+    <?php if ($repair_watch) { ?>
+        <form id="repair-watched-area" method="post" action="<?php echo escape($repair_url); ?>">
+            <?php generateFormToken('repair_watched_area'); ?>
+            <input type="hidden" name="save_area" value="1">
+            <input type="hidden" name="area">
+            <button type="submit" disabled><?php echo escape($lang['save']); ?></button>
+            <a href="<?php echo escape($return_url); ?>"><?php echo escape($lang['cancel']); ?></a>
+        </form>
+    <?php } ?>
     <!--Setup Leaflet map container with sizing-->
-    <div id="search_map" style="width: 99%; margin-top:0px; margin-bottom:0px; height: <?php echo $map1_height; ?>px; display:block; border:1px solid black; float:none; overflow: hidden;">
-    </div>
+    <div id="search_map" style="height: <?php echo (int) $map1_height; ?>px;"></div>
 
     <script>
         <?php set_geo_map_centerview(); ?>
@@ -145,6 +188,12 @@ if ($geo_search_heatmap) { ?>
         // Add an Area of Interest (AOI) selection box to the Leaflet map using leaflet-shades.js
         var shades = new L.LeafletShades().addTo(map1);
 
+        <?php if ($show_saved_area) { ?>
+            var savedBounds = L.latLngBounds(<?php echo encode_js_value($initial_bounds); ?>);
+            L.rectangle(savedBounds, {interactive: false}).addTo(map1);
+            map1.fitBounds(savedBounds, {padding: [12, 12]});
+        <?php } ?>
+
         // Get AOI coordinates
         shades.on('shades:bounds-changed', function(e) {
             // Get AOI box coordinates in World Geodetic System of 1984 (WGS84, EPSG:4326)
@@ -154,13 +203,21 @@ if ($geo_search_heatmap) { ?>
             var blLon = e['bounds']['_southWest']['lng'];
 
             // Create specially encoded geocoordinate search string to avoid keyword splitting
-            var url = "<?php echo $baseurl_short?>pages/search.php?search=!geo" + (blLat + "b" + blLon + "t" + trLat + "b" + trLon).replace(/\-/gi,'m').replace(/\./gi,'p');
-            CentralSpaceLoad(url, true);
+            var query = '!geo' + (blLat + "b" + blLon + "t" + trLat + "b" + trLon).replace(/\-/gi,'m').replace(/\./gi,'p');
+            <?php if ($repair_watch) { ?>
+                var form = document.getElementById('repair-watched-area');
+                form.elements.area.value = query;
+                form.querySelector('button').disabled = !(blLat < trLat && blLon < trLon);
+            <?php } else { ?>
+                CentralSpaceLoad(<?php echo encode_js_value($baseurl_short . 'pages/search.php?search='); ?> + encodeURIComponent(query), true);
+            <?php } ?>
         });
 
-        jQuery(document).ready(function() {
-            map1.editTools.startRectangle();
-        });
+        <?php if (!$show_saved_area) { ?>
+            jQuery(document).ready(function() {
+                map1.editTools.startRectangle();
+            });
+        <?php } ?>
     </script>
 </div>
 

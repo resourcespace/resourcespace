@@ -18,3 +18,5 @@ $lang['format_chooser_blocked_inputs'] = '<p>ආදාන සඳහා පහත
 $lang['format_chooser_blocked_outputs'] = '<p>ප්‍රතිදාන සඳහා පහත ආකෘති සහාය නොදක්වයි: %s</p>';
 $lang['plugin-format_chooser-title'] = 'ආකෘති තේරීම';
 $lang['plugin-format_chooser-desc'] = 'ගොනු බාගත කිරීමේදී විවිධ ආකෘති තෝරා ගැනීමට ඉඩ සලසයි, ඒවා ක්ෂණිකව ජනනය වේ.';
+
+$lang['format_chooser_profile_settings'] = 'වර්ණ පැතිකඩ සැකසුම් වෙනස් කිරීමට config.php ගොනුව සෘජුවම පරීක්ෂා කරන්න.';

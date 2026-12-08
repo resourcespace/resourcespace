@@ -53,10 +53,12 @@ if (getval("submitted", "") != "") {
 
 
 include "../../../include/header.php";
+render_admin_page_header($lang['system_reset'], [
+    ['title' => $lang['systemsetup'], 'href' => $baseurl_short . 'pages/admin/admin_home.php'],
+    ['title' => $lang['system_reset']],
+]);
 ?>
-<div class="BasicsBox">
-
-<h1><?php echo escape($lang["system_reset"]); ?></h1>
+<div class="main-content">
 
 <p><?php echo escape($lang["system_reset_warning"]); ?></p>
 

@@ -18,3 +18,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'هەڵبژاردنی بە
 
 $lang['plugin-csv_user_import-title'] = 'هێنانەوەی بەکارهێنەران بە شێوەی CSV';
 $lang['plugin-csv_user_import-desc'] = 'دەتوانێت بەکارهێنەران بە شێوەی کۆمەڵەیەکی پێش پێکهاتووی فایل CSV هێنابێت';
+
+$lang['csv_user_import_repeated_identity'] = 'هێڵی [line] دووبارەی [column] لە هێڵی یەکەم [first] دەکات.';

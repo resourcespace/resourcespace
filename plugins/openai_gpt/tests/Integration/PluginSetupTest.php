@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
+use Montala\ResourceSpace\Tests\Support\QueuedPluginJob;
 
 $fixtures = null;
 afterEach(function () use (&$fixtures): void {
@@ -110,4 +111,48 @@ it('queues a configured GPT field and preserves metadata and token usage above t
     expect(openai_gpt_update_field($ref, get_resource_type_field($target), ['New input']))->toBeFalse()
         ->and(get_data_by_field($ref, $target))->toBe('Existing description')
         ->and(openai_gpt_get_tokens_used(1))->toBe($before);
+});
+
+it('processes the selected collection and field through its queued worker and downloadable log', function () use (
+    &$fixtures,
+): void {
+    $fixtures = new IntegrationFixtures();
+    $fixtures->plugin('openai_gpt');
+    CheckDBStruct(dirname(__DIR__, 2) . '/dbstruct');
+    $ref = $fixtures->resource(1, 0);
+    $other = $fixtures->resource(1, 0);
+    $source = $fixtures->field('GPT job input');
+    $target = $fixtures->field('GPT job output');
+    foreach ([$ref, $other] as $resource) {
+        expect(update_field($resource, $source, 'Brass printing plates from the archive.'))->toBeTrue()
+            ->and(update_field($resource, $target, 'Earlier description ' . $resource))->toBeTrue();
+    }
+    $old = get_resource_nodes($ref, $target);
+    expect($old)->toHaveCount(1);
+    ps_query('UPDATE resource_type_field SET openai_gpt_input_field = ?, openai_gpt_prompt = ? WHERE ref = ?', [
+        'i', $source, 's', 'Suggest index terms', 'i', $target,
+    ]);
+    clear_query_cache('schema');
+    $collection = $fixtures->collection((int) $GLOBALS['userref'], 'GPT worker ' . $ref);
+    expect(add_resource_to_collection($ref, $collection))->toBeTrue();
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $jobs = new QueuedPluginJob($fixtures, $server);
+    $settings = [
+        'openai_gpt_provider_override' => 'openai', 'openai_gpt_api_key' => 'fixture',
+        'openai_gpt_endpoint' => $server->url . '/plugins/openai_gpt/tests/Fixtures/chat-completion.php',
+        'openai_gpt_model_override' => 'test-catalogue', 'openai_gpt_token_limit' => 0, 'disable_daily_stat' => true,
+    ];
+    $log = $jobs->run('openai_gpt', 'process_gpt_existing', [
+        'field_ref' => $target, 'collection_refs' => (string) $collection, 'overwrite' => '1',
+    ], $settings, 'Processing resources ' . $ref . '...', static function () use ($ref, $old): void {
+        ps_query('SELECT ref FROM node WHERE ref = ? FOR UPDATE', ['i', $old[0]]);
+        ps_query(
+            'SELECT node FROM resource_node WHERE resource = ? AND node = ? FOR UPDATE',
+            ['i', $ref, 'i', $old[0]]
+        );
+    });
+    expect($log)->toContain('1 updated', '[PROGRESS] 100%')->not->toContain('[ERROR]')
+        ->and(get_data_by_field($ref, $target))->toBe('brass, printing, archive')
+        ->and(get_data_by_field($other, $target))->toBe('Earlier description ' . $other);
 });

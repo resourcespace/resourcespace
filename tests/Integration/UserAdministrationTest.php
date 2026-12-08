@@ -301,3 +301,125 @@ it('saves the group name and serves its uploaded light and dark header logos', f
             ->and(file_get_contents($GLOBALS['storagedir'] . $expected))->toBe(file_get_contents(testFixture($image)));
     }
 });
+
+it('creates an account through administration and applies its group on first login', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $admin = $fixtures->user('creator' . $id, 3);
+    $group = $fixtures->group('Reader ' . $id, 's,g,f*');
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($admin);
+    $directory = '/pages/team/team_user.php';
+    $list = $server->request($directory, headers: $headers);
+    $fields = LocalTestServer::hiddenFields($list['body'], '//form[@id="new_user_form"]');
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $name = 'onboard' . $id;
+    $created = $server->request($directory, $fields + ['newuser' => $name], $headers);
+    $ref = (int) ps_value('SELECT ref AS value FROM user WHERE username = ?', ['s', $name], 0);
+    expect($ref)->toBeGreaterThan(0);
+    $fixtures->trackUser($ref);
+    $edit = '/pages/team/team_user_edit.php?ref=' . $ref;
+    expect($created['status'])->toBe(302)->and($created['headers']['location'])->toEndWith($edit);
+    $form = $server->request($edit, headers: $headers);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[contains(@action,"team_user_edit.php")]');
+    expect($fields)->toHaveKeys([$GLOBALS['CSRF_token_identifier'], 'save']);
+    $password = 'Onboard!' . $id . '7';
+    $saved = $server->request($edit, $fields + [
+        'username' => $name, 'fullname' => 'First login', 'email' => $name . '@example.invalid',
+        'password' => $password, 'usergroup' => $group, 'approved' => 1,
+    ], $headers);
+    expect($saved['status'])->toBe(302);
+    $guest = $server->sessionHeaders('');
+    $login = $server->request('/login.php', headers: $guest);
+    $fields = LocalTestServer::hiddenFields($login['body'], '//form[@id="loginform"]');
+    $signed_in = $server->request('/login.php', $fields + ['username' => $name, 'password' => $password], $guest);
+    expect($signed_in['cookies'])->toHaveKey('user');
+    $reader = $server->sessionHeaders($signed_in['cookies']['user']);
+    $home = $server->request('/pages/home.php', headers: $reader);
+    expect($home['status'])->toBe(200)->and($home['body'])->toContain('id="simple_search_form"')
+        ->and(trim($server->request($directory, headers: $reader)['body']))->toBe(escape($GLOBALS['lang']['error-permissiondenied']));
+});
+
+it('filters the displayed user directory and limits delegated managers to their group and children', function () use (
+    &$fixtures,
+): void {
+    $id = generateRandomTestID(10);
+    $owner = $fixtures->group('Directory owner ' . $id, 's,t,u,U');
+    $child = $fixtures->group('Directory child ' . $id, 's');
+    $outside = $fixtures->group('Other directory ' . $id, 's');
+    expect(save_usergroup($child, ['parent' => $owner]))->toBeTrue();
+    $manager = $fixtures->user('manager' . $id, $owner);
+    $member = $fixtures->user('staff' . $id, $child);
+    $other = $fixtures->user('separate' . $id, $outside);
+    $admin = $fixtures->user('directoryadmin' . generateRandomTestID(12), 3);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $admin_headers = $server->signInFixtureUser($admin);
+    $manager_headers = $server->signInFixtureUser($manager);
+    $path = '/pages/team/team_user.php';
+    $document = new DOMDocument();
+    foreach (
+        [
+        [$admin_headers, ['find' => $id], [$member, $manager, $other]],
+        [$admin_headers, ['group' => $child], [$member]],
+        [$manager_headers, ['find' => $id], [$member, $manager]],
+        [$manager_headers, ['group' => $outside], []],
+        ] as [$headers, $query, $expected]
+    ) {
+        $page = $server->request($path . '?' . http_build_query($query), headers: $headers);
+        expect($page['status'])->toBe(200);
+        $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        expect($xpath->query('//select[@name="group"]')->length)->toBeGreaterThan(0)
+            ->and($xpath->query('//input[@name="find"]')->length)->toBeGreaterThan(0);
+        $refs = [];
+        foreach ($xpath->query('//td/div[@class="ListTitle"]/a[contains(@href,"team_user_edit.php?")]') as $link) {
+            parse_str(parse_url($link->getAttribute('href'), PHP_URL_QUERY), $params);
+            $refs[] = (int) $params['ref'];
+        }
+        expect($refs)->toEqualCanonicalizing($expected);
+    }
+    $edit = '/pages/team/team_user_edit.php?ref=';
+    $allowed = $server->request($edit . $member, headers: $manager_headers);
+    $document->loadHTML($allowed['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    expect((new DOMXPath($document))->evaluate('string(//input[@name="username"]/@value)'))->toBe('staff' . $id);
+    $denied = $server->request($edit . $other, headers: $manager_headers);
+    expect($denied['status'])->toBe(403)->and($denied['body'])->toContain(escape($GLOBALS['lang']['error-permissiondenied']));
+});
+
+it('limits group and login-as controls on the delegated user edit form', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $privileged = $fixtures->group('Privileged ' . $id, 's,t,u,a');
+    $ordinary = $fixtures->group('Ordinary ' . $id, 's');
+    $manager = $fixtures->user('manager' . $id, $fixtures->group('Delegated ' . $id, 's,t,u'));
+    $administrator = $fixtures->user('admin' . $id, $privileged);
+    $member = $fixtures->user('staff' . $id, $ordinary);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'password_expiry' => 0]);
+    $headers = $server->signInFixtureUser($manager);
+    $server->signInFixtureUser($administrator);
+    $server->signInFixtureUser($member);
+    $edit = '/pages/team/team_user_edit.php?ref=';
+    $document = new DOMDocument();
+    foreach ([$member, $administrator] as $target) {
+        $page = $server->request($edit . $target, headers: $headers);
+        expect($page['status'])->toBe(200);
+        $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        expect($xpath->query('//input[@name="username"]')->length)->toBe(1)
+            ->and($xpath->query('//select[@name="usergroup"]')->length)->toBe((int) ($target === $member))
+            ->and($xpath->query('//a[contains(@href,"loginas=true")]')->length)->toBe((int) ($target === $member));
+        if ($target === $member) {
+            expect($xpath->query("//select[@name='usergroup']/option[@value='{$privileged}']")->length)->toBe(0)
+                ->and($xpath->query("//select[@name='usergroup']/option[@value='{$ordinary}' and @selected]")->length)->toBe(1);
+        } else {
+            expect($xpath->evaluate('string(//input[@name="usergroup"]/@value)'))->toBe((string) $privileged);
+        }
+    }
+    $denied = $server->request($edit . $administrator . '&loginas=true', headers: $headers);
+    expect(trim($denied['body']))->toBe('permission denied')
+        ->and($denied['cookies'])->not->toHaveKey('user_impersonation');
+});

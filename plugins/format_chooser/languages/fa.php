@@ -21,3 +21,5 @@ $lang["format_chooser_blocked_inputs"] = '<p>فرمت‌های زیر برای �
 $lang["format_chooser_blocked_outputs"] = '<p>فرمت‌های زیر برای خروجی پشتیبانی نمی‌شوند: %s</p>';
 $lang['plugin-format_chooser-title'] = 'انتخاب فرمت';
 $lang['plugin-format_chooser-desc'] = 'امکان انتخاب فرمت‌های مختلف هنگام دانلود فایل‌هایی که به صورت پویا تولید می‌شوند را فراهم می‌کند.';
+
+$lang['format_chooser_profile_settings'] = 'لطفاً برای تغییر تنظیمات پروفایل رنگ مستقیماً به فایل config.php مراجعه کنید.';

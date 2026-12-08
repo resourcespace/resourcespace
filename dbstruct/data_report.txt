@@ -5,9 +5,9 @@ FROM resource_log WHERE type = 'e'
 
 # --- date ranges
 # Make sure date is greater than FROM date
-and date > DATE('[from-y]-[from-m]-[from-d]')
+and date >= DATE('[from-y]-[from-m]-[from-d]')
 # Make sure date is less than TO date
-and date > DATE('[to-y]-[to-m]-[to-d]')
+and date < DATE_ADD(DATE('[to-y]-[to-m]-[to-d]'), INTERVAL 1 DAY)
 
 group by 1 order by 2 desc limit 5000;
 ",0

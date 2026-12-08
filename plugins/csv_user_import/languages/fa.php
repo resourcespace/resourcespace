@@ -18,3 +18,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'واردات کاربر C
 
 $lang['plugin-csv_user_import-title'] = 'وارد کردن کاربران از CSV';
 $lang['plugin-csv_user_import-desc'] = 'امکان وارد کردن گروهی کاربران بر اساس فایل CSV از پیش قالب‌بندی شده را فراهم می‌کند';
+
+$lang['csv_user_import_repeated_identity'] = 'خط [line] مقدار [column] را از خط [first] تکرار می‌کند.';

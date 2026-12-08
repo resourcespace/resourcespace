@@ -39,29 +39,30 @@ if ($copy_from > 0 && enforcePostRequest(false)) {
     redirect($baseurl_short . "pages/admin/admin_filter_edit.php?filter=" . $new_filter_id);
 }
 
+$match_counts = get_filter_match_counts($filters);
 include "../../include/header.php";
 ?>
 
 <div id="CentralSpaceContainer">
     <div id="CentralSpace">
-        <div class="BasicsBox">
-            <h1><?php echo escape($lang["filter_manage"]); ?></h1>
-            <?php
-            $links_trail = array(
-                array(
-                    'title' => $lang["systemsetup"],
-                    'href'  => $baseurl_short . "pages/admin/admin_home.php",
-                    'menu' =>  true
-                ),
-                array(
-                    'title' => $lang["filter_manage"],
-                    'help'  => 'systemadmin/search-filters'
-                )
-            );
-
-            renderBreadcrumbs($links_trail);
-            ?>
+        <?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["filter_manage"],
+        'help'  => 'systemadmin/search-filters'
+    )
+);
+render_admin_page_header($lang["filter_manage"], $links_trail);
+        ?>
+        <div class="main-content BasicsBox">
                 
+            <?php if ($filters === []) { ?>
+                <p><?php echo escape($lang['no_results_found']); ?></p>
+            <?php } else { ?>
             <div class="Listview">
                 <table id="filter_list_table" class="ListviewStyle">
                     <tbody>
@@ -76,6 +77,7 @@ include "../../include/header.php";
                                     <?php echo escape($lang['property-name']); ?>
                                 </a>
                             </th>
+                            <th scope="col"><?php echo escape($lang['matchingresourcesheading']); ?></th>
                             <th><div class="ListTools"><?php echo escape($lang['tools']); ?></div></th>
                         </tr>
 
@@ -92,6 +94,12 @@ include "../../include/header.php";
                                             <?php echo escape(i18n_get_translated($filters[$n]["name"])); ?>
                                         </a>
                                     </div>
+                                </td>
+                                <td>
+                                    <?php
+                                    $matches = $match_counts[$filters[$n]['ref']] ?? null;
+                                    echo $matches === null ? '&ndash;' : escape(number_format((int) $matches));
+                                    ?>
                                 </td>
                                 <td>
                                     <div class="ListTools">
@@ -146,9 +154,10 @@ include "../../include/header.php";
                     </tbody>
                 </table>
             </div>        
+            <?php } ?>
         </div> <!-- End of BasicsBox -->
 
-        <div class="BasicsBox">
+        <div class="main-content BasicsBox">
             <form method="post" id="admin_filter_form" action="<?php echo $baseurl_short; ?>pages/admin/admin_filter_manage.php" onsubmit="return CentralSpacePost(this,false);">
             <?php generateFormToken("admin_filter_edit"); ?>
                 <input type="hidden" name="filter" value="0" />

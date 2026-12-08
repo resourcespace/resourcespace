@@ -2388,7 +2388,6 @@ $lang['report_average'] = 'ਦਿਨ ਦਾ ਔਸਤ';
 $lang['report_maximum'] = 'ਅਧਿਕਤਮ';
 $lang['report_name'] = 'ਰਿਪੋਰਟ ਦਾ ਨਾਮ';
 $lang['report_please_enter_name'] = 'ਕਿਰਪਾ ਕਰਕੇ ਇਸ ਰਿਪੋਰਟ ਨੂੰ ਸੁਰੱਖਿਅਤ ਕਰਨ ਲਈ ਇੱਕ ਰਿਪੋਰਟ ਨਾਮ ਦਰਜ ਕਰੋ।';
-$lang['report_create_new'] = 'ਨਵਾਂ ਰਿਪੋਰਟ ਬਣਾਓ।';
 $lang['report_filter_to_collection'] = 'ਕੇਵਲ ਇੱਕ ਕਲੇਕਸ਼ਨ ਦੇ ਅੰਦਰ ਦੇ ਸਰੋਤਾਂ ਨੂੰ ਸ਼ਾਮਲ ਕਰੋ';
 $lang['report_all_resources'] = '(ਕੋਈ ਕਲੈਕਸ਼ਨ ਫਿਲਟਰਿੰਗ ਨਹੀਂ)';
 $lang['report_no_matching_activity_types'] = 'ਚੁਣਿਆ ਗਿਆ ਗਤੀਵਿਧੀ ਕਿਸਮ ਕਲੈਕਸ਼ਨ ਫਿਲਟਰਿੰਗ ਲਈ ਉਚਿਤ ਨਹੀਂ ਸੀ। ਕਿਰਪਾ ਕਰਕੇ ਹੋਰ ਗਤੀਵਿਧੀ ਕਿਸਮ ਚੁਣੋ ਜਾਂ ਕਲੈਕਸ਼ਨ ਨੂੰ ਅਣਚੁਣਿਆ ਕਰੋ।';
@@ -3641,7 +3640,6 @@ $lang['core_feature_propose_changes'] = 'ਤਬਦੀਲੀਆਂ ਦਾ ਪ੍�
 
 $lang["search_notifications_watch_this_search"]='ਇਸ ਖੋਜ ਨੂੰ ਦੇਖੋ';
 $lang["search_notifications_watched_searches"]='ਦੇਖੀਆਂ ਗਈਆਂ ਖੋਜਾਂ';
-$lang["search_notifications_introtext"]='ਇਸ ਪੰਨੇ ਨੂੰ ਆਪਣੇ ਸੁਰੱਖਿਅਤ ਖੋਜਾਂ ਨੂੰ ਨਿਯੰਤਰਿਤ ਕਰਨ ਲਈ ਵਰਤੋ।<br /><br />ਪ੍ਰਬੰਧਕ ਸਾਰੇ ਉਪਭੋਗਤਾਵਾਂ ਲਈ ਦੇਖੀਆਂ ਗਈਆਂ ਖੋਜਾਂ ਨੂੰ ਨਿਯੰਤਰਿਤ ਕਰ ਸਕਦੇ ਹਨ।';
 $lang["search_notifications_no_watched_searches"]='ਕੋਈ ਨਿਗਰਾਨੀ ਕੀਤੀਆਂ ਖੋਜਾਂ ਨਹੀਂ ਮਿਲੀਆਂ';
 $lang["search_notifications_show_for_all_users"]='ਸਾਰੇ ਯੂਜ਼ਰਾਂ ਲਈ ਦੇਖੀਆਂ ਗਈਆਂ ਖੋਜਾਂ ਦਿਖਾਓ';
 $lang["search_notifications_config_heading"]='ਖੋਜ ਸੂਚਨਾਵਾਂ ਸੈਟਅੱਪ';
@@ -3889,3 +3887,52 @@ $lang['contact_sheet_force_watermarks'] = 'ਡਿਫਾਲਟ ਤੌਰ \'ਤੇ
 $lang['contact_sheet_force_watermark_option'] = 'ਵਾਟਰਮਾਰਕ ਵਾਲੀਆਂ ਪ੍ਰੀਵਿਊਜ਼ ਦੀ ਮੰਗ ਕਰਨ ਲਈ ਉਪਭੋਗਤਿਆਂ ਨੂੰ ਚੋਣ ਕਰਨ ਦਿਓ';
 $lang['search_all_settings'] = 'ਸਭ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਖੋਜ ਕਰੋ';
 $lang['manage_workflow_states_and_actions'] = 'ਵਰਕਫਲੋ ਸਥਿਤੀਆਂ ਅਤੇ ਕਾਰਵਾਈਆਂ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ';
+
+$lang['select_user_suggestion'] = 'ਸੁਝਾਵਾਂ ਵਿੱਚੋਂ ਇੱਕ ਯੂਜ਼ਰ ਚੁਣੋ।';
+$lang['addresource-tooltip'] = 'ਫਾਇਲ ਅਪਲੋਡ ਕੀਤੇ ਬਿਨਾਂ ਇਸ ਦੀ ਮੈਟਾਡੇਟਾ ਦਰਜ ਕਰਕੇ ਸਰੋਤ ਰਿਕਾਰਡ ਸ਼ੁਰੂ ਕਰੋ।';
+$lang['addresourcebatchbrowser-tooltip'] = 'ਆਪਣੇ ਡਿਵਾਈਸ ਤੋਂ ਫਾਇਲਾਂ ਚੁਣੋ ਅਤੇ ਉਨ੍ਹਾਂ ਨੂੰ ਨਵੇਂ ਸਰੋਤਾਂ ਵਜੋਂ ਅਪਲੋਡ ਕਰੋ।';
+$lang['replaceresourcebatch-tooltip'] = 'ਕਈ ਮੌਜੂਦਾ ਸਰੋਤਾਂ ਲਈ ਬਦਲਣ ਵਾਲੀਆਂ ਫਾਇਲਾਂ ਇਕੱਠੇ ਅਪਲੋਡ ਕਰੋ।';
+$lang['copyresource-tooltip'] = 'ਉਸ ਰਿਕਾਰਡ ਦੀ ਨਕਲ ਬਣਾਉਣ ਲਈ ਸਰੋਤ ID ਦਰਜ ਕਰੋ।';
+$lang['viewuserpendingsubmission-tooltip'] = 'ਉਹ ਯੋਗਦਾਨ ਲੱਭੋ ਜੋ ਯੂਜ਼ਰਾਂ ਨੇ ਸ਼ੁਰੂ ਕੀਤੇ ਹਨ ਪਰ ਅਜੇ ਤੱਕ ਜਮ੍ਹਾਂ ਨਹੀਂ ਕਰਵਾਏ।';
+$lang['viewuserpending-tooltip'] = 'ਜਮ੍ਹਾਂ ਕੀਤੇ ਯੋਗਦਾਨ ਲੱਭੋ ਜੋ ਸਮੀਖਿਆ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹਨ।';
+$lang['viewcontributedps-tooltip'] = 'ਆਪਣੇ ਖੁਦ ਦੇ ਡਰਾਫਟਾਂ \'ਤੇ ਵਾਪਸ ਜਾਓ ਤਾਂ ਜੋ ਉਹਨਾਂ ਨੂੰ ਜਮ੍ਹਾਂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪੂਰਾ ਕਰ ਸਕੋ।';
+$lang['viewdeletedresources-tooltip'] = 'ਉਹ ਸਰੋਤ ਲੱਭੋ ਜੋ ਮਿਟਾਏ ਹੋਏ ਹਾਲਤ ਵਿੱਚ ਹਨ।';
+$lang['viewduplicates-tooltip'] = 'ਉਹ ਸਰੋਤ ਲੱਭੋ ਜਿਨ੍ਹਾਂ ਦੀਆਂ ਮੂਲ ਫਾਇਲਾਂ ਦੇ ਮਿਲਦੇ ਜੁਲਦੇ ਚੈਕਸਮ ਹਨ।';
+$lang['viewuncollectedresources-tooltip'] = 'ਉਹ ਸਰੋਤ ਲੱਭੋ ਜੋ ਕਿਸੇ ਵੀ ਸੰਗ੍ਰਹਿ ਵਿੱਚ ਨਹੀਂ ਹਨ।';
+$lang['team_resource_non_ingested_search-tooltip'] = 'ਉਹ ਸਰੋਤ ਲੱਭੋ ਜਿਨ੍ਹਾਂ ਦੀਆਂ ਮੂਲ ਫਾਇਲਾਂ ਫਾਇਲਸਟੋਰ ਤੋਂ ਬਾਹਰ ਸਟੋਰ ਕੀਤੀਆਂ ਗਈਆਂ ਹਨ।';
+$lang['managearchiveresources-tooltip'] = 'ਆਰਕਾਈਵ ਵਿੱਚ ਖੋਜ ਕਰੋ, ਇੱਕ ਰਿਕਾਰਡ ਸ਼ਾਮਲ ਕਰੋ ਜਾਂ ਆਰਕਾਈਵਿੰਗ ਦੀ ਉਡੀਕ ਕਰ ਰਹੇ ਸਰੋਤਾਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ।';
+$lang['managerelatedkeywords-tooltip'] = 'ਸੰਬੰਧਿਤ ਸ਼ਬਦ ਜੋੜੋ ਤਾਂ ਜੋ ਯੂਜ਼ਰ ਖੋਜ ਦੌਰਾਨ ਉਹਨਾਂ ਨੂੰ ਲੱਭ ਸਕਣ।';
+$lang['no_requests_to_display'] = 'ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਬੇਨਤੀ ਨਹੀਂ ਹੈ';
+$lang['new_job'] = 'ਨਵਾਂ ਕੰਮ';
+
+$lang['contribution_status-2_description'] = 'ਉਹ ਅਪਲੋਡ ਲੱਭੋ ਜੋ ਤੁਸੀਂ ਜਮ੍ਹਾਂ ਕਰਨ ਲਈ ਤਿਆਰ ਕਰ ਸਕਦੇ ਹੋ।';
+$lang['contribution_status-1_description'] = 'ਜਾਂਚੋ ਕਿ ਤੁਹਾਡੇ ਕਿਹੜੇ ਜਮ੍ਹਾਂ ਕੀਤੇ ਗਏ ਕੰਮ ਸਮੀਖਿਆ ਦੀ ਉਡੀਕ ਕਰ ਰਹੇ ਹਨ।';
+$lang['contribution_status0_description'] = 'ਉਹ ਸਰੋਤ ਵੇਖੋ ਜੋ ਤੁਸੀਂ ਯੋਗਦਾਨ ਦਿੱਤੇ ਹਨ ਅਤੇ ਹੁਣ ਸਰਗਰਮ ਹਨ।';
+$lang['contribution_status1_description'] = 'ਵੇਖੋ ਕਿ ਤੁਹਾਡੇ ਕਿਹੜੇ ਯੋਗਦਾਨ ਆਰਕਾਈਵ ਹੋਣ ਦੀ ਉਡੀਕ ਕਰ ਰਹੇ ਹਨ।';
+$lang['contribution_status2_description'] = 'ਉਹ ਯੋਗਦਾਨ ਲੱਭੋ ਜੋ ਆਰਕਾਈਵ ਵਿੱਚ ਭੇਜੇ ਗਏ ਹਨ।';
+$lang['contribution_status3_description'] = 'ਵੇਖੋ ਕਿ ਤੁਹਾਡੇ ਕਿਹੜੇ ਯੋਗਦਾਨ ਮਿਟਾਏ ਜਾਣ ਦੇ ਨਿਸ਼ਾਨ ਲਗਾਏ ਗਏ ਹਨ।';
+$lang['contribution_status_description'] = 'ਉਹ ਸਰੋਤ ਲੱਭੋ ਜੋ ਤੁਸੀਂ ਯੋਗਦਾਨ ਦਿੱਤੇ ਹਨ ਅਤੇ ਜੋ ਇਸ ਸਮੇਂ "%workflow_state_name" ਹਾਲਤ ਵਿੱਚ ਹਨ।';
+$lang['transform_tool_crop'] = 'ਕੱਟੋ';
+$lang['transform_tool_rotate'] = 'ਘੁਮਾਓ';
+$lang['transform_tool_flip_horizontal'] = 'ਅੜੀਵਾਰ ਫਲਿੱਪ ਕਰੋ';
+$lang['transform_tool_flip_vertical'] = 'ਲੰਬਕਾਰੀ ਫਲਿੱਪ ਕਰੋ';
+$lang['transform_tool_adjustments'] = 'ਸੰਸ਼ੋਧਨ';
+
+$lang['contactsheetintrotext_no_preview'] = 'ਆਪਣੇ ਸੰਪਰਕ ਪੱਤਰ ਲਈ ਸੈਟਿੰਗਾਂ ਚੁਣੋ, ਫਿਰ PDF ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ "ਬਣਾਓ" ਚੁਣੋ।';
+$lang['search_notifications_introtext'] = 'ਇਸ ਪੰਨੇ ਨੂੰ ਆਪਣੇ ਸੰਭਾਲੇ ਹੋਏ ਖੋਜਾਂ ਨੂੰ ਕੰਟਰੋਲ ਕਰਨ ਲਈ ਵਰਤੋਂ ਕਰੋ। ਪ੍ਰਬੰਧਕ ਸਾਰੇ ਉਪਭੋਗਤਿਆਂ ਲਈ ਦੇਖੀਆਂ ਗਈਆਂ ਖੋਜਾਂ ਨੂੰ ਕੰਟਰੋਲ ਕਰ ਸਕਦੇ ਹਨ।';
+
+$lang['plugins-confirm-uninstall'] = 'ਕੀ ਤੁਸੀਂ ਯਕੀਨਨ %plugin ਪਲੱਗਇਨ ਨੂੰ ਅਣਇੰਸਟਾਲ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?';
+
+$lang['new-item'] = 'ਨਵਾਂ';
+$lang['report_create_new'] = 'ਨਵਾਂ ਰਿਪੋਰਟ ਬਣਾਓ';
+
+$lang['message_open_failed'] = 'ਸੁਨੇਹਾ ਖੋਲ੍ਹਣ ਵਿੱਚ ਅਸਮਰੱਥ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
+$lang['watched_search_most_recent'] = 'ਸਭ ਤੋਂ ਹਾਲੀਆ ਸਰੋਤ';
+$lang['watched_search_recent'] = 'ਹਾਲੀਆ %d ਸਰੋਤ';
+$lang['watched_search_map_area'] = 'ਨਕਸ਼ੇ ਦਾ ਖੇਤਰ %s ਦੇ ਨੇੜੇ';
+$lang['watched_search_invalid_map_area'] = 'ਅਵੈਧ ਨਕਸ਼ਾ ਖੇਤਰ';
+$lang['watched_search_select_area'] = 'ਨਵਾਂ ਨਕਸ਼ਾ ਖੇਤਰ ਚੁਣੋ, ਫਿਰ ਆਪਣੇ ਬਦਲਾਅ ਸੁਰੱਖਿਅਤ ਕਰੋ।';
+$lang['watched_search_view_map'] = 'ਨਕਸ਼ੇ \'ਤੇ ਵੇਖੋ';
+$lang['watched_search_edit_map'] = 'ਨਵਾਂ ਨਕਸ਼ਾ ਖੇਤਰ ਚੁਣੋ';
+$lang['watched_search_more'] = '+%d ਹੋਰ';
+$lang['watched_search_unavailable_filter'] = 'ਉਪਲਬਧ ਨਹੀਂ ਫਿਲਟਰ';

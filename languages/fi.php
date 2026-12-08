@@ -2302,7 +2302,6 @@ $lang['report_average'] = 'Päivittäinen keskiarvo';
 $lang['report_maximum'] = 'Enimmäisarvo';
 $lang['report_name'] = 'Raportin nimi';
 $lang['report_please_enter_name'] = 'Ole hyvä ja anna raportille nimi tallentaaksesi sen.';
-$lang['report_create_new'] = 'Luo uusi raportti.';
 $lang['report_filter_to_collection'] = 'Sisällytä vain kokoelman sisällä olevat resurssit';
 $lang['report_all_resources'] = '(ei kokoelman suodatusta)';
 $lang['report_no_matching_activity_types'] = 'Valittu toimintotyyppi ei ollut sopiva kokoelman suodattamiseen. Valitse toinen toimintotyyppi tai poista kokoelman valinta.';
@@ -3690,7 +3689,6 @@ $lang["page-title_propose_changes_propose_changes"] = 'Ehdota muutoksia';
 
 $lang["search_notifications_watch_this_search"]='Katso tämä haku';
 $lang["search_notifications_watched_searches"]='Katsotut haut';
-$lang["search_notifications_introtext"]='Käytä tätä sivua hallitaksesi tallennettuja hakuja.<br /><br />Ylläpitäjät voivat hallita kaikkien käyttäjien seuraamia hakuja.';
 $lang["search_notifications_no_watched_searches"]='Ei löytynyt seurattuja hakuja';
 $lang["search_notifications_show_for_all_users"]='Näytä katsotut haut kaikille käyttäjille';
 $lang["search_notifications_config_heading"]='Hakuilmoitusten asennus';
@@ -3937,3 +3935,52 @@ $lang['contact_sheet_force_watermarks'] = 'Käytä vesileimattuja esikatseluja o
 $lang['contact_sheet_force_watermark_option'] = 'Anna käyttäjien valita, haluavatko he pyytää vesileimattuja esikatseluja';
 $lang['search_all_settings'] = 'Hae kaikista asetuksista';
 $lang['manage_workflow_states_and_actions'] = 'Hallitse työnkulun tiloja ja toimintoja';
+
+$lang['select_user_suggestion'] = 'Valitse käyttäjä ehdotuksista.';
+$lang['addresource-tooltip'] = 'Aloita resurssitietue syöttämällä sen metatiedot ilman tiedoston lataamista.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Valitse tiedostoja laitteeltasi ja lataa ne uusina resursseina.';
+$lang['replaceresourcebatch-tooltip'] = 'Lataa korvaavia tiedostoja useille olemassa oleville resursseille kerralla.';
+$lang['copyresource-tooltip'] = 'Syötä resurssin tunnus luodaksesi kopion kyseisestä tietueesta.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Etsi käyttäjien aloittamia mutta vielä lähettämättömiä kontribuutioita.';
+$lang['viewuserpending-tooltip'] = 'Etsi lähetettyjä kontribuutioita, jotka odottavat tarkistusta.';
+$lang['viewcontributedps-tooltip'] = 'Palaa omiin luonnoksiisi viimeistelläksesi ne ennen lähettämistä.';
+$lang['viewdeletedresources-tooltip'] = 'Etsi resurssit, jotka on siirretty poistettuun tilaan.';
+$lang['viewduplicates-tooltip'] = 'Etsi resurssit, joiden alkuperäisillä tiedostoilla on vastaavat tarkistussummat.';
+$lang['viewuncollectedresources-tooltip'] = 'Etsi resurssit, jotka eivät kuulu mihinkään kokoelmaan.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Etsi resurssit, joiden alkuperäiset tiedostot on tallennettu tiedostovaraston ulkopuolelle.';
+$lang['managearchiveresources-tooltip'] = 'Hae arkistosta, lisää tietue tai tarkastele arkistointia odottavia resursseja.';
+$lang['managerelatedkeywords-tooltip'] = 'Linkitä liittyvät termit, jotta käyttäjät löytävät ne haun yhteydessä.';
+$lang['no_requests_to_display'] = 'Näytettäviä pyyntöjä ei ole';
+$lang['new_job'] = 'Uusi tehtävä';
+
+$lang['contribution_status-2_description'] = 'Löydä lataukset, joita voit viimeistellä lähettämistä varten.';
+$lang['contribution_status-1_description'] = 'Tarkista, mitkä lähetyksistäsi odottavat tarkistusta.';
+$lang['contribution_status0_description'] = 'Selaa resursseja, joihin olet osallistunut ja jotka ovat nyt aktiivisia.';
+$lang['contribution_status1_description'] = 'Katso, mitkä panoksistasi odottavat arkistointia.';
+$lang['contribution_status2_description'] = 'Löydä panoksesi, jotka on siirretty arkistoon.';
+$lang['contribution_status3_description'] = 'Katso, mitkä panoksistasi on merkitty poistetuksi.';
+$lang['contribution_status_description'] = 'Etsi resurssit, joihin olet osallistunut ja jotka ovat tällä hetkellä tilassa "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'Rajaa';
+$lang['transform_tool_rotate'] = 'Kierrä';
+$lang['transform_tool_flip_horizontal'] = 'Käännä vaakasuunnassa';
+$lang['transform_tool_flip_vertical'] = 'Käännä pystysuunnassa';
+$lang['transform_tool_adjustments'] = 'Säädöt';
+
+$lang['contactsheetintrotext_no_preview'] = 'Valitse yhteystietolomakkeen asetukset ja valitse sitten "Luo" ladataksesi PDF-tiedoston.';
+$lang['search_notifications_introtext'] = 'Käytä tätä sivua hallitaksesi tallennettuja hakuja. Järjestelmänvalvojat voivat hallita kaikkien käyttäjien seurattuja hakuja.';
+
+$lang['plugins-confirm-uninstall'] = 'Haluatko varmasti poistaa laajennuksen %plugin?';
+
+$lang['new-item'] = 'Uusi';
+$lang['report_create_new'] = 'Luo uusi raportti';
+
+$lang['message_open_failed'] = 'Viestin avaaminen epäonnistui. Yritä uudelleen.';
+$lang['watched_search_most_recent'] = 'Viimeisin resurssi';
+$lang['watched_search_recent'] = 'Viimeisimmät %d resurssia';
+$lang['watched_search_map_area'] = 'Kartta-alue lähellä %s';
+$lang['watched_search_invalid_map_area'] = 'Virheellinen kartta-alue';
+$lang['watched_search_select_area'] = 'Valitse uusi kartta-alue ja tallenna muutokset.';
+$lang['watched_search_view_map'] = 'Näytä kartalla';
+$lang['watched_search_edit_map'] = 'Valitse uusi kartta-alue';
+$lang['watched_search_more'] = '+%d lisää';
+$lang['watched_search_unavailable_filter'] = 'Suodatin ei ole käytettävissä';

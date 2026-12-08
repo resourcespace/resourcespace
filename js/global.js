@@ -2140,6 +2140,161 @@ function finishConfigParentSave(controller, input, success) {
     updateConfigDependants(controller, input);
 }
 
+// Setup pages can use table controls associated with a form outside their DOM subtree.
+// Keep requests in edit order and let the server check the last acknowledged configuration version.
+const pluginSetupSaves = new WeakMap();
+function savePluginSetup(form, source) {
+    const status = form.querySelector('[data-plugin-setup-form]');
+    if (!status || status.dataset.pluginSetupForm !== form.id) {
+        return;
+    }
+    const state = pluginSetupSaves.get(form) || {request: null, pending: false};
+    pluginSetupSaves.set(form, state);
+    state.pending = true;
+    form.dispatchEvent(new CustomEvent('PluginSetupAutosavePending', {bubbles: true}));
+    const question = source?.closest('.Question');
+    const indicator = status.parentElement;
+    if (question && form.contains(question)) {
+        const label = question.querySelector(':scope > label');
+        if (label) {
+            label.after(indicator);
+        } else {
+            question.prepend(indicator);
+        }
+    } else {
+        form.append(indicator);
+    }
+    indicator.hidden = false;
+    status.textContent = status.dataset.saving;
+    if (!state.request) {
+        state.request = sendPluginSetupChanges(form, status, state).then(saved => {
+            state.request = null;
+            if (saved) {
+                pluginSetupSaves.delete(form);
+            }
+            return saved;
+        });
+    }
+    return state.request;
+}
+
+async function sendPluginSetupChanges(form, status, state) {
+    while (state.pending) {
+        state.pending = false;
+        if (!form.reportValidity()) {
+            status.textContent = status.dataset.error;
+            form.dispatchEvent(new CustomEvent('PluginSetupAutosaveError', {bubbles: true}));
+            return false;
+        }
+        const fields = new FormData(form);
+        // Uploads keep their own submit action. Editing another setting must not send a selected file.
+        for (const control of form.elements) {
+            if (control.type === 'file') {
+                fields.delete(control.name);
+            }
+        }
+        fields.set('save', '1');
+        fields.set('plugin_setup_version', status.dataset.version);
+        try {
+            const body = new URLSearchParams(fields);
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body,
+                keepalive: body.toString().length < 60000
+            });
+            const result = await response.json();
+            if (!response.ok || result.status !== 'success' || typeof result.data?.version !== 'string') {
+                throw new Error(result.data?.message || status.dataset.error);
+            }
+            status.dataset.version = result.data.version;
+            status.textContent = state.pending ? status.dataset.saving : (result.data.message || status.dataset.saved);
+            form.dispatchEvent(new CustomEvent('PluginSetupAutosaveComplete', {bubbles: true, detail: fields}));
+            if (state.pending) {
+                form.dispatchEvent(new CustomEvent('PluginSetupAutosavePending', {bubbles: true}));
+            }
+        } catch (error) {
+            status.textContent = error instanceof SyntaxError || error instanceof TypeError
+                ? status.dataset.error : error.message;
+            form.dispatchEvent(new CustomEvent('PluginSetupAutosaveError', {bubbles: true}));
+            return false;
+        }
+    }
+    return true;
+}
+
+// A later edit may still be waiting for the first save to return its new configuration version.
+let pluginSetupNavigation = 0;
+function waitForPluginSetupSaves(event, navigate) {
+    const forms = Array.from(document.forms).filter(form => pluginSetupSaves.has(form));
+    if (forms.length === 0) {
+        return;
+    }
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const navigation = ++pluginSetupNavigation;
+    const saves = forms.map(form => pluginSetupSaves.get(form).request || savePluginSetup(form));
+    Promise.all(saves).then(results => {
+        if (navigation !== pluginSetupNavigation) {
+            return;
+        }
+        const failed = results.indexOf(false);
+        if (failed === -1) {
+            navigate();
+        } else {
+            forms[failed].querySelector('[data-plugin-setup-form]').scrollIntoView({block: 'nearest'});
+        }
+    });
+}
+
+document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[href], [data-plugin-setup-navigation]');
+    if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+        || link.hasAttribute('download') || (link.target && link.target !== '_self')
+        || link.getAttribute('href')?.startsWith('#') || link.hasAttribute('data-menu-trigger')) {
+        return;
+    }
+    waitForPluginSetupSaves(event, () => link.click());
+}, true);
+
+document.addEventListener('submit', event => {
+    const form = event.target;
+    const submitter = event.submitter;
+    const target = submitter?.formTarget || form.target;
+    if ((target && target !== '_self')
+        || (form.querySelector('[data-plugin-setup-form]')
+            && (!submitter || submitter.hasAttribute('data-plugin-setup-default')))) {
+        return;
+    }
+    waitForPluginSetupSaves(event, () => form.requestSubmit(submitter || undefined));
+}, true);
+
+document.addEventListener('change', event => {
+    const field = event.target;
+    if (field.form && field.matches('input:not([type="hidden"], [type="file"]), select, textarea')) {
+        savePluginSetup(field.form, field);
+    }
+});
+
+// Enter in a setting edits that setting, even if the first visible button is a custom action such as Delete.
+document.addEventListener('keydown', event => {
+    const field = event.target;
+    if (event.key === 'Enter' && !event.isComposing && field instanceof HTMLInputElement
+        && ['text', 'password', 'number', 'email', 'url', 'search'].includes(field.type)
+        && field.form?.querySelector('[data-plugin-setup-form]')) {
+        event.preventDefault();
+        field.blur();
+    }
+});
+
+document.addEventListener('submit', event => {
+    if (event.target.querySelector('[data-plugin-setup-form]')
+        && (!event.submitter || event.submitter.hasAttribute('data-plugin-setup-default'))) {
+        event.preventDefault();
+        savePluginSetup(event.target, document.activeElement);
+    }
+});
+
 jQuery(document).on('change', '[data-config-name] select, [data-config-name] input', function() {
     const controller = this.closest('[data-config-name]');
     if (!this.disabled && this.name === controller.dataset.configName) {

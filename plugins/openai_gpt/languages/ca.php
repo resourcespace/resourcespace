@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'Processament de metadades d\'OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'Afegeix metadades generades passant dades existents o una imatge de vista prèvia del recurs a l\'API d\'OpenAI (o compatible, com Ollama) amb un missatge personalitzable. Consulta la <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>documentació d\'OpenAI</a> per a més informació detallada.';
 $lang["property-openai_gpt_prompt"] = 'Processament d\'IA';
 $lang["property-openai_gpt_input_field"] = 'Processament d\'entrada d\'IA';
-$lang["openai_gpt_model"] = 'Model OpenAI a utilitzar (p. ex., \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'Model OpenAI a utilitzar (p. ex., \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Processar camps d\'IA existents';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Punt final d\'Ollama a utilitzar (p. ex. http://[IP]
 
 $lang['openai_gpt_image_search'] = 'Utilitza la cerca avançada d’imatges d’OpenAI';
 $lang['openai_gpt_image_search_help'] = 'Quan l’entrada de processament d’IA és la imatge de previsualització, OpenAI cerca a la web imatges que coincideixin. Aquestes coincidències proporcionen context que ajuda a identificar llocs, punts de referència i productes específics amb més precisió. Una tasca fora de línia omple aquest camp després de la càrrega, per la qual cosa les metadades no apareixeran immediatament. El processament requereix la cua de tasques fora de línia i el seu treballador programat.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Per a OpenAI, s\'utilitzarà [model] perquè el model configurat està en blanc.';
+$lang['openai_gpt_model_fallback_invalid'] = 'El model configurat d\'OpenAI ha de ser de text. Per a OpenAI, s\'utilitzarà [model] fins que es corregeixi.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Per a OpenAI, s\'utilitzarà [model] perquè el model configurat està obsolet.';
+$lang['openai_gpt_model_invalid_override'] = 'La substitució del model d\'OpenAI no és vàlida o està en blanc i s\'ha ignorat. Per a OpenAI, s\'utilitzarà [model].';

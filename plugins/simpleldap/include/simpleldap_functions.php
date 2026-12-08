@@ -245,3 +245,41 @@ function simpleldap_to_utf8($str)
     $converted_str = iconv($simpleldap['ldap_encoding'], "UTF-8", $str);
     return $converted_str !== false ? $converted_str : $str;
 }
+
+/**
+ * List configured LDAP group mappings in the order shown on the setup form.
+ *
+ * @return array Configured mappings, excluding unassigned directory groups.
+ */
+function simpleldap_get_group_mappings(): array
+{
+    return ps_query(
+        'SELECT ldapgroup, rsgroup, priority FROM simpleldap_groupmap
+          WHERE rsgroup IS NOT NULL OR priority IS NOT NULL ORDER BY priority DESC, ldapgroup'
+    );
+}
+
+/**
+ * Replace the configured mappings from the setup form, preserving unassigned directory groups.
+ *
+ * @param array $groups Directory group names, keyed by form row.
+ * @param array $resource_groups ResourceSpace group IDs, keyed by form row.
+ * @param array $priorities Optional mapping priority for each row.
+ */
+function simpleldap_save_group_mappings(array $groups, array $resource_groups, array $priorities): void
+{
+    if ($groups === []) {
+        return;
+    }
+    ps_query('DELETE FROM simpleldap_groupmap WHERE rsgroup IS NOT NULL');
+    foreach ($groups as $i => $name) {
+        $group = $resource_groups[$i] ?? '';
+        if (is_string($name) && $name !== '' && is_int_loose($group)) {
+            $priority = $priorities[$i] ?? '';
+            ps_query(
+                'REPLACE INTO simpleldap_groupmap (ldapgroup, rsgroup, priority) VALUES (?, ?, ?)',
+                ['s', $name, 'i', $group, 'i', is_int_loose($priority) ? $priority : null]
+            );
+        }
+    }
+}

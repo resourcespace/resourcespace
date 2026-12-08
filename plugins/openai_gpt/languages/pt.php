@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'Processamento de metadados OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'Adiciona metadados gerados ao passar dados existentes ou uma imagem de visualização de recurso para a API OpenAI (ou compatível, como Ollama) com um prompt personalizável. Consulte a <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>documentação da OpenAI</a> para mais informações detalhadas.';
 $lang["property-openai_gpt_prompt"] = 'Prompt de Processamento de IA';
 $lang["property-openai_gpt_input_field"] = 'Processamento de Entrada de IA';
-$lang["openai_gpt_model"] = 'Modelo OpenAI a ser usado (por exemplo, \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'Modelo OpenAI a ser usado (por exemplo, \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Processar campos de IA existentes';
@@ -44,3 +44,8 @@ $lang["ollama_endpoint"] = 'Ponto de extremidade Ollama a ser usado (por exemplo
 
 $lang['openai_gpt_image_search'] = 'Use a pesquisa avançada de imagens OpenAI';
 $lang['openai_gpt_image_search_help'] = 'Quando a entrada de processamento da IA é a imagem de pré-visualização, a OpenAI pesquisa na web imagens correspondentes. Essas correspondências fornecem contexto que ajuda a identificar locais, marcos e produtos específicos com mais precisão. Um trabalho offline preenche este campo após o upload, portanto, os metadados não aparecerão imediatamente. O processamento requer a fila de trabalhos offline e seu trabalhador agendado.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Para OpenAI, [model] será usado porque o modelo configurado está em branco.';
+$lang['openai_gpt_model_fallback_invalid'] = 'O modelo OpenAI configurado deve ser texto. Para OpenAI, [model] será usado até que seja corrigido.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Para OpenAI, [model] será usado porque o modelo configurado está obsoleto.';
+$lang['openai_gpt_model_invalid_override'] = 'A substituição do modelo OpenAI é inválida ou está em branco e foi ignorada. Para OpenAI, [model] será usado.';

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 require_once dirname(__DIR__, 2) . '/hooks/all.php';
 
@@ -135,12 +136,43 @@ it('sends one message per action and links only resources still due within the n
         expect(update_field($resource, $field, date('Y-m-d', strtotime("{$days} days")), $errors))->toBeTrue();
     }
     set_sysvar('last_action_dates_cron', date('Y-m-d H:i:s', strtotime('-3 days')));
-    $GLOBALS['action_dates_deletefield'] = $action;
-    $GLOBALS['action_dates_restrictfield'] = $restrict;
-    $GLOBALS['action_dates_email_admin_days'] = 5;
-    $GLOBALS['action_dates_extra_config'] = [['field' => $extra, 'status' => 1, 'email_admin_days' => 3]];
-    $GLOBALS['action_dates_email_for_state'] = true;
-    $GLOBALS['action_dates_email_for_restrict'] = true;
+    // Save the notice and state policies via setup. A skipped day must not advance the last completed run.
+    $fixtures->plugin('action_dates');
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $admin = $fixtures->user('dateseditor' . $id, 3);
+    $headers = $server->signInFixtureUser($admin);
+    $path = '/plugins/action_dates/pages/setup.php';
+    $settings = [
+        'action_dates_deletefield' => $action, 'action_dates_restrictfield' => $restrict,
+        'action_dates_email_admin_days' => '5', 'action_dates_new_state' => '2',
+        'action_dates_email_for_state' => '1', 'action_dates_email_for_restrict' => '1',
+        'action_dates_eligible_states' => ['0'], 'action_dates_extra_field' => [$extra],
+        'action_dates_extra_status' => ['1'], 'action_dates_extra_email_admin_days' => ['3'],
+    ];
+    $today = (int) date('w');
+    foreach ([($today + 1) % 7, $today] as $weekday) {
+        $page = $server->request($path, headers: $headers);
+        $fields = LocalTestServer::hiddenFields($page['body'], '//form[@id="form1"]');
+        expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+        $response = $server->request($path, $settings + ['action_dates_weekdays' => [$weekday], 'submit' => 'Save'] + $fields, $headers);
+        expect($response['status'])->toBe(302);
+        $saved = get_plugin_config('action_dates');
+        expect((int) $saved['action_dates_email_admin_days'])->toBe(5)
+            ->and(array_map('intval', $saved['action_dates_weekdays']))->toBe([$weekday])
+            ->and($saved['action_dates_extra_config'])->toBe([['field' => $extra, 'status' => 1, 'email_admin_days' => 3]]);
+        foreach ($saved as $setting => $value) {
+            $GLOBALS[$setting] = $value;
+        }
+        if ($weekday !== $today) {
+            expect(cast_echo_to_string(HookAction_datesCronCron(...)))->toContain('not correct weekday to run')
+                ->and(get_resource_data($due_now, false))->toMatchArray(['archive' => 0, 'access' => RESOURCE_ACCESS_FULL]);
+            $pending = [];
+            message_get($pending, $recipient);
+            expect($pending)->toBeEmpty();
+        }
+    }
     cast_echo_to_string(HookAction_datesCronCron(...));
     $inbox = [];
     expect(message_get($inbox, $recipient))->toBeTrue()->and($inbox)->toHaveCount(2);

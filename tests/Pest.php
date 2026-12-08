@@ -80,7 +80,21 @@ include_once dirname(__DIR__) . '/include/test_functions.php';
 
 function testLog(string $message): void
 {
-    fwrite(STDERR, sprintf("\n[%s] %s", date('H:i:s'), $message));
+    fwrite(STDERR, sprintf("[%s] %s\n", date('H:i:s'), $message));
+}
+
+/**
+ * Write the active Pest case and dataset to stderr before it runs.
+ *
+ * @param PHPUnit\Framework\TestCase $test Current integration or browser case
+ */
+function logTestStart(PHPUnit\Framework\TestCase $test): void
+{
+    $class = (new ReflectionClass($test))->getShortName();
+    $name = method_exists($test, 'getPrintableTestCaseMethodName')
+        ? $test->getPrintableTestCaseMethodName()
+        : $test->nameWithDataSet();
+    testLog($class . ' > ' . $name);
 }
 
 /**

@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'إعداد مكون اختيار ا�
 
 $lang["format_chooser_blocked_inputs"] = '<p>الصيغ التالية غير مدعومة للإدخال: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>الصيغ التالية غير مدعومة للإخراج: %s</p>';
+$lang['format_chooser_profile_settings'] = 'يرجى الرجوع مباشرة إلى config.php لتغيير إعدادات ملف تعريف اللون.';

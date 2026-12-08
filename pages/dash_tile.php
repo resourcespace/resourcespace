@@ -164,36 +164,6 @@ if ($submitdashtile && enforcePostRequest(false)) {
         redirect($baseurl);
         exit();
     }
-    include "../include/header.php";
-    ?>
-
-    <h1>
-        <?php
-        echo escape($lang["createnewdashtile"]);
-        render_help_link("user/create-dash-tile");
-        ?>
-    </h1>
-
-    <?php if ($error) { ?>
-        <p class="FormError" style="margin-left:5px;"><?php echo escape($error); ?></p>
-        <?php
-    }
-
-    if ($message) { ?>
-        <p style="margin-left:5px;"><?php echo escape($message); ?></p>
-        <?php
-        if (strpos($link, "pages/") === 0) {
-            $length = strlen("pages/");
-            $link = substr_replace($link, "", 0, $length);
-        }
-    }
-    ?>
-
-    <a href="<?php echo $link;?>"><?php echo LINK_CARET . escape($lang["returntopreviouspage"]);?></a>
-
-    <?php
-    include "../include/footer.php";
-    exit();
 }
 
 /*
@@ -249,8 +219,11 @@ function tileStyle(string $tile_type, string|null $existing = null): void
 $create = getval("create", false);
 $edit = getval("edit", false);
 $validpage = false;
+$pagetitle = $lang['error'];
 
-if ($create) {
+if ($error || $message) {
+    $pagetitle = $lang['createnewdashtile'];
+} elseif ($create) {
     $tile_type                    = getval("tltype", "");
     $tile_style                   = getval('tlstyle', "");
     $allusers                     = getval("all_users", false);
@@ -304,10 +277,7 @@ if ($create) {
     $formextra = '<input type="hidden" name="submitdashtile" value="true" />';
     $validpage = true;
     $submittext = $lang["create"];
-} elseif ($edit) {
-    #edit contains the dash_tile record ref
-    $tile = get_tile($edit);
-
+} elseif ($edit && ($tile = get_tile($edit)) !== false) {
     $url = $tile["url"];
     // Swap legacy url for new format to allow for stylings to be applied to theme select tiles
     if (strpos($url, "pages/ajax/dash_tile.php?tltype=conf&tlstyle=thmsl") === 0) {
@@ -363,27 +333,41 @@ if ($create) {
     }
 }
 
-parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $url_parts);
-$data = $url_parts['data'] ?? '';
-
-/* Start Display*/
 include "../include/header.php";
+render_page_header($pagetitle, [
+    ['title' => $lang['dash'], 'href' => $baseurl_short . 'pages/home.php'],
+    ['title' => $pagetitle, 'help' => 'user/create-dash-tile'],
+]);
 
 if (!$validpage) {
-    echo "<h2>" . escape($lang["error"]) . "</h2>";
-    echo "<p>" . escape($lang["error-dashactionmissing"]) . "</p>";
+    if ($message && str_starts_with($link, 'pages/')) {
+        $link = substr($link, strlen('pages/'));
+    }
+    ?>
+    <div class="main-content">
+        <?php if ($error) { ?>
+            <p class="FormError"><?php echo escape($error); ?></p>
+        <?php } ?>
+        <?php if ($message) { ?>
+            <p><?php echo escape($message); ?></p>
+        <?php } ?>
+        <?php if ($error || $message) { ?>
+            <a href="<?php echo escape(sanitise_url($link)); ?>">
+                <?php echo LINK_CARET . escape($lang['returntopreviouspage']); ?>
+            </a>
+        <?php } else { ?>
+            <p><?php echo escape($lang['error-dashactionmissing']); ?></p>
+        <?php } ?>
+    </div>
+    <?php
     include "../include/footer.php";
-    exit;
+    return;
 }
-?>
 
-<div class="BasicsBox">
-    <h1>
-        <?php
-        echo $pagetitle;
-        render_help_link("user/create-dash-tile");
-        ?>
-    </h1>
+parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $url_parts);
+$data = $url_parts['data'] ?? '';
+?>
+<div class="main-content">
     <form id="create_dash" name="create_dash" method="post">
         <input type="hidden" name="tltype" value="<?php echo escape($tile_type)?>" />
         <input type="hidden" name="url" value="<?php echo escape($url); ?>" />
@@ -404,8 +388,8 @@ if (!$validpage) {
         if ($modifylink) {
             ?>
             <div class="Question">
-                <label for="link"><?php echo escape($lang["dashtilelink"]);?></label> 
-                <input type="text" name="link" value="<?php echo escape($link); ?>"/>
+                <label for="previewlink"><?php echo escape($lang["dashtilelink"]);?></label>
+                <input type="text" id="previewlink" name="link" value="<?php echo escape($link); ?>"/>
                 <div class="clearerleft"></div>
             </div>
             <?php
@@ -418,7 +402,7 @@ if (!$validpage) {
         if (!$notitle) {
             ?>
             <div class="Question">
-                <label for="title"><?php echo escape($lang["dashtiletitle"]);?></label> 
+                <label for="previewtitle"><?php echo escape($lang["dashtiletitle"]);?></label>
                 <input type="text" id="previewtitle" name="title" value="<?php echo escape(ucfirst($title)); ?>"/>
                 <div class="clearerleft"></div>
             </div>
@@ -436,7 +420,7 @@ if (!$validpage) {
             }
             ?>
             <div class="Question">
-                <label for="freetext"><?php echo escape($lang["dashtiletext"]);?></label> 
+                <label for="previewtext"><?php echo escape($lang["dashtiletext"]);?></label>
                 <textarea class="stdwidth" rows="3" type="text" id="previewtext" name="freetext"><?php echo escape(ucfirst($freetext));?></textarea>
                 <div class="clearerleft"></div>
             </div>
@@ -447,7 +431,7 @@ if (!$validpage) {
             ?>
             <!-- Dash tile size selector -->
             <div class="Question">
-                <label for="tlsize"><?php echo escape($lang['size']); ?></label>
+                <label for="DashTileSize"><?php echo escape($lang['size']); ?></label>
                 <select id="DashTileSize" class="stdwidth" name="tlsize" onchange="updateDashTilePreview();">
                     <option value=""><?php echo escape($lang['single_width']); ?></option>
                     <option value="double"<?php echo 'double' === $tlsize ? ' selected' : ''; ?>><?php echo escape($lang['double_width']); ?></option>
@@ -468,7 +452,7 @@ if (!$validpage) {
         if ($tile_type == "srch") {
             ?>
             <div class="Question" id="showresourcecount" >
-                <label for="tltype"><?php echo escape($lang["showresourcecount"]);?></label> 
+                <label for="resource_count"><?php echo escape($lang["showresourcecount"]);?></label>
                 <table>
                     <tbody>
                         <tr>
@@ -550,7 +534,7 @@ if (!$validpage) {
 
                 ?>
                 <div class="Question" id="promotedresource">
-                    <label for="promoted_image"><?php echo escape($lang['dashtileimage']); ?></label>
+                    <label for="previewimage"><?php echo escape($lang['dashtileimage']); ?></label>
                     <select class="stdwidth" id="previewimage" name="promoted_image">
                         <?php foreach ($resources as $resource) { ?>
                             <option
@@ -576,7 +560,7 @@ if (!$validpage) {
             } elseif ($full_resource_count > $dash_tile_dropdown_limit) {
                 ?>
                 <div class="Question" id="promotedresource">
-                    <label for="promoted_image"><?php echo escape($lang['dashtileimage']); ?></label>
+                    <label for="previewimage"><?php echo escape($lang['dashtileimage']); ?></label>
                     <input type="text" id="previewimage" name="promoted_image" value="<?php echo escape($promoted_resource); ?>"/>
                     <div class="clearerleft"></div>
                 </div>
@@ -756,7 +740,7 @@ if (!$validpage) {
             }
         });
     </script>
-</div><!-- End of BasicsBox -->
+</div>
 
 <?php
 include "../include/footer.php";

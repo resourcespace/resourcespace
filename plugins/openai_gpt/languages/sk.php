@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'Spracovanie metadát OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'Pridáva metadata generované odoslaním existujúcich údajov alebo náhľadu zdroja do OpenAI API (alebo kompatibilného, ako je Ollama) s prispôsobiteľným príkazom. Odkazujte na <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>dokumentáciu OpenAI</a> pre podrobnejšie informácie.';
 $lang["property-openai_gpt_prompt"] = 'AI spracovanie výzvy';
 $lang["property-openai_gpt_input_field"] = 'Spracovanie vstupu AI';
-$lang["openai_gpt_model"] = 'OpenAI model za uporabo (npr. \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'OpenAI model za uporabo (npr. \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Spracovať existujúce AI polia';
@@ -44,3 +44,9 @@ $lang["ollama_endpoint"] = 'Ollama končna točka za uporabo (npr. http://[IP]:1
 
 $lang['openai_gpt_image_search'] = 'Použiť pokročilé vyhľadávanie obrázkov OpenAI';
 $lang['openai_gpt_image_search_help'] = 'Keď je vstupom na spracovanie AI náhľadový obrázok, OpenAI vyhľadáva na webe zodpovedajúce obrázky. Tieto zhody poskytujú kontext, ktorý pomáha presnejšie identifikovať konkrétne miesta, pamiatky a produkty. Po nahraní toto pole vyplní offline úloha, preto sa metadáta nezobrazia okamžite. Spracovanie vyžaduje frontu offline úloh a jej plánovaného pracovníka.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Pre OpenAI bude použitý model [model], pretože nakonfigurovaný model je prázdny.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Pre OpenAI bude použitý model [model], pretože nakonfigurovaný model je zastaraný.';
+$lang['openai_gpt_model_invalid_override'] = 'Prepis modelu OpenAI je neplatný alebo prázdny a bol ignorovaný. Pre OpenAI bude použitý model [model].';
+
+$lang['openai_gpt_model_fallback_invalid'] = 'Konfigurovaný model OpenAI musí byť textový. Pre OpenAI sa použije [model], kým nebude opravený.';

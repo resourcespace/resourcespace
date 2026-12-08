@@ -2318,7 +2318,6 @@ $lang['report_average'] = 'Dagligt genomsnitt';
 $lang['report_maximum'] = 'Maximalt';
 $lang['report_name'] = 'Rapportnamn';
 $lang['report_please_enter_name'] = 'Var god ange ett rapportnamn för att spara denna rapport.';
-$lang['report_create_new'] = 'Skapa ny rapport.';
 $lang['report_filter_to_collection'] = 'Inkludera endast resurser inom en samling';
 $lang['report_all_resources'] = '(ingen filtrering av samlingar)';
 $lang['report_no_matching_activity_types'] = 'Den valda aktivitetstypen var inte lämplig för filtrering av samlingar. Välj en annan aktivitetstyp eller avmarkera samlingen.';
@@ -3721,7 +3720,6 @@ $lang["page-title_propose_changes_propose_changes"] = 'Föreslå ändringar';
 
 $lang["search_notifications_watch_this_search"]='Titta på denna sökning';
 $lang["search_notifications_watched_searches"]='Övervakade sökningar';
-$lang["search_notifications_introtext"]='Använd den här sidan för att kontrollera dina sparade sökningar.<br /><br />Administratörer kan kontrollera övervakade sökningar för alla användare.';
 $lang["search_notifications_no_watched_searches"]='Inga bevakade sökningar hittades';
 $lang["search_notifications_show_for_all_users"]='Visa sökningar som har setts av alla användare';
 $lang["search_notifications_config_heading"]='Söknotiseringsinställningar';
@@ -3969,3 +3967,52 @@ $lang['contact_sheet_force_watermarks'] = 'Använd vattenstämplade förhandsgra
 $lang['contact_sheet_force_watermark_option'] = 'Låt användare välja om de vill begära vattenstämplade förhandsgranskningar';
 $lang['search_all_settings'] = 'Sök alla inställningar';
 $lang['manage_workflow_states_and_actions'] = 'Hantera arbetsflödesstatus och åtgärder';
+
+$lang['select_user_suggestion'] = 'Välj en användare från förslagen.';
+$lang['addresource-tooltip'] = 'Starta en resurs genom att ange dess metadata utan att ladda upp en fil.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Välj filer från din enhet och ladda upp dem som nya resurser.';
+$lang['replaceresourcebatch-tooltip'] = 'Ladda upp ersättningsfiler för flera befintliga resurser samtidigt.';
+$lang['copyresource-tooltip'] = 'Ange ett resurs-ID för att skapa en kopia av den posten.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Hitta bidrag som användare har påbörjat men ännu inte skickat in.';
+$lang['viewuserpending-tooltip'] = 'Hitta inskickade bidrag som väntar på granskning.';
+$lang['viewcontributedps-tooltip'] = 'Återgå till dina egna utkast för att slutföra dem innan inlämning.';
+$lang['viewdeletedresources-tooltip'] = 'Hitta resurser som har flyttats till det borttagna tillståndet.';
+$lang['viewduplicates-tooltip'] = 'Hitta resurser vars ursprungliga filer har matchande kontrollsummor.';
+$lang['viewuncollectedresources-tooltip'] = 'Hitta resurser som inte tillhör någon samling.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Hitta resurser vars ursprungliga filer lagras utanför filarkivet.';
+$lang['managearchiveresources-tooltip'] = 'Sök i arkivet, lägg till en post eller granska resurser som väntar på arkivering.';
+$lang['managerelatedkeywords-tooltip'] = 'Koppla relaterade termer så att användare kan upptäcka dem vid sökning.';
+$lang['no_requests_to_display'] = 'Det finns inga förfrågningar att visa';
+$lang['new_job'] = 'Nytt jobb';
+
+$lang['contribution_status-2_description'] = 'Hitta uppladdningar som du kan slutföra för inlämning.';
+$lang['contribution_status-1_description'] = 'Kontrollera vilka av dina bidrag som väntar på granskning.';
+$lang['contribution_status0_description'] = 'Bläddra bland de resurser du bidragit med som nu är aktiva.';
+$lang['contribution_status1_description'] = 'Se vilka av dina bidrag som väntar på arkivering.';
+$lang['contribution_status2_description'] = 'Hitta dina bidrag som har flyttats till arkivet.';
+$lang['contribution_status3_description'] = 'Se vilka av dina bidrag som har markerats som borttagna.';
+$lang['contribution_status_description'] = 'Hitta de resurser du bidragit med som för närvarande är i tillståndet "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'Beskär';
+$lang['transform_tool_rotate'] = 'Rotera';
+$lang['transform_tool_flip_horizontal'] = 'Vänd horisontellt';
+$lang['transform_tool_flip_vertical'] = 'Vänd vertikalt';
+$lang['transform_tool_adjustments'] = 'Justeringar';
+
+$lang['contactsheetintrotext_no_preview'] = 'Välj inställningar för din kontaktkarta och välj sedan "Skapa" för att ladda ner PDF-filen.';
+$lang['search_notifications_introtext'] = 'Använd den här sidan för att hantera dina sparade sökningar. Administratörer kan hantera bevakade sökningar för alla användare.';
+
+$lang['plugins-confirm-uninstall'] = 'Är du säker på att du vill avinstallera insticksprogrammet %plugin?';
+
+$lang['new-item'] = 'Ny';
+$lang['report_create_new'] = 'Skapa ny rapport';
+
+$lang['message_open_failed'] = 'Det gick inte att öppna meddelandet. Försök igen.';
+$lang['watched_search_most_recent'] = 'Senaste materialet';
+$lang['watched_search_recent'] = 'Senaste %d materialen';
+$lang['watched_search_map_area'] = 'Kartområde nära %s';
+$lang['watched_search_invalid_map_area'] = 'Ogiltigt kartområde';
+$lang['watched_search_select_area'] = 'Välj ett nytt kartområde och spara sedan dina ändringar.';
+$lang['watched_search_view_map'] = 'Visa på karta';
+$lang['watched_search_edit_map'] = 'Välj ett nytt kartområde';
+$lang['watched_search_more'] = '+ %d till';
+$lang['watched_search_unavailable_filter'] = 'Otillgängligt filter';

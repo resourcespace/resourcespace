@@ -40,6 +40,7 @@ $all_actions = get_user_actions(false, $actiontype, $order_by, $sort);
 # pager
 $per_page = getval("per_page_list", $default_perpage_list);
 $results = count($all_actions);
+$offset = clamp_list_offset((int) $offset, (int) $per_page, $results);
 $totalpages = ceil($results / $per_page);
 $curpage = floor($offset / $per_page) + 1;
 $totalpages = ceil($results / $per_page);
@@ -57,16 +58,34 @@ $url = generateURL($baseurl . "/pages/user/user_actions.php", $url_params);
 
 include "../../include/header.php";
 
+$filter = null;
+if (count($actiontypes) > 1) {
+    $filter = static function () use ($actiontype, $actiontypes, $lang, $url): void {
+        ?>
+        <form id="FilterActions" class="admin-header-search" method="post" action="<?php echo escape($url); ?>">
+            <?php generateFormToken('FilterActions'); ?>
+            <label for="actiontype"><?php echo escape($lang['filter_label']); ?></label>
+            <select name="actiontype" id="actiontype" onchange="this.form.submit();">
+                <?php
+                echo render_dropdown_option('', $lang['all'], [], $actiontype === '' ? 'selected' : '');
+                foreach ($actiontypes as $type) {
+                    echo render_dropdown_option($type, $lang["actions_type_{$type}"], [], $actiontype === $type ? 'selected' : '');
+                }
+                ?>
+            </select>
+        </form>
+        <?php
+    };
+}
+render_user_page_header($lang['actions_myactions'], $filter, $lang['actions_introtext']);
 ?>
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["actions_myactions"])?></h1>
-    <p><?php echo escape($lang["actions_introtext"]) ?></p>
+<div class="main-content">
     <div class="VerticalNav">
         <ul>
             <?php if ($user_preferences) { ?>
                 <li>
                     <a
-                        href="<?php echo $baseurl_short?>pages/user/user_preferences.php"
+                        href="<?php echo escape(generateURL($baseurl_short . 'pages/user/user_preferences.php', ['section' => 'UserPreferenceActionSection'])); ?>"
                         onClick="return CentralSpaceLoad(this,true);">
                         <?php echo LINK_CARET . "&nbsp;" . escape($lang["userpreferences"]); ?>
                     </a>
@@ -100,50 +119,9 @@ include "../../include/header.php";
             } ?>
         </ul>
     </div><!-- End of VerticalNav -->
-</div><!-- End of BasicsBox -->
-
-<?php if (count($actiontypes) > 1) { ?>
-    <div class="BasicsBox">
-        <form id="FilterActions" class="FormFilter" method="post" action="<?php echo $url ?>">
-            <?php generateFormToken("FilterActions"); ?>
-            <fieldset>
-                <legend><?php echo escape($lang['filter_label']); ?></legend>  
-                <div class="tickset">
-                    <div class="Inline">
-                        <select name="actiontype" id="actiontype" onChange="this.form.submit();">
-                            <option
-                                value=""
-                                <?php if ($actiontype == '') {
-                                    echo " selected";
-                                } ?>>
-                                <?php echo escape($lang["all"]); ?>
-                            </option>
-                            <?php foreach ($actiontypes as $action_type_option) { ?>
-                                <option
-                                    value="<?php echo $action_type_option; ?>"
-                                    <?php if ($actiontype == $action_type_option) {
-                                        echo " selected";
-                                    } ?>>
-                                    <?php echo escape($lang["actions_type_" . $action_type_option]); ?>
-                                </option>
-                                <?php
-                            }
-                            ?>
-                        </select>
-                    </div>
-                </div>
-            </fieldset>
-        </form>
-    </div>
-    <div class="clearerleft"></div>
-    <?php
-} else {
-    ?>
-    <div class="spacer"></div>
-    <?php
-}
-?>
-<div class="BasicsBox">
+    <?php if ($results === 0) { ?>
+        <p><?php echo escape($lang['actions_noactions']); ?></p>
+    <?php } else { ?>
     <div class="TopInpageNav">
         <div class="TopInpageNavLeft">
             <div class="InpageNavLeftBlock"><?php echo escape($lang["actions-total"]) . ": <strong>" . $results; ?> </strong></div>
@@ -179,10 +157,7 @@ include "../../include/header.php";
         </div><?php pager(false); ?>
         <div class="clearerleft"></div>
     </div>
-</div>
-<div class="clearerleft"> </div>
 
-<div class="BasicsBox">
     <div class="Listview" id="<?php echo $modal ? "Modal" : "CentralSpace"; ?>_resource_actions">
         <table class="ListviewStyle">
             <tr class="ListviewTitleStyle">
@@ -266,9 +241,6 @@ include "../../include/header.php";
             </tr>
 
             <?php
-            if ($results == 0) {
-                echo "<tr><td style='padding:20px;'>" . escape($lang['actions_noactions']) . "</td></tr>";
-            } else {
                 for ($n = $offset; (($n < $results) && ($n < ($offset + $per_page))); $n++) {
                     $actionlinks = hook("actioneditlink", '', array($all_actions[$n]));
                     if ($actionlinks) {
@@ -343,11 +315,11 @@ include "../../include/header.php";
                     </tr>
                     <?php
                 } // End of $all_actions loop
-            }
             ?>
         </table>
     </div>
-</div> <!-- End of BasicsBox -->
+    <?php } ?>
+</div>
 
 <script>
 actionsreload=false;

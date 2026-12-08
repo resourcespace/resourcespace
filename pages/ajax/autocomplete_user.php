@@ -18,8 +18,7 @@ if (!empty($getuserref)) {
     return;
 }
 
-$usersgroup_subordinates = get_approver_usergroups($usergroup);
-$usersgroup_approvers = get_usergroup_approvers($usergroup);
+$allowed_groups = get_share_recipient_usergroups();
 
 $ignoregroups = (getval("nogroups", "") != "") ? true : false;
 $ignoresmartgroups = (getval("nosmartgroups", "") != "") ? true : false;
@@ -32,14 +31,7 @@ if (!$ignoregroups) {
     $groups = get_usergroups(true, $find);
 
     for ($n = 0; $n < count($groups) && $n <= 20; $n++) {
-        $show = true;
-        if (
-            checkperm("E") && ($groups[$n]["ref"] != $usergroup) && ($groups[$n]["parent"] != $usergroup) && ($groups[$n]["ref"] != $usergroupparent)
-            && !in_array($groups[$n]["ref"], $usersgroup_approvers) && (!in_array($groups[$n]["ref"], $usersgroup_subordinates))
-        ) {
-            $show = false;
-        }
-        if ($show) {
+        if ($allowed_groups === null || in_array((int) $groups[$n]['ref'], $allowed_groups, true)) {
             $users = get_users($groups[$n]["ref"]);
             $ulist = "";
 
@@ -69,14 +61,7 @@ if (!$ignoregroups && !$ignoresmartgroups) {
         $groups = get_usergroups(true, $find);
     }
     for ($n = 0; $n < count($groups) && $n <= 20; $n++) {
-            $show = true;
-        if (
-            checkperm("E") && ($groups[$n]["ref"] != $usergroup) && ($groups[$n]["parent"] != $usergroup) && ($groups[$n]["ref"] != $usergroupparent)
-            && !in_array($groups[$n]["ref"], $usersgroup_approvers) && (!in_array($groups[$n]["ref"], $usersgroup_subordinates))
-        ) {
-            $show = false;
-        }
-        if ($show) {
+        if ($allowed_groups === null || in_array((int) $groups[$n]['ref'], $allowed_groups, true)) {
             $users = get_users($groups[$n]["ref"]);
             $ulist = "";
 
@@ -103,14 +88,7 @@ if (!$ignoregroups && !$ignoresmartgroups) {
 
     $users = get_users(0, $find);
 for ($n = 0; $n < count($users) && $n <= 20; $n++) {
-    $show = true;
-    if (
-        checkperm("E") && ($users[$n]["groupref"] != $usergroup) && ($users[$n]["groupparent"] != $usergroup) && ($users[$n]["groupref"] != $usergroupparent)
-        && !in_array($users[$n]["groupref"], $usersgroup_approvers) && (!in_array($users[$n]["groupref"], $usersgroup_subordinates))
-    ) {
-        $show = false;
-    }
-    if ($show) {
+    if ($allowed_groups === null || in_array((int) $users[$n]['groupref'], $allowed_groups, true)) {
         if (!$first) {
             ?>, <?php
         }

@@ -88,10 +88,13 @@ it('shows the sender profile image, user icon and system icon in the message pop
 
     $selectors = [];
     foreach (['avatar' => $sender, 'user' => $recipient, 'system' => 0] as $kind => $owner) {
-        // Background notifications have no signed-in sender.
-        $GLOBALS['userref'] = $owner;
+        $GLOBALS['userref'] = $owner ?: $recipient;
         $text = $kind . ' message ' . $suffix;
-        message_add($recipient, $text);
+        if ($kind === 'system') {
+            message_add($recipient, $text);
+        } else {
+            message_add($recipient, $text, '', $owner, MESSAGE_ENUM_NOTIFICATION_TYPE_USER_MESSAGE);
+        }
         $ref = (int) ps_value('SELECT ref AS value FROM message WHERE message = ?', ['s', $text], 0);
         expect($ref)->toBeGreaterThan(0);
         $fixtures->onCleanup(static fn () => message_remove($ref));
@@ -104,6 +107,12 @@ it('shows the sender profile image, user icon and system icon in the message pop
         ->assertVisible($selectors['user'] . ' .icon-user-round')
         ->assertVisible($selectors['system'] . ' .icon-settings')
         ->assertVisible($selectors['avatar'] . ' img[src$="/' . $avatar . '"]');
-    $image = encode_js_value($selectors['avatar'] . ' img');
-    $page->assertScript("document.querySelector({$image}).naturalWidth > 0");
+    $width = $page->page()->evaluate(<<<'JS'
+        async selector => {
+            const image = document.querySelector(selector);
+            await image.decode();
+            return image.naturalWidth;
+        }
+        JS, $selectors['avatar'] . ' img');
+    expect($width)->toBeGreaterThan(0);
 });

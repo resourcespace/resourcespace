@@ -18,3 +18,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'Імпарт карыст
 
 $lang['plugin-csv_user_import-title'] = 'Імпарт карыстальнікаў CSV';
 $lang['plugin-csv_user_import-desc'] = 'Дазваляе імпартаваць групу карыстальнікаў на аснове папярэдне фарматаванага CSV-файла';
+
+$lang['csv_user_import_repeated_identity'] = 'Радок [line] паўтарае [column] з радка [first].';

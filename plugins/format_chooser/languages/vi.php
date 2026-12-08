@@ -21,3 +21,5 @@ $lang["format_chooser_blocked_inputs"] = '<p>Các định dạng sau không đư
 $lang["format_chooser_blocked_outputs"] = '<p>Các định dạng sau không được hỗ trợ để xuất: %s</p>';
 $lang['plugin-format_chooser-title'] = 'Bộ chọn định dạng';
 $lang['plugin-format_chooser-desc'] = 'Cho phép bạn chọn các định dạng khác nhau khi tải xuống các tệp được tạo ngay lập tức.';
+
+$lang['format_chooser_profile_settings'] = 'Vui lòng tham khảo trực tiếp file config.php để thay đổi cài đặt hồ sơ màu.';

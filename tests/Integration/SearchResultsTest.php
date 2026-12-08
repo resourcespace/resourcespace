@@ -88,7 +88,7 @@ it('follows each contribution link to the current user resources in that workflo
     expect($page['status'])->toBe(200);
     $document = new DOMDocument();
     $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-    $links = (new DOMXPath($document))->query('//div[@class="VerticalNav"]//a[contains(@href, "search.php")]');
+    $links = (new DOMXPath($document))->query('//ul[@class="admin-page-link-grid"]//a[contains(@href, "search.php")]');
     expect($links->length)->toBe(count($expected));
 
     foreach ($links as $link) {
@@ -154,6 +154,95 @@ it('searches within geographic bounds and excludes unlocated and out-of-bounds r
 
     $results = array_column(do_search('!geo51bm1t52b0'), 'ref');
     expect($results)->toContain($inside)->not->toContain($outside)->not->toContain($unlocated);
+});
+
+it('orders each page and its total for a reader across the available result sorts', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $reader = $fixtures->user('sortreader' . $id, $fixtures->group('Sort readers ' . $id, 's,g,f*'));
+    $field = $fixtures->field('Search sort fixture', 0, FIELD_TYPE_CHECK_BOX_LIST, '', true);
+    $node = set_node(null, $field, $id, null, 10);
+    expect($node)->toBeInt();
+    $types = array_column(get_resource_types('1,2,3,4'), 'ref');
+    expect($types)->toHaveCount(4);
+
+    // Each sort has its own order so a fallback to resource ID or another key is observable.
+    $rows = [
+        // Title, type position, date, modified, stars, popularity, search hits, RGB.
+        ['Blue',  2, '2019', '2022', 2, 4, 3, [0, 0, 255]],
+        ['Cyan',  0, '2017', '2020', 4, 1, 2, [0, 255, 255]],
+        ['Red',   3, '2018', '2021', 1, 3, 4, [255, 0, 0]],
+        ['Green', 1, '2020', '2019', 3, 2, 1, [0, 255, 0]],
+    ];
+    $refs = [];
+    $errors = [];
+    foreach ($rows as [$name, $type, $date, $modified, $stars, $popularity, $hits, $rgb]) {
+        $ref = $fixtures->resource($types[$type], 0);
+        $refs[$name] = $ref;
+        add_resource_nodes($ref, [$node]);
+        expect(update_field($ref, $GLOBALS['view_title_field'], $name, $errors))->toBeTrue()
+            ->and(update_field($ref, $GLOBALS['date_field'], $date . '-06-15', $errors))->toBeTrue();
+        $image = imagecreatetruecolor(20, 20);
+        imagefill($image, 0, 0, imagecolorallocate($image, ...$rgb));
+        extract_mean_colour($image, $ref);
+
+        // The live hit-count rollover is site-wide. Seed its published value on the fixture node alone.
+        ps_query(
+            'UPDATE resource_node SET hit_count = ? WHERE resource = ? AND node = ?',
+            ['i', $hits, 'i', $ref, 'i', $node]
+        );
+        expect(put_resource_data($ref, [
+            'rating' => $stars, 'user_rating' => $popularity,
+            'access' => $name === 'Red' ? RESOURCE_ACCESS_RESTRICTED : RESOURCE_ACCESS_FULL,
+        ]))->toBeTrue();
+        // Logging an access change updates modified, so set the fixture date after that operation.
+        expect(put_resource_data($ref, ['modified' => $modified . '-01-01 12:00:00']))->toBeTrue();
+    }
+
+    $hidden = $fixtures->resource(1, 0);
+    add_resource_nodes($hidden, [$node]);
+    expect(put_resource_data($hidden, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue();
+    setup_user(get_user($reader));
+    // A new request starts with empty per-resource caches for the signed-in reader.
+    foreach ([...array_values($refs), $hidden] as $ref) {
+        unset($GLOBALS['resource_access_cache'][$ref], $GLOBALS['get_resource_data_cache'][$ref]);
+    }
+    expect(get_resource_access($refs['Red']))->toBe(RESOURCE_ACCESS_RESTRICTED)
+        ->and(get_resource_access($hidden))->toBe(RESOURCE_ACCESS_CONFIDENTIAL);
+
+    $query = NODE_TOKEN_PREFIX . $node;
+    $random = do_search($query, order_by: 'random');
+    expect(array_column($random, 'ref'))->toEqualCanonicalizing(array_values($refs))
+        ->and(do_search($query, order_by: 'random', returnsql: true)->sql)->toContain('ORDER BY RAND()');
+
+    $orders = [
+        'relevance' => ['Green', 'Cyan', 'Blue', 'Red'],
+        'popularity' => ['Cyan', 'Green', 'Red', 'Blue'],
+        'rating' => ['Red', 'Blue', 'Green', 'Cyan'],
+        'date' => ['Cyan', 'Red', 'Blue', 'Green'],
+        'colour' => ['Red', 'Green', 'Blue', 'Cyan'],
+        'resourceid' => ['Blue', 'Cyan', 'Red', 'Green'],
+        'resourcetype' => ['Cyan', 'Green', 'Blue', 'Red'],
+        'modified' => ['Green', 'Cyan', 'Red', 'Blue'],
+        'field' . $GLOBALS['view_title_field'] => ['Blue', 'Cyan', 'Green', 'Red'],
+    ];
+    foreach ($orders as $order => $names) {
+        $ascending = array_map(static fn (string $name): int => $refs[$name], $names);
+        foreach (['ASC' => $ascending, 'DESC' => array_reverse($ascending)] as $direction => $expected) {
+            foreach ([0, 3] as $offset) {
+                $page = do_search(
+                    $query,
+                    order_by: $order,
+                    fetchrows: [$offset, 3],
+                    sort: $direction
+                );
+                expect($page['total'])->toBe(count($expected))
+                    ->and(array_column($page['data'], 'ref'))->toBe(
+                        array_slice($expected, $offset, 3),
+                        "{$order} {$direction} at offset {$offset}"
+                    );
+            }
+        }
+    }
 });
 
 it('paginates search previews and returns matching thumbnail URLs and totals', function () use (&$fixtures): void {

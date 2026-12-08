@@ -18,7 +18,7 @@ if ($job_user == $userref) {
 } else {
     $parent_page = "{$baseurl_short}pages/manage_jobs.php";
     $breadcrumbs = [
-        ['title' => $lang['systemsetup'],       'href' => "{$baseurl_short}pages/admin/admin_home.php", 'menu' => true],
+        ['title' => $lang['systemsetup'],       'href' => "{$baseurl_short}pages/admin/admin_home.php"],
         ['title' => $lang["manage_jobs_title"], 'href' => $parent_page, 'menu' => false],
         ['title' => $lang["job_configure"] . ": " . $lang["job_list_exif_data"]]
     ];

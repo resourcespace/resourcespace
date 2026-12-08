@@ -176,8 +176,46 @@ it('assigns a request through its edit form and links to the resource request lo
     $form = LocalTestServer::hiddenFields($page['body'], '//form[input[@name="submitted"]]');
     expect($form)->toHaveKey($GLOBALS['CSRF_token_identifier'])
         ->and($page['body'])->toContain("ChangeCollection({$collection},'');", 'assignee' . $id);
+    $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $select = (new DOMXPath($document))->evaluate('string(//a[starts-with(@onclick,"ChangeCollection(")]/@onclick)');
+    expect(preg_match('/^ChangeCollection\\((\\d+),/', $select, $match))->toBe(1);
+    $bar = $server->request('/pages/collections.php?collection=' . $match[1] . '&thumbs=show', headers: $headers);
+    $document->loadHTML($bar['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $cards = (new DOMXPath($document))->query('//*[@class="collection-bar-resource-card" and starts-with(@id,"ResourceShell")]');
+    expect($bar['status'])->toBe(200)->and($cards->length)->toBe(1)
+        ->and($cards->item(0)->getAttribute('id'))->toBe('ResourceShell' . $resource)
+        ->and((int) ps_value('SELECT current_collection AS value FROM user WHERE ref = ?', ['i', $manager], 0))
+        ->toBe($collection);
     $server->request($path, $form + ['assigned_to' => $recipient, 'status' => 0, 'expires' => ''], $headers);
     expect((int) get_request($request)['assigned_to'])->toBe($recipient);
+    $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $expiry = (new DOMXPath($document))->evaluate('string(//select[@name="expires"]/option[@value!=""][1]/@value)');
+    expect($expiry)->toMatch('/^\d{4}-\d{2}-\d{2}$/')
+        ->and(get_custom_access_user($resource, $user))->toBeFalse();
+    $decision = $form + ['assigned_to' => $recipient, 'status' => 1, 'expires' => $expiry, 'reasonapproved' => $reason];
+    $approved = $server->request($path, $decision, $headers);
+    expect($approved['status'])->toBe(302)
+        ->and((int) get_request($request)['status'])->toBe(1)
+        ->and(get_request($request)['reasonapproved'])->toBe($reason)
+        ->and(get_request($request)['expires'])->toStartWith($expiry)
+        ->and((string) get_custom_access_user($resource, $user))->toBe((string) RESOURCE_ACCESS_FULL);
+    $grant_params = ['i', $resource, 'i', $user];
+    expect(ps_value('SELECT DATE(user_expires) AS value FROM resource_custom_access WHERE resource = ? AND user = ?', $grant_params, ''))
+        ->toBe($expiry);
+
+    // Advance this grant past expiry without changing the database clock.
+    ps_query(
+        'UPDATE resource_custom_access SET user_expires = DATE_SUB(NOW(), INTERVAL 1 DAY) WHERE resource = ? AND user = ?',
+        $grant_params
+    );
+    expect(get_custom_access_user($resource, $user))->toBeFalse();
+    $decision = $form + ['assigned_to' => $recipient, 'status' => 2, 'expires' => '', 'reason' => 'Request withdrawn'];
+    $declined = $server->request($path, $decision, $headers);
+    expect($declined['status'])->toBe(302)
+        ->and((int) get_request($request)['status'])->toBe(2)
+        ->and(get_request($request)['reason'])->toBe('Request withdrawn')
+        ->and(ps_value('SELECT COUNT(*) AS value FROM resource_custom_access WHERE resource = ? AND user = ?', $grant_params, -1))
+        ->toEqual(0);
     $view = '/pages/view.php?ref=' . $resource;
     $match = '//a[contains(@href,"/pages/request_log.php")]';
     foreach ([true, false] as $enabled) {
@@ -186,5 +224,32 @@ it('assigns a request through its edit form and links to the resource request lo
         $document = new DOMDocument();
         $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
         expect((new DOMXPath($document))->query($match)->length)->toBe((int) $enabled);
+    }
+});
+
+it('requires the group request permission for both resource and collection request forms', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $resource = $fixtures->resource(1, 0);
+    expect(put_resource_data($resource, ['access' => RESOURCE_ACCESS_RESTRICTED]))->toBeTrue();
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    foreach ([false, true] as $permitted) {
+        $role = $permitted ? 'requester' : 'viewer';
+        $group = $fixtures->group($role . $id, $permitted ? 's,g,f*,q' : 's,g,f*');
+        $user = $fixtures->user($role . $id, $group);
+        $headers = $server->signInFixtureUser($user);
+        $collection = $fixtures->collection($user, 'Request example ' . $role);
+        expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+        foreach (['/pages/resource_request.php?ref=' . $resource, '/pages/collection_request.php?ref=' . $collection] as $path) {
+            $response = $server->request($path, headers: $headers);
+            if ($permitted) {
+                $form = LocalTestServer::hiddenFields($response['body'], '//form[.//textarea[@name="request"]]');
+                expect($form)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+            } else {
+                expect($response['body'])->toContain($GLOBALS['lang']['error-permissiondenied'])
+                    ->not->toContain('name="request"');
+            }
+        }
     }
 });

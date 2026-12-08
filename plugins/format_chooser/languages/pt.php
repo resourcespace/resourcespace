@@ -21,3 +21,4 @@ $lang["page-title_format_chooser_setup"] = 'Configurar Plugin de Escolha de Form
 
 $lang["format_chooser_blocked_inputs"] = '<p>Os seguintes formatos não são suportados para entrada: %s</p>';
 $lang["format_chooser_blocked_outputs"] = '<p>Os seguintes formatos não são suportados para saída: %s</p>';
+$lang['format_chooser_profile_settings'] = 'Por favor, consulte diretamente o ficheiro config.php para alterar as definições do perfil de cor.';

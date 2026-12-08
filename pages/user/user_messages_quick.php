@@ -20,9 +20,9 @@ message_get($messages, $userref, true, true, "DESC", "created", 10);
         <h1>
             <a href="<?php echo $baseurl . '/pages/user/user_messages.php'; ?>" onClick="return CentralSpaceLoad(this, true);"><?php echo escape($lang["mymessages"]); ?></a>
         </h1>
-    </div>
-    <div class="message-list-newmessage">
-        <a href="<?php echo $baseurl . '/pages/user/user_message.php'; ?>" onClick="return CentralSpaceLoad(this, true);"><i class="icon-square-pen"></i> <?php echo escape($lang["new_message"]); ?></a>
+        <a class="message-compose" href="<?php echo $baseurl . '/pages/user/user_message.php'; ?>" onClick="return CentralSpaceLoad(this, true);">
+            <?php echo LINK_PLUS_CIRCLE . escape($lang["new_message"]); ?>
+        </a>
     </div>
     <div id="message-list" class="message-list">
     </div>
@@ -54,13 +54,14 @@ message_get($messages, $userref, true, true, "DESC", "created", 10);
             interval_id = null;
         }
 
+        const readVersion = message_read_version;
         jQuery.ajax({
             url: '<?php echo $baseurl; ?>/pages/ajax/messages_quick.php?ajax=true',
             type: 'GET',
             cache: !force_refresh,
             ifModified: !force_refresh,
             success: function(data, textStatus, xhr) {
-                if (!force_refresh && textStatus === "notmodified") {
+                if (readVersion !== message_read_version || (!force_refresh && textStatus === "notmodified")) {
                     return;
                 }
                 update_message_list(data);
@@ -82,7 +83,6 @@ message_get($messages, $userref, true, true, "DESC", "created", 10);
     function normalize_messages(obj) {
         return Object.entries(obj).map(([id, m]) => ({
             id: Number(id),
-            message_ref: Number(m.message_ref),
             text_preview: m.message_text_preview || '',
             displayname: m.user_details?.fullname || m.user_details?.user_name || '',
             user: m.user_details?.user || false,
@@ -100,10 +100,10 @@ message_get($messages, $userref, true, true, "DESC", "created", 10);
     }
 
     function setMessageContents($el, m) {
-        $el.toggleClass('unread', m.unread);
-        $el.find('.message-username').html(m.displayname);
-        $el.find('.message-age').html(m.age);
-        $el.find('.message-text').html(m.text_preview);
+        $el.toggleClass('unread', m.unread && !pending_message_reads.has(m.id));
+        $el.find('.message-username').text(m.displayname);
+        $el.find('.message-age').text(m.age);
+        $el.find('.message-text').text(m.text_preview);
     }
 
     function contentKeyOf(m) {
@@ -135,15 +135,15 @@ message_get($messages, $userref, true, true, "DESC", "created", 10);
 
                 if ($el.length === 0) {
                     // New message
-                    $el = jQuery('<div/>')
+                    $el = jQuery('<button/>', {type: 'button'})
                             .attr('id', domId)
-                            .attr('onclick', 'show_quick_message(' + m.id + ',' + m.message_ref + ',' + m.reply + ')')
+                            .on('click', () => show_quick_message(m.id, m.reply))
                             .addClass('message');
-                    $el.append(jQuery('<div class="message-icon">'));
+                    $el.append(jQuery('<span class="message-icon" aria-hidden="true">'));
 
                     if (m.user) {
                         if (m.user_profile_image != '') {
-                            $el.find('.message-icon').append(jQuery('<img />', {id: 'UserProfileImage', src: m.user_profile_image, alt: 'Profile icon', class: 'ProfileImage'}));
+                            $el.find('.message-icon').append(jQuery('<img />', {src: m.user_profile_image, alt: ''}));
                         } else {
                             $el.find('.message-icon').append('<span class="icon-user-round">')
                         }
@@ -152,10 +152,10 @@ message_get($messages, $userref, true, true, "DESC", "created", 10);
                     }
 
                     $el.append(
-                        jQuery('<div class="message-container">')
-                            .append(jQuery('<div class="message-username">'))
-                            .append(jQuery('<div class="message-age">'))
-                            .append(jQuery('<div class="message-text">'))
+                        jQuery('<span class="message-container">')
+                            .append(jQuery('<span class="message-username">'))
+                            .append(jQuery('<span class="message-age">'))
+                            .append(jQuery('<span class="message-text">'))
                     );
                     
                     setMessageContents($el, m);
@@ -177,8 +177,6 @@ message_get($messages, $userref, true, true, "DESC", "created", 10);
 
             });
 
-            jQuery('.message').after(jQuery('<div class="message-divider">'));
-
             let viewall = jQuery('.message-viewall');
 
             if (viewall.length === 0) {
@@ -194,54 +192,30 @@ message_get($messages, $userref, true, true, "DESC", "created", 10);
         }
     }
 
-    function show_quick_message(message_ref, ref, reply) {
-        // Show full message in modal
-        api("get_user_message",{'ref': message_ref}, function(response)
-            {
-            console.debug(response);
-            if(response.length != false) {
-                msgtext   = response['message'];
-                msgurl    = response['url'];
-                msgowner  = response['owner'];
+    function show_quick_message(messageId, reply) {
+        const unread = jQuery('#message-list #message' + messageId).hasClass('unread');
+        open_message(messageId, unread, function (response) {
+            const link = message_link(response.url);
+            jQuery(".message-full-text").html(nl2br(DOMPurify.sanitize(response.message)) + (link ? '<br><br>' + link : ''));
 
-                if (typeof msgurl === "undefined") {
-                    msgurl = "";
-                }
-
-                if (msgurl != "") {
-                    msgurl = decodeURIComponent(msgurl);
-                    msgurl = DOMPurify.sanitize(msgurl);
-                    msgurl = "<br /><br /><a class='message_link' href='" + msgurl + "'><?php echo escape($lang['link']); ?></a>";
-                }
-
-                jQuery(".message-full-text").html(nl2br(DOMPurify.sanitize(msgtext)) + msgurl);
-
-                if (reply === 1) {
-                    jQuery("#reply-link").attr('href','<?php echo $baseurl_short . "pages/user/user_message.php?msgto="; ?>' + msgowner);
-                    jQuery(".message-reply").show();
-                } else {
-                    jQuery("#reply-link").attr('href','');
-                    jQuery(".message-reply").hide();
-                }
-
-                jQuery('#messages-list').fadeOut(200, function() {
-                    jQuery('#message-detail').fadeIn(200);
-                    jQuery.post(
-                        '<?php echo $baseurl; ?>/pages/ajax/message.php?ajax=true&seen=' + ref,
-                        {<?php echo generateAjaxToken('seen_message'); ?>}
-                    );
-                });
-
+            if (reply === 1) {
+                jQuery("#reply-link").attr('href','<?php echo $baseurl_short . "pages/user/user_message.php?msgto="; ?>' + response.owner);
+                jQuery(".message-reply").show();
+            } else {
+                jQuery("#reply-link").attr('href','');
+                jQuery(".message-reply").hide();
             }
-            },
-            <?php echo generate_csrf_js_object('get_user_message'); ?>
-        );
+
+            jQuery('#messages-list').fadeOut(200, function() {
+                jQuery('#message-detail').fadeIn(200);
+            });
+        });
     }
 
     function show_list() {
         jQuery('#message-detail').fadeOut(200, function() {
             jQuery('#messages-list').fadeIn(200, function() {
-                quick_message_poll(false);
+                quick_message_poll(true);
                 jQuery(".message-full-text").html("");
             });
         });

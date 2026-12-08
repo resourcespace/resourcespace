@@ -2286,7 +2286,6 @@ $lang['report_average'] = 'Daglig gjennomsnitt';
 $lang['report_maximum'] = 'Maksimum';
 $lang['report_name'] = 'Rapportnavn';
 $lang['report_please_enter_name'] = 'Vennligst skriv inn et rapportnavn for å lagre denne rapporten.';
-$lang['report_create_new'] = 'Opprett ny rapport.';
 $lang['report_filter_to_collection'] = 'Inkluder kun ressurser innenfor en samling';
 $lang['report_all_resources'] = 'Ingen samling filtrering';
 $lang['report_no_matching_activity_types'] = 'Den valgte aktivitetstypen var ikke egnet for filtrering av samlingen. Vennligst velg en annen aktivitetstype eller fjern valget av samlingen.';
@@ -3709,7 +3708,6 @@ $lang["page-title_propose_changes_propose_changes"] = 'Foreslå endringer';
 
 $lang["search_notifications_watch_this_search"]='Se på denne søkningen';
 $lang["search_notifications_watched_searches"]='Overvåkede søk';
-$lang["search_notifications_introtext"]='Bruk denne siden til å kontrollere lagrede søk.<br /><br />Administratorer kan kontrollere overvåkede søk for alle brukere.';
 $lang["search_notifications_no_watched_searches"]='Ingen overvåkede søk funnet';
 $lang["search_notifications_show_for_all_users"]='Vis viste søk for alle brukere';
 $lang["search_notifications_config_heading"]='Oppsett for søkevarsler';
@@ -3958,3 +3956,52 @@ $lang['contact_sheet_force_watermarks'] = 'Bruk vannmerkede forhåndsvisninger s
 $lang['contact_sheet_force_watermark_option'] = 'La brukere velge om de vil be om vannmerkede forhåndsvisninger';
 $lang['search_all_settings'] = 'Søk i alle innstillinger';
 $lang['manage_workflow_states_and_actions'] = 'Administrer arbeidsflyttilstander og handlinger';
+
+$lang['select_user_suggestion'] = 'Velg en bruker fra forslagene.';
+$lang['addresource-tooltip'] = 'Start en ressursoppføring ved å angi metadata uten å laste opp en fil.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Velg filer fra enheten din og last dem opp som nye ressurser.';
+$lang['replaceresourcebatch-tooltip'] = 'Last opp erstatningsfiler for flere eksisterende ressurser samtidig.';
+$lang['copyresource-tooltip'] = 'Skriv inn en ressurs-ID for å lage en kopi av den oppføringen.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Finn bidrag som brukere har startet, men ennå ikke sendt inn.';
+$lang['viewuserpending-tooltip'] = 'Finn innsendte bidrag som venter på gjennomgang.';
+$lang['viewcontributedps-tooltip'] = 'Gå tilbake til dine egne utkast for å fullføre dem før innsending.';
+$lang['viewdeletedresources-tooltip'] = 'Finn ressurser som har blitt flyttet til slettet tilstand.';
+$lang['viewduplicates-tooltip'] = 'Finn ressurser hvis originale filer har samsvarende sjekksummer.';
+$lang['viewuncollectedresources-tooltip'] = 'Finn ressurser som ikke tilhører noen lysbord.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Finn ressurser hvis originale filer er lagret utenfor fillageret.';
+$lang['managearchiveresources-tooltip'] = 'Søk i arkivet, legg til en oppføring eller gjennomgå ressurser som venter på arkivering.';
+$lang['managerelatedkeywords-tooltip'] = 'Knytt relaterte termer slik at brukere kan oppdage dem ved søk.';
+$lang['no_requests_to_display'] = 'Det er ingen forespørsler å vise';
+$lang['new_job'] = 'Nytt oppdrag';
+
+$lang['contribution_status-2_description'] = 'Finn opplastinger du kan fullføre for innsending.';
+$lang['contribution_status-1_description'] = 'Sjekk hvilke av dine innsendelser som venter på gjennomgang.';
+$lang['contribution_status0_description'] = 'Bla gjennom ressursene du har bidratt med som nå er aktive.';
+$lang['contribution_status1_description'] = 'Se hvilke av dine bidrag som venter på å bli arkivert.';
+$lang['contribution_status2_description'] = 'Finn dine bidrag som har blitt flyttet til arkivet.';
+$lang['contribution_status3_description'] = 'Se hvilke av dine bidrag som er merket som slettet.';
+$lang['contribution_status_description'] = 'Finn ressursene du har bidratt med som for øyeblikket er i "%workflow_state_name"-status.';
+$lang['transform_tool_crop'] = 'Beskjær';
+$lang['transform_tool_rotate'] = 'Roter';
+$lang['transform_tool_flip_horizontal'] = 'Speil horisontalt';
+$lang['transform_tool_flip_vertical'] = 'Speil vertikalt';
+$lang['transform_tool_adjustments'] = 'Justeringer';
+
+$lang['contactsheetintrotext_no_preview'] = 'Velg innstillingene for kontaktarket ditt, og velg deretter "Opprett" for å laste ned PDF-en.';
+$lang['search_notifications_introtext'] = 'Bruk denne siden til å kontrollere dine lagrede søk. Administratorer kan kontrollere overvåkede søk for alle brukere.';
+
+$lang['plugins-confirm-uninstall'] = 'Er du sikker på at du vil avinstallere programtillegget %plugin?';
+
+$lang['new-item'] = 'Ny';
+$lang['report_create_new'] = 'Opprett ny rapport';
+
+$lang['message_open_failed'] = 'Kan ikke åpne meldingen. Vennligst prøv igjen.';
+$lang['watched_search_most_recent'] = 'Nyligste ressurs';
+$lang['watched_search_recent'] = 'Nylige %d ressurser';
+$lang['watched_search_map_area'] = 'Kartområde nær %s';
+$lang['watched_search_invalid_map_area'] = 'Ugyldig kartområde';
+$lang['watched_search_select_area'] = 'Velg et nytt kartområde, og lagre endringene dine.';
+$lang['watched_search_view_map'] = 'Vis på kart';
+$lang['watched_search_edit_map'] = 'Velg et nytt kartområde';
+$lang['watched_search_more'] = '+%d til';
+$lang['watched_search_unavailable_filter'] = 'Utilgjengelig filter';

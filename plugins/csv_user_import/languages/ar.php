@@ -17,3 +17,5 @@ $lang["plugin-csv_user_import-title"] = 'استيراد المستخدمين ب�
 $lang["plugin-csv_user_import-desc"] = '[متقدم] يوفر القدرة على استيراد دفعة من المستخدمين بناءً على ملف CSV مُنسق مسبقًا';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'استيراد مستخدم CSV';
+
+$lang['csv_user_import_repeated_identity'] = 'السطر [line] يكرر [column] من السطر [first].';

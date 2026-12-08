@@ -17,7 +17,7 @@ $lang["openai_gpt_title"] = 'پردازش متادیتای OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'افزودن فراداده‌ای که با ارسال داده‌های موجود یا تصویر پیش‌نمایش منبع به API OpenAI (یا سازگار، مانند Ollama) با یک درخواست قابل تنظیم تولید می‌شود. برای اطلاعات بیشتر به <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>مستندات OpenAI</a> مراجعه کنید.';
 $lang["property-openai_gpt_prompt"] = 'دستور پردازش هوش مصنوعی';
 $lang["property-openai_gpt_input_field"] = 'ورودی پردازش هوش مصنوعی';
-$lang["openai_gpt_model"] = 'مدل OpenAI برای استفاده (به عنوان مثال \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'مدل OpenAI برای استفاده (به عنوان مثال \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'پردازش زمینه‌های هوش مصنوعی موجود';
@@ -45,3 +45,8 @@ $lang['plugin-openai_gpt-desc'] = 'پردازش خودکار فراداده و �
 
 $lang['openai_gpt_image_search'] = 'استفاده از جستجوی پیشرفته تصویر OpenAI';
 $lang['openai_gpt_image_search_help'] = 'وقتی ورودی پردازش هوش مصنوعی تصویر پیش‌نمایش است، OpenAI در وب به دنبال تصاویر مشابه می‌گردد. این تطابق‌ها زمینه‌ای فراهم می‌کنند که به شناسایی دقیق‌تر مکان‌ها، نشانه‌ها و محصولات خاص کمک می‌کند. یک کار آفلاین پس از بارگذاری این فیلد را پر می‌کند، بنابراین فراداده بلافاصله ظاهر نمی‌شود. پردازش نیازمند صف کار آفلاین و کارگر زمان‌بندی شده آن است.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'برای OpenAI، [model] استفاده خواهد شد زیرا مدل پیکربندی شده خالی است.';
+$lang['openai_gpt_model_fallback_invalid'] = 'مدل پیکربندی شده OpenAI باید متنی باشد. برای OpenAI، تا زمان اصلاح، [model] استفاده خواهد شد.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'برای OpenAI، [model] استفاده خواهد شد زیرا مدل پیکربندی شده منسوخ شده است.';
+$lang['openai_gpt_model_invalid_override'] = 'بازنویسی مدل OpenAI نامعتبر یا خالی است و نادیده گرفته شده است. برای OpenAI، [model] استفاده خواهد شد.';

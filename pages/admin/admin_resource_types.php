@@ -62,27 +62,22 @@ function addColumnHeader($orderName, $labelKey)
 }
 ?>
 
-<div class="BasicsBox">
-    <h1><?php echo escape($lang["resource_types_manage"]); ?></h1>
+<?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["resource_types_manage"],
+        'help'  => "resourceadmin/resource-types"
+    )
+);
+render_admin_page_header($lang["resource_types_manage"], $links_trail, description: text('introtext'));
+?>
+<div class="main-content BasicsBox">
     <?php
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["resource_types_manage"],
-            'help'  => "resourceadmin/resource-types"
-        )
-    );
 
-    renderBreadcrumbs($links_trail);
-
-    $introtext = text("introtext");
-    if ($introtext != "") {
-        echo "<p>" . escape($introtext) . "</p>";
-    }
 
     $allow_reorder = false;
     // Allow sorting if we are ordering a single resource type, or if $use_order_by_tab_view is true (which means order_by values are across all resource types) and we can see all fields
@@ -107,6 +102,9 @@ function addColumnHeader($orderName, $labelKey)
         } ?>
     </div>
 
+    <?php if ($resource_types === []) { ?>
+        <p><?php echo escape($lang['no_results_found']); ?></p>
+    <?php } else { ?>
     <div class="Listview ListviewTight">
         <table class="ListviewStyle">
             <tr class="ListviewTitleStyle">
@@ -178,9 +176,10 @@ function addColumnHeader($orderName, $labelKey)
             </tbody>
         </table>
     </div>
+    <?php } ?>
 </div>
 
-<div class="BasicsBox">
+<div class="main-content BasicsBox">
     <form method="post" action="<?php echo $baseurl_short?>pages/admin/admin_resource_types.php" onSubmit="return CentralSpacePost(this,true);">
         <?php generateFormToken("admin_resource_types"); ?>
         <div class="Question">

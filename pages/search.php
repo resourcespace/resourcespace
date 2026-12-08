@@ -1190,7 +1190,7 @@ if (!hook("replacesearchheader")) # Always show search header now.
             $orderFields['resourceid'] = $lang['resourceid'];
         }
         if ($random_sort) {
-            $sort_order_fields['random'] = $lang['random'];
+            $orderFields['random'] = $lang['random'];
         }
         $orderFields['resourcetype'] = $lang['type'];
         

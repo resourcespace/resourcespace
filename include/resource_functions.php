@@ -757,7 +757,7 @@ function save_resource_data($ref, $multi, $autosave_field = "", bool $persisted_
     $oldnodenames               = [];
     $nodes_check_delete         = [];
     $resource_update_log_sql    = [];
-    $ui_selected_node_values    = [];
+    $fixed_list_column_values   = [];
     $all_current_field_nodes    = [];
     $new_node_values            = [];
     $updated_resources          = [];
@@ -800,19 +800,9 @@ function save_resource_data($ref, $multi, $autosave_field = "", bool $persisted_
 
                 debug("save_resource_data(): Current nodes for resource " . $ref . ": " . implode(",", $current_field_nodes));
 
-                // Work out nodes submitted by user
-                if (
-                    isset($user_set_values[$fields[$n]['ref']])
-                    && !is_array($user_set_values[$fields[$n]['ref']])
-                    && '' != $user_set_values[$fields[$n]['ref']]
-                    && is_numeric($user_set_values[$fields[$n]['ref']])
-                ) {
-                    $ui_selected_node_values[] = $user_set_values[$fields[$n]['ref']];
-                } elseif (
-                    isset($user_set_values[$fields[$n]['ref']])
-                    && is_array($user_set_values[$fields[$n]['ref']])
-                ) {
-                    $ui_selected_node_values = $user_set_values[$fields[$n]['ref']];
+                $submitted_nodes = $user_set_values[$fields[$n]['ref']] ?? [];
+                if (!is_array($submitted_nodes)) {
+                    $submitted_nodes = is_numeric($submitted_nodes) ? [$submitted_nodes] : [];
                 }
                 // Check nodes are valid for this field
                 if (FIELD_TYPE_CATEGORY_TREE === $fields[$n]['type']) {
@@ -831,61 +821,59 @@ function save_resource_data($ref, $multi, $autosave_field = "", bool $persisted_
                     $inactive_nodes = array_column(array_filter($fieldnodes, $node_not_active), 'ref');
                 }
 
-                // $validnodes are already sorted by the order_by (default for get_nodes). This is needed for the data_joins fields later
-                $ui_selected_node_values = array_values(array_intersect($validnodes, $ui_selected_node_values));
-                debug("save_resource_data(): UI selected nodes for resource {$ref}: " . implode(',', $ui_selected_node_values));
-
-                // Set new value for logging
-                $new_node_values = array_merge($new_node_values, $ui_selected_node_values);
-
-                $added_nodes = array_diff($ui_selected_node_values, $current_field_nodes, $inactive_nodes);
+                // Only active options can be added. A multi-value field also keeps its previous inactive
+                // selections. A dropdown or radio field releases them once an active replacement is chosen.
+                $selected_field_nodes = array_intersect(array_diff($validnodes, $inactive_nodes), $submitted_nodes);
+                if (
+                    $selected_field_nodes === []
+                    || !in_array($fields[$n]['type'], [FIELD_TYPE_DROP_DOWN_LIST, FIELD_TYPE_RADIO_BUTTONS])
+                ) {
+                    $selected_field_nodes = array_merge(
+                        $selected_field_nodes,
+                        array_intersect($current_field_nodes, $inactive_nodes)
+                    );
+                }
+                // Use the configured option order for the joined column and hook values.
+                $selected_field_nodes = array_intersect($validnodes, $selected_field_nodes);
+                debug("save_resource_data(): Selected nodes for {$ref}: " . implode(',', $selected_field_nodes));
+                $new_node_values = array_merge($new_node_values, $selected_field_nodes);
+                $added_nodes = array_diff($selected_field_nodes, $current_field_nodes);
+                $removed_nodes = array_diff($current_field_nodes, $selected_field_nodes);
                 debug("save_resource_data(): Adding nodes to resource " . $ref . ": " . implode(",", $added_nodes));
                 $nodes_to_add = array_merge($nodes_to_add, $added_nodes);
-
-                if (
-                    // We must release an inactive node if the type can only hold one value...
-                    in_array($fields[$n]['type'], [FIELD_TYPE_DROP_DOWN_LIST, FIELD_TYPE_RADIO_BUTTONS])
-                    // ...but prevent direct removals (ie. no value)
-                    && $ui_selected_node_values !== []
-                ) {
-                    $removed_nodes = array_diff($current_field_nodes, $ui_selected_node_values);
-                    $current_inactive_resource_field_nodes = [];
-                } else {
-                    $removed_nodes = array_diff($current_field_nodes, $ui_selected_node_values, $inactive_nodes);
-                    $current_inactive_resource_field_nodes = array_intersect($current_field_nodes, $inactive_nodes);
-                }
                 debug("save_resource_data(): Removed nodes from resource " . $ref . ": " . implode(",", $removed_nodes));
                 $nodes_to_remove = array_merge($nodes_to_remove, $removed_nodes);
 
                 if (count($added_nodes) > 0 || count($removed_nodes) > 0) {
                     $new_nodevals = array();
                     // Build new value
-                    foreach ($ui_selected_node_values as $ui_selected_node_value) {
+                    foreach ($selected_field_nodes as $selected_node) {
                         if (FIELD_TYPE_CATEGORY_TREE === $fields[$n]['type']) {
                             $new_nodevals[] = implode(
                                 '/',
                                 array_column(
-                                    compute_node_branch_path($all_tree_nodes_ordered, $ui_selected_node_value),
+                                    compute_node_branch_path($all_tree_nodes_ordered, $selected_node),
                                     'name'
                                 )
                             );
                             continue;
                         }
 
-                        $new_nodevals[] = $node_options[$ui_selected_node_value];
+                        $new_nodevals[] = $node_options[$selected_node];
                     }
                     # Is this is a 'joined' field?
                     $joins = get_resource_table_joins();
                     if (in_array($fields[$n]["ref"], $joins)) {
                         $new_nodes_val = implode($GLOBALS['field_column_string_separator'], $new_nodevals);
                         if ((1 == $fields[$n]['required'] && "" != $new_nodes_val) || 0 == $fields[$n]['required']) { # If joined field is required we shouldn't be able to clear it.
-                            update_resource_field_column($ref, $fields[$n]["ref"], $new_nodes_val);
+                            $fixed_list_column_values[$fields[$n]["ref"]] = $new_nodes_val;
                         }
                     }
                     $val = implode(",", $new_nodevals);
-                    $ui_selected_node_values = array_merge($ui_selected_node_values, $current_inactive_resource_field_nodes);
-                    sort($ui_selected_node_values);
-                    $new_checksums[$fields[$n]['ref']] = md5(implode(',', $ui_selected_node_values));
+                    $new_checksums[$fields[$n]['ref']] = get_resource_field_checksum(
+                        $fields[$n],
+                        $selected_field_nodes
+                    );
                     $updated_resources[$ref][$fields[$n]['ref']] = $new_nodevals; // To pass to hook
                 } else {
                     $val = "";
@@ -1219,8 +1207,8 @@ function save_resource_data($ref, $multi, $autosave_field = "", bool $persisted_
                 $fields[$n]['required'] == 1
                 && check_display_condition($n, $fields[$n], $fields, false, $ref, $persisted_conditions)
                 && (
-                    // Required node field with no nodes submitted is a candidate for error
-                    (in_array($fields[$n]['type'], $FIXED_LIST_FIELD_TYPES) && count($ui_selected_node_values) == 0)
+                    // A required node field must retain at least one selection.
+                    (in_array($fields[$n]['type'], $FIXED_LIST_FIELD_TYPES) && count($selected_field_nodes) == 0)
                     // Required continuous field with no value is a candidate for error
                     || (!in_array($fields[$n]['type'], $FIXED_LIST_FIELD_TYPES) && trim(strip_leading_comma($val)) == '')
                 )
@@ -1346,6 +1334,9 @@ function save_resource_data($ref, $multi, $autosave_field = "", bool $persisted_
 
     if (count($nodes_to_add) > 0) {
         add_resource_nodes($ref, $nodes_to_add, false, false);
+    }
+    foreach ($fixed_list_column_values as $field_ref => $value) {
+        update_resource_field_column($ref, $field_ref, $value);
     }
     db_end_transaction("update_resource_node");
     if (!empty($updated_resources[$ref])) {

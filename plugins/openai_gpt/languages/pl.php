@@ -19,7 +19,7 @@ $lang["openai_gpt_title"] = 'Przetwarzanie metadanych OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'Dodaje metadane generowane przez przesyłanie istniejących danych lub podglądu zasobu do API OpenAI (lub kompatybilnego, takiego jak Ollama) z konfigurowalnym zapytaniem. Odwiedź <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>dokumentację OpenAI</a>, aby uzyskać bardziej szczegółowe informacje.';
 $lang["property-openai_gpt_prompt"] = 'Przetwarzanie AI';
 $lang["property-openai_gpt_input_field"] = 'Przetwarzanie wejścia AI';
-$lang["openai_gpt_model"] = 'Model OpenAI do użycia (np. \'gpt-4o\')';
+$lang["openai_gpt_model"] = 'Model OpenAI do użycia (np. \'gpt-6-luna\')';
 $lang["property-gpt_source"] = 'GPT Source';
 $lang["openai_gpt"] = 'OpenAI GPT';
 $lang["openai_gpt_process_existing"] = 'Przetwórz istniejące pola AI';
@@ -46,3 +46,8 @@ Ollama endpoint do użycia (np. http://[IP]:11434/v1/chat/completions';
 
 $lang['openai_gpt_image_search'] = 'Użyj zaawansowanego wyszukiwania obrazów OpenAI';
 $lang['openai_gpt_image_search_help'] = 'Gdy wejściem do przetwarzania AI jest obraz podglądu, OpenAI przeszukuje internet w poszukiwaniu pasujących obrazów. Dopasowania te dostarczają kontekst, który pomaga dokładniej zidentyfikować konkretne miejsca, zabytki i produkty. Zadanie offline wypełnia to pole po przesłaniu, więc metadane nie pojawią się od razu. Przetwarzanie wymaga kolejki zadań offline i zaplanowanego pracownika.';
+
+$lang['openai_gpt_model_fallback_blank'] = 'Dla OpenAI będzie używany model [model], ponieważ skonfigurowany model jest pusty.';
+$lang['openai_gpt_model_fallback_invalid'] = 'Skonfigurowany model OpenAI musi być tekstowy. Dla OpenAI będzie używany model [model] do czasu poprawienia.';
+$lang['openai_gpt_model_fallback_deprecated'] = 'Dla OpenAI będzie używany model [model], ponieważ skonfigurowany model jest przestarzały.';
+$lang['openai_gpt_model_invalid_override'] = 'Nadpisanie modelu OpenAI jest nieprawidłowe lub puste i zostało zignorowane. Dla OpenAI będzie używany model [model].';

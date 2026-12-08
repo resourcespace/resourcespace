@@ -21,3 +21,5 @@ $lang["format_chooser_blocked_inputs"] = '<p>Ang mga sumusunod na format ay hind
 $lang["format_chooser_blocked_outputs"] = '<p>Ang mga sumusunod na format ay hindi sinusuportahan para sa output: %s</p>';
 $lang['plugin-format_chooser-title'] = 'Tagapili ng Format';
 $lang['plugin-format_chooser-desc'] = 'Pinapayagan kang pumili ng iba\'t ibang mga format kapag nagda-download ng mga file na nilikha nang mabilis.';
+
+$lang['format_chooser_profile_settings'] = 'Mangyaring direktang tingnan ang config.php upang baguhin ang mga setting ng colour profile.';

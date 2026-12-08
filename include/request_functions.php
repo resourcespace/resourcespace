@@ -737,11 +737,11 @@ function managed_collection_request($ref, $details, $ref_is_resource = false)
             $requestrestypes = array_unique($requestrestypes);
             if (count($requestrestypes) == 1 && isset($resource_type_request_emails[$requestrestypes[0]])) {
                 $emailusers = get_user_by_email($resource_type_request_emails[$requestrestypes[0]]);
-            }
-            if (is_array($emailusers) && count($emailusers) > 0) {
-                send_user_notification($emailusers, $admin_notify_message);
-            } else {
-                send_mail($resource_type_request_emails[$requestrestypes[0]], $applicationname . ": " . $lang["requestcollection"] . " - $ref", "<p>" . $admin_notify_message->get_text() . "</p>" . $admin_notify_message->url, $email_from, $email_from, $admin_mail_template, $templatevars);
+                if (is_array($emailusers) && count($emailusers) > 0) {
+                    send_user_notification($emailusers, $admin_notify_message);
+                } else {
+                    send_mail($resource_type_request_emails[$requestrestypes[0]], $applicationname . ": " . $lang["requestcollection"] . " - $ref", "<p>" . $admin_notify_message->get_text() . "</p>" . $admin_notify_message->url, $email_from, $email_from, $admin_mail_template, $templatevars);
+                }
             }
         }
 

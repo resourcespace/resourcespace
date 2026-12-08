@@ -2244,7 +2244,6 @@ $lang['report_total'] = 'Total';
 $lang['report_average'] = 'Medie zilnică';
 $lang['report_maximum'] = 'Valoare maximă';
 $lang['report_name'] = 'Numele raportului';
-$lang['report_create_new'] = 'Creați un raport nou.';
 $lang['report_filter_to_collection'] = 'Includeti doar resursele dintr-o colectie';
 $lang['report_all_resources'] = '(fără filtrare de colecție)';
 $lang['report_no_matching_activity_types'] = 'Tipul de activitate selectat nu este potrivit pentru filtrarea colecției. Vă rugăm să alegeți un alt tip de activitate sau să deselectați colecția.';
@@ -3690,7 +3689,6 @@ $lang["page-title_propose_changes_propose_changes"] = 'Propune modificări';
 
 $lang["search_notifications_watch_this_search"]='Urmăriți această căutare';
 $lang["search_notifications_watched_searches"]='Căutări urmărite';
-$lang["search_notifications_introtext"]='Folosiți această pagină pentru a controla căutările salvate.<br /><br />Administratorii pot controla căutările urmărite pentru toți utilizatorii.';
 $lang["search_notifications_no_watched_searches"]='Nu s-au găsit căutări urmărite';
 $lang["search_notifications_show_for_all_users"]='Afișează căutările vizualizate pentru toți utilizatorii';
 $lang["search_notifications_config_heading"]='Configurare notificări căutare';
@@ -3939,3 +3937,53 @@ $lang['contact_sheet_force_watermarks'] = 'Folosește previzualizări cu filigra
 $lang['contact_sheet_force_watermark_option'] = 'Permite utilizatorilor să aleagă dacă solicită previzualizări cu filigran';
 $lang['search_all_settings'] = 'Caută toate setările';
 $lang['manage_workflow_states_and_actions'] = 'Gestionează stările și acțiunile fluxului de lucru';
+
+$lang['select_user_suggestion'] = 'Selectați un utilizator din sugestii.';
+$lang['addresource-tooltip'] = 'Începeți un registru de resurse introducând metadatele fără a încărca un fișier.';
+$lang['addresourcebatchbrowser-tooltip'] = 'Alegeți fișiere de pe dispozitivul dvs. și încărcați-le ca resurse noi.';
+$lang['replaceresourcebatch-tooltip'] = 'Încărcați fișiere de înlocuire pentru mai multe resurse existente simultan.';
+
+$lang['copyresource-tooltip'] = 'Introduceţi un ID resursă pentru a crea o copie a înregistrării respective.';
+$lang['viewuserpendingsubmission-tooltip'] = 'Găsiţi contribuţiile pe care utilizatorii le-au început, dar nu le-au trimis încă.';
+$lang['viewuserpending-tooltip'] = 'Găsiţi contribuţiile trimise care aşteaptă revizuirea.';
+$lang['viewcontributedps-tooltip'] = 'Reveniţi la propriile schiţe pentru a le finaliza înainte de trimitere.';
+$lang['viewdeletedresources-tooltip'] = 'Găsiţi resursele care au fost mutate în starea şters.';
+$lang['viewduplicates-tooltip'] = 'Găsiţi resursele ale căror fişiere originale au sume de control identice.';
+$lang['viewuncollectedresources-tooltip'] = 'Găsiţi resursele care nu aparţin niciunei colecţii.';
+$lang['team_resource_non_ingested_search-tooltip'] = 'Găsiţi resursele ale căror fişiere originale sunt stocate în afara depozitului de fişiere.';
+$lang['managearchiveresources-tooltip'] = 'Căutaţi în arhivă, adăugaţi o înregistrare sau revizuiţi resursele care aşteaptă arhivarea.';
+$lang['managerelatedkeywords-tooltip'] = 'Conectaţi termeni înrudiţi pentru ca utilizatorii să îi poată descoperi la căutare.';
+$lang['no_requests_to_display'] = 'Nu există cereri de afişat';
+$lang['new_job'] = 'Sarcină nouă';
+
+$lang['contribution_status-2_description'] = 'Găsiți încărcările pe care le puteți finaliza pentru trimitere.';
+$lang['contribution_status-1_description'] = 'Verificați care dintre trimiterile dvs. așteaptă revizuire.';
+$lang['contribution_status0_description'] = 'Răsfoiți resursele pe care le-ați contribuit și care sunt acum active.';
+$lang['contribution_status1_description'] = 'Vedeți care dintre contribuțiile dvs. așteaptă arhivarea.';
+$lang['contribution_status2_description'] = 'Găsiți contribuțiile dvs. care au fost mutate în arhivă.';
+$lang['contribution_status3_description'] = 'Vedeți care dintre contribuțiile dvs. au fost marcate ca șterse.';
+$lang['contribution_status_description'] = 'Găsiți resursele pe care le-ați contribuit și care sunt în prezent în starea "%workflow_state_name".';
+$lang['transform_tool_crop'] = 'Decupează';
+$lang['transform_tool_rotate'] = 'Rotește';
+$lang['transform_tool_flip_horizontal'] = 'Răstoarnă orizontal';
+$lang['transform_tool_flip_vertical'] = 'Răstoarnă vertical';
+$lang['transform_tool_adjustments'] = 'Ajustări';
+
+$lang['contactsheetintrotext_no_preview'] = 'Alegeți setările pentru foaia de contact, apoi selectați „Creează” pentru a descărca PDF-ul.';
+$lang['search_notifications_introtext'] = 'Folosiți această pagină pentru a controla căutările salvate. Administratorii pot controla căutările urmărite pentru toți utilizatorii.';
+
+$lang['plugins-confirm-uninstall'] = 'Sigur doriți să dezinstalați pluginul %plugin?';
+
+$lang['new-item'] = 'Nou';
+$lang['report_create_new'] = 'Creează raport nou';
+
+$lang['message_open_failed'] = 'Nu s-a putut deschide mesajul. Vă rugăm să încercați din nou.';
+$lang['watched_search_most_recent'] = 'Resursa cea mai recentă';
+$lang['watched_search_recent'] = '%d resurse recente';
+$lang['watched_search_map_area'] = 'Zona de pe hartă lângă %s';
+$lang['watched_search_invalid_map_area'] = 'Zona de pe hartă nevalidă';
+$lang['watched_search_select_area'] = 'Selectați o zonă nouă pe hartă, apoi salvați modificările.';
+$lang['watched_search_view_map'] = 'Vizualizați pe hartă';
+$lang['watched_search_edit_map'] = 'Selectați o zonă nouă pe hartă';
+$lang['watched_search_more'] = '+%d mai multe';
+$lang['watched_search_unavailable_filter'] = 'Filtru indisponibil';

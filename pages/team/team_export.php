@@ -48,10 +48,13 @@ if ($type != "" && enforcePostRequest(false)) {
     exit();
 }
 include "../../include/header.php";
-?>
 
-<div class="BasicsBox"> 
-    <h1><?php echo escape($lang["exportdata"]) ?></h1>
+render_admin_page_header($lang['exportdata'], [
+    ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'],
+    ['title' => $lang['exportdata']],
+]);
+?>
+<div class="main-content">
   
     <form method="post" action="<?php echo $baseurl_short?>pages/team/team_export.php">
         <?php generateFormToken("team_export"); ?>

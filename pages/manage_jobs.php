@@ -25,7 +25,7 @@ if (!checkperm('a') || $job_user == $userref) {
 } else {
     $pagetitle  = $lang["manage_jobs_title"];
     $breadcrumbs = [
-        ['title' => $lang['systemsetup'], 'href' => "{$baseurl_short}pages/admin/admin_home.php", 'menu' => true],
+        ['title' => $lang['systemsetup'], 'href' => "{$baseurl_short}pages/admin/admin_home.php"],
         ['title' => $pagetitle]];
 }
 
@@ -88,9 +88,7 @@ $jobcount   = count($jobs);
 $totalpages = ceil($jobcount / $per_page);
 $offset     = getval("offset", 0, true);
 
-if ($offset > $jobcount) {
-    $offset = 0;
-}
+$offset = clamp_list_offset((int) $offset, (int) $per_page, $jobcount);
 
 $curpage = floor($offset / $per_page) + 1;
 $curparams = array(
@@ -259,61 +257,21 @@ include '../include/header.php';
     }
 </script>
 
-<div class='BasicsBox'>
-    <h1>
-        <?php
-        echo escape($pagetitle);
-        render_help_link('user/manage_jobs'); ?>
-    </h1>
-
-    <?php
-    $introtext = text("introtext");
-    if ($introtext != "") {
-        echo "<p>" . escape($introtext) . "</p>";
-    }
-
-    renderBreadcrumbs($breadcrumbs);
-
-    if (checkperm('a') && $endedjobs > 0) {
-        echo "<p><a href='#' onclick='if(confirm(\"" . escape($lang["job_confirm_purge"]) . "\")){update_job(true,\"purge_jobs\");}'>" . LINK_CARET . escape($lang["jobs_action_purge_complete"]) . "</a></p>";
-    }
-    
-    if (job_trigger_permission_check()) {
+<?php
+$breadcrumbs[array_key_last($breadcrumbs)]['help'] = 'user/manage_jobs';
+render_admin_page_header($pagetitle, $breadcrumbs, static function () use (
+    $url,
+    $lang,
+    $job_user,
+    $job_type,
+    $jobs,
+    $job_status,
+    $combined_view
+): void {
     ?>
-    <form id="JobTriggerForm" method="POST" action="<?php echo $url; ?>">
+    <form id="JobFilterForm" method="post" onsubmit="return CentralSpacePost(this);" action="<?php echo escape($url); ?>">
         <?php generateFormToken('JobFilterForm'); ?>
-        <div class="Question" id="QuestionJobTrigger">
-            <label for="trigger_job"><?php echo escape($lang["job_trigger"]); ?></label>
-            <select class="stdwidth" id="trigger_job" name="trigger_job">
-                <?php
-                foreach ($offline_job_list_full as $offline_job) {
-                    
-                    if (isset($offline_job['type'])) {
-                        if ($offline_job['type'] == 'group_start') {
-                            echo "<optgroup label=\"" . (isset($offline_job["lang_string"]) ? escape($lang[$offline_job['lang_string']]) : escape($offline_job['name'])) . "\">";
-                        } else {
-                            echo "</optgroup>";
-                        }                        
-                    } else {
-                        echo "<option value=\"" .  escape($offline_job["script_name"]) . "\">" . (isset($offline_job["lang_string"]) ? escape($lang[$offline_job['lang_string']]) : escape($offline_job['name'])) . "</option>\n";
-                    }                    
-                }
-                ?>
-            </select>
-            <input type="submit" id="trigger_job_button" value="<?php echo escape($lang["job_configure"]); ?>">
-            <div class="clearerleft"></div> 
-        </div>
-    </form>
-    <?php
-    }
-    ?>
-    <form id="JobFilterForm" method="POST" action="<?php echo $url; ?>">
-        <?php generateFormToken('JobFilterForm');
-
-        $single_user_select_field_id = "job_user";
-        $single_user_select_field_value = $job_user;
-        ?>
-        <div id="QuestionJobFilter">
+        <div id="QuestionJobFilter" class="admin-filter-fields">
             <div class="Question" id="QuestionJobType">
                 <label for="job_type"><?php echo escape($lang["job_filter_type"]); ?></label>
                 <select class="stdwidth" id="job_type" name="job_type">
@@ -347,23 +305,57 @@ include '../include/header.php';
 
             <?php if (checkperm('a')) {?>
                 <div class="Question" id="QuestionJobUser">
-                    <label><?php echo escape($lang["job_filter_user"]); ?></label>
-                    <?php include __DIR__ . "/../include/user_select.php" ?> 
-                    <div class="clearerleft"></div>
+                    <?php render_single_user_filter('job_user', (int) $job_user, $lang['job_filter_user']); ?>
                 </div>
             <?php } ?>
 
             <div class="Question" id="QuestionJobFilterSubmit">
-                <input type="button" id="filter" class="searchbutton" value="<?php echo escape($lang['filterbutton']); ?>" onclick="return CentralSpacePost(document.getElementById('JobFilterForm'));">
-                <input type="button" id="clearfilter" class="searchbutton" value="<?php echo escape($lang['clearbutton']); ?>" onclick="addUser();jQuery('#job_status').val('-1');jQuery('#job_type').val('');return CentralSpacePost(document.getElementById('JobFilterForm'));">
+                <input type="submit" id="filter" class="searchbutton" value="<?php echo escape($lang['filterbutton']); ?>">
+                <input type="button" id="clearfilter" class="searchbutton" value="<?php echo escape($lang['clearbutton']); ?>" onclick="jQuery('#job_user, #job_user-search').val('');jQuery('#job_status').val('-1');jQuery('#job_type').val('');return CentralSpacePost(document.getElementById('JobFilterForm'));">
                 <div class="clearerleft"></div>
             </div>
         </div>
     </form>
-
-    <div id='job_list_container'>
-        <?php render_table($tabledata); ?>
+    <?php
+}, text('introtext'));
+?>
+<div class="main-content">
+    <?php
+    if (checkperm('a') && $endedjobs > 0) {
+        echo "<p><a href='#' onclick='if(confirm(\"" . escape($lang["job_confirm_purge"]) . "\")){update_job(true,\"purge_jobs\");}'>" . LINK_CARET . escape($lang["jobs_action_purge_complete"]) . "</a></p>";
+    }
+    ?>
+    <div id="job_list_container">
+        <?php render_table($tabledata, $lang['no_results_found']); ?>
     </div>
+
+    <?php if (job_trigger_permission_check()) { ?>
+        <form id="JobTriggerForm" aria-labelledby="new-job-heading" method="post" action="<?php echo escape($url); ?>">
+            <h2 id="new-job-heading"><?php echo escape($lang['new_job']); ?></h2>
+            <?php generateFormToken('JobTriggerForm'); ?>
+            <div class="Question" id="QuestionJobTrigger">
+                <label for="trigger_job"><?php echo escape($lang["job_trigger"]); ?></label>
+                <select class="stdwidth" id="trigger_job" name="trigger_job">
+                    <?php
+                    foreach ($offline_job_list_full as $offline_job) {
+
+                        if (isset($offline_job['type'])) {
+                            if ($offline_job['type'] == 'group_start') {
+                                echo "<optgroup label=\"" . (isset($offline_job["lang_string"]) ? escape($lang[$offline_job['lang_string']]) : escape($offline_job['name'])) . "\">";
+                            } else {
+                                echo "</optgroup>";
+                            }
+                        } else {
+                            echo "<option value=\"" .  escape($offline_job["script_name"]) . "\">" . (isset($offline_job["lang_string"]) ? escape($lang[$offline_job['lang_string']]) : escape($offline_job['name'])) . "</option>\n";
+                        }
+                    }
+                    ?>
+                </select>
+                <input type="submit" id="trigger_job_button" value="<?php echo escape($lang["job_configure"]); ?>">
+                <div class="clearerleft"></div>
+            </div>
+        </form>
+    <?php } ?>
 </div>
 
 <?php

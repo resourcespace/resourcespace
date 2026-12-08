@@ -4,6 +4,7 @@
 # Do the include and authorization checking ritual.
 include '../../../include/boot.php';
 include '../../../include/authenticate.php';
+require_once __DIR__ . '/../include/autoassign_general.php';
 
 if (!checkperm('a')) {
     exit($lang['error-permissiondenied']);
@@ -14,7 +15,6 @@ $plugin_name = 'autoassign_mrequests';
 if (!in_array($plugin_name, $plugins)) {
     plugin_activate_for_setup($plugin_name);
 }
-$page_heading = "Auto-assign Managed Requests Configuration";
 
 // Add map
 if (getval('add_new', '') !== '' && enforcePostRequest(false)) {
@@ -40,11 +40,14 @@ $user_id_row     = getval('user_id_row', '');
 
 // Save map
 if (getval('save', '') !== '' && enforcePostRequest(false)) {
+    $mapping_state = static fn (): array => autoassign_get_mapping((int) $id_row);
+    plugin_setup_autosave_begin($plugin_name, $mapping_state);
     $save_query = "UPDATE assign_request_map
                     SET user_id = ?, user_group_id = ?, field_id = ?, field_value = ?
                     WHERE id = ?";
     $parameters = array("i",$user_id_row, "i",$user_group_row, "i",$field_row, "s",$field_value_row, "i",$id_row);
     ps_query($save_query, $parameters);
+    plugin_setup_autosave_finish($plugin_name, $mapping_state);
 }
 
 // Delete map
@@ -79,10 +82,9 @@ $users = get_users(implode(',', array_column($user_groups, 'ref')));
 $rows = ps_query("SELECT id, user_id, user_group_id, field_id, field_value 
                     FROM assign_request_map;", array());
 
+render_plugin_setup_header($lang['page-title_autoassign_mrequests_setup']);
 ?>
-
-<div class="BasicsBox">
-    <h1>Auto-assign Managed Requests Configuration</h1>
+<div class="main-content BasicsBox plugin-setup-content">
     <div class="Question">
         <h3>Mapping rules</h3>
         <table id="mappings">
@@ -94,14 +96,12 @@ $rows = ps_query("SELECT id, user_id, user_group_id, field_id, field_value
                     <th><strong>Value</strong></th>
                     <th></th>
                 </tr>
-                <!-- Foreach rows -->
-                <?php foreach ($rows as $row) { ?>
-                    <form id="form<?php echo $row['id']; ?>" name="form<?php echo $row['id']; ?>" method="post" action="<?php echo $baseurl; ?>/plugins/autoassign_mrequests/pages/setup.php">
-                        <?php generateFormToken("form{$row['id']}"); ?>
-                        <input type="hidden" name="id_row" value="<?php echo $row['id']; ?>" />
+                <?php foreach ($rows as $row) {
+                    $form_id = 'mapping-' . (int) $row['id'];
+                    ?>
                         <tr id="row<?php echo $row['id']; ?>">
                             <td>
-                                <select name="user_group_row" for="form<?php echo $row['id']; ?>" id="user_group_row" style="width:300px">
+                                <select name="user_group_row" form="<?php echo escape($form_id); ?>" style="width:300px">
                                     <?php
                                     foreach ($user_groups as $user_group) {
                                         $selected = false;
@@ -120,7 +120,7 @@ $rows = ps_query("SELECT id, user_id, user_group_id, field_id, field_value
                                 </select>
                             </td>
                             <td>
-                                <select name="user_id_row" for="form<?php echo $row['id']; ?>" id="user_id_row" style="width:300px">
+                                <select name="user_id_row" form="<?php echo escape($form_id); ?>" style="width:300px">
                                     <option value="" selected=""></option>
                                     <?php
                                     foreach ($users as $user) {
@@ -140,7 +140,7 @@ $rows = ps_query("SELECT id, user_id, user_group_id, field_id, field_value
                                 </select>
                             </td>
                             <td>
-                                <select name="field_row" for="form<?php echo $row['id']; ?>" id="field_row" style="width:300px">
+                                <select name="field_row" form="<?php echo escape($form_id); ?>" style="width:300px">
                                     <?php
                                     foreach ($fields as $field) {
                                         // Skip this field if current user cannot see it
@@ -164,27 +164,37 @@ $rows = ps_query("SELECT id, user_id, user_group_id, field_id, field_value
                             <td>
                                 <input
                                     type="text"
-                                    for="form<?php echo (int) $row['id']; ?>"
+                                    form="<?php echo escape($form_id); ?>"
                                     name="field_value_row"
                                     value="<?php echo escape($row['field_value']); ?>">
                             </td>
                             <td>
-                                <input type="submit" name="save" id="save" value="Save" />
-                                <input type="submit" name="delete" id="delete" value="Delete map" />
+                                <form id="<?php echo escape($form_id); ?>" method="post">
+                                    <?php
+                                    generateFormToken("form{$row['id']}");
+                                    render_plugin_setup_autosave(
+                                        $plugin_name,
+                                        $form_id,
+                                        static fn (): array => array_map('strval', $row)
+                                    );
+                                    ?>
+                                    <input type="hidden" name="id_row" value="<?php echo (int) $row['id']; ?>">
+                                    <noscript>
+                                        <input type="submit" name="save" value="<?php echo escape($lang['save']); ?>">
+                                    </noscript>
+                                    <input type="submit" name="delete" value="Delete map">
+                                </form>
                             </td>
                         </tr>
-                    </form>
                     <?php
                 }
                 ?>
                 <!-- end of foreach rows -->
 
                 <!-- Add new map row -->
-                <form id="form1" name="form1" method="post" action="<?php echo $baseurl; ?>/plugins/autoassign_mrequests/pages/setup.php">
-                    <?php generateFormToken("form1"); ?>
                     <tr id="new_map_row">
                         <td>
-                            <select name="user_group_new" id="resource_type_new" style="width:300px" onChange="filterUsers(this);">
+                            <select form="form1" name="user_group_new" id="resource_type_new" style="width:300px" onChange="filterUsers(this);">
                                 <option value="" selected=""></option>
                                 <?php foreach ($user_groups as $user) { ?>
                                     <option value="<?php echo (int) $user['ref']; ?>">
@@ -196,7 +206,7 @@ $rows = ps_query("SELECT id, user_id, user_group_id, field_id, field_value
                             </select>
                         </td>
                         <td>
-                            <select name="user_new" id="user_new" style="width:300px">
+                            <select form="form1" name="user_new" id="user_new" style="width:300px">
                                 <option value="" selected=""></option>
                                 <?php foreach ($users as $user) { ?>
                                     <option value="<?php echo (int) $user['ref']; ?>">
@@ -208,7 +218,7 @@ $rows = ps_query("SELECT id, user_id, user_group_id, field_id, field_value
                             </select>
                         </td>
                         <td>
-                            <select name="field_new" id="field_new" style="width:300px">
+                            <select form="form1" name="field_new" id="field_new" style="width:300px">
                                 <option value="" selected=""></option>
                                 <?php
                                 foreach ($fields as $field) {
@@ -225,10 +235,14 @@ $rows = ps_query("SELECT id, user_id, user_group_id, field_id, field_value
                                 ?>
                             </select>
                         </td>
-                        <td><input type="text" name="field_value_new" value=""></td>
-                        <td><input type="submit" name="add_new" id="add_new" value="Add map" /></td>
+                        <td><input form="form1" type="text" name="field_value_new" value=""></td>
+                        <td>
+                            <form id="form1" method="post">
+                                <?php generateFormToken('form1'); ?>
+                                <input type="submit" name="add_new" id="add_new" value="Add map">
+                            </form>
+                        </td>
                     </tr>
-                </form>
                 <!-- end of add new map row -->
             </tbody>
         </table>

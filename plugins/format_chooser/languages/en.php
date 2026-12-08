@@ -3,6 +3,7 @@
 
 $lang['format_chooser'] = 'Format chooser';
 $lang['format_chooser_configuration'] = 'Format chooser configuration';
+$lang['format_chooser_profile_settings'] = 'Please consult config.php directly in order to change the colour profile settings.';
 $lang['format_chooser_output_formats'] = 'Output formats (Image types only)';
 $lang['format_chooser_input_formats'] = 'Input formats (Image types only)';
 $lang['format_chooser_keep_format'] = 'Do not change';

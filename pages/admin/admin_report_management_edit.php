@@ -72,10 +72,6 @@ $url_params_edit = array(
     "find" => $find
 );
 
-if (isset($error)) { ?>
-    <div class="FormError">!! <?php echo $error?> !!</div>
-    <?php
-}
 ?>
 
 <form
@@ -85,33 +81,28 @@ if (isset($error)) { ?>
     id="mainform"
     onSubmit="return CentralSpacePost(this,true);" class="FormWide">
     <?php generateFormToken("mainform"); ?>
-    <div class="BasicsBox">
-        <h1><?php echo escape($lang["page-title_report_management_edit"]); ?></h1>
-        <?php
-        $links_trail = array(
-            array(
-                'title' => $lang["systemsetup"],
-                'href'  => $baseurl_short . "pages/admin/admin_home.php",
-                'menu' =>  true
-            ),
-            array(
-                'title' => $lang["page-title_report_management"],
-                'href'  => $baseurl_short . "pages/admin/admin_report_management_edit.php?" . $url_params
-            ),
-            array(
-                'title' => $lang["page-title_report_management_edit"]
-            )
-        );
+    <?php
+$links_trail = array(
+    array(
+        'title' => $lang["systemsetup"],
+        'href'  => $baseurl_short . "pages/admin/admin_home.php"
+    ),
+    array(
+        'title' => $lang["page-title_report_management"],
+        'href'  => $baseurl_short . "pages/admin/admin_report_management_edit.php?" . $url_params
+    ),
+    array(
+        'title' => $lang["page-title_report_management_edit"],
+        'help' => 'resourceadmin/custom_reports',
+    )
+);
+render_admin_page_header($lang["page-title_report_management_edit"], $links_trail, description: $lang['page-subtitle_report_management_edit']);
+    ?>
+    <div class="main-content BasicsBox">
+        <?php if (isset($error)) { ?>
+            <div class="FormError">!! <?php echo escape($error); ?> !!</div>
+        <?php } ?>
 
-        renderBreadcrumbs($links_trail);
-        ?>
-
-        <p>
-            <?php
-            echo escape($lang['page-subtitle_report_management_edit']);
-            render_help_link("resourceadmin/custom_reports");
-            ?>
-        </p>
 
         <input type="hidden" name="save" value="1">
 

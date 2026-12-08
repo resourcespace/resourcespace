@@ -45,7 +45,14 @@ jQuery(document).ready(function()
 
 </script>
 
-<div class="BasicsBox">
+<?php
+render_admin_page_header($lang['offline_archive_view_pending'], [
+    ['title' => $lang['teamcentre'], 'href' => $baseurl_short . 'pages/team/team_home.php'],
+    ['title' => $lang['offline_archive_administer_archive'], 'href' => $baseurl_short . 'plugins/offline_archive/pages/administer_archive.php'],
+    ['title' => $lang['offline_archive_view_pending']],
+]);
+?>
+<div class="main-content">
 
     <?php
     if (isset($resulttext))
@@ -54,13 +61,6 @@ jQuery(document).ready(function()
         }
 
     ?>
-    <p>
-        <a href="<?php echo $baseurl ?>/plugins/offline_archive/pages/administer_archive.php" onClick="return CentralSpaceLoad(this,true);" ><?php echo LINK_CARET . escape($lang["offline_archive_administer_archive"]) ?></a>
-    </p>
-
-    <p>
-    <h1><?php echo escape($lang["offline_archive_view_pending"]) ?></h1>
-    </p>
 
     <form id="create_archive_form" id="offline_archive_form" name="offline_archive_form" method="post" action="<?php echo $baseurl ?>/plugins/offline_archive/pages/view_pending.php">
         <div class="Question">
@@ -80,6 +80,9 @@ jQuery(document).ready(function()
     ?>
     </div>
 
+    <?php if ($pendingresources === []) { ?>
+        <p><?php echo escape($lang['noresourcesfound']); ?></p>
+    <?php } else { ?>
     <div class="Listview">
         <table id="offline_archive_table" class="ListviewStyle offline_archive_table">
             <tr class="ListviewTitleStyle">
@@ -107,6 +110,7 @@ jQuery(document).ready(function()
             </tr>
         </table>
     </div>
-</div> <!-- End of BasicsBox -->
+    <?php } ?>
+</div>
 <?php
 include '../../../include/footer.php';
