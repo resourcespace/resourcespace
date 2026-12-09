@@ -1,0 +1,4 @@
+autoassign_request_recipient,0,PRIMARY,1,request,A,0,,,,BTREE,,
+autoassign_request_recipient,0,PRIMARY,2,user,A,0,,,,BTREE,,
+autoassign_request_recipient,1,user_request,1,user,A,0,,,,BTREE,,
+autoassign_request_recipient,1,user_request,2,request,A,0,,,,BTREE,,

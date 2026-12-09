@@ -24,8 +24,8 @@
         "kornrunner/blurhash": "^1.2"
     },
     "require-dev": {
-        "phpstan/phpstan": "^1.8",
-        "rector/rector": "^1.0",
+        "phpstan/phpstan": "^2.4",
+        "rector/rector": "^2.9",
         "roave/security-advisories": "dev-latest",
         "pestphp/pest": "^4.0",
         "pestphp/pest-plugin-browser": "^4.3"

@@ -42,3 +42,16 @@ $lang["page-title_image_banks_view"] = 'ਸੰਸਾਧਨ ਵੇਖੋ';
 
 $lang['plugin-image_banks-title'] = 'ਚਿੱਤਰ ਬੈਂਕ';
 $lang['plugin-image_banks-desc'] = 'ResourceSpace ਵਿੱਚੋਂ ਮੁਫ਼ਤ/ਵਪਾਰਕ ਚਿੱਤਰ ਲਾਇਬ੍ਰੇਰੀਆਂ ਖੋਜੋ।';
+
+$lang['image_banks_attribution'] = 'ਫੋਟੋ %AUTHOR ਵੱਲੋਂ %SOURCE \'ਤੇ';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash ਨੂੰ ਇੱਕ ਵੈਧ ਸਰਵਰ-ਸਾਈਡ ਐਕਸੈੱਸ ਕੀ ਦੀ ਲੋੜ ਹੈ।';
+$lang['image_banks_unsplash_unavailable'] = 'ਹੁਣ Unsplash ਖੋਜ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।';
+$lang['image_banks_unsplash_key'] = 'Unsplash ਐਪਲੀਕੇਸ਼ਨ ਐਕਸੈੱਸ ਕੀ';
+$lang['image_banks_unsplash_setup'] = 'ਐਕਸੈੱਸ ਕੀ ਦਰਜ ਕਰੋ, ਫਿਰ ਉੱਪਰ Unsplash ਚੁਣੋ। ਸੁਰੱਖਿਅਤ ਕੀ ਨੂੰ ਰੱਖਣ ਲਈ ਖੇਤਰ ਖਾਲੀ ਛੱਡੋ। ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ Unsplash \'ਤੇ ਨਤੀਜਾ ਖੋਲ੍ਹੋ।';
+$lang['image_banks_openverse_unavailable'] = 'ਹੁਣ Openverse ਖੋਜ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।';
+$lang['image_banks_openverse_source'] = 'Openverse ਸਰੋਤ';
+$lang['image_banks_openverse_all_sources'] = 'ਸਾਰੇ ਸਰੋਤ';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (ਆਯਾਤ ਦਾ ਸਮਰਥਨ ਕਰਦਾ ਹੈ)';
+$lang['image_banks_import_resource'] = 'ਆਯਾਤ ਕਰੋ';
+$lang['image_banks_openverse_setup'] = 'ਖੁੱਲ੍ਹੇ ਲਾਇਸੈਂਸ ਵਾਲੀਆਂ ਤਸਵੀਰਾਂ ਦੀ ਖੋਜ ਲਈ ਉੱਪਰ Openverse ਚੁਣੋ। Wikimedia Commons ਤੋਂ ਸਮਰਥਿਤ ਫੋਟੋਆਂ ਆਯਾਤ ਕੀਤੀਆਂ ਜਾ ਸਕਦੀਆਂ ਹਨ। ਹੋਰ ਨਤੀਜੇ Openverse \'ਤੇ ਖੁਲਦੇ ਹਨ।';
+$lang['image_banks_license_record_failed'] = 'ਸਰੋਤ ਬਣਾਇਆ ਗਿਆ ਸੀ, ਪਰ ਇਸ ਦਾ ਲਾਇਸੈਂਸ ਦਰਜ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ।';

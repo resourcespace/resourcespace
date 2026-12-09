@@ -3996,3 +3996,11 @@ $lang['watched_search_view_map'] = 'नकाशावर पहा';
 $lang['watched_search_edit_map'] = 'नवीन नकाशा क्षेत्र निवडा';
 $lang['watched_search_more'] = '+%d अधिक';
 $lang['watched_search_unavailable_filter'] = 'उपलब्ध नसलेला फिल्टर';
+
+$lang['featured-hierarchy'] = 'वैशिष्ट्यीकृत संग्रहांची रचना';
+$lang['featured-hierarchy-show'] = 'संग्रह रचना दाखवा';
+$lang['featured-hierarchy-hide'] = 'संग्रह रचना लपवा';
+$lang['featured-hierarchy-collapse'] = 'सर्व शाखा संक्षिप्त करा';
+$lang['featured-hierarchy-branch'] = '%name साठी शाखा टॉगल करा';
+$lang['featured-hierarchy-empty'] = 'दाखविण्यासाठी वैशिष्ट्यीकृत संग्रह नाहीत.';
+$lang['featured-hierarchy-error'] = 'संग्रह रचना अद्यतनित करू शकली नाही. कृपया पुन्हा प्रयत्न करा.';

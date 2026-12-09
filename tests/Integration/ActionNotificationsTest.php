@@ -13,6 +13,7 @@ beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'actions_resource_requests', 'actions_account_requests', 'actions_notify_states',
         'actions_approve_hide_groups', 'usergroup_approval_mappings',
+        'plugins', 'hook_cache', 'config_show_performance_footer', 'querycount', 'querytime',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
@@ -119,6 +120,84 @@ it('includes pending managed requests and account approvals for the current admi
     $disabled = get_user_actions_recent(5, false)[$manager];
     expect($disabled)->not->toHaveKey('userrequest')->not->toHaveKey('resourcerequest');
 });
+
+it('checks recent managed request assignments without queries growing per manager and request', function (
+    bool $enabled
+) use (&$fixtures): void {
+    $plugin = 'autoassign_mrequests';
+    $GLOBALS['plugins'] = array_values(array_diff($GLOBALS['plugins'], [$plugin]));
+    if ($enabled) {
+        $fixtures->plugin($plugin);
+        $GLOBALS['plugins'][] = $plugin;
+        register_plugin($plugin);
+        CheckDBStruct(RESOURCESPACE_BASE_PATH . '/plugins/' . $plugin . '/dbstruct');
+    }
+    $GLOBALS['hook_cache'] = [];
+    $id = generateRandomTestID(12);
+    $group = $fixtures->group('Request action managers ' . $id, 's,R,Rb');
+    $first = $fixtures->user('First request manager ' . $id, $group);
+    $second = $fixtures->user('Second request manager ' . $id, $group);
+    $outside = $fixtures->user('Other request manager ' . $id, $group);
+    foreach ([$first, $second, $outside] as $manager) {
+        expect(save_user($manager, ['fullname' => 'Request manager', 'approved' => 1]))->toBeTrue();
+        expect(set_config_option($manager, 'user_pref_new_action_emails', '1'))->toBeTrue()
+            ->and(set_config_option($manager, 'actions_resource_requests', '1'))->toBeTrue();
+        $fixtures->onCleanup(static function () use ($manager): void {
+            remove_config_option($manager, 'user_pref_new_action_emails');
+            remove_config_option($manager, 'actions_resource_requests');
+        });
+    }
+
+    $requester = $fixtures->user('Request action submitter ' . $id);
+    $collection = $fixtures->collection($requester, 'Recent requests ' . $id);
+    $fixtures->onCleanup(static function () use ($requester, $enabled): void {
+        if ($enabled) {
+            ps_query(
+                'DELETE a FROM autoassign_request_recipient a JOIN request r ON r.ref = a.request WHERE r.user = ?',
+                ['i', $requester]
+            );
+        }
+        ps_query('DELETE FROM request WHERE user = ?', ['i', $requester]);
+    });
+    $make_request = static function (int $assignee) use ($requester, $collection): int {
+        ps_query(
+            'INSERT INTO request (user, collection, created, status, request_mode, assigned_to)
+             VALUES (?, ?, NOW(), 0, 1, ?)',
+            ['i', $requester, 'i', $collection, 'i', $assignee]
+        );
+        return sql_insert_id();
+    };
+    $shared = $enabled
+        ? autoassign_create_request($requester, $collection, 'Shared request', [$first, $second])
+        : $make_request($first);
+    $individual = $make_request($second);
+    $unrelated = $make_request($GLOBALS['userref']);
+
+    // Warm per-user caches before measuring the growth attributable to requests.
+    get_user_actions_recent(5, true);
+    $GLOBALS['config_show_performance_footer'] = true;
+    $GLOBALS['querycount'] = 0;
+    $initial = get_user_actions_recent(5, true);
+    $initial_queries = $GLOBALS['querycount'];
+    for ($index = 0; $index < 24; ++$index) {
+        $make_request($GLOBALS['userref']);
+    }
+    $GLOBALS['querycount'] = 0;
+    $expanded = get_user_actions_recent(5, true);
+    expect($GLOBALS['querycount'])->toBeLessThanOrEqual($initial_queries + 3);
+    foreach ([$initial, $expanded] as $actions) {
+        expect(array_column($actions[$first]['resourcerequest'] ?? [], 'ref'))->toBe([$shared])
+            ->and(array_column($actions[$second]['resourcerequest'] ?? [], 'ref'))
+            ->toBe($enabled ? [$shared, $individual] : [$individual])
+            ->and($actions[$outside]['resourcerequest'] ?? [])->toBeEmpty();
+    }
+    if (!$enabled) {
+        setup_user(get_user($second));
+        $GLOBALS['querycount'] = 0;
+        expect(resource_request_visible(['ref' => $unrelated, 'assigned_to' => $requester]))->toBeFalse()
+            ->and($GLOBALS['querycount'])->toBe(0);
+    }
+})->with(['plugin disabled' => false, 'plugin enabled' => true]);
 
 it('routes a new account request to the configured group and the administrator action list', function () use (&$fixtures): void {
     $id = generateRandomTestID(12);

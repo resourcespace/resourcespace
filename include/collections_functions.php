@@ -5306,7 +5306,9 @@ function get_all_featured_collections()
                       c.parent,
                       c.thumbnail_selection_method,
                       c.bg_img_resource_ref,
+                      c.order_by,
                       c.created,
+                      c.savedsearch,
                       EXISTS(
                           SELECT 1
                             FROM collection_resource AS cr
@@ -5395,6 +5397,112 @@ function get_featured_collections(int $parent, array $ctx)
         }
     }
     return $validcollections;
+}
+
+/**
+ * Build the navigable Featured Collections tree from the existing collection data in one pass.
+ * @param array $collections Featured Collection records, including tile ordering and category flags.
+ * @return array Visible items grouped by parent reference, rooted at the configured Featured Collections root.
+ */
+function get_featured_collection_hierarchy(array $collections): array
+{
+    $root = (int) $GLOBALS['featured_collections_root_collection'];
+    if ($root > 0 && !featured_collection_check_access_control($root)) {
+        return [];
+    }
+
+    $children = [];
+    foreach ($collections as $collection) {
+        $children[(int) $collection['parent']][] = $collection;
+    }
+
+    // The tile access rules use the first explicit permission on the ancestor path for inheritance.
+    $inherited = checkperm('j*') ? true : ($root > 0 ? featured_collection_branch_access($root) : null);
+    $permissions = array_fill_keys($GLOBALS['userpermissions'] ?? [], true);
+    $visible = [];
+    $pending = [[$root, $inherited]];
+    $visited = [$root => true];
+    while ($pending !== []) {
+        [$parent, $first_permission] = array_pop($pending);
+        foreach ($children[$parent] ?? [] as $collection) {
+            $ref = (int) $collection['ref'];
+            $explicit = featured_collection_explicit_access($ref, $permissions);
+            if (isset($visited[$ref]) || !($explicit ?? $first_permission ?? false)) {
+                continue;
+            }
+            $visited[$ref] = true;
+            $visible[$parent][] = $collection;
+            if (is_featured_collection_category($collection)) {
+                $pending[] = [$ref, $first_permission ?? $explicit];
+            }
+        }
+        if (isset($visible[$parent])) {
+            usort($visible[$parent], 'order_featured_collections');
+        }
+    }
+    return $visible;
+}
+
+/**
+ * Return the same destination for a Featured Collection tile and a hierarchy link.
+ * @param array $collection Featured Collection record.
+ * @param array $params Existing URL parameters such as a share key.
+ * @return string Category page or collection resource search URL.
+ */
+function featured_collection_navigation_url(array $collection, array $params = []): string
+{
+    global $baseurl_short;
+    if (is_featured_collection_category($collection)) {
+        return generateURL($baseurl_short . 'pages/collections_featured.php', $params, ['parent' => $collection['ref']]);
+    }
+    if (($params['k'] ?? '') === '') {
+        $params['featured_navigation'] = '1';
+    }
+    return generateURL($baseurl_short . 'pages/search.php', $params, ['search' => '!collection' . $collection['ref']]);
+}
+
+/** @return bool Whether the current account can store its own hierarchy preference. */
+function featured_collection_hierarchy_has_user_preference(): bool
+{
+    return (int) ($GLOBALS['userref'] ?? 0) > 0 && !is_anonymous_user();
+}
+
+/** @return array Hierarchy link data, grouped by parent, using the shared cached collection records. */
+function featured_collection_hierarchy_links(): array
+{
+    $hierarchy = get_featured_collection_hierarchy(get_all_featured_collections());
+    foreach ($hierarchy as &$children) {
+        $children = array_map(static function (array $collection): array {
+            return [
+                (int) $collection['ref'],
+                html_entity_decode(strip_prefix_chars(i18n_get_collection_name($collection), '*'), ENT_QUOTES, 'UTF-8'),
+                featured_collection_navigation_url($collection),
+                is_featured_collection_category($collection),
+            ];
+        }, $children);
+    }
+    return $hierarchy;
+}
+
+/** @return bool Whether the current user has chosen to show the Featured Collections hierarchy. */
+function featured_collection_hierarchy_is_open(): bool
+{
+    if (!featured_collection_hierarchy_has_user_preference()) {
+        return false;
+    }
+    get_config_option(['user' => $GLOBALS['userref']], 'featured_collection_hierarchy_open', $open, false);
+    return (bool) $open;
+}
+
+/**
+ * Store the current user's Featured Collections hierarchy preference.
+ * @param bool $open Whether the hierarchy should open by default for this user.
+ * @return bool Whether the preference was stored.
+ */
+function set_featured_collection_hierarchy_open(bool $open): bool
+{
+    return featured_collection_hierarchy_has_user_preference()
+        && set_config_option($GLOBALS['userref'], 'featured_collection_hierarchy_open', (int) $open);
 }
 
 /**
@@ -5640,14 +5748,16 @@ function featured_collection_check_access_control(int $c_ref)
  * Check the current user's grant or denial for a specific Featured Collection.
  *
  * @param int $ref Collection reference.
+ * @param array|null $permissions Optional lookup of the current user's permissions for bulk checks.
  * @return bool|null False for an explicit denial, true for an explicit grant, null to inherit.
  */
-function featured_collection_explicit_access(int $ref): ?bool
+function featured_collection_explicit_access(int $ref, ?array $permissions = null): ?bool
 {
-    if (checkperm('-j' . $ref)) {
+    if ($permissions === null ? checkperm('-j' . $ref) : isset($permissions['-j' . $ref])) {
         return false;
     }
-    return checkperm('j' . $ref) ? true : null;
+    $granted = $permissions === null ? checkperm('j' . $ref) : isset($permissions['j' . $ref]);
+    return $granted ? true : null;
 }
 
 /**

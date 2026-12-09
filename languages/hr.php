@@ -4000,3 +4000,11 @@ $lang['watched_search_view_map'] = 'Pogledaj na karti';
 $lang['watched_search_edit_map'] = 'Odaberite novo područje karte';
 $lang['watched_search_more'] = '+%d više';
 $lang['watched_search_unavailable_filter'] = 'Nedostupni filtar';
+
+$lang['featured-hierarchy'] = 'Hijerarhija istaknutih kolekcija';
+$lang['featured-hierarchy-show'] = 'Prikaži hijerarhiju kolekcija';
+$lang['featured-hierarchy-hide'] = 'Sakrij hijerarhiju kolekcija';
+$lang['featured-hierarchy-collapse'] = 'Sažmi sve';
+$lang['featured-hierarchy-branch'] = 'Prebaci granu za %name';
+$lang['featured-hierarchy-empty'] = 'Nema istaknutih kolekcija za prikaz.';
+$lang['featured-hierarchy-error'] = 'Hijerarhija kolekcija nije mogla biti ažurirana. Molimo pokušajte ponovno.';

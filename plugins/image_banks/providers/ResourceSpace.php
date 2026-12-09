@@ -173,6 +173,38 @@ class ResourceSpace extends Provider implements MultipleInstanceProviderInterfac
         return new SplFileInfo("$ref.$ext");
         }
 
+    /** @inheritdoc */
+    public function prepareImport(string $id, string $file, bool $record_licenses): ?array
+    {
+        if (!$record_licenses) {
+            return [];
+        }
+        // Older clients did not pass a record reference. Use the existing filename parser as a fallback.
+        if ($id === '') {
+            $id = pathinfo($this->getDownloadFileInfo($file)->getFilename(), PATHINFO_FILENAME);
+        }
+        if (!ctype_digit($id) || (int) $id < 1) {
+            return [];
+        }
+        try {
+            $files = $this->callApi('get_resource_all_image_sizes', ['resource' => $id]);
+            if (!is_array($files) || !in_array($file, array_column($files, 'url'), true)) {
+                return [];
+            }
+            $licenses = $this->callApi('licensemanager_get_licenses', ['ref' => $id]);
+        } catch (\Throwable $error) {
+            // The remote instance may not have License Manager active.
+            return [];
+        }
+        if (!is_array($licenses) || !array_is_list($licenses)) {
+            return [];
+        }
+        return ['licenses' => array_values(array_filter(
+            $licenses,
+            static fn ($row): bool => is_array($row) && isset($row['ref'])
+        ))];
+    }
+
     /**
      * Helper method to use ResourceSpace API
      *

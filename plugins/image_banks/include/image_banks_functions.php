@@ -10,6 +10,57 @@ require_once 'MultipleInstanceProviderInterface.php';
 require_once 'ProviderInstanceInterface.php';
 require_once 'ResourceSpaceProviderInstance.php';
 
+/**
+ * Apply provider metadata to a newly imported resource after embedded metadata extraction.
+ * @param int $resource Resource that received the file.
+ * @param array $metadata Provider title and values for the standard metadata field short names.
+ * @return void
+ */
+function apply_import_metadata(int $resource, array $metadata): void
+{
+    global $view_title_field;
+
+    if ($metadata === [] || !get_edit_access($resource)) {
+        return;
+    }
+
+    $plain_text_types = [
+        FIELD_TYPE_TEXT_BOX_SINGLE_LINE,
+        FIELD_TYPE_TEXT_BOX_MULTI_LINE,
+        FIELD_TYPE_TEXT_BOX_LARGE_MULTI_LINE,
+    ];
+    foreach (get_resource_field_data($resource, translate_value: false) ?: [] as $field) {
+        $ref = (int) $field['ref'];
+        if (!metadata_field_edit_access($ref)) {
+            continue;
+        }
+
+        $is_title = $ref === (int) $view_title_field;
+        $key = $is_title ? 'title' : $field['name'];
+        if ($key === 'title' && !$is_title) {
+            continue;
+        }
+        $value = $metadata[$key] ?? '';
+        $type = (int) $field['type'];
+        if ($type === FIELD_TYPE_DYNAMIC_KEYWORDS_LIST && $key === 'keywords' && is_array($value) && $value !== []) {
+            $keywords = array_merge(array_values($field['nodes_values'] ?? []), $value);
+            $keywords = array_unique(str_replace(NODE_NAME_STRING_SEPARATOR, ' ', $keywords));
+            $value = count($keywords) === 1
+                ? '"' . str_replace('"', '""', reset($keywords)) . '"'
+                : implode(NODE_NAME_STRING_SEPARATOR, $keywords);
+        } elseif (
+            !is_string($value) || !in_array($type, $plain_text_types, true)
+            || (!$is_title && trim($field['value'] ?? '') !== '')
+        ) {
+            continue;
+        }
+
+        if ($value !== '' && !update_field($resource, $ref, $value)) {
+            debug('[image_banks] Could not apply imported field #' . $ref . ' to resource #' . $resource);
+        }
+    }
+}
+
 
 /**
  * Autoload providers
@@ -91,7 +142,8 @@ function getProviders(array $loaded_providers): array
  */
 function validFileSource(string $file, Provider $provider): bool
     {
-    return url_starts_with($provider->getAllowedDownloadEndpoint(), $file);
+    $endpoint = $provider->getAllowedDownloadEndpoint();
+    return $endpoint !== '' && url_starts_with($endpoint, $file);
     }
 
 /**
@@ -214,13 +266,13 @@ function render_provider_search_result_link(ProviderResult $result, callable $co
 
     $onclick = '';
     $target = ' target="_blank"';
-    if ($result->getOriginalFileUrl() == '')
+    $href = $result->getProviderUrl();
+    if ($result->getOriginalFileUrl() == '' && is_internal_url($href))
         {
         $onclick = ' onclick="ModalLoad(this.href); return false;"';
         $target = '';
         }
 
-    $href = $result->getProviderUrl();
     if (!$force_provider_url && $result->getProvider()->allowViewPage())
         {
         $href = generateURL(
@@ -241,6 +293,29 @@ function render_provider_search_result_link(ProviderResult $result, callable $co
     ><?php $content(); ?></a>
     <?php
     }
+
+/**
+ * Render linked attribution and any available licence beneath a search result.
+ * @param ProviderResult $result The result being rendered.
+ * @return void
+ */
+function render_provider_attribution(ProviderResult $result): void
+{
+    $credit = $result->getAttribution();
+    if ($credit === []) {
+        return;
+    }
+    $link = static fn(string $url, string $label): string => '<a href="' . escape($url)
+        . '" target="_blank" rel="noopener noreferrer">' . escape($label) . '</a>';
+    echo '<div class="image-bank-attribution">' . strtr(escape($GLOBALS['lang']['image_banks_attribution']), [
+        '%AUTHOR' => $link($credit['author_url'], $credit['author']),
+        '%SOURCE' => $link($credit['source_url'], $credit['source']),
+    ]);
+    if (!empty($credit['license_url'])) {
+        echo ' · ' . $link($credit['license_url'], $credit['license']);
+    }
+    echo '</div>';
+}
 
 /** Render information for the remote resource (generic term) view */
 function render_view_metadata_item_narrow(string $label, string $value): string

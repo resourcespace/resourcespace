@@ -12,7 +12,7 @@
 function get_request($request)
 {
     $parameters = array("i",$request);
-    $result = ps_query("SELECT u.username,u.fullname,u.email,r.user,r.collection,r.created,r.request_mode,r.status,r.comments,r.expires,r.assigned_to,
+    $result = ps_query("SELECT r.ref,u.username,u.fullname,u.email,r.user,r.collection,r.created,r.request_mode,r.status,r.comments,r.expires,r.assigned_to,
                         r.reason,r.reasonapproved,u2.username assigned_to_username 
                 FROM request r 
                 LEFT OUTER JOIN user u ON r.user=u.ref 
@@ -63,6 +63,9 @@ function save_request($request)
     $status = getval("status", "", true);
     $expires = getval("expires", "");
     $currentrequest = get_request($request);
+    if (!$currentrequest || !checkperm('R') || !resource_request_visible($currentrequest)) {
+        return false;
+    }
     $oldstatus = $currentrequest["status"];
     $assigned_to = getval("assigned_to", "");
     $reason = getval("reason", "");
@@ -72,6 +75,7 @@ function save_request($request)
     # --------------------- User Assignment ------------------------
     # Process an assignment change if this user can assign requests to other users
     if ($currentrequest["assigned_to"] != $assigned_to && checkperm("Ra")) {
+        hook('request_assignment_reset', '', [(int) $request]);
         if ($assigned_to == 0) {
             # Cancel assignment
             ps_query("UPDATE request SET assigned_to=NULL WHERE ref = ?", array("i",$request));
@@ -195,6 +199,7 @@ function save_request($request)
     if (getval("delete", "") != "") {
         # Delete the request - this is done AFTER any e-mails have been sent out so this can be used on approval.
         ps_query("DELETE FROM request WHERE ref=?", array("i",$request));
+        hook('request_assignment_reset', '', [(int) $request]);
 
         # Clear any outstanding notifications about this request that may have been sent to other admins
         message_remove_related(MANAGED_REQUEST, $request);
@@ -219,9 +224,11 @@ function get_requests($excludecompleted = false, $excludeassigned = false, $retu
     $parameters = array();
 
     # Include requests assigned to the user if the user can accept requests (permission "Rb")
+    $assignment = null;
     if (checkperm("Rb")) {
-        $condition = "WHERE r.assigned_to=?";
-        $parameters = array("i",$userref);
+        $assignment = request_assignment_sql((int) $userref);
+        $condition = "WHERE ({$assignment->sql})";
+        $parameters = $assignment->parameters;
     }
     # Include all requests if the user can assign requests (permission "Ra")
     if (checkperm("Ra")) {
@@ -229,8 +236,9 @@ function get_requests($excludecompleted = false, $excludeassigned = false, $retu
         $parameters = array();
         # Excluding assigned requests only makes sense if user is able to assign requests
         if ($excludeassigned) {
-            $condition = "WHERE (r.assigned_to IS null OR r.assigned_to = ?)"; // Ensure they see requests that have been assigned to them
-            $parameters = array("i",$userref);
+            $assignment ??= request_assignment_sql((int) $userref);
+            $condition = "WHERE (r.assigned_to IS NULL OR {$assignment->sql})";
+            $parameters = $assignment->parameters;
         }
     }
     # Exclude completed requests if necessary
@@ -1179,15 +1187,66 @@ function get_notification_users_by_owner_field(array $users, array $resources)
  */
 function resource_request_visible(array $request): bool
 {
+    return resource_requests_visible([$request]) !== [];
+}
+
+/**
+ * Filter requests by the current manager's assignments, looking up additional assignments in batches.
+ *
+ * @param array $requests Request rows containing the reference and primary assignee.
+ * @return array Visible request rows in their original order.
+ */
+function resource_requests_visible(array $requests): array
+{
     global $userref;
-    $show_this_request = false;
-    # Show request if the user can accept requests (permission "Rb")
-    if (checkperm("Rb") && ($request["assigned_to"] == $userref)) {
-        $show_this_request = true;
-    }
-    # Show request if the user can assign requests (permission "Ra")
     if (checkperm('Ra')) {
-        $show_this_request = true;
+        return array_values($requests);
     }
-    return $show_this_request;
+    if ($requests === [] || !checkperm('Rb') || (int) $userref <= 0) {
+        return [];
+    }
+    $primary = [];
+    $candidates = [];
+    foreach ($requests as $key => $request) {
+        if ((int) ($request['assigned_to'] ?? 0) === (int) $userref) {
+            $primary[$key] = true;
+        } elseif (!empty($request['ref'])) {
+            $candidates[] = (int) $request['ref'];
+        }
+    }
+
+    $additional = $candidates === [] ? null : hook('request_additional_assignment', '', [(int) $userref]);
+    if (!$additional instanceof PreparedStatementQuery) {
+        return array_values(array_intersect_key($requests, $primary));
+    }
+
+    $matched = [];
+    foreach (array_chunk(array_unique($candidates), SYSTEM_DATABASE_IDS_CHUNK_SIZE) as $refs) {
+        $placeholders = ps_param_insert(count($refs));
+        $matches = ps_array(
+            "SELECT r.ref AS value FROM request r WHERE r.ref IN ({$placeholders}) AND ({$additional->sql})",
+            [...ps_param_fill($refs, 'i'), ...$additional->parameters]
+        );
+        $matched += array_fill_keys($matches, true);
+    }
+
+    return array_values(array_filter(
+        $requests,
+        static fn (array $request, $key): bool => isset($primary[$key]) || isset($matched[$request['ref'] ?? 0]),
+        ARRAY_FILTER_USE_BOTH
+    ));
+}
+
+/**
+ * Select requests assigned to the user, including any assignments supplied by a plugin.
+ *
+ * @param int $user Request manager reference.
+ * @return PreparedStatementQuery Predicate using the request table alias r.
+ */
+function request_assignment_sql(int $user): PreparedStatementQuery
+{
+    $additional = hook('request_additional_assignment', '', [$user]);
+    return $additional instanceof PreparedStatementQuery
+        ? new PreparedStatementQuery("r.assigned_to = ? OR ({$additional->sql})", ['i', $user, ...$additional->parameters])
+        : new PreparedStatementQuery('r.assigned_to = ?', ['i', $user]);
 }

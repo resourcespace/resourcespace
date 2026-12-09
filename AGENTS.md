@@ -196,8 +196,11 @@ $resources = ps_query(
   `escape_check_array_values()` for arrays; never copy that pattern into new code.
 - Use domain helpers for writes so indexing, logging, permissions, hooks, and cache invalidation
   remain intact. Check query-cache behaviour when changing reads or writes.
-- Avoid queries per resource in a loop when existing batch helpers can serve the same purpose.
-  Evaluate performance changes with representative data while preserving result ordering and access.
+- Before adding database queries, filesystem operations or network calls to a shared helper, trace
+  its callers for loops, batch jobs and repeated permission checks. Short-circuit paths that already
+  have enough information, including when an optional feature is disabled, and batch work where
+  possible. For hot paths, verify how the operation count changes as inputs grow, with the feature
+  enabled and disabled where applicable. Preserve result ordering and access.
 
 ## ResourceSpace data and user behaviour
 

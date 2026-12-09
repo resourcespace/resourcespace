@@ -13,6 +13,57 @@ afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
+it('limits hierarchy data to navigable featured collections and saves only a CSRF-protected preference', function () use (
+    &$fixtures,
+): void {
+    $user = (int) $GLOBALS['userref'];
+    $suffix = generateRandomTestID(10);
+    $root = $fixtures->collection($user, 'Hierarchy root ' . $suffix);
+    $category = $fixtures->collection($user, 'Hierarchy category ' . $suffix);
+    $leaf = $fixtures->collection($user, 'Hierarchy collection ' . $suffix);
+    $denied = $fixtures->collection($user, 'Hierarchy denied ' . $suffix);
+    $below_denied = $fixtures->collection($user, 'Hierarchy denied child ' . $suffix);
+    $outside = $fixtures->collection($user, 'Hierarchy outside ' . $suffix);
+    foreach ([$root => 0, $category => $root, $leaf => $root, $denied => $root,
+        $below_denied => $denied, $outside => 0] as $ref => $parent) {
+        save_collection($ref, ['featured_collections_changes' => [
+            'update_parent' => $parent, 'force_featured_collection_type' => true,
+        ]]);
+    }
+    expect(add_resource_to_collection($fixtures->resource(1, 0), $leaf))->toBeTrue();
+    sql_reorder_records('collection', [$leaf, $denied, $category]);
+    $group = $fixtures->group('Hierarchy readers ' . $suffix, "s,f*,j{$root},-j{$denied}");
+    $reader = $fixtures->user('hierarchy_reader_' . $suffix, $group);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'enable_themes' => true, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($reader);
+    $endpoint = '/pages/ajax/featured_collection_hierarchy.php';
+    $response = $server->request($endpoint . '?open=1', headers: $headers);
+    expect($response['status'])->toBe(200);
+    $tree = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR)['data'];
+    expect(array_column($tree[0], 0))->toBe([$root])
+        ->and(array_column($tree[$root], 0))->toBe([$leaf, $category])
+        ->and($tree[$root][0][2])->toContain('search=%21collection' . $leaf)
+        ->and($tree[$root][0][2])->toContain('featured_navigation=1')
+        ->and($tree[$root][1][2])->toContain('parent=' . $category)
+        ->and($tree)->not->toHaveKey($denied);
+    $preference = ['user' => $reader];
+    $name = 'featured_collection_hierarchy_open';
+    expect(get_config_option($preference, $name, $value, false))->toBeFalse();
+    expect($server->request($endpoint, ['open' => '1'], $headers)['status'])->toBe(400);
+    expect(get_config_option($preference, $name, $value, false))->toBeFalse();
+    $page = $server->request('/pages/collections_featured.php?parent=' . $root, headers: $headers);
+    $token_name = $GLOBALS['CSRF_token_identifier'];
+    expect(preg_match('/token: \{' . preg_quote($token_name, '/') . ': "([^"]+)"\}/', $page['body'], $token))
+        ->toBe(1);
+    $csrf = [$token_name => $token[1]];
+    expect($server->request($endpoint, ['open' => '1', $GLOBALS['CSRF_token_identifier'] => 'invalid'], $headers)['status'])
+        ->toBe(400);
+    expect($server->request($endpoint, ['open' => '1'] + $csrf, $headers)['status'])->toBe(200);
+    expect(get_config_option($preference, $name, $value, false))->toBeTrue()->and((bool) $value)->toBeTrue();
+});
+
 it('reports direct resource and child flags without changing featured collection ordering', function () use (
     &$fixtures,
 ): void {

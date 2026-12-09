@@ -623,16 +623,22 @@ function daily_stat_past_month_by_activity(string $activity_type): int
 {
     $today = new DateTimeImmutable('today');
     $start = $today->modify('-29 days');
+    $ranges = [];
+    $parameters = ['s', $activity_type];
+
+    // Each month forms an index range on activity_type, year, month and day.
+    while ($start <= $today) {
+        $end = min($start->modify('last day of this month'), $today);
+        $ranges[] = '(year = ? AND month = ? AND day BETWEEN ? AND ?)';
+        $bounds = [$start->format('Y'), $start->format('n'), $start->format('j'), $end->format('j')];
+        $parameters = array_merge($parameters, ps_param_fill($bounds, 'i'));
+        $start = $end->modify('+1 day');
+    }
+
     return (int) ps_value(
         'SELECT SUM(`count`) AS value FROM daily_stat
-         WHERE activity_type = ?
-           AND (year, month, day) >= (?, ?, ?)
-           AND (year, month, day) <= (?, ?, ?)',
-        [
-            's', $activity_type,
-            'i', $start->format('Y'), 'i', $start->format('n'), 'i', $start->format('j'),
-            'i', $today->format('Y'), 'i', $today->format('n'), 'i', $today->format('j'),
-        ],
+         WHERE activity_type = ? AND (' . implode(' OR ', $ranges) . ')',
+        $parameters,
         0
     );
 }

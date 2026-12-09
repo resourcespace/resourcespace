@@ -4,3 +4,15 @@
 #resourcespace_instances_cfg { min-height: 10rem; }
 .RecordBox .RecordPanel .PageInformal { margin-top: 25px; }
 .ResourcePanel.ImageBanksResourcePanel { height: 255px; }
+.ResourcePanel.ImageBanksResourcePanel.image-bank-credited {
+    height: auto;
+    min-height: 280px;
+}
+.image-bank-attribution {
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.ResourcePanelIcons .image-bank-import {
+    font-size: 0.875rem;
+}

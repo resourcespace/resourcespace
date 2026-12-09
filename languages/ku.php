@@ -3920,3 +3920,12 @@ $lang['watched_search_view_map'] = 'بینینی لەسەر نەخشە';
 $lang['watched_search_edit_map'] = 'ناوچەی نەخشەیەکی نوێ هەڵبژێرە';
 $lang['watched_search_more'] = '+%d زیاتر';
 $lang['watched_search_unavailable_filter'] = 'فلتەری نەدەرەوە';
+
+$lang['featured-hierarchy'] = 'پێکهاتەی کۆلەکشنە دیاریکراوەکان';
+$lang['featured-hierarchy-show'] = 'پێکهاتەی کۆلەکشن نیشان بدە';
+$lang['featured-hierarchy-hide'] = 'پێکهاتەی کۆلەکشن پەنهان بکە';
+
+$lang['featured-hierarchy-collapse'] = 'هەموو بڕگەکان داخەنەوە';
+$lang['featured-hierarchy-branch'] = 'بڕگەی %name بگۆڕە';
+$lang['featured-hierarchy-empty'] = 'کۆلەکشنە تایبەت نەدۆزرایەوە بۆ پیشاندان.';
+$lang['featured-hierarchy-error'] = 'پێکهاتەی کۆلەکشن نەتوانراوە نوێکرابێت. تکایە دووبارە هەوڵ بدە.';

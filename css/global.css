@@ -1936,6 +1936,181 @@ p.tile_corner_box {
     padding-top: var(--space-24);
 }
 
+.fc-hierarchy-layout:not(.is-open) > .fc-hierarchy-content {
+    display: contents;
+}
+.page-title:has(+ .fc-hierarchy-layout:not(.is-open) #CentralSpaceResources) {
+    padding-inline: var(--space-24);
+}
+.page-title:has(+ .fc-hierarchy-layout:not(.is-open) #CentralSpaceResources) > .config-banner-content {
+    max-width: none;
+}
+.page-title:has(+ .fc-hierarchy-layout:not(.is-open) #CentralSpaceResources) .config-banner-content > p {
+    margin-inline: 0;
+}
+.fc-hierarchy-layout.is-open {
+    display: grid;
+    grid-template-columns: minmax(14rem, 23%) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-16);
+    max-width: calc(1376px + 2 * var(--space-16));
+    margin-inline: auto;
+    padding: var(--space-16);
+    box-sizing: border-box;
+}
+.fc-hierarchy-layout.is-open .FeaturedSimpleLinks {
+    margin: 0;
+    padding: 0;
+    gap: var(--space-16);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+}
+#fc-hierarchy-panel {
+    max-block-size: min(70vh, 42rem);
+    overflow: auto;
+    padding: var(--space-8);
+    color: var(--colour-typography-900);
+    background: var(--colour-surface-card-content-background);
+    border: 1px solid var(--colour-surface-300);
+    border-radius: var(--space-8);
+}
+.fc-hierarchy-actions, .fc-hierarchy-row, .fc-hierarchy-row a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+}
+.fc-hierarchy-actions {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--colour-surface-300);
+    margin-bottom: var(--space-8);
+    padding: var(--space-4) var(--space-8);
+}
+.fc-hierarchy-tree, .fc-hierarchy-tree ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.fc-hierarchy-tree li {
+    padding: 0;
+    margin: 0;
+}
+.fc-hierarchy-tree ul {
+    min-inline-size: 8rem;
+    padding-inline-start: var(--space-16);
+}
+.fc-hierarchy-row {
+    min-block-size: 2rem;
+    padding-inline: var(--space-4);
+    border-radius: var(--space-4);
+}
+.fc-hierarchy-row a {
+    min-block-size: 2rem;
+    flex: 1;
+    color: var(--colour-typography-900);
+    overflow-wrap: anywhere;
+}
+.fc-hierarchy-row a:hover {
+    text-decoration: underline;
+}
+.fc-hierarchy-row:has([aria-current="page"]) {
+    background: var(--colour-surface-card-icon-background);
+    font-weight: 700;
+}
+.fc-hierarchy-leaf {
+    padding-inline-start: calc(2rem + var(--space-4));
+}
+#fc-hierarchy-panel button.fc-hierarchy-link, button#fc-hierarchy-toggle {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: var(--colour-typography-900);
+    font: inherit;
+    min-height: 0;
+    margin: 0;
+    padding: var(--space-4) 0;
+    text-decoration: underline;
+}
+#fc-hierarchy-panel button.fc-hierarchy-branch {
+    flex: 0 0 1.5rem;
+    min-block-size: 2rem;
+    padding: 0;
+    text-decoration: none;
+}
+.fc-hierarchy-branch[aria-expanded="true"] i {
+    transform: rotate(90deg);
+}
+.fc-hierarchy-link:focus-visible, .fc-hierarchy-row a:focus-visible {
+    outline: 2px solid var(--colour-typography-900);
+    outline-offset: 2px;
+}
+.fc-hierarchy-status:empty, #fc-hierarchy-error:empty {
+    display: none;
+}
+.fc-hierarchy-layout.is-open .SearchSticky {
+    margin-inline: 0;
+    padding-top: 0;
+}
+.fc-hierarchy-layout.is-open .SearchSticky .TopInpageNav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+}
+.fc-hierarchy-layout.is-open .SearchSticky .TopInpageNavLeft {
+    display: flex;
+    flex: 1 1 min(100%, 38rem);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    float: none;
+    width: auto;
+    min-width: 0;
+}
+.fc-hierarchy-layout.is-open .SearchSticky .InpageNavLeftBlock {
+    margin: 0;
+}
+.fc-hierarchy-layout.is-open .SearchSticky #SearchResultFound {
+    min-width: 0;
+    padding-top: 0;
+}
+.fc-hierarchy-layout.is-open .SearchSticky .ActionsContainer {
+    flex: 1 1 8rem;
+    min-width: min(100%, 8rem);
+    max-width: 15rem;
+    height: auto;
+}
+.fc-hierarchy-layout.is-open .SearchSticky .ActionsContainer > select {
+    width: 100%;
+    min-width: 0;
+}
+.fc-hierarchy-layout.is-open .SearchSticky .TopInpageNavRight {
+    position: static;
+    margin-inline-start: auto;
+}
+.fc-hierarchy-layout.is-open .SearchSticky .TopInpageNav > .clearerleft,
+.fc-hierarchy-layout.is-open .SearchSticky .TopInpageNavRight:not(:has(*)) {
+    display: none;
+}
+button#fc-hierarchy-toggle {
+    border: 1px solid var(--colour-link-primary-default);
+    border-radius: var(--space-4);
+    background: var(--colour-surface-card-content-background);
+    font-weight: 600;
+    padding: var(--space-8) var(--space-12);
+    text-decoration: none;
+}
+button#fc-hierarchy-toggle:hover {
+    background: var(--colour-surface-card-icon-background);
+}
+@media (max-width: 768px) {
+    .fc-hierarchy-layout.is-open {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #fc-hierarchy-panel {
+        max-block-size: 16rem;
+    }
+}
+
 @media (max-width:1366px) {
     #HomePanelContainer, .FeaturedSimpleLinks{
         justify-content: center;

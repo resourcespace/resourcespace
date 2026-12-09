@@ -41,6 +41,8 @@ if ($smart_fc_parent > 0) {
 }
 
 $general_url_params = ($k == "" ? array() : array("k" => $k));
+$show_hierarchy_toggle = $k === '';
+$hierarchy_open = $show_hierarchy_toggle && featured_collection_hierarchy_is_open();
 
 $parent_collection_data = get_collection($parent);
 $parent_collection_data = (is_array($parent_collection_data) ? $parent_collection_data : array());
@@ -70,6 +72,7 @@ if ($descthemesorder) {
 }
 include "../include/header.php";
 
+$breadcrumbs = [];
 if ($parent > 0) {
     $links_trail = array(
         array(
@@ -197,11 +200,7 @@ if ($parent > 0) {
             ...$current_fc_node_menu,
         ];
     }, $fc_branch_path);
-    ?>
-    <div class="fc-breadcrumbs">
-        <?php renderBreadcrumbs(array_merge($links_trail, $branch_trail), "", "BreadcrumbsBoxTheme"); ?>
-    </div>
-    <?php
+    $breadcrumbs = array_merge($links_trail, $branch_trail);
 } elseif ($smart_rtf > 0) {
 
     $links_trail = array(
@@ -240,32 +239,25 @@ if ($parent > 0) {
         $branch_trail = array_merge($branch_trail, $end_trail);
     }
 
-    ?>
-    <div class="fc-breadcrumbs">
-        <?php renderBreadcrumbs(array_merge($links_trail, $branch_trail), "", "BreadcrumbsBoxTheme"); ?>
-    </div>
-    <?php
+    $breadcrumbs = array_merge($links_trail, $branch_trail);
 }
 
-?>
-<div class="page-title">
-    <h1>
-        <?php 
-        if ($parent > 0) {
-            echo escape(i18n_get_translated($parent_collection_data['name']));
-        } elseif ($smart_fc_parent > 0) {
-            echo escape(i18n_get_translated($node_data['name']));
-        } elseif ($smart_rtf > 0) {
-            echo escape(i18n_get_translated($field_data['smart_theme_name']));
-        } else {
-            echo escape($lang["page-title_collections_featured"]);
-        }
-        ?>
-    </h1>
-    <?php if ($parent > 0 && $parent_collection_data['description'] != '') { ?> 
-        <p> <?php echo escape(i18n_get_translated($parent_collection_data['description'])); ?> </p>
-    <?php } ?>
-</div>
+$page_title = match (true) {
+    $parent > 0 => i18n_get_translated($parent_collection_data['name']),
+    $smart_fc_parent > 0 => i18n_get_translated($node_data['name']),
+    $smart_rtf > 0 => i18n_get_translated($field_data['smart_theme_name']),
+    default => $lang['page-title_collections_featured'],
+};
+render_page_header(
+    $page_title,
+    $breadcrumbs,
+    $show_hierarchy_toggle ? static fn () => render_featured_collection_hierarchy_toggle($hierarchy_open) : null,
+    $parent > 0 ? i18n_get_translated($parent_collection_data['description'] ?? '') : null
+);
+
+if ($show_hierarchy_toggle) {
+    render_featured_collection_hierarchy_layout($parent, $hierarchy_open);
+} ?>
 <div class="BasicsBox FeaturedSimpleLinks">
     <?php
     // The first two rows at the widest layout can show their placeholders in the initial response.
@@ -344,6 +336,10 @@ if ($parent > 0) {
     }
     ?>
 </div><!-- End of BasicsBox FeaturedSimpleLinks -->
+<?php if ($show_hierarchy_toggle) { ?>
+        </div>
+    </div>
+<?php } ?>
 
 <script>
     window.featuredCollectionConfig = {

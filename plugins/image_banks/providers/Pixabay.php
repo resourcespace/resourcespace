@@ -128,6 +128,14 @@ class Pixabay extends Provider
         return new SplFileInfo($file);
         }
 
+    /** @inheritdoc */
+    public function prepareImport(string $id, string $file, bool $record_licenses): ?array
+    {
+        return $record_licenses ? ['licenses' => [[
+            'description' => "Pixabay Content License\nhttps://pixabay.com/service/terms/\n" . $file,
+        ]]] : [];
+    }
+
 
     private function searchPixabay($keywords, $per_page = 24, $page = 1)
         {

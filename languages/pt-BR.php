@@ -3990,3 +3990,11 @@ $lang['watched_search_view_map'] = 'Visualizar no mapa';
 $lang['watched_search_edit_map'] = 'Selecione uma nova área do mapa';
 $lang['watched_search_more'] = '+%d mais';
 $lang['watched_search_unavailable_filter'] = 'Filtro indisponível';
+
+$lang['featured-hierarchy'] = 'Hierarquia de Coleções em Destaque';
+$lang['featured-hierarchy-show'] = 'Mostrar hierarquia de coleções';
+$lang['featured-hierarchy-hide'] = 'Ocultar hierarquia de coleções';
+$lang['featured-hierarchy-collapse'] = 'Recolher tudo';
+$lang['featured-hierarchy-branch'] = 'Alternar ramo para %name';
+$lang['featured-hierarchy-empty'] = 'Não há coleções em destaque para exibir.';
+$lang['featured-hierarchy-error'] = 'A hierarquia da coleção não pôde ser atualizada. Por favor, tente novamente.';

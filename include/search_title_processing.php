@@ -94,7 +94,7 @@ if ($search_titles_searchcrumbs && $use_refine_searchstring) {
     }
 }
 
-if ($search_titles) {
+if ($search_titles || !empty($show_featured_hierarchy)) {
     $nodedata = array();
     if (substr($search, 0, 11) == "!collection") {
         $col_title_ua = "";
@@ -147,14 +147,18 @@ if ($search_titles) {
             "attrs" => array($alt_text),
         );
 
-        ob_start();
-        renderBreadcrumbs($full_collection_trail, '', 'BreadcrumbsBoxSlim BreadcrumbsBoxTheme');
-        $renderBreadcrumbs = ob_get_contents();
-        ob_end_clean();
+        if (!empty($show_featured_hierarchy)) {
+            $featured_collection_breadcrumbs = $full_collection_trail;
+        } else {
+            ob_start();
+            renderBreadcrumbs($full_collection_trail, '', 'BreadcrumbsBoxSlim BreadcrumbsBoxTheme');
+            $renderBreadcrumbs = ob_get_contents();
+            ob_end_clean();
 
-        $renderBreadcrumbs = str_replace("</div></div>", "{$searchcrumbs}</div></div>", $renderBreadcrumbs);
+            $renderBreadcrumbs = str_replace("</div></div>", "{$searchcrumbs}</div></div>", $renderBreadcrumbs);
 
-        $search_title .= $renderBreadcrumbs;
+            $search_title .= $renderBreadcrumbs;
+        }
     } elseif ($search == "" && $archive_standard) {
         # Which resource types (if any) are selected?
         $searched_types_refs_array = explode(",", $restypes); # Searched resource types and collection types

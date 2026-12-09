@@ -42,3 +42,16 @@ $lang["page-title_image_banks_view"] = 'وسائل دیکھیں';
 
 $lang['plugin-image_banks-title'] = 'امیج بینکس';
 $lang['plugin-image_banks-desc'] = 'ResourceSpace کے اندر سے مفت/تجارتی امیج لائبریریاں تلاش کریں۔';
+
+$lang['image_banks_attribution'] = 'تصویر %AUTHOR پر %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash کو ایک درست سرور سائیڈ رسائی کلید کی ضرورت ہے۔';
+$lang['image_banks_unsplash_unavailable'] = 'Unsplash تلاش فی الحال دستیاب نہیں ہے۔';
+$lang['image_banks_unsplash_key'] = 'Unsplash درخواست رسائی کلید';
+$lang['image_banks_unsplash_setup'] = 'رسائی کلید درج کریں، پھر اوپر Unsplash منتخب کریں۔ محفوظ شدہ کلید رکھنے کے لیے فیلڈ خالی چھوڑ دیں۔ اسے ڈاؤن لوڈ کرنے کے لیے Unsplash پر نتیجہ کھولیں۔';
+$lang['image_banks_openverse_unavailable'] = 'Openverse تلاش فی الحال دستیاب نہیں ہے۔';
+$lang['image_banks_openverse_source'] = 'Openverse ماخذ';
+$lang['image_banks_openverse_all_sources'] = 'تمام ماخذ';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (درآمد کی حمایت کرتا ہے)';
+$lang['image_banks_import_resource'] = 'درآمد کریں';
+$lang['image_banks_openverse_setup'] = 'اوپر Openverse منتخب کریں تاکہ کھلے لائسنس یافتہ تصاویر تلاش کی جا سکیں۔ Wikimedia Commons سے معاونت یافتہ تصاویر درآمد کی جا سکتی ہیں۔ دیگر نتائج Openverse پر کھلیں گے۔';
+$lang['image_banks_license_record_failed'] = 'وسیلہ تخلیق کیا گیا، لیکن اس کا لائسنس ریکارڈ نہیں کیا جا سکا۔';

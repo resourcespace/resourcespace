@@ -42,3 +42,16 @@ $lang["page-title_image_banks_view"] = 'Lihat Sumber';
 
 $lang['plugin-image_banks-title'] = 'Bank Imej';
 $lang['plugin-image_banks-desc'] = 'Cari perpustakaan imej percuma/komersial terus dari dalam ResourceSpace.';
+
+$lang['image_banks_attribution'] = 'Foto oleh %AUTHOR di %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash memerlukan kunci akses sisi pelayan yang sah.';
+$lang['image_banks_unsplash_unavailable'] = 'Carian Unsplash kini tidak tersedia.';
+$lang['image_banks_unsplash_key'] = 'Kunci akses aplikasi Unsplash';
+$lang['image_banks_unsplash_setup'] = 'Masukkan kunci akses, kemudian pilih Unsplash di atas. Biarkan medan kosong untuk mengekalkan kunci yang disimpan. Buka hasil di Unsplash untuk memuat turunnya.';
+$lang['image_banks_openverse_unavailable'] = 'Carian Openverse kini tidak tersedia.';
+$lang['image_banks_openverse_source'] = 'Sumber Openverse';
+$lang['image_banks_openverse_all_sources'] = 'Semua sumber';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (menyokong import)';
+$lang['image_banks_import_resource'] = 'Import';
+$lang['image_banks_openverse_setup'] = 'Pilih Openverse di atas untuk mencari imej berlesen terbuka. Foto yang disokong dari Wikimedia Commons boleh diimport. Keputusan lain dibuka di Openverse.';
+$lang['image_banks_license_record_failed'] = 'Sumber telah dibuat, tetapi lesen tidak dapat direkodkan.';

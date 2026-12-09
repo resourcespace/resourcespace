@@ -3924,3 +3924,11 @@ $lang['watched_search_view_map'] = '在地圖上檢視';
 $lang['watched_search_edit_map'] = '選擇新的地圖區域';
 $lang['watched_search_more'] = '+%d 個更多';
 $lang['watched_search_unavailable_filter'] = '不可用的篩選器';
+
+$lang['featured-hierarchy'] = '精選收藏層級';
+$lang['featured-hierarchy-show'] = '顯示收藏層級';
+$lang['featured-hierarchy-hide'] = '隱藏收藏層級';
+$lang['featured-hierarchy-collapse'] = '全部摺疊';
+$lang['featured-hierarchy-branch'] = '切換 %name 分支';
+$lang['featured-hierarchy-empty'] = '沒有可顯示的精選收藏。';
+$lang['featured-hierarchy-error'] = '無法更新收藏層級。請再試一次。';

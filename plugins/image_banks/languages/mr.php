@@ -39,3 +39,16 @@ $lang['page-title_image_banks_shutterstock_license'] = 'Shutterstock प्र�
 $lang['page-title_image_banks_view'] = 'संसाधन पहा';
 $lang['plugin-image_banks-title'] = 'प्रतिमा बँका';
 $lang['plugin-image_banks-desc'] = 'ResourceSpace मधून मोफत/व्यावसायिक प्रतिमा ग्रंथालये शोधा.';
+
+$lang['image_banks_attribution'] = 'छायाचित्र %AUTHOR कडून %SOURCE वर';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash साठी वैध सर्व्हर-साइड प्रवेश की आवश्यक आहे.';
+$lang['image_banks_unsplash_unavailable'] = 'सध्या Unsplash शोध उपलब्ध नाही.';
+$lang['image_banks_unsplash_key'] = 'Unsplash अर्ज प्रवेश की';
+$lang['image_banks_unsplash_setup'] = 'प्रवेश की प्रविष्ट करा, नंतर वर Unsplash निवडा. जतन केलेली की ठेवण्यासाठी हे क्षेत्र रिक्त ठेवा. डाउनलोड करण्यासाठी Unsplash वर निकाल उघडा.';
+$lang['image_banks_openverse_unavailable'] = 'सध्या Openverse शोध उपलब्ध नाही.';
+$lang['image_banks_openverse_source'] = 'Openverse स्रोत';
+$lang['image_banks_openverse_all_sources'] = 'सर्व स्रोत';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (आयातास समर्थन)';
+$lang['image_banks_import_resource'] = 'आयात करा';
+$lang['image_banks_openverse_setup'] = 'खालील Openverse निवडा जेणेकरून खुले परवाना असलेल्या प्रतिमा शोधता येतील. Wikimedia Commons मधील समर्थित छायाचित्रे आयात केली जाऊ शकतात. इतर निकाल Openverse वर उघडतील.';
+$lang['image_banks_license_record_failed'] = 'संसाधन तयार झाले, परंतु त्याचा परवाना नोंदवता आला नाही.';

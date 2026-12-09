@@ -41,3 +41,17 @@ $lang["page-title_image_banks_search"] = '搜索';
 $lang["page-title_image_banks_setup"] = '设置图像库插件';
 $lang["page-title_image_banks_shutterstock_license"] = '查看Shutterstock图像';
 $lang["page-title_image_banks_view"] = '查看资源';
+
+$lang['image_banks_openverse_setup'] = '在上方选择 Openverse 以搜索开放许可的图片。支持导入 Wikimedia Commons 的照片。其他结果将在 Openverse 打开。';
+$lang['image_banks_license_record_failed'] = '资源已创建，但其许可无法记录。';
+
+$lang['image_banks_attribution'] = '照片由 %AUTHOR 于 %SOURCE 提供';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash 需要有效的服务器端访问密钥。';
+$lang['image_banks_unsplash_unavailable'] = 'Unsplash 搜索当前不可用。';
+$lang['image_banks_unsplash_key'] = 'Unsplash 应用访问密钥';
+$lang['image_banks_unsplash_setup'] = '输入访问密钥，然后选择上方的 Unsplash。留空以保留已保存的密钥。在 Unsplash 上打开结果以下载。';
+$lang['image_banks_openverse_unavailable'] = 'Openverse 搜索当前不可用。';
+$lang['image_banks_openverse_source'] = 'Openverse 来源';
+$lang['image_banks_openverse_all_sources'] = '所有来源';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons（支持导入）';
+$lang['image_banks_import_resource'] = '导入';

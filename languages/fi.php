@@ -3984,3 +3984,11 @@ $lang['watched_search_view_map'] = 'Näytä kartalla';
 $lang['watched_search_edit_map'] = 'Valitse uusi kartta-alue';
 $lang['watched_search_more'] = '+%d lisää';
 $lang['watched_search_unavailable_filter'] = 'Suodatin ei ole käytettävissä';
+
+$lang['featured-hierarchy'] = 'Esiteltyjen kokoelmien hierarkia';
+$lang['featured-hierarchy-show'] = 'Näytä kokoelman hierarkia';
+$lang['featured-hierarchy-hide'] = 'Piilota kokoelman hierarkia';
+$lang['featured-hierarchy-collapse'] = 'Sulje kaikki';
+$lang['featured-hierarchy-branch'] = 'Vaihda haara kohteelle %name';
+$lang['featured-hierarchy-empty'] = 'Näytettävää esiteltyä kokoelmaa ei ole.';
+$lang['featured-hierarchy-error'] = 'Kokoelman hierarkiaa ei voitu päivittää. Yritä uudelleen.';

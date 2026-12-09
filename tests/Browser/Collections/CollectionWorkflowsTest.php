@@ -224,6 +224,76 @@ test('a visitor loses access when an administrator revokes a collection share', 
     $visitor->assertNotPresent($resource_result);
 });
 
+test('a visitor can download a resource from a shared featured collection category', function () use (&$fixtures): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    setTestConfiguration(<<<'PHP'
+        $resource_view_modal = false;
+        $default_display = 'thumbs';
+        $download_usage = true;
+        $terms_download = false;
+        $save_as = false;
+        $exiftool_write = false;
+        PHP);
+
+    $owner = (int) $GLOBALS['userref'];
+    $suffix = generateRandomTestID(12);
+    $category = $fixtures->collection($owner, 'Category ' . $suffix);
+    $collection = $fixtures->collection($owner, 'Featured collection ' . $suffix);
+    foreach ([$category => 0, $collection => $category] as $ref => $parent) {
+        save_collection($ref, ['featured_collections_changes' => [
+            'update_parent' => $parent,
+            'force_featured_collection_type' => true,
+        ]]);
+    }
+    $resource = $fixtures->resource(1, 0, file_extension: 'jpg');
+    $image = testFixture('Images/image_1.jpg');
+    expect(copy($image, get_resource_path($resource, true, '', true, 'jpg')))->toBeTrue()
+        ->and(add_resource_to_collection($resource, $collection))->toBeTrue();
+    $key = generate_collection_access_key($category, access: RESOURCE_ACCESS_FULL);
+    expect($key)->toBeString()->not->toBeEmpty();
+    $fixtures->onCleanup(static fn () => delete_collection_access_key($category, $key));
+
+    $share = generateURL($this->browserUrl('/'), ['c' => $category, 'k' => $key]);
+    $page = visit($share)->assertPathIs('/pages/collections_featured.php');
+    $browser = new BrowserPage($page);
+    $tile = '#FeaturedSimpleTile_' . md5('fc_' . $collection);
+    $download = '#ResourceDownloadOptions a#downloadlink[href*="/pages/download_usage.php"]';
+    $browser->click($tile)->waitForAjax()
+        ->click("#ResourceShell{$resource} a.resource-card-image")->waitForAjax()
+        ->click($download)->waitForAjax()
+        ->select('#usage', '0')
+        ->fill('textarea[name="usagecomment"]', 'Browser download regression');
+    $page->page()->locator('form:has(#usage) input[type="submit"]')->click(['noWaitAfter' => true]);
+
+    $return_to_results = '#CentralSpace a[href^="/pages/search.php?"]';
+    $page->page()->locator($return_to_results)->waitFor(['state' => 'visible']);
+    $page->assertPathIs('/pages/download_progress.php')->assertNotPresent('#CollectionDiv');
+    foreach ([$return_to_results, '#CentralSpace a[href^="/pages/view.php?"]'] as $link) {
+        $page->assertAttributeContains($link, 'href', 'search=' . urlencode('!collection' . $collection))
+            ->assertAttributeContains($link, 'href', 'k=' . $key);
+    }
+
+    // Read the attachment in the visitor's browser session since Pest does not expose the download event.
+    $file = $page->script(<<<'JS'
+        async () => {
+            const redirect = document.querySelector('#CentralSpace').innerHTML.match(/document\.location='([^']+)'/);
+            if (!redirect) throw new Error('Download progress page did not provide a download URL');
+            const response = await fetch(redirect[1]);
+            const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+            return {
+                path: new URL(response.url).pathname,
+                status: response.status,
+                disposition: response.headers.get('content-disposition'),
+                hash: Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+            };
+        }
+        JS);
+    expect($file['path'])->toBe('/pages/download.php')
+        ->and($file['status'])->toBe(200)
+        ->and($file['disposition'] ?? '')->toContain('attachment')
+        ->and($file['hash'])->toBe(hash_file('sha256', $image));
+});
+
 test('search card membership controls stay in sync when switching collections and on mobile', function () use (
     &$fixtures,
 ): void {

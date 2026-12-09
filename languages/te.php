@@ -3984,3 +3984,11 @@ $lang['watched_search_view_map'] = 'మ్యాప్‌లో చూడండ�
 $lang['watched_search_edit_map'] = 'కొత్త మ్యాప్ ప్రాంతాన్ని ఎంచుకోండి';
 $lang['watched_search_more'] = '+%d మరిన్ని';
 $lang['watched_search_unavailable_filter'] = 'అందుబాటులో లేని ఫిల్టర్';
+
+$lang['featured-hierarchy'] = 'ప్రత్యేక సేకరణల శ్రేణి';
+$lang['featured-hierarchy-show'] = 'సేకరణ శ్రేణిని చూపించు';
+$lang['featured-hierarchy-hide'] = 'సేకరణ శ్రేణిని దాచు';
+$lang['featured-hierarchy-collapse'] = 'అన్నింటిని కుదించు';
+$lang['featured-hierarchy-branch'] = '%name శాఖను మార్చు';
+$lang['featured-hierarchy-empty'] = 'ప్రదర్శించడానికి ప్రత్యేక సేకరణలు లేవు.';
+$lang['featured-hierarchy-error'] = 'సేకరణ శ్రేణిని నవీకరించలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.';

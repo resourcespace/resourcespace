@@ -41,3 +41,16 @@ $lang["page-title_image_banks_search"] = 'Caută';
 $lang["page-title_image_banks_setup"] = 'Configurare Plugin-ul Băncilor de Imagini';
 $lang["page-title_image_banks_shutterstock_license"] = 'Vizualizați imaginea Shutterstock';
 $lang["page-title_image_banks_view"] = 'Vizualizați Resursa';
+
+$lang['image_banks_attribution'] = 'Fotografie de %AUTHOR pe %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash necesită o cheie de acces validă pe server.';
+$lang['image_banks_unsplash_unavailable'] = 'Căutarea Unsplash nu este disponibilă momentan.';
+$lang['image_banks_unsplash_key'] = 'Cheia de acces a aplicației Unsplash';
+$lang['image_banks_unsplash_setup'] = 'Introduceți cheia de acces, apoi selectați Unsplash de mai sus. Lăsați câmpul gol pentru a păstra cheia salvată. Deschideți un rezultat pe Unsplash pentru a-l descărca.';
+$lang['image_banks_openverse_unavailable'] = 'Căutarea Openverse nu este disponibilă momentan.';
+$lang['image_banks_openverse_source'] = 'Sursa Openverse';
+$lang['image_banks_openverse_all_sources'] = 'Toate sursele';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (suportă importul)';
+$lang['image_banks_import_resource'] = 'Importă';
+$lang['image_banks_openverse_setup'] = 'Selectați Openverse de mai sus pentru a căuta imagini cu licență deschisă. Fotografii suportate de Wikimedia Commons pot fi importate. Alte rezultate se deschid pe Openverse.';
+$lang['image_banks_license_record_failed'] = 'Resursa a fost creată, dar licența sa nu a putut fi înregistrată.';

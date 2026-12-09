@@ -41,3 +41,16 @@ $lang["page-title_image_banks_search"] = 'Pretraži';
 $lang["page-title_image_banks_setup"] = 'Postavljanje dodatka za banke slika';
 $lang["page-title_image_banks_shutterstock_license"] = 'Pogledaj Shutterstock sliku';
 $lang["page-title_image_banks_view"] = 'Pogledaj resurs';
+
+$lang['image_banks_attribution'] = 'Fotografija autora %AUTHOR na %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash zahtijeva valjani pristupni ključ na strani poslužitelja.';
+$lang['image_banks_unsplash_unavailable'] = 'Pretraživanje Unsplash trenutno nije dostupno.';
+$lang['image_banks_unsplash_key'] = 'Pristupni ključ aplikacije Unsplash';
+$lang['image_banks_unsplash_setup'] = 'Unesite pristupni ključ, zatim odaberite Unsplash gore. Ostavite polje prazno da biste zadržali spremljeni ključ. Otvorite rezultat na Unsplash za preuzimanje.';
+$lang['image_banks_openverse_unavailable'] = 'Pretraživanje Openverse trenutno nije dostupno.';
+$lang['image_banks_openverse_source'] = 'Izvor Openverse';
+$lang['image_banks_openverse_all_sources'] = 'Svi izvori';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (podržava uvoz)';
+$lang['image_banks_import_resource'] = 'Uvoz';
+$lang['image_banks_openverse_setup'] = 'Odaberite Openverse iznad za pretraživanje slika s otvorenom licencom. Podržane fotografije s Wikimedia Commons mogu se uvesti. Ostali rezultati otvaraju se na Openverse.';
+$lang['image_banks_license_record_failed'] = 'Resurs je kreiran, ali njegova licenca nije mogla biti zabilježena.';

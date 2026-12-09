@@ -24,7 +24,7 @@ if (!($image_bank_provider_id > 0 && array_key_exists($image_bank_provider_id, $
     }
 $provider = getProviderSelectInstance($providers, $image_bank_provider_id);
 
-if(!validFileSource($file_path, $provider))
+if (!validFileSource($file_path, $provider) || $provider->prepareImport($id, $file_path, false) === null)
     {
     $log_activity_note = str_replace("%FILE", $file_path, $lang["image_banks_local_download_attempt"]);
     log_activity($log_activity_note, LOG_CODE_SYSTEM, null, 'user', null, null, null, null, $userref, false);
@@ -32,7 +32,11 @@ if(!validFileSource($file_path, $provider))
     }
 
 debug(sprintf('[image_banks][Provider: %s] Downloading file %s', $providers_select_list[$image_bank_provider_id], $file_path));
-$file = file_get_contents($file_path);
+$file = file_get_contents($file_path, false, $provider->getFileStreamContext());
+if ($file === false) {
+    http_response_code(502);
+    exit();
+}
 $file_size = strlen($file);
 $file_info = $provider->getDownloadFileInfo($file_path);
 $file_ext = $file_info->getExtension();

@@ -44,7 +44,7 @@ test('new resource types appear in simple and advanced search', function () use 
     $page->assertValue('name', $name);
 
     $browser = new BrowserPage($page);
-    $browser->openAndWaitFor($this->browserUrl('/pages/search.php'), '.header-search-field');
+    $browser->openAndWaitFor($this->browserUrl('/pages/search.php'), '.header-search-field')->waitForAjax();
     (new SimpleSearchPage($page))
         ->toggleSearchFilterPanel()
         ->openResourceTypeSelector()
@@ -77,7 +77,7 @@ test('resource types are shown in configured display order in simple and advance
         ->waitForAjax()
         ->click("#restype_sort_{$refs[2]} .moveuplink")
         ->waitForAjax();
-    $browser->openAndWaitFor($this->browserUrl('/pages/search.php'), '.header-search-field');
+    $browser->openAndWaitFor($this->browserUrl('/pages/search.php'), '.header-search-field')->waitForAjax();
     $labels = encode_js_value($names);
     (new SimpleSearchPage($page))->toggleSearchFilterPanel()->openResourceTypeSelector()
         ->assertScript(<<<JS

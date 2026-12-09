@@ -3922,3 +3922,11 @@ $lang['watched_search_view_map'] = 'Lihat pada peta';
 $lang['watched_search_edit_map'] = 'Pilih kawasan peta baru';
 $lang['watched_search_more'] = '+%d lagi';
 $lang['watched_search_unavailable_filter'] = 'Penapis tidak tersedia';
+
+$lang['featured-hierarchy'] = 'Hierarki Koleksi Pilihan';
+$lang['featured-hierarchy-show'] = 'Tunjukkan hierarki koleksi';
+$lang['featured-hierarchy-hide'] = 'Sembunyikan hierarki koleksi';
+$lang['featured-hierarchy-collapse'] = 'Runtuhkan semua';
+$lang['featured-hierarchy-branch'] = 'Togol cabang untuk %name';
+$lang['featured-hierarchy-empty'] = 'Tiada koleksi pilihan untuk dipaparkan.';
+$lang['featured-hierarchy-error'] = 'Hierarki koleksi tidak dapat dikemas kini. Sila cuba lagi.';

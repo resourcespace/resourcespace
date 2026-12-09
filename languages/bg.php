@@ -3935,3 +3935,11 @@ $lang['watched_search_view_map'] = 'Виж на картата';
 $lang['watched_search_edit_map'] = 'Изберете нова област на картата';
 $lang['watched_search_more'] = '+%d още';
 $lang['watched_search_unavailable_filter'] = 'Недостъпен филтър';
+
+$lang['featured-hierarchy'] = 'Йерархия на отличените колекции';
+$lang['featured-hierarchy-show'] = 'Покажи йерархията на колекциите';
+$lang['featured-hierarchy-hide'] = 'Скрий йерархията на колекциите';
+$lang['featured-hierarchy-collapse'] = 'Свий всички';
+$lang['featured-hierarchy-branch'] = 'Превключи клон за %name';
+$lang['featured-hierarchy-empty'] = 'Няма отличени колекции за показване.';
+$lang['featured-hierarchy-error'] = 'Не може да се обнови йерархията на колекциите. Моля, опитайте отново.';

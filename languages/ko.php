@@ -3937,3 +3937,11 @@ $lang['watched_search_view_map'] = '지도에서 보기';
 $lang['watched_search_edit_map'] = '새 지도 영역 선택';
 $lang['watched_search_more'] = '+%d개 더';
 $lang['watched_search_unavailable_filter'] = '사용할 수 없는 필터';
+
+$lang['featured-hierarchy'] = '추천 컬렉션 계층 구조';
+$lang['featured-hierarchy-show'] = '컬렉션 계층 구조 표시';
+$lang['featured-hierarchy-hide'] = '컬렉션 계층 구조 숨기기';
+$lang['featured-hierarchy-collapse'] = '모두 접기';
+$lang['featured-hierarchy-branch'] = '%name 분기 토글';
+$lang['featured-hierarchy-empty'] = '표시할 추천 컬렉션이 없습니다.';
+$lang['featured-hierarchy-error'] = '컬렉션 계층 구조를 업데이트할 수 없습니다. 다시 시도하십시오.';

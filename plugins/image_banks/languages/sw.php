@@ -42,3 +42,16 @@ $lang["page-title_image_banks_view"] = 'Tazama Rasilimali';
 
 $lang['plugin-image_banks-title'] = 'Benki za Picha';
 $lang['plugin-image_banks-desc'] = 'Tafuta maktaba za picha za bure/kibiashara kutoka ndani ya ResourceSpace.';
+
+$lang['image_banks_attribution'] = 'Picha na %AUTHOR kwenye %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash inahitaji ufunguo halali wa upatikanaji upande wa seva.';
+$lang['image_banks_unsplash_unavailable'] = 'Utafutaji wa Unsplash haupatikani kwa sasa.';
+$lang['image_banks_unsplash_key'] = 'Ufunguo wa upatikanaji wa programu ya Unsplash';
+$lang['image_banks_unsplash_setup'] = 'Ingiza ufunguo wa upatikanaji, kisha chagua Unsplash hapo juu. Acha sehemu tupu ili kuhifadhi ufunguo ulihifadhiwa. Fungua matokeo kwenye Unsplash ili kupakua.';
+$lang['image_banks_openverse_unavailable'] = 'Utafutaji wa Openverse haupatikani kwa sasa.';
+$lang['image_banks_openverse_source'] = 'Chanzo cha Openverse';
+$lang['image_banks_openverse_all_sources'] = 'Vyanzo vyote';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (inaunga mkono uingizaji)';
+$lang['image_banks_import_resource'] = 'Ingiza';
+$lang['image_banks_openverse_setup'] = 'Chagua Openverse hapo juu kutafuta picha zilizo na leseni wazi. Picha zinazotolewa na Wikimedia Commons zinaweza kuingizwa. Matokeo mengine hufunguliwa kwenye Openverse.';
+$lang['image_banks_license_record_failed'] = 'Rasilimali iliumbwa, lakini leseni yake haikuweza kurekodiwa.';

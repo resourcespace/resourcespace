@@ -40,3 +40,17 @@ $lang['image_banks_provider_not_found'] = 'ஐடியைப் பயன்ப
 $lang['image_banks_bad_request_title'] = 'தவறான கோரிக்கை';
 $lang['image_banks_bad_request_detail'] = '\'%FILE\' மூலம் கோரிக்கையை கையாள முடியவில்லை';
 $lang['image_banks_unable_to_create_resource'] = 'புதிய வளத்தை உருவாக்க முடியவில்லை!';
+
+$lang['image_banks_attribution'] = '%AUTHOR என்பவரின் புகைப்படம் %SOURCE இல்';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash சர்வர் பக்க அணுகல் விசையை தேவைப்படுத்துகிறது.';
+$lang['image_banks_unsplash_unavailable'] = 'Unsplash தேடல் தற்போது கிடைக்கவில்லை.';
+$lang['image_banks_unsplash_key'] = 'Unsplash பயன்பாட்டு அணுகல் விசை';
+$lang['image_banks_unsplash_setup'] = 'அணுகல் விசையை உள்ளிடவும், பின்னர் மேலே Unsplash ஐ தேர்ந்தெடுக்கவும். சேமிக்கப்பட்ட விசையை வைத்திருக்க புலத்தை காலியாக விடவும். பதிவிறக்க Unsplash இல் ஒரு முடிவை திறக்கவும்.';
+$lang['image_banks_openverse_unavailable'] = 'Openverse தேடல் தற்போது கிடைக்கவில்லை.';
+
+$lang['image_banks_openverse_source'] = 'Openverse மூலம்';
+$lang['image_banks_openverse_all_sources'] = 'அனைத்து மூலங்களும்';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (இறக்குமதி ஆதரவு)';
+$lang['image_banks_import_resource'] = 'இறக்குமதி செய்';
+$lang['image_banks_openverse_setup'] = 'Openverse ஐத் தேர்ந்தெடுத்து திறந்த உரிமம் பெற்ற படங்களைத் தேடவும். Wikimedia Commons இல் இருந்து ஆதரிக்கப்படும் புகைப்படங்களை இறக்குமதி செய்யலாம். பிற முடிவுகள் Openverse இல் திறக்கும்.';
+$lang['image_banks_license_record_failed'] = 'வளம் உருவாக்கப்பட்டது, ஆனால் அதன் உரிமம் பதிவு செய்ய முடியவில்லை.';

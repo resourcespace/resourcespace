@@ -42,3 +42,17 @@ $lang["page-title_image_banks_view"] = 'Erőforrás megtekintése';
 
 $lang['plugin-image_banks-title'] = 'Képtárak';
 $lang['plugin-image_banks-desc'] = 'Keressen ingyenes/kereskedelmi képtárakat közvetlenül a ResourceSpace-ben.';
+
+$lang['image_banks_attribution'] = 'Fotó: %AUTHOR a(z) %SOURCE oldalról';
+$lang['image_banks_unsplash_key_required'] = 'Az Unsplash érvényes szerveroldali hozzáférési kulcsot igényel.';
+$lang['image_banks_unsplash_unavailable'] = 'Az Unsplash keresés jelenleg nem elérhető.';
+$lang['image_banks_unsplash_key'] = 'Unsplash alkalmazás-hozzáférési kulcs';
+$lang['image_banks_unsplash_setup'] = 'Adja meg a hozzáférési kulcsot, majd válassza felül az Unsplash-t. Hagyja üresen a mezőt a mentett kulcs megtartásához. Az eredmény letöltéséhez nyissa meg az Unsplash-en.';
+$lang['image_banks_openverse_unavailable'] = 'Az Openverse keresés jelenleg nem elérhető.';
+$lang['image_banks_openverse_source'] = 'Openverse forrás';
+$lang['image_banks_openverse_all_sources'] = 'Összes forrás';
+
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (támogatja a importálást)';
+$lang['image_banks_import_resource'] = 'Importálás';
+$lang['image_banks_openverse_setup'] = 'Válassza fent az Openverse-t, hogy nyílt licencű képeket keressen. A Wikimedia Commons támogatott fényképei importálhatók. Más találatok az Openverse-ben nyílnak meg.';
+$lang['image_banks_license_record_failed'] = 'Az erőforrás létrejött, de a licencét nem sikerült rögzíteni.';

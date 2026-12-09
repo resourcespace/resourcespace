@@ -41,3 +41,16 @@ $lang["page-title_image_banks_search"] = 'Haku';
 $lang["page-title_image_banks_setup"] = 'Aseta Kuvapankit Laajennus';
 $lang["page-title_image_banks_shutterstock_license"] = 'Näytä Shutterstock-kuva';
 $lang["page-title_image_banks_view"] = 'Näytä resurssi';
+
+$lang['image_banks_attribution'] = 'Valokuva: %AUTHOR lähteestä %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash vaatii voimassa olevan palvelinpuolen käyttöavaimen.';
+$lang['image_banks_unsplash_unavailable'] = 'Unsplash-haku ei ole tällä hetkellä käytettävissä.';
+$lang['image_banks_unsplash_key'] = 'Unsplash-sovelluksen käyttöavain';
+$lang['image_banks_unsplash_setup'] = 'Syötä käyttöavain ja valitse sitten Unsplash ylhäältä. Jätä kenttä tyhjäksi säilyttääksesi tallennetun avaimen. Avaa tulos Unsplashissa ladataksesi sen.';
+$lang['image_banks_openverse_unavailable'] = 'Openverse-haku ei ole tällä hetkellä käytettävissä.';
+$lang['image_banks_openverse_source'] = 'Openverse-lähde';
+$lang['image_banks_openverse_all_sources'] = 'Kaikki lähteet';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (tukee tuontia)';
+$lang['image_banks_import_resource'] = 'Tuo';
+$lang['image_banks_openverse_setup'] = 'Valitse ylhäältä Openverse etsiäksesi avoimesti lisensoituja kuvia. Wikimedia Commonsin tuetut valokuvat voidaan tuoda. Muut tulokset avautuvat Openversessa.';
+$lang['image_banks_license_record_failed'] = 'Resurssi luotiin, mutta sen lisenssiä ei voitu tallentaa.';

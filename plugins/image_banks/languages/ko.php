@@ -41,3 +41,17 @@ $lang["page-title_image_banks_search"] = '검색';
 $lang["page-title_image_banks_setup"] = '이미지 뱅크 플러그인 설정';
 $lang["page-title_image_banks_shutterstock_license"] = 'Shutterstock 이미지 보기';
 $lang["page-title_image_banks_view"] = '리소스 보기';
+
+$lang['image_banks_attribution'] = '%SOURCE의 %AUTHOR 사진';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash는 유효한 서버 측 액세스 키가 필요합니다.';
+$lang['image_banks_unsplash_unavailable'] = 'Unsplash 검색을 현재 사용할 수 없습니다.';
+$lang['image_banks_unsplash_key'] = 'Unsplash 애플리케이션 액세스 키';
+$lang['image_banks_unsplash_setup'] = '액세스 키를 입력한 후 위에서 Unsplash를 선택하세요. 저장된 키를 유지하려면 필드를 비워 두세요. 다운로드하려면 Unsplash에서 결과를 여세요.';
+$lang['image_banks_openverse_unavailable'] = 'Openverse 검색을 현재 사용할 수 없습니다.';
+$lang['image_banks_openverse_source'] = 'Openverse 소스';
+$lang['image_banks_openverse_all_sources'] = '모든 소스';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (가져오기 지원)';
+$lang['image_banks_import_resource'] = '가져오기';
+
+$lang['image_banks_openverse_setup'] = '위에서 Openverse를 선택하여 공개 라이선스 이미지를 검색하세요. Wikimedia Commons의 지원되는 사진을 가져올 수 있습니다. 다른 결과는 Openverse에서 열립니다.';
+$lang['image_banks_license_record_failed'] = '리소스는 생성되었으나 라이선스를 기록할 수 없습니다.';

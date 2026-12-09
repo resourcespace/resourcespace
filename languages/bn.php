@@ -3926,3 +3926,11 @@ $lang['watched_search_view_map'] = 'মানচিত্রে দেখুন'
 $lang['watched_search_edit_map'] = 'একটি নতুন মানচিত্র এলাকা নির্বাচন করুন';
 $lang['watched_search_more'] = '+%d আরও';
 $lang['watched_search_unavailable_filter'] = 'অপ্রাপ্য ফিল্টার';
+
+$lang['featured-hierarchy'] = 'বৈশিষ্ট্যযুক্ত সংগ্রহের শ্রেণিবিন্যাস';
+$lang['featured-hierarchy-show'] = 'সংগ্রহের শ্রেণিবিন্যাস দেখান';
+$lang['featured-hierarchy-hide'] = 'সংগ্রহের শ্রেণিবিন্যাস লুকান';
+$lang['featured-hierarchy-collapse'] = 'সব সংকুচিত করুন';
+$lang['featured-hierarchy-branch'] = '%name এর শাখা টগল করুন';
+$lang['featured-hierarchy-empty'] = 'প্রদর্শনের জন্য কোনো বৈশিষ্ট্যযুক্ত সংগ্রহ নেই।';
+$lang['featured-hierarchy-error'] = 'সংগ্রহের শ্রেণিবিন্যাস আপডেট করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';

@@ -3928,3 +3928,11 @@ $lang['watched_search_view_map'] = 'Zobrazit na mapě';
 $lang['watched_search_edit_map'] = 'Vyberte novou oblast mapy';
 $lang['watched_search_more'] = '+%d více';
 $lang['watched_search_unavailable_filter'] = 'Nedostupný filtr';
+
+$lang['featured-hierarchy'] = 'Hierarchie vybraných kolekcí';
+$lang['featured-hierarchy-show'] = 'Zobrazit hierarchii kolekcí';
+$lang['featured-hierarchy-hide'] = 'Skrýt hierarchii kolekcí';
+$lang['featured-hierarchy-collapse'] = 'Sbalit vše';
+$lang['featured-hierarchy-branch'] = 'Přepnout větev pro %name';
+$lang['featured-hierarchy-empty'] = 'Nejsou k dispozici žádné vybrané kolekce k zobrazení.';
+$lang['featured-hierarchy-error'] = 'Nepodařilo se aktualizovat hierarchii kolekcí. Zkuste to prosím znovu.';

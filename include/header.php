@@ -161,6 +161,7 @@ $page_title = get_page_title($pagename, pluginname());
         </script>
 
         <script src="<?php echo $baseurl_short?>js/global.js?css_reload_key=<?php echo $css_reload_key?>" type="text/javascript"></script>
+        <script src="<?php echo escape($baseurl_short); ?>js/featured_collection_hierarchy.js?css_reload_key=<?php echo $css_reload_key; ?>"></script>
         <script src="<?php echo $baseurl_short?>lib/js/polyfills.js?css_reload_key=<?php echo $css_reload_key; ?>"></script>
 
         <?php

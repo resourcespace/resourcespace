@@ -4000,3 +4000,11 @@ $lang['watched_search_view_map'] = 'Ver en el mapa';
 $lang['watched_search_edit_map'] = 'Seleccione una nueva área del mapa';
 $lang['watched_search_more'] = '+%d más';
 $lang['watched_search_unavailable_filter'] = 'Filtro no disponible';
+
+$lang['featured-hierarchy'] = 'Jerarquía de colecciones destacadas';
+$lang['featured-hierarchy-show'] = 'Mostrar jerarquía de colecciones';
+$lang['featured-hierarchy-hide'] = 'Ocultar jerarquía de colecciones';
+$lang['featured-hierarchy-collapse'] = 'Colapsar todo';
+$lang['featured-hierarchy-branch'] = 'Alternar rama para %name';
+$lang['featured-hierarchy-empty'] = 'No hay colecciones destacadas para mostrar.';
+$lang['featured-hierarchy-error'] = 'No se pudo actualizar la jerarquía de colecciones. Por favor, inténtelo de nuevo.';

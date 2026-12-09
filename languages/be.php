@@ -3924,3 +3924,11 @@ $lang['watched_search_view_map'] = 'Паказаць на карце';
 $lang['watched_search_edit_map'] = 'Выберыце новую плошчу карты';
 $lang['watched_search_more'] = '+%d яшчэ';
 $lang['watched_search_unavailable_filter'] = 'Фільтр недаступны';
+
+$lang['featured-hierarchy'] = 'Іерархія выбраных калекцый';
+$lang['featured-hierarchy-show'] = 'Паказаць іерархію калекцый';
+$lang['featured-hierarchy-hide'] = 'Схаваць іерархію калекцый';
+$lang['featured-hierarchy-collapse'] = 'Згарнуць усё';
+$lang['featured-hierarchy-branch'] = 'Пераключыць галіна для %name';
+$lang['featured-hierarchy-empty'] = 'Няма выбраных калекцый для адлюстравання.';
+$lang['featured-hierarchy-error'] = 'Не ўдалося абнавіць іерархію калекцый. Калі ласка, паспрабуйце яшчэ раз.';

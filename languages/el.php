@@ -4006,3 +4006,11 @@ $lang['watched_search_view_map'] = 'Προβολή στο χάρτη';
 $lang['watched_search_edit_map'] = 'Επιλέξτε νέα περιοχή χάρτη';
 $lang['watched_search_more'] = '+%d ακόμη';
 $lang['watched_search_unavailable_filter'] = 'Μη διαθέσιμο φίλτρο';
+
+$lang['featured-hierarchy'] = 'Ιεραρχία επιλεγμένων συλλογών';
+$lang['featured-hierarchy-show'] = 'Εμφάνιση ιεραρχίας συλλογής';
+$lang['featured-hierarchy-hide'] = 'Απόκρυψη ιεραρχίας συλλογής';
+$lang['featured-hierarchy-collapse'] = 'Σύμπτυξη όλων';
+$lang['featured-hierarchy-branch'] = 'Εναλλαγή κλάδου για %name';
+$lang['featured-hierarchy-empty'] = 'Δεν υπάρχουν επιλεγμένες συλλογές για εμφάνιση.';
+$lang['featured-hierarchy-error'] = 'Η ιεραρχία συλλογής δεν μπόρεσε να ενημερωθεί. Παρακαλώ δοκιμάστε ξανά.';

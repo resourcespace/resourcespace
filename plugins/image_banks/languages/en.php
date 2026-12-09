@@ -43,3 +43,18 @@ $lang["page-title_image_banks_search"]                  = "Search";
 $lang["page-title_image_banks_setup"]                   = "Setup Image Banks Plugin";
 $lang["page-title_image_banks_shutterstock_license"]    = "View Shutterstock Image";
 $lang["page-title_image_banks_view"]                    = "View Resource";
+
+$lang['image_banks_attribution'] = 'Photo by %AUTHOR on %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash requires a valid server-side access key.';
+$lang['image_banks_unsplash_unavailable'] = 'Unsplash search is currently unavailable.';
+$lang['image_banks_unsplash_key'] = 'Unsplash application access key';
+$lang['image_banks_unsplash_setup'] = 'Enter the access key, then select Unsplash above. '
+    . 'Leave the field blank to keep the saved key. Open a result on Unsplash to download it.';
+$lang['image_banks_openverse_unavailable'] = 'Openverse search is currently unavailable.';
+$lang['image_banks_openverse_source'] = 'Openverse source';
+$lang['image_banks_openverse_all_sources'] = 'All sources';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (supports import)';
+$lang['image_banks_import_resource'] = 'Import';
+$lang['image_banks_openverse_setup'] = 'Select Openverse above to search openly licensed images. '
+    . 'Supported photos from Wikimedia Commons can be imported. Other results open on Openverse.';
+$lang['image_banks_license_record_failed'] = 'The resource was created, but its licence could not be recorded.';

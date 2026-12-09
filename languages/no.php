@@ -4005,3 +4005,11 @@ $lang['watched_search_view_map'] = 'Vis på kart';
 $lang['watched_search_edit_map'] = 'Velg et nytt kartområde';
 $lang['watched_search_more'] = '+%d til';
 $lang['watched_search_unavailable_filter'] = 'Utilgjengelig filter';
+
+$lang['featured-hierarchy'] = 'Hierarki for utvalgte lysbord';
+$lang['featured-hierarchy-show'] = 'Vis lysbordhierarki';
+$lang['featured-hierarchy-hide'] = 'Skjul lysbordhierarki';
+$lang['featured-hierarchy-collapse'] = 'Lukk alle';
+$lang['featured-hierarchy-branch'] = 'Bytt gren for %name';
+$lang['featured-hierarchy-empty'] = 'Det finnes ingen utvalgte lysbord å vise.';
+$lang['featured-hierarchy-error'] = 'Lysbordhierarkiet kunne ikke oppdateres. Vennligst prøv igjen.';

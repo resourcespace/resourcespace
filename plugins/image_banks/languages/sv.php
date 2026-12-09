@@ -41,3 +41,16 @@ $lang["page-title_image_banks_search"] = 'Sök';
 $lang["page-title_image_banks_setup"] = 'Installera bildbankstillägget';
 $lang["page-title_image_banks_shutterstock_license"] = 'Visa Shutterstock-bild';
 $lang["page-title_image_banks_view"] = 'Visa resurs';
+
+$lang['image_banks_attribution'] = 'Foto av %AUTHOR på %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash kräver en giltig åtkomstnyckel på serversidan.';
+$lang['image_banks_unsplash_unavailable'] = 'Unsplash-sökning är för närvarande otillgänglig.';
+$lang['image_banks_unsplash_key'] = 'Åtkomstnyckel för Unsplash-applikation';
+$lang['image_banks_unsplash_setup'] = 'Ange åtkomstnyckeln och välj sedan Unsplash ovan. Lämna fältet tomt för att behålla den sparade nyckeln. Öppna ett resultat på Unsplash för att ladda ner det.';
+$lang['image_banks_openverse_unavailable'] = 'Openverse-sökning är för närvarande otillgänglig.';
+$lang['image_banks_openverse_source'] = 'Openverse-källa';
+$lang['image_banks_openverse_all_sources'] = 'Alla källor';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (stöder import)';
+$lang['image_banks_import_resource'] = 'Importera';
+$lang['image_banks_openverse_setup'] = 'Välj Openverse ovan för att söka efter bilder med öppen licens. Stödda foton från Wikimedia Commons kan importeras. Andra resultat öppnas i Openverse.';
+$lang['image_banks_license_record_failed'] = 'Resursen skapades, men dess licens kunde inte registreras.';

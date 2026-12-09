@@ -3991,3 +3991,11 @@ $lang['watched_search_view_map'] = 'Vis på kort';
 $lang['watched_search_edit_map'] = 'Vælg et nyt kortområde';
 $lang['watched_search_more'] = '+%d mere';
 $lang['watched_search_unavailable_filter'] = 'Utilgængeligt filter';
+
+$lang['featured-hierarchy'] = 'Fremhævet samlingshierarki';
+$lang['featured-hierarchy-show'] = 'Vis samlingshierarki';
+$lang['featured-hierarchy-hide'] = 'Skjul samlingshierarki';
+$lang['featured-hierarchy-collapse'] = 'Skjul alle';
+$lang['featured-hierarchy-branch'] = 'Skift gren for %name';
+$lang['featured-hierarchy-empty'] = 'Der er ingen fremhævede samlinger at vise.';
+$lang['featured-hierarchy-error'] = 'Samlingshierarkiet kunne ikke opdateres. Prøv venligst igen.';

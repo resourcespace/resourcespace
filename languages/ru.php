@@ -4007,3 +4007,11 @@ $lang['watched_search_view_map'] = 'Просмотреть на карте';
 $lang['watched_search_edit_map'] = 'Выбрать новую область карты';
 $lang['watched_search_more'] = '+%d ещё';
 $lang['watched_search_unavailable_filter'] = 'Недоступный фильтр';
+
+$lang['featured-hierarchy'] = 'Иерархия избранных коллекций';
+$lang['featured-hierarchy-show'] = 'Показать иерархию коллекций';
+$lang['featured-hierarchy-hide'] = 'Скрыть иерархию коллекций';
+$lang['featured-hierarchy-collapse'] = 'Свернуть всё';
+$lang['featured-hierarchy-branch'] = 'Переключить ветвь для %name';
+$lang['featured-hierarchy-empty'] = 'Нет избранных коллекций для отображения.';
+$lang['featured-hierarchy-error'] = 'Не удалось обновить иерархию коллекций. Пожалуйста, попробуйте снова.';

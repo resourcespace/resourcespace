@@ -41,3 +41,16 @@ $lang["page-title_image_banks_search"] = 'Cari';
 $lang["page-title_image_banks_setup"] = 'Pengaturan Plugin Bank Gambar';
 $lang["page-title_image_banks_shutterstock_license"] = 'Lihat Gambar Shutterstock';
 $lang["page-title_image_banks_view"] = 'Lihat Sumber';
+
+$lang['image_banks_attribution'] = 'Foto oleh %AUTHOR di %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash memerlukan kunci akses sisi server yang valid.';
+$lang['image_banks_unsplash_unavailable'] = 'Pencarian Unsplash saat ini tidak tersedia.';
+$lang['image_banks_unsplash_key'] = 'Kunci akses aplikasi Unsplash';
+$lang['image_banks_unsplash_setup'] = 'Masukkan kunci akses, lalu pilih Unsplash di atas. Biarkan kolom kosong untuk mempertahankan kunci yang tersimpan. Buka hasil di Unsplash untuk mengunduhnya.';
+$lang['image_banks_openverse_unavailable'] = 'Pencarian Openverse saat ini tidak tersedia.';
+$lang['image_banks_openverse_source'] = 'Sumber Openverse';
+$lang['image_banks_openverse_all_sources'] = 'Semua sumber';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (mendukung impor)';
+$lang['image_banks_import_resource'] = 'Impor';
+$lang['image_banks_openverse_setup'] = 'Pilih Openverse di atas untuk mencari gambar berlisensi terbuka. Foto yang didukung dari Wikimedia Commons dapat diimpor. Hasil lain dibuka di Openverse.';
+$lang['image_banks_license_record_failed'] = 'Sumber daya telah dibuat, tetapi lisensinya tidak dapat dicatat.';

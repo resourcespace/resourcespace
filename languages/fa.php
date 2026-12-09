@@ -3938,3 +3938,11 @@ $lang['watched_search_view_map'] = 'مشاهده روی نقشه';
 $lang['watched_search_edit_map'] = 'انتخاب یک منطقه نقشه جدید';
 $lang['watched_search_more'] = '+%d بیشتر';
 $lang['watched_search_unavailable_filter'] = 'فیلتر در دسترس نیست';
+
+$lang['featured-hierarchy'] = 'ساختار مجموعه‌های ویژه';
+$lang['featured-hierarchy-show'] = 'نمایش ساختار مجموعه';
+$lang['featured-hierarchy-hide'] = 'پنهان کردن ساختار مجموعه';
+$lang['featured-hierarchy-collapse'] = 'جمع کردن همه';
+$lang['featured-hierarchy-branch'] = 'تغییر شاخه برای %name';
+$lang['featured-hierarchy-empty'] = 'هیچ مجموعه ویژه‌ای برای نمایش وجود ندارد.';
+$lang['featured-hierarchy-error'] = 'ساختار مجموعه قابل به‌روزرسانی نیست. لطفاً دوباره تلاش کنید.';

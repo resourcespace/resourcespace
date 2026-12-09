@@ -20,7 +20,6 @@ test('changing a metadata tab in the resource modal preserves the background res
         $fixtures->onCleanup(static fn () => set_user_collection($user, $previous));
         $ref = $fixtures->resource(1, 0);
         expect(add_resource_to_collection($ref, $collection))->toBeTrue();
-        set_user_collection($user, $collection);
         $tab_column = ['tab' => get_resource_type_field_columns()['tab']];
         foreach (['Catalogue', 'Rights'] as $label) {
             $tab = create_tab(['name' => $label . ' ' . $suffix]);
@@ -33,6 +32,8 @@ test('changing a metadata tab in the resource modal preserves the background res
 
         $page = $this->loginAsAdmin();
         $browser = new BrowserPage($page);
+        $browser->waitForAjax();
+        set_user_collection($user, $collection);
         $background = '#CentralSpace';
         $modal = '#modal';
         $tab = static fn (string $scope, string $name): string =>

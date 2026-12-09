@@ -284,12 +284,9 @@ function actions_filter_by_user(int $actionuser, array $actions): array
                 }
                 break;
             case "resourcerequest":
-                if ($actions_resource_requests) {
-                    foreach ($typeactions as $typeaction) {
-                        if (resource_request_visible($typeaction)) {
-                            $return["resourcerequest"][] = $typeaction;
-                        }
-                    }
+                $visible = $actions_resource_requests ? resource_requests_visible($typeactions) : [];
+                if ($visible !== []) {
+                    $return['resourcerequest'] = $visible;
                 }
                 break;
             case "userrequest":

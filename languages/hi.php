@@ -3942,3 +3942,11 @@ $lang['watched_search_view_map'] = 'मानचित्र पर देखे
 $lang['watched_search_edit_map'] = 'एक नया मानचित्र क्षेत्र चुनें';
 $lang['watched_search_more'] = '+%d और';
 $lang['watched_search_unavailable_filter'] = 'अप्राप्य फ़िल्टर';
+
+$lang['featured-hierarchy'] = 'प्रमुख संग्रह पदानुक्रम';
+$lang['featured-hierarchy-show'] = 'संग्रह पदानुक्रम दिखाएँ';
+$lang['featured-hierarchy-hide'] = 'संग्रह पदानुक्रम छिपाएँ';
+$lang['featured-hierarchy-collapse'] = 'सभी संक्षिप्त करें';
+$lang['featured-hierarchy-branch'] = '%name के लिए शाखा टॉगल करें';
+$lang['featured-hierarchy-empty'] = 'प्रदर्शित करने के लिए कोई प्रमुख संग्रह नहीं हैं।';
+$lang['featured-hierarchy-error'] = 'संग्रह पदानुक्रम अपडेट नहीं किया जा सका। कृपया पुनः प्रयास करें।';

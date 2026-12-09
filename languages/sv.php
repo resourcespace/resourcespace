@@ -4016,3 +4016,12 @@ $lang['watched_search_view_map'] = 'Visa på karta';
 $lang['watched_search_edit_map'] = 'Välj ett nytt kartområde';
 $lang['watched_search_more'] = '+ %d till';
 $lang['watched_search_unavailable_filter'] = 'Otillgängligt filter';
+
+$lang['featured-hierarchy'] = 'Hierarki för utvalda samlingar';
+$lang['featured-hierarchy-show'] = 'Visa samlingshierarki';
+$lang['featured-hierarchy-hide'] = 'Dölj samlingshierarki';
+$lang['featured-hierarchy-collapse'] = 'Fäll ihop alla';
+$lang['featured-hierarchy-branch'] = 'Växla gren för %name';
+
+$lang['featured-hierarchy-empty'] = 'Det finns inga utvalda samlingar att visa.';
+$lang['featured-hierarchy-error'] = 'Samlingens hierarki kunde inte uppdateras. Försök igen.';

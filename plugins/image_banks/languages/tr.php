@@ -41,3 +41,17 @@ $lang["page-title_image_banks_search"] = 'Ara';
 $lang["page-title_image_banks_setup"] = 'Görüntü Bankaları Eklentisini Kurun';
 $lang["page-title_image_banks_shutterstock_license"] = 'Shutterstock Görselini Görüntüle';
 $lang["page-title_image_banks_view"] = 'Kaynağı Görüntüle';
+
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (içe aktarma desteklenir)';
+$lang['image_banks_import_resource'] = 'İçe aktar';
+$lang['image_banks_openverse_setup'] = 'Yukarıdan Openverse\'u seçerek açık lisanslı görselleri arayın. Wikimedia Commons\'tan desteklenen fotoğraflar içe aktarılabilir. Diğer sonuçlar Openverse\'de açılır.';
+$lang['image_banks_license_record_failed'] = 'Kaynak oluşturuldu, ancak lisansı kaydedilemedi.';
+
+$lang['image_banks_attribution'] = 'Fotoğraf %AUTHOR tarafından %SOURCE üzerinde';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash geçerli bir sunucu tarafı erişim anahtarı gerektirir.';
+$lang['image_banks_unsplash_unavailable'] = 'Unsplash araması şu anda kullanılamıyor.';
+$lang['image_banks_unsplash_key'] = 'Unsplash uygulama erişim anahtarı';
+$lang['image_banks_unsplash_setup'] = 'Erişim anahtarını girin, ardından yukarıdan Unsplash\'i seçin. Kaydedilmiş anahtarı korumak için alanı boş bırakın. İndirmek için Unsplash\'te bir sonucu açın.';
+$lang['image_banks_openverse_unavailable'] = 'Openverse araması şu anda kullanılamıyor.';
+$lang['image_banks_openverse_source'] = 'Openverse kaynağı';
+$lang['image_banks_openverse_all_sources'] = 'Tüm kaynaklar';

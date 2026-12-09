@@ -42,3 +42,16 @@ $lang["page-title_image_banks_view"] = 'بینینی سەرچاوە';
 
 $lang['plugin-image_banks-title'] = 'بانکەکانی وێنە';
 $lang['plugin-image_banks-desc'] = 'لە ناو ResourceSpace دا گەڕان بکە بۆ کتێبخانەکانی وێنەی ئازاد/بازرگانی.';
+
+$lang['image_banks_attribution'] = 'وێنە لەلایەن %AUTHOR لە %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash پێویستی بە کلیلەکی دەستگەیشتنی ڕاستەقینەی لای سێرڤەرە.';
+$lang['image_banks_unsplash_unavailable'] = 'گەڕانی Unsplash ئێستا بەردەست نیە.';
+$lang['image_banks_unsplash_key'] = 'کلیلەکەی دەستگەیشتنی بەرنامەی Unsplash';
+$lang['image_banks_unsplash_setup'] = 'کلیلەکە داخڵ بکە، پاشان لەسەر Unsplash لەسەر سەرەوە هەڵبژێرە. خانەکە بەتاڵ بێنە بۆ ئەوەی کلیلەی پاشەکەوتکراو هەڵبگرێت. ئەنجامێک لە Unsplash بکەرەوە بۆ داگرتن.';
+$lang['image_banks_openverse_unavailable'] = 'گەڕانی Openverse ئێستا بەردەست نیە.';
+$lang['image_banks_openverse_source'] = 'سەرچاوەی Openverse';
+$lang['image_banks_openverse_all_sources'] = 'هەموو سەرچاوەکان';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (پشتیوانی لە هێنان دەکات)';
+$lang['image_banks_import_resource'] = 'هێنان';
+$lang['image_banks_openverse_setup'] = 'سەرەوە Openverse هەڵبژێرە بۆ گەڕینی وێنەکانی بە جۆری بەڕێوەبردنی ئازاد. وێنەکانی پشتیوانیکراو لە Wikimedia Commons دەتوانرێن هێنرابن. ئەنجامەکانی تر لە Openverse دەکرێنەوە.';
+$lang['image_banks_license_record_failed'] = 'سەرچاوە دروستکرا، بەڵام مافنامەکەی نەتوانرا تۆمار بکرێت.';

@@ -127,6 +127,7 @@ include_once "{$rs_root}/include/header.php";
                             <td class="DownloadButton">
                                 <a 
                                     id="downloadlink"
+                                    data-id="<?php echo escape($record->getId()); ?>"
                                     href="<?php echo escape($record->getOriginalFileUrl()); ?>"
                                     onclick="downloadImageBankFile(this);"><?php echo escape($lang["action-download"]); ?></a>
                             </td>
@@ -137,6 +138,7 @@ include_once "{$rs_root}/include/header.php";
                         <ul id="ResourceToolsContainer">
                             <li>
                                 <a href="<?php echo escape($record->getOriginalFileUrl()); ?>"
+                                data-id="<?php echo escape($record->getId()); ?>"
                                 onclick="createNewResource(event, this);">
                                     <i class="icon-copy"></i>&nbsp;<?php echo escape($lang["image_banks_create_new_resource"]); ?>
                                 </a>

@@ -41,3 +41,16 @@ $lang["page-title_image_banks_search"] = 'Поиск';
 $lang["page-title_image_banks_setup"] = 'Настройка плагина банков изображений';
 $lang["page-title_image_banks_shutterstock_license"] = 'Посмотреть изображение Shutterstock';
 $lang["page-title_image_banks_view"] = 'Просмотреть ресурс';
+
+$lang['image_banks_attribution'] = 'Фото %AUTHOR на %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Для Unsplash требуется действующий ключ доступа на стороне сервера.';
+$lang['image_banks_unsplash_unavailable'] = 'Поиск Unsplash в настоящее время недоступен.';
+$lang['image_banks_unsplash_key'] = 'Ключ доступа приложения Unsplash';
+$lang['image_banks_unsplash_setup'] = 'Введите ключ доступа, затем выберите Unsplash выше. Оставьте поле пустым, чтобы сохранить сохранённый ключ. Откройте результат на Unsplash для загрузки.';
+$lang['image_banks_openverse_unavailable'] = 'Поиск Openverse в настоящее время недоступен.';
+$lang['image_banks_openverse_source'] = 'Источник Openverse';
+$lang['image_banks_openverse_all_sources'] = 'Все источники';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (поддерживает импорт)';
+$lang['image_banks_import_resource'] = 'Импорт';
+$lang['image_banks_openverse_setup'] = 'Выберите Openverse выше для поиска изображений с открытой лицензией. Поддерживаемые фотографии из Wikimedia Commons можно импортировать. Другие результаты открываются в Openverse.';
+$lang['image_banks_license_record_failed'] = 'Ресурс был создан, но его лицензия не могла быть зарегистрирована.';

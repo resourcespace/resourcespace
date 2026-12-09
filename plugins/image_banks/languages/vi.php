@@ -42,3 +42,16 @@ $lang["page-title_image_banks_view"] = 'Xem Tài nguyên';
 
 $lang['plugin-image_banks-title'] = 'Ngân hàng Hình ảnh';
 $lang['plugin-image_banks-desc'] = 'Tìm kiếm thư viện hình ảnh miễn phí/thương mại ngay trong ResourceSpace.';
+
+$lang['image_banks_attribution'] = 'Ảnh của %AUTHOR trên %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash yêu cầu khóa truy cập hợp lệ phía máy chủ.';
+$lang['image_banks_unsplash_unavailable'] = 'Tìm kiếm Unsplash hiện không khả dụng.';
+$lang['image_banks_unsplash_key'] = 'Khóa truy cập ứng dụng Unsplash';
+$lang['image_banks_unsplash_setup'] = 'Nhập khóa truy cập, sau đó chọn Unsplash ở trên. Để trống trường này để giữ khóa đã lưu. Mở kết quả trên Unsplash để tải xuống.';
+$lang['image_banks_openverse_unavailable'] = 'Tìm kiếm Openverse hiện không khả dụng.';
+$lang['image_banks_openverse_source'] = 'Nguồn Openverse';
+$lang['image_banks_openverse_all_sources'] = 'Tất cả nguồn';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (hỗ trợ nhập)';
+$lang['image_banks_import_resource'] = 'Nhập';
+$lang['image_banks_openverse_setup'] = 'Chọn Openverse ở trên để tìm kiếm hình ảnh có giấy phép mở. Ảnh được hỗ trợ từ Wikimedia Commons có thể được nhập. Các kết quả khác sẽ mở trên Openverse.';
+$lang['image_banks_license_record_failed'] = 'Tài nguyên đã được tạo, nhưng giấy phép của nó không thể được ghi lại.';

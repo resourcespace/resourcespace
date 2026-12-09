@@ -3919,3 +3919,12 @@ $lang['watched_search_view_map'] = 'Gweld ar y map';
 $lang['watched_search_edit_map'] = 'Dewiswch ardal newydd ar y map';
 $lang['watched_search_more'] = '+%d mwy';
 $lang['watched_search_unavailable_filter'] = 'Hidlydd anweithredol';
+
+$lang['featured-hierarchy'] = 'Hierarcha Casgliadau Nodweddwyd';
+
+$lang['featured-hierarchy-show'] = 'Dangos hierarchaeth y casgliad';
+$lang['featured-hierarchy-hide'] = 'Cuddio hierarchaeth y casgliad';
+$lang['featured-hierarchy-collapse'] = 'Cwympo i lawr i gyd';
+$lang['featured-hierarchy-branch'] = 'Toglo cangen ar gyfer %name';
+$lang['featured-hierarchy-empty'] = 'Nid oes casgliadau dan sylw i\'w dangos.';
+$lang['featured-hierarchy-error'] = 'Ni ellid diweddaru hierarchaeth y casgliad. Ceisiwch eto, os gwelwch yn dda.';

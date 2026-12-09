@@ -3960,3 +3960,11 @@ $lang['watched_search_view_map'] = 'Visualizza sulla mappa';
 $lang['watched_search_edit_map'] = 'Seleziona una nuova area della mappa';
 $lang['watched_search_more'] = '+%d in più';
 $lang['watched_search_unavailable_filter'] = 'Filtro non disponibile';
+
+$lang['featured-hierarchy'] = 'Gerarchia delle Collezioni in evidenza';
+$lang['featured-hierarchy-show'] = 'Mostra gerarchia collezioni';
+$lang['featured-hierarchy-hide'] = 'Nascondi gerarchia collezioni';
+$lang['featured-hierarchy-collapse'] = 'Comprimi tutto';
+$lang['featured-hierarchy-branch'] = 'Attiva/disattiva ramo per %name';
+$lang['featured-hierarchy-empty'] = 'Non ci sono collezioni in evidenza da mostrare.';
+$lang['featured-hierarchy-error'] = 'Impossibile aggiornare la gerarchia delle collezioni. Riprova.';

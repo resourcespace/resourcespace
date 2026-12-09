@@ -601,6 +601,13 @@ if ($allow_reorder && $display!="list")
         }
     }
 
+$show_featured_hierarchy = getval('featured_navigation', '') === '1' && $enable_themes && $k === '' && !$modal
+    && $collectionsearch && (int) ($collectiondata['type'] ?? 0) === COLLECTION_TYPE_FEATURED
+    && featured_collection_check_access_control($collection);
+$hierarchy_open = $show_featured_hierarchy && featured_collection_hierarchy_is_open();
+if ($show_featured_hierarchy) {
+    $searchparams['featured_navigation'] = '1';
+}
 include "../include/search_title_processing.php";
 
 # Special case: numeric searches (resource ID) and one result: redirect immediately to the resource view.
@@ -977,6 +984,16 @@ if (isset($result_title_height))
 
 hook('searchresultsheader');
 
+if ($show_featured_hierarchy) {
+    render_page_header(
+        html_entity_decode(i18n_get_collection_name($collectiondata), ENT_QUOTES, 'UTF-8'),
+        $featured_collection_breadcrumbs ?? [],
+        static fn () => render_featured_collection_hierarchy_toggle($hierarchy_open),
+        i18n_get_translated($collectiondata['description'] ?? '')
+    );
+    render_featured_collection_hierarchy_layout($collection, $hierarchy_open);
+}
+
 if ($search_titles)
     {
     hook("beforesearchtitle");
@@ -1220,7 +1237,7 @@ if (!hook("replacesearchheader")) # Always show search header now.
 
             if(!hook('render_sort_order_differently', '', array($orderFields)))
                 {
-                render_sort_order($orderFields,$default_sort_order);
+                render_sort_order($orderFields, $default_sort_order, $show_featured_hierarchy ? $searchparams : null);
                 }
 
             hook('sortorder');
@@ -1310,7 +1327,8 @@ if (!hook("replacesearchheader")) # Always show search header now.
 
     // Show collection title and description.
     if (
-        $collectionsearch
+        !$show_featured_hierarchy
+        && $collectionsearch
         && isset($collectiondata) 
         && array_key_exists("name",$collectiondata) 
         && $show_collection_name
@@ -2206,4 +2224,7 @@ if($use_selection_collection)
     ?>
 </script>
 <?php
+if (!empty($show_featured_hierarchy)) {
+    echo '</div></div>';
+}
 include '../include/footer.php';

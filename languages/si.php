@@ -3997,3 +3997,11 @@ $lang['watched_search_view_map'] = 'සිතියම මත බලන්න';
 $lang['watched_search_edit_map'] = 'නව සිතියම් ප්‍රදේශයක් තෝරන්න';
 $lang['watched_search_more'] = '+%d තවත්';
 $lang['watched_search_unavailable_filter'] = 'ලබා ගත නොහැකි පෙරහන්';
+
+$lang['featured-hierarchy'] = 'විශේෂිත සංග්‍රහ අනුක්‍රමය';
+$lang['featured-hierarchy-show'] = 'සංග්‍රහ අනුක්‍රමය පෙන්වන්න';
+$lang['featured-hierarchy-hide'] = 'සංග්‍රහ අනුක්‍රමය සැඟවීම';
+$lang['featured-hierarchy-collapse'] = 'සියල්ල අඩු කරන්න';
+$lang['featured-hierarchy-branch'] = '%name සඳහා ශාඛාව මාරු කරන්න';
+$lang['featured-hierarchy-empty'] = 'පෙන්වීමට විශේෂිත සංග්‍රහ නොමැත.';
+$lang['featured-hierarchy-error'] = 'සංග්‍රහ අනුක්‍රමය යාවත්කාලීන කළ නොහැක. කරුණාකර නැවත උත්සාහ කරන්න.';

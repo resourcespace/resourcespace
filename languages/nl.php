@@ -3983,3 +3983,11 @@ $lang['watched_search_view_map'] = 'Bekijk op kaart';
 $lang['watched_search_edit_map'] = 'Selecteer een nieuw kaartgebied';
 $lang['watched_search_more'] = '+%d meer';
 $lang['watched_search_unavailable_filter'] = 'Filter niet beschikbaar';
+
+$lang['featured-hierarchy'] = 'Hiërarchie van uitgelichte collecties';
+$lang['featured-hierarchy-show'] = 'Toon collectiehiërarchie';
+$lang['featured-hierarchy-hide'] = 'Verberg collectiehiërarchie';
+$lang['featured-hierarchy-collapse'] = 'Vouw alles in';
+$lang['featured-hierarchy-branch'] = 'Schakel tak voor %name';
+$lang['featured-hierarchy-empty'] = 'Er zijn geen uitgelichte collecties om weer te geven.';
+$lang['featured-hierarchy-error'] = 'De collectiehiërarchie kon niet worden bijgewerkt. Probeer het opnieuw.';

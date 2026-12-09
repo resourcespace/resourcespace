@@ -42,3 +42,16 @@ $lang["page-title_image_banks_view"] = 'Gweld Adnodd';
 
 $lang['plugin-image_banks-title'] = 'Banciau Delweddau';
 $lang['plugin-image_banks-desc'] = 'Chwiliwch am lyfrgelloedd delweddau rhad / masnachol o fewn ResourceSpace.';
+
+$lang['image_banks_attribution'] = 'Llun gan %AUTHOR ar %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Mae Unsplash yn gofyn am allwedd mynediad dilys ar ochr y gweinydd.';
+$lang['image_banks_unsplash_unavailable'] = 'Mae chwilio Unsplash ar hyn o bryd ddim ar gael.';
+$lang['image_banks_unsplash_key'] = 'Allwedd mynediad cais Unsplash';
+$lang['image_banks_unsplash_setup'] = 'Nodwch yr allwedd mynediad, yna dewiswch Unsplash uchod. Gadewch y maes yn wag i gadw\'r allwedd a gadwyd. Agorwch ganlyniad ar Unsplash i\'w lawrlwytho.';
+$lang['image_banks_openverse_unavailable'] = 'Mae chwilio Openverse ar hyn o bryd ddim ar gael.';
+$lang['image_banks_openverse_source'] = 'Ffynhonnell Openverse';
+$lang['image_banks_openverse_all_sources'] = 'Pob ffynhonnell';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (yn cefnogi mewnforio)';
+$lang['image_banks_import_resource'] = 'Mewnforio';
+$lang['image_banks_openverse_setup'] = 'Dewiswch Openverse uchod i chwilio am ddelweddau â thrwydded agored. Gellir mewnforio ffotograffau cefnog o Wikimedia Commons. Bydd canlyniadau eraill yn agor ar Openverse.';
+$lang['image_banks_license_record_failed'] = 'Crëwyd yr adnodd, ond ni ellid cofnodi ei drwydded.';

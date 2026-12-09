@@ -41,3 +41,16 @@ $lang["page-title_image_banks_search"] = 'Αναζήτηση';
 $lang["page-title_image_banks_setup"] = 'Ρύθμιση Πρόσθετου Τράπεζας Εικόνων';
 $lang["page-title_image_banks_shutterstock_license"] = 'Δείτε την εικόνα Shutterstock';
 $lang["page-title_image_banks_view"] = 'Δείτε Πόρο';
+
+$lang['image_banks_attribution'] = 'Φωτογραφία από %AUTHOR στο %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Το Unsplash απαιτεί έγκυρο κλειδί πρόσβασης διακομιστή.';
+$lang['image_banks_unsplash_unavailable'] = 'Η αναζήτηση στο Unsplash δεν είναι διαθέσιμη αυτή τη στιγμή.';
+$lang['image_banks_unsplash_key'] = 'Κλειδί πρόσβασης εφαρμογής Unsplash';
+$lang['image_banks_unsplash_setup'] = 'Εισάγετε το κλειδί πρόσβασης και επιλέξτε το Unsplash παραπάνω. Αφήστε το πεδίο κενό για να διατηρήσετε το αποθηκευμένο κλειδί. Ανοίξτε ένα αποτέλεσμα στο Unsplash για να το κατεβάσετε.';
+$lang['image_banks_openverse_unavailable'] = 'Η αναζήτηση στο Openverse δεν είναι διαθέσιμη αυτή τη στιγμή.';
+$lang['image_banks_openverse_source'] = 'Πηγή Openverse';
+$lang['image_banks_openverse_all_sources'] = 'Όλες οι πηγές';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (υποστηρίζει εισαγωγή)';
+$lang['image_banks_import_resource'] = 'Εισαγωγή';
+$lang['image_banks_openverse_setup'] = 'Επιλέξτε το Openverse παραπάνω για να αναζητήσετε εικόνες με ανοιχτή άδεια. Υποστηριζόμενες φωτογραφίες από το Wikimedia Commons μπορούν να εισαχθούν. Άλλα αποτελέσματα ανοίγουν στο Openverse.';
+$lang['image_banks_license_record_failed'] = 'Ο πόρος δημιουργήθηκε, αλλά η άδειά του δεν μπόρεσε να καταγραφεί.';

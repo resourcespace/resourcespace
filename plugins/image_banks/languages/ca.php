@@ -41,3 +41,16 @@ $lang["page-title_image_banks_search"] = 'Cerca';
 $lang["page-title_image_banks_setup"] = 'Configura el complement de Bancs d\'Imatges';
 $lang["page-title_image_banks_shutterstock_license"] = 'Veure imatge de Shutterstock';
 $lang["page-title_image_banks_view"] = 'Veure Recurso';
+
+$lang['image_banks_attribution'] = 'Foto de %AUTHOR a %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash requereix una clau d\'accés vàlida al servidor.';
+$lang['image_banks_unsplash_unavailable'] = 'La cerca a Unsplash no està disponible actualment.';
+$lang['image_banks_unsplash_key'] = 'Clau d\'accés de l\'aplicació Unsplash';
+$lang['image_banks_unsplash_setup'] = 'Introduïu la clau d\'accés i després seleccioneu Unsplash a dalt. Deixeu el camp en blanc per mantenir la clau desada. Obriu un resultat a Unsplash per descarregar-lo.';
+$lang['image_banks_openverse_unavailable'] = 'La cerca a Openverse no està disponible actualment.';
+$lang['image_banks_openverse_source'] = 'Font d\'Openverse';
+$lang['image_banks_openverse_all_sources'] = 'Totes les fonts';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (admet la importació)';
+$lang['image_banks_import_resource'] = 'Importar';
+$lang['image_banks_openverse_setup'] = 'Seleccioneu Openverse a dalt per cercar imatges amb llicència oberta. Es poden importar fotos compatibles de Wikimedia Commons. Altres resultats s\'obren a Openverse.';
+$lang['image_banks_license_record_failed'] = 'El recurs es va crear, però no es va poder registrar la seva llicència.';

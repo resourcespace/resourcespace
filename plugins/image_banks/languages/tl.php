@@ -42,3 +42,16 @@ $lang["page-title_image_banks_view"] = 'Tingnan ang Yaman';
 
 $lang['plugin-image_banks-title'] = 'Mga Bangko ng Imahe';
 $lang['plugin-image_banks-desc'] = 'Maghanap ng mga libreng/pang-komersyal na aklatan ng imahe mula sa loob ng ResourceSpace.';
+
+$lang['image_banks_attribution'] = 'Larawan ni %AUTHOR sa %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Kinakailangan ng Unsplash ang wastong server-side access key.';
+$lang['image_banks_unsplash_unavailable'] = 'Hindi kasalukuyang magagamit ang paghahanap sa Unsplash.';
+$lang['image_banks_unsplash_key'] = 'Unsplash application access key';
+$lang['image_banks_unsplash_setup'] = 'Ipasok ang access key, pagkatapos piliin ang Unsplash sa itaas. Iwanang blangko ang patlang upang panatilihin ang naka-save na key. Buksan ang resulta sa Unsplash upang i-download ito.';
+$lang['image_banks_openverse_unavailable'] = 'Hindi kasalukuyang magagamit ang paghahanap sa Openverse.';
+$lang['image_banks_openverse_source'] = 'Pinagmulan ng Openverse';
+$lang['image_banks_openverse_all_sources'] = 'Lahat ng pinagmulan';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (sumusuporta sa pag-import)';
+$lang['image_banks_import_resource'] = 'I-import';
+$lang['image_banks_openverse_setup'] = 'Piliin ang Openverse sa itaas upang maghanap ng mga larawan na may bukas na lisensya. Maaaring i-import ang mga suportadong larawan mula sa Wikimedia Commons. Ang ibang mga resulta ay magbubukas sa Openverse.';
+$lang['image_banks_license_record_failed'] = 'Nalikha ang yaman, ngunit hindi naitala ang lisensya nito.';

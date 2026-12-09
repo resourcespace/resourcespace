@@ -3987,3 +3987,11 @@ $lang['watched_search_view_map'] = 'Vizualizați pe hartă';
 $lang['watched_search_edit_map'] = 'Selectați o zonă nouă pe hartă';
 $lang['watched_search_more'] = '+%d mai multe';
 $lang['watched_search_unavailable_filter'] = 'Filtru indisponibil';
+
+$lang['featured-hierarchy'] = 'Ierarhia colecțiilor recomandate';
+$lang['featured-hierarchy-show'] = 'Afișează ierarhia colecțiilor';
+$lang['featured-hierarchy-hide'] = 'Ascunde ierarhia colecțiilor';
+$lang['featured-hierarchy-collapse'] = 'Restrânge tot';
+$lang['featured-hierarchy-branch'] = 'Comută ramura pentru %name';
+$lang['featured-hierarchy-empty'] = 'Nu există colecții recomandate de afișat.';
+$lang['featured-hierarchy-error'] = 'Ierarhia colecției nu a putut fi actualizată. Vă rugăm să încercați din nou.';

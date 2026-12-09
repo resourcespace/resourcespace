@@ -42,3 +42,16 @@ $lang["page-title_image_banks_view"] = 'ดูทรัพยากร';
 
 $lang['plugin-image_banks-title'] = 'คลังภาพ';
 $lang['plugin-image_banks-desc'] = 'ค้นหาห้องสมุดภาพฟรี/เชิงพาณิชย์จากภายใน ResourceSpace.';
+
+$lang['image_banks_attribution'] = 'ภาพโดย %AUTHOR บน %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash ต้องการคีย์การเข้าถึงฝั่งเซิร์ฟเวอร์ที่ถูกต้อง';
+$lang['image_banks_unsplash_unavailable'] = 'การค้นหา Unsplash ไม่พร้อมใช้งานในขณะนี้';
+$lang['image_banks_unsplash_key'] = 'คีย์การเข้าถึงแอปพลิเคชัน Unsplash';
+$lang['image_banks_unsplash_setup'] = 'ป้อนคีย์การเข้าถึง จากนั้นเลือก Unsplash ข้างบน ปล่อยช่องว่างไว้เพื่อเก็บคีย์ที่บันทึกไว้ เปิดผลลัพธ์บน Unsplash เพื่อดาวน์โหลด';
+$lang['image_banks_openverse_unavailable'] = 'การค้นหา Openverse ไม่พร้อมใช้งานในขณะนี้';
+$lang['image_banks_openverse_source'] = 'แหล่งที่มา Openverse';
+$lang['image_banks_openverse_all_sources'] = 'แหล่งที่มาทั้งหมด';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (รองรับการนำเข้า)';
+$lang['image_banks_import_resource'] = 'นำเข้า';
+$lang['image_banks_openverse_setup'] = 'เลือก Openverse ข้างบนเพื่อค้นหารูปภาพที่ได้รับอนุญาตแบบเปิด ภาพถ่ายที่รองรับจาก Wikimedia Commons สามารถนำเข้าได้ ผลลัพธ์อื่นๆ จะเปิดใน Openverse';
+$lang['image_banks_license_record_failed'] = 'ทรัพยากรถูกสร้างขึ้นแล้ว แต่ไม่สามารถบันทึกใบอนุญาตได้';

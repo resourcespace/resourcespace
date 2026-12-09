@@ -164,9 +164,19 @@ it('applies each import type configuration and restores it after failed transfer
     if (!get_utility_path('exiftool')) {
         $this->markTestSkipped('ExifTool is required to verify embedded metadata extraction.');
     }
+    $previous_type = $GLOBALS['resource_type_config_override_last'] ?? null;
+    $case->fixtures->onCleanup(static function () use ($previous_type): void {
+        unset($GLOBALS['resource_type_config_override_last']);
+        resource_type_config_override($previous_type ?? 0);
+        if ($previous_type === null) {
+            unset($GLOBALS['resource_type_config_override_last']);
+        }
+    });
+    // A previous test may have applied a type whose configuration this test is about to replace.
+    unset($GLOBALS['resource_type_config_override_last']);
+    resource_type_config_override(0);
     $filename = $GLOBALS['filename_field'];
     $no_process = $GLOBALS['exiftool_no_process'];
-    $previous_type = $GLOBALS['resource_type_config_override_last'] ?? 0;
     $photo_filename = $case->fixtures->field('SharePoint photo filename');
     $document_filename = $case->fixtures->field('SharePoint document filename');
     $embedded = $case->fixtures->field('SharePoint embedded description');
@@ -174,10 +184,7 @@ it('applies each import type configuration and restores it after failed transfer
     expect(save_resource_type_field($embedded, $columns, ['exiftool_field' => 'XMP:Description']))->toBeTrue();
     foreach ([1 => [$photo_filename, ['jpg']], 2 => [$document_filename, []]] as $type => [$field, $blocked]) {
         $previous = ps_value('SELECT config_options AS value FROM resource_type WHERE ref = ?', ['i', $type], '');
-        $case->fixtures->onCleanup(static function () use ($type, $previous, $previous_type): void {
-            save_resource_type($type, ['config_options' => $previous]);
-            resource_type_config_override($previous_type, false);
-        });
+        $case->fixtures->onCleanup(static fn () => save_resource_type($type, ['config_options' => $previous]));
         $config = '$filename_field = ' . $field . '; $exiftool_no_process = ' . var_export($blocked, true) . ';';
         expect(save_resource_type($type, ['config_options' => '//SIG' . sign_code($config) . "\n" . $config]))
             ->toBeTrue();

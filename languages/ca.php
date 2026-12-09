@@ -3978,3 +3978,11 @@ $lang['watched_search_view_map'] = 'Veure al mapa';
 $lang['watched_search_edit_map'] = 'Seleccioneu una nova àrea del mapa';
 $lang['watched_search_more'] = '+%d més';
 $lang['watched_search_unavailable_filter'] = 'Filtre no disponible';
+
+$lang['featured-hierarchy'] = 'Jerarquia de col·leccions destacades';
+$lang['featured-hierarchy-show'] = 'Mostra la jerarquia de col·leccions';
+$lang['featured-hierarchy-hide'] = 'Amaga la jerarquia de col·leccions';
+$lang['featured-hierarchy-collapse'] = 'Plega-ho tot';
+$lang['featured-hierarchy-branch'] = 'Canvia la branca per a %name';
+$lang['featured-hierarchy-empty'] = 'No hi ha col·leccions destacades per mostrar.';
+$lang['featured-hierarchy-error'] = 'No s\'ha pogut actualitzar la jerarquia de col·leccions. Torneu-ho a provar.';

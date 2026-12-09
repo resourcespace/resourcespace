@@ -18,6 +18,105 @@ afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
+it('keeps the optional hierarchy open and highlights the current collection across navigation', function (
+    int $width,
+    bool $dark,
+) use (&$fixtures): void {
+    $user = (int) $GLOBALS['userref'];
+    setTestConfiguration('$featured_collection_tiles_per_batch_target = 1; $user_pref_appearance = "device";');
+    $suffix = generateRandomTestID(10);
+    $parent = $fixtures->collection($user, 'Hierarchy parent ' . $suffix);
+    $leaf = $fixtures->collection($user, 'Hierarchy leaf ' . $suffix);
+    $other = $fixtures->collection($user, 'Hierarchy other ' . $suffix);
+    $other_child = $fixtures->collection($user, 'Hierarchy other child ' . $suffix);
+    foreach ([$parent => 0, $leaf => $parent, $other => 0, $other_child => $other] as $ref => $category) {
+        save_collection($ref, ['featured_collections_changes' => [
+            'update_parent' => $category, 'force_featured_collection_type' => true,
+        ]]);
+    }
+    $resource = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($resource, $leaf))->toBeTrue();
+    $previous = featured_collection_hierarchy_is_open();
+    $fixtures->onCleanup(static fn () => set_featured_collection_hierarchy_open($previous));
+    expect(set_featured_collection_hierarchy_open(false))->toBeTrue();
+
+    $login = visit($this->browserUrl('/login.php'));
+    $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
+    $page->page()->setViewportSize($width, 900);
+    $browser = new BrowserPage($page);
+    $category_url = $this->browserUrl('/pages/collections_featured.php?parent=' . $parent);
+    $browser->openAndWaitFor($category_url, '#fc-hierarchy-toggle');
+    $panel = '#fc-hierarchy-panel';
+    $leaf_link = $panel . ' a:has-text("Hierarchy leaf ' . $suffix . '")';
+    $other_branch = '[aria-controls="fc-hierarchy-branch-' . $other . '"]';
+    $other_link = $panel . ' a:has-text("Hierarchy other child ' . $suffix . '")';
+    $tile = '.FeaturedSimpleTile[href$="search=%21collection' . $leaf . '"]';
+    $page->assertVisible($tile)->assertVisible('.page-title .BreadcrumbsBox')
+        ->assertScript("document.querySelector('#fc-hierarchy-panel').hidden")
+        ->assertScript("!performance.getEntriesByType('resource').some(e => e.name.includes('featured_collection_hierarchy.php'))");
+    $toggle_right = $page->script("document.querySelector('#fc-hierarchy-toggle').getBoundingClientRect().right");
+    $page->page()->locator('#fc-hierarchy-toggle')->press('Enter');
+    $page->page()->locator($leaf_link)->waitFor(['state' => 'visible']);
+    $page->assertScript("getComputedStyle(document.querySelector('.fc-hierarchy-tree li')).paddingBottom === '0px'");
+    expect(abs($toggle_right - $page->script("document.querySelector('#fc-hierarchy-toggle').getBoundingClientRect().right")))
+        ->toBeLessThan(2);
+    $page->assertVisible($panel . ' a[aria-current="page"]:has-text("Hierarchy parent ' . $suffix . '")')
+        ->assertNotPresent($other_link);
+    $page->page()->locator($other_branch)->click();
+    $page->assertVisible($other_link);
+    $page->page()->locator($leaf_link)->click();
+    $page->page()->locator($leaf_link . '[aria-current="page"]')->waitFor(['state' => 'visible']);
+    $page->assertVisible('#ResourceShell' . $resource)->assertVisible($other_link);
+    $page->assertVisible('.page-title .BreadcrumbsBox')
+        ->assertVisible('.fc-hierarchy-content .SearchSticky #SearchResultFound')
+        ->assertPresent('#sort_order_selection option[data-url*="featured_navigation=1"]');
+    $page->assertScript(sprintf(<<<'JS'
+        (() => {
+            const toolbar = document.querySelector('.fc-hierarchy-content .SearchSticky .TopInpageNavLeft');
+            const controls = Array.from(toolbar.children)
+                .filter(control => control.matches('.InpageNavLeftBlock') && control.getClientRects().length);
+            const centres = controls.map(control => {
+                const bounds = control.getBoundingClientRect();
+                return bounds.top + bounds.height / 2;
+            });
+            return toolbar.scrollWidth <= toolbar.clientWidth + 1
+                && (%s || Math.max(...centres) - Math.min(...centres) < 2);
+        })()
+        JS, $width <= 768 ? 'true' : 'false'));
+    $page->assertScript(sprintf(<<<'JS'
+        (() => {
+            const panel = document.querySelector('#fc-hierarchy-panel').getBoundingClientRect();
+            const content = document.querySelector('.fc-hierarchy-content').getBoundingClientRect();
+            return %s ? panel.bottom <= content.top : panel.right <= content.left;
+        })()
+        JS, $width <= 768 ? 'true' : 'false'));
+    expect(featured_collection_hierarchy_is_open())->toBeTrue();
+
+    $standard = $this->browserUrl('/pages/search.php?search=%21collection' . $leaf);
+    $browser->openAndWaitFor($standard, '#ResourceShell' . $resource);
+    $page->assertNotPresent('#fc-hierarchy-layout')->assertVisible('#SearchResultFound');
+    $browser->openAndWaitFor($category_url, $leaf_link);
+    $page->assertVisible($other_link);
+    $page->page()->locator('[data-fc-action="collapse"]')->click();
+    $page->assertNotPresent($other_link);
+    $page->page()->locator('#fc-hierarchy-toggle')->click();
+    $page->page()->locator($panel)->waitFor(['state' => 'hidden']);
+    expect(featured_collection_hierarchy_is_open())->toBeFalse();
+
+    if ($width > 768) {
+        $page->page()->setViewportSize(1880, 900);
+    }
+    $featured_results = $this->browserUrl('/pages/search.php?featured_navigation=1&search=%21collection' . $leaf);
+    $browser->openAndWaitFor($featured_results, '#ResourceShell' . $resource);
+    $page->assertScript(sprintf(<<<'JS'
+        (() => {
+            const result = document.getElementById('ResourceShell%d').getBoundingClientRect();
+            const title = document.querySelector('.page-title h1').getBoundingClientRect();
+            return Math.abs(result.left - title.left) < 2;
+        })()
+        JS, $resource));
+})->with(['desktop light' => [1280, false], 'mobile dark' => [390, true]]);
+
 test('keeps loaded featured collection tiles in complete rows after a responsive resize', function () use (
     &$fixtures,
 ): void {

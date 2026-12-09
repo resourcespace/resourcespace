@@ -3934,3 +3934,11 @@ $lang['watched_search_view_map'] = 'Tazama kwenye ramani';
 $lang['watched_search_edit_map'] = 'Chagua eneo jipya la ramani';
 $lang['watched_search_more'] = '+ %d zaidi';
 $lang['watched_search_unavailable_filter'] = 'Kichujio hakipatikani';
+
+$lang['featured-hierarchy'] = 'Hierarkia ya Mikusanyiko Iliyoangaziwa';
+$lang['featured-hierarchy-show'] = 'Onyesha hierarkia ya mkusanyiko';
+$lang['featured-hierarchy-hide'] = 'Ficha hierarkia ya mkusanyiko';
+$lang['featured-hierarchy-collapse'] = 'Fupisha yote';
+$lang['featured-hierarchy-branch'] = 'Badilisha tawi la %name';
+$lang['featured-hierarchy-empty'] = 'Hakuna mikusanyiko iliyochaguliwa ya kuonyesha.';
+$lang['featured-hierarchy-error'] = 'Haiwezi kusasisha hierarkia ya mkusanyiko. Tafadhali jaribu tena.';

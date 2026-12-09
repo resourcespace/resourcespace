@@ -3928,3 +3928,11 @@ $lang['watched_search_view_map'] = 'Xem trên bản đồ';
 $lang['watched_search_edit_map'] = 'Chọn khu vực bản đồ mới';
 $lang['watched_search_more'] = '+%d nữa';
 $lang['watched_search_unavailable_filter'] = 'Bộ lọc không khả dụng';
+
+$lang['featured-hierarchy'] = 'Cấu trúc Bộ sưu tập nổi bật';
+$lang['featured-hierarchy-show'] = 'Hiển thị cấu trúc bộ sưu tập';
+$lang['featured-hierarchy-hide'] = 'Ẩn cấu trúc bộ sưu tập';
+$lang['featured-hierarchy-collapse'] = 'Thu gọn tất cả';
+$lang['featured-hierarchy-branch'] = 'Chuyển đổi nhánh cho %name';
+$lang['featured-hierarchy-empty'] = 'Không có bộ sưu tập nổi bật để hiển thị.';
+$lang['featured-hierarchy-error'] = 'Không thể cập nhật cấu trúc bộ sưu tập. Vui lòng thử lại.';

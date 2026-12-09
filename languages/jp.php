@@ -3996,3 +3996,11 @@ $lang['watched_search_view_map'] = '地図で表示';
 $lang['watched_search_edit_map'] = '新しい地図エリアを選択';
 $lang['watched_search_more'] = '+%d 件以上';
 $lang['watched_search_unavailable_filter'] = '利用できないフィルター';
+
+$lang['featured-hierarchy'] = '注目コレクション階層';
+$lang['featured-hierarchy-show'] = 'コレクション階層を表示';
+$lang['featured-hierarchy-hide'] = 'コレクション階層を非表示';
+$lang['featured-hierarchy-collapse'] = 'すべて折りたたむ';
+$lang['featured-hierarchy-branch'] = '%name のブランチを切り替え';
+$lang['featured-hierarchy-empty'] = '表示する注目コレクションがありません。';
+$lang['featured-hierarchy-error'] = 'コレクション階層を更新できませんでした。もう一度お試しください。';

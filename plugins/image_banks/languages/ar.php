@@ -41,3 +41,16 @@ $lang["page-title_image_banks_search"] = 'بحث';
 $lang["page-title_image_banks_setup"] = 'إعداد مكون إضافي لبنوك الصور';
 $lang["page-title_image_banks_shutterstock_license"] = 'عرض صورة Shutterstock';
 $lang["page-title_image_banks_view"] = 'عرض المورد';
+
+$lang['image_banks_attribution'] = 'صورة بواسطة %AUTHOR على %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'يتطلب Unsplash مفتاح وصول صالح على الخادم.';
+$lang['image_banks_unsplash_unavailable'] = 'بحث Unsplash غير متوفر حالياً.';
+$lang['image_banks_unsplash_key'] = 'مفتاح وصول تطبيق Unsplash';
+$lang['image_banks_unsplash_setup'] = 'أدخل مفتاح الوصول، ثم اختر Unsplash أعلاه. اترك الحقل فارغاً للاحتفاظ بالمفتاح المحفوظ. افتح نتيجة على Unsplash لتنزيلها.';
+$lang['image_banks_openverse_unavailable'] = 'بحث Openverse غير متوفر حالياً.';
+$lang['image_banks_openverse_source'] = 'مصدر Openverse';
+$lang['image_banks_openverse_all_sources'] = 'جميع المصادر';
+$lang['image_banks_openverse_commons'] = 'ويكيميديا كومنز (يدعم الاستيراد)';
+$lang['image_banks_import_resource'] = 'استيراد';
+$lang['image_banks_openverse_setup'] = 'اختر Openverse أعلاه للبحث عن الصور المرخصة بشكل مفتوح. يمكن استيراد الصور المدعومة من ويكيميديا كومنز. تفتح النتائج الأخرى على Openverse.';
+$lang['image_banks_license_record_failed'] = 'تم إنشاء المورد، لكن لم يتم تسجيل ترخيصه.';

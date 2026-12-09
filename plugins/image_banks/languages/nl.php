@@ -41,3 +41,16 @@ $lang["page-title_image_banks_search"] = 'Zoeken';
 $lang["page-title_image_banks_setup"] = 'Instellen van de Afbeeldingenbanken Plugin';
 $lang["page-title_image_banks_shutterstock_license"] = 'Bekijk Shutterstock-afbeelding';
 $lang["page-title_image_banks_view"] = 'Bekijk Resource';
+
+$lang['image_banks_attribution'] = 'Foto door %AUTHOR op %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash vereist een geldige server-side toegangssleutel.';
+$lang['image_banks_unsplash_unavailable'] = 'Unsplash-zoekfunctie is momenteel niet beschikbaar.';
+$lang['image_banks_unsplash_key'] = 'Toegangssleutel voor Unsplash-applicatie';
+$lang['image_banks_unsplash_setup'] = 'Voer de toegangssleutel in en selecteer vervolgens Unsplash hierboven. Laat het veld leeg om de opgeslagen sleutel te behouden. Open een resultaat op Unsplash om het te downloaden.';
+$lang['image_banks_openverse_unavailable'] = 'Openverse-zoekfunctie is momenteel niet beschikbaar.';
+$lang['image_banks_openverse_source'] = 'Openverse-bron';
+$lang['image_banks_openverse_all_sources'] = 'Alle bronnen';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (ondersteunt import)';
+$lang['image_banks_import_resource'] = 'Importeren';
+$lang['image_banks_openverse_setup'] = 'Selecteer hierboven Openverse om vrij gelicentieerde afbeeldingen te zoeken. Ondersteunde foto\'s van Wikimedia Commons kunnen worden geïmporteerd. Andere resultaten worden geopend in Openverse.';
+$lang['image_banks_license_record_failed'] = 'De bron is aangemaakt, maar de licentie kon niet worden geregistreerd.';

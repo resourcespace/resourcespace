@@ -3928,3 +3928,11 @@ $lang['watched_search_view_map'] = 'Megtekintés a térképen';
 $lang['watched_search_edit_map'] = 'Új térképrészlet kiválasztása';
 $lang['watched_search_more'] = '+ %d további';
 $lang['watched_search_unavailable_filter'] = 'Nem elérhető szűrő';
+
+$lang['featured-hierarchy'] = 'Kiemelt gyűjtemények hierarchiája';
+$lang['featured-hierarchy-show'] = 'Gyűjtemény hierarchia megjelenítése';
+$lang['featured-hierarchy-hide'] = 'Gyűjtemény hierarchia elrejtése';
+$lang['featured-hierarchy-collapse'] = 'Összes összecsukása';
+$lang['featured-hierarchy-branch'] = 'Ág váltása: %name';
+$lang['featured-hierarchy-empty'] = 'Nincsenek megjelenítendő kiemelt gyűjtemények.';
+$lang['featured-hierarchy-error'] = 'A gyűjtemény hierarchia nem frissíthető. Kérjük, próbálja újra.';

@@ -3935,3 +3935,11 @@ $lang['watched_search_view_map'] = 'Haritada görüntüle';
 $lang['watched_search_edit_map'] = 'Yeni bir harita alanı seçin';
 $lang['watched_search_more'] = '+%d daha';
 $lang['watched_search_unavailable_filter'] = 'Kullanılamayan filtre';
+
+$lang['featured-hierarchy'] = 'Öne Çıkan Koleksiyonlar hiyerarşisi';
+$lang['featured-hierarchy-show'] = 'Koleksiyon hiyerarşisini göster';
+$lang['featured-hierarchy-hide'] = 'Koleksiyon hiyerarşisini gizle';
+$lang['featured-hierarchy-collapse'] = 'Hepsini daralt';
+$lang['featured-hierarchy-branch'] = '%name dalını değiştir';
+$lang['featured-hierarchy-empty'] = 'Gösterilecek öne çıkan koleksiyon yok.';
+$lang['featured-hierarchy-error'] = 'Koleksiyon hiyerarşisi güncellenemedi. Lütfen tekrar deneyin.';

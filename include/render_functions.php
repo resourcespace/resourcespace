@@ -973,10 +973,13 @@ function render_search_field(
     } # End of render_search_field
 
 /**
-* Renders sort order functionality as a dropdown box
-*
-*/
-function render_sort_order(array $order_fields,$default_sort_order)
+ * Render the result sort control.
+ * @param array $order_fields Available sort options.
+ * @param string $default_sort_order Default option for the current search.
+ * @param array|null $featured_search_params Search context to carry across Featured Collections sorting.
+ * @return void
+ */
+function render_sort_order(array $order_fields, $default_sort_order, ?array $featured_search_params = null)
     {
     global $order_by, $baseurl_short, $lang, $search, $archive, $restypes, $k, $sort, $date_field;
 
@@ -1013,17 +1016,23 @@ function render_sort_order(array $order_fields,$default_sort_order)
             $option .= ' selected';
             }
 
-        $option .= sprintf('
+        if ($featured_search_params !== null) {
+            $option .= ' data-url="' . escape(generateURL($baseurl_short . 'pages/search.php', $featured_search_params, [
+                'order_by' => $name, 'offset' => 0,
+            ])) . '"';
+        } else {
+            $option .= sprintf('
                 data-url="%spages/search.php?search=%s&amp;order_by=%s&amp;archive=%s&amp;k=%s&amp;restypes=%s&amp;access=%s"
-            ',
-            $baseurl_short,
-            urlencode($search),
-            $name,
-            urlencode($archive),
-            urlencode($k),
-            urlencode($restypes),
-            urlencode($access)
-        );
+                ',
+                $baseurl_short,
+                urlencode($search),
+                $name,
+                urlencode($archive),
+                urlencode($k),
+                urlencode($restypes),
+                urlencode($access)
+            );
+        }
 
         $option .= '>';
         $option .= $label;
@@ -5370,7 +5379,7 @@ function render_featured_collections(array $ctx, array $items)
 
 
         if ($is_featured_collection_category && !$is_smart_featured_collection) {
-            $fc_category_url = generateURL("{$baseurl_short}pages/collections_featured.php", $general_url_params, array("parent" => $fc["ref"]));
+            $fc_category_url = featured_collection_navigation_url($fc, $general_url_params);
             $fc_category_has_children = (isset($fc["has_children"]) ? (bool) $fc["has_children"] : false);
 
             $render_ctx["href"] = $fc_category_url;
@@ -5499,8 +5508,9 @@ function render_featured_collection(array $ctx, array $fc)
         }
 
     // Set main featured collection URL (e.g for collections it's the !collection[ID], for categories it's for collection_featured.php)
-    $html_fc_a_href = generateURL("{$baseurl_short}pages/search.php", $general_url_params, array("search" => "!collection{$fc["ref"]}"));
-    $html_fc_a_href = (isset($ctx["href"]) && trim($ctx["href"]) !== "" ? $ctx["href"] : $html_fc_a_href);
+    $html_fc_a_href = isset($ctx['href']) && trim($ctx['href']) !== ''
+        ? $ctx['href']
+        : featured_collection_navigation_url($fc, $general_url_params);
 
     $fc_display_name = strip_prefix_chars(i18n_get_collection_name($fc),"*");
 
@@ -8531,5 +8541,72 @@ function render_log_filters(array $filters, string $url, array $navigation = [],
         </form>
         <?php render_log_export_form($filters); ?>
     </div>
+    <?php
+}
+
+/**
+ * Render the hierarchy toggle directly below the page heading.
+ * @param bool $open Whether the hierarchy starts open.
+ * @return void
+ */
+function render_featured_collection_hierarchy_toggle(bool $open): void
+{
+    global $lang;
+    ?>
+    <button type="button" id="fc-hierarchy-toggle" class="fc-hierarchy-link"
+        aria-controls="fc-hierarchy-panel" aria-expanded="<?php echo $open ? 'true' : 'false'; ?>">
+        <i class="icon-list-tree" aria-hidden="true"></i>
+        <span><?php echo escape($lang[$open ? 'featured-hierarchy-hide' : 'featured-hierarchy-show']); ?></span>
+    </button>
+    <span id="fc-hierarchy-error" role="status"></span>
+    <?php
+}
+
+/**
+ * Start the shared layout for the Featured Collections tiles or a collection's search results.
+ * @param int $current Current collection or category reference, or zero at the root.
+ * @param bool $open Whether the hierarchy starts open.
+ * @return void The caller closes the content and layout divs after rendering its usual content.
+ */
+function render_featured_collection_hierarchy_layout(int $current, bool $open): void
+{
+    global $baseurl_short, $featured_collections_root_collection, $lang, $userpermissions, $userref, $language;
+    $root = (int) $featured_collections_root_collection;
+    $account = (int) $userref . '-' . $root;
+    $cache_key = hash('sha256', serialize([$account, $userpermissions, $language]));
+    ?>
+    <div id="fc-hierarchy-layout" class="fc-hierarchy-layout<?php echo $open ? ' is-open' : ''; ?>">
+        <nav id="fc-hierarchy-panel" aria-label="<?php echo escape($lang['featured-hierarchy']); ?>"
+            <?php echo $open ? '' : 'hidden'; ?>>
+            <div class="fc-hierarchy-actions">
+                <strong><?php echo escape($lang['collections']); ?></strong>
+                <button type="button" class="fc-hierarchy-link" data-fc-action="collapse" hidden>
+                    <?php echo escape($lang['featured-hierarchy-collapse']); ?>
+                </button>
+            </div>
+            <p class="fc-hierarchy-status" role="status"></p>
+            <ul class="fc-hierarchy-tree"></ul>
+        </nav>
+        <script>
+            jQuery(function () {
+                initFeaturedCollectionHierarchy({
+                    url: <?php echo encode_js_value($baseurl_short . 'pages/ajax/featured_collection_hierarchy.php'); ?>,
+                    current: <?php echo $current; ?>,
+                    root: <?php echo $root; ?>,
+                    account: <?php echo encode_js_value($account); ?>,
+                    cacheKey: <?php echo encode_js_value($cache_key); ?>,
+                    open: <?php echo $open ? 'true' : 'false'; ?>,
+                    userPreference: <?php echo featured_collection_hierarchy_has_user_preference() ? 'true' : 'false'; ?>,
+                    token: {<?php echo generateAjaxToken('featured_collection_hierarchy'); ?>},
+                    show: <?php echo encode_js_value($lang['featured-hierarchy-show']); ?>,
+                    hide: <?php echo encode_js_value($lang['featured-hierarchy-hide']); ?>,
+                    branch: <?php echo encode_js_value($lang['featured-hierarchy-branch']); ?>,
+                    empty: <?php echo encode_js_value($lang['featured-hierarchy-empty']); ?>,
+                    loading: <?php echo encode_js_value($lang['loading']); ?>,
+                    error: <?php echo encode_js_value($lang['featured-hierarchy-error']); ?>
+                });
+            });
+        </script>
+        <div class="fc-hierarchy-content">
     <?php
 }

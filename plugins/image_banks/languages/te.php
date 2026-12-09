@@ -39,3 +39,16 @@ $lang['page-title_image_banks_shutterstock_license'] = 'Shutterstock చిత�
 $lang['page-title_image_banks_view'] = 'వనరు వీక్షించండి';
 $lang['plugin-image_banks-title'] = 'చిత్ర బ్యాంకులు';
 $lang['plugin-image_banks-desc'] = 'ResourceSpace లోనుండి ఉచిత/వాణిజ్య చిత్ర గ్రంథాలయాలను శోధించండి.';
+
+$lang['image_banks_attribution'] = 'ఫోటో %AUTHOR నుండి %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash కి సరైన సర్వర్-సైడ్ యాక్సెస్ కీ అవసరం.';
+$lang['image_banks_unsplash_unavailable'] = 'Unsplash శోధన ప్రస్తుతం అందుబాటులో లేదు.';
+$lang['image_banks_unsplash_key'] = 'Unsplash అప్లికేషన్ యాక్సెస్ కీ';
+$lang['image_banks_unsplash_setup'] = 'యాక్సెస్ కీని నమోదు చేసి, తరువాత పై Unsplash ను ఎంచుకోండి. సేవ్ చేసిన కీని ఉంచడానికి ఫీల్డ్ ఖాళీగా వదిలివేయండి. డౌన్లోడ్ చేయడానికి Unsplash లో ఫలితాన్ని తెరవండి.';
+$lang['image_banks_openverse_unavailable'] = 'Openverse శోధన ప్రస్తుతం అందుబాటులో లేదు.';
+$lang['image_banks_openverse_source'] = 'Openverse మూలం';
+$lang['image_banks_openverse_all_sources'] = 'అన్ని మూలాలు';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (ఆమదానికి మద్దతు ఇస్తుంది)';
+$lang['image_banks_import_resource'] = 'ఆమదించు';
+$lang['image_banks_openverse_setup'] = 'Openverse ను ఎంచుకుని తెరవబడిన లైసెన్స్ ఉన్న చిత్రాలను శోధించండి. Wikimedia Commons నుండి మద్దతు పొందిన ఫోటోలు ఆమదించవచ్చు. ఇతర ఫలితాలు Openverse లో తెరుస్తాయి.';
+$lang['image_banks_license_record_failed'] = 'వనరు సృష్టించబడింది, కానీ దాని లైసెన్స్ నమోదు చేయలేకపోయింది.';

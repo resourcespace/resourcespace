@@ -4024,3 +4024,11 @@ $lang['watched_search_view_map'] = 'عرض على الخريطة';
 $lang['watched_search_edit_map'] = 'اختر منطقة خريطة جديدة';
 $lang['watched_search_more'] = '+%d المزيد';
 $lang['watched_search_unavailable_filter'] = 'مرشح غير متوفر';
+
+$lang['featured-hierarchy'] = 'تسلسل المجموعات المميزة';
+$lang['featured-hierarchy-show'] = 'عرض تسلسل المجموعات';
+$lang['featured-hierarchy-hide'] = 'إخفاء تسلسل المجموعات';
+$lang['featured-hierarchy-collapse'] = 'طي الكل';
+$lang['featured-hierarchy-branch'] = 'تبديل الفرع لـ %name';
+$lang['featured-hierarchy-empty'] = 'لا توجد مجموعات مميزة للعرض.';
+$lang['featured-hierarchy-error'] = 'تعذر تحديث تسلسل المجموعات. يرجى المحاولة مرة أخرى.';

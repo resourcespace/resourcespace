@@ -123,6 +123,48 @@ function licensemanager_link_license(int $license, int $resource): bool
 }
 
 /**
+ * Save provider-supplied licence details for a resource the current user can edit.
+ *
+ * @param int $resource Newly imported resource reference.
+ * @param array $licenses Provider records describing the associated licences.
+ * @return bool Whether all licence records were saved and linked.
+ */
+function licensemanager_record_imported_licenses(int $resource, array $licenses): bool
+{
+    if ($resource <= 0 || !licensemanager_check_write($resource)
+        || !db_begin_transaction('import_resource_licenses', true)) {
+        return false;
+    }
+    try {
+        foreach ($licenses as $license) {
+            ps_query(
+                'INSERT INTO license (outbound, holder, license_usage, description, expires, created_by)
+                 VALUES (?, ?, ?, ?, ?, ?)',
+                [
+                    'i', (int) !empty($license['outbound']),
+                    's', (string) ($license['holder'] ?? ''),
+                    's', (string) ($license['license_usage'] ?? ''),
+                    's', (string) ($license['description'] ?? ''),
+                    's', ($license['expires'] ?? '') ?: null,
+                    'i', (int) $GLOBALS['userref'],
+                ]
+            );
+            if (!licensemanager_link_license((int) sql_insert_id(), $resource)) {
+                db_rollback_transaction('import_resource_licenses', true);
+                return false;
+            }
+        }
+        if (db_end_transaction('import_resource_licenses', true)) {
+            return true;
+        }
+    } catch (Throwable $exception) {
+        debug('[licensemanager] Could not record imported licences for resource #' . $resource);
+    }
+    db_rollback_transaction('import_resource_licenses', true);
+    return false;
+}
+
+/**
  * Retrieve a license record
  *
  * This function retrieves the details of a specified license record

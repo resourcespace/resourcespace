@@ -3998,3 +3998,11 @@ $lang['watched_search_view_map'] = 'வரைபடத்தில் காண�
 $lang['watched_search_edit_map'] = 'புதிய வரைபட பகுதியைத் தேர்ந்தெடுக்கவும்';
 $lang['watched_search_more'] = '+%d மேலும்';
 $lang['watched_search_unavailable_filter'] = 'கிடைக்காத வடிகட்டி';
+
+$lang['featured-hierarchy'] = 'சிறப்பு சேமிப்புகளின் அடுக்குமுறை';
+$lang['featured-hierarchy-show'] = 'சேமிப்பு அடுக்குமுறையை காட்டு';
+$lang['featured-hierarchy-hide'] = 'சேமிப்பு அடுக்குமுறையை மறை';
+$lang['featured-hierarchy-collapse'] = 'அனைத்தையும் சுருக்கவும்';
+$lang['featured-hierarchy-branch'] = '%name கிளையை மாற்றவும்';
+$lang['featured-hierarchy-empty'] = 'காட்ட சிறப்பு சேமிப்புகள் எதுவும் இல்லை.';
+$lang['featured-hierarchy-error'] = 'சேமிப்பு அடுக்குமுறையை புதுப்பிக்க முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.';

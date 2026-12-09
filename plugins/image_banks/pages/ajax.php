@@ -3,6 +3,7 @@
 use ImageBanks\ResourceSpace;
 
 use function ImageBanks\getProviders;
+use function ImageBanks\apply_import_metadata;
 use function ImageBanks\getProviderSelectInstance;
 use function ImageBanks\providersCheckedAndActive;
 use function ImageBanks\validFileSource;
@@ -17,6 +18,7 @@ if(!(checkperm("c") || checkperm("d")))
     {
     ajax_unauthorized();
     }
+enforcePostRequest(true);
 
 $original_file_url = getval("original_file_url", "");
 $image_bank_provider_id = (int) getval("image_bank_provider_id", 0, true);
@@ -42,13 +44,18 @@ if(!validFileSource($original_file_url, $provider))
 
 if($original_file_url !== "")
     {
+    $record_licenses = in_array('licensemanager', $plugins, true);
+    $import = $provider->prepareImport(getval('id', ''), $original_file_url, $record_licenses);
+    if ($import === null) {
+        ajax_send_response(400, ajax_response_fail(ajax_build_message($lang['error_generic'])));
+    }
     $file_info = $provider->getDownloadFileInfo($original_file_url);
     if (is_banned_extension($file_info->getExtension()))
         {
         ajax_send_response(
             400,
             ajax_response_fail(
-                ajax_build_message(str_replace("[filetype]",$uploaded_extension,$GLOBALS['lang']["error_upload_invalid_file"]))
+                ajax_build_message(str_replace('[filetype]', $file_info->getExtension(), $lang['error_upload_invalid_file']))
             )
         );
         }
@@ -78,10 +85,13 @@ if($original_file_url !== "")
         ajax_send_response(500, ajax_response_fail(ajax_build_message($GLOBALS['lang']["image_banks_unable_to_create_resource"])));
         }
 
-    if ($provider instanceof ResourceSpace)
+    $stream_context = $provider->getFileStreamContext();
+    if ($provider instanceof ResourceSpace || $stream_context !== null)
         {
-        // Download the file locally because if it's proxied via the remote pages/download.php it will end up being banned
+        // Stage remote download endpoints and providers with their own transfer options before normal ingestion.
+        $previous_error_mode = $GLOBALS['use_error_exception'] ?? false;
         $GLOBALS['use_error_exception'] = true;
+        $downloaded = false;
         try
             {
             $tmp_file_path = sprintf(
@@ -90,22 +100,24 @@ if($original_file_url !== "")
                 safe_file_name(pathinfo($file_info->getFilename(), PATHINFO_FILENAME)),
                 $file_info->getExtension()
             );
-            if(!copy($original_file_url, $tmp_file_path))
-                {
-                ajax_send_response(500, ajax_response_fail($build_unable_to_upload_msg($new_resource_ref)));
-                }
+            $downloaded = copy($original_file_url, $tmp_file_path, $stream_context);
             }
         catch(Throwable $t)
             {
-            debug(sprintf(
-                '[image_banks][pages/ajax.php] Failed to download remote file from "%s" to temp location "%s". Reason: %s',
-                $original_file_url,
-                $tmp_file_path,
-                $t->getMessage()
-            ));
+            debug('[image_banks] Could not stage an image bank file.');
+            }
+        finally
+            {
+            $GLOBALS['use_error_exception'] = $previous_error_mode;
+            }
+        if (!$downloaded)
+            {
+            delete_resource($new_resource_ref);
+            if (isset($tmp_file_path) && is_file($tmp_file_path)) {
+                unlink($tmp_file_path);
+            }
             ajax_send_response(500, ajax_response_fail($build_unable_to_upload_msg($new_resource_ref)));
             }
-        unset($GLOBALS['use_error_exception']);
         }
 
     // We intentionally want to extract embedded metadata from external Image Bank Provider
@@ -119,7 +131,14 @@ if($original_file_url !== "")
         ajax_send_response(500, ajax_response_fail($build_unable_to_upload_msg($new_resource_ref)));
         }
 
-    ajax_send_response(200, ajax_response_ok(['new_resource_ref' => $new_resource_ref]));
+    apply_import_metadata($new_resource_ref, $import['metadata'] ?? []);
+    $response = ['new_resource_ref' => $new_resource_ref];
+    $import_licenses = $import['licenses'] ?? [];
+    if ($record_licenses && $import_licenses !== []
+        && !licensemanager_record_imported_licenses($new_resource_ref, $import_licenses)) {
+        $response['license_warning'] = $lang['image_banks_license_record_failed'];
+    }
+    ajax_send_response(200, ajax_response_ok($response));
     }
 
 

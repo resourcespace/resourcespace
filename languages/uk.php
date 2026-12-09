@@ -3927,3 +3927,12 @@ $lang['watched_search_view_map'] = 'Переглянути на карті';
 $lang['watched_search_edit_map'] = 'Вибрати нову область на карті';
 $lang['watched_search_more'] = '+%d більше';
 $lang['watched_search_unavailable_filter'] = 'Недоступний фільтр';
+
+$lang['featured-hierarchy-error'] = 'Не вдалося оновити ієрархію колекцій. Будь ласка, спробуйте ще раз.';
+
+$lang['featured-hierarchy'] = 'Ієрархія вибраних колекцій';
+$lang['featured-hierarchy-show'] = 'Показати ієрархію колекції';
+$lang['featured-hierarchy-hide'] = 'Приховати ієрархію колекції';
+$lang['featured-hierarchy-collapse'] = 'Згорнути все';
+$lang['featured-hierarchy-branch'] = 'Перемкнути гілку для %name';
+$lang['featured-hierarchy-empty'] = 'Немає вибраних колекцій для відображення';

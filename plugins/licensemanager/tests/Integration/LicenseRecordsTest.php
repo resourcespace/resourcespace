@@ -157,3 +157,30 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
         ->and(ps_query('SELECT ref FROM license WHERE ref = ?', ['i', $ref]))->toBeEmpty()
         ->and($linked())->toBeEmpty();
 });
+
+it('creates and links provider licence details through the resource edit permission', function () use (&$fixtures): void {
+    require_once dirname(__DIR__, 2) . '/include/license_functions.php';
+    register_plugin_language('licensemanager');
+    $resource = $fixtures->resource(1, 0);
+    $fixtures->onCleanup(static function () use ($resource): void {
+        foreach (licensemanager_get_licenses($resource) ?: [] as $license) {
+            licensemanager_delete_license((int) $license['ref']);
+        }
+    });
+    $details = [
+        'holder' => 'Example photographer',
+        'description' => 'CC BY 4.0 https://creativecommons.org/licenses/by/4.0/',
+    ];
+    expect(licensemanager_record_imported_licenses($resource, [$details]))->toBeTrue();
+    expect(licensemanager_get_licenses($resource))->toHaveCount(1)
+        ->and(licensemanager_get_licenses($resource)[0])->toMatchArray($details + ['outbound' => 0]);
+
+    $previous = $GLOBALS['userpermissions'];
+    $GLOBALS['userpermissions'] = ['s', 'f*'];
+    try {
+        expect(licensemanager_record_imported_licenses($resource, [$details]))->toBeFalse();
+    } finally {
+        $GLOBALS['userpermissions'] = $previous;
+    }
+    expect(licensemanager_get_licenses($resource))->toHaveCount(1);
+});

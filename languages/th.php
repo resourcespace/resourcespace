@@ -3920,3 +3920,11 @@ $lang['watched_search_view_map'] = 'ดูบนแผนที่';
 $lang['watched_search_edit_map'] = 'เลือกพื้นที่แผนที่ใหม่';
 $lang['watched_search_more'] = '+%d เพิ่มเติม';
 $lang['watched_search_unavailable_filter'] = 'ตัวกรองไม่พร้อมใช้งาน';
+
+$lang['featured-hierarchy'] = 'ลำดับชั้นของคอลเลกชันที่แนะนำ';
+$lang['featured-hierarchy-show'] = 'แสดงลำดับชั้นของคอลเลกชัน';
+$lang['featured-hierarchy-hide'] = 'ซ่อนลำดับชั้นของคอลเลกชัน';
+$lang['featured-hierarchy-collapse'] = 'ย่อทั้งหมด';
+$lang['featured-hierarchy-branch'] = 'สลับสาขาสำหรับ %name';
+$lang['featured-hierarchy-empty'] = 'ไม่มีคอลเลกชันที่แนะนำให้แสดง';
+$lang['featured-hierarchy-error'] = 'ไม่สามารถอัปเดตลำดับชั้นของคอลเลกชันได้ กรุณาลองใหม่อีกครั้ง';

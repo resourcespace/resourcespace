@@ -3938,3 +3938,11 @@ $lang['watched_search_view_map'] = 'نقشے پر دیکھیں';
 $lang['watched_search_edit_map'] = 'نقشے کا نیا علاقہ منتخب کریں';
 $lang['watched_search_more'] = '+%d مزید';
 $lang['watched_search_unavailable_filter'] = 'دستیاب نہیں فلٹر';
+
+$lang['featured-hierarchy'] = 'نمایاں مجموعوں کی ترتیب';
+$lang['featured-hierarchy-show'] = 'مجموعہ کی ترتیب دکھائیں';
+$lang['featured-hierarchy-hide'] = 'مجموعہ کی ترتیب چھپائیں';
+$lang['featured-hierarchy-collapse'] = 'تمام کو بند کریں';
+$lang['featured-hierarchy-branch'] = '%name کے لیے شاخ کو ٹوگل کریں';
+$lang['featured-hierarchy-empty'] = 'دکھانے کے لیے کوئی نمایاں مجموعے نہیں ہیں۔';
+$lang['featured-hierarchy-error'] = 'مجموعہ کی ترتیب کو اپ ڈیٹ نہیں کیا جا سکا۔ براہ کرم دوبارہ کوشش کریں۔';

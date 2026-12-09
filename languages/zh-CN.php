@@ -4011,3 +4011,11 @@ $lang['watched_search_view_map'] = '在地图上查看';
 $lang['watched_search_edit_map'] = '选择新的地图区域';
 $lang['watched_search_more'] = '+%d 个更多';
 $lang['watched_search_unavailable_filter'] = '不可用的筛选器';
+
+$lang['featured-hierarchy'] = '精选收藏夹层级';
+$lang['featured-hierarchy-show'] = '显示收藏夹层级';
+$lang['featured-hierarchy-hide'] = '隐藏收藏夹层级';
+$lang['featured-hierarchy-collapse'] = '全部折叠';
+$lang['featured-hierarchy-branch'] = '切换 %name 分支';
+$lang['featured-hierarchy-empty'] = '没有可显示的精选收藏夹。';
+$lang['featured-hierarchy-error'] = '无法更新收藏夹层级。请重试。';

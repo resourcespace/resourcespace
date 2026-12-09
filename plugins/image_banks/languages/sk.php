@@ -41,3 +41,16 @@ $lang["page-title_image_banks_search"] = 'Hľadať';
 $lang["page-title_image_banks_setup"] = 'Nastavenie pluginu pre obrazové banky';
 $lang["page-title_image_banks_shutterstock_license"] = 'Zobraziť obrázok Shutterstock';
 $lang["page-title_image_banks_view"] = 'Zobraziť zdroj';
+
+$lang['image_banks_attribution'] = 'Fotografia od %AUTHOR na %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash vyžaduje platný prístupový kľúč na strane servera.';
+$lang['image_banks_unsplash_unavailable'] = 'Vyhľadávanie Unsplash momentálne nie je k dispozícii.';
+$lang['image_banks_unsplash_key'] = 'Prístupový kľúč aplikácie Unsplash';
+$lang['image_banks_unsplash_setup'] = 'Zadajte prístupový kľúč a potom vyberte Unsplash vyššie. Pole nechajte prázdne, ak chcete zachovať uložený kľúč. Otvorte výsledok na Unsplash, aby ste ho stiahli.';
+$lang['image_banks_openverse_unavailable'] = 'Vyhľadávanie Openverse momentálne nie je k dispozícii.';
+$lang['image_banks_openverse_source'] = 'Zdroj Openverse';
+$lang['image_banks_openverse_all_sources'] = 'Všetky zdroje';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (podporuje import)';
+$lang['image_banks_import_resource'] = 'Importovať';
+$lang['image_banks_openverse_setup'] = 'Vyberte vyššie Openverse na vyhľadávanie obrázkov s otvorenou licenciou. Podporované fotografie z Wikimedia Commons je možné importovať. Ostatné výsledky sa otvárajú v Openverse.';
+$lang['image_banks_license_record_failed'] = 'Zdroj bol vytvorený, ale jeho licencia nemohla byť zaznamenaná.';

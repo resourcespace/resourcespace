@@ -3992,3 +3992,11 @@ $lang['watched_search_view_map'] = 'Lihat di peta';
 $lang['watched_search_edit_map'] = 'Pilih area peta baru';
 $lang['watched_search_more'] = '+%d lagi';
 $lang['watched_search_unavailable_filter'] = 'Filter tidak tersedia';
+
+$lang['featured-hierarchy'] = 'Hierarki Koleksi Unggulan';
+$lang['featured-hierarchy-show'] = 'Tampilkan hierarki koleksi';
+$lang['featured-hierarchy-hide'] = 'Sembunyikan hierarki koleksi';
+$lang['featured-hierarchy-collapse'] = 'Ciutkan semua';
+$lang['featured-hierarchy-branch'] = 'Alihkan cabang untuk %name';
+$lang['featured-hierarchy-empty'] = 'Tidak ada koleksi unggulan untuk ditampilkan.';
+$lang['featured-hierarchy-error'] = 'Hierarki koleksi tidak dapat diperbarui. Silakan coba lagi.';

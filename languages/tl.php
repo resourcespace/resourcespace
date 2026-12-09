@@ -3926,3 +3926,11 @@ $lang['watched_search_view_map'] = 'Tingnan sa mapa';
 $lang['watched_search_edit_map'] = 'Pumili ng bagong lugar sa mapa';
 $lang['watched_search_more'] = '+%d pa';
 $lang['watched_search_unavailable_filter'] = 'Hindi magagamit na filter';
+
+$lang['featured-hierarchy'] = 'Hierarkiya ng Tampok na Mga Koleksyon';
+$lang['featured-hierarchy-show'] = 'Ipakita ang hierarkiya ng koleksyon';
+$lang['featured-hierarchy-hide'] = 'Itago ang hierarkiya ng koleksyon';
+$lang['featured-hierarchy-collapse'] = 'I-collapse lahat';
+$lang['featured-hierarchy-branch'] = 'I-toggle ang sangay para sa %name';
+$lang['featured-hierarchy-empty'] = 'Walang tampok na mga koleksyon na ipapakita.';
+$lang['featured-hierarchy-error'] = 'Hindi ma-update ang hierarkiya ng koleksyon. Pakisubukang muli.';

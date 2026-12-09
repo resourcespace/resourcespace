@@ -4003,3 +4003,11 @@ $lang['watched_search_view_map'] = 'Auf Karte anzeigen';
 $lang['watched_search_edit_map'] = 'Neuen Kartenbereich auswählen';
 $lang['watched_search_more'] = '+%d mehr';
 $lang['watched_search_unavailable_filter'] = 'Nicht verfügbarer Filter';
+
+$lang['featured-hierarchy'] = 'Hierarchie der vorgestellten Kollektionen';
+$lang['featured-hierarchy-show'] = 'Kollektion-Hierarchie anzeigen';
+$lang['featured-hierarchy-hide'] = 'Kollektion-Hierarchie ausblenden';
+$lang['featured-hierarchy-collapse'] = 'Alle einklappen';
+$lang['featured-hierarchy-branch'] = 'Zweig für %name umschalten';
+$lang['featured-hierarchy-empty'] = 'Es sind keine vorgestellten Kollektionen vorhanden.';
+$lang['featured-hierarchy-error'] = 'Die Kollektion-Hierarchie konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.';

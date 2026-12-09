@@ -50,8 +50,16 @@ $page_def = array_merge(
 );
 
 // Render setup page ritual
+if ((getval('save', '') !== '' || getval('submit', '') !== '') && enforcePostRequest(false)) {
+    $submitted_unsplash_key = trim(getval('unsplash_access_key', ''));
+    $_POST['unsplash_access_key'] = $submitted_unsplash_key === ''
+        ? ($unsplash_access_key ?? '')
+        : rsEncrypt($submitted_unsplash_key, 'unsplash_access_key');
+    unset($submitted_unsplash_key);
+}
 config_gen_setup_post($page_def, $plugin_name);
 include '../../../include/header.php';
+$unsplash_access_key = '';
 config_gen_setup_html(
     $page_def,
     $plugin_name,

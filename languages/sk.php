@@ -4018,3 +4018,11 @@ $lang['watched_search_view_map'] = 'Zobraziť na mape';
 $lang['watched_search_edit_map'] = 'Vybrať novú oblasť mapy';
 $lang['watched_search_more'] = '+%d viac';
 $lang['watched_search_unavailable_filter'] = 'Nedostupný filter';
+
+$lang['featured-hierarchy'] = 'Hierarchia odporúčaných zbierok';
+$lang['featured-hierarchy-show'] = 'Zobraziť hierarchiu zbierok';
+$lang['featured-hierarchy-hide'] = 'Skryť hierarchiu zbierok';
+$lang['featured-hierarchy-collapse'] = 'Zbaliť všetko';
+$lang['featured-hierarchy-branch'] = 'Prepínať vetvu pre %name';
+$lang['featured-hierarchy-empty'] = 'Nie sú k dispozícii žiadne odporúčané zbierky na zobrazenie.';
+$lang['featured-hierarchy-error'] = 'Nepodarilo sa aktualizovať hierarchiu zbierky. Skúste to prosím znova.';

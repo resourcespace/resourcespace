@@ -40,3 +40,17 @@ $lang['page-title_image_banks_shutterstock_license'] = 'Shutterstock රූප�
 $lang['page-title_image_banks_view'] = 'සම්පත බලන්න';
 $lang['plugin-image_banks-title'] = 'Image Banks';
 $lang['plugin-image_banks-desc'] = 'ResourceSpace තුළින් නිදහස්/වාණිජ රූප පුස්තකාල සෙවීම.';
+
+$lang['image_banks_unsplash_setup'] = 'ප්‍රවේශ යතුර ඇතුළත් කර, ඉහත Unsplash තෝරන්න. සුරක්ෂිත යතුර තබා ගැනීමට ක්ෂේත්‍රය හිස්ව තබන්න. බාගත කිරීමට Unsplash හි ප්‍රතිඵලයක් විවෘත කරන්න.';
+$lang['image_banks_openverse_unavailable'] = 'Openverse සෙවීම දැනට ලබා ගත නොහැක.';
+$lang['image_banks_openverse_source'] = 'Openverse මූලාශ්‍රය';
+$lang['image_banks_openverse_all_sources'] = 'සියලු මූලාශ්‍ර';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (ආයාතය සහාය දක්වයි)';
+$lang['image_banks_import_resource'] = 'ආයාත කරන්න';
+$lang['image_banks_openverse_setup'] = 'විවෘත බලපත්‍ර යටතේ ඇති රූප සෙවීමට ඉහත Openverse තෝරන්න. Wikimedia Commons හි සහාය දක්වන ඡායාරූප ආයාත කළ හැක. අනෙකුත් ප්‍රතිඵල Openverse හි විවෘත වේ.';
+$lang['image_banks_license_record_failed'] = 'සම්පත නිර්මාණය විය, නමුත් එහි බලපත්‍රය සටහන් කළ නොහැකි විය.';
+
+$lang['image_banks_attribution'] = '%SOURCE හි %AUTHOR විසින් ගත් ඡායාරූපය';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash සඳහා වලංගු සේවාදායක පාර්ශ්ව ප්‍රවේශ යතුරක් අවශ්‍ය වේ.';
+$lang['image_banks_unsplash_unavailable'] = 'Unsplash සෙවීම මේ වන විට ලබා ගත නොහැක.';
+$lang['image_banks_unsplash_key'] = 'Unsplash යෙදුම් ප්‍රවේශ යතුර';

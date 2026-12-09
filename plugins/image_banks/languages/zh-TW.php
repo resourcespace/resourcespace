@@ -42,3 +42,16 @@ $lang["page-title_image_banks_view"] = '查看資源';
 
 $lang['plugin-image_banks-title'] = '圖片庫';
 $lang['plugin-image_banks-desc'] = '在 ResourceSpace 內搜尋免費／商業圖片庫。';
+
+$lang['image_banks_attribution'] = '照片由 %AUTHOR 提供，來源於 %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash 需要有效的伺服器端存取金鑰。';
+$lang['image_banks_unsplash_unavailable'] = 'Unsplash 搜尋目前無法使用。';
+$lang['image_banks_unsplash_key'] = 'Unsplash 應用程式存取金鑰';
+$lang['image_banks_unsplash_setup'] = '輸入存取金鑰，然後在上方選擇 Unsplash。留空此欄以保留已儲存的金鑰。於 Unsplash 開啟結果以下載。';
+$lang['image_banks_openverse_unavailable'] = 'Openverse 搜尋目前無法使用。';
+$lang['image_banks_openverse_source'] = 'Openverse 來源';
+$lang['image_banks_openverse_all_sources'] = '所有來源';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons（支援匯入）';
+$lang['image_banks_import_resource'] = '匯入';
+$lang['image_banks_openverse_setup'] = '在上方選擇 Openverse 以搜尋開放授權圖片。支援匯入 Wikimedia Commons 的照片。其他結果將在 Openverse 開啟。';
+$lang['image_banks_license_record_failed'] = '資源已建立，但其授權無法記錄。';

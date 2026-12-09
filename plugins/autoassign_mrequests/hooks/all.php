@@ -1,331 +1,157 @@
 <?php
 
-include_once __DIR__ . '/../include/autoassign_general.php';
+require_once __DIR__ . '/../include/autoassign_general.php';
 
-function HookAutoassign_mrequestsAllAutoassign_individual_requests($user_ref, $collection_ref, $message, $manage_collection_request)
-{
-    global $manage_request_admin, $assigned_to_user, $notify_manage_request_admin, $request_query;
+/**
+ * Prepare metadata routing for a single-resource request and clear routing state from any previous request.
+ *
+ * @param int $user_ref Requester reference.
+ * @param int $collection_ref Request collection.
+ * @param ResourceSpaceUserNotification $message Request details.
+ * @param bool $collection_request Whether this is a collection request.
+ * @return void
+ */
+function HookAutoassign_mrequestsAllAutoassign_individual_requests(
+    $user_ref,
+    $collection_ref,
+    $message,
+    $collection_request
+) {
+    global $autoassign_request_routes, $manage_request_admin;
 
-    // Do not process this any further as this only handles individual resource requests
-    if ($manage_collection_request) {
-        return true;
-    }
-
-    $resources              = get_collection_resources($collection_ref);
-    $resource_data          = get_resource_field_data($resources[0], false, true, null, false, false, false, false); // in this case it should only have one resource
-    $mapped_fields          = get_mapped_fields();
-    $assigned_administrator = 0;
-    $resource_nodes         = get_resource_nodes($resources[0]);
-
-    // Process each non node based metadata field value pair for the resource being requested, looking for an assignee
-    foreach ($resource_data as $r_data) {
-        // Is the metadata field the subject of a mapping
-        if (in_array($r_data['ref'], $mapped_fields)) {
-            // Return the assignee for the mapping if one exists for the field value pair
-            get_mapped_user_by_field($r_data['ref'], $r_data['value']) != 0 ? $assigned_administrator = get_mapped_user_by_field($r_data['ref'], $r_data['value']) : 0;
-            // If an assignee was found then terminate loop otherwise move on to next field value pair
-            if ($assigned_administrator !== 0) {
-                break;
-            }
+    $autoassign_request_routes = [];
+    if (!$collection_request) {
+        $routes = autoassign_request_routes(get_collection_resources($collection_ref));
+        if (array_diff(array_keys($routes), ['']) !== []) {
+            $autoassign_request_routes = $routes;
+            $manage_request_admin = [];
         }
     }
+}
 
-    $node_fields_list = array();
-    $current_node = array();
+/**
+ * Prepare metadata routing for a collection request.
+ *
+ * @param int $user_ref Requester reference.
+ * @param array $collection_data Request collection.
+ * @param ResourceSpaceUserNotification $message Request details.
+ * @param bool $collection_request Whether this is a collection request.
+ * @return void
+ */
+function HookAutoassign_mrequestsAllAutoassign_collection_requests(
+    $user_ref,
+    $collection_data,
+    $message,
+    $collection_request
+) {
+    global $autoassign_request_routes, $manage_request_admin;
 
-    foreach ($resource_nodes as $node) {
-        get_node($node, $current_node);
-        array_push($node_fields_list, $current_node);
-    }
-
-    // Process each node based metadata field value pair for the resource being requested, looking for an assignee
-    foreach ($node_fields_list as $r_node) {
-        // Is the metadata field the subject of a mapping
-        if (in_array($r_node['resource_type_field'], $mapped_fields)) {
-            // Return the assignee for the mapping if one exists for the field value pair
-            get_mapped_user_by_field($r_node['resource_type_field'], $r_node['name']) != 0 ? $assigned_administrator = get_mapped_user_by_field($r_node['resource_type_field'], $r_node['name']) : 0;
-            // If an assignee was found then terminate loop otherwise move on to next field value pair
-            if ($assigned_administrator !== 0) {
-                break;
-            }
+    if ($collection_request) {
+        $routes = autoassign_request_routes(get_collection_resources($collection_data['ref']));
+        if (array_diff(array_keys($routes), ['']) !== []) {
+            $autoassign_request_routes = $routes;
+            $manage_request_admin = [];
         }
     }
+}
 
-    if ($assigned_administrator === 0) {
+/**
+ * Create the routed requests and send notifications. Let core handle requests with no matching mapping.
+ *
+ * @param bool $individual Whether a single resource was requested.
+ * @param int $collection Request collection.
+ * @param PreparedStatementQuery $query Default request creation query.
+ * @param ResourceSpaceUserNotification $message Request details.
+ * @param array $templatevars Email variables.
+ * @param array|null $assignee Core assignee, if one was selected.
+ * @param string $admin_template Standard administrator email template.
+ * @param string $user_template Requester email template.
+ * @return bool Whether the plugin handled the request.
+ */
+function HookAutoassign_mrequestsAllBypass_end_managed_collection_request(
+    $individual,
+    $collection,
+    $query,
+    $message,
+    $templatevars,
+    $assignee,
+    $admin_template,
+    $user_template
+) {
+    global $autoassign_request_routes, $userref, $lang;
+
+    if (empty($autoassign_request_routes)) {
         return false;
     }
-
-    $request_query = new PreparedStatementQuery();
-    $request_query->sql = "INSERT INTO request(user, collection, created, request_mode, `status`, comments, assigned_to)
-                                  VALUES (?, ?, NOW(), 1, 0, ?, ?)";
-    $request_query->parameters = array("i",$user_ref, "i",$collection_ref, "s",$message->get_text(), "i",$assigned_administrator);
-
-    $assigned_to_user = get_user($assigned_administrator);
-    if (!$assigned_to_user) {
-        return false;
+    $routes = $autoassign_request_routes;
+    $autoassign_request_routes = [];
+    $created = [];
+    foreach ($routes as $key => $resources) {
+        $recipients = $key === '' ? [] : array_map('intval', explode(',', (string) $key));
+        $target = $collection;
+        if (count($routes) > 1) {
+            $target = create_collection(
+                $userref,
+                $lang['request'] . ' ' . date('ymdHis'),
+                0,
+                0,
+                0,
+                false,
+                ['type' => COLLECTION_TYPE_REQUEST]
+            );
+            foreach ($resources as $resource) {
+                add_resource_to_collection($resource, $target, true);
+            }
+        }
+        $request = autoassign_create_request($userref, $target, $message->get_text(), $recipients);
+        foreach ($recipients as $recipient) {
+            add_collection($recipient, $target);
+        }
+        $created[$request] = $recipients;
     }
-
-    $notify_manage_request_admin = true;
-
-    // If we've got this far, make sure auto assigning managed requests based on resource types won't overwrite this
-    $manage_request_admin = array();  // Initialise the global array instead of attempting to unset it which does not work
-
+    autoassign_notify_requests($created, $userref, $collection, $message, $templatevars, $user_template);
     return true;
 }
 
-function HookAutoassign_mrequestsAllAutoassign_collection_requests($user_ref, $collection_data, $message, $manage_collection_request)
+/**
+ * Add plugin-managed co-assignees to the core request-assignee predicate.
+ *
+ * @param int $user Request manager reference.
+ * @return PreparedStatementQuery Predicate in the context of request alias r.
+ */
+function HookAutoassign_mrequestsAllRequest_additional_assignment(int $user): PreparedStatementQuery
 {
-    global $manage_request_admin, $assigned_to_user, $baseurl, $applicationname,
-           $request_query, $notify_manage_request_admin, $username, $user_mail_template;
-
-    // Do not process this any further as this should only handle collection requests
-    if (!$manage_collection_request) {
-        return false;
-    }
-
-    $resources                             = get_collection_resources($collection_data['ref']);
-    $mapped_fields                         = get_mapped_fields();
-    $collection_resources_by_assigned_user = array();
-    $collections                           = array();
-
-    // Build the collections map between assigned user and resources the collection should contain
-    foreach ($resources as $resource) {
-        // Don't use permissions as requesting user may not have access to field
-        $resource_data          = get_resource_field_data($resource, false, false, null, false, false, false, false);
-        $assigned_administrator = 0;
-        $resource_not_assigned  = true;
-
-        foreach ($resource_data as $r_data) {
-            if (in_array($r_data['ref'], $mapped_fields)) {
-                $assigned_administrator = get_mapped_user_by_field($r_data['ref'], $r_data['value']);
-
-                if ($assigned_administrator === 0) {
-                    debug("autoassign_mrequests: Assigning resource " . $resource . " to unmanaged");
-                    $collection_resources_by_assigned_user['not_managed'][] = $resource;
-                } else {
-                    debug("autoassign_mrequests: Assigning resource " . $resource . " to " . $assigned_administrator);
-                    $collection_resources_by_assigned_user[$assigned_administrator][] = $resource;
-                }
-
-                $resource_not_assigned = false;
-                break;
-            }
-        }
-
-        if ($resource_not_assigned && !isset($manage_request_admin)) {
-            $collection_resources_by_assigned_user['not_managed'][] = $resource;
-        }
-    }
-
-    // Create collections based on who is supposed to handle the request
-    foreach ($collection_resources_by_assigned_user as $assigned_user_id => $collection_resources) {
-        if ($assigned_user_id === 'not_managed') {
-            $collections['not_managed'] = create_collection($user_ref, $collection_data['name'] . ' request for unmanaged resources');
-            foreach ($collection_resources as $collection_resource_id) {
-                add_resource_to_collection($collection_resource_id, $collections['not_managed']);
-            }
-            continue;
-        }
-
-        $user = get_user($assigned_user_id);
-        $collections[$assigned_user_id] = create_collection($user_ref, $collection_data['name'] . ' request - managed by ' . $user['email']);
-        foreach ($collection_resources as $collection_resource_id) {
-            add_resource_to_collection($collection_resource_id, $collections[$assigned_user_id]);
-        }
-
-        // Attach assigned admin to this collection
-        add_collection($assigned_user_id, $collections[$assigned_user_id]);
-    }
-
-    if (!empty($collections)) {
-        foreach ($collections as $assigned_to => $collection_id) {
-            $request_query = new PreparedStatementQuery();
-            $request_query->sql = "INSERT INTO request(user, collection, created, request_mode, `status`, comments, assigned_to)
-                                    VALUES (?, ?, NOW(), 1, 0, ?, ?)";
-            $request_query->parameters = array("i",$user_ref, "i",$collection_id, "s",$message->get_text(), "i",$assigned_to);
-            if ($assigned_to === 'not_managed') {
-                if (is_array($assigned_to_user) && isset($assigned_to_user["ref"])) {
-                    $assigned_to = [$assigned_to_user["ref"]];
-                    debug("autoassign_mrequests: Send collection " . $collection_id . " to " . $assigned_to_user["ref"]);
-                } else {
-                    // No valid user assigned by $manage_request_admin
-                    $assigned_to = get_notification_users("RESOURCE_ACCESS");
-                    $request_query->sql = "INSERT INTO request(user, collection, created, request_mode, `status`, comments)
-                    VALUES (?, ?, NOW(), 1, 0, ?)";
-                    $request_query->parameters = array("i",$user_ref, "i",$collection_id, "s",$message->get_text());
-                    debug("autoassign_mrequests: Send collection " . $collection_id . " to default notify admins");
-                }
-            } else {
-                // Change assigned user into an array
-                $assigned_to = [$assigned_to];
-            }
-
-            ps_query($request_query->sql, $request_query->parameters);
-            $request = sql_insert_id();
-            $eventdata = [
-                "type"  => MANAGED_REQUEST,
-                "ref"   => $request,
-                ];
-
-            // Send message for this request
-            $request_url = $baseurl . "/?q=" . $request;
-            $templatevars['request_id']    = $request;
-            $templatevars['requesturl']    = $request_url;
-            $templatevars['requestreason'] = $message->get_text();
-            $adminmessage = new ResourceSpaceUserNotification();
-            $adminmessage->set_subject($applicationname . ": ");
-            $adminmessage->append_subject("lang_requestassignedtoyou");
-            $adminmessage->set_text("lang_requestassignedtoyoumail");
-            $adminmessage->append_text("<br/><br/>");
-            $adminmessage->append_text("lang_username");
-            $adminmessage->append_text(": " . $username . "<br/>");
-            // Add core message text (reason, custom fields etc.)
-            $adminmessage->append_text_multi($message->get_text(true));
-            $adminmessage->url = $request_url;
-            $adminmessage->eventdata = $eventdata;
-            $adminmessage->templatevars = $templatevars;
-            $adminmessage->eventdata = $eventdata;
-            send_user_notification($assigned_to, $adminmessage);
-        }
-
-        $collection_url = $baseurl . "/?c=" . $collection_data['ref'];
-        $usermessage = new ResourceSpaceUserNotification();
-        $usermessage->set_subject($applicationname . ": ");
-        $usermessage->append_subject("lang_requestsent");
-        $usermessage->set_text("lang_requestsenttext");
-        $usermessage->append_text("<br/><br/>");
-        $usermessage->append_text_multi($message->get_text(true));
-        $usermessage->append_text("<br/><br/>");
-        $usermessage->append_text("lang_clicktoviewresource");
-        $usermessage->url = $collection_url;
-        $templatevars['requesturl'] = $collection_url;
-        $usermessage->template = $user_mail_template;
-        $usermessage->templatevars = $templatevars;
-        send_user_notification([$user_ref], $usermessage);
-        $notify_manage_request_admin = false;
-    }
-
-    // If we've got this far, disable features which may conflict
-    $manage_request_admin = array();
-    $GLOBALS['owner_field'] = 0;
-
-    return true;
+    return new PreparedStatementQuery(
+        'EXISTS (SELECT 1 FROM autoassign_request_recipient a WHERE a.request = r.ref AND a.user = ?)',
+        ['i', $user]
+    );
 }
 
-function HookAutoassign_mrequestsAllBypass_end_managed_collection_request($manage_individual_requests, $collection_id, $request_query, $message, $templatevars, $assigned_to_user, $admin_mail_template, $user_mail_template)
+/**
+ * Clear co-assignees when a request is manually reassigned or deleted.
+ *
+ * @param int $request Request reference.
+ * @return void
+ */
+function HookAutoassign_mrequestsAllRequest_assignment_reset(int $request): void
 {
-    global $applicationname, $baseurl, $email_from, $resource_type_request_emails_and_email_notify, $lang, $username, $userref, $notify_manage_request_admin, $resource_type_request_emails;
-
-    // Collection level requests have already been created and e-mails sent so skip this step
-    if (!$manage_individual_requests) {
-        // Because we are bypassing the end of managed_collection_request function we need to return true
-        return true;
-    }
-
-    // If we don't have an assigned user, it probably means system is misconfigured so go ahead and run this normally via
-    // RS own logic for dealing with requests.
-    if (is_null($assigned_to_user) || !$assigned_to_user) {
-        return false;
-    }
-
-    // Create resource level request using SQL which was setup earlier in resource level hook or regular processing
-    ps_query($request_query->sql, $request_query->parameters);
-    $request = sql_insert_id();
-    $eventdata = [
-        "type"  => MANAGED_REQUEST,
-        "ref"   => $request,
-        ];
-    $request_url = $baseurl . "/?q=" . $request;
-
-    // Update message with request url specific to this collection
-    $templatevars['request_id']    = $request;
-    $templatevars['requesturl']    = $request_url;
-    $templatevars['requestreason'] = $message->get_text();
-
-    $adminmessage = new ResourceSpaceUserNotification();
-    $adminmessage->set_subject($applicationname . ": ");
-    $adminmessage->append_subject("lang_requestassignedtoyou");
-    $adminmessage->set_text("lang_requestassignedtoyoumail");
-    $adminmessage->append_text("<br/><br/>");
-    $adminmessage->append_text("lang_username");
-    $adminmessage->append_text(": " . $username . "<br/>");
-    $coremessage_arr = $message->get_text(true);
-    if (is_array($coremessage_arr) && count($coremessage_arr) > 0) {
-        foreach ($coremessage_arr as $messagepart) {
-            $adminmessage->append_text($messagepart[0], $messagepart[1], $messagepart[2]);
-        }
-    }
-    $adminmessage->url = $request_url;
-    $adminmessage->eventdata = $eventdata;
-    $adminmessage->templatevars = $templatevars;
-
-    // Attach assigned admin to this collection
-    add_collection($assigned_to_user['ref'], $collection_id);
-    if ($notify_manage_request_admin) {
-        send_user_notification([$assigned_to_user['ref']], $adminmessage);
-        $notification_sent = true;
-    }
-
-    $notify_users = [];
-    $notify_emails = [];
-    # Check if alternative request email notification address is set, only valid if collection contains resources of the same type
-    if (isset($resource_type_request_emails)) {
-        $parameters = array("i",$collection_id);
-        $requestrestypes = ps_array("SELECT r.resource_type AS value FROM collection_resource cr LEFT JOIN resource r ON cr.resource=r.ref WHERE cr.collection = ?", $parameters);
-        $requestrestypes = array_unique($requestrestypes);
-        if (count($requestrestypes) == 1 && isset($resource_type_request_emails[$requestrestypes[0]])) {
-            // Is this a system user? If so we can send a notification instead of an email
-            $emailusers = get_user_by_email($resource_type_request_emails[$requestrestypes[0]]);
-            if (is_array($emailusers) && count($emailusers) > 0) {
-                $notify_users = array_merge($notify_users, $emailusers);
-            } else {
-                $notify_emails[] = $resource_type_request_emails[$requestrestypes[0]];
-            }
-        }
-    }
-
-    if (!$notification_sent && (!isset($resource_type_request_emails) || $resource_type_request_emails_and_email_notify)) {
-        $admin_notify_users = get_notification_users("RESOURCE_ACCESS");
-        $notify_users = array_merge($notify_users, $admin_notify_users);
-
-        # Send the e-mails and/or notification messages
-        $adminmessage = new ResourceSpaceUserNotification();
-        $adminmessage->set_subject($applicationname . ": ");
-        $adminmessage->append_subject("lang_requestcollection");
-        $adminmessage->append_subject(" - " . $collection_id);
-        $adminmessage->template = $admin_mail_template;
-        $adminmessage->templatevars = $templatevars;
-        foreach ($notify_emails as $notify_email) {
-            // These are not system users so emails must be sent
-            send_mail($notify_email, $applicationname . ": " . $lang["requestcollection"] . " - $collection_id", $adminmessage->get_text(), $email_from, $email_from, $admin_mail_template, $templatevars);
-        }
-        send_user_notification($notify_users, $adminmessage);
-    }
-
-    $collection_url = $baseurl . "/?c=" . $collection_id;
-    $usermessage = new ResourceSpaceUserNotification();
-    $usermessage->set_subject($applicationname . ": ");
-    $usermessage->append_subject("lang_requestsent");
-    $usermessage->set_text("lang_requestsenttext");
-    $usermessage->append_text("<br/><br/>");
-    $usermessage->append_text_multi($message->get_text(true));
-    $usermessage->append_text("<br/><br/>");
-    $usermessage->append_text("lang_viewrequesturl");
-    $usermessage->url = $collection_url;
-    $templatevars['requesturl'] = $collection_url;
-    $usermessage->template = $user_mail_template;
-    $usermessage->templatevars = $templatevars;
-    send_user_notification([$userref], $usermessage);
-    return true;
+    ps_query('DELETE FROM autoassign_request_recipient WHERE request = ?', ['i', $request]);
 }
 
+/** @return array Plugin tables included in exports. */
 function HookAutoassign_mrequestsAllExport_add_tables()
 {
-    return array("assign_request_map" => array());
+    return ['assign_request_map' => [], 'autoassign_request_recipient' => []];
 }
 
+/**
+ * Remove direct legacy mappings and pending request assignments for a deleted user.
+ *
+ * @param int $ref User reference.
+ * @return void
+ */
 function HookAutoassign_mrequestsAllOn_delete_user($ref)
 {
-    # The user has been deleted so any mappings for them also need to be removed.
-    ps_query("DELETE FROM assign_request_map WHERE `user_id` = ?", array("i", $ref));
+    ps_query('DELETE FROM assign_request_map WHERE user_id = ? AND user_ids IS NULL', ['i', $ref]);
+    ps_query('DELETE FROM autoassign_request_recipient WHERE user = ?', ['i', $ref]);
 }

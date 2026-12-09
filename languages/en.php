@@ -4341,3 +4341,11 @@ $lang['core_feature_document_type'] = 'Resource type for embedding images and do
 $lang['core_feature_media_type'] = 'Resource type for embedding audio and video';
 
 $lang['core_feature_all_supported_types'] = 'All resource types with a supported file format';
+
+$lang['featured-hierarchy'] = 'Featured Collections hierarchy';
+$lang['featured-hierarchy-show'] = 'Show collection hierarchy';
+$lang['featured-hierarchy-hide'] = 'Hide collection hierarchy';
+$lang['featured-hierarchy-collapse'] = 'Collapse all';
+$lang['featured-hierarchy-branch'] = 'Toggle branch for %name';
+$lang['featured-hierarchy-empty'] = 'There are no featured collections to display.';
+$lang['featured-hierarchy-error'] = 'The collection hierarchy could not be updated. Please try again.';

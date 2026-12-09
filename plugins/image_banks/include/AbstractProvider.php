@@ -180,6 +180,34 @@ abstract class Provider
         return $this->download_endpoint;
         }
 
+    /**
+     * Return the page size supported by this provider for the requested size.
+     * @param int $per_page Requested number of results.
+     * @return int Effective number of results per page.
+     */
+    public function getSearchPageSize(int $per_page): int
+    {
+        return max(1, $per_page);
+    }
+
+    /**
+     * Validate a provider import and return available catalogue metadata and licences.
+     * @param string $id Provider record identifier.
+     * @param string $file Validated provider file URL.
+     * @param bool $record_licenses Whether License Manager is active.
+     * @return array{metadata?: array, licenses?: array}|null Import details, or null if the file cannot be imported.
+     */
+    public function prepareImport(string $id, string $file, bool $record_licenses): ?array
+    {
+        return [];
+    }
+
+    /** @return resource|null Optional HTTP context when transferring provider files. */
+    public function getFileStreamContext()
+    {
+        return null;
+    }
+
     /** Determine if the Provider should show the view page when clicking on the search result preview image */
     public function allowViewPage(): bool
         {

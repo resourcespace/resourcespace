@@ -42,3 +42,16 @@ $lang["page-title_image_banks_view"] = 'مشاهده منبع';
 
 $lang['plugin-image_banks-title'] = 'بانک‌های تصویر';
 $lang['plugin-image_banks-desc'] = 'جستجوی کتابخانه‌های تصاویر رایگان/تجاری از داخل ResourceSpace.';
+
+$lang['image_banks_attribution'] = 'عکس توسط %AUTHOR در %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash نیاز به کلید دسترسی معتبر سمت سرور دارد.';
+$lang['image_banks_unsplash_unavailable'] = 'جستجوی Unsplash در حال حاضر در دسترس نیست.';
+$lang['image_banks_unsplash_key'] = 'کلید دسترسی برنامه Unsplash';
+$lang['image_banks_unsplash_setup'] = 'کلید دسترسی را وارد کنید، سپس Unsplash را در بالا انتخاب کنید. برای حفظ کلید ذخیره شده، این فیلد را خالی بگذارید. برای دانلود، یک نتیجه را در Unsplash باز کنید.';
+$lang['image_banks_openverse_unavailable'] = 'جستجوی Openverse در حال حاضر در دسترس نیست.';
+$lang['image_banks_openverse_source'] = 'منبع Openverse';
+$lang['image_banks_openverse_all_sources'] = 'تمام منابع';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (پشتیبانی از وارد کردن)';
+$lang['image_banks_import_resource'] = 'وارد کردن';
+$lang['image_banks_openverse_setup'] = 'برای جستجوی تصاویر دارای مجوز باز، Openverse را در بالا انتخاب کنید. عکس‌های پشتیبانی شده از Wikimedia Commons قابل وارد کردن هستند. سایر نتایج در Openverse باز می‌شوند.';
+$lang['image_banks_license_record_failed'] = 'منبع ایجاد شد، اما مجوز آن قابل ثبت نبود.';

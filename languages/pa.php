@@ -3936,3 +3936,11 @@ $lang['watched_search_view_map'] = 'ਨਕਸ਼ੇ \'ਤੇ ਵੇਖੋ';
 $lang['watched_search_edit_map'] = 'ਨਵਾਂ ਨਕਸ਼ਾ ਖੇਤਰ ਚੁਣੋ';
 $lang['watched_search_more'] = '+%d ਹੋਰ';
 $lang['watched_search_unavailable_filter'] = 'ਉਪਲਬਧ ਨਹੀਂ ਫਿਲਟਰ';
+
+$lang['featured-hierarchy'] = 'ਵਿਸ਼ੇਸ਼ ਸੰਗ੍ਰਹਿ ਹਾਇਰਾਰਕੀ';
+$lang['featured-hierarchy-show'] = 'ਸੰਗ੍ਰਹਿ ਹਾਇਰਾਰਕੀ ਦਿਖਾਓ';
+$lang['featured-hierarchy-hide'] = 'ਸੰਗ੍ਰਹਿ ਹਾਇਰਾਰਕੀ ਲੁਕਾਓ';
+$lang['featured-hierarchy-collapse'] = 'ਸਭ ਨੂੰ ਸੰਗ੍ਰਹਿਤ ਕਰੋ';
+$lang['featured-hierarchy-branch'] = '%name ਲਈ ਸ਼ਾਖਾ ਟੌਗਲ ਕਰੋ';
+$lang['featured-hierarchy-empty'] = 'ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਵਿਸ਼ੇਸ਼ ਸੰਗ੍ਰਹਿ ਨਹੀਂ ਹਨ।';
+$lang['featured-hierarchy-error'] = 'ਸੰਗ੍ਰਹਿ ਹਾਇਰਾਰਕੀ ਨੂੰ ਅਪਡੇਟ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';

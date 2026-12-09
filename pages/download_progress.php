@@ -16,7 +16,6 @@ if (is_banned_extension($ext)) {
 }
 
 $alternative = getval("alternative", -1);
-$search = getval("search", "");
 $iaccept = getval("iaccept", "off");
 $usage = getval("usage", "-1");
 $usagecomment = getval("usagecomment", "");
@@ -109,7 +108,7 @@ if (!$save_as) {
         </a>
     </p>
 
-    <?php if (strpos($search, "!collection") !== false) { ?>
+    <?php if (strpos($url_parameters["search"], "!collection") !== false) { ?>
         <p>
             <a onclick="return CentralSpaceLoad(this,true);" href="<?php echo generateURL($baseurl_short . "pages/search.php", $url_parameters) ?>">
                 <?php echo LINK_CARET_BACK . escape($lang["backtoresults"]); ?>

@@ -6,6 +6,7 @@ class ProviderResult
     private $id;
     private Provider $provider;
     private string $title = "";
+    private array $attribution = [];
 
     protected $original_file_url;
     protected string $provider_url;
@@ -109,4 +110,21 @@ class ProviderResult
         {
         return $this->title;
         }
+
+    /**
+     * Set the author and provider attribution links for display with a result.
+     * @param array $attribution Author, source and optional licence names and URLs.
+     * @return self This result.
+     */
+    public function setAttribution(array $attribution): self
+    {
+        $this->attribution = $attribution;
+        return $this;
+    }
+
+    /** @return array Attribution details, or an empty array when none are provided. */
+    public function getAttribution(): array
+    {
+        return $this->attribution;
+    }
     }

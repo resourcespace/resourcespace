@@ -42,3 +42,17 @@ $lang["page-title_image_banks_view"] = 'সম্পদ দেখুন';
 
 $lang['plugin-image_banks-title'] = 'ইমেজ ব্যাংক';
 $lang['plugin-image_banks-desc'] = 'ResourceSpace-এর মধ্যে থেকে বিনামূল্যে/বাণিজ্যিক ইমেজ লাইব্রেরি অনুসন্ধান করুন।';
+
+$lang['image_banks_attribution'] = '%AUTHOR দ্বারা %SOURCE থেকে ছবি';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash একটি বৈধ সার্ভার-সাইড অ্যাক্সেস কী প্রয়োজন।';
+
+$lang['image_banks_unsplash_unavailable'] = 'Unsplash অনুসন্ধান বর্তমানে উপলব্ধ নেই।';
+$lang['image_banks_unsplash_key'] = 'Unsplash অ্যাপ্লিকেশন অ্যাক্সেস কী';
+$lang['image_banks_unsplash_setup'] = 'অ্যাক্সেস কী প্রবেশ করান, তারপর উপরে Unsplash নির্বাচন করুন। সংরক্ষিত কী রাখতে ক্ষেত্রটি খালি রাখুন। ডাউনলোড করতে Unsplash-এ একটি ফলাফল খুলুন।';
+$lang['image_banks_openverse_unavailable'] = 'Openverse অনুসন্ধান বর্তমানে উপলব্ধ নেই।';
+$lang['image_banks_openverse_source'] = 'Openverse উৎস';
+$lang['image_banks_openverse_all_sources'] = 'সমস্ত উৎস';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (আমদানি সমর্থিত)';
+$lang['image_banks_import_resource'] = 'আমদানি করুন';
+$lang['image_banks_openverse_setup'] = 'উপরে Openverse নির্বাচন করুন মুক্ত লাইসেন্সকৃত ছবি অনুসন্ধানের জন্য। Wikimedia Commons থেকে সমর্থিত ছবি আমদানি করা যেতে পারে। অন্যান্য ফলাফল Openverse-এ খুলবে।';
+$lang['image_banks_license_record_failed'] = 'রিসোর্স তৈরি হয়েছে, কিন্তু এর লাইসেন্স রেকর্ড করা যায়নি।';

@@ -41,3 +41,16 @@ $lang["page-title_image_banks_search"] = 'खोजें';
 $lang["page-title_image_banks_setup"] = 'इमेज बैंक्स प्लगइन सेटअप करें';
 $lang["page-title_image_banks_shutterstock_license"] = 'Shutterstock छवि देखें';
 $lang["page-title_image_banks_view"] = 'संसाधन देखें';
+
+$lang['image_banks_attribution'] = '%SOURCE पर %AUTHOR द्वारा फोटो';
+$lang['image_banks_unsplash_key_required'] = 'Unsplash के लिए मान्य सर्वर-साइड एक्सेस कुंजी आवश्यक है।';
+$lang['image_banks_unsplash_unavailable'] = 'Unsplash खोज वर्तमान में उपलब्ध नहीं है।';
+$lang['image_banks_unsplash_key'] = 'Unsplash एप्लिकेशन एक्सेस कुंजी';
+$lang['image_banks_unsplash_setup'] = 'एक्सेस कुंजी दर्ज करें, फिर ऊपर Unsplash चुनें। सहेजी गई कुंजी रखने के लिए फ़ील्ड खाली छोड़ दें। डाउनलोड करने के लिए Unsplash पर परिणाम खोलें।';
+$lang['image_banks_openverse_unavailable'] = 'Openverse खोज वर्तमान में उपलब्ध नहीं है।';
+$lang['image_banks_openverse_source'] = 'Openverse स्रोत';
+$lang['image_banks_openverse_all_sources'] = 'सभी स्रोत';
+$lang['image_banks_openverse_commons'] = 'Wikimedia Commons (आयात का समर्थन करता है)';
+$lang['image_banks_import_resource'] = 'आयात करें';
+$lang['image_banks_openverse_setup'] = 'खुले लाइसेंस वाली छवियों को खोजने के लिए ऊपर Openverse चुनें। Wikimedia Commons से समर्थित फ़ोटो आयात किए जा सकते हैं। अन्य परिणाम Openverse पर खुलेंगे।';
+$lang['image_banks_license_record_failed'] = 'संसाधन बनाया गया था, लेकिन इसका लाइसेंस रिकॉर्ड नहीं किया जा सका।';
