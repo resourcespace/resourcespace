@@ -4346,6 +4346,7 @@ $lang['featured-hierarchy'] = 'Featured Collections hierarchy';
 $lang['featured-hierarchy-show'] = 'Show collection hierarchy';
 $lang['featured-hierarchy-hide'] = 'Hide collection hierarchy';
 $lang['featured-hierarchy-collapse'] = 'Collapse all';
+$lang['featured-hierarchy-expand'] = 'Expand all';
 $lang['featured-hierarchy-branch'] = 'Toggle branch for %name';
 $lang['featured-hierarchy-empty'] = 'There are no featured collections to display.';
 $lang['featured-hierarchy-error'] = 'The collection hierarchy could not be updated. Please try again.';

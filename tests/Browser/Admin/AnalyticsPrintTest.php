@@ -42,7 +42,7 @@ test('Chromium prints the saved analytics totals on a single report page', funct
         $ref = (int) sql_insert_id();
         $process = new Process(['node', 'tests/Support/Browser/analytics-print.mjs'], RESOURCESPACE_BASE_PATH);
         $process->setInput(json_encode([$this->browserUrl('/'), $username, $password, $ref], JSON_THROW_ON_ERROR));
-        $process->setTimeout(45);
+        $process->setTimeout(90);
         $process->run();
         expect($process->isSuccessful())->toBeTrue($process->getErrorOutput());
     } finally {

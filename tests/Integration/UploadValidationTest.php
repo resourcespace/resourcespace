@@ -51,6 +51,9 @@ it('rejects invalid local input before moving it into the filestore', function (
     'unsafe MIME with image extension' => [
         'mismatch.jpg', '<?php /* MIME fixture */', [], ProcessFileUploadErrorCondition::MimeTypeMismatch,
     ],
+    'PHP content with an unmapped extension' => [
+        'script.unmapped', '<?php /* MIME fixture */', [], ProcessFileUploadErrorCondition::MimeTypeMismatch,
+    ],
 ]);
 
 it('uses the upload path policy for local sources', function () use (&$destination): void {

@@ -12,7 +12,13 @@ use SplFileInfo;
 class Openverse extends Provider
 {
     private const API = 'https://api.openverse.org/v1/images/';
+    private const COMMONS_THUMBNAILS = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/';
     private const COMMONS_THUMBNAIL_WIDTH = 330;
+    public const DEFAULT_LICENCE = 'commercial';
+    private const LICENCES = [
+        'cc0' => 'CC0', 'pdm' => 'PDM', 'by' => 'CC BY', 'by-sa' => 'CC BY-SA', 'by-nd' => 'CC BY-ND',
+        'by-nc' => 'CC BY-NC', 'by-nc-sa' => 'CC BY-NC-SA', 'by-nc-nd' => 'CC BY-NC-ND',
+    ];
     private ClientInterface $client;
 
     /**
@@ -52,6 +58,39 @@ class Openverse extends Provider
         return $per_page <= 10 ? 10 : 20;
     }
 
+    /**
+     * List the sources the Openverse image catalogue currently offers.
+     * @return array<string, string> Source identifiers and display names.
+     */
+    public function getSearchSources(): array
+    {
+        $error = '';
+        $sources = [];
+        foreach ($this->request(self::API . 'stats/', [], $error, 24) ?? [] as $source) {
+            $name = $source['source_name'] ?? '';
+            $label = $source['display_name'] ?? '';
+            if (is_string($name) && preg_match('/\A[a-z0-9_-]+\z/', $name) && is_string($label) && $label !== '') {
+                $sources[$name] = $label;
+            }
+        }
+        unset($sources['wikimedia']);
+        natcasesort($sources);
+        return ['' => $this->lang['image_banks_openverse_all_sources'],
+            'wikimedia' => $this->lang['image_banks_openverse_commons']] + $sources;
+    }
+
+    /**
+     * Return the available Openverse licence filters.
+     * @return array<string, string> Filter values and display labels.
+     */
+    public function getSearchLicences(): array
+    {
+        return [
+            self::DEFAULT_LICENCE => $this->lang['image_banks_openverse_commercial'],
+            'all' => $this->lang['image_banks_openverse_all_licences'],
+        ] + self::LICENCES;
+    }
+
     /** @inheritdoc */
     protected function runSearch(
         string $keywords,
@@ -66,12 +105,21 @@ class Openverse extends Provider
         $query = [
             'q' => trim($keywords), 'page_size' => $this->getSearchPageSize($per_page), 'page' => max(1, $page),
         ];
-        if (($ctx['openverse_source'] ?? '') === 'wikimedia') {
-            $query['source'] = 'wikimedia';
+        $licence = $ctx['openverse_licence'] ?? self::DEFAULT_LICENCE;
+        if (isset(self::LICENCES[$licence])) {
+            $query['license'] = $licence;
+        } elseif ($licence !== 'all') {
+            $query['license_type'] = self::DEFAULT_LICENCE;
         }
         $error = '';
-        $data = $this->request(self::API, $query, $error);
-        if ($data === null || !is_array($data['results'] ?? null) || !is_int($data['result_count'] ?? null)) {
+        $source = $ctx['openverse_source'] ?? '';
+        if ($source !== '') {
+            $query['source'] = $source;
+            $data = $this->searchPage($query, $error);
+        } else {
+            $data = $this->searchCommonsFirst($query, $error);
+        }
+        if ($data === null) {
             $results->setError($error ?: $this->lang['image_banks_openverse_unavailable']);
             return $results;
         }
@@ -86,10 +134,12 @@ class Openverse extends Provider
             $height = max(1, (int) ($photo['height'] ?? 400));
             $title = $photo['title'] ?? $this->name;
             $author = $photo['creator'] ?? $this->lang['unknown'];
+            [$preview, $fallback] = $this->previewUrls($id, $photo['url'] ?? '', (int) ($photo['width'] ?? 0));
             $result = (new ProviderResult($id, $this))
                 ->setTitle(is_string($title) ? $title : $this->name)
                 ->setProviderUrl($page_url)
-                ->setPreviewUrl($this->previewUrl($id, $photo['url'] ?? '', (int) ($photo['width'] ?? 0)))
+                ->setPreviewUrl($preview)
+                ->setPreviewFallbackUrl($fallback)
                 ->setPreviewWidth(min(400, $width))
                 ->setPreviewHeight(max(1, (int) round($height * (min(400, $width) / $width))))
                 ->setAttribution([
@@ -105,32 +155,91 @@ class Openverse extends Provider
             }
             $results[] = $result;
         }
-        $page_count = max(0, (int) ($data['page_count'] ?? 0));
-        $results->total = min($data['result_count'], $page_count * $query['page_size']);
+        $results->total = $data['total'];
         return $results;
     }
 
     /**
-     * Use a standard-width Wikimedia thumbnail for Commons raster originals.
+     * Page through Commons matches first, then other sources, keeping Openverse's order within each group.
+     * @param array $query Search parameters including the requested page and page size.
+     * @param string $error Localised rate limit message, set when a request is throttled.
+     * @return array{results: array, total: int}|null A page of matches or null on API failure.
+     */
+    private function searchCommonsFirst(array $query, string &$error): ?array
+    {
+        $size = $query['page_size'];
+        $offset = ($query['page'] - 1) * $size;
+        $results = [];
+        $total = 0;
+        foreach (['source', 'excluded_source'] as $source_filter) {
+            $source_query = array_replace($query, ['page' => 1, $source_filter => 'wikimedia']);
+            $first = $this->searchPage($source_query, $error);
+            if ($first === null) {
+                return null;
+            }
+            $total += $first['total'];
+            $limit = min($first['total'] - $offset, $size - count($results));
+
+            // At the source boundary the requested window may span two API pages.
+            while ($limit > 0) {
+                $source_query['page'] = intdiv($offset, $size) + 1;
+                $data = $source_query['page'] === 1 ? $first : $this->searchPage($source_query, $error);
+                if ($data === null) {
+                    return null;
+                }
+                $start = $offset % $size;
+                $length = min($limit, $size - $start);
+                array_push($results, ...array_slice($data['results'], $start, $length));
+                $offset += $length;
+                $limit -= $length;
+            }
+            $offset = max(0, $offset - $first['total']);
+        }
+        return ['results' => $results, 'total' => $total];
+    }
+
+    /**
+     * Read an API page and count only matches Openverse lets the caller page through.
+     * @param array $query Openverse search parameters.
+     * @param string $error Localised rate limit message, set when a request is throttled.
+     * @return array{results: array, total: int}|null Normalised page or null on API failure.
+     */
+    private function searchPage(array $query, string &$error): ?array
+    {
+        $data = $this->request(self::API, $query, $error);
+        if (!is_array($data['results'] ?? null) || !is_int($data['result_count'] ?? null)) {
+            return null;
+        }
+        return [
+            'results' => $data['results'],
+            'total' => min($data['result_count'], max(0, (int) ($data['page_count'] ?? 0)) * $query['page_size']),
+        ];
+    }
+
+    /**
+     * Use Wikimedia thumbnails directly for supported Commons images.
      * @param string $id Openverse image identifier.
      * @param mixed $url Original file URL supplied by Openverse.
      * @param int $width Original width, or zero when unknown.
-     * @return string Preview URL to load in the browser.
+     * @return array{string, string} Preview URL and an optional browser fallback.
      */
-    private function previewUrl(string $id, mixed $url, int $width): string
+    private function previewUrls(string $id, mixed $url, int $width): array
     {
+        $proxy = self::API . $id . '/thumb/';
         if (\url_starts_with($this->download_endpoint, $url)) {
             $path = (string) parse_url(substr($url, strlen($this->download_endpoint)), PHP_URL_PATH);
-            if (preg_match('~\A[0-9a-f]/[0-9a-f]{2}/([^/]+\.(?:jpe?g|png|webp))\z~i', $path, $matches)) {
-                if ($width > 0 && $width <= self::COMMONS_THUMBNAIL_WIDTH) {
-                    return $url;
+            if (preg_match('~\A[0-9a-f]/[0-9a-f]{2}/([^/]+\.(jpe?g|png|webp|svg))\z~i', $path, $matches)) {
+                $is_svg = strcasecmp($matches[2], 'svg') === 0;
+                if (!$is_svg && $width > 0 && $width <= self::COMMONS_THUMBNAIL_WIDTH) {
+                    return [$url, $proxy];
                 }
-                // Openverse's proxy can request sizes Wikimedia no longer serves.
-                return $this->download_endpoint . 'thumb/' . $path
+                // Wikimedia rasterises SVG previews, even when the SVG's declared width is small.
+                $thumbnail = self::COMMONS_THUMBNAILS . $path
                     . '/' . self::COMMONS_THUMBNAIL_WIDTH . 'px-' . $matches[1];
+                return $is_svg ? [$thumbnail . '.png', $url] : [$thumbnail, $proxy];
             }
         }
-        return self::API . $id . '/thumb/';
+        return [$proxy, ''];
     }
 
     /** @inheritdoc */
@@ -196,12 +305,13 @@ class Openverse extends Provider
      * @param string $url Fixed API endpoint.
      * @param array $query Public API query parameters.
      * @param string $error Localised error when the service is unavailable.
+     * @param int $cache_hours Provider cache lifetime in hours.
      * @return array|null Decoded response or null on failure.
      */
-    private function request(string $url, array $query, string &$error): ?array
+    private function request(string $url, array $query, string &$error, int $cache_hours = 1): ?array
     {
         $cache_id = hash('sha256', serialize([$url, $query]));
-        $cached = $this->getCache($cache_id, 1);
+        $cached = $this->getCache($cache_id, $cache_hours);
         if ($cached !== false) {
             return json_decode($cached, true);
         }
@@ -281,7 +391,7 @@ class Openverse extends Provider
         return \url_starts_with($this->download_endpoint, $url) && $this->license($photo) !== null
             && in_array(
                 strtolower($this->getDownloadFileInfo($url)->getExtension()),
-                ['jpg', 'jpeg', 'png', 'webp'],
+                ['jpg', 'jpeg', 'png', 'webp', 'svg'],
                 true
             );
     }

@@ -35,6 +35,13 @@ class Pixabay extends Provider
         }
 
     /** @inheritdoc */
+    public function allowsPageImport(): bool
+    {
+        // The Pixabay API prohibits systematic mass downloads.
+        return false;
+    }
+
+    /** @inheritdoc */
     public function runSearch(string $keywords, int $per_page = 24, int $page = 1, array $ctx = []): ProviderSearchResults
         {
         if($per_page < 3)
@@ -95,8 +102,10 @@ class Pixabay extends Provider
                 }
 
             $provider_result = new \ImageBanks\ProviderResult($result["id"], $this);
+            $description = trim((string) ($result['description'] ?? ''));
+            $title = trim((string) ($result['title'] ?? ''));
             $provider_result
-                ->setTitle($result['tags'])
+                ->setTitle($description ?: ($title ?: $this->name . ' #' . $result['id']))
                 ->setOriginalFileUrl($original_file_url)
                 ->setProviderUrl($result['pageURL'])
                 ->setPreviewUrl($result['previewURL'])

@@ -12,7 +12,7 @@ function initFeaturedCollectionHierarchy(config) {
     const panel = layout.querySelector('#fc-hierarchy-panel');
     const tree = panel.querySelector('.fc-hierarchy-tree');
     const status = panel.querySelector('.fc-hierarchy-status');
-    const collapseAll = panel.querySelector('[data-fc-action="collapse"]');
+    const toggleAll = panel.querySelector('[data-fc-action="toggle-all"]');
     const error = document.getElementById('fc-hierarchy-error');
     const branchesKey = 'rs-featured-branches:' + config.account;
     const guestKey = 'rs-featured-hierarchy:' + config.account;
@@ -58,7 +58,7 @@ function initFeaturedCollectionHierarchy(config) {
                 const link = document.createElement('a');
                 link.href = href;
                 const typeIcon = document.createElement('i');
-                typeIcon.className = category ? 'icon-folder' : 'icon-file';
+                typeIcon.className = category ? 'icon-folder' : 'icon-layout-dashboard';
                 typeIcon.setAttribute('aria-hidden', 'true');
                 const label = document.createElement('span');
                 label.textContent = name;
@@ -102,6 +102,16 @@ function initFeaturedCollectionHierarchy(config) {
         list.hidden = !show;
     }
 
+    function hasExpandedBranch() {
+        // Expanded descendants are visible only when their top-level branch is also expanded.
+        return tree.querySelector(':scope > li > .fc-hierarchy-row > [aria-expanded="true"]') !== null;
+    }
+
+    function updateToggleAll() {
+        toggleAll.hidden = !tree.querySelector('.fc-hierarchy-branch');
+        toggleAll.textContent = hasExpandedBranch() ? config.collapseAll : config.expandAll;
+    }
+
     async function load() {
         if (hierarchy) {
             return;
@@ -141,7 +151,7 @@ function initFeaturedCollectionHierarchy(config) {
                 return;
             }
             populate(tree, config.root);
-            collapseAll.hidden = !hierarchy[config.root];
+            updateToggleAll();
             status.textContent = hierarchy[config.root] ? '' : config.empty;
         } catch (loadError) {
             status.textContent = config.error;
@@ -198,8 +208,13 @@ function initFeaturedCollectionHierarchy(config) {
         if (!button || !hierarchy) {
             return;
         }
-        if (button.dataset.fcAction) {
-            expanded.clear();
+        if (button === toggleAll) {
+            if (hasExpandedBranch()) {
+                expanded.clear();
+            } else {
+                expanded = new Set(Object.keys(hierarchy).map(Number));
+                expanded.delete(config.root);
+            }
             populate(tree, config.root);
         } else if (button.dataset.branch) {
             const ref = Number(button.dataset.branch);
@@ -215,6 +230,7 @@ function initFeaturedCollectionHierarchy(config) {
                 }
             }
         }
+        updateToggleAll();
         saveBranches();
     });
 

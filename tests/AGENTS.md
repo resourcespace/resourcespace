@@ -58,6 +58,11 @@ or change application compatibility policy to make tests run on an older PHP.
 Ask before installing Composer/Node dependencies or browser/system packages.
 Browser tests need Playwright/Chromium and the feature's external utilities.
 
+Wait for the destination URL, control or application state before asserting it after navigation or
+an asynchronous action. Use the suite's 20-second default for normal browser waits. Use a longer
+limit for slow processing where needed, and use shorter limits only when timing is part of the
+behaviour under test. These limits are upper bounds and successful waits return as soon as ready.
+
 | Purpose | Command |
 | --- | --- |
 | Unit suite | `composer test:unit` |

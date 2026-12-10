@@ -895,12 +895,27 @@ if ($processupload)
                     update_field($ref, $reset_date_field, date('Y-m-d H:i:s'));
                     }
 
-                # Log this
-                daily_stat("Resource upload",$ref);
+                if (!upload_file(
+                    $ref,
+                    $no_exif === "yes" && getval("exif_override", "") === "",
+                    false,
+                    $autorotate,
+                    $upfilepath
+                )) {
+                    $result["status"] = false;
+                    $result["message"] = $lang["error_upload_failed"];
+                    $result["error"] = 104;
+                    $result["id"] = escape($ref);
+                    $result["collection"] = escape($collection_add);
+                    if (file_exists($upfilepath)) {
+                        unlink($upfilepath);
+                    }
+                    exit($encode_upload_result($result));
+                }
 
-                $success=upload_file($ref,($no_exif=="yes" && getval("exif_override","")==""),false,$autorotate,$upfilepath);
+                daily_stat("Resource upload", $ref);
 
-                if($success && $auto_generated_resource_title_format != '' && !$upload_then_edit)
+                if($auto_generated_resource_title_format != '' && !$upload_then_edit)
                     {
                     $new_auto_generated_title = '';
 

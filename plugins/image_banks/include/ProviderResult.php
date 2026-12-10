@@ -12,6 +12,7 @@ class ProviderResult
     protected string $provider_url;
 
     protected $preview_url;
+    private string $preview_fallback_url = '';
     protected int $preview_width;
     protected int $preview_height;
 
@@ -58,6 +59,22 @@ class ProviderResult
         {
         return $this->preview_url;
         }
+
+    /**
+     * @param string $url Alternative preview URL to try after a load failure.
+     * @return self This result.
+     */
+    public function setPreviewFallbackUrl(string $url): self
+    {
+        $this->preview_fallback_url = $url;
+        return $this;
+    }
+
+    /** @return string Alternative preview URL, or an empty string when unavailable. */
+    public function getPreviewFallbackUrl(): string
+    {
+        return $this->preview_fallback_url;
+    }
 
     /** Provider URL setter */
     public function setProviderUrl(string $url): self

@@ -3232,7 +3232,7 @@ function render_resource_image($resource, $img_url, $display = "thumbs", $blurha
  * The preview loader assigns its source on intersection and reveals it after a successful load.
  *
  * @param string $url Preview URL, after the caller's existing resource access checks.
- * @param array $attributes Presentation attributes (alt, title, class, width, height, border).
+ * @param array $attributes Presentation attributes and optional data-preview-fallback URL (empty for no retry).
  * @param string $blurhash Eligible BlurHash for this preview.
  * @return string Image HTML, including a noscript fallback. Attribute values are escaped.
  */
@@ -3252,6 +3252,8 @@ function render_preview_image(string $url, array $attributes, string $blurhash =
         (int) ($attributes['height'] ?? 0)
     );
     return '<img' . $html_attributes . $placeholder
+        . (isset($attributes['data-preview-fallback'])
+            ? ' data-preview-fallback="' . escape($attributes['data-preview-fallback']) . '"' : '')
         . ' decoding="async" style="display:none;opacity:0" data-preview-src="' . $url . '">'
         . '<noscript><img' . $html_attributes . ' decoding="async" src="' . $url . '"></noscript>';
 }
@@ -8580,8 +8582,8 @@ function render_featured_collection_hierarchy_layout(int $current, bool $open): 
             <?php echo $open ? '' : 'hidden'; ?>>
             <div class="fc-hierarchy-actions">
                 <strong><?php echo escape($lang['collections']); ?></strong>
-                <button type="button" class="fc-hierarchy-link" data-fc-action="collapse" hidden>
-                    <?php echo escape($lang['featured-hierarchy-collapse']); ?>
+                <button type="button" class="fc-hierarchy-link" data-fc-action="toggle-all" hidden>
+                    <?php echo escape($lang['featured-hierarchy-expand']); ?>
                 </button>
             </div>
             <p class="fc-hierarchy-status" role="status"></p>
@@ -8600,6 +8602,8 @@ function render_featured_collection_hierarchy_layout(int $current, bool $open): 
                     token: {<?php echo generateAjaxToken('featured_collection_hierarchy'); ?>},
                     show: <?php echo encode_js_value($lang['featured-hierarchy-show']); ?>,
                     hide: <?php echo encode_js_value($lang['featured-hierarchy-hide']); ?>,
+                    expandAll: <?php echo encode_js_value($lang['featured-hierarchy-expand']); ?>,
+                    collapseAll: <?php echo encode_js_value($lang['featured-hierarchy-collapse']); ?>,
                     branch: <?php echo encode_js_value($lang['featured-hierarchy-branch']); ?>,
                     empty: <?php echo encode_js_value($lang['featured-hierarchy-empty']); ?>,
                     loading: <?php echo encode_js_value($lang['loading']); ?>,

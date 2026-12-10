@@ -24,7 +24,13 @@ $provider = isset($providers_select_list[$image_bank_provider_id])
     : new NoProvider($lang, get_temp_dir(false, 'ImageBanks-NoProvider'));
 $per_page = $provider->getSearchPageSize($per_page);
 $is_openverse = $provider instanceof Openverse;
-$openverse_source = getval('openverse_source', '') === 'wikimedia' ? 'wikimedia' : '';
+$openverse_sources = $is_openverse ? $provider->getSearchSources() : [];
+$openverse_licences = $is_openverse ? $provider->getSearchLicences() : [];
+$openverse_source = getval('openverse_source', '');
+$openverse_licence = getval('openverse_licence', Openverse::DEFAULT_LICENCE);
+if (!isset($openverse_sources[$openverse_source])) {
+    $openverse_source = '';
+}
 $search_params = array(
     "search"                 => $search,
     "image_bank_provider_id" => $image_bank_provider_id,
@@ -34,10 +40,17 @@ $search_params = array(
 );
 if ($is_openverse) {
     $search_params['openverse_source'] = $openverse_source;
+    $search_params['openverse_licence'] = isset($openverse_licences[$openverse_licence])
+        ? $openverse_licence
+        : Openverse::DEFAULT_LICENCE;
 }
 
 // Paging functionality
-$url = generateURL("{$baseurl_short}pages/search.php", $search_params);
+$image_bank_search_url = "{$baseurl_short}plugins/image_banks/pages/search.php";
+$bank_switch_params = array_diff_key($search_params, [
+    'order_by' => true, 'openverse_source' => true, 'openverse_licence' => true,
+]);
+$url = generateURL($image_bank_search_url, $search_params);
 $offset = (int) getval("offset", 0, false, 'is_positive_int_loose');
 set_per_page_cookie($per_page);
 $curpage = floor($offset / $per_page) + 1;
@@ -56,25 +69,53 @@ elseif ($provider instanceof NoProvider)
 
 else
     {
-    $provider_name = $providers_select_list[$image_bank_provider_id] ?? $provider->getName();
+    rs_setcookie('image_bank_provider_id', $image_bank_provider_id, 0, '', '', false, false);
     $results = $provider->search($search, $per_page, $curpage, $search_params);
     }
 
 $results_error = $results->getError();
 $results_warning = $results->getWarning();
 $totalpages = ceil($results->total / $per_page);
+$can_import = checkperm('c') || checkperm('d');
+$can_import_page = false;
+if ($can_import && $provider->allowsPageImport()) {
+    foreach ($results as $result) {
+        if ($result->getOriginalFileUrl()) {
+            $can_import_page = true;
+            break;
+        }
+    }
+}
 
 include_once "{$rs_root}/include/header.php";
 ?>
-<div class="BasicsBox">
+<div class="BasicsBox image-bank-toolbar">
     <div class="TopInpageNav">
         <div class="TopInpageNavLeft">
             <div id="SearchResultFound" class="InpageNavLeftBlock">
                 <span class="Selected"><?php echo number_format($results->total); ?></span> <?php echo escape($lang["youfoundresults"]); ?>
             </div>
-            <div class="InpageNavLeftBlock AlignLeftBlockText">
-                <span class="Selected"><?php echo escape($lang["image_banks_image_bank"]); ?>: </span><?php echo escape($provider_name); ?>
-            </div>
+            <?php if ($providers_select_list !== []) { ?>
+                <div class="InpageNavLeftBlock image-bank-picker">
+                    <label for="image-bank-provider"><?php echo escape($lang['image_banks_image_bank']); ?>:</label>
+                    <select id="image-bank-provider" name="image_bank_provider_id"
+                        onchange="CentralSpaceLoad(this.value, true);">
+                        <?php if ($provider instanceof NoProvider) { ?>
+                            <option value="" disabled selected><?php echo escape($lang['unknown']); ?></option>
+                        <?php } ?>
+                        <?php foreach ($providers_select_list as $provider_id => $name) {
+                            echo render_dropdown_option(
+                                generateURL($image_bank_search_url, $bank_switch_params, [
+                                    'image_bank_provider_id' => $provider_id,
+                                ]),
+                                $name,
+                                [],
+                                $image_bank_provider_id === $provider_id ? ' selected' : ''
+                            );
+                        } ?>
+                    </select>
+                </div>
+            <?php } ?>
             <?php
             $sort_options = $provider->getSortOptions();
             if ($sort_options !== []) {
@@ -88,7 +129,7 @@ include_once "{$rs_root}/include/header.php";
                     <?php
                     foreach ($sort_options as $sort_by => $name) {
                         echo render_dropdown_option(
-                            generateURL("{$baseurl_short}pages/search.php", $search_params, ['order_by' => $sort_by]),
+                            generateURL($image_bank_search_url, $search_params, ['order_by' => $sort_by]),
                             $name,
                             [],
                             $order_by === $sort_by ? ' selected' : ''
@@ -105,15 +146,28 @@ include_once "{$rs_root}/include/header.php";
                 <select name="openverse_source" onchange="CentralSpaceLoad(this.value, true);"
                     aria-label="<?php echo escape($lang['image_banks_openverse_source']); ?>">
                     <?php
-                    foreach (['' => 'image_banks_openverse_all_sources', 'wikimedia' => 'image_banks_openverse_commons'] as $source => $label) {
+                    foreach ($openverse_sources as $source => $label) {
                         echo render_dropdown_option(
-                            generateURL("{$baseurl_short}pages/search.php", $search_params, ['openverse_source' => $source]),
-                            $lang[$label],
+                            generateURL($image_bank_search_url, $search_params, ['openverse_source' => $source]),
+                            $label,
                             [],
                             $openverse_source === $source ? ' selected' : ''
                         );
                     }
                     ?>
+                </select>
+            </div>
+            <div class="InpageNavLeftBlock">
+                <select name="openverse_licence" onchange="CentralSpaceLoad(this.value, true);"
+                    aria-label="<?php echo escape($lang['image_banks_openverse_licence']); ?>">
+                    <?php foreach ($openverse_licences as $licence => $label) {
+                        echo render_dropdown_option(
+                            generateURL($image_bank_search_url, $search_params, ['openverse_licence' => $licence]),
+                            $label,
+                            [],
+                            $search_params['openverse_licence'] === $licence ? ' selected' : ''
+                        );
+                    } ?>
                 </select>
             </div>
             <?php } ?>
@@ -126,10 +180,13 @@ include_once "{$rs_root}/include/header.php";
                     <?php
                     $page_sizes = $is_openverse ? [10, 20] : $results_display_array;
                     $page_sizes = array_unique(array_map($provider->getSearchPageSize(...), $page_sizes));
+                    if (!in_array($per_page, $page_sizes, true)) {
+                        array_unshift($page_sizes, $per_page);
+                    }
                     foreach ($page_sizes as $results_display_per_page) {
                         echo render_dropdown_option(
                             generateURL(
-                                "{$baseurl_short}pages/search.php",
+                                $image_bank_search_url,
                                 $search_params,
                                 ['per_page' => $results_display_per_page]
                             ),
@@ -141,12 +198,21 @@ include_once "{$rs_root}/include/header.php";
                     ?>
                 </select>
             </div>
+            <?php if ($can_import_page) { ?>
+                <div class="InpageNavLeftBlock">
+                    <button type="button" id="image-bank-import-all" onclick="importImageBankPage(this);">
+                        <i class="icon-copy" aria-hidden="true"></i>
+                        <?php echo escape($lang['image_banks_import_all']); ?>
+                    </button>
+                </div>
+            <?php } ?>
             <?php
             if($results_warning !== "")
                 {
                 ?>
-                <div class="InpageNavLeftBlock AlignLeftBlockText WarningBox">
-                    <span class="Selected RedText"><?php echo escape($lang["image_banks_warning"]); ?></span><span><?php echo escape($results_warning); ?></span>
+                <div class="InpageNavLeftBlock image-bank-warning">
+                    <strong><?php echo escape($lang['image_banks_warning']); ?></strong>
+                    <?php echo escape($results_warning); ?>
                 </div>
                 <?php
                 }
@@ -158,88 +224,90 @@ include_once "{$rs_root}/include/header.php";
         <div class="clearerleft"></div>
     </div>
 </div>
-<div id="CentralSpaceResources">
-<?php
-if($results_error !== "")
-    {
-    ?>
-    <div id="CentralSpaceResources">
-        <div class="BasicsBox"> 
+<div id="CentralSpaceResources" class="image-bank-results">
+    <?php if (count($results) === 0) { ?>
+        <div class="BasicsBox">
             <div class="NoFind">
-                <p><?php echo escape($lang["searchnomatches"]); ?></p>
-                <p><?php echo escape($results_error); ?></p>
+                <p><?php echo escape($lang['searchnomatches']); ?></p>
+                <?php if ($results_error !== '') { ?>
+                    <p><?php echo escape($results_error); ?></p>
+                <?php } ?>
             </div>
         </div>
-    </div>
+    <?php } ?>
+
     <?php
-    }
-
-
-foreach($results as $result)
-    {
-    $title = $result->getTitle();
-    $image_data = array(
-        "ref"          => $result->getId(),
-        "thumb_width"  => $result->getPreviewWidth(),
-        "thumb_height" => $result->getPreviewHeight(),
-        "field{$view_title_field}" => $title,
-    );
-
-    $title_link_text  = function() use ($title)
-        {
-        echo tidylist(strip_tags_and_attributes($title));
-        };
-    ?>
-    <div class="ResourcePanel ImageBanksResourcePanel<?php echo $result->getAttribution() ? ' image-bank-credited' : ''; ?>">
-        <?php
-        render_provider_search_result_link(
-            $result,
-            fn() => render_resource_image($image_data, $result->getPreviewUrl(), "thumbs"),
-            [
-                'class' => ['ImageWrapper'],
-                'title' => $title,
-            ]
-        );
+    foreach ($results as $result) {
+        $title = trim(strip_tags($result->getTitle()));
+        $preview = $result->getPreviewUrl();
+        $file = $result->getOriginalFileUrl();
         ?>
-        <div class="ResourcePanelInfo">
-            <?php render_provider_search_result_link($result, $title_link_text, ['title' => $title]); ?>
-            <?php ImageBanks\render_provider_attribution($result); ?>
-        </div>
-        <div class="clearer"></div>
-
-        <?php if ($result->getOriginalFileUrl()!="") { ?>
-        <div class="ResourcePanelIcons">
-            <a href="<?php echo escape($result->getOriginalFileUrl()); ?>"
-               class="icon-download"
-               title="Download resource"
-               data-id="<?php echo escape($result->getId()); ?>"
-               onclick="downloadImageBankFile(this);"></a>
-
-        <?php
-        if(checkperm("c") || checkperm("d"))
-            {
-            ?>
-            <a href="<?php echo escape($result->getOriginalFileUrl()); ?>"
-               class="<?php echo $is_openverse ? 'image-bank-import' : 'icon-copy'; ?>"
-               title="<?php echo escape($lang['image_banks_create_new_resource']); ?>"
-               data-id="<?php echo escape($result->getId()); ?>"
-               onclick="createNewResource(event, this);">
-                <?php if ($is_openverse) { ?>
-                    <i class="icon-copy" aria-hidden="true"></i>
-                    <?php echo escape($lang['image_banks_import_resource']); ?>
-                <?php } ?>
-            </a>
+        <article class="resource-card normal ImageBanksResourcePanel">
             <?php
-            }
+            render_provider_search_result_link($result, static function () use ($preview, $title, $result): void {
+                if ($preview !== null && $preview !== '') {
+                    echo render_preview_image($preview, [
+                        'alt' => $title,
+                        'data-preview-fallback' => $result->getPreviewFallbackUrl(),
+                    ]);
+                    echo '<i class="image-bank-preview-placeholder icon-images" aria-hidden="true"></i>';
+                } else {
+                    echo '<i class="icon-images" aria-hidden="true"></i>';
+                }
+            }, ['class' => ['resource-card-image', 'normal'], 'title' => $title]);
             ?>
-            <div class="clearer"></div>
-        </div>
-        <?php } ?>
-    </div>
-    <?php
-    }
-    ?>
+            <div class="resource-card-content">
+                <div class="resource-card-content-top">
+                    <div class="resource-card-title">
+                        <?php render_provider_search_result_link($result, static function () use ($title): void {
+                            echo escape($title);
+                        }, ['title' => $title]); ?>
+                    </div>
+                    <?php ImageBanks\render_provider_attribution($result); ?>
+                </div>
+                <?php if ($file !== null && $file !== '') {
+                    $download_url = generateURL("{$baseurl_short}plugins/image_banks/pages/download.php", [
+                        'file' => $file,
+                        'id' => $result->getId(),
+                        'image_bank_provider_id' => $image_bank_provider_id,
+                    ]);
+                    ?>
+                    <div class="resource-card-content-bottom">
+                        <div class="image-bank-actions">
+                            <a href="<?php echo escape($download_url); ?>">
+                                <i class="icon-download" aria-hidden="true"></i>
+                                <?php echo escape($lang['download']); ?>
+                            </a>
+                            <?php if ($can_import) { ?>
+                                <a href="<?php echo escape($file); ?>"
+                                    class="image-bank-import"
+                                    title="<?php echo escape($lang['image_banks_create_new_resource']); ?>"
+                                    data-id="<?php echo escape($result->getId()); ?>"
+                                    onclick="createNewResource(event, this);">
+                                    <i class="icon-copy" aria-hidden="true"></i>
+                                    <?php echo escape($lang['image_banks_import_resource']); ?>
+                                </a>
+                            <?php } ?>
+                        </div>
+                    </div>
+                <?php } ?>
+            </div>
+        </article>
+    <?php } ?>
 </div>
+<?php if (!$provider instanceof NoProvider) { ?>
+    <script>
+        (() => {
+            const headerBank = document.getElementById('SearchImageBanks');
+            const selectedBank = <?php echo encode_js_value((string) $image_bank_provider_id); ?>;
+            if (headerBank && headerBank.value !== selectedBank
+                && Array.from(headerBank.options).some(option => option.value === selectedBank)) {
+                headerBank.value = selectedBank;
+                headerBank.dispatchEvent(new Event('change', {bubbles: true}));
+            }
+        })();
+    </script>
+<?php } ?>
 <?php
 include_once dirname(__DIR__) . '/include/image_banks_javascript.php';
 include_once "{$rs_root}/include/footer.php";

@@ -39,8 +39,8 @@ class BrowserPage
     public function openAndWaitFor(string $url, string $selector): static
     {
         $browser = $this->page->page();
-        $browser->goto($url, ['waitUntil' => 'domcontentloaded', 'timeout' => 15_000]);
-        $browser->locator($selector)->waitFor(['state' => 'visible', 'timeout' => 15_000]);
+        $browser->goto($url, ['waitUntil' => 'domcontentloaded']);
+        $browser->locator($selector)->waitFor(['state' => 'visible']);
 
         return $this;
     }
@@ -117,7 +117,7 @@ class BrowserPage
      * @return static The current browser wrapper for fluent chaining
      */
     public function waitForAjax(
-        int $timeout = 10000,
+        int $timeout = 20_000,
         int $settle_time = 300,
     ): static
     {

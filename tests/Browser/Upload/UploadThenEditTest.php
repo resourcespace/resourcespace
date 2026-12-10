@@ -457,9 +457,9 @@ test('PDF and MP3 resources have a "View in browser" download option on their Vi
 test('queues uploads from the file input and from a drop onto the dashboard', function (): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $page = $this->loginAsAdmin()->click(UiElementSelector::HeaderUploadButton->value);
-    $page->assertPathIs('/pages/upload_batch.php');
     $dashboard = '.uppy-Dashboard-inner';
-    $page->assertVisible($dashboard . ' .uppy-Dashboard-browse');
+    $page->page()->locator($dashboard . ' .uppy-Dashboard-browse')->waitFor(['state' => 'visible']);
+    $page->assertPathIs('/pages/upload_batch.php');
     (new BrowserPage($page))->addFileToUppy(testFixture('Images/image_1.jpg'), $dashboard . ' input[type=file]');
     $page->assertVisible($dashboard . ' .uppy-Dashboard-Item-name:has-text("image_1.jpg")');
 

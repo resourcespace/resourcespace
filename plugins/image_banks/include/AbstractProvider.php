@@ -190,6 +190,12 @@ abstract class Provider
         return max(1, $per_page);
     }
 
+    /** @return bool Whether the provider permits importing all eligible results on a page. */
+    public function allowsPageImport(): bool
+    {
+        return true;
+    }
+
     /**
      * Validate a provider import and return available catalogue metadata and licences.
      * @param string $id Provider record identifier.

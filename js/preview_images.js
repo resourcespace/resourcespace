@@ -10,6 +10,18 @@
             image.style.removeProperty('opacity');
             reveal(image);
         }, { once: true });
+        if (image.hasAttribute('data-preview-fallback')) {
+            image.addEventListener('error', () => {
+                const fallback = image.dataset.previewFallback;
+                if (fallback) {
+                    image.dataset.previewFallback = '';
+                    image.src = fallback;
+                } else {
+                    image.hidden = true;
+                    image.setAttribute('data-preview-failed', '');
+                }
+            });
+        }
         image.loading = 'eager';
         image.src = image.dataset.previewSrc;
         image.removeAttribute('data-preview-src');

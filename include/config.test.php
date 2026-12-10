@@ -56,7 +56,7 @@ $mysql_force_strict_mode = true;
 
 // Filestore
 $storagedir = isset($storagedir) ?  "{$storagedir}/rs_test" : dirname(__DIR__) . '/filestore/rs_test';
-$storageurl = isset($storageurl) ?  "{$storageurl}/rs_test" : "{$baseurl}/filestore/rs_test";
+$storageurl = "{$baseurl}/filestore/rs_test";
 
 if (!file_exists($storagedir)) {
     mkdir($storagedir);

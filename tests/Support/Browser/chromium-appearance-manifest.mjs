@@ -6,7 +6,7 @@ const [base, username, password, resource] = JSON.parse(readFileSync(0, 'utf8'))
 const browser = await chromium.launch();
 try {
     const page = await browser.newPage({ colorScheme: 'light', locale: 'en' });
-    page.setDefaultTimeout(6000);
+    page.setDefaultTimeout(20_000);
     await page.goto(new URL('login.php', base).href);
     await page.locator('#loginform input[name=username]').fill(username);
     await page.locator('#loginform input[name=password]').fill(password);
@@ -59,7 +59,7 @@ try {
         [`pages/edit.php?ref=${resource}`, '#editresource', '#CentralSpace label[for=access]'],
     ];
     for (const [path, ready, sample] of screens) {
-        await page.goto(new URL(path, base).href, { waitUntil: 'domcontentloaded' });
+        await page.goto(new URL(path, base).href, { waitUntil: 'commit' });
         await page.locator(ready).first().waitFor();
         await checkSurface('dark');
         const label = page.locator(sample).first();

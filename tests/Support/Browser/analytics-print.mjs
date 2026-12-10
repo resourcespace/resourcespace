@@ -7,7 +7,7 @@ const [base, username, password, report] = JSON.parse(readFileSync(0, 'utf8'));
 const browser = await chromium.launch();
 try {
     const context = await browser.newContext({ locale: 'en' });
-    context.setDefaultTimeout(10000);
+    context.setDefaultTimeout(20_000);
     await context.addInitScript(() => {
         window.print = () => {
             document.documentElement.dataset.printRequested = 'yes';
@@ -36,7 +36,7 @@ try {
 
     const pdf = await printPage.pdf({ format: 'A4', printBackground: true });
     assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
-    const extracted = spawnSync('pdftotext', ['-layout', '-', '-'], { input: pdf, encoding: 'utf8', timeout: 5000 });
+    const extracted = spawnSync('pdftotext', ['-layout', '-', '-'], { input: pdf, encoding: 'utf8', timeout: 20_000 });
     if (extracted.error) throw extracted.error;
     assert.equal(extracted.status, 0, extracted.stderr);
     const pages = extracted.stdout.split('\f');

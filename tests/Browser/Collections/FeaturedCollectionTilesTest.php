@@ -26,7 +26,7 @@ it('keeps the optional hierarchy open and highlights the current collection acro
     setTestConfiguration('$featured_collection_tiles_per_batch_target = 1; $user_pref_appearance = "device";');
     $suffix = generateRandomTestID(10);
     $parent = $fixtures->collection($user, 'Hierarchy parent ' . $suffix);
-    $leaf = $fixtures->collection($user, 'Hierarchy leaf ' . $suffix);
+    $leaf = $fixtures->collection($user, 'Hierarchy leaf ' . $suffix . ' with a name that wraps onto multiple lines');
     $other = $fixtures->collection($user, 'Hierarchy other ' . $suffix);
     $other_child = $fixtures->collection($user, 'Hierarchy other child ' . $suffix);
     foreach ([$parent => 0, $leaf => $parent, $other => 0, $other_child => $other] as $ref => $category) {
@@ -47,6 +47,7 @@ it('keeps the optional hierarchy open and highlights the current collection acro
     $category_url = $this->browserUrl('/pages/collections_featured.php?parent=' . $parent);
     $browser->openAndWaitFor($category_url, '#fc-hierarchy-toggle');
     $panel = '#fc-hierarchy-panel';
+    $toggle_all = $panel . ' [data-fc-action="toggle-all"]';
     $leaf_link = $panel . ' a:has-text("Hierarchy leaf ' . $suffix . '")';
     $other_branch = '[aria-controls="fc-hierarchy-branch-' . $other . '"]';
     $other_link = $panel . ' a:has-text("Hierarchy other child ' . $suffix . '")';
@@ -61,12 +62,45 @@ it('keeps the optional hierarchy open and highlights the current collection acro
     expect(abs($toggle_right - $page->script("document.querySelector('#fc-hierarchy-toggle').getBoundingClientRect().right")))
         ->toBeLessThan(2);
     $page->assertVisible($panel . ' a[aria-current="page"]:has-text("Hierarchy parent ' . $suffix . '")')
-        ->assertNotPresent($other_link);
+        ->assertNotPresent($other_link)->assertSeeIn($toggle_all, 'Collapse all');
+    $page->assertPresent($leaf_link . ' .icon-layout-dashboard')
+        ->assertPresent($panel . ' a[aria-current="page"] .icon-folder');
+    $page->assertScript(<<<'JS'
+        (() => {
+            const folder = document.querySelector('#fc-hierarchy-panel a[aria-current="page"] .icon-folder');
+            const style = getComputedStyle(folder);
+            const verticalOffset = Number.parseFloat(style.translate.split(' ')[1]);
+            const rowStyle = getComputedStyle(folder.closest('.fc-hierarchy-row'));
+            return verticalOffset > 0 && verticalOffset < 3 && style.fontWeight === '400'
+                && rowStyle.columnGap === '4px'
+                && getComputedStyle(folder.parentElement).columnGap === '6px';
+        })()
+        JS);
     $page->page()->locator($other_branch)->click();
     $page->assertVisible($other_link);
     $page->page()->locator($leaf_link)->click();
     $page->page()->locator($leaf_link . '[aria-current="page"]')->waitFor(['state' => 'visible']);
     $page->assertVisible('#ResourceShell' . $resource)->assertVisible($other_link);
+    $page->page()->locator($leaf_link)->hover();
+    $page->assertScript(<<<'JS'
+        (() => {
+            const link = document.querySelector('#fc-hierarchy-panel a[aria-current="page"]');
+            const label = link.querySelector('span');
+            const icon = link.querySelector('i');
+            const lineHeight = parseFloat(getComputedStyle(label).lineHeight);
+            const labelBounds = label.getBoundingClientRect();
+            const iconBounds = icon.getBoundingClientRect();
+            const iconStyle = getComputedStyle(icon);
+            return labelBounds.height > lineHeight
+                && Math.abs(iconBounds.top - labelBounds.top) < lineHeight / 3
+                && Number.parseFloat(iconStyle.translate.split(' ')[1]) > 0
+                && getComputedStyle(link).columnGap === '6px'
+                && link.matches(':hover') && getComputedStyle(link).textDecorationLine === 'none'
+                && iconStyle.textDecorationLine === 'none'
+                && getComputedStyle(label).textDecorationLine === 'underline'
+                && iconStyle.fontWeight === '400' && iconStyle.fontSynthesis === 'none';
+        })()
+        JS);
     $page->assertVisible('.page-title .BreadcrumbsBox')
         ->assertVisible('.fc-hierarchy-content .SearchSticky #SearchResultFound')
         ->assertPresent('#sort_order_selection option[data-url*="featured_navigation=1"]');
@@ -97,8 +131,14 @@ it('keeps the optional hierarchy open and highlights the current collection acro
     $page->assertNotPresent('#fc-hierarchy-layout')->assertVisible('#SearchResultFound');
     $browser->openAndWaitFor($category_url, $leaf_link);
     $page->assertVisible($other_link);
-    $page->page()->locator('[data-fc-action="collapse"]')->click();
-    $page->assertNotPresent($other_link);
+    $page->page()->locator($toggle_all)->click();
+    $page->assertNotPresent($other_link)->assertSeeIn($toggle_all, 'Expand all');
+    $page->page()->locator($toggle_all)->press('Enter');
+    $page->assertVisible($leaf_link)->assertVisible($other_link)->assertSeeIn($toggle_all, 'Collapse all');
+    $page->page()->locator('[aria-controls="fc-hierarchy-branch-' . $parent . '"]')->click();
+    $page->assertSeeIn($toggle_all, 'Collapse all');
+    $page->page()->locator($other_branch)->click();
+    $page->assertSeeIn($toggle_all, 'Expand all');
     $page->page()->locator('#fc-hierarchy-toggle')->click();
     $page->page()->locator($panel)->waitFor(['state' => 'hidden']);
     expect(featured_collection_hierarchy_is_open())->toBeFalse();
@@ -111,8 +151,15 @@ it('keeps the optional hierarchy open and highlights the current collection acro
     $page->assertScript(sprintf(<<<'JS'
         (() => {
             const result = document.getElementById('ResourceShell%d').getBoundingClientRect();
-            const title = document.querySelector('.page-title h1').getBoundingClientRect();
-            return Math.abs(result.left - title.left) < 2;
+            const header = document.querySelector('.config-banner-content').getBoundingClientRect();
+            const grid = document.getElementById('CentralSpaceResources').getBoundingClientRect();
+            const toolbar = document.querySelector('.fc-hierarchy-content .SearchSticky .TopInpageNavLeft');
+            const upload = toolbar.querySelector('button:has(.icon-upload)').getBoundingClientRect();
+            const count = toolbar.querySelector('#SearchResultFound').getBoundingClientRect();
+            return Math.abs(result.left - header.left) < 2
+                && Math.abs(grid.width - header.width) < 2
+                && Math.abs(upload.right - toolbar.getBoundingClientRect().right) < 2
+                && (window.innerWidth <= 768 || Math.abs(upload.top + upload.height / 2 - count.top - count.height / 2) < 2);
         })()
         JS, $resource));
 })->with(['desktop light' => [1280, false], 'mobile dark' => [390, true]]);

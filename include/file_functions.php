@@ -618,22 +618,28 @@ function process_file_upload(SplFileInfo|array $source, SplFileInfo $destination
     // Check content (MIME) type based on the file received (don't trust the header from the upload)
     $mime_file_based_detection = $processor['mime_file_based_detection'] ?? true;
     $mime_type_by_ext = get_mime_types_by_extension($source_file_ext);
+    $mime_type_from_file = $mime_file_based_detection || $mime_type_by_ext === []
+        ? get_mime_type($source_file_path, $source_file_ext, true)
+        : [];
+
+    // Reject PHP content even when there is no MIME mapping for the extension.
+    if (
+        $mime_file_based_detection
+        && array_intersect($mime_type_from_file, get_mime_types_by_extension('php')) !== []
+    ) {
+        debug("PHP content detected in uploaded file '{$source_file_name}'");
+        return $fail_due_to(ProcessFileUploadErrorCondition::MimeTypeMismatch);
+    }
 
     if ($mime_type_by_ext === []) {
+        // Log unmapped extensions while allowing content that passed the checks above.
         log_activity(
             "Unknown MIME type for file extension '{$source_file_ext}'",
             LOG_CODE_SYSTEM,
-            get_mime_type($source_file_path, $source_file_ext, true)[0]
+            $mime_type_from_file[0]
         );
-        /* todo: Drop this overriding once we have a better MIME type database (e.g. in 3 releases from now based on the
-        activity log entries). This was temporarily added for v10.6 to avoid multiple failed uploads due to this new
-        check. */
-        $mime_file_based_detection = false;
-    }
-
-    if (
+    } elseif (
         $mime_file_based_detection
-        && ($mime_type_from_file = get_mime_type($source_file_path, $source_file_ext, true))
         && array_intersect($mime_type_by_ext, $mime_type_from_file) === []
     ) {
         debug("MIME type mismatch for file '{$source_file_name}'");

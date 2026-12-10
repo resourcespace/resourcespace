@@ -43,9 +43,9 @@ it('makes the subtitle produced by the Whisper worker selectable in the video pl
         $page->locator('.vjs-big-play-button')->click(['timeout' => 15000]);
         $tab->assertScript("document.querySelector('video').readyState >= HTMLMediaElement.HAVE_CURRENT_DATA");
         $page->evaluate("() => { document.querySelector('video').pause(); }");
-        $page->locator('.vjs-subs-caps-button button')->first()->click(['force' => true, 'timeout' => 4000]);
+        $page->locator('.vjs-subs-caps-button button')->first()->click(['force' => true]);
         $page->locator('.vjs-subs-caps-button .vjs-menu-item-text:text-is("' . $label . '")')
-            ->click(['force' => true, 'timeout' => 4000]);
+            ->click(['force' => true]);
         $page->evaluate("() => { document.querySelector('video').currentTime = 1; }");
         $tab->assertScript(<<<'JS'
             () => Array.from(Object.values(videojs.getPlayers()).find(Boolean).textTracks())

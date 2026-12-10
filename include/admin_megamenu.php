@@ -99,7 +99,15 @@ if (checkperm("t")) {
                     ?>
                     <li title="<?php echo escape($lang["manage_dash_tiles-tooltip"]); ?>">
                         <a href="<?php echo $baseurl_short; ?>pages/team/team_dash_admin.php" onClick="return CentralSpaceLoad(this, true);">
-                            <i aria-hidden="true" class="icon-layout-dashboard"></i>
+                            <svg aria-hidden="true" class="lucide-layout-grid-plus" width="1em" height="1em"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 18h6" />
+                                <path d="M18 15v6" />
+                                <rect x="14" y="3" width="7" height="7" rx="1" />
+                                <rect x="3" y="14" width="7" height="7" rx="1" />
+                                <rect x="3" y="3" width="7" height="7" rx="1" />
+                            </svg>
                             <span><?php echo escape($lang['manage_dash_tiles']); ?></span>
                         </a>
                     </li>

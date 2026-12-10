@@ -54,7 +54,14 @@ $lang['image_banks_openverse_unavailable'] = 'Openverse search is currently unav
 $lang['image_banks_openverse_source'] = 'Openverse source';
 $lang['image_banks_openverse_all_sources'] = 'All sources';
 $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (supports import)';
+$lang['image_banks_openverse_licence'] = 'Openverse licence';
+$lang['image_banks_openverse_commercial'] = 'Commercial use allowed';
+$lang['image_banks_openverse_all_licences'] = 'All licences';
 $lang['image_banks_import_resource'] = 'Import';
+$lang['image_banks_importing_resource'] = 'Importing resource';
+$lang['image_banks_import_all'] = 'Import all on this page';
+$lang['image_banks_importing_page'] = 'Importing image %CURRENT% of %TOTAL%';
+$lang['image_banks_import_summary'] = 'Imported: %IMPORTED%. Failed: %FAILED%.';
 $lang['image_banks_openverse_setup'] = 'Select Openverse above to search openly licensed images. '
     . 'Supported photos from Wikimedia Commons can be imported. Other results open on Openverse.';
 $lang['image_banks_license_record_failed'] = 'The resource was created, but its licence could not be recorded.';

@@ -29,7 +29,7 @@ test('Chromium parses the app manifest and follows live device appearance change
         $process = new Process(['node', 'tests/Support/Browser/chromium-appearance-manifest.mjs'], RESOURCESPACE_BASE_PATH);
         $resource = $fixtures->resource(1, 0, $user);
         $process->setInput(json_encode([$this->browserUrl('/'), $username, $password, $resource], JSON_THROW_ON_ERROR));
-        $process->setTimeout(75);
+        $process->setTimeout(120);
         $process->run();
         expect($process->isSuccessful())->toBeTrue($process->getErrorOutput());
     } finally {

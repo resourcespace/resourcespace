@@ -1598,23 +1598,26 @@ var ProcessingAPITimer=0;
 var ProcessingMessages;
 var ProcessingCount=-1;
 
-function CentralSpaceShowProcessing(delay = 2000, defaultmessage = '')
+/** Show processing messages in the standard box, or in the caller's own status element. */
+function CentralSpaceShowProcessing(delay = 2000, defaultmessage = '', statusTarget = null)
     {
     if (ProcessingTimersActive) { return; }
 
     if (b_progressmsgs && (external_access_key == null || external_access_key.length == 0)) {
-        jQuery('#ProcessingStatus').html('');
+        const status = jQuery(statusTarget ?? '#ProcessingStatus');
         ProcessingMessages=[];
-        ProcessingDisplayTimer = setInterval(CentralSpace_ProcessingDisplayTimer, 350);
+        ProcessingDisplayTimer = setInterval(CentralSpace_ProcessingDisplayTimer, 350, status);
         ProcessingFirstTimer=setTimeout(CentralSpace_ProcessingAPITimer, 1000);
         ProcessingAPITimer = setInterval(CentralSpace_ProcessingAPITimer, 2000);
-        jQuery('#ProcessingStatus').html(DOMPurify.sanitize(defaultmessage));
+        status.html(DOMPurify.sanitize(defaultmessage));
     }
 
-    ProcessingSecondTimer=setTimeout(
-        function (){jQuery('#ProcessingBox').fadeIn('fast');},
-        delay
-    );
+    if (statusTarget === null) {
+        ProcessingSecondTimer=setTimeout(
+            function (){jQuery('#ProcessingBox').fadeIn('fast');},
+            delay
+        );
+    }
 
     ProcessingTimersActive=true;
     }
@@ -1632,13 +1635,13 @@ function CentralSpaceHideProcessing()
     ProcessingTimersActive=false;
     }
 
-function CentralSpace_ProcessingDisplayTimer()
+function CentralSpace_ProcessingDisplayTimer(status = jQuery('#ProcessingStatus'))
     {
     console.debug("Display timer tick, messages:", ProcessingMessages);
     var NewMessage=ProcessingMessages.shift();
     if (NewMessage!==undefined)
         {
-        jQuery('#ProcessingStatus').html(DOMPurify.sanitize(NewMessage));
+        status.html(DOMPurify.sanitize(NewMessage));
         }
     }
 

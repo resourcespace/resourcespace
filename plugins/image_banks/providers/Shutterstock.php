@@ -90,8 +90,15 @@ class Shutterstock extends Provider
 
         foreach($search_results["data"] as $result)
             {
-            $width=$result['assets']['large_thumb']['width'];
-            $height=$result['assets']['large_thumb']['height'];
+            $preview = [];
+            foreach (['preview_600_unwatermarked', 'huge_thumb', 'mosaic', 'preview', 'large_thumb'] as $size) {
+                if (!empty($result['assets'][$size]['url'])) {
+                    $preview = $result['assets'][$size];
+                    break;
+                }
+            }
+            $width = (int) ($preview['width'] ?? 0);
+            $height = (int) ($preview['height'] ?? 0);
 
             // Allow for the so-called "whitestrip" which is not included in the returned dimensions.
             $whitestrip_size=17;
@@ -107,7 +114,7 @@ class Shutterstock extends Provider
                 . "&description=" . urlencode(isset($result['description'])?$result['description']:'')
                 . "&filename=" . urlencode(isset($result['original_filename'])?$result['original_filename']:'')
                 )
-                ->setPreviewUrl($result['assets']['large_thumb']['url'])
+                ->setPreviewUrl($preview['url'] ?? '')
                 ->setPreviewWidth($width)
                 ->setPreviewHeight($height);
 

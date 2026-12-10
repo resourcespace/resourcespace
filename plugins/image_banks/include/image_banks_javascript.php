@@ -15,16 +15,91 @@ function downloadImageBankFile(element)
     form.appendTo('body').submit().remove();
     }
 
-function createNewResource(event, element)
-    {
+function createNewResource(event, element) {
     event.preventDefault();
+    runImageBankImport([element]);
+}
 
-    CentralSpaceShowProcessing();
+function importImageBankPage(button) {
+    const results = button.closest('.image-bank-toolbar').nextElementSibling;
+    runImageBankImport(Array.from(results.querySelectorAll('.image-bank-import')), button);
+}
 
-    jQuery.ajax(
-        {
+async function runImageBankImport(links, bulkButton) {
+    if (!links.length || document.getElementById('image-bank-import-progress')) {
+        return;
+    }
+
+    const status = jQuery('<span>').text(<?php echo encode_js_value($lang['pleasewait']); ?>);
+    const processing = jQuery('<div>', {id: 'image-bank-processing-status', role: 'status'});
+    const progress = jQuery('<div>', {id: 'image-bank-import-progress'}).append(
+        jQuery('<i>', {class: 'icon-loader-circle lucide--spin', 'aria-hidden': 'true'}),
+        ' ', status, processing
+    ).dialog({
+        title: <?php echo encode_js_value($lang['image_banks_importing_resource']); ?>,
+        classes: {'ui-dialog': 'ui-corner-all no-close'},
+        width: Math.min(360, document.documentElement.clientWidth - 32),
+        modal: true,
+        closeOnEscape: false,
+        draggable: false,
+        resizable: false
+    });
+    progress.dialog('widget').attr('aria-modal', 'true');
+    CentralSpaceShowProcessing(0, '', processing);
+
+    const messages = new Set();
+    let imported = 0;
+    let resource;
+    try {
+        for (const [index, link] of links.entries()) {
+            if (bulkButton) {
+                status.text(<?php echo encode_js_value($lang['image_banks_importing_page']); ?>
+                    .replace('%CURRENT%', index + 1).replace('%TOTAL%', links.length));
+            }
+            try {
+                const response = await requestImageBankImport(link);
+                resource = response?.data?.new_resource_ref;
+                if (!resource) {
+                    throw new Error();
+                }
+                imported++;
+                if (bulkButton) {
+                    // Leave failed results available for a retry without offering the successful imports again.
+                    link.remove();
+                }
+                if (response.data.license_warning) {
+                    messages.add(response.data.license_warning);
+                }
+            } catch (error) {
+                messages.add(error.responseJSON?.data?.message || <?php echo encode_js_value($lang['error_generic']); ?>);
+            }
+        }
+    } finally {
+        CentralSpaceHideProcessing();
+        progress.dialog('close').dialog('destroy').remove();
+    }
+    if (bulkButton) {
+        if (imported === links.length) {
+            bulkButton.disabled = true;
+        }
+        const summary = <?php echo encode_js_value($lang['image_banks_import_summary']); ?>
+            .replace('%IMPORTED%', imported).replace('%FAILED%', links.length - imported);
+        styledalert(<?php echo encode_js_value($lang['image_banks_import_resource']); ?>,
+            [summary, ...messages].map(message => escape_HTML(message)).join('<br>'));
+    } else {
+        if (imported) {
+            CentralSpaceLoad(baseurl_short + '?r=' + resource, true, false);
+        }
+        if (messages.size) {
+            styledalert('', Array.from(messages, message => escape_HTML(message)).join('<br>'));
+        }
+    }
+}
+
+function requestImageBankImport(element) {
+    return jQuery.ajax({
         type: 'POST',
-        url: "<?php echo $baseurl; ?>/plugins/image_banks/pages/ajax.php",
+        url: <?php echo encode_js_value("{$baseurl}/plugins/image_banks/pages/ajax.php"); ?>,
         data: {
             ajax: true,
             original_file_url: element.href,
@@ -33,22 +108,6 @@ function createNewResource(event, element)
             <?php echo generateAjaxToken("ImageBanks_createNewResource"); ?>
         },
         dataType: "json"
-        }).done(function(response, textStatus, jqXHR) {
-            var view_page_anchor = document.createElement("a");
-            view_page_anchor.setAttribute("href", baseurl_short + "?r=" + response.data.new_resource_ref);
-            CentralSpaceLoad(view_page_anchor, true, false);
-            if (response.data.license_warning) {
-                styledalert('', response.data.license_warning);
-            }
-        }).fail(function(data, textStatus, jqXHR) {
-            if(data.status == 500 && typeof data.responseJSON.data.message === undefined)
-                {
-                styledalert(data.status, data.statusText);
-                return;
-                }
-            styledalert(data.statusText, data.responseJSON.data.message);
-        }).always(function() {
-            CentralSpaceHideProcessing();
-        });
-    }
+    });
+}
 </script>

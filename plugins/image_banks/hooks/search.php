@@ -48,13 +48,12 @@ function HookImage_banksSearchSearchaftersearchcookie()
         $searchparams['order_by'] = 'relevance';
     }
 
-    redirect(
-        generateURL(
-            "{$baseurl_short}plugins/image_banks/pages/search.php",
-            $searchparams,
-            array(
-                "image_bank_provider_id" => $image_bank_provider_id,
-            )
-        )
-    );
+    $results_url = generateURL("{$baseurl_short}plugins/image_banks/pages/search.php", $searchparams, [
+        'image_bank_provider_id' => $image_bank_provider_id,
+    ]);
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && getval('ajax', '') === 'true') {
+        // CentralSpacePost follows this URL and adds it to browser history.
+        exit(json_encode(['redirecturl' => $results_url]));
+    }
+    redirect($results_url);
     }
