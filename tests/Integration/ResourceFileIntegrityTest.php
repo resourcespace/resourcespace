@@ -66,6 +66,38 @@ it('checks presence and checksums and excludes configured resource types and wor
     expect(check_resources($candidates))->toEqualCanonicalizing([$missing, $changed]);
 });
 
+it('skips zero-byte originals on the next integrity check', function (?int $stored_size) use (&$fixtures): void {
+    $empty = $fixtures->resource(1, 0);
+    $non_empty = $fixtures->resource(1, 0);
+    $refs = [$empty, $non_empty];
+
+    // Upload both files to create the log entries used by the validator.
+    foreach ($refs as $ref) {
+        expect(upload_file($ref, true, false, false, testFixture('Images/image_1.jpg'), false, false))->toBeTrue();
+        // Simulate a missing stored size (NULL or 0).
+        ps_query('UPDATE resource SET file_size = ? WHERE ref = ?', ['i', $stored_size, 'i', $ref]);
+    }
+    // Truncate one original to zero bytes on disk.
+    expect(file_put_contents(get_resource_path($empty, true, '', false, 'jpg'), ''))->toBe(0);
+
+    // Scope the first pass to these fixtures and confirm both are selected.
+    $match_fixtures = static fn (array $resource): bool => in_array((int) $resource['ref'], $refs, true);
+    $candidates = array_values(array_filter(get_resources_to_validate(), $match_fixtures));
+    expect(array_map('intval', array_column($candidates, 'ref')))->toEqualCanonicalizing($refs)
+        ->and(check_resources($candidates))->toBe([]);
+
+    // Bypass the cache to check the flags saved by the first pass.
+    $empty_resource = get_resource_data($empty, false);
+    expect((string) $empty_resource['file_size'])->toBe('0')
+        ->and((string) $empty_resource['no_file'])->toBe('1')
+        ->and((string) $empty_resource['integrity_fail'])->toBe('0');
+
+    // Only the non-empty original should be selected for the next pass.
+    $remaining = array_values(array_filter(get_resources_to_validate(), $match_fixtures));
+    expect(array_map('intval', array_column($remaining, 'ref')))->toBe([$non_empty])
+        ->and((int) $remaining[0]['file_size'])->toBeGreaterThan(0);
+})->with(['null stored size' => [null], 'zero stored size' => [0]]);
+
 it('reports a checksum written with the previous setting without marking it as corrupt', function () use (
     &$fixtures,
     &$script_type,

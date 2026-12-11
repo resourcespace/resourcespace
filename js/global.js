@@ -582,9 +582,22 @@ function CollectionDivLoad (anchor, scrolltop = false, pulse = false)
     }
 
     // Load the collection bar and execute a callback after the load has completed
-    jQuery('#CollectionDiv').load(url, function ()
+    jQuery('#CollectionDiv').load(url, function (response, status, request)
         {
         jQuery("#CollectionDiv").trigger("CollectionDiv_loaded");
+
+        if (request.state() === 'rejected') {
+            const loading = jQuery(this).find('.collection-bar-loading');
+            const message = loading.attr('data-load-error');
+            if (loading.closest('.state-closed').length) {
+                loading.find('.icon-loader-circle').removeClass('icon-loader-circle lucide--spin')
+                    .addClass('icon-circle-alert');
+                loading.find('.ui-helper-hidden-accessible').text(message);
+            } else {
+                loading.text(message);
+            }
+            return;
+        }
 
         // For each resource in centralspace, assume its not in the collection, so show + icon and hide - icon
         jQuery('div.ResourcePanel a.addToCollection').removeClass('DisplayNone');

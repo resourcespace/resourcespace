@@ -17,6 +17,128 @@ afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
+test('the collection bar shows its loading status in the current display mode', function (
+    int $width,
+    bool $dark_mode,
+    string $thumbs_display,
+    bool $reject_load = false
+) use (&$fixtures): void {
+    setTestConfiguration(sprintf(<<<'PHP'
+        $thumbs_default = %s;
+        $user_pref_appearance = 'device';
+        PHP, var_export($thumbs_display, true)));
+
+    // Use a collection with one known resource to verify the loaded content.
+    $user = (int) $GLOBALS['userref'];
+    $previous = (int) get_user($user)['current_collection'];
+    $collection = $fixtures->collection($user, 'Loading ' . generateRandomTestID(12));
+    $fixtures->onCleanup(static fn () => set_user_collection($user, $previous));
+    $resource = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+    set_user_collection($user, $collection);
+
+    $login = visit($this->browserUrl('/login.php'));
+    $page = $this->loginAsAdmin($dark_mode ? $login->inDarkMode() : $login->inLightMode());
+    $page->resize($width, 800);
+
+    // Hold the collection request so the loading state can be inspected before it completes.
+    $page->page()->context()->addInitScript(<<<'JS'
+        (() => {
+            const { open, send } = XMLHttpRequest.prototype;
+            const collectionRequests = new WeakSet();
+            XMLHttpRequest.prototype.open = function (method, url, ...args) {
+                if (new URL(url, location.href).pathname.endsWith('/pages/collections.php')) {
+                    collectionRequests.add(this);
+                }
+                open.call(this, method, url, ...args);
+            };
+            XMLHttpRequest.prototype.send = function (...args) {
+                if (collectionRequests.has(this)) {
+                    window.finishCollectionLoad = () => send.apply(this, args);
+                    window.rejectCollectionLoad = () => this.dispatchEvent(new ProgressEvent('error'));
+                    return;
+                }
+                send.apply(this, args);
+            };
+        })();
+        JS);
+    $page->page()->goto($this->browserUrl('/pages/home.php'));
+
+    // Each display mode puts its loading status in a different part of the bar.
+    $state = match ($thumbs_display) {
+        'show' => 'state-thumbs',
+        'actions' => 'state-actions',
+        'hide' => 'state-closed',
+    };
+    $holder = "#CollectionDiv .collection-bar-holder.{$state}";
+    $section = match ($thumbs_display) {
+        'show' => 'collection-bar-thumbs-section',
+        'actions' => 'collection-bar-actions-section',
+        'hide' => 'collection-bar-toggle-button',
+    };
+    $status = "{$holder} .{$section} [role=\"status\"]";
+    $card = "#CollectionDiv #ResourceShell{$resource}";
+    $page->assertVisible("{$holder} .collection-bar-toggle-button")
+        ->assertVisible($status)
+        ->assertNotPresent($card);
+    if ($thumbs_display === 'hide') {
+        $spinner = "{$status} .icon-loader-circle";
+        $page->assertVisible($spinner)
+            ->assertNotPresent("{$holder} .collection-bar-actions-section");
+
+        // Check that the tab's spinner is on-screen and has not been clipped away.
+        $spinner_selector = encode_js_value($spinner);
+        $page->assertScript(<<<JS
+            () => new Promise(resolve => {
+                const observer = new IntersectionObserver(([entry]) => {
+                    observer.disconnect();
+                    resolve(entry.intersectionRatio > 0);
+                });
+                observer.observe(document.querySelector({$spinner_selector}));
+            })
+            JS);
+    } else {
+        $page->assertSeeIn($status, $GLOBALS['lang']['loading']);
+    }
+    if ($thumbs_display !== 'show') {
+        $page->assertNotPresent("{$holder} .collection-bar-thumbs-section");
+    }
+    if ($reject_load) {
+        // A failed request replaces the spinner with an alert and accessible error text in the tab.
+        $page->assertScript('typeof window.rejectCollectionLoad', 'function');
+        $page->script('window.rejectCollectionLoad()');
+        $alert = "{$status} .icon-circle-alert";
+        $page->page()->locator($alert)->waitFor(['state' => 'visible']);
+        $page->assertNotPresent("{$status} .icon-loader-circle, {$status} .lucide--spin");
+        $error = $page->page()->locator("{$status} .ui-helper-hidden-accessible")->textContent();
+        expect($error)->toBe($GLOBALS['lang']['collection-bar-load-error']);
+        return;
+    }
+
+    // A successful request replaces the loading status with the controls for the selected mode.
+    $page->assertScript('typeof window.finishCollectionLoad', 'function');
+    $page->script('window.finishCollectionLoad()');
+    $loaded = match ($thumbs_display) {
+        'show' => $card,
+        'actions' => "{$holder} .collection-bar-actions-section select[name=collection]",
+        'hide' => "{$holder} .collection-bar-toggle-button .icon-layout-dashboard",
+    };
+    $page->page()->locator($loaded)->waitFor(['state' => 'visible']);
+    $page->assertVisible($loaded)->assertNotPresent('#CollectionDiv [role="status"]');
+})->with([
+    // Expanded views show the message in the thumbnail or actions panel.
+    'desktop light mode with thumbnails' => [1440, false, 'show'],
+    'phone dark mode with thumbnails' => [360, true, 'show'],
+    'desktop light mode with actions only' => [1440, false, 'actions'],
+    'phone dark mode with actions only' => [360, true, 'actions'],
+    // The minimised view keeps both the loading spinner and the loaded icon in the tab.
+    'minimised desktop light mode' => [1440, false, 'hide'],
+    'minimised phone dark mode' => [360, true, 'hide'],
+    // A failed load keeps the error indicator inside the minimised tab.
+    'minimised desktop light mode with a failed request' => [1440, false, 'hide', true],
+    'minimised phone dark mode with a failed request' => [360, true, 'hide', true],
+]);
+
 test('a collection can be created and renamed and its resource membership can be changed', function () use (&$fixtures): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $user = (int) $GLOBALS['userref'];

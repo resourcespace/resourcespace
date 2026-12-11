@@ -243,6 +243,44 @@ if (getval("ajax", "") == "") {
             }
             ?>
             <div id="CollectionDiv">
+                <?php if (($k ?? '') === '' || ($internal_share_access ?? false)) { ?>
+                    <?php
+                    $loading_state = match ($thumbs) {
+                        'show' => 'state-thumbs',
+                        'actions' => 'state-actions',
+                        default => 'state-closed',
+                    };
+                    $loading_section = match ($loading_state) {
+                        'state-thumbs' => 'collection-bar-thumbs-section',
+                        'state-actions' => 'collection-bar-actions-section collection-bar-placeholder',
+                        default => 'collection-bar-toggle-button collection-bar-placeholder',
+                    };
+                    ?>
+                    <div class="collection-bar-holder <?php echo escape($loading_state); ?>">
+                        <?php if ($loading_state !== 'state-closed') { ?>
+                            <div class="collection-bar-toggle-button collection-bar-placeholder" aria-hidden="true">
+                                <i class="icon-layout-dashboard"></i>
+                            </div>
+                        <?php } ?>
+                        <?php if ($loading_state === 'state-thumbs') { ?>
+                            <div class="collection-bar-actions-section collection-bar-placeholder" aria-hidden="true">
+                            </div>
+                        <?php } ?>
+                        <div class="<?php echo escape($loading_section); ?>">
+                            <div class="collection-bar-loading"
+                                role="status"
+                                data-load-error="<?php echo escape($lang['collection-bar-load-error']); ?>"
+                            >
+                                <span class="icon-loader-circle lucide--spin" aria-hidden="true"></span>
+                                <span<?php echo $loading_state === 'state-closed'
+                                    ? ' class="ui-helper-hidden-accessible"'
+                                    : ''; ?>>
+                                    <?php echo escape($lang['loading']); ?>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                <?php } ?>
             </div>
 
             <script type="text/javascript">

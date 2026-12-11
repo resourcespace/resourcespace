@@ -7059,10 +7059,15 @@ function copy_locked_fields($ref, &$fields, &$all_selected_nodes, $locked_fields
         } else {
             debug(" - checking field values for last resource " . $lastedited . " field id: " . $locked_field);
             if (!isset($last_fields)) {
-                $last_fields = get_resource_field_data($lastedited, !hook("customgetresourceperms"), null, "", $tabs_on_edit);
+                $last_fields = get_resource_field_data($lastedited, false, !hook("customgetresourceperms"), null, false, $tabs_on_edit);
             }
 
             $addkey = array_search($locked_field, array_column($last_fields, 'ref'));
+
+            if ($addkey === false) {
+                continue;
+            }
+
             if ($key !== false) {
                 // Field is already present - just update the value
                 debug(" - updating field value for resource " . $lastedited . " field id: " . $locked_field);
@@ -9521,14 +9526,22 @@ function check_resources(array $resources = [], bool $presenceonly = false): arr
                 }
 
                 if (count($had_uploads_file_found) > 0) {
-                    // There is actually a file. file_size was 0 or null and shouldn't have been.
-                    // Update file_size but don't mark this resource as invalid so it'll be checked on the next pass.
-                    foreach ($had_uploads_file_found as $update_ref_file_size) {
-                        $update_ref_file_size = get_resource_data($update_ref_file_size);
-                        $resource_path = get_resource_path($update_ref_file_size['ref'], true, "", false, $update_ref_file_size['file_extension']);
+                    // Record the detected size so non-empty files can be checked on the next pass.
+                    // Mark empty originals as having no file so subsequent checks skip them.
+                    foreach ($had_uploads_file_found as $ref) {
+                        $resource = get_resource_data($ref);
+                        $resource_path = get_resource_path($ref, true, '', false, $resource['file_extension']);
                         $filesize = filesize_unlimited($resource_path);
-                        $filesize_sql = "UPDATE resource SET file_size = ? WHERE ref = ?;";
-                        ps_query($filesize_sql, array('i', $filesize, 'i', $update_ref_file_size['ref']));
+                        if (!is_int_loose($filesize)) {
+                            debug("Could not determine the file size for resource {$ref}");
+                            continue;
+                        }
+
+                        $no_file = (int) $filesize === 0 ? 1 : 0;
+                        ps_query(
+                            'UPDATE resource SET file_size = ?, no_file = ? WHERE ref = ?',
+                            ['i', $filesize, 'i', $no_file, 'i', $ref]
+                        );
                     }
                 }
 

@@ -116,7 +116,7 @@ render_admin_page_header($lang["page-title_size_management"], $links_trail, stat
                             <a href="<?php echo escape($edit_url); ?>" onClick="return CentralSpaceLoad(this,true);">
                         <?php }
 
-                        echo escape($size["id"]);
+                        echo escape($size["id"] ?? "");
                         
                         if ($edit_url != "") { ?>
                             </a>
@@ -128,7 +128,7 @@ render_admin_page_header($lang["page-title_size_management"], $links_trail, stat
                             <a href="<?php echo escape($edit_url); ?>" onClick="return CentralSpaceLoad(this,true);">
                         <?php }
                         
-                        echo escape($size["name"]);
+                        echo escape($size["name"] ?? "");
                         
                         if ($edit_url != "") { ?>
                             </a>
@@ -141,7 +141,7 @@ render_admin_page_header($lang["page-title_size_management"], $links_trail, stat
                             <?php
                         }
                         
-                        echo escape($size["width"]);
+                        echo escape($size["width"] ?? "");
                         if ($edit_url != "") { ?>
                             </a>
                             <?php
@@ -153,7 +153,7 @@ render_admin_page_header($lang["page-title_size_management"], $links_trail, stat
                             <?php
                         }
                         
-                        echo escape($size["height"]);
+                        echo escape($size["height"] ?? "");
                         
                         if ($edit_url != "") { ?>
                             </a>

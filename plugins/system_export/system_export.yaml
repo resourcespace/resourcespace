@@ -1,0 +1,8 @@
+name: system_export
+title: System Export
+desc: Streams the filestore as TAR and the database as SQL without staging files.
+icon: download
+author: Montala Limited
+version: 1.0
+default_priority: 100
+category: System

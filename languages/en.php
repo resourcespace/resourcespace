@@ -953,6 +953,7 @@ $lang["resource-2"] = "resources";
 $lang["status-note"] = "NOTE";
 $lang["action-changelanguage"] = "Change language";
 $lang["loading"] = "Loading...";
+$lang['collection-bar-load-error'] = 'Could not load the collection bar.';
 $lang['disable_languages'] = 'Disable language selection options';
 $lang['import_export'] = 'Import/ Export';
 $lang['import'] = 'Import';
