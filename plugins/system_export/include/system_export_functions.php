@@ -410,24 +410,25 @@ function system_export_preflight(): array
 }
 
 /**
- * Dispatch a validated download and log its initiation and any failure.
+ * Dispatch a validated download, log failures and notify the requester of incomplete attachments.
  * @param string $mode Type of export requested.
  * @param mixed $folder Candidate directory name used only for a folder export.
  * @return void
  */
 function system_export_download(string $mode, $folder): void
 {
-    global $storagedir, $lang, $use_error_exception;
+    global $storagedir, $lang, $use_error_exception, $userref, $baseurl_short;
     $database = $mode === 'database';
     $utility = system_export_utility($database);
     $options = null;
     $ok = false;
+    $filename = 'resourcespace-' . gmdate('Ymd-His');
     $previous_error = $use_error_exception;
     $use_error_exception = true;
-    $previous_abort = ignore_user_abort(true);
+    // Keep the download request alive long enough to notify the user after a disconnect.
+    ignore_user_abort(true);
     try {
         $command = null;
-        $filename = 'resourcespace-' . gmdate('Ymd-His');
         if ($database) {
             if ($utility !== null && ($options = tmpfile()) !== false) {
                 $command = system_export_sql_command($utility, $options);
@@ -467,7 +468,6 @@ function system_export_download(string $mode, $folder): void
             fclose($options);
         }
         $use_error_exception = $previous_error;
-        ignore_user_abort((bool) $previous_abort);
     }
 
     if (!$ok) {
@@ -475,6 +475,13 @@ function system_export_download(string $mode, $folder): void
         if (!headers_sent()) {
             http_response_code(503);
             echo escape($lang['system_export_failed']);
+        } else {
+            message_add(
+                $userref,
+                str_replace('[filename]', $filename, $lang['system_export_incomplete']),
+                $baseurl_short . 'plugins/system_export/pages/system_export.php',
+                0
+            );
         }
     }
 }

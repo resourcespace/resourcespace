@@ -3934,3 +3934,5 @@ $lang['featured-hierarchy-collapse'] = 'I-collapse lahat';
 $lang['featured-hierarchy-branch'] = 'I-toggle ang sangay para sa %name';
 $lang['featured-hierarchy-empty'] = 'Walang tampok na mga koleksyon na ipapakita.';
 $lang['featured-hierarchy-error'] = 'Hindi ma-update ang hierarkiya ng koleksyon. Pakisubukang muli.';
+
+$lang['featured-hierarchy-expand'] = 'Palawakin lahat';

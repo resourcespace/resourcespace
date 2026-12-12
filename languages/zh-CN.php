@@ -4019,3 +4019,5 @@ $lang['featured-hierarchy-collapse'] = '全部折叠';
 $lang['featured-hierarchy-branch'] = '切换 %name 分支';
 $lang['featured-hierarchy-empty'] = '没有可显示的精选收藏夹。';
 $lang['featured-hierarchy-error'] = '无法更新收藏夹层级。请重试。';
+
+$lang['featured-hierarchy-expand'] = '全部展开';

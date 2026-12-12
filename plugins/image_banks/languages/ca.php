@@ -54,3 +54,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (admet la importaci�
 $lang['image_banks_import_resource'] = 'Importar';
 $lang['image_banks_openverse_setup'] = 'Seleccioneu Openverse a dalt per cercar imatges amb llicència oberta. Es poden importar fotos compatibles de Wikimedia Commons. Altres resultats s\'obren a Openverse.';
 $lang['image_banks_license_record_failed'] = 'El recurs es va crear, però no es va poder registrar la seva llicència.';
+
+$lang['image_banks_openverse_licence'] = 'Llicència Openverse';
+$lang['image_banks_openverse_commercial'] = 'Ús comercial permès';
+$lang['image_banks_openverse_all_licences'] = 'Totes les llicències';
+$lang['image_banks_importing_resource'] = 'S\'està important el recurs';
+$lang['image_banks_import_all'] = 'Importa-ho tot en aquesta pàgina';
+$lang['image_banks_importing_page'] = 'S\'està important la imatge %CURRENT% de %TOTAL%';
+$lang['image_banks_import_summary'] = 'Importat: %IMPORTED%. Fallat: %FAILED%.';

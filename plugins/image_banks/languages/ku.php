@@ -55,3 +55,12 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (پشتیوانی ل
 $lang['image_banks_import_resource'] = 'هێنان';
 $lang['image_banks_openverse_setup'] = 'سەرەوە Openverse هەڵبژێرە بۆ گەڕینی وێنەکانی بە جۆری بەڕێوەبردنی ئازاد. وێنەکانی پشتیوانیکراو لە Wikimedia Commons دەتوانرێن هێنرابن. ئەنجامەکانی تر لە Openverse دەکرێنەوە.';
 $lang['image_banks_license_record_failed'] = 'سەرچاوە دروستکرا، بەڵام مافنامەکەی نەتوانرا تۆمار بکرێت.';
+
+$lang['image_banks_openverse_licence'] = 'مجوزی Openverse';
+$lang['image_banks_openverse_commercial'] = 'بەکارهێنانی کۆمێرسی ڕێگەپێدراوە';
+$lang['image_banks_openverse_all_licences'] = 'هەموو مجوزەکان';
+
+$lang['image_banks_importing_resource'] = 'هێنانەوەی سەرچاوە';
+$lang['image_banks_import_all'] = 'هەموو ئەوە لە ئەم لاپەڕەیە هێنانەوە بکە';
+$lang['image_banks_importing_page'] = 'هێنانەوەی وێنە %CURRENT% لە %TOTAL%';
+$lang['image_banks_import_summary'] = 'هێنراوە: %IMPORTED%. سەرکەوتوو نەبوو: %FAILED%.';

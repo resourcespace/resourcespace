@@ -56,3 +56,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (আমদানি 
 $lang['image_banks_import_resource'] = 'আমদানি করুন';
 $lang['image_banks_openverse_setup'] = 'উপরে Openverse নির্বাচন করুন মুক্ত লাইসেন্সকৃত ছবি অনুসন্ধানের জন্য। Wikimedia Commons থেকে সমর্থিত ছবি আমদানি করা যেতে পারে। অন্যান্য ফলাফল Openverse-এ খুলবে।';
 $lang['image_banks_license_record_failed'] = 'রিসোর্স তৈরি হয়েছে, কিন্তু এর লাইসেন্স রেকর্ড করা যায়নি।';
+
+$lang['image_banks_openverse_licence'] = 'ওপেনভার্স লাইসেন্স';
+$lang['image_banks_openverse_commercial'] = 'বাণিজ্যিক ব্যবহার অনুমোদিত';
+$lang['image_banks_openverse_all_licences'] = 'সমস্ত লাইসেন্স';
+$lang['image_banks_importing_resource'] = 'রিসোর্স আমদানি করা হচ্ছে';
+$lang['image_banks_import_all'] = 'এই পৃষ্ঠার সব আমদানি করুন';
+$lang['image_banks_importing_page'] = 'ছবি %CURRENT% এর %TOTAL% আমদানি করা হচ্ছে';
+$lang['image_banks_import_summary'] = 'আমদানি হয়েছে: %IMPORTED%. ব্যর্থ হয়েছে: %FAILED%.';

@@ -52,3 +52,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (ఆమదాని�
 $lang['image_banks_import_resource'] = 'ఆమదించు';
 $lang['image_banks_openverse_setup'] = 'Openverse ను ఎంచుకుని తెరవబడిన లైసెన్స్ ఉన్న చిత్రాలను శోధించండి. Wikimedia Commons నుండి మద్దతు పొందిన ఫోటోలు ఆమదించవచ్చు. ఇతర ఫలితాలు Openverse లో తెరుస్తాయి.';
 $lang['image_banks_license_record_failed'] = 'వనరు సృష్టించబడింది, కానీ దాని లైసెన్స్ నమోదు చేయలేకపోయింది.';
+
+$lang['image_banks_openverse_licence'] = 'Openverse లైసెన్స్';
+$lang['image_banks_openverse_commercial'] = 'వాణిజ్య ఉపయోగం అనుమతించబడింది';
+$lang['image_banks_openverse_all_licences'] = 'అన్ని లైసెన్సులు';
+$lang['image_banks_importing_resource'] = 'వనరును దిగుమతి చేస్తున్నాం';
+$lang['image_banks_import_all'] = 'ఈ పేజీలోని అన్ని వనరులను దిగుమతి చేయండి';
+$lang['image_banks_importing_page'] = 'చిత్రం %CURRENT% నుండి %TOTAL% ను దిగుమతి చేస్తున్నాం';
+$lang['image_banks_import_summary'] = 'దిగుమతి చేయబడింది: %IMPORTED%. విఫలమైంది: %FAILED%.';

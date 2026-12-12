@@ -3943,3 +3943,5 @@ $lang['featured-hierarchy-collapse'] = 'Hepsini daralt';
 $lang['featured-hierarchy-branch'] = '%name dalını değiştir';
 $lang['featured-hierarchy-empty'] = 'Gösterilecek öne çıkan koleksiyon yok.';
 $lang['featured-hierarchy-error'] = 'Koleksiyon hiyerarşisi güncellenemedi. Lütfen tekrar deneyin.';
+
+$lang['featured-hierarchy-expand'] = 'Tümünü genişlet';

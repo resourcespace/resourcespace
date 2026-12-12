@@ -55,3 +55,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (ਆਯਾਤ ਦਾ
 $lang['image_banks_import_resource'] = 'ਆਯਾਤ ਕਰੋ';
 $lang['image_banks_openverse_setup'] = 'ਖੁੱਲ੍ਹੇ ਲਾਇਸੈਂਸ ਵਾਲੀਆਂ ਤਸਵੀਰਾਂ ਦੀ ਖੋਜ ਲਈ ਉੱਪਰ Openverse ਚੁਣੋ। Wikimedia Commons ਤੋਂ ਸਮਰਥਿਤ ਫੋਟੋਆਂ ਆਯਾਤ ਕੀਤੀਆਂ ਜਾ ਸਕਦੀਆਂ ਹਨ। ਹੋਰ ਨਤੀਜੇ Openverse \'ਤੇ ਖੁਲਦੇ ਹਨ।';
 $lang['image_banks_license_record_failed'] = 'ਸਰੋਤ ਬਣਾਇਆ ਗਿਆ ਸੀ, ਪਰ ਇਸ ਦਾ ਲਾਇਸੈਂਸ ਦਰਜ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ।';
+
+$lang['image_banks_openverse_licence'] = 'ਓਪਨਵਰਸ ਲਾਇਸੈਂਸ';
+$lang['image_banks_openverse_commercial'] = 'ਵਪਾਰਕ ਵਰਤੋਂ ਦੀ ਆਗਿਆ ਹੈ';
+$lang['image_banks_openverse_all_licences'] = 'ਸਾਰੇ ਲਾਇਸੈਂਸ';
+$lang['image_banks_importing_resource'] = 'ਸਰੋਤ ਆਯਾਤ ਕਰ ਰਿਹਾ ਹੈ';
+$lang['image_banks_import_all'] = 'ਇਸ ਪੰਨੇ \'ਤੇ ਸਾਰੇ ਆਯਾਤ ਕਰੋ';
+$lang['image_banks_importing_page'] = 'ਚਿੱਤਰ %CURRENT% ਵਿੱਚੋਂ %TOTAL% ਆਯਾਤ ਕਰ ਰਿਹਾ ਹੈ';
+$lang['image_banks_import_summary'] = 'ਆਯਾਤ ਕੀਤਾ: %IMPORTED%. ਅਸਫਲ: %FAILED%.';

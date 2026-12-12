@@ -3995,3 +3995,5 @@ $lang['featured-hierarchy-collapse'] = 'Restrânge tot';
 $lang['featured-hierarchy-branch'] = 'Comută ramura pentru %name';
 $lang['featured-hierarchy-empty'] = 'Nu există colecții recomandate de afișat.';
 $lang['featured-hierarchy-error'] = 'Ierarhia colecției nu a putut fi actualizată. Vă rugăm să încercați din nou.';
+
+$lang['featured-hierarchy-expand'] = 'Extinde tot';

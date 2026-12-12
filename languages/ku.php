@@ -3929,3 +3929,5 @@ $lang['featured-hierarchy-collapse'] = 'هەموو بڕگەکان داخەنەو
 $lang['featured-hierarchy-branch'] = 'بڕگەی %name بگۆڕە';
 $lang['featured-hierarchy-empty'] = 'کۆلەکشنە تایبەت نەدۆزرایەوە بۆ پیشاندان.';
 $lang['featured-hierarchy-error'] = 'پێکهاتەی کۆلەکشن نەتوانراوە نوێکرابێت. تکایە دووبارە هەوڵ بدە.';
+
+$lang['featured-hierarchy-expand'] = 'هەموو فڕۆکەکان بگشێنە';

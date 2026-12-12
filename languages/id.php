@@ -4000,3 +4000,5 @@ $lang['featured-hierarchy-collapse'] = 'Ciutkan semua';
 $lang['featured-hierarchy-branch'] = 'Alihkan cabang untuk %name';
 $lang['featured-hierarchy-empty'] = 'Tidak ada koleksi unggulan untuk ditampilkan.';
 $lang['featured-hierarchy-error'] = 'Hierarki koleksi tidak dapat diperbarui. Silakan coba lagi.';
+
+$lang['featured-hierarchy-expand'] = 'Perluas semua';

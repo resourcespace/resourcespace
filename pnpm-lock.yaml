@@ -96,8 +96,8 @@ importers:
         specifier: 0.185.1
         version: 0.185.1
       tinymce:
-        specifier: ^7.9.3
-        version: 7.9.3
+        specifier: ^8.11.1
+        version: 8.11.1
       toastify-js:
         specifier: ^1.12.0
         version: 1.12.0
@@ -1179,8 +1179,8 @@ packages:
   three@0.185.1:
     resolution: {integrity: sha512-5aojFCXKwnjBRZvUnt3WFfEcvUJgkN5LlijRFN95hMy8WVkG4I0QNcJE+OuWvuJ0bOdStrbfXn0pkd6/QyiAlg==}
 
-  tinymce@7.9.3:
-    resolution: {integrity: sha512-Mtm54U5YJ6Pyo/GaAx+JSHXTGEuxrg2AowVWCD9zy1eBolp5Ub7S1rTtsyQdxhPegfhLuR3VLiTKGw1tacv09g==}
+  tinymce@8.11.1:
+    resolution: {integrity: sha512-R4OgKA0GPBNK9ct6jNamgjeexs8BV/MTdwJnO/+0KT9zNBQ2+HS+KjM6NWihge4TMuLd3YEBq+nlVOK5EK6gCA==}
 
   toastify-js@1.12.0:
     resolution: {integrity: sha512-HeMHCO9yLPvP9k0apGSdPUWrUbLnxUKNFzgUoZp1PHCLploIX/4DSQ7V8H25ef+h4iO9n0he7ImfcndnN6nDrQ==}
@@ -2421,7 +2421,7 @@ snapshots:
 
   three@0.185.1: {}
 
-  tinymce@7.9.3: {}
+  tinymce@8.11.1: {}
 
   toastify-js@1.12.0: {}
 

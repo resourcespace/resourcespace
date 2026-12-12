@@ -55,3 +55,11 @@ $lang['image_banks_unsplash_unavailable'] = 'La búsqueda en Unsplash no está d
 $lang['image_banks_unsplash_key'] = 'Clave de acceso de la aplicación Unsplash';
 $lang['image_banks_unsplash_setup'] = 'Ingrese la clave de acceso y luego seleccione Unsplash arriba. Deje el campo en blanco para mantener la clave guardada.';
 $lang['image_banks_openverse_unavailable'] = 'La búsqueda en Openverse no está disponible actualmente.';
+
+$lang['image_banks_openverse_licence'] = 'Licencia Openverse';
+$lang['image_banks_openverse_commercial'] = 'Uso comercial permitido';
+$lang['image_banks_openverse_all_licences'] = 'Todas las licencias';
+$lang['image_banks_importing_resource'] = 'Importando recurso';
+$lang['image_banks_import_all'] = 'Importar todo en esta página';
+$lang['image_banks_importing_page'] = 'Importando imagen %CURRENT% de %TOTAL%';
+$lang['image_banks_import_summary'] = 'Importados: %IMPORTED%. Fallidos: %FAILED%.';

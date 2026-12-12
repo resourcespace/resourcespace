@@ -3986,3 +3986,5 @@ $lang['featured-hierarchy-collapse'] = 'Plega-ho tot';
 $lang['featured-hierarchy-branch'] = 'Canvia la branca per a %name';
 $lang['featured-hierarchy-empty'] = 'No hi ha col·leccions destacades per mostrar.';
 $lang['featured-hierarchy-error'] = 'No s\'ha pogut actualitzar la jerarquia de col·leccions. Torneu-ho a provar.';
+
+$lang['featured-hierarchy-expand'] = 'Expandir-ho tot';

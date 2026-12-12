@@ -4011,3 +4011,5 @@ $lang['featured-hierarchy-collapse'] = 'Alle einklappen';
 $lang['featured-hierarchy-branch'] = 'Zweig für %name umschalten';
 $lang['featured-hierarchy-empty'] = 'Es sind keine vorgestellten Kollektionen vorhanden.';
 $lang['featured-hierarchy-error'] = 'Die Kollektion-Hierarchie konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.';
+
+$lang['featured-hierarchy-expand'] = 'Alle erweitern';

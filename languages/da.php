@@ -3999,3 +3999,5 @@ $lang['featured-hierarchy-collapse'] = 'Skjul alle';
 $lang['featured-hierarchy-branch'] = 'Skift gren for %name';
 $lang['featured-hierarchy-empty'] = 'Der er ingen fremhævede samlinger at vise.';
 $lang['featured-hierarchy-error'] = 'Samlingshierarkiet kunne ikke opdateres. Prøv venligst igen.';
+
+$lang['featured-hierarchy-expand'] = 'Udvid alle';

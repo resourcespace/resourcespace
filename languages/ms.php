@@ -3930,3 +3930,5 @@ $lang['featured-hierarchy-collapse'] = 'Runtuhkan semua';
 $lang['featured-hierarchy-branch'] = 'Togol cabang untuk %name';
 $lang['featured-hierarchy-empty'] = 'Tiada koleksi pilihan untuk dipaparkan.';
 $lang['featured-hierarchy-error'] = 'Hierarki koleksi tidak dapat dikemas kini. Sila cuba lagi.';
+
+$lang['featured-hierarchy-expand'] = 'Kembangkan semua';

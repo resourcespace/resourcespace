@@ -3932,3 +3932,5 @@ $lang['featured-hierarchy-collapse'] = '全部摺疊';
 $lang['featured-hierarchy-branch'] = '切換 %name 分支';
 $lang['featured-hierarchy-empty'] = '沒有可顯示的精選收藏。';
 $lang['featured-hierarchy-error'] = '無法更新收藏層級。請再試一次。';
+
+$lang['featured-hierarchy-expand'] = '全部展開';

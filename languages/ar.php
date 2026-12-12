@@ -4032,3 +4032,5 @@ $lang['featured-hierarchy-collapse'] = 'طي الكل';
 $lang['featured-hierarchy-branch'] = 'تبديل الفرع لـ %name';
 $lang['featured-hierarchy-empty'] = 'لا توجد مجموعات مميزة للعرض.';
 $lang['featured-hierarchy-error'] = 'تعذر تحديث تسلسل المجموعات. يرجى المحاولة مرة أخرى.';
+
+$lang['featured-hierarchy-expand'] = 'توسيع الكل';

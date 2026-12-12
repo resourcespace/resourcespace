@@ -180,6 +180,7 @@ const files = [
                 'skins/**',
                 '!skins/**/*.css',
                 'skins/**/*.min.css',
+                '!skins/**/*.ts',
             ]
         }
     },

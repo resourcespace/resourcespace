@@ -4002,3 +4002,5 @@ $lang['featured-hierarchy-collapse'] = 'Recolher tudo';
 $lang['featured-hierarchy-branch'] = 'Alternar ramo para %name';
 $lang['featured-hierarchy-empty'] = 'Não há coleções em destaque para exibir.';
 $lang['featured-hierarchy-error'] = 'A hierarquia da coleção não pôde ser atualizada. Por favor, tente novamente.';
+
+$lang['featured-hierarchy-expand'] = 'Expandir tudo';

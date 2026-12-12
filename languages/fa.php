@@ -3946,3 +3946,5 @@ $lang['featured-hierarchy-collapse'] = 'جمع کردن همه';
 $lang['featured-hierarchy-branch'] = 'تغییر شاخه برای %name';
 $lang['featured-hierarchy-empty'] = 'هیچ مجموعه ویژه‌ای برای نمایش وجود ندارد.';
 $lang['featured-hierarchy-error'] = 'ساختار مجموعه قابل به‌روزرسانی نیست. لطفاً دوباره تلاش کنید.';
+
+$lang['featured-hierarchy-expand'] = 'بازکردن همه';

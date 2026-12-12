@@ -3936,3 +3936,5 @@ $lang['featured-hierarchy-hide'] = 'Приховати ієрархію коле
 $lang['featured-hierarchy-collapse'] = 'Згорнути все';
 $lang['featured-hierarchy-branch'] = 'Перемкнути гілку для %name';
 $lang['featured-hierarchy-empty'] = 'Немає вибраних колекцій для відображення';
+
+$lang['featured-hierarchy-expand'] = 'Розгорнути все';

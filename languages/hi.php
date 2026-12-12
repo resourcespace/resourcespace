@@ -3950,3 +3950,5 @@ $lang['featured-hierarchy-collapse'] = 'सभी संक्षिप्त �
 $lang['featured-hierarchy-branch'] = '%name के लिए शाखा टॉगल करें';
 $lang['featured-hierarchy-empty'] = 'प्रदर्शित करने के लिए कोई प्रमुख संग्रह नहीं हैं।';
 $lang['featured-hierarchy-error'] = 'संग्रह पदानुक्रम अपडेट नहीं किया जा सका। कृपया पुनः प्रयास करें।';
+
+$lang['featured-hierarchy-expand'] = 'सभी विस्तारित करें';

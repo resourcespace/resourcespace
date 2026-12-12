@@ -4001,3 +4001,5 @@ $lang['featured-hierarchy'] = 'Hierarchia wyróżnionych kolekcji';
 $lang['featured-hierarchy-show'] = 'Pokaż hierarchię kolekcji';
 $lang['featured-hierarchy-hide'] = 'Ukryj hierarchię kolekcji';
 $lang['featured-hierarchy-collapse'] = 'Zwiń wszystko';
+
+$lang['featured-hierarchy-expand'] = 'Rozwiń wszystko';

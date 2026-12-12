@@ -54,3 +54,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (mendukung impor)';
 $lang['image_banks_import_resource'] = 'Impor';
 $lang['image_banks_openverse_setup'] = 'Pilih Openverse di atas untuk mencari gambar berlisensi terbuka. Foto yang didukung dari Wikimedia Commons dapat diimpor. Hasil lain dibuka di Openverse.';
 $lang['image_banks_license_record_failed'] = 'Sumber daya telah dibuat, tetapi lisensinya tidak dapat dicatat.';
+
+$lang['image_banks_openverse_licence'] = 'Lisensi Openverse';
+$lang['image_banks_openverse_commercial'] = 'Penggunaan komersial diizinkan';
+$lang['image_banks_openverse_all_licences'] = 'Semua lisensi';
+$lang['image_banks_importing_resource'] = 'Mengimpor aset';
+$lang['image_banks_import_all'] = 'Impor semua di halaman ini';
+$lang['image_banks_importing_page'] = 'Mengimpor gambar %CURRENT% dari %TOTAL%';
+$lang['image_banks_import_summary'] = 'Diimpor: %IMPORTED%. Gagal: %FAILED%.';

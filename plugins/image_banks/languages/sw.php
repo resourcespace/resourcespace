@@ -55,3 +55,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (inaunga mkono uingi
 $lang['image_banks_import_resource'] = 'Ingiza';
 $lang['image_banks_openverse_setup'] = 'Chagua Openverse hapo juu kutafuta picha zilizo na leseni wazi. Picha zinazotolewa na Wikimedia Commons zinaweza kuingizwa. Matokeo mengine hufunguliwa kwenye Openverse.';
 $lang['image_banks_license_record_failed'] = 'Rasilimali iliumbwa, lakini leseni yake haikuweza kurekodiwa.';
+
+$lang['image_banks_openverse_licence'] = 'Leseni ya Openverse';
+$lang['image_banks_openverse_commercial'] = 'Matumizi ya kibiashara yanaruhusiwa';
+$lang['image_banks_openverse_all_licences'] = 'Leseni zote';
+$lang['image_banks_importing_resource'] = 'Inaleta rasilimali';
+$lang['image_banks_import_all'] = 'Leta zote kwenye ukurasa huu';
+$lang['image_banks_importing_page'] = 'Inaleta picha %CURRENT% ya %TOTAL%';
+$lang['image_banks_import_summary'] = 'Imeingizwa: %IMPORTED%. Imeshindikana: %FAILED%.';

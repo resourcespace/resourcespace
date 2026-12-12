@@ -55,3 +55,12 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (yn cefnogi mewnfori
 $lang['image_banks_import_resource'] = 'Mewnforio';
 $lang['image_banks_openverse_setup'] = 'Dewiswch Openverse uchod i chwilio am ddelweddau â thrwydded agored. Gellir mewnforio ffotograffau cefnog o Wikimedia Commons. Bydd canlyniadau eraill yn agor ar Openverse.';
 $lang['image_banks_license_record_failed'] = 'Crëwyd yr adnodd, ond ni ellid cofnodi ei drwydded.';
+
+$lang['image_banks_openverse_commercial'] = 'Defnydd masnachol yn cael ei ganiatáu';
+$lang['image_banks_openverse_all_licences'] = 'Trwyddedau i gyd';
+$lang['image_banks_importing_resource'] = 'Yn mewnforio adnodd';
+$lang['image_banks_import_all'] = 'Mewnforio pob un ar y dudalen hon';
+$lang['image_banks_importing_page'] = 'Yn mewnforio delwedd %CURRENT% o %TOTAL%';
+$lang['image_banks_import_summary'] = 'Wedi mewnforio: %IMPORTED%. Wedi methu: %FAILED%.';
+
+$lang['image_banks_openverse_licence'] = 'Trwydded Openverse';

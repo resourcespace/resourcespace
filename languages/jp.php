@@ -4004,3 +4004,5 @@ $lang['featured-hierarchy-collapse'] = 'すべて折りたたむ';
 $lang['featured-hierarchy-branch'] = '%name のブランチを切り替え';
 $lang['featured-hierarchy-empty'] = '表示する注目コレクションがありません。';
 $lang['featured-hierarchy-error'] = 'コレクション階層を更新できませんでした。もう一度お試しください。';
+
+$lang['featured-hierarchy-expand'] = 'すべて展開';

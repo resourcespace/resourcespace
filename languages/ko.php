@@ -3945,3 +3945,5 @@ $lang['featured-hierarchy-collapse'] = '모두 접기';
 $lang['featured-hierarchy-branch'] = '%name 분기 토글';
 $lang['featured-hierarchy-empty'] = '표시할 추천 컬렉션이 없습니다.';
 $lang['featured-hierarchy-error'] = '컬렉션 계층 구조를 업데이트할 수 없습니다. 다시 시도하십시오.';
+
+$lang['featured-hierarchy-expand'] = '모두 확장';

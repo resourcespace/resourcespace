@@ -4015,3 +4015,5 @@ $lang['featured-hierarchy-collapse'] = 'Свернуть всё';
 $lang['featured-hierarchy-branch'] = 'Переключить ветвь для %name';
 $lang['featured-hierarchy-empty'] = 'Нет избранных коллекций для отображения.';
 $lang['featured-hierarchy-error'] = 'Не удалось обновить иерархию коллекций. Пожалуйста, попробуйте снова.';
+
+$lang['featured-hierarchy-expand'] = 'Развернуть всё';

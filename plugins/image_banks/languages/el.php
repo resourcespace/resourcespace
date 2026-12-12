@@ -54,3 +54,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (υποστηρίζ�
 $lang['image_banks_import_resource'] = 'Εισαγωγή';
 $lang['image_banks_openverse_setup'] = 'Επιλέξτε το Openverse παραπάνω για να αναζητήσετε εικόνες με ανοιχτή άδεια. Υποστηριζόμενες φωτογραφίες από το Wikimedia Commons μπορούν να εισαχθούν. Άλλα αποτελέσματα ανοίγουν στο Openverse.';
 $lang['image_banks_license_record_failed'] = 'Ο πόρος δημιουργήθηκε, αλλά η άδειά του δεν μπόρεσε να καταγραφεί.';
+
+$lang['image_banks_openverse_licence'] = 'Άδεια Openverse';
+$lang['image_banks_openverse_commercial'] = 'Επιτρέπεται η εμπορική χρήση';
+$lang['image_banks_openverse_all_licences'] = 'Όλες οι άδειες';
+$lang['image_banks_importing_resource'] = 'Εισαγωγή πόρου';
+$lang['image_banks_import_all'] = 'Εισαγωγή όλων σε αυτή τη σελίδα';
+$lang['image_banks_importing_page'] = 'Εισαγωγή εικόνας %CURRENT% από %TOTAL%';
+$lang['image_banks_import_summary'] = 'Εισήχθησαν: %IMPORTED%. Απέτυχαν: %FAILED%.';

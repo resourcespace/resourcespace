@@ -4025,3 +4025,5 @@ $lang['featured-hierarchy-branch'] = 'Växla gren för %name';
 
 $lang['featured-hierarchy-empty'] = 'Det finns inga utvalda samlingar att visa.';
 $lang['featured-hierarchy-error'] = 'Samlingens hierarki kunde inte uppdateras. Försök igen.';
+
+$lang['featured-hierarchy-expand'] = 'Expandera alla';

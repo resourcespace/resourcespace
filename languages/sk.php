@@ -4026,3 +4026,5 @@ $lang['featured-hierarchy-collapse'] = 'Zbaliť všetko';
 $lang['featured-hierarchy-branch'] = 'Prepínať vetvu pre %name';
 $lang['featured-hierarchy-empty'] = 'Nie sú k dispozícii žiadne odporúčané zbierky na zobrazenie.';
 $lang['featured-hierarchy-error'] = 'Nepodarilo sa aktualizovať hierarchiu zbierky. Skúste to prosím znova.';
+
+$lang['featured-hierarchy-expand'] = 'Rozbaliť všetko';

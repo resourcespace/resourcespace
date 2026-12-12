@@ -3946,3 +3946,5 @@ $lang['featured-hierarchy-collapse'] = 'تمام کو بند کریں';
 $lang['featured-hierarchy-branch'] = '%name کے لیے شاخ کو ٹوگل کریں';
 $lang['featured-hierarchy-empty'] = 'دکھانے کے لیے کوئی نمایاں مجموعے نہیں ہیں۔';
 $lang['featured-hierarchy-error'] = 'مجموعہ کی ترتیب کو اپ ڈیٹ نہیں کیا جا سکا۔ براہ کرم دوبارہ کوشش کریں۔';
+
+$lang['featured-hierarchy-expand'] = 'سب کو پھیلائیں';

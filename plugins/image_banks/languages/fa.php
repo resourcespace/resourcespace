@@ -55,3 +55,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (پشتیبانی ا
 $lang['image_banks_import_resource'] = 'وارد کردن';
 $lang['image_banks_openverse_setup'] = 'برای جستجوی تصاویر دارای مجوز باز، Openverse را در بالا انتخاب کنید. عکس‌های پشتیبانی شده از Wikimedia Commons قابل وارد کردن هستند. سایر نتایج در Openverse باز می‌شوند.';
 $lang['image_banks_license_record_failed'] = 'منبع ایجاد شد، اما مجوز آن قابل ثبت نبود.';
+
+$lang['image_banks_openverse_licence'] = 'مجوز Openverse';
+$lang['image_banks_openverse_commercial'] = 'استفاده تجاری مجاز است';
+$lang['image_banks_openverse_all_licences'] = 'تمام مجوزها';
+$lang['image_banks_importing_resource'] = 'در حال وارد کردن منبع';
+$lang['image_banks_import_all'] = 'وارد کردن همه در این صفحه';
+$lang['image_banks_importing_page'] = 'در حال وارد کردن تصویر %CURRENT% از %TOTAL%';
+$lang['image_banks_import_summary'] = 'وارد شده: %IMPORTED%. ناموفق: %FAILED%.';

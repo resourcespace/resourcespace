@@ -55,3 +55,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (sumusuporta sa pag-
 $lang['image_banks_import_resource'] = 'I-import';
 $lang['image_banks_openverse_setup'] = 'Piliin ang Openverse sa itaas upang maghanap ng mga larawan na may bukas na lisensya. Maaaring i-import ang mga suportadong larawan mula sa Wikimedia Commons. Ang ibang mga resulta ay magbubukas sa Openverse.';
 $lang['image_banks_license_record_failed'] = 'Nalikha ang yaman, ngunit hindi naitala ang lisensya nito.';
+
+$lang['image_banks_openverse_licence'] = 'Lisensiya ng Openverse';
+$lang['image_banks_openverse_commercial'] = 'Pinapayagan ang komersyal na paggamit';
+$lang['image_banks_openverse_all_licences'] = 'Lahat ng lisensiya';
+$lang['image_banks_importing_resource'] = 'Ini-import ang yaman';
+$lang['image_banks_import_all'] = 'I-import lahat sa pahinang ito';
+$lang['image_banks_importing_page'] = 'Ini-import ang larawan %CURRENT% ng %TOTAL%';
+$lang['image_banks_import_summary'] = 'Na-import: %IMPORTED%. Nabigo: %FAILED%.';

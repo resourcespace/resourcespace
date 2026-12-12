@@ -54,3 +54,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (поддержив�
 $lang['image_banks_import_resource'] = 'Импорт';
 $lang['image_banks_openverse_setup'] = 'Выберите Openverse выше для поиска изображений с открытой лицензией. Поддерживаемые фотографии из Wikimedia Commons можно импортировать. Другие результаты открываются в Openverse.';
 $lang['image_banks_license_record_failed'] = 'Ресурс был создан, но его лицензия не могла быть зарегистрирована.';
+
+$lang['image_banks_openverse_licence'] = 'Лицензия Openverse';
+$lang['image_banks_openverse_commercial'] = 'Разрешено коммерческое использование';
+$lang['image_banks_openverse_all_licences'] = 'Все лицензии';
+$lang['image_banks_importing_resource'] = 'Импорт ресурса';
+$lang['image_banks_import_all'] = 'Импортировать всё на этой странице';
+$lang['image_banks_importing_page'] = 'Импорт изображения %CURRENT% из %TOTAL%';
+$lang['image_banks_import_summary'] = 'Импортировано: %IMPORTED%. Ошибок: %FAILED%.';

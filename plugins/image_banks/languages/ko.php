@@ -55,3 +55,11 @@ $lang['image_banks_import_resource'] = '가져오기';
 
 $lang['image_banks_openverse_setup'] = '위에서 Openverse를 선택하여 공개 라이선스 이미지를 검색하세요. Wikimedia Commons의 지원되는 사진을 가져올 수 있습니다. 다른 결과는 Openverse에서 열립니다.';
 $lang['image_banks_license_record_failed'] = '리소스는 생성되었으나 라이선스를 기록할 수 없습니다.';
+
+$lang['image_banks_openverse_licence'] = 'Openverse 라이선스';
+$lang['image_banks_openverse_commercial'] = '상업적 사용 허용';
+$lang['image_banks_openverse_all_licences'] = '모든 라이선스';
+$lang['image_banks_importing_resource'] = '리소스 가져오는 중';
+$lang['image_banks_import_all'] = '이 페이지의 모든 항목 가져오기';
+$lang['image_banks_importing_page'] = '이미지 %CURRENT% / %TOTAL% 가져오는 중';
+$lang['image_banks_import_summary'] = '가져온 항목: %IMPORTED%. 실패한 항목: %FAILED%.';

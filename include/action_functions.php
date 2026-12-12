@@ -157,9 +157,7 @@ function get_editable_resource_sql()
  * Get recent user actions, optionally for all users. For use by action notifications cron job.
  *
  * @param  int  $minutes     Return actions that were created in the last $minutes minutes
- * @param  bool $allusers    Return actions for all users?  If false, or if the current user does not have
- *                           the 'a' permission and the current script is not running from CLI then only the currently logged on
- *                           user's actions will be returned
+ * @param  bool $allusers    Include approved users with action emails enabled. If false, use the current user.
  *
  * @return array            An array with the user id as the index and the following arrays of sub elements.
  *                          Included columns are as per get_user_actions()
@@ -170,7 +168,7 @@ function get_editable_resource_sql()
 function get_user_actions_recent(int $minutes, bool $allusers): array
 {
     debug_function_call(__FUNCTION__, func_get_args());
-    global $view_title_field, $userref;
+    global $view_title_field, $userref, $system_wide_config_options;
 
     $newactions = [];
 
@@ -224,7 +222,28 @@ function get_user_actions_recent(int $minutes, bool $allusers): array
 
     $userrecent = [];
     if ($allusers) {
-        $action_notify_users = get_users_by_preference("user_pref_new_action_emails", "1");
+        if ($system_wide_config_options['user_pref_new_action_emails']) {
+            $action_notify_users = ps_array(
+                "SELECT u.ref AS value
+                   FROM user u
+                  WHERE u.approved = 1
+                    AND NOT EXISTS (
+                        SELECT 1
+                          FROM user_preferences up
+                         WHERE up.user = u.ref
+                           AND up.parameter = ?
+                           AND up.value = ?
+                    )",
+                ["s", "user_pref_new_action_emails", "s", "0"]
+            );
+        } else {
+            $action_notify_users = get_users_by_preference("user_pref_new_action_emails", "1");
+        }
+
+        if (array_filter($newactions) === []) {
+            return array_fill_keys($action_notify_users, []);
+        }
+
         foreach ($action_notify_users as $action_notify_user) {
             $userrecent[$action_notify_user] = actions_filter_by_user($action_notify_user, $newactions);
         }

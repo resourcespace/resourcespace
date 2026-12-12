@@ -54,3 +54,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons（インポート対
 $lang['image_banks_import_resource'] = 'インポート';
 $lang['image_banks_openverse_setup'] = '上部で Openverse を選択して、オープンライセンスの画像を検索します。Wikimedia Commons の対応写真はインポート可能です。他の結果は Openverse で開きます。';
 $lang['image_banks_license_record_failed'] = 'リソースは作成されましたが、そのライセンスを記録できませんでした。';
+
+$lang['image_banks_openverse_licence'] = 'Openverse ライセンス';
+$lang['image_banks_openverse_commercial'] = '商用利用可能';
+$lang['image_banks_openverse_all_licences'] = 'すべてのライセンス';
+$lang['image_banks_importing_resource'] = 'リソースをインポート中';
+$lang['image_banks_import_all'] = 'このページのすべてをインポート';
+$lang['image_banks_importing_page'] = '画像 %CURRENT% / %TOTAL% をインポート中';
+$lang['image_banks_import_summary'] = 'インポート済み: %IMPORTED%。失敗: %FAILED%。';

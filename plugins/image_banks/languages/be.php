@@ -55,3 +55,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (падтрымлі�
 $lang['image_banks_import_resource'] = 'Імпарт';
 $lang['image_banks_openverse_setup'] = 'Абярыце Openverse вышэй для пошуку адкрыта ліцэнзаваных малюнкаў. Падтрыманыя фота з Wikimedia Commons можна імпартаваць. Іншыя вынікі адкрываюцца ў Openverse.';
 $lang['image_banks_license_record_failed'] = 'Рэсурс створаны, але яго ліцэнзію не ўдалося зафіксаваць.';
+
+$lang['image_banks_openverse_licence'] = 'Ліцэнзія Openverse';
+$lang['image_banks_openverse_commercial'] = 'Дазволена камерцыйнае выкарыстанне';
+$lang['image_banks_openverse_all_licences'] = 'Усе ліцэнзіі';
+$lang['image_banks_importing_resource'] = 'Імпарт рэсурсу';
+$lang['image_banks_import_all'] = 'Імпартаваць усё на гэтай старонцы';
+$lang['image_banks_importing_page'] = 'Імпарт выявы %CURRENT% з %TOTAL%';
+$lang['image_banks_import_summary'] = 'Імпартавана: %IMPORTED%. Не атрымалася: %FAILED%.';

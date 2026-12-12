@@ -3992,3 +3992,5 @@ $lang['featured-hierarchy-collapse'] = 'అన్నింటిని కుద
 $lang['featured-hierarchy-branch'] = '%name శాఖను మార్చు';
 $lang['featured-hierarchy-empty'] = 'ప్రదర్శించడానికి ప్రత్యేక సేకరణలు లేవు.';
 $lang['featured-hierarchy-error'] = 'సేకరణ శ్రేణిని నవీకరించలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.';
+
+$lang['featured-hierarchy-expand'] = 'అన్నింటినీ విస్తరించు';

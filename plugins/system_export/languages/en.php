@@ -18,4 +18,6 @@ $lang['system_export_snapshot_note'] = 'The filestore and database downloads are
 $lang['system_export_tar_unavailable'] = 'Filestore export requires PHP process execution, GNU tar or bsdtar, and a readable filestore.';
 $lang['system_export_sql_unavailable'] = 'Database preflight failed. Check PHP process execution, the configured MySQL utilities directory, and the database connection and dump permissions.';
 $lang['system_export_failed'] = 'The system export failed. Check the activity log and the server’s export utilities and permissions.';
+$lang['system_export_incomplete'] = 'System export failed after starting [filename]. Discard this download and retry the export. Check the activity log for details.';
+$lang['system_export_failure_notice'] = 'If an export fails after the download starts, ResourceSpace will send you a message identifying the incomplete file.';
 $lang['system_export_started'] = 'System export started';

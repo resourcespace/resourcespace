@@ -3991,3 +3991,5 @@ $lang['featured-hierarchy-collapse'] = 'Vouw alles in';
 $lang['featured-hierarchy-branch'] = 'Schakel tak voor %name';
 $lang['featured-hierarchy-empty'] = 'Er zijn geen uitgelichte collecties om weer te geven.';
 $lang['featured-hierarchy-error'] = 'De collectiehiërarchie kon niet worden bijgewerkt. Probeer het opnieuw.';
+
+$lang['featured-hierarchy-expand'] = 'Alles uitvouwen';

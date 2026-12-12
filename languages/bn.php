@@ -3934,3 +3934,5 @@ $lang['featured-hierarchy-collapse'] = 'সব সংকুচিত করু�
 $lang['featured-hierarchy-branch'] = '%name এর শাখা টগল করুন';
 $lang['featured-hierarchy-empty'] = 'প্রদর্শনের জন্য কোনো বৈশিষ্ট্যযুক্ত সংগ্রহ নেই।';
 $lang['featured-hierarchy-error'] = 'সংগ্রহের শ্রেণিবিন্যাস আপডেট করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
+
+$lang['featured-hierarchy-expand'] = 'সব সম্প্রসারিত করুন';

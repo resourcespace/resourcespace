@@ -3932,3 +3932,5 @@ $lang['featured-hierarchy-collapse'] = 'Згарнуць усё';
 $lang['featured-hierarchy-branch'] = 'Пераключыць галіна для %name';
 $lang['featured-hierarchy-empty'] = 'Няма выбраных калекцый для адлюстравання.';
 $lang['featured-hierarchy-error'] = 'Не ўдалося абнавіць іерархію калекцый. Калі ласка, паспрабуйце яшчэ раз.';
+
+$lang['featured-hierarchy-expand'] = 'Разгарнуць усё';

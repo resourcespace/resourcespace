@@ -4004,3 +4004,5 @@ $lang['featured-hierarchy-collapse'] = 'सर्व शाखा संक्�
 $lang['featured-hierarchy-branch'] = '%name साठी शाखा टॉगल करा';
 $lang['featured-hierarchy-empty'] = 'दाखविण्यासाठी वैशिष्ट्यीकृत संग्रह नाहीत.';
 $lang['featured-hierarchy-error'] = 'संग्रह रचना अद्यतनित करू शकली नाही. कृपया पुन्हा प्रयत्न करा.';
+
+$lang['featured-hierarchy-expand'] = 'सर्व विस्तार करा';

@@ -55,3 +55,11 @@ $lang['image_banks_openverse_source'] = 'Openverse 来源';
 $lang['image_banks_openverse_all_sources'] = '所有来源';
 $lang['image_banks_openverse_commons'] = 'Wikimedia Commons（支持导入）';
 $lang['image_banks_import_resource'] = '导入';
+
+$lang['image_banks_openverse_licence'] = 'Openverse 许可';
+$lang['image_banks_openverse_commercial'] = '允许商业使用';
+$lang['image_banks_openverse_all_licences'] = '所有许可';
+$lang['image_banks_importing_resource'] = '正在导入资源';
+$lang['image_banks_import_all'] = '导入此页全部';
+$lang['image_banks_importing_page'] = '正在导入图片 %CURRENT% / %TOTAL%';
+$lang['image_banks_import_summary'] = '已导入：%IMPORTED%。失败：%FAILED%。';

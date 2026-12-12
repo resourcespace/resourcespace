@@ -4005,3 +4005,5 @@ $lang['featured-hierarchy-collapse'] = 'සියල්ල අඩු කරන�
 $lang['featured-hierarchy-branch'] = '%name සඳහා ශාඛාව මාරු කරන්න';
 $lang['featured-hierarchy-empty'] = 'පෙන්වීමට විශේෂිත සංග්‍රහ නොමැත.';
 $lang['featured-hierarchy-error'] = 'සංග්‍රහ අනුක්‍රමය යාවත්කාලීන කළ නොහැක. කරුණාකර නැවත උත්සාහ කරන්න.';
+
+$lang['featured-hierarchy-expand'] = 'සියල්ල විස්තාර කරන්න';

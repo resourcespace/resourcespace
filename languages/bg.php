@@ -3943,3 +3943,5 @@ $lang['featured-hierarchy-collapse'] = 'Свий всички';
 $lang['featured-hierarchy-branch'] = 'Превключи клон за %name';
 $lang['featured-hierarchy-empty'] = 'Няма отличени колекции за показване.';
 $lang['featured-hierarchy-error'] = 'Не може да се обнови йерархията на колекциите. Моля, опитайте отново.';
+
+$lang['featured-hierarchy-expand'] = 'Разгъване на всички';

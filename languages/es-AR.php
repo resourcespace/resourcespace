@@ -3998,3 +3998,5 @@ $lang['featured-hierarchy-collapse'] = 'Colapsar todo';
 $lang['featured-hierarchy-branch'] = 'Alternar rama para %name';
 $lang['featured-hierarchy-empty'] = 'No hay colecciones destacadas para mostrar.';
 $lang['featured-hierarchy-error'] = 'No se pudo actualizar la jerarquía de colecciones. Por favor, inténtelo de nuevo.';
+
+$lang['featured-hierarchy-expand'] = 'Expandir todo';

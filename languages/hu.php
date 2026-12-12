@@ -3936,3 +3936,5 @@ $lang['featured-hierarchy-collapse'] = 'Összes összecsukása';
 $lang['featured-hierarchy-branch'] = 'Ág váltása: %name';
 $lang['featured-hierarchy-empty'] = 'Nincsenek megjelenítendő kiemelt gyűjtemények.';
 $lang['featured-hierarchy-error'] = 'A gyűjtemény hierarchia nem frissíthető. Kérjük, próbálja újra.';
+
+$lang['featured-hierarchy-expand'] = 'Összes kibontása';

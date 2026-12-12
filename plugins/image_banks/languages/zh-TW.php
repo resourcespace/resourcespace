@@ -55,3 +55,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons（支援匯入）';
 $lang['image_banks_import_resource'] = '匯入';
 $lang['image_banks_openverse_setup'] = '在上方選擇 Openverse 以搜尋開放授權圖片。支援匯入 Wikimedia Commons 的照片。其他結果將在 Openverse 開啟。';
 $lang['image_banks_license_record_failed'] = '資源已建立，但其授權無法記錄。';
+
+$lang['image_banks_openverse_licence'] = 'Openverse 授權';
+$lang['image_banks_openverse_commercial'] = '允許商業使用';
+$lang['image_banks_openverse_all_licences'] = '所有授權';
+$lang['image_banks_importing_resource'] = '正在匯入資源';
+$lang['image_banks_import_all'] = '匯入此頁全部';
+$lang['image_banks_importing_page'] = '正在匯入圖片 %CURRENT% / %TOTAL%';
+$lang['image_banks_import_summary'] = '已匯入：%IMPORTED%。失敗：%FAILED%。';

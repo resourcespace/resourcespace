@@ -54,3 +54,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (podporuje import)';
 $lang['image_banks_import_resource'] = 'Importovat';
 $lang['image_banks_openverse_setup'] = 'Vyberte nahoře Openverse pro vyhledávání obrázků s otevřenou licencí. Podporované fotografie z Wikimedia Commons lze importovat. Ostatní výsledky se otevřou v Openverse.';
 $lang['image_banks_license_record_failed'] = 'Zdroj byl vytvořen, ale jeho licence nemohla být zaznamenána.';
+
+$lang['image_banks_openverse_licence'] = 'Licence Openverse';
+$lang['image_banks_openverse_commercial'] = 'Povolené komerční použití';
+$lang['image_banks_openverse_all_licences'] = 'Všechny licence';
+$lang['image_banks_importing_resource'] = 'Importuji zdroj';
+$lang['image_banks_import_all'] = 'Importovat vše na této stránce';
+$lang['image_banks_importing_page'] = 'Importuji obrázek %CURRENT% z %TOTAL%';
+$lang['image_banks_import_summary'] = 'Importováno: %IMPORTED%. Selhalo: %FAILED%.';

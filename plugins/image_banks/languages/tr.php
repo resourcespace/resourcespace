@@ -55,3 +55,11 @@ $lang['image_banks_unsplash_setup'] = 'Erişim anahtarını girin, ardından yuk
 $lang['image_banks_openverse_unavailable'] = 'Openverse araması şu anda kullanılamıyor.';
 $lang['image_banks_openverse_source'] = 'Openverse kaynağı';
 $lang['image_banks_openverse_all_sources'] = 'Tüm kaynaklar';
+
+$lang['image_banks_openverse_licence'] = 'Openverse lisansı';
+$lang['image_banks_openverse_commercial'] = 'Ticari kullanım izinli';
+$lang['image_banks_openverse_all_licences'] = 'Tüm lisanslar';
+$lang['image_banks_importing_resource'] = 'Kaynak içe aktarılıyor';
+$lang['image_banks_import_all'] = 'Bu sayfadaki tümünü içe aktar';
+$lang['image_banks_importing_page'] = '%TOTAL% içinden %CURRENT% numaralı resim içe aktarılıyor';
+$lang['image_banks_import_summary'] = 'İçe aktarılan: %IMPORTED%. Başarısız: %FAILED%.';

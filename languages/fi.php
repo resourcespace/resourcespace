@@ -3992,3 +3992,5 @@ $lang['featured-hierarchy-collapse'] = 'Sulje kaikki';
 $lang['featured-hierarchy-branch'] = 'Vaihda haara kohteelle %name';
 $lang['featured-hierarchy-empty'] = 'Näytettävää esiteltyä kokoelmaa ei ole.';
 $lang['featured-hierarchy-error'] = 'Kokoelman hierarkiaa ei voitu päivittää. Yritä uudelleen.';
+
+$lang['featured-hierarchy-expand'] = 'Laajenna kaikki';

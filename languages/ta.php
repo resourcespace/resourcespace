@@ -4006,3 +4006,5 @@ $lang['featured-hierarchy-collapse'] = 'அனைத்தையும் சு
 $lang['featured-hierarchy-branch'] = '%name கிளையை மாற்றவும்';
 $lang['featured-hierarchy-empty'] = 'காட்ட சிறப்பு சேமிப்புகள் எதுவும் இல்லை.';
 $lang['featured-hierarchy-error'] = 'சேமிப்பு அடுக்குமுறையை புதுப்பிக்க முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.';
+
+$lang['featured-hierarchy-expand'] = 'அனைத்தையும் விரிவாக்கு';

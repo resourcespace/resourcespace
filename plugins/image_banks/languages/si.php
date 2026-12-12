@@ -54,3 +54,11 @@ $lang['image_banks_attribution'] = '%SOURCE හි %AUTHOR විසින් �
 $lang['image_banks_unsplash_key_required'] = 'Unsplash සඳහා වලංගු සේවාදායක පාර්ශ්ව ප්‍රවේශ යතුරක් අවශ්‍ය වේ.';
 $lang['image_banks_unsplash_unavailable'] = 'Unsplash සෙවීම මේ වන විට ලබා ගත නොහැක.';
 $lang['image_banks_unsplash_key'] = 'Unsplash යෙදුම් ප්‍රවේශ යතුර';
+
+$lang['image_banks_openverse_licence'] = 'Openverse බලපත්‍රය';
+$lang['image_banks_openverse_commercial'] = 'වාණිජ භාවිතය අවසර ඇත';
+$lang['image_banks_openverse_all_licences'] = 'සියලු බලපත්‍ර';
+$lang['image_banks_importing_resource'] = 'සම්පත ආයාත වෙමින් පවතී';
+$lang['image_banks_import_all'] = 'මෙම පිටුවේ සියල්ල ආයාත කරන්න';
+$lang['image_banks_importing_page'] = 'පින්තූරය ආයාත වෙමින් පවතී %CURRENT% / %TOTAL%';
+$lang['image_banks_import_summary'] = 'ආයාත කරන ලදි: %IMPORTED%. අසාර්ථකයි: %FAILED%.';

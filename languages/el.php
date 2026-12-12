@@ -4014,3 +4014,5 @@ $lang['featured-hierarchy-collapse'] = 'Σύμπτυξη όλων';
 $lang['featured-hierarchy-branch'] = 'Εναλλαγή κλάδου για %name';
 $lang['featured-hierarchy-empty'] = 'Δεν υπάρχουν επιλεγμένες συλλογές για εμφάνιση.';
 $lang['featured-hierarchy-error'] = 'Η ιεραρχία συλλογής δεν μπόρεσε να ενημερωθεί. Παρακαλώ δοκιμάστε ξανά.';
+
+$lang['featured-hierarchy-expand'] = 'Ανάπτυξη όλων';

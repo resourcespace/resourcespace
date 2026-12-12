@@ -4008,3 +4008,5 @@ $lang['featured-hierarchy-collapse'] = 'Sažmi sve';
 $lang['featured-hierarchy-branch'] = 'Prebaci granu za %name';
 $lang['featured-hierarchy-empty'] = 'Nema istaknutih kolekcija za prikaz.';
 $lang['featured-hierarchy-error'] = 'Hijerarhija kolekcija nije mogla biti ažurirana. Molimo pokušajte ponovno.';
+
+$lang['featured-hierarchy-expand'] = 'Proširi sve';

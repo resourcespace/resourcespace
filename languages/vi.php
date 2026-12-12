@@ -3936,3 +3936,5 @@ $lang['featured-hierarchy-collapse'] = 'Thu gọn tất cả';
 $lang['featured-hierarchy-branch'] = 'Chuyển đổi nhánh cho %name';
 $lang['featured-hierarchy-empty'] = 'Không có bộ sưu tập nổi bật để hiển thị.';
 $lang['featured-hierarchy-error'] = 'Không thể cập nhật cấu trúc bộ sưu tập. Vui lòng thử lại.';
+
+$lang['featured-hierarchy-expand'] = 'Mở rộng tất cả';

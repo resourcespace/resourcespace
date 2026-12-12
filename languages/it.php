@@ -3968,3 +3968,5 @@ $lang['featured-hierarchy-collapse'] = 'Comprimi tutto';
 $lang['featured-hierarchy-branch'] = 'Attiva/disattiva ramo per %name';
 $lang['featured-hierarchy-empty'] = 'Non ci sono collezioni in evidenza da mostrare.';
 $lang['featured-hierarchy-error'] = 'Impossibile aggiornare la gerarchia delle collezioni. Riprova.';
+
+$lang['featured-hierarchy-expand'] = 'Espandi tutto';

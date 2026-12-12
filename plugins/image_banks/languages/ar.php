@@ -54,3 +54,11 @@ $lang['image_banks_openverse_commons'] = 'ويكيميديا كومنز (يدع�
 $lang['image_banks_import_resource'] = 'استيراد';
 $lang['image_banks_openverse_setup'] = 'اختر Openverse أعلاه للبحث عن الصور المرخصة بشكل مفتوح. يمكن استيراد الصور المدعومة من ويكيميديا كومنز. تفتح النتائج الأخرى على Openverse.';
 $lang['image_banks_license_record_failed'] = 'تم إنشاء المورد، لكن لم يتم تسجيل ترخيصه.';
+
+$lang['image_banks_openverse_licence'] = 'ترخيص Openverse';
+$lang['image_banks_openverse_commercial'] = 'مسموح بالاستخدام التجاري';
+$lang['image_banks_openverse_all_licences'] = 'جميع التراخيص';
+$lang['image_banks_importing_resource'] = 'جار استيراد المورد';
+$lang['image_banks_import_all'] = 'استيراد الكل في هذه الصفحة';
+$lang['image_banks_importing_page'] = 'جار استيراد الصورة %CURRENT% من %TOTAL%';
+$lang['image_banks_import_summary'] = 'تم الاستيراد: %IMPORTED%. فشل: %FAILED%.';

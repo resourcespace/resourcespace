@@ -3942,3 +3942,5 @@ $lang['featured-hierarchy-collapse'] = 'Fupisha yote';
 $lang['featured-hierarchy-branch'] = 'Badilisha tawi la %name';
 $lang['featured-hierarchy-empty'] = 'Hakuna mikusanyiko iliyochaguliwa ya kuonyesha.';
 $lang['featured-hierarchy-error'] = 'Haiwezi kusasisha hierarkia ya mkusanyiko. Tafadhali jaribu tena.';
+
+$lang['featured-hierarchy-expand'] = 'Panua yote';

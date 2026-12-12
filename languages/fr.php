@@ -4004,3 +4004,5 @@ $lang['featured-hierarchy-error'] = 'La hiérarchie des collections n’a pas pu
 
 $lang['featured-hierarchy'] = 'Hiérarchie des collections en vedette';
 $lang['featured-hierarchy-show'] = 'Afficher la hiérarchie des collections';
+
+$lang['featured-hierarchy-expand'] = 'Tout développer';

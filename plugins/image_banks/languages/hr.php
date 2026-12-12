@@ -54,3 +54,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (podržava uvoz)';
 $lang['image_banks_import_resource'] = 'Uvoz';
 $lang['image_banks_openverse_setup'] = 'Odaberite Openverse iznad za pretraživanje slika s otvorenom licencom. Podržane fotografije s Wikimedia Commons mogu se uvesti. Ostali rezultati otvaraju se na Openverse.';
 $lang['image_banks_license_record_failed'] = 'Resurs je kreiran, ali njegova licenca nije mogla biti zabilježena.';
+
+$lang['image_banks_openverse_licence'] = 'Openverse licenca';
+$lang['image_banks_openverse_commercial'] = 'Dozvoljena komercijalna upotreba';
+$lang['image_banks_openverse_all_licences'] = 'Sve licence';
+$lang['image_banks_importing_resource'] = 'Uvoz resursa';
+$lang['image_banks_import_all'] = 'Uvezi sve na ovoj stranici';
+$lang['image_banks_importing_page'] = 'Uvoz slike %CURRENT% od %TOTAL%';
+$lang['image_banks_import_summary'] = 'Uvezeno: %IMPORTED%. Neuspjelo: %FAILED%.';

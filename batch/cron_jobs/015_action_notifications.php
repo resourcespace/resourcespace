@@ -23,17 +23,14 @@ if ($action_notifications_elapsed_sec < $new_action_email_interval * 60 * 60) {
     return;
 }
 
-$action_notify_users = get_users_by_preference("user_pref_new_action_emails", "1");
-
 // If cron hasn't been run for a long time only go back a maximum of 7 days
 $action_notifications_check_minutes = floor(min($action_notifications_elapsed_sec, 7 * 24 * 60 * 60) / 60);
 
 logScript(" - Finding actions created in the last $action_notifications_check_minutes minutes");
 $recentactions = get_user_actions_recent(ceil($action_notifications_check_minutes) + 1, true);
 foreach ($recentactions as $notifyuser => $user_actions) {
-    if (!in_array($notifyuser, $action_notify_users)) {
-        // User not set to receive action emails
-        logScript(" - Skipping action notification email for user ref " . $notifyuser . " as not configured");
+    if ($user_actions === []) {
+        continue;
     }
     $actionuser = get_user($notifyuser);
     $usermail = $actionuser["email"];
@@ -141,11 +138,9 @@ foreach ($recentactions as $notifyuser => $user_actions) {
     $usernotification->append_text('</div><!-- End of BasicsBox -->');
     $usernotification->append_text('</div><!-- End of CentralSpace -->');
     $usernotification->append_text('</div><!-- End of CentralSpaceContainer -->');
-    if (count($user_actions) > 0) {
-        // Send the email
-        logScript(" - Sending summary to user ref " . $notifyuser . ", email " . $usermail);
-        send_user_notification([$notifyuser], $usernotification, true);
-    }
+    // Send the email
+    logScript(" - Sending summary to user ref " . $notifyuser . ", email " . $usermail);
+    send_user_notification([$notifyuser], $usernotification, true);
     // End of each user's actions
 }
 

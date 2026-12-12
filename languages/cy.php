@@ -3928,3 +3928,5 @@ $lang['featured-hierarchy-collapse'] = 'Cwympo i lawr i gyd';
 $lang['featured-hierarchy-branch'] = 'Toglo cangen ar gyfer %name';
 $lang['featured-hierarchy-empty'] = 'Nid oes casgliadau dan sylw i\'w dangos.';
 $lang['featured-hierarchy-error'] = 'Ni ellid diweddaru hierarchaeth y casgliad. Ceisiwch eto, os gwelwch yn dda.';
+
+$lang['featured-hierarchy-expand'] = 'Ehangu popeth';

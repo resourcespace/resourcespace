@@ -3936,3 +3936,5 @@ $lang['featured-hierarchy-collapse'] = 'Sbalit vše';
 $lang['featured-hierarchy-branch'] = 'Přepnout větev pro %name';
 $lang['featured-hierarchy-empty'] = 'Nejsou k dispozici žádné vybrané kolekce k zobrazení.';
 $lang['featured-hierarchy-error'] = 'Nepodařilo se aktualizovat hierarchii kolekcí. Zkuste to prosím znovu.';
+
+$lang['featured-hierarchy-expand'] = 'Rozbalit vše';

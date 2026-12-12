@@ -3928,3 +3928,5 @@ $lang['featured-hierarchy-collapse'] = 'ย่อทั้งหมด';
 $lang['featured-hierarchy-branch'] = 'สลับสาขาสำหรับ %name';
 $lang['featured-hierarchy-empty'] = 'ไม่มีคอลเลกชันที่แนะนำให้แสดง';
 $lang['featured-hierarchy-error'] = 'ไม่สามารถอัปเดตลำดับชั้นของคอลเลกชันได้ กรุณาลองใหม่อีกครั้ง';
+
+$lang['featured-hierarchy-expand'] = 'ขยายทั้งหมด';

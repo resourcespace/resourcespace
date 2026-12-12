@@ -55,3 +55,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (hỗ trợ nhập)'
 $lang['image_banks_import_resource'] = 'Nhập';
 $lang['image_banks_openverse_setup'] = 'Chọn Openverse ở trên để tìm kiếm hình ảnh có giấy phép mở. Ảnh được hỗ trợ từ Wikimedia Commons có thể được nhập. Các kết quả khác sẽ mở trên Openverse.';
 $lang['image_banks_license_record_failed'] = 'Tài nguyên đã được tạo, nhưng giấy phép của nó không thể được ghi lại.';
+
+$lang['image_banks_openverse_licence'] = 'Giấy phép Openverse';
+$lang['image_banks_openverse_commercial'] = 'Cho phép sử dụng thương mại';
+$lang['image_banks_openverse_all_licences'] = 'Tất cả giấy phép';
+$lang['image_banks_importing_resource'] = 'Đang nhập tài nguyên';
+$lang['image_banks_import_all'] = 'Nhập tất cả trên trang này';
+$lang['image_banks_importing_page'] = 'Đang nhập hình ảnh %CURRENT% trong %TOTAL%';
+$lang['image_banks_import_summary'] = 'Đã nhập: %IMPORTED%. Thất bại: %FAILED%.';

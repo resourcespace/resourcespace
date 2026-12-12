@@ -23,6 +23,9 @@ render_admin_page_header($lang['system_export_title'], [
 ], description: $lang['system_export_intro']);
 ?>
 <div class="main-content">
+    <?php if ($export['root'] !== null || $export['database']) { ?>
+        <p><?php echo escape($lang['system_export_failure_notice']); ?></p>
+    <?php } ?>
     <h2><?php echo escape($lang['system_export_filestore']); ?></h2>
     <?php if ($export['root'] === null) { ?>
         <p role="status"><?php echo escape($lang['system_export_tar_unavailable']); ?></p>
@@ -36,21 +39,39 @@ render_admin_page_header($lang['system_export_title'], [
             <?php if ($sizes !== null) { ?>
                 <span><?php echo escape($size_label($sizes['whole'])); ?></span>
             <?php } ?>
-            <h3><?php echo escape($lang['system_export_folder_downloads']); ?></h3>
-            <p><?php echo escape($lang['system_export_retry_note']); ?></p>
-            <?php if (!$estimate) { ?>
-                <p>
-                    <a href="<?php echo escape(generateURL($page_url, ['estimate' => 'true'])); ?>"
-                        onclick="CentralSpaceShowProcessing(0,
-                            <?php echo escape(encode_js_value($lang['system_export_estimate_starting'])); ?>);
-                            return CentralSpaceLoad(this, true);">
-                        <i class="icon-calculator" aria-hidden="true"></i>
-                        <?php echo escape($lang['system_export_estimate_sizes']); ?>
-                    </a>
-                </p>
-            <?php } ?>
-            <p><?php echo escape($lang['system_export_size_note']); ?></p>
-            <?php if ($export['parts']['folders'] !== [] || $export['parts']['loose'] !== []) { ?>
+        </form>
+    <?php } ?>
+
+    <h2><?php echo escape($lang['system_export_database']); ?></h2>
+    <?php if ($export['database']) { ?>
+        <form method="post" action="<?php echo escape($download_url); ?>">
+            <?php generateFormToken('system_export'); ?>
+            <button type="submit" name="export_mode" value="database">
+                <?php echo escape($lang['system_export_download_sql']); ?>
+            </button>
+        </form>
+    <?php } else { ?>
+        <p role="status"><?php echo escape($lang['system_export_sql_unavailable']); ?></p>
+    <?php } ?>
+    <p><?php echo escape($lang['system_export_snapshot_note']); ?></p>
+    <?php if ($export['root'] !== null && ($export['parts']['folders'] !== [] || $export['parts']['loose'] !== [])) { ?>
+        <details<?php if ($estimate) { ?> open<?php } ?>>
+            <summary><?php echo escape($lang['system_export_folder_downloads']); ?></summary>
+            <form method="post" action="<?php echo escape($download_url); ?>">
+                <?php generateFormToken('system_export'); ?>
+                <p><?php echo escape($lang['system_export_retry_note']); ?></p>
+                <?php if (!$estimate) { ?>
+                    <p>
+                        <a href="<?php echo escape(generateURL($page_url, ['estimate' => 'true'])); ?>"
+                            onclick="CentralSpaceShowProcessing(0,
+                                <?php echo escape(encode_js_value($lang['system_export_estimate_starting'])); ?>);
+                                return CentralSpaceLoad(this, true);">
+                            <i class="icon-calculator" aria-hidden="true"></i>
+                            <?php echo escape($lang['system_export_estimate_sizes']); ?>
+                        </a>
+                    </p>
+                <?php } ?>
+                <p><?php echo escape($lang['system_export_size_note']); ?></p>
                 <div class="Listview">
                     <table class="ListviewStyle">
                         <thead>
@@ -92,22 +113,9 @@ render_admin_page_header($lang['system_export_title'], [
                         </tbody>
                     </table>
                 </div>
-            <?php } ?>
-        </form>
+            </form>
+        </details>
     <?php } ?>
-
-    <h2><?php echo escape($lang['system_export_database']); ?></h2>
-    <?php if ($export['database']) { ?>
-        <form method="post" action="<?php echo escape($download_url); ?>">
-            <?php generateFormToken('system_export'); ?>
-            <button type="submit" name="export_mode" value="database">
-                <?php echo escape($lang['system_export_download_sql']); ?>
-            </button>
-        </form>
-    <?php } else { ?>
-        <p role="status"><?php echo escape($lang['system_export_sql_unavailable']); ?></p>
-    <?php } ?>
-    <p><?php echo escape($lang['system_export_snapshot_note']); ?></p>
 </div>
 <?php
 include dirname(__DIR__, 3) . '/include/footer.php';

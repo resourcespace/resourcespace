@@ -13,11 +13,41 @@ beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'actions_resource_requests', 'actions_account_requests', 'actions_notify_states',
         'actions_approve_hide_groups', 'usergroup_approval_mappings',
+        'system_wide_config_options', 'user_pref_new_action_emails',
         'plugins', 'hook_cache', 'config_show_performance_footer', 'querycount', 'querytime',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
+});
+
+it('honours the system default and user overrides for action emails', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $preference = 'user_pref_new_action_emails';
+    $inherited = $fixtures->user('action_email_inherited_' . $id);
+    $enabled = $fixtures->user('action_email_enabled_' . $id);
+    $disabled = $fixtures->user('action_email_disabled_' . $id);
+    $unapproved = $fixtures->user('action_email_unapproved_' . $id);
+    $fixtures->onCleanup(static function () use ($enabled, $disabled, $unapproved, $preference): void {
+        foreach ([$enabled, $disabled, $unapproved] as $user) {
+            remove_config_option($user, $preference);
+        }
+    });
+    expect(save_user($unapproved, ['approved' => 0, 'fullname' => 'Unapproved user']))->toBeTrue()
+        ->and(set_config_option($enabled, $preference, '1'))->toBeTrue()
+        ->and(set_config_option($disabled, $preference, '0'))->toBeTrue()
+        ->and(set_config_option($unapproved, $preference, '1'))->toBeTrue();
+
+    $GLOBALS['system_wide_config_options'][$preference] = false;
+    $GLOBALS[$preference] = true;
+    expect(get_user_actions_recent(0, true))->toHaveKey($enabled)
+        ->not->toHaveKeys([$inherited, $disabled, $unapproved]);
+
+    $GLOBALS['system_wide_config_options'][$preference] = true;
+    $GLOBALS[$preference] = false;
+    expect(get_user_actions_recent(0, true))->toHaveKeys([$enabled, $inherited])
+        ->not->toHaveKeys([$disabled, $unapproved]);
+    expect(get_user_selection_collection($inherited))->toBeNull();
 });
 
 it('returns recent review actions by workflow state, resource type and reviewer', function () use (&$fixtures): void {

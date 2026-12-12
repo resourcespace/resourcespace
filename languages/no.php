@@ -4013,3 +4013,5 @@ $lang['featured-hierarchy-collapse'] = 'Lukk alle';
 $lang['featured-hierarchy-branch'] = 'Bytt gren for %name';
 $lang['featured-hierarchy-empty'] = 'Det finnes ingen utvalgte lysbord å vise.';
 $lang['featured-hierarchy-error'] = 'Lysbordhierarkiet kunne ikke oppdateres. Vennligst prøv igjen.';
+
+$lang['featured-hierarchy-expand'] = 'Utvid alle';

@@ -56,3 +56,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (támogatja a import
 $lang['image_banks_import_resource'] = 'Importálás';
 $lang['image_banks_openverse_setup'] = 'Válassza fent az Openverse-t, hogy nyílt licencű képeket keressen. A Wikimedia Commons támogatott fényképei importálhatók. Más találatok az Openverse-ben nyílnak meg.';
 $lang['image_banks_license_record_failed'] = 'Az erőforrás létrejött, de a licencét nem sikerült rögzíteni.';
+
+$lang['image_banks_openverse_licence'] = 'Openverse licenc';
+$lang['image_banks_openverse_commercial'] = 'Kereskedelmi használat engedélyezett';
+$lang['image_banks_openverse_all_licences'] = 'Minden licenc';
+$lang['image_banks_importing_resource'] = 'Erőforrás importálása';
+$lang['image_banks_import_all'] = 'Az összes importálása ezen az oldalon';
+$lang['image_banks_importing_page'] = '%TOTAL% közül %CURRENT% kép importálása';
+$lang['image_banks_import_summary'] = 'Importálva: %IMPORTED%. Sikertelen: %FAILED%.';

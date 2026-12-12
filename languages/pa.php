@@ -3944,3 +3944,5 @@ $lang['featured-hierarchy-collapse'] = 'ਸਭ ਨੂੰ ਸੰਗ੍ਰਹਿ�
 $lang['featured-hierarchy-branch'] = '%name ਲਈ ਸ਼ਾਖਾ ਟੌਗਲ ਕਰੋ';
 $lang['featured-hierarchy-empty'] = 'ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਵਿਸ਼ੇਸ਼ ਸੰਗ੍ਰਹਿ ਨਹੀਂ ਹਨ।';
 $lang['featured-hierarchy-error'] = 'ਸੰਗ੍ਰਹਿ ਹਾਇਰਾਰਕੀ ਨੂੰ ਅਪਡੇਟ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
+
+$lang['featured-hierarchy-expand'] = 'ਸਭ ਨੂੰ ਵਧਾਓ';

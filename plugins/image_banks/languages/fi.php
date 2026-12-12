@@ -54,3 +54,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (tukee tuontia)';
 $lang['image_banks_import_resource'] = 'Tuo';
 $lang['image_banks_openverse_setup'] = 'Valitse ylhäältä Openverse etsiäksesi avoimesti lisensoituja kuvia. Wikimedia Commonsin tuetut valokuvat voidaan tuoda. Muut tulokset avautuvat Openversessa.';
 $lang['image_banks_license_record_failed'] = 'Resurssi luotiin, mutta sen lisenssiä ei voitu tallentaa.';
+
+$lang['image_banks_openverse_licence'] = 'Openverse-lisenssi';
+$lang['image_banks_openverse_commercial'] = 'Kaupallinen käyttö sallittu';
+$lang['image_banks_openverse_all_licences'] = 'Kaikki lisenssit';
+$lang['image_banks_importing_resource'] = 'Tuodaan resurssia';
+$lang['image_banks_import_all'] = 'Tuo kaikki tällä sivulla';
+$lang['image_banks_importing_page'] = 'Tuodaan kuvaa %CURRENT% / %TOTAL%';
+$lang['image_banks_import_summary'] = 'Tuotu: %IMPORTED%. Epäonnistui: %FAILED%.';

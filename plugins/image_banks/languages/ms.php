@@ -55,3 +55,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (menyokong import)';
 $lang['image_banks_import_resource'] = 'Import';
 $lang['image_banks_openverse_setup'] = 'Pilih Openverse di atas untuk mencari imej berlesen terbuka. Foto yang disokong dari Wikimedia Commons boleh diimport. Keputusan lain dibuka di Openverse.';
 $lang['image_banks_license_record_failed'] = 'Sumber telah dibuat, tetapi lesen tidak dapat direkodkan.';
+
+$lang['image_banks_openverse_licence'] = 'Lesen Openverse';
+$lang['image_banks_openverse_commercial'] = 'Penggunaan komersial dibenarkan';
+$lang['image_banks_openverse_all_licences'] = 'Semua lesen';
+$lang['image_banks_importing_resource'] = 'Mengimport sumber';
+$lang['image_banks_import_all'] = 'Import semua pada halaman ini';
+$lang['image_banks_importing_page'] = 'Mengimport imej %CURRENT% daripada %TOTAL%';
+$lang['image_banks_import_summary'] = 'Diimport: %IMPORTED%. Gagal: %FAILED%.';

@@ -52,3 +52,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (आयातास 
 $lang['image_banks_import_resource'] = 'आयात करा';
 $lang['image_banks_openverse_setup'] = 'खालील Openverse निवडा जेणेकरून खुले परवाना असलेल्या प्रतिमा शोधता येतील. Wikimedia Commons मधील समर्थित छायाचित्रे आयात केली जाऊ शकतात. इतर निकाल Openverse वर उघडतील.';
 $lang['image_banks_license_record_failed'] = 'संसाधन तयार झाले, परंतु त्याचा परवाना नोंदवता आला नाही.';
+
+$lang['image_banks_openverse_licence'] = 'ओपनव्हर्स परवाना';
+$lang['image_banks_openverse_commercial'] = 'व्यावसायिक वापरास परवानगी';
+$lang['image_banks_openverse_all_licences'] = 'सर्व परवाने';
+$lang['image_banks_importing_resource'] = 'संसाधन आयात करत आहे';
+$lang['image_banks_import_all'] = 'या पृष्ठावरील सर्व आयात करा';
+$lang['image_banks_importing_page'] = 'प्रतिमा %CURRENT% ची आयात करत आहे %TOTAL% पैकी';
+$lang['image_banks_import_summary'] = 'आयात केले: %IMPORTED%. अयशस्वी: %FAILED%.';

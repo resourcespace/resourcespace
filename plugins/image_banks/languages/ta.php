@@ -54,3 +54,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (இறக்கு�
 $lang['image_banks_import_resource'] = 'இறக்குமதி செய்';
 $lang['image_banks_openverse_setup'] = 'Openverse ஐத் தேர்ந்தெடுத்து திறந்த உரிமம் பெற்ற படங்களைத் தேடவும். Wikimedia Commons இல் இருந்து ஆதரிக்கப்படும் புகைப்படங்களை இறக்குமதி செய்யலாம். பிற முடிவுகள் Openverse இல் திறக்கும்.';
 $lang['image_banks_license_record_failed'] = 'வளம் உருவாக்கப்பட்டது, ஆனால் அதன் உரிமம் பதிவு செய்ய முடியவில்லை.';
+
+$lang['image_banks_openverse_licence'] = 'Openverse உரிமம்';
+$lang['image_banks_openverse_commercial'] = 'வணிக பயன்பாடு அனுமதிக்கப்பட்டது';
+$lang['image_banks_openverse_all_licences'] = 'அனைத்து உரிமங்கள்';
+$lang['image_banks_importing_resource'] = 'வளத்தை இறக்குமதி செய்கிறது';
+$lang['image_banks_import_all'] = 'இந்த பக்கத்தில் உள்ள அனைத்தையும் இறக்குமதி செய்க';
+$lang['image_banks_importing_page'] = 'படம் %CURRENT% இல் %TOTAL% ஐ இறக்குமதி செய்கிறது';
+$lang['image_banks_import_summary'] = 'இறக்குமதி செய்யப்பட்டது: %IMPORTED%. தோல்வியடைந்தது: %FAILED%.';

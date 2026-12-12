@@ -54,3 +54,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (støtter import)';
 $lang['image_banks_import_resource'] = 'Importer';
 $lang['image_banks_openverse_setup'] = 'Velg Openverse ovenfor for å søke etter åpent lisensierte bilder. Støttede bilder fra Wikimedia Commons kan importeres. Andre resultater åpnes i Openverse.';
 $lang['image_banks_license_record_failed'] = 'Ressursen ble opprettet, men lisensen kunne ikke registreres.';
+
+$lang['image_banks_openverse_licence'] = 'Openverse-lisens';
+$lang['image_banks_openverse_commercial'] = 'Kommersiell bruk tillatt';
+$lang['image_banks_openverse_all_licences'] = 'Alle lisenser';
+$lang['image_banks_importing_resource'] = 'Importerer ressurs';
+$lang['image_banks_import_all'] = 'Importer alle på denne siden';
+$lang['image_banks_importing_page'] = 'Importer bilde %CURRENT% av %TOTAL%';
+$lang['image_banks_import_summary'] = 'Importert: %IMPORTED%. Mislyktes: %FAILED%.';

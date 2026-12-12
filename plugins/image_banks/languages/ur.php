@@ -55,3 +55,11 @@ $lang['image_banks_openverse_commons'] = 'Wikimedia Commons (درآمد کی ح�
 $lang['image_banks_import_resource'] = 'درآمد کریں';
 $lang['image_banks_openverse_setup'] = 'اوپر Openverse منتخب کریں تاکہ کھلے لائسنس یافتہ تصاویر تلاش کی جا سکیں۔ Wikimedia Commons سے معاونت یافتہ تصاویر درآمد کی جا سکتی ہیں۔ دیگر نتائج Openverse پر کھلیں گے۔';
 $lang['image_banks_license_record_failed'] = 'وسیلہ تخلیق کیا گیا، لیکن اس کا لائسنس ریکارڈ نہیں کیا جا سکا۔';
+
+$lang['image_banks_openverse_licence'] = 'اوپن ورس لائسنس';
+$lang['image_banks_openverse_commercial'] = 'تجارتی استعمال کی اجازت ہے';
+$lang['image_banks_openverse_all_licences'] = 'تمام لائسنس';
+$lang['image_banks_importing_resource'] = 'وسیلہ درآمد کیا جا رہا ہے';
+$lang['image_banks_import_all'] = 'اس صفحے پر سب کچھ درآمد کریں';
+$lang['image_banks_importing_page'] = 'تصویر %CURRENT% از %TOTAL% درآمد کی جا رہی ہے';
+$lang['image_banks_import_summary'] = 'درآمد شدہ: %IMPORTED%. ناکام: %FAILED%.';
