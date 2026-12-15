@@ -1,6 +1,10 @@
 <?php
 include "../../../include/boot.php";
-include "../../../include/authenticate.php"; if (!checkperm("u")) {exit ("Permission denied.");}
+include "../../../include/authenticate.php";
+if (!checkperm('a')) {
+    http_response_code(403);
+    exit($lang['error-permissiondenied']);
+}
 
 
 

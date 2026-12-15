@@ -3952,3 +3952,8 @@ $lang['featured-hierarchy-empty'] = 'प्रदर्शित करने �
 $lang['featured-hierarchy-error'] = 'संग्रह पदानुक्रम अपडेट नहीं किया जा सका। कृपया पुनः प्रयास करें।';
 
 $lang['featured-hierarchy-expand'] = 'सभी विस्तारित करें';
+
+$lang['collection-bar-load-error'] = 'संग्रह पट्टी लोड नहीं हो सकी।';
+$lang['systemconfig_case_insensitive_username'] = 'लॉगिन पर उपयोगकर्ता नाम को केस-इन्सेंसिटिव मानें';
+$lang['systemconfig_login_autocomplete'] = 'लॉगिन फॉर्म पर ऑटो-कम्प्लीट की अनुमति दें';
+$lang['systemconfig_login_autocomplete_help'] = 'ब्राउज़र और पासवर्ड प्रबंधक इस प्राथमिकता को अनदेखा कर सकते हैं।';

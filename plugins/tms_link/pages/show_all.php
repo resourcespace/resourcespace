@@ -21,34 +21,34 @@ echo "<tr>";
 
 
 $tmscount = 0;
-foreach(tms_link_get_modules_mappings() as $module)
-    {
+foreach (tms_link_get_modules_mappings() as $module) {
     $tms_resources = tms_link_get_tms_resources($module);
 
-    if(empty($tms_resources))
-        {
+    if (empty($tms_resources)) {
         continue;
-        }
+    }
 
     $tmscount++;
-    foreach($tms_resources as $tms_resource)
-        {
+    foreach ($tms_resources as $tms_resource) {
+        $resource_ref = (int) $tms_resource['resource'];
+        $identifier = $tms_resource["identifier"];
+        $test_url = generateURL("$baseurl/plugins/tms_link/pages/test.php", ['ref' => $resource_ref]);
         ?>
         <tr>
             <td>
-                <a href="<?php echo "$baseurl/?r={$tms_resource["resource"]}"; ?>"
-                   onClick="CentralSpaceload(this, true); return false;"><?php echo $tms_resource["resource"]; ?></a>
+                <a href="<?php echo escape(generateURL("$baseurl/", ['r' => $resource_ref])); ?>"
+                   onClick="CentralSpaceload(this, true); return false;"><?php echo $resource_ref; ?></a>
             </td>
-            <td><?php echo $module['module_name']; ?></td>
+            <td><?php echo escape($module['module_name']); ?></td>
             <td>
-                <a href="<?php echo "$baseurl/plugins/tms_link/pages/test.php?ref={$tms_resource["resource"]}"; ?>"
-                   onClick="CentralSpaceload(this, true); return false;"><?php echo $tms_resource["identifier"]; ?></a>
+                <a href="<?php echo escape($test_url); ?>"
+                   onClick="CentralSpaceload(this, true); return false;"><?php echo escape($identifier); ?></a>
             </td>
-            <td><?php echo $tms_resource["checksum"]; ?></td>
+            <td><?php echo escape($tms_resource["checksum"] ?? ''); ?></td>
         </tr>
         <?php
-        }
     }
+}
 
 if($tmscount == 0)
     {

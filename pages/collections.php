@@ -48,9 +48,14 @@ if($k != "" && !$internal_share_access) {
 }
 
 // Remove all from collection
-$emptycollection = getval("emptycollection", "", true);
-if ($emptycollection != '' && getval("submitted", "") == 'removeall' && getval("removeall", "") != "" && collection_writeable($emptycollection)) {
-    remove_all_resources_from_collection($emptycollection);
+$emptycollection = (int) getval('emptycollection', 0, false, 'is_positive_int_loose');
+if ($emptycollection && getval('submitted', '') === 'removeall' && getval('removeall', '') !== '') {
+    if (!enforcePostRequest(false)) {
+        exit;
+    }
+    if (collection_writeable($emptycollection)) {
+        remove_all_resources_from_collection($emptycollection);
+    }
 }
 
 if (!isset($thumbs)) {

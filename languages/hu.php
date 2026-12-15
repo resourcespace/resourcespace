@@ -3938,3 +3938,8 @@ $lang['featured-hierarchy-empty'] = 'Nincsenek megjelenítendő kiemelt gyűjtem
 $lang['featured-hierarchy-error'] = 'A gyűjtemény hierarchia nem frissíthető. Kérjük, próbálja újra.';
 
 $lang['featured-hierarchy-expand'] = 'Összes kibontása';
+
+$lang['collection-bar-load-error'] = 'Nem sikerült betölteni a gyűjteménysávot.';
+$lang['systemconfig_case_insensitive_username'] = 'A felhasználóneveket kis- és nagybetűtől függetlenül kezelje bejelentkezéskor';
+$lang['systemconfig_login_autocomplete'] = 'Engedélyezze az automatikus kitöltést a bejelentkezési űrlapon';
+$lang['systemconfig_login_autocomplete_help'] = 'A böngészők és jelszókezelők figyelmen kívül hagyhatják ezt a beállítást.';

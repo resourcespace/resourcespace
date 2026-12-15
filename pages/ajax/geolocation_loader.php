@@ -2,11 +2,21 @@
 
 include "../../include/boot.php";
 
-$ref = getval("ref", "", true);
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
 $k = getval("k", "");
 
-if (($k == "") || (!check_access_key($ref, $k))) {
+if (!$ref || ($k !== '' && !check_access_key($ref, $k))) {
+    http_response_code(403);
+    exit;
+}
+
+if ($k === '') {
     include "../../include/authenticate.php";
+}
+
+if (!in_array(get_resource_access($ref), [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)) {
+    http_response_code(403);
+    exit;
 }
 
 // Get resource info and access, would usually be available in ../pages/view.php.

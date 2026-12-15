@@ -101,3 +101,86 @@ it('accepts a mixed-case username with an apostrophe and directs first login to 
         ->and(parse_url($accepted['headers']['location'], PHP_URL_PATH))->toBe('/pages/home.php')
         ->and($server->request('/pages/home.php', headers: $headers)['status'])->toBe(200);
 });
+
+it('applies the autocomplete preference to full-page and modal login forms', function () use (&$fixtures): void {
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url]);
+    $stored = get_config_option([], 'login_autocomplete', $previous);
+    $fixtures->onCleanup(static fn () => $stored
+        ? set_config_option(null, 'login_autocomplete', $previous)
+        : delete_config_option([], 'login_autocomplete'));
+
+    $headers = $server->sessionHeaders('');
+    foreach (['off', 'current-password'] as $enabled => $value) {
+        expect(set_config_option(null, 'login_autocomplete', (string) $enabled))->toBeTrue();
+        foreach (['/login.php', '/login.php?modal=true&ajax=true'] as $url) {
+            $login = $server->request($url, headers: $headers);
+            $document = new DOMDocument();
+            $document->loadHTML($login['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+            expect($document->getElementById('password')->getAttribute('autocomplete'))->toBe($value)
+                ->and($document->getElementById('username')->getAttribute('autocomplete'))->toBe($enabled ? '' : 'off');
+        }
+    }
+});
+
+it('rejects blank sessions and clears idle credentials without disabling anonymous login', function () use (
+    &$fixtures,
+): void {
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $config = [
+        'baseurl' => $server->url,
+        'terms_login' => false,
+        'session_autologout' => true,
+        'session_length' => 10,
+    ];
+    $server->configure($config + ['anonymous_login' => null]);
+    $id = generateRandomTestID(10);
+    $group = $fixtures->group('Session readers ' . $id, 's,g,f*');
+    $user = $fixtures->user('reader_' . $id, $group);
+    $anonymous = $fixtures->user('guest_' . $id, $group);
+    $guest = $server->sessionHeaders('');
+    $empty_cookie = str_replace('Cookie: ', 'Cookie: user=; ', $guest);
+    $home = '/pages/home.php';
+    $denied = static function (string $path, array $headers) use ($server): void {
+        $response = $server->request($path, headers: $headers);
+        expect($response['status'])->toBe(302)
+            ->and(parse_url($response['headers']['location'], PHP_URL_PATH))->toBe('/login.php');
+    };
+
+    ps_query("UPDATE user SET approved = 1, session = '', last_active = NOW() WHERE ref = ?", ['i', $user]);
+    $denied($home, $guest);
+    $denied($home . '?user=', $guest);
+    $denied($home . '?user=%20', $guest);
+    $denied($home, $empty_cookie);
+    ps_query('UPDATE user SET session = NULL WHERE ref = ?', ['i', $user]);
+    $denied($home . '?user=', $guest);
+
+    $headers = $server->signInFixtureUser($user);
+    expect($server->request($home, headers: $headers)['status'])->toBe(200);
+    ps_query('UPDATE user SET approved = 0 WHERE ref = ?', ['i', $user]);
+    $denied($home, $headers);
+    ps_query('UPDATE user SET approved = 1, account_expires = DATE_SUB(NOW(), INTERVAL 1 DAY) WHERE ref = ?', [
+        'i', $user,
+    ]);
+    $denied($home, $headers);
+    ps_query(
+        'UPDATE user SET account_expires = NULL, last_active = DATE_SUB(NOW(), INTERVAL 1 HOUR),
+                         logged_in = 1, csrf_token = ? WHERE ref = ?',
+        ['s', generateSecureKey(16), 'i', $user]
+    );
+    $denied($home, $headers);
+    expect(ps_value(
+        'SELECT COUNT(*) AS value FROM user WHERE ref = ? AND session IS NULL AND csrf_token IS NULL AND logged_in = 0',
+        ['i', $user],
+        0
+    ))->toBe(1);
+
+    ps_query("UPDATE user SET session = '', last_active = NOW() WHERE ref = ?", ['i', $user]);
+    ps_query('UPDATE user SET approved = 1 WHERE ref = ?', ['i', $anonymous]);
+    $server->configure($config + ['anonymous_login' => 'guest_' . $id]);
+    $denied($home . '?user=', $guest);
+    $denied($home, $empty_cookie);
+    expect($server->request($home, headers: $guest)['status'])->toBe(200);
+});

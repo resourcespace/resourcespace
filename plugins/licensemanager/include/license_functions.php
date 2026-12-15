@@ -1,6 +1,68 @@
 <?php
 
 /**
+ * Check access to a licence through a resource or the licence management area.
+ *
+ * @param int $license Licence ID, or zero when creating a licence.
+ * @param int $resource Resource supplying the editing context, or zero for management.
+ * @param bool $write Changes to shared records require rights to every existing association.
+ * @return bool Whether the caller can access this licence in the supplied context.
+ */
+function licensemanager_can_access_license(int $license, int $resource, bool $write): bool
+{
+    if (checkperm('a') || checkperm('lm')) {
+        return true;
+    }
+    if ($resource <= 0 || !licensemanager_check_write($resource)) {
+        return false;
+    }
+    if ($license === 0) {
+        return $write;
+    }
+
+    $linked = ps_array('SELECT DISTINCT resource AS value FROM resource_license WHERE license = ?', ['i', $license]);
+    if (!in_array($resource, $linked)) {
+        return false;
+    }
+    if ($write) {
+        foreach ($linked as $ref) {
+            if ($ref <= 0 || !licensemanager_check_write((int) $ref)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+/**
+ * Validate the complete set of licence associations before any record changes.
+ *
+ * @param string $input Comma-separated resource references.
+ * @return int[]|false Unique resource IDs, or false for invalid or unauthorised targets.
+ */
+function licensemanager_validate_resources(string $input): array|false
+{
+    $manager = checkperm('a') || checkperm('lm');
+    if (trim($input) === '') {
+        return $manager ? [] : false;
+    }
+
+    $refs = [];
+    foreach (explode(',', $input) as $value) {
+        $value = trim($value);
+        if (!is_positive_int_loose($value)) {
+            return false;
+        }
+        $ref = (int) $value;
+        if (!get_resource_data($ref) || (!$manager && !licensemanager_check_write($ref))) {
+            return false;
+        }
+        $refs[$ref] = $ref;
+    }
+    return array_values($refs);
+}
+
+/**
  * Check if the user should have read access to a license record
  *
  * Determines if the user has read access for a specific resource or general read permissions.
@@ -79,7 +141,7 @@ function licensemanager_get_licenses(int $resource): array|bool
  */
 function licensemanager_delete_license(int $ref): bool
 {
-    if (!licensemanager_check_write($ref)) {
+    if (!checkperm('a') && !checkperm('lm')) {
         return false;
     }
 

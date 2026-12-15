@@ -14,6 +14,9 @@ foreach ($node_bucket as $node_bucket_or) {
             $rn++;
         }
     } else {
+        if (count($node_bucket_or) > 1) {
+            $unique_join = false;
+        }
         $sql_join->sql .= ' JOIN `resource_node` rn' . $rn . ' ON r.`ref`=rn' . $rn . '.`resource` AND rn' . $rn . '.`node` IN (' . ps_param_insert(count($node_bucket_or)) . ')';
         $sql_join->parameters = array_merge($sql_join->parameters, ps_param_fill($node_bucket_or, "i"));
         $node_hitcount .= (($node_hitcount != "") ? " +" : "") . "rn" . $rn . ".hit_count";

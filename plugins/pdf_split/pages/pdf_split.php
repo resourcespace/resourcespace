@@ -5,9 +5,32 @@ include_once '../../../include/image_processing.php';
 
 use Montala\ResourceSpace\CommandPlaceholderArg;
 
-$ref = (int) getval("ref", 0, true, 'is_positive_int_loose');
-if ($ref === 0) {
-    exit(escape($lang["resourcenotfound"]));
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
+$method = getval('method', '');
+if (
+    !in_array('pdf_split', $plugins, true)
+    || !$ref
+    || resource_file_readonly($ref)
+    || !resource_original_processing_allowed($ref)
+    || !($resource = get_resource_data($ref))
+    || strtolower($resource['file_extension']) !== 'pdf'
+) {
+    http_response_code(403);
+    exit;
+}
+
+$can_add = resource_alternative_write_allowed($ref);
+$can_copy = can_copy_resource($ref);
+if (
+    (!$can_add && !$can_copy)
+    || ($method !== '' && !match ($method) {
+        'alternativefile' => $can_add,
+        'resource' => $can_copy,
+        default => false,
+    })
+) {
+    http_response_code(403);
+    exit;
 }
 
 # Decide which size we are looking for
@@ -36,7 +59,7 @@ if(count($pdfpagesvaluepair) > 0) {
 }
 
 # Split action
-if (getval("method","")!="" && enforcePostRequest(false))
+if ($method!="" && enforcePostRequest(false))
     {
     // The ranges format is a CSV of page ranges like X:Y, for example: 1:1,2:2,4:6 or just 1:3
     $ranges=getval("ranges","", false, static fn($V) => preg_match('/(\d:\d)+(, )?/', $V) === 1);
@@ -52,12 +75,16 @@ if (getval("method","")!="" && enforcePostRequest(false))
         $from = (int) $s[0];
         $to = (int) $s[1];
 
-        if (getval("method","") == "alternativefile") {
+        if ($method == "alternativefile") {
             $aref = add_alternative_file($ref,$lang["pages"] . " " . $from . " - " . $to,"","","pdf");
             $copy_path=get_resource_path($ref,true,"",true,"pdf",-1,1,false,"",$aref);
         } else {
             # Create a new resource based upon the metadata/type of the current resource.
-            $copy=copy_resource($ref, -1,$lang["createdfromsplittingpdf"]);
+            $copy = copy_resource_for_user($ref, -1, $lang['createdfromsplittingpdf']);
+            if ($copy === false) {
+                http_response_code(403);
+                exit;
+            }
             # Find out the path to the original file.
             $copy_path=get_resource_path($copy,true,"",true,"pdf");
         }
@@ -73,7 +100,7 @@ if (getval("method","")!="" && enforcePostRequest(false))
         ];
         $output = run_command($gscommand, false, $cmdparams);
 
-        if (getval("method","")=="alternativefile")
+        if ($method=="alternativefile")
             {
             # Preview creation for alternative files (enabled via config)
             global $alternative_file_previews;
@@ -184,9 +211,14 @@ function UpdateRanges()
 <p>&gt;&nbsp;<a href="#" onclick="AddRange();return false;"><?php echo escape($lang["addrange"]); ?></a></p>
 <br />
 <p>
-<input type="radio" name="method" checked value="alternativefile"><?php echo escape($lang["splitpdf_createnewalternativefile"]); ?>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-<input type="radio" name="method" value="resource"><?php echo escape($lang["splitpdf_createnewresource"]); ?>
+<?php if ($can_add) { ?>
+    <input type="radio" name="method" checked value="alternativefile">
+    <?php echo escape($lang["splitpdf_createnewalternativefile"]); ?><br>
+<?php } ?>
+<?php if ($can_copy) { ?>
+    <input type="radio" name="method" <?php echo $can_add ? '' : 'checked'; ?> value="resource">
+    <?php echo escape($lang["splitpdf_createnewresource"]); ?>
+<?php } ?>
 </p>
 <p><input type="submit" value="<?php echo escape($lang["splitpdf"]); ?>"></p>
 </form>

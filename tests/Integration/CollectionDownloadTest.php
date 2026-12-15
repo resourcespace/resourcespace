@@ -16,6 +16,7 @@ beforeEach(function () use (&$fixtures): void {
         'use_zip_extension', 'download_filename_format', 'userpermissions', 'exiftool_write_option',
         'collection_download_original', 'restricted_full_download', 'open_access_for_contributor',
         'get_resource_data_cache', 'resource_access_cache', 'download_access_cache', 'p', 'pextension',
+        'get_resource_path_fpcache', 'resource_type_config_override_last', 'configs_overwritten',
     ]);
     $GLOBALS['use_zip_extension'] = true;
     $GLOBALS['collection_download_original'] = true;
@@ -50,6 +51,11 @@ it('archives permitted originals and logs only resources included in the ZIP', f
         if ((int) get_resource_data($ref, false)['access'] !== $access) {
             expect(put_resource_data($ref, ['access' => $access]))->toBeTrue();
         }
+        if ($access !== RESOURCE_ACCESS_FULL || $type === 2) {
+            $alt = add_alternative_file($ref, 'Private alternative', '', 'private.txt', 'txt');
+            $path = get_resource_path($ref, true, '', true, 'txt', alternative: $alt);
+            expect(file_put_contents($path, 'Private alternative'))->toBeInt();
+        }
         $contents[$ref] = 'Original bytes ' . $ref;
         if ($exists) {
             expect(file_put_contents(get_resource_path($ref, true, '', true, 'txt'), $contents[$ref]))->toBeInt();
@@ -61,6 +67,12 @@ it('archives permitted originals and logs only resources included in the ZIP', f
     $GLOBALS['userpermissions'] = ['s', 'g', 'T2_'];
     $GLOBALS['resource_access_cache'] = [];
     $GLOBALS['download_access_cache'] = [];
+    [$sizes, $data_only, $max_access] = collection_download_options($rows, 'original');
+    expect($sizes['original'])->toBe(array_keys(array_filter($expected_downloads)))
+        ->and($data_only)->toBe(0)
+        ->and($max_access)->toBe(RESOURCE_ACCESS_FULL);
+    $rows[0] = ['ref' => $rows[0]['ref']];
+    $rows[] = ['ref' => 0];
     $result = process_collection_download([
         'collection' => $collection,
         'collectiondata' => get_collection($collection),
@@ -73,6 +85,7 @@ it('archives permitted originals and logs only resources included in the ZIP', f
         'usagecomment' => '',
         'useoriginal' => true,
         'includetext' => true,
+        'include_alternatives' => true,
         'exiftool_write_option' => false,
     ]);
     $archive = $result['path'] ?? '';

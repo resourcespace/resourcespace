@@ -36,6 +36,20 @@ it('splits multiple page ranges into readable PDFs for the requested destination
         $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'alternative_file_previews' => false, 'storagedir' => $root]);
         $headers = $server->signInFixtureUser($admin);
         $path = '/plugins/pdf_split/pages/pdf_split.php?ref=' . $ref;
+        $id = generateRandomTestID(12);
+        $group = $fixtures->group('PDF readers ' . $id, 's,g,f*');
+        $reader = $fixtures->user('pdfreader' . $id, $group);
+        $session = generateSecureKey(32);
+        ps_query('UPDATE user SET approved = 1, session = ?, last_active = NOW() WHERE ref = ?', [
+            's', $session, 'i', $reader,
+        ]);
+        $denied = $server->request($path, [
+            'method' => $method,
+            'ranges' => '1:1',
+            $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'pdf_split'),
+        ], $server->sessionHeaders($session));
+        expect($denied['status'])->toBe(403)
+            ->and(get_alternative_files($ref))->toBeEmpty();
         $page = $server->request($path, headers: $headers);
         $form = LocalTestServer::hiddenFields($page['body'], '//form[input[@name="ranges"]]');
         expect($form['ranges'])->toBe('1:3');

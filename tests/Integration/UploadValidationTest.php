@@ -56,6 +56,31 @@ it('rejects invalid local input before moving it into the filestore', function (
     ],
 ]);
 
+it('rejects executable suffixes even when image content contains PHP', function (
+    string $extension,
+) use (&$directory, &$destination): void {
+    $source = $directory . '/image.' . $extension;
+    $image = file_get_contents(testFixture('Images/image_1.jpg'));
+    expect($image)->not->toBeFalse();
+    expect(file_put_contents($source, $image . "\n<?php echo 'fixture'; ?>"))->toBeGreaterThan(0);
+
+    $result = process_file_upload(
+        new SplFileInfo($source),
+        new SplFileInfo($destination),
+        []
+    );
+    expect($result)->toBe([
+        'success' => false,
+        'error' => ProcessFileUploadErrorCondition::InvalidExtension,
+    ])->and($destination)->not->toBeFile();
+})->with([
+    'PHP 5' => ['php5'],
+    'PHP 7 uppercase' => ['PHP7'],
+    'PHP 8' => ['php8'],
+    'PHT' => ['pht'],
+    'PHTM uppercase' => ['PHTM'],
+]);
+
 it('uses the upload path policy for local sources', function () use (&$destination): void {
     $GLOBALS['valid_upload_paths'] = [];
     $result = process_file_upload(new SplFileInfo(__FILE__), new SplFileInfo($destination), []);
@@ -232,3 +257,23 @@ it('accepts legacy completion and validates the size when either upload field is
     'malformed size' => [['file_size' => ['1']], false],
     'oversized file' => [['upload_temp_id' => '01234567-89ab-4def-a123-456789abcdef', 'file_size' => '1'], false],
 ]);
+
+it('accepts only files resolved inside a configured upload directory', function () use (&$directory): void {
+    $root = $directory . '/incoming';
+    $adjacent = $root . '-other';
+    expect(mkdir($root))->toBeTrue()->and(mkdir($adjacent))->toBeTrue();
+    $child = $root . '/image.jpg';
+    $outside = $adjacent . '/image.jpg';
+    file_put_contents($child, 'inside');
+    file_put_contents($outside, 'outside');
+    expect(is_valid_upload_path($child, ['', $root . '/']))->toBeTrue()
+        ->and(is_valid_upload_path($outside, [$root]))->toBeFalse()
+        ->and(is_valid_upload_path($outside, [$root, $adjacent]))->toBeTrue()
+        ->and(is_valid_upload_path($root, [$root]))->toBeFalse()
+        ->and(is_valid_upload_path($child . '.missing', [$root]))->toBeFalse()
+        ->and(is_valid_upload_path($child, ['']))->toBeFalse();
+    if (DIRECTORY_SEPARATOR === '/') {
+        expect(symlink($outside, $root . '/linked.jpg'))->toBeTrue()
+            ->and(is_valid_upload_path($root . '/linked.jpg', [$root]))->toBeFalse();
+    }
+});

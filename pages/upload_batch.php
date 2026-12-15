@@ -9,42 +9,17 @@ $tus_validated = false;
 if(isset($_SERVER['HTTP_TUS_RESUMABLE']) && isset($_SERVER['HTTP_UPPY_AUTH_TOKEN']))
     {
     $tusupload = true;
-    if(isset($_SERVER['HTTP_UPLOAD_METADATA']))
-        {
-        // Check file extension
-        $uppy_metadata_arr = explode(",",$_SERVER['HTTP_UPLOAD_METADATA']);
-        foreach($uppy_metadata_arr as $uppy_metadata)
-            {
-            $data = explode(" ", $uppy_metadata);
-            if($data[0] == "filename")
-                {
-                $upfilename = $data[1] ?? "";
-                $upfilename = str_replace("RS_FORWARD_SLASH","/",$upfilename);
-                if(base64_encode(base64_decode($upfilename)) == $upfilename)
-                    {
-                    // Encoded by Uppy
-                    $upfilename = base64_decode($upfilename);
-                    }
-
-                if(is_banned_extension(parse_filename_extension($upfilename)))
-                    {
-                    debug("upload_batch - invalid file extension received. File name: '" . $upfilename . "'");
-                    http_response_code(401);
-                    $result["message"] = str_replace("[filetype]",$upfilename,$lang["error_upload_invalid_file"]);
-                    $result["error"] = 112;
-                    die(json_encode($result));
-                    }
-                }
-            }
-        }
-
     // Validate TUS upload auth token - should be in form 'cs:xxxxxxxxxx-ct:xxxxxxxxxx'
     $companion_sessinfo = explode("-",$_SERVER["HTTP_UPPY_AUTH_TOKEN"]);
-    if(count($companion_sessinfo) == 2)
+    if (
+        count($companion_sessinfo) === 2
+        && str_starts_with($companion_sessinfo[0], 'cs:')
+        && str_starts_with($companion_sessinfo[1], 'ct:')
+    )
         {
         $upload_session = substr($companion_sessinfo[0],3);
         $companiontoken = substr($companion_sessinfo[1],3);
-        if(rs_validate_token($companiontoken, $upload_session))
+        if (is_valid_tus_upload_token($companiontoken, $upload_session))
             {
             $tus_validated = true;
             }
@@ -52,10 +27,18 @@ if(isset($_SERVER['HTTP_TUS_RESUMABLE']) && isset($_SERVER['HTTP_UPPY_AUTH_TOKEN
     }
 
 // Calculate target directory path for current upload session
-$currentsession = getval("upload_session",$upload_session);
+$currentsession = $tusupload ? $upload_session : getval("upload_session", $upload_session);
 $upload_session = $currentsession != "" ? $currentsession : generateSecureKey(64);
 rs_setcookie("upload_session",$upload_session);
-$targetDir = get_temp_dir() . DIRECTORY_SEPARATOR . "tus" . DIRECTORY_SEPARATOR . "upload_" . hash("SHA256",$upload_session .   $scramble_key);
+$tus_temp_dir = get_tus_temp_dir();
+if ($tus_temp_dir === false) {
+    log_error('upload_batch', 'No temporary storage outside the web root is available.');
+    http_response_code(503);
+    exit;
+}
+$targetDir = $tus_temp_dir . DIRECTORY_SEPARATOR . 'tus' . DIRECTORY_SEPARATOR
+    . 'upload_' . hash('sha256', $upload_session . $scramble_key);
+$valid_upload_paths[] = $tus_temp_dir;
 // Use PHP APCU cache if available as more robust, unless on Windows as too many errors reported
 $cachestore = (function_exists('apcu_fetch') && !$config_windows) ? "apcu" : $vendor_tus_cache_adapter;
 $overquota  = overquota();
@@ -74,7 +57,8 @@ if($collection_add =='false' && $external_upload)
     }
 // External share support
 $k = getval('k','');
-if (($k=="" || (!check_access_key_collection($collection_add,$k))) && !($tusupload && $tus_validated))
+$valid_upload_share = $k !== '' && check_upload_share_access_key_collection($collection_add, $k);
+if (!$valid_upload_share && !($tusupload && $tus_validated))
     {
     include "../include/authenticate.php";
     if (! (checkperm("c") || checkperm("d")))
@@ -110,23 +94,52 @@ if($tusupload && $tus_validated)
 
     \TusPhp\Config::set(__DIR__ . '/../include/tusconfig.php');
     $server   = new \TusPhp\Tus\Server($cachestore);
+    $request = $server->getRequest();
+    if ($request->method() === 'POST') {
+        $staging_name = $request->extractFileName();
+        $original_name = $request->extractMeta('filename');
+        if (
+            !is_valid_tus_upload_filename($staging_name)
+            || ($original_name !== '' && !is_valid_tus_upload_filename($original_name))
+            || (
+                $original_name !== ''
+                && mb_strtolower(parse_filename_extension($staging_name))
+                    !== mb_strtolower(parse_filename_extension($original_name))
+            )
+        ) {
+            http_response_code(400);
+            exit;
+        }
+    }
     $server -> setUploadDir($targetDir);
     // Create target dir
     if (!is_dir($targetDir))
         {
-        $GLOBALS["use_error_exception"] = true;
+        $previous_error_mode = $GLOBALS['use_error_exception'] ?? false;
+        $GLOBALS['use_error_exception'] = true;
+        $created = false;
         try
             {
-            mkdir($targetDir,0777,true);
+            $created = mkdir($targetDir,0700,true);
             }
         catch (Exception $e)
             {
-            // Ignore
+            log_error('upload_batch', 'Could not create TUS staging directory: ' . $e->getMessage());
             }
-        unset($GLOBALS["use_error_exception"]);
+        finally
+            {
+            $GLOBALS['use_error_exception'] = $previous_error_mode;
+            }
+        if (!$created && !is_dir($targetDir)) {
+            http_response_code(503);
+            exit;
+        }
         }
 
     $response = $server->serve();
+    if ($response->getStatusCode() >= 400) {
+        $response->setContent('Upload failed.');
+    }
     // Extra check added to ensure URL uses $baseurl. Required due to reported issues with some reverse proxy configurations
     $tuslocation = $response->headers->get('location');
     if (!empty($tuslocation) && (strpos($tuslocation, $baseurl) === false))

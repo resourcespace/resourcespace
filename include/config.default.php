@@ -516,7 +516,7 @@ $session_autologout = true;
 // secure as the hash is less easy to guess but means that only one user can use a given user account at any one time.
 $randomised_session_hash = false;
 
-// Allow browsers to save the login information on the login form.
+// Request autocomplete on the login form. Browsers and password managers may ignore this preference.
 $login_autocomplete = true;
 
 // Option to ignore case when validating username at login.
@@ -660,8 +660,8 @@ $user_account_fullname_create = false;
 // $user_account_fullname_create if a valid email is available
 $username_from_email = false;
 
-// Show group filter and user search at top of team_user.php
-$team_user_filter_top = false;
+// Show the group filter alongside user search. Set to false to keep it below the directory.
+$team_user_filter_top = true;
 
 // Ask users to opt-in registering to access the system. This can address requirements data protection laws (e.g. GDPR)
 // may have
@@ -688,6 +688,16 @@ $ip_forwarded_for = false;
 // arbirtary execution of code, depending on server security settings.
 $banned_extensions = [
     'php',
+    'php2',
+    'php3',
+    'php4',
+    'php5',
+    'php6',
+    'php7',
+    'php8',
+    'php9',
+    'pht',
+    'phtm',
     'cgi',
     'pl',
     'exe',
@@ -1863,8 +1873,9 @@ $uppy_companion_url = "";
 // Optional additional HTML displayed on the Uppy panel, for example a link to Companion service terms.
 // $uppy_additional_text = "<a href='https://companion.example.com/terms' target='_blank'>Companion usage terms</a>";
 
-// Array of URLs from which files can be uploaded using the create resource and upload file by URL APIs. URL should be
-// given as the hostname only e.g. $api_upload_urls = array('resourcespace.com', 'localhost');
+// Exact hosts from which APIs may upload files. An unset value permits globally routable hosts for existing sites.
+// An empty array disables remote API uploads. Explicitly list a private IP or localhost only when it is trusted.
+// Redirects are not followed. Example: $api_upload_urls = array('resourcespace.com', 'localhost');
 // $api_upload_urls = array();
 
 // Configure the cache adaptor for the internal library TUS used for upload (Uppy). For production systems where APCu

@@ -46,7 +46,12 @@ it('publishes a signed RSS feed from ordinary, related and recent search results
             $url = $xpath->evaluate('string(//option[@value="rss"]/@data-url)');
             expect($url)->toBeString()->toContain('/plugins/rss2/pages/rssfilter.php?');
             $parts = parse_url($url);
-            $feed = $server->request($parts['path'] . '?' . $parts['query'], headers: $guest_headers);
+            $path = $parts['path'] . '?' . $parts['query'];
+            $override = $server->request($path, ['search' => '!resource' . $outside], $guest_headers);
+            expect($override['status'])->toBe(405);
+            $cookies = $guest_headers;
+            $cookies[1] .= '; country=UnsignedFilter';
+            $feed = $server->request($path, headers: $cookies);
             expect($feed['status'])->toBe(200)
                 ->and($feed['headers']['content-type'])->toStartWith('application/xml');
             $xml = simplexml_load_string($feed['body'], SimpleXMLElement::class, LIBXML_NONET | LIBXML_NOERROR);

@@ -4,7 +4,7 @@ function HookVideo_bookendViewAfterresourceactions()
     {
     global $ref,$access,$lang,$resource,$baseurl_short;
 
-    if (resource_file_readonly($ref)) {
+    if (resource_file_readonly($ref) || !resource_download_allowed($ref, 'pre', $resource['resource_type'])) {
         return false;
     }
 

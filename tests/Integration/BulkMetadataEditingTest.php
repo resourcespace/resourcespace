@@ -250,3 +250,46 @@ it('updates location and zoom for selected collection resources and logs the coo
         ->toContain($GLOBALS['lang']['location-validation-error']);
     expect((float) get_resource_data($first, false)['geo_lat'])->toBe(51.5);
 });
+
+it('rechecks cached members for a later lock before writing any bulk changes', function () use (&$fixtures): void {
+    $collection = $fixtures->collection((int) $GLOBALS['userref'], 'Bulk lock ' . generateRandomTestID(8));
+    $owner = $fixtures->user('lock' . generateRandomTestID(8), 2);
+    $field = $fixtures->field('Bulk lock test');
+    foreach ([$fixtures->resource(1, 0), $fixtures->resource(1, 0)] as $ref) {
+        expect(add_resource_to_collection($ref, $collection))->toBeTrue();
+        update_field($ref, $field, 'Original');
+    }
+    [$first, $last] = get_collection_resources($collection);
+    $cached = get_resource_data($last, false);
+    expect(update_resource_lock($last, true, $owner))->toBeTrue();
+    $GLOBALS['get_resource_data_cache'][$last] = $cached;
+
+    $result = save_resource_data_multi($collection, [], [
+        "editthis_field_{$field}" => 'yes',
+        "modeselect_{$field}" => 'RT',
+        "field_{$field}" => 'Changed',
+    ]);
+    expect($result)->toBe([$GLOBALS['lang']['error-edit_locked_resources'] . $last])
+        ->and(get_data_by_field($first, $field, true))->toBe('Original')
+        ->and(get_data_by_field($last, $field, true))->toBe('Original');
+});
+
+it('finds the latest edit across batches with missing rows and ties', function () use (&$fixtures): void {
+    $first = $fixtures->resource(1, 0);
+    $last = $fixtures->resource(1, 0);
+    foreach ([$first, $last] as $ref) {
+        resource_log($ref, LOG_CODE_EDITED, $GLOBALS['view_title_field'], '', 'before', 'after');
+    }
+    $time = '2030-01-01 00:00:00';
+    ps_query('UPDATE resource SET modified = ? WHERE ref = ?', ['s', $time, 'i', $last]);
+    $batch = array_fill(0, SYSTEM_DATABASE_IDS_CHUNK_SIZE, $first);
+    $missing = array_fill(0, SYSTEM_DATABASE_IDS_CHUNK_SIZE, 0);
+    $result = get_last_resource_edit_array([...$missing, ...$batch, $last]);
+    expect((int) $result['ref'])->toBe($last)
+        ->and($result['time'])->toBe($time)
+        ->and(get_last_resource_edit_array($missing))->toBeFalse();
+
+    ps_query('UPDATE resource SET modified = ? WHERE ref = ?', ['s', $time, 'i', $first]);
+    expect((int) get_last_resource_edit_array([$last, $first])['ref'])->toBe($first)
+        ->and((int) get_last_resource_edit_array([...$batch, $last])['ref'])->toBe($first);
+});

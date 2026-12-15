@@ -546,7 +546,7 @@ function CentralSpacePost (form, scrolltop, modal, update_history, container_id)
 
 
 /* AJAX loading of CollectionDiv contents given a link */
-function CollectionDivLoad (anchor, scrolltop = false, pulse = false)
+function CollectionDivLoad (anchor, scrolltop = false, pulse = false, postData = undefined)
     {
     // Handle straight urls:
     if (typeof(anchor)!=='object'){
@@ -582,7 +582,7 @@ function CollectionDivLoad (anchor, scrolltop = false, pulse = false)
     }
 
     // Load the collection bar and execute a callback after the load has completed
-    jQuery('#CollectionDiv').load(url, function (response, status, request)
+    jQuery('#CollectionDiv').load(url, postData, function (response, status, request)
         {
         jQuery("#CollectionDiv").trigger("CollectionDiv_loaded");
 

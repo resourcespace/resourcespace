@@ -3930,3 +3930,8 @@ $lang['featured-hierarchy-empty'] = 'Nid oes casgliadau dan sylw i\'w dangos.';
 $lang['featured-hierarchy-error'] = 'Ni ellid diweddaru hierarchaeth y casgliad. Ceisiwch eto, os gwelwch yn dda.';
 
 $lang['featured-hierarchy-expand'] = 'Ehangu popeth';
+
+$lang['collection-bar-load-error'] = 'Methu llwytho bar y casgliad.';
+$lang['systemconfig_case_insensitive_username'] = 'Trin enwau defnyddwyr fel nad ydynt yn sensitif i achosion wrth fewngofnodi';
+$lang['systemconfig_login_autocomplete'] = 'Caniatáu awtogyflawn ar y ffurflen fewngofnodi';
+$lang['systemconfig_login_autocomplete_help'] = 'Gall porwyr a rheolwyr cyfrineiriau anwybyddu\'r dewis hwn.';

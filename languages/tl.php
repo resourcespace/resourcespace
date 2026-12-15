@@ -3936,3 +3936,8 @@ $lang['featured-hierarchy-empty'] = 'Walang tampok na mga koleksyon na ipapakita
 $lang['featured-hierarchy-error'] = 'Hindi ma-update ang hierarkiya ng koleksyon. Pakisubukang muli.';
 
 $lang['featured-hierarchy-expand'] = 'Palawakin lahat';
+
+$lang['collection-bar-load-error'] = 'Hindi ma-load ang koleksyon bar.';
+$lang['systemconfig_case_insensitive_username'] = 'Ituring ang mga username na hindi sensitibo sa case sa pag-login';
+$lang['systemconfig_login_autocomplete'] = 'Pahintulutan ang autocomplete sa form ng pag-login';
+$lang['systemconfig_login_autocomplete_help'] = 'Maaaring balewalain ng mga browser at password manager ang kagustuhang ito.';

@@ -3,7 +3,16 @@
 include '../../../include/boot.php';
 include '../../../include/authenticate.php';
 
-$ref=getval("ref","",true);
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
+if (
+    !in_array('offline_archive', $plugins, true)
+    || !$ref
+    || !($resource = get_resource_data($ref))
+    || !offline_archive_can_request_restore($resource)
+) {
+    http_response_code(403);
+    exit;
+}
 $error=false;
 # fetch the current search (for finding similar matches)
 $search=getval("search","");
@@ -17,9 +26,15 @@ $default_sort="DESC";
 if (substr($order_by,0,5)=="field"){$default_sort="ASC";}
 $sort=getval("sort",$default_sort);
 
-if (getval("save","")!="")
-    {
-    $details=getval("request","");
+if (getval("save", "") != "") {
+    if (!enforcePostRequest(false)) {
+        exit;
+    }
+    if (offline_archive_recent_request($ref)) {
+        http_response_code(429);
+        exit;
+    }
+    $details = is_string($_POST['request'] ?? null) ? trim($_POST['request']) : '';
     $templatevars['username']=$username . " (" . $useremail . ")";
     $templatevars['url']=$baseurl."/?r=".$ref;
 
@@ -33,14 +48,14 @@ if (getval("save","")!="")
 
     $message=$lang["username"] . ": " . $username . " (" . $useremail . ")\n".$adddetails . $lang["clicktoviewresource"] . "\n\n". $templatevars['url'];
 
-    $userconfirmmessage = $lang["offline_archive_requestsenttext"];
     $result=send_mail($email_notify,$applicationname . ": " . $lang["offline_archive_request_email_subject"] . " - $ref",$message,$useremail,$useremail);
-    resource_log($ref,"",0,$lang['offline_archive_resource_log_restore_request'],"","");
-    if ($result===false)
-        {
-        $error=$lang["requiredfields"];
-        }
+    if ($result === true) {
+        $userconfirmmessage = $lang["offline_archive_requestsenttext"];
+        resource_log($ref, '', 0, $lang['offline_archive_resource_log_restore_request']);
+    } else {
+        $error = $lang["requiredfields"];
     }
+}
 include "../../../include/header.php";
 
 ?>

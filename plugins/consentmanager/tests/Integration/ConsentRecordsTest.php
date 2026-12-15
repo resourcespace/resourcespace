@@ -13,7 +13,11 @@ beforeAll(function (): void {
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures(['lang', 'userpermissions', 'consent_expiry_notification_days', 'consent_attach_upload', 'upload_review_mode', 'multiple', 'hook_return_value']);
+    $fixtures = new IntegrationFixtures([
+        'lang', 'userpermissions', 'usergroup', 'get_resource_data_cache', 'querycount',
+        'consent_expiry_notification_days', 'consent_attach_upload', 'upload_review_mode',
+        'multiple', 'hook_return_value',
+    ]);
     register_plugin_language('consentmanager');
     $GLOBALS['consent_expiry_notification_days'] = 30;
 });
@@ -219,4 +223,100 @@ it('prefills the resource on a new consent and carries a locked consent into the
     $copied = HookConsentmanagerEditCopy_locked_data_extra($resource, ['resource_consent'], $first, true);
     expect((int) $copied['resource_consent'])->toBe($consent)
         ->and(array_map('intval', array_column(consentmanager_get_consents($next), 'ref')))->toBe([$consent]);
+});
+
+it('keeps consent links and attachments intact on denied requests', function () use (&$fixtures, $create): void {
+    $fixtures->plugin('consentmanager');
+    $id = generateRandomTestID(12);
+    $ref = $create($fixtures, 'Protected ' . $id, null);
+    $protected = $fixtures->resource(1, -2);
+    $editable = $fixtures->resource(1, 0);
+    expect(consentmanager_link_consent($ref, $protected))->toBeTrue();
+    $file = get_consent_file_path($ref);
+    file_put_contents($file, 'Evidence ' . $id);
+    ps_query('UPDATE consent SET file = ? WHERE ref = ?', ['s', 'evidence.pdf', 'i', $ref]);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $path = '/plugins/consentmanager/pages/edit.php?ref=' . $ref;
+    $admin = $server->signInFixtureUser($fixtures->user('consent_admin_' . $id, 3));
+    $get = $server->request($path . '&submitted=true&clear_file=yes', headers: $admin);
+    expect($get['status'])->toBe(405);
+    foreach (['s,g,e0,f*,z-2', 's,g,e0,f*,z-2,t'] as $index => $permissions) {
+        $group = $fixtures->group("Consent {$index} {$id}", $permissions);
+        $user = $fixtures->user("consent{$index}{$id}", $group);
+        $session = generateSecureKey(32);
+        ps_query('UPDATE user SET approved = 1, session = ?, last_active = NOW() WHERE ref = ?', [
+            's', $session, 'i', $user,
+        ]);
+        $headers = $server->sessionHeaders($session);
+        $payload = [
+            'submitted' => 'true', 'resources' => (string) $editable, 'clear_file' => 'yes', 'name' => 'Changed',
+            $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'consentmanager_edit'),
+        ];
+        expect($server->request($path, $payload, $headers)['status'])->toBe(403);
+        $payload['file'] = new CURLFile(testFixture('Documents/basic.pdf'), 'application/pdf', 'other.pdf');
+        expect($server->request($path . '&resource=' . $editable, $payload, $headers)['status'])->toBe(403);
+    }
+    expect(consentmanager_get_consent($ref))->toMatchArray([
+        'resources' => [$protected], 'name' => 'Protected ' . $id, 'file' => 'evidence.pdf',
+    ])->and(file_get_contents($file))->toBe('Evidence ' . $id);
+    $page = $server->request($path, headers: $admin);
+    $fields = LocalTestServer::hiddenFields($page['body'], '//form[input[@name="submitted"]]');
+    $saved = $server->request($path, ['resources' => (string) $editable, 'name' => 'Approved'] + $fields, $admin);
+    expect($saved['status'])->toBe(302)
+        ->and(consentmanager_get_consent($ref))->toMatchArray(['resources' => [$editable], 'name' => 'Approved']);
+});
+
+it('shows consent actions only when the editor permits them', function () use (&$fixtures, $create): void {
+    $fixtures->plugin('consentmanager');
+    $ref = $fixtures->resource(1, 0);
+    $other = $fixtures->resource(1, -2);
+    $local = $create($fixtures, 'Editable record', null);
+    $shared = $create($fixtures, 'Shared record', null);
+    expect(consentmanager_link_consent($local, $ref))->toBeTrue()
+        ->and(consentmanager_link_consent($shared, $ref))->toBeTrue()
+        ->and(consentmanager_link_consent($shared, $other))->toBeTrue();
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $prefix = '/plugins/consentmanager/pages/edit.php?ref=';
+    foreach (['s,g,f*,e0', 's,g,f*,e0,t', 's,g,f*,cm'] as $i => $permissions) {
+        $group = $fixtures->group('Consent tools ' . generateRandomTestID(10), $permissions);
+        $headers = $server->signInFixtureUser($fixtures->user('tools_' . generateRandomTestID(10), $group));
+        $page = $server->request('/pages/view.php?ref=' . $ref, headers: $headers);
+        expect($page['body'])->toContain('Editable record')
+            ->and(str_contains($page['body'], $prefix . 'new'))->toBe($i > 0)
+            ->and(str_contains($page['body'], $prefix . $local . '&'))->toBe($i > 0)
+            ->and(str_contains($page['body'], $prefix . $shared . '&'))->toBe($i === 2);
+    }
+});
+
+it('checks shared consent associations with a bounded number of resource queries', function () use (
+    &$fixtures,
+    $create
+): void {
+    $fixtures->plugin('consentmanager');
+    $first = $create($fixtures, 'First shared consent', null);
+    $second = $create($fixtures, 'Second shared consent', null);
+    $resources = [];
+    for ($index = 0; $index < 12; $index++) {
+        $resource = $fixtures->resource(1, 0);
+        $resources[] = $resource;
+        expect(consentmanager_link_consent($first, $resource))->toBeTrue()
+            ->and(consentmanager_link_consent($second, $resource))->toBeTrue();
+    }
+
+    $group = $fixtures->group('Consent editor ' . generateRandomTestID(10), 's,g,e0,t');
+    setup_user(get_user($fixtures->user('consent_editor_' . generateRandomTestID(10), $group)));
+    foreach ($resources as $resource) {
+        unset($GLOBALS['get_resource_data_cache'][$resource]);
+    }
+    get_resource_table_joins();
+    columns_in('resource');
+    $GLOBALS['querycount'] = 0;
+    expect(consentmanager_edit_permissions([$first, $second]))->toBe([
+        $first => true,
+        $second => true,
+    ]);
+    expect($GLOBALS['querycount'])->toBeLessThan(12);
 });

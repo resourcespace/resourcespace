@@ -3936,3 +3936,8 @@ $lang['featured-hierarchy-empty'] = 'প্রদর্শনের জন্য
 $lang['featured-hierarchy-error'] = 'সংগ্রহের শ্রেণিবিন্যাস আপডেট করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
 
 $lang['featured-hierarchy-expand'] = 'সব সম্প্রসারিত করুন';
+
+$lang['collection-bar-load-error'] = 'সংগ্রহ বার লোড করা যায়নি।';
+$lang['systemconfig_case_insensitive_username'] = 'লগইনে ব্যবহারকারীর নাম কেস-ইনসেনসিটিভ হিসেবে বিবেচনা করুন';
+$lang['systemconfig_login_autocomplete'] = 'লগইন ফর্মে অটোকমপ্লিট অনুমোদন করুন';
+$lang['systemconfig_login_autocomplete_help'] = 'ব্রাউজার এবং পাসওয়ার্ড ম্যানেজার এই পছন্দ উপেক্ষা করতে পারে।';

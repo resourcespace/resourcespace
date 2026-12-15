@@ -47,6 +47,26 @@ else
 $search_access = getval("search_access", null, true);
 $submitted = getval("submitted", "");
 $external_upload = upload_share_active();
+$autosave = getval('autosave', '') !== '';
+if ($submitted !== '' || $autosave || $resetform) {
+    if (!enforcePostRequest($ajax)) {
+        exit;
+    }
+    // Autosave is a query flag on an otherwise normal mainform POST.
+    if (
+        ($submitted !== '' && !isset($_POST['submitted']))
+        || ($resetform && !isset($_POST['resetform']))
+        || !is_string($_POST[$CSRF_token_identifier] ?? '')
+        || !isValidCSRFToken($_POST[$CSRF_token_identifier] ?? '', $usersession ?? null)
+    ) {
+        http_response_code(400);
+        exit;
+    }
+}
+if ($ref !== '' && $ref < 0 && !can_edit_upload_template($ref)) {
+    http_response_code(403);
+    exit;
+}
 
 $redirecturl = getval("redirecturl","");
 if ((!url_starts_with($baseurl, $redirecturl) && !hook("modifyredirecturl")) || !is_safe_url($redirecturl)) {
@@ -293,15 +313,13 @@ if($editsearch)
     # Check all resources are editable
     
     # Editable_only=false (so returns resources whether editable or not)
-    $searchitems = do_search($search, $restypes, 'resourceid', $archive, -1, $sort, false, 0, false, false, '', false, false, true, false, false, $search_access);
-    if (!is_array($searchitems) || count($searchitems) == 0)
-        {
+    $all_resource_refs = search_resource_ids($search, $restypes, $archive, $sort, access: $search_access);
+    if ($all_resource_refs === []) {
         $error = $lang['searchnomatches'];
         error_alert($error, !$modal);
         exit();
-        }
-    $all_resources_count = count($searchitems);
-    $all_resource_refs=array_column($searchitems,"ref");
+    }
+    $all_resources_count = count($all_resource_refs);
 
     # Editable_only=true (so returns editable resources only)
     $edititems   = do_search($search, $restypes, 'resourceid', $archive, -1, $sort, false, 0, false, false, '', false, false, true, true, false, $search_access);
@@ -337,6 +355,7 @@ if($editsearch)
     # Establish a list of resource types which will be involved in this edit
     $items_resource_types = array_unique(array_column($edititems,"resource_type")) ?: $restypes;
     if(in_array('2',(array_column($edititems,'archive')))){$items_resource_types[]=999;}
+    unset($edititems, $editable_resource_refs);
 
     $last_resource_edit = get_last_resource_edit_array($items); 
 
@@ -445,7 +464,7 @@ resource_type_config_override($resource["resource_type"]);
 # File readonly?
 $resource_file_readonly=resource_file_readonly($ref);
 # If upload template, check if the user has upload permission.
-if ($ref<0 && !(checkperm("c") || checkperm("d")))
+if ($ref < 0 && !can_edit_upload_template($ref))
     {
     $error=$lang['error-permissiondenied'];
     error_alert($error);
@@ -604,7 +623,7 @@ if(($embedded_data_user_select && getval("exif_option","")=="custom") || isset($
 #           PERFORM SAVE
 # -----------------------------------
 
-if ((getval("autosave","")!="") || (getval("tweak","")=="" && getval("submitted","")!="" && !$resetform && getval("copyfrom","")==""))
+if ($autosave || (getval('tweak', '') === '' && $submitted !== '' && !$resetform && getval('copyfrom', '') === ''))
     {
     debug('Perform save...');
     hook("editbeforesave"); 
@@ -908,8 +927,6 @@ if ((getval("autosave","")!="") || (getval("tweak","")=="" && getval("submitted"
             }
         else
             {
-            enforcePostRequest($ajax);
-
             if($editsearch)
                 {
                 debug('Edit search - save resource data multi...');

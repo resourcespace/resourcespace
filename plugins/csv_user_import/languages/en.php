@@ -10,6 +10,7 @@ $lang['csv_user_import_error_found'] = 'Error(s) found - aborting';
 $lang['csv_user_import_move_upload_file_failure'] = 'There was an error moving the uploaded file. Please try again or contact administrators.';
 
 $lang['csv_user_import_repeated_identity'] = 'Line [line] repeats the [column] from line [first].';
+$lang['csv_user_import_unsupported_column'] = 'Unsupported CSV column "[column]".';
 
 // CSV conditions:
 $lang['csv_user_import_condition1'] = 'Make sure the CSV file is encoded using UTF-8';

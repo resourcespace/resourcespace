@@ -6,6 +6,7 @@ function HookOpenai_image_editViewAfterresourceactions () {
 
     if (
         $access==0
+        && get_edit_access($ref)
         && (int) $resource['has_image'] !== RESOURCE_PREVIEWS_NONE
         && !resource_file_readonly($ref)
     ) {

@@ -68,9 +68,9 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
     expect($fields['resource'])->toBe((string) $outside);
     expect($create_page)->toContain('id="resources">' . $outside . '</textarea>');
 
-    $description = 'Release reference ' . $id;
+    $description = '<b>Release reference</b> ' . $id;
     $payload = [
-        'holder' => 'Example rights holder',
+        'holder' => 'Example <em>rights</em> holder',
         'outbound' => '1',
         'description' => $description,
         'license_usage[0]' => 'Publication',
@@ -136,7 +136,9 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
         expect(parse_url($href, PHP_URL_PATH))->toBe($base . 'batch.php');
         parse_str(parse_url($href, PHP_URL_QUERY), $params);
         expect((int) $params['collection'])->toBe($collection)->and(!empty($params['unlink']))->toBe($unlink);
-        [, $batch] = $form_submission('batch', $params);
+        [$batch_page, $batch] = $form_submission('batch', $params);
+        expect($batch_page)->toContain(escape($description), escape($payload['holder']))
+            ->not->toContain($description, $payload['holder']);
         $result = $server->request($base . 'batch.php', ['ref' => $ref] + $batch, $headers);
         expect($result['status'])->toBeIn([302, 303]);
         expect($linked())->toEqualCanonicalizing($unlink ? [$outside] : [$resource, $other, $outside]);
@@ -183,4 +185,59 @@ it('creates and links provider licence details through the resource edit permiss
         $GLOBALS['userpermissions'] = $previous;
     }
     expect(licensemanager_get_licenses($resource))->toHaveCount(1);
+});
+
+it('binds licence access to existing and proposed resource associations', function () use (&$fixtures): void {
+    require_once dirname(__DIR__, 2) . '/include/license_functions.php';
+    $id = generateRandomTestID(10);
+    $group = $fixtures->group('Licence editors ' . $id, 's,g,f*,e0,z-2');
+    $editor = $fixtures->user('licence_editor_' . $id, $group);
+    $editable = $fixtures->resource(1, 0);
+    $protected = $fixtures->resource(1, -2);
+    ps_query('INSERT INTO license (holder, description, outbound) VALUES (?, ?, ?)', ['s', $id, 's', $id, 'i', 1]);
+    $license = sql_insert_id();
+    $path = get_license_file_path($license);
+    $fixtures->onCleanup(static function () use ($license, $path): void {
+        ps_query('DELETE FROM resource_license WHERE license = ?', ['i', $license]);
+        ps_query('DELETE FROM license WHERE ref = ?', ['i', $license]);
+        try_unlink($path);
+    });
+    file_put_contents($path, 'Fixture ' . $id);
+    ps_query('UPDATE license SET file = ? WHERE ref = ?', ['s', 'licence.txt', 'i', $license]);
+    $link = static fn (int $ref) => ps_query(
+        'INSERT INTO resource_license (resource, license) VALUES (?, ?)',
+        ['i', $ref, 'i', $license]
+    );
+    $link($protected);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($editor);
+    $base = '/plugins/licensemanager/pages/';
+    $query = "?ref={$license}&resource={$editable}";
+    $download = $base . 'download.php' . $query;
+    $edit = $base . 'edit.php' . $query;
+    expect($server->request($download, headers: $headers)['status'])->toBe(403)
+        ->and($server->request($edit, headers: $headers)['status'])->toBe(403);
+    $link($editable);
+    expect($server->request($download, headers: $headers)['body'])->toBe('Fixture ' . $id)
+        ->and($server->request($edit, headers: $headers)['status'])->toBe(403);
+
+    ps_query('DELETE FROM resource_license WHERE license = ? AND resource = ?', ['i', $license, 'i', $protected]);
+    $get = $server->request($edit . '&submitted=true&clear_file=yes', headers: $headers);
+    expect($get['status'])->toBe(405)->and(file_get_contents($path))->toBe('Fixture ' . $id);
+    $form = $server->request($edit, headers: $headers);
+    expect($form['status'])->toBe(200);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[input[@name="submitted"]]');
+    $payload = ['description' => 'Updated', 'outbound' => 1, 'holder' => $id] + $fields;
+    $bad = $server->request($edit, ['resources' => "{$editable}, {$protected}"] + $payload, $headers);
+    expect($bad['status'])->toBe(403)
+        ->and(ps_value('SELECT description AS value FROM license WHERE ref = ?', ['i', $license], ''))->toBe($id)
+        ->and(ps_array('SELECT resource AS value FROM resource_license WHERE license = ?', ['i', $license]))
+        ->toBe([$editable]);
+    $saved = $server->request($edit, ['resources' => (string) $editable] + $payload, $headers);
+    expect($saved['status'])->toBeIn([302, 303])
+        ->and(ps_value('SELECT description AS value FROM license WHERE ref = ?', ['i', $license], ''))->toBe('Updated');
+    setup_user(get_user($editor));
+    expect(licensemanager_delete_license($license))->toBeFalse();
 });

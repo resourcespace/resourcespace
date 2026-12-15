@@ -90,3 +90,29 @@ it('converts existing fixed-list metadata to one text value and preserves catego
     'checkbox options' => [FIELD_TYPE_CHECK_BOX_LIST, false, 'Forest | River'],
     'category tree' => [FIELD_TYPE_CATEGORY_TREE, true, 'District/Eastern | District/Western'],
 ]);
+
+it('rebuilds ordered keyword positions across batches up to the initial last node', function () use (&$fixtures): void {
+    $field = $fixtures->field('Reindex positions', 0, FIELD_TYPE_TEXT_BOX_SINGLE_LINE, '', true);
+    $definition = get_resource_type_field($field);
+    for ($i = 1; $i <= 101; ++$i) {
+        set_node(null, $field, "alpha beta alpha gamma delta epsilon zeta word{$i}", null, $i);
+    }
+    $mappings = static fn(): array => ps_query(
+        'SELECT nk.node, nk.keyword, nk.position FROM node_keyword nk JOIN node n ON n.ref = nk.node
+          WHERE n.resource_type_field = ? ORDER BY nk.node, nk.keyword, nk.position',
+        ['i', $field]
+    );
+    $expected = $mappings();
+    expect(count($expected))->toBeGreaterThan(500);
+    remove_field_keywords($field);
+    $progress = [];
+    foreach (reindex_field_nodes($definition) as $indexed => $total) {
+        $progress[$indexed] = $total;
+        if ($indexed === 100) {
+            $late = set_node(null, $field, 'Arrived later', null, 102);
+            remove_all_node_keyword_mappings($late);
+        }
+    }
+    expect($progress)->toBe([0 => 101, 100 => 101, 101 => 101])
+        ->and($mappings())->toBe($expected);
+});

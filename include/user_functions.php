@@ -656,6 +656,10 @@ function save_user($ref, array $data=[])
         return $lang['accountdoesnotexist'];
     }
 
+    if (!can_set_admin_usergroup((int) $current_user_data['usergroup'])) {
+        return $lang['error-permissiondenied'];
+    }
+
     // Save user details, data is taken from the submitted form.
     if ('' != getval('deleteme', '')) {
         delete_profile_image($ref);
@@ -686,6 +690,13 @@ function save_user($ref, array $data=[])
         $emailresetlink         = $use_post_data ? getval('emailresetlink', '') : ($data['emailresetlink'] ?? '');
         $approved               = $use_post_data ? getval('approved', 0, true) : ($data['approved'] ?? $current_user_data['approved'] ?? 0);
         $expires                = $use_post_data ? getval('account_expires', '') : ($data['account_expires'] ?? $current_user_data['account_expires'] ?? '');
+
+        if (
+            $current_user_data['usergroup'] != $usergroup
+            && (!can_assign_usergroup($usergroup) || !can_set_admin_usergroup($current_user_data['usergroup']))
+        ) {
+            return $lang['error-permissiondenied'];
+        }
 
         // Create SQL to check for username or e-mail address conflict
         $conditions = "username = ? OR email = ?";
@@ -796,16 +807,8 @@ function save_user($ref, array $data=[])
         log_activity(null, LOG_CODE_EDITED, $email, 'user', 'email', $ref);
 
         if ((isset($current_user_data['usergroup']) && '' != $current_user_data['usergroup']) && $current_user_data['usergroup'] != $usergroup) {
-            if (can_set_admin_usergroup($usergroup) && can_set_admin_usergroup($current_user_data['usergroup'])) {
-                log_activity(null, LOG_CODE_EDITED, $usergroup, 'user', 'usergroup', $ref);
-                ps_query("DELETE FROM resource WHERE ref = -?", array("i", $ref));
-            } else {
-                # User cannot set $usergroup to one with "super admin" level permissions - "a". Make no changes.
-                # Check on current user group prevents permission de-escalation of "super admin" level user by user with less permissions.
-                global $userref;
-                debug("User $userref unable to change user group for user $ref from user group {$current_user_data['usergroup']} to user group $usergroup as this would involve granting or revoking the 'a' permission which they do not them self have.");
-                $usergroup = $current_user_data['usergroup'];
-            }
+            log_activity(null, LOG_CODE_EDITED, $usergroup, 'user', 'usergroup', $ref);
+            ps_query("DELETE FROM resource WHERE ref = -?", ["i", $ref]);
         }
 
         if ($email != $current_user_data["email"]) {
@@ -866,6 +869,74 @@ function save_user($ref, array $data=[])
     }
 
     return true;
+}
+
+/**
+ * Return age-eligible accounts that the current user may purge.
+ *
+ * @param int $months Minimum age of both creation and last activity.
+ * @return array Eligible user records, excluding administrator accounts for delegated managers.
+ */
+function get_user_purge_candidates(int $months): array
+{
+    if ($months < 0 || !$GLOBALS['user_purge'] || !checkperm('u')) {
+        return [];
+    }
+
+    $users = ps_query(
+        'SELECT ref, username, fullname, email, created, last_active, usergroup FROM user
+         WHERE (created IS NULL OR created < DATE_SUB(NOW(), INTERVAL ? MONTH))
+         AND (last_active IS NULL OR last_active < DATE_SUB(NOW(), INTERVAL ? MONTH))',
+        ['i', $months, 'i', $months]
+    );
+
+    $group_access = [];
+    return array_values(array_filter($users, static function (array $user) use (&$group_access): bool {
+        $group = (int) $user['usergroup'];
+        if (!array_key_exists($group, $group_access)) {
+            $group_access[$group] = checkperm_user_edit(['usergroup' => $group])
+                && can_set_admin_usergroup($group);
+        }
+        return $group_access[$group];
+    }));
+}
+
+/**
+ * Purge age-eligible accounts within the current user's management scope.
+ *
+ * @param int $months Minimum age of both creation and last activity.
+ * @return int Number of selected accounts, or zero if none are authorised.
+ */
+function purge_user_accounts(int $months): int
+{
+    $users = get_user_purge_candidates($months);
+    if ($users === []) {
+        return 0;
+    }
+
+    foreach (array_chunk($users, SYSTEM_DATABASE_IDS_CHUNK_SIZE) as $chunk) {
+        $refs = array_column($chunk, 'ref');
+        $placeholders = ps_param_insert(count($refs));
+        $params = ps_param_fill($refs, 'i');
+        if ($GLOBALS['user_purge_disable']) {
+            ps_query("UPDATE user SET approved = 2 WHERE ref IN ({$placeholders}) AND approved = 1", $params);
+            continue;
+        }
+
+        foreach ($chunk as $user) {
+            log_activity(
+                "Purge users - deleted: {$user['username']} ({$user['ref']})",
+                LOG_CODE_DELETED,
+                null,
+                'user',
+                null,
+                $user['ref']
+            );
+        }
+        ps_query("DELETE FROM user WHERE ref IN ({$placeholders})", $params);
+    }
+
+    return count($users);
 }
 
 /**
@@ -3671,6 +3742,20 @@ function set_processing_message(string $message)
 }
 
 /**
+ * Check a proposed user group against delegated scope and inherited administrator rights.
+ *
+ * @param mixed $group Destination group reference from a form or API call.
+ * @return bool Whether the current user can assign this existing group.
+ */
+function can_assign_usergroup(mixed $group): bool
+{
+    return is_positive_int_loose($group)
+        && get_usergroup((int) $group) !== false
+        && checkperm_user_edit(['usergroup' => (int) $group])
+        && can_set_admin_usergroup((int) $group);
+}
+
+/**
  * Consider if the current user is able to escalate the permissions of a user to the level of a "super admin".
  * Only users with "a" permission should be able to make other users super admins (user groups with "a" permission).
  * Also used to determine if "super admin" level user groups should be displayed.
@@ -3700,6 +3785,9 @@ function can_set_admin_usergroup(?int $new_usergroup): bool
         $GLOBALS['can_set_admin_usergroup_perms_array'] = $can_set_admin_usergroup_perms_array;
     }
 
+    if (!array_key_exists($new_usergroup, $can_set_admin_usergroup_perms_array)) {
+        return false;
+    }
     $new_usergroup_permissions = $can_set_admin_usergroup_perms_array[$new_usergroup];
     $new_usergroup_permissions = explode(',', str_replace(' ', '', (string) $new_usergroup_permissions));
     if (!in_array('a', $new_usergroup_permissions)) {

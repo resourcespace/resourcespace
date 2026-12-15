@@ -9,7 +9,10 @@ require_once dirname(__DIR__, 2) . '/include/csv_functions.php';
 $fixtures = null;
 $import_file = null;
 beforeEach(function () use (&$fixtures, &$import_file): void {
-    $fixtures = new IntegrationFixtures(['lang']);
+    $fixtures = new IntegrationFixtures([
+        'lang', 'userpermissions', 'usergroup', 'can_set_admin_usergroup_perms_array',
+    ]);
+    unset($GLOBALS['can_set_admin_usergroup_perms_array']);
     register_plugin_language('csv_user_import');
     $import_file = tmpfile();
     expect($import_file)->not->toBeFalse();
@@ -142,3 +145,40 @@ it('flags repeated usernames and emails in one upload before any accounts are cr
         ->and(get_user_by_username($username))->toBeFalse()
         ->and(get_user_by_username('another' . $id))->toBeFalse();
 })->with(['minimum columns' => [false], 'selected columns' => [true]]);
+
+it('rejects out-of-scope destinations and security columns before creating an account', function () use (
+    &$fixtures,
+    &$import_file
+): void {
+    $id = generateRandomTestID(12);
+    $manager = $fixtures->group('Import manager ' . $id, 'u,U');
+    $allowed = $fixtures->group('Import child ' . $id, 's');
+    $outside = $fixtures->group('Import outside ' . $id, 's');
+    expect(save_usergroup($allowed, ['parent' => $manager]))->not->toBeFalse();
+    $username = 'csv_denied_' . $id;
+    fputcsv($import_file, ['username', 'email', 'password', 'approved'], escape: '');
+    fputcsv($import_file, [$username, $username . '@example.invalid', 'CsvTest7!' . $id, '1'], escape: '');
+    fflush($import_file);
+    $path = stream_get_meta_data($import_file)['uri'];
+
+    $GLOBALS['userpermissions'] = ['u', 'U'];
+    $GLOBALS['usergroup'] = $manager;
+    foreach ([$outside, 1, $allowed] as $destination) {
+        $messages = [];
+        expect(csv_user_import_process($path, $destination, $messages))->toBeFalse();
+        expect(csv_user_import_process($path, $destination, $messages, true))->toBeFalse();
+        expect(get_user_by_username($username))->toBeFalse();
+    }
+
+    rewind($import_file);
+    ftruncate($import_file, 0);
+    fputcsv($import_file, ['username', 'email', 'password'], escape: '');
+    fputcsv($import_file, [$username, $username . '@example.invalid', 'CsvTest7!' . $id], escape: '');
+    fflush($import_file);
+    $messages = [];
+    expect(csv_user_import_process($path, $allowed, $messages))->toBeTrue();
+    expect(csv_user_import_process($path, $allowed, $messages, true))->toBeTrue();
+    $created = get_user_by_username($username);
+    expect($created)->toBeInt()->and(get_user($created)['usergroup'])->toBe($allowed);
+    $fixtures->trackUser($created);
+});

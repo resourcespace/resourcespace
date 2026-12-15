@@ -4028,3 +4028,8 @@ $lang['featured-hierarchy-empty'] = 'Nie sú k dispozícii žiadne odporúčané
 $lang['featured-hierarchy-error'] = 'Nepodarilo sa aktualizovať hierarchiu zbierky. Skúste to prosím znova.';
 
 $lang['featured-hierarchy-expand'] = 'Rozbaliť všetko';
+
+$lang['collection-bar-load-error'] = 'Nepodarilo sa načítať panel zbierok.';
+$lang['systemconfig_case_insensitive_username'] = 'Pri prihlasovaní ignorovať veľkosť písmen v používateľských menách';
+$lang['systemconfig_login_autocomplete'] = 'Povoliť automatické dopĺňanie v prihlasovacom formulári';
+$lang['systemconfig_login_autocomplete_help'] = 'Prehliadače a správci hesiel môžu túto voľbu ignorovať.';

@@ -3988,3 +3988,8 @@ $lang['featured-hierarchy-empty'] = 'No hi ha col·leccions destacades per mostr
 $lang['featured-hierarchy-error'] = 'No s\'ha pogut actualitzar la jerarquia de col·leccions. Torneu-ho a provar.';
 
 $lang['featured-hierarchy-expand'] = 'Expandir-ho tot';
+
+$lang['collection-bar-load-error'] = 'No s\'ha pogut carregar la barra de col·leccions.';
+$lang['systemconfig_case_insensitive_username'] = 'Tracta els noms d\'usuari sense distingir majúscules i minúscules a l\'inici de sessió';
+$lang['systemconfig_login_autocomplete'] = 'Permet l\'autocompletat al formulari d\'inici de sessió';
+$lang['systemconfig_login_autocomplete_help'] = 'Els navegadors i els gestors de contrasenyes poden ignorar aquesta preferència.';

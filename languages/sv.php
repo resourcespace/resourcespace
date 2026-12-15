@@ -4027,3 +4027,8 @@ $lang['featured-hierarchy-empty'] = 'Det finns inga utvalda samlingar att visa.'
 $lang['featured-hierarchy-error'] = 'Samlingens hierarki kunde inte uppdateras. Försök igen.';
 
 $lang['featured-hierarchy-expand'] = 'Expandera alla';
+
+$lang['collection-bar-load-error'] = 'Kunde inte ladda samlingsfältet.';
+$lang['systemconfig_case_insensitive_username'] = 'Behandla användarnamn som skiftlägesokänsliga vid inloggning';
+$lang['systemconfig_login_autocomplete'] = 'Tillåt automatisk ifyllning i inloggningsformuläret';
+$lang['systemconfig_login_autocomplete_help'] = 'Webbläsare och lösenordshanterare kan ignorera denna inställning.';

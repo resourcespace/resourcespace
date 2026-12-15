@@ -56,6 +56,9 @@ if (!empty($index) && isset($usertile) && '' == $selected_user_group && enforceP
 
 // Re-order user group tiles
 if (!empty($index) && isset($tile) && !isset($usertile) && '' != $selected_user_group && enforcePostRequest(true)) {
+    if (!can_reorder_shared_dash_tile((int) $selected_user_group)) {
+        exit($lang['error-permissiondenied']);
+    }
     $usergroup_tile = get_usergroup_tile($tile['ref'], $selected_user_group);
     if (0 == count($usergroup_tile)) {
         exit($lang['nodashtilefound']);
@@ -77,6 +80,9 @@ if (!empty($index) && isset($tile) && !isset($usertile) && '' != $selected_user_
 
 // Re-order default dash tiles
 if (!empty($index) && isset($tile) && !isset($usertile) && '' == $selected_user_group && enforcePostRequest(true)) {
+    if (!can_reorder_shared_dash_tile(null)) {
+        exit($lang['error-permissiondenied']);
+    }
     if ($index > $tile["default_order_by"]) {
         $index += 5;
     } else {

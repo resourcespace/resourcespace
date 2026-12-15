@@ -156,6 +156,39 @@ class ResourceSpace extends Provider implements MultipleInstanceProviderInterfac
         return $results;
         }
 
+    /**
+     * Open a file only on the selected instance, rejecting redirects and error bodies.
+     *
+     * @param string $file Requested provider URL.
+     * @return resource|false Readable stream on success. The caller must close it.
+     */
+    public function openFileStream(string $file)
+    {
+        if (!validFileSource($file, $this)) {
+            return false;
+        }
+        $context = stream_context_create(['http' => ['follow_location' => 0]]);
+        $previous = $GLOBALS['use_error_exception'] ?? false;
+        $GLOBALS['use_error_exception'] = true;
+        try {
+            $stream = fopen($file, 'rb', false, $context);
+        } catch (\Throwable $error) {
+            debug('Unable to open ResourceSpace image bank file.');
+            return false;
+        } finally {
+            $GLOBALS['use_error_exception'] = $previous;
+        }
+        if (!$stream) {
+            return false;
+        }
+        $headers = stream_get_meta_data($stream)['wrapper_data'] ?? [];
+        if (!preg_match('~^HTTP/\S+ 200\b~', $headers[0] ?? '')) {
+            fclose($stream);
+            return false;
+        }
+        return $stream;
+    }
+
     /** @inheritdoc */
     public function getDownloadFileInfo(string $file): SplFileInfo
         {
@@ -236,6 +269,7 @@ class ResourceSpace extends Provider implements MultipleInstanceProviderInterfac
             stream_context_create([
                 'http' => [
                     'ignore_errors' => true,
+                    'follow_location' => 0,
                     'user_agent' => sprintf('ResourceSpace-Plugin-ImageBanks/1.0 (%s)', $GLOBALS['baseurl']),
                 ],
             ])

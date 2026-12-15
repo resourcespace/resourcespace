@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\ResourceSpaceBootTestCase;
+use Montala\ResourceSpace\CommandPlaceholderArg;
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
@@ -81,6 +82,21 @@ it('converts image downloads to configured formats and preserves original JPEG b
         expect($image_info['mime'])->toBe($mime);
     }
 
+    $group = $fixtures->group('Preview only ' . generateRandomTestID(10), 's,g,f*,X1_');
+    $reader = $fixtures->user('preview_' . generateRandomTestID(10), $group);
+    $limited = $server->signInFixtureUser($reader);
+    $convert = '/plugins/format_chooser/pages/convert.php?ref=' . $ref . '&ext=jpg';
+    expect($server->request($convert, headers: $limited)['status'])->toBe(403);
+    $preview = $convert . '&size=scr';
+    foreach (['-1&height=50', '0&height=50', '5000&height=5000'] as $dimensions) {
+        expect($server->request($preview . '&width=' . $dimensions, headers: $limited)['status'])->toBe(403);
+    }
+    $small = $server->request($preview . '&width=160&height=80', headers: $limited);
+    expect($small['status'])->toBe(302);
+    $location = parse_url($small['headers']['location']);
+    $download = $server->request($location['path'] . '?' . $location['query'], headers: $limited);
+    expect(array_slice(getimagesizefromstring($download['body']), 0, 2))->toBe([160, 80]);
+
     $config['format_chooser_input_formats'] = ['PNG'];
     set_plugin_config($plugin, $config);
     $unsupported = $server->request($view_url, headers: $headers);
@@ -88,6 +104,44 @@ it('converts image downloads to configured formats and preserves original JPEG b
     $document->loadHTML($unsupported['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
     expect((new DOMXPath($document))->evaluate('count(' . $formats . ')'))->toBe(0.0);
     expect(hash_file('sha256', $original_path))->toBe(hash('sha256', $original_bytes));
+});
+
+it('denies a full-resolution conversion after EXIF auto-orientation', function () use (&$fixtures): void {
+    /** @var ResourceSpaceBootTestCase $this */
+    $exiftool = get_utility_path('exiftool');
+    if (!$exiftool || !get_utility_path('im-convert')) {
+        $this->markTestSkipped('Orientation conversion requires ExifTool and ImageMagick.');
+    }
+    require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
+    $ref = $fixtures->resource(1, 0, file_extension: 'jpg');
+    $original = get_resource_path($ref, true, '', true, 'jpg');
+    $image = imagecreatetruecolor(800, 1200);
+    expect(imagejpeg($image, $original))->toBeTrue();
+    run_command(
+        $exiftool . ' -overwrite_original -Orientation#=6 %%FILE%%',
+        false,
+        ['%%FILE%%' => new CommandPlaceholderArg($original, 'is_valid_rs_path')]
+    );
+    expect((int) get_image_orientation($original))->toBe(90);
+
+    $fixtures->plugin('format_chooser');
+    expect(set_plugin_config('format_chooser', [
+        'format_chooser_input_formats' => ['JPG'],
+        'format_chooser_output_formats' => ['JPG'],
+    ]))->toBeTrue();
+    $reader = $fixtures->user(
+        'oriented_preview_' . generateRandomTestID(10),
+        $fixtures->group('Oriented preview only', 's,g,f*,X1_')
+    );
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'exiftool_write' => false]);
+    $route = '/plugins/format_chooser/pages/convert.php?' . http_build_query([
+        'ref' => $ref, 'ext' => 'jpg', 'size' => 'scr', 'width' => 1200, 'height' => 800,
+    ]);
+    $admin = $fixtures->user('oriented_admin_' . generateRandomTestID(10), 3);
+    expect($server->request($route, headers: $server->signInFixtureUser($reader))['status'])->toBe(403);
+    expect($server->request($route, headers: $server->signInFixtureUser($admin))['status'])->toBe(302);
 });
 
 it('converts mixed image originals to the selected format in a collection ZIP', function () use (&$fixtures): void {

@@ -186,7 +186,7 @@ function HookFormat_chooserAllReplacedownloadfile($resource, $size, $ext,
     $height = (int)$format['height'];
 
     set_time_limit(0);
-    convertImage($resource, 1, -1, $target, $width, $height, $profile);
+    convertImage($resource, 1, -1, $target, $width, $height, $profile, $size);
     if (!file_exists($target)) {
         return false;
     }

@@ -6,21 +6,20 @@ include "../include/file_functions.php";
 # Check if it's necessary to upgrade the database structure
 include __DIR__ . "/../upgrade/upgrade.php";
 
-$ref=getval("ref","");
-$resource=getval("resource","");
-$file_path=get_license_file_path((int) $ref);
+require_once __DIR__ . '/../include/license_functions.php';
 
-# Check access
-if ($resource!="")
-    {
-    $edit_access=get_edit_access($resource);
-    if (!$edit_access && !checkperm("lm")) {exit("Access denied");} # Should never arrive at this page without edit access
-    }
-else
-    {
-    # Editing all licenses via Manage Licenses - admin only
-    if (!checkperm("a") && !checkperm("lm")) {exit("Access denied");} 
-    }
+$ref = getval('ref', '');
+$resource = getval('resource', '');
+if (
+    !in_array('licensemanager', $plugins, true)
+    || ($ref !== 'new' && !is_positive_int_loose($ref))
+    || ($resource !== '' && !is_positive_int_loose($resource))
+    || !licensemanager_can_access_license((int) $ref, (int) $resource, true)
+) {
+    http_response_code(403);
+    exit;
+}
+$file_path = get_license_file_path((int) $ref);
 
 $url_params = array(
     'search'     => getval('search',''),
@@ -43,6 +42,15 @@ $url_params = array(
         }
 if (getval("submitted","")!="")
     {
+    if (!enforcePostRequest(false)) {
+        exit;
+    }
+    $resources = licensemanager_validate_resources(getval('resources', ''));
+    if ($resources === false) {
+        http_response_code(403);
+        exit;
+    }
+
     # Save license data
     
     # Construct expiry date
@@ -76,21 +84,6 @@ if (getval("submitted","")!="")
         );  
         $ref=sql_insert_id();
         $file_path=get_license_file_path((int) $ref); // get updated path
-
-        # Add to all the selected resources
-        if (getval("resources","")!="")
-            {
-            $resources=explode(", ",getval("resources",""));
-            foreach ($resources as $r)
-                {
-                $r=trim($r);
-                if (is_numeric($r))
-                    {
-                    ps_query("insert into resource_license(resource,license) values (?, ?)", ['i', $r, 'i', $ref]);
-                    resource_log($r,"","",$lang["new_license"] . " " . $ref);
-                    }
-                }
-            }
         }
     else
         {
@@ -106,7 +99,6 @@ if (getval("submitted","")!="")
             } else {
                 $expiration_notice_sent = (int) $previous_data[0]['expiration_notice_sent'];
             }
-
         }
 
         # Existing record   
@@ -123,24 +115,14 @@ if (getval("submitted","")!="")
             ]
         );
 
-        # Add all the selected resources
-        ps_query("delete from resource_license where license= ?", ['i', $ref]);
-        $resources=explode(",",getval("resources",""));
-
-        if (getval("resources","")!="")
-            {
-            foreach ($resources as $r)
-                {
-                $r=trim($r);
-                if (is_numeric($r))
-                    {
-                    ps_query("insert into resource_license(resource,license) values (?, ?)", ['i', $r, 'i', $ref]);
-                    resource_log($r,"","",$lang["new_license"] . " " . $ref);
-                    }
-                }
-            }
+        ps_query('DELETE FROM resource_license WHERE license = ?', ['i', $ref]);
         }
-        
+
+    foreach ($resources as $r) {
+        ps_query('INSERT INTO resource_license(resource, license) VALUES (?, ?)', ['i', $r, 'i', $ref]);
+        resource_log($r, '', '', $lang['new_license'] . ' ' . $ref);
+    }
+
     # Handle file upload
     global $banned_extensions;
     if (isset($_FILES["file"]) && $_FILES["file"]["tmp_name"]!="") {

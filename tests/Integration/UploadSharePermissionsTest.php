@@ -29,6 +29,33 @@ it('requires share permission and collection upload access to create a link', fu
     expect(can_share_upload_link($own))->toBeFalse();
 });
 
+it('issues TUS tokens only for upload-enabled collection shares', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $owner = $fixtures->user('upload_token_owner_' . $id, 3);
+    $resource = $fixtures->resource(1, 0);
+    $collection = $fixtures->collection($owner, 'Upload token collection ' . $id);
+    expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+    $expires = date('Y-m-d', strtotime('+3 days'));
+    $read_key = generate_collection_access_key($collection, 0, '', RESOURCE_ACCESS_FULL, $expires);
+    $upload_keys = create_upload_link($collection, ['usergroup' => 3, 'user' => $owner, 'expires' => $expires]);
+    expect($read_key)->toBeString()->and($upload_keys)->toBeArray();
+    $upload_key = $upload_keys[0];
+    $fixtures->onCleanup(static function () use ($collection, $read_key, $upload_key): void {
+        delete_collection_access_key($collection, $read_key);
+        delete_collection_access_key($collection, $upload_key);
+    });
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url]);
+    $headers = $server->sessionHeaders('');
+    $url = '/pages/upload_batch.php?collection_add=' . $collection . '&k=';
+    $read_page = $server->request($url . rawurlencode($read_key), headers: $headers);
+    expect($read_page['body'])->not->toContain('uppy-auth-token');
+    $upload_page = $server->request($url . rawurlencode($upload_key), headers: $headers);
+    expect($upload_page['status'])->toBe(200)
+        ->and($upload_page['body'])->toContain('uppy-auth-token');
+});
+
 it('checks upload share ownership and purges only expired shares in scope', function () use (&$fixtures): void {
     $id = generateRandomTestID(12);
     $owner = $fixtures->user('shareowner' . $id);
@@ -101,4 +128,31 @@ it('lists resource and collection shares and filters the management table', func
             expect($xpath->query("//tr[@id='access_key_{$key}']")->length)->toBe((int) in_array($key, $expected, true));
         }
     }
+});
+
+it('blocks foreign upload link creation at the form and helper', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $group = $fixtures->group('Upload links ' . $id, 's,g,f*,c,exup');
+    $owner = $fixtures->user('shares_' . $id, $group);
+    $other = $fixtures->user('other_' . $id, $group);
+    $own = $fixtures->collection($owner, 'Mine ' . $id);
+    $foreign = $fixtures->collection($other, 'Private ' . $id);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'share_password_required' => false]);
+    $headers = $server->signInFixtureUser($owner);
+    $path = '/pages/share_upload.php?share_collection=';
+    $form = $server->request($path . $own, headers: $headers);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="shareuploadform"]');
+    $payload = ['shareexpires' => date('Y-m-d', strtotime('+3 days')), 'usergroup' => $group] + $fields;
+    $denied = $server->request($path . $foreign, headers: $headers);
+    expect($denied['status'])->toBe(403)->and($denied['body'])->not->toContain('Private ' . $id)
+        ->and($server->request($path . $foreign, $payload, $headers)['status'])->toBe(403)
+        ->and($server->request($path . $own . '&submitted=true', headers: $headers)['status'])->toBe(405);
+    setup_user(get_user($owner));
+    expect(create_upload_link($foreign, ['usergroup' => $group, 'expires' => $payload['shareexpires']]))->toBeString()
+        ->and(ps_query('SELECT collection FROM external_access_keys WHERE collection = ?', ['i', $foreign]))
+        ->toBeEmpty();
+    $server->request($path . $own, $payload, $headers);
+    expect(ps_query('SELECT collection FROM external_access_keys WHERE collection = ?', ['i', $own]))->toHaveCount(1);
 });

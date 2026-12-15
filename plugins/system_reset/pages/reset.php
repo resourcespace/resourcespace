@@ -3,14 +3,22 @@ include "../../../include/boot.php";
 
 include "../../../include/authenticate.php";
 
-# Check access
-if (!checkperm("a")) {
-    exit("Access denied");
-} # Should never arrive at this page without admin access
+require_once __DIR__ . '/../include/reset_functions.php';
 
+if (!in_array('system_reset', $plugins, true) || !checkperm('a') || empty($usersession)) {
+    http_response_code(403);
+    exit;
+}
 
+if (isset($_GET['submitted']) || isset($_POST['submitted'])) {
+    if (!enforcePostRequest(false)) {
+        exit;
+    }
+    if (!system_reset_authorise_submission()) {
+        http_response_code(403);
+        exit;
+    }
 
-if (getval("submitted", "") != "") {
     // Allow longer to execute
     set_time_limit(60 * 60 * 2);
 
@@ -67,7 +75,9 @@ render_admin_page_header($lang['system_reset'], [
     action="<?php echo $baseurl_short?>plugins/system_reset/pages/reset.php"
     onSubmit="return confirm('<?php echo escape($lang["system_reset_confirm"]); ?>');"
 >
-<?php generateFormToken("system_reset"); ?>
+<!-- Reset always requires a session token, even when general CSRF checks are disabled. -->
+<input type="hidden" name="<?php echo escape($CSRF_token_identifier); ?>"
+    value="<?php echo escape(generateCSRFToken($usersession, 'system_reset')); ?>">
 <input type=hidden name="submitted" value="true">
 
 <div class="QuestionSubmit">

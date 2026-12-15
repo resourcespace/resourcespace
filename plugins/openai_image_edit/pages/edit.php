@@ -1,4 +1,7 @@
 <?php
+
+use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\decode_edit_mask;
+
 include "../../../include/boot.php";
 include "../../../include/authenticate.php";
 
@@ -6,18 +9,20 @@ if (!in_array("openai_gpt" ,$plugins) || !in_array("openai_image_edit", $plugins
     exit("The OpenAI/Ollama metadata processing and OpenAI Image Editing plugins must be enabled and configured.");
 }
 
-// Find image
-$ref = getval("ref", 0, true);
-$access = get_resource_access($ref);
-$edit_access = get_edit_access($ref);
+require_once __DIR__ . '/../include/openai_image_edit_functions.php';
 
-if ($access != 0) {
-    // They shouldn't arrive here as the link wouldn't be available.
-    exit("Access denied");
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
+if (
+    !$ref
+    || get_resource_access($ref) !== RESOURCE_ACCESS_FULL
+    || !get_edit_access($ref)
+    || resource_file_readonly($ref)
+) {
+    http_response_code(403);
+    exit;
 }
 
-function curlprogress($resource,$download_size, $downloaded, $upload_size, $uploaded)
-{
+$curlprogress = static function ($resource, $download_size, $downloaded, $upload_size, $uploaded) {
     // Give an estimate of completion based on the % of upload. There is also the DALL-E 2 processing time but the bulk of the time seems to be the upload due to using PNG for images.
     global $lang;
     if ($uploaded > 0) {
@@ -31,18 +36,26 @@ function curlprogress($resource,$download_size, $downloaded, $upload_size, $uplo
             set_processing_message($lang["openai_image_edit__sending"] . " (" . $percent . "%)");
         }
     }
-}
-    
+};
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $mask = decode_edit_mask(getval('mask', ''));
+    if (!$mask) {
+        http_response_code(400);
+        header('Content-Type: application/json');
+        echo json_encode(['error' => $lang['openai_image_edit_error_invalid_image']]);
+        exit;
+    }
+
     set_processing_message($lang["openai_image_edit__preparing_images"]);
-
-    $maskData = getval('mask','');    // Base64 encoded mask from the frontend
-    $prompt = getval('prompt','');
-
-    // Decode the mask data from base64
-    list($type, $maskData) = explode(';', $maskData);
-    list(, $maskData)      = explode(',', $maskData);
-    $maskData = base64_decode($maskData);
+    $prompt = getval('prompt', '');
+    $tmp_dir = get_temp_dir(false, 'openai_image_edit');
+    $tmp_image = $tmp_dir . DIRECTORY_SEPARATOR . "{$userref}_{$ref}_edit.png";
+    imagesavealpha($mask, true);
+    if (!imagepng($mask, $tmp_image)) {
+        http_response_code(500);
+        exit;
+    }
 
     // Prepare the OpenAI API request using multipart/form-data
     $url = 'https://api.openai.com/v1/images/edits';
@@ -55,14 +68,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     curl_setopt($ch, CURLOPT_HEADER, false);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_PROGRESSFUNCTION, 'curlprogress');
+    curl_setopt($ch, CURLOPT_PROGRESSFUNCTION, $curlprogress);
     curl_setopt($ch, CURLOPT_NOPROGRESS, false);
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
         "Authorization: Bearer $openai_gpt_api_key"
     ]);
 
     // Improve the mask by replacing non transparent areas with black. This significantly reduces the time to send the mask to OpenAI as the compression is much better.
-    $mask = imagecreatefromstring($maskData);
+
     // Set blending mode off to preserve transparency
     imagealphablending($mask, false);
     imagesavealpha($mask, true);
@@ -90,13 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'n' => 1,
         'size' => 'auto'
     ];
-    $tmp_dir = get_temp_dir(false, 'openai_image_edit');
-
-    $tmp_image = $tmp_dir . DIRECTORY_SEPARATOR . "{$userref}_{$ref}_edit.png";
-    if (imagepng(imagecreatefromstring($maskData), $tmp_image)) {
-        $data['image'] = new CURLFile($tmp_image, 'image/png');
-    }
-
+    $data['image'] = new CURLFile($tmp_image, 'image/png');
     $data['prompt'] = $prompt;
     $maskDataSimplified = $tmp_dir . DIRECTORY_SEPARATOR . "{$userref}_{$ref}_edit_maskDataSimplified.png";
 
@@ -199,9 +206,7 @@ include "../../../include/header.php";
                 <br>
                 <select id="downloadAction">
                     <option value="download"><?php echo escape($lang["openai_image_edit__download"]); ?></option>
-                    <?php if ($edit_access) { ?>
-                        <option value="alternative"><?php echo escape($lang["openai_image_edit__alternative"]); ?></option>
-                    <?php } ?>
+                    <option value="alternative"><?php echo escape($lang["openai_image_edit__alternative"]); ?></option>
                     <?php if (checkperm("c")) { ?>
                         <option value="new"><?php echo escape($lang["openai_image_edit__new"]); ?></option>
                     <?php } ?>

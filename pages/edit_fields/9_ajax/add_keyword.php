@@ -8,13 +8,37 @@ if ($k == "" || !check_access_key_collection($upload_collection, $k)) {
     include __DIR__ . '/../../../include/authenticate.php';
 }
 
-$field   = getval('field', '');
-$keyword = getval('keyword', '');
+$field = (int) getval('field', 0, false, 'is_positive_int_loose');
+$resource = (int) getval('resource', 0, false, 'is_int_loose');
+$keyword = getval('keyword', '', false, 'is_string');
 $result  = array();
 
-if (checkperm('bdk' . $field)) {
-    header('HTTP/1.1 401 Unauthorized');
-    die('Permission denied!');
+if (!enforcePostRequest(getval('ajax', false))) {
+    exit;
+}
+if (!isValidCSRFToken(getval($CSRF_token_identifier, ''), $usersession ?? null)) {
+    http_response_code(403);
+    exit($lang['error-permissiondenied']);
+}
+
+$field_data = get_resource_type_field($field);
+$resource_data = get_resource_data($resource);
+if (
+    !can_create_dynamic_keyword_node($field)
+    || !$resource_data
+    || ($resource <= 0 && $resource !== -(int) $userref)
+    || !get_edit_access($resource, $resource_data['archive'], $resource_data)
+    || (
+        !$field_data['global']
+        && !in_array(
+            (int) $resource_data['resource_type'],
+            array_map('intval', explode(',', $field_data['resource_types'] ?? '')),
+            true
+        )
+    )
+) {
+    http_response_code(403);
+    exit($lang['error-permissiondenied']);
 }
 
 // Add node and return to jQuery autocomplete the new node ID

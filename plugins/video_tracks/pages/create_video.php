@@ -3,7 +3,7 @@ include_once '../../../include/boot.php';
 include_once '../../../include/authenticate.php';
 include_once '../../../include/image_processing.php';
 
-$ref = getval("ref",0, true);
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
 $search     = getval("search","");
 $offset     = getval("offset",0,true);
 $order_by   = getval("order_by","");
@@ -24,30 +24,20 @@ $view_url = generateURL($baseurl_short . 'pages/view.php',$urlparams);
 // for_original exists when the plugin is used to create custom video formats on the fly for the original file ($video_tracks_allow_original_custom_formats)
 $for_original = filter_var(getval('for_original', false), FILTER_VALIDATE_BOOLEAN);
 
-// Validation for errors which prevent the use of this plugin
+if (
+    !in_array('video_tracks', $plugins, true)
+    || !resource_original_processing_allowed($ref)
+    || !($resource = get_resource_data($ref))
+    || !in_array(strtolower($resource['file_extension']), $video_tracks_permitted_video_extensions, true)
+    || ($for_original && !$video_tracks_allow_original_custom_formats)
+) {
+    http_response_code(403);
+    exit;
+}
+
 $message = '';
-if($ref <= 0)
-    {
-    $error   = true;
-    $message = $lang['video_tracks_invalid_resource'];
-    }
-
-$access = get_resource_access($ref);
-if($access != 0)
-    {
-    $error   = true;
-    $message = $lang['error-permissiondenied'];
-    }
-
-if(isset($error))
-    {
-    error_alert($message,false);
-    exit();
-    }
-
 $video_tracks_output_formats ??= $video_tracks_output_formats_default;
-$resource                    = get_resource_data($ref);
-$edit_access                 = get_edit_access($ref, $resource['archive']);
+$edit_access = resource_alternative_write_allowed($ref);
 $offline                     = ($offline_job_queue && $resource['file_size'] >= ($video_tracks_process_size_limit * 1024 * 1024));
 $generate                    = (getval('generate', '') == 'yes' ? true : false);
 
@@ -74,7 +64,11 @@ if($generate && enforcePostRequest(false)) {
     $video_audio_file    = getval("video_audio_file",0,true,"is_int_loose");
     $track_save_alt      = (getval("video_track_save_alt", '') == "yes" ? true: false);
     $track_download      = (getval("video_track_download", '') == "yes" ? true: false);
-    $continue            = true;
+    if ($track_save_alt && !$edit_access) {
+        http_response_code(403);
+        exit;
+    }
+    $continue = true;
 
     // Validate the user generate request
     if(!isset($video_tracks_output_formats[$video_track_format])) {
@@ -85,10 +79,14 @@ if($generate && enforcePostRequest(false)) {
         $message=$lang["video_tracks_select_generate_opt"];
         $continue=false;
     } 
-    if($track_save_alt && checkperm("A") )  {
-        $message=$lang["video_tracks_save_alt_not_perm"];
-        $continue=false;
-    } 
+    if (
+        !$video_tracks_allow_original_custom_formats
+        && !in_array($video_audio_file, array_column($audio_alts, 'ref'))
+        && !in_array($video_subtitle_file, array_column($subtitle_alts, 'ref'))
+    ) {
+        http_response_code(403);
+        exit;
+    }
 
     if($continue) {
         // Prepare file names and paths for the selected track format 

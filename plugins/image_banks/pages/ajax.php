@@ -100,7 +100,18 @@ if($original_file_url !== "")
                 safe_file_name(pathinfo($file_info->getFilename(), PATHINFO_FILENAME)),
                 $file_info->getExtension()
             );
-            $downloaded = copy($original_file_url, $tmp_file_path, $stream_context);
+            if ($provider instanceof ResourceSpace) {
+                $stream = $provider->openFileStream($original_file_url);
+                if ($stream) {
+                    try {
+                        $downloaded = file_put_contents($tmp_file_path, $stream) > 0;
+                    } finally {
+                        fclose($stream);
+                    }
+                }
+            } else {
+                $downloaded = copy($original_file_url, $tmp_file_path, $stream_context);
+            }
             }
         catch(Throwable $t)
             {

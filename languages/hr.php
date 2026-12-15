@@ -4010,3 +4010,8 @@ $lang['featured-hierarchy-empty'] = 'Nema istaknutih kolekcija za prikaz.';
 $lang['featured-hierarchy-error'] = 'Hijerarhija kolekcija nije mogla biti ažurirana. Molimo pokušajte ponovno.';
 
 $lang['featured-hierarchy-expand'] = 'Proširi sve';
+
+$lang['collection-bar-load-error'] = 'Nije moguće učitati traku kolekcije.';
+$lang['systemconfig_case_insensitive_username'] = 'Tretirajte korisnička imena bez obzira na velika i mala slova prilikom prijave';
+$lang['systemconfig_login_autocomplete'] = 'Dozvoli automatsko dovršavanje na obrascu za prijavu';
+$lang['systemconfig_login_autocomplete_help'] = 'Preglednici i upravitelji lozinki mogu zanemariti ovu postavku.';

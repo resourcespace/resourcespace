@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 foreach (['api_functions', 'ajax_functions', 'api_bindings', 'login_functions', 'dash_functions', 'tab_functions'] as $include) {
     require_once RESOURCESPACE_BASE_PATH . '/include/' . $include . '.php';
@@ -12,11 +13,269 @@ $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'enable_related_resources', 'comments_resource_enable', 'valid_upload_paths', 'userpermissions',
-        'get_resource_data_cache',
+        'get_resource_data_cache', 'resource_access_cache',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
+});
+
+it('limits API metadata to the resource and field access of the reader', function (int $access) use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $resource = $fixtures->resource(1, 0);
+    $visible = $fixtures->field('Visible ' . $id);
+    $hidden = $fixtures->field('Full access only ' . $id);
+    $denied = $fixtures->field('Denied ' . $id);
+    ps_query('UPDATE resource_type_field SET hide_when_restricted = 1 WHERE ref = ?', ['i', $hidden]);
+    clear_query_cache('schema');
+    $errors = [];
+    foreach ([$visible, $hidden, $denied] as $field) {
+        expect(update_field($resource, $field, "Value {$field}", $errors))->toBeTrue();
+    }
+    if ($access !== RESOURCE_ACCESS_FULL) {
+        expect(put_resource_data($resource, ['access' => $access]))->toBeTrue();
+    }
+    $group = $fixtures->group('API readers ' . $id, "s,g,f*,f-{$denied}");
+    setup_user(get_user($fixtures->user('api_reader_' . $id, $group)));
+    unset($GLOBALS['get_resource_data_cache'][$resource], $GLOBALS['resource_access_cache'][$resource]);
+    expect(get_resource_access($resource))->toBe($access);
+
+    $result = api_get_resource_field_data((string) $resource);
+    if ($access === RESOURCE_ACCESS_CONFIDENTIAL) {
+        expect($result)->toBeFalse()
+            ->and(api_get_data_by_field($resource, $visible))->toBeFalse();
+        return;
+    }
+
+    expect(api_get_data_by_field($resource, $visible))->not->toBeFalse()
+        ->and(api_get_data_by_field($resource, $denied))->toBeFalse();
+    if ($access === RESOURCE_ACCESS_RESTRICTED) {
+        expect(api_get_data_by_field($resource, $hidden))->toBeFalse();
+    } else {
+        expect(api_get_data_by_field($resource, $hidden))->not->toBeFalse();
+    }
+
+    expect(array_is_list($result))->toBeTrue();
+    $values = array_column($result, 'value', 'ref');
+    expect($values)->toHaveKey($visible, "Value {$visible}")->not->toHaveKey($denied);
+    if ($access === RESOURCE_ACCESS_RESTRICTED) {
+        expect($values)->not->toHaveKey($hidden);
+    } else {
+        expect($values)->toHaveKey($hidden, "Value {$hidden}");
+    }
+})->with([RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED, RESOURCE_ACCESS_CONFIDENTIAL]);
+
+it('requires resource edit access and a permitted destination for API type changes', function (
+    string $permissions,
+    string $target,
+    bool $allowed
+) use (&$fixtures): void {
+    $server = $_SERVER;
+    $fixtures->onCleanup(static function () use ($server): void {
+        $_SERVER = $server;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $id = generateRandomTestID(10);
+    $resource = $fixtures->resource(1, 0);
+    $field = $fixtures->field('Photo only ' . $id, 1, FIELD_TYPE_CHECK_BOX_LIST, 'photo_' . $id);
+    $node = set_node(null, $field, 'Photo option', '', 10);
+    add_resource_nodes($resource, [$node]);
+    $before = get_resource_nodes($resource);
+    $group = $fixtures->group('API users ' . $id, $permissions);
+    setup_user(get_user($fixtures->user('api_user_' . $id, $group)));
+    unset($GLOBALS['resource_access_cache']);
+    expect(get_edit_access($resource))->toBe(str_contains($permissions, 'e0'));
+    $changed = api_update_resource_type((string) $resource, $target);
+    expect((int) get_resource_data($resource, false)['resource_type'])->toBe($allowed ? 2 : 1)
+        ->and($changed)->toBe($allowed);
+    if (!$allowed) {
+        expect(get_resource_nodes($resource))->toBe($before);
+    }
+})->with([
+    'viewer' => ['s,g,f*', '2', false],
+    'editor' => ['s,g,f*,e0', '2', true],
+    'blocked destination' => ['s,g,f*,e0,XU2', '02', false],
+    'hidden destination' => ['s,g,f*,e0,T2', '2', false],
+    'read-only destination' => ['s,g,f*,e0,XE2', '2', false],
+    'missing destination' => ['s,g,f*,e0', '999999', false],
+]);
+
+it('rejects invalid resource references and other users’ upload templates', function () use (&$fixtures): void {
+    $server = $_SERVER;
+    $fixtures->onCleanup(static function () use ($server): void {
+        $_SERVER = $server;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $user = $fixtures->user('api_template_' . generateRandomTestID(10), 3);
+    expect(is_valid_api_resource_ref(-$GLOBALS['userref']))->toBeTrue();
+    foreach ([0, -$user, ['ref' => 1], 'invalid', 2147483647] as $ref) {
+        expect(api_get_resource_field_data($ref))->toBeFalse()
+            ->and(api_update_resource_type($ref, 2))->toBeFalse();
+    }
+});
+
+it('keeps resource status and type changes within the editor permissions', function () use (&$fixtures): void {
+    $server = $_SERVER;
+    $fixtures->onCleanup(static function () use ($server): void {
+        $_SERVER = $server;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $group = $fixtures->group('Pending API editors ' . generateRandomTestID(10), 's,g,e-2,XE2,XU2');
+    $user = $fixtures->user('pending_api_' . generateRandomTestID(10), $group);
+    $resource = $fixtures->resource(1, -2, $user);
+    setup_user(get_user($user));
+    unset($GLOBALS['get_resource_data_cache'][$resource], $GLOBALS['resource_access_cache'][$resource]);
+    expect(get_edit_access($resource))->toBeTrue()
+        ->and(checkperm('e0'))->toBeFalse()
+        ->and(api_put_resource_data($resource, ['archive' => 0]))->toBeFalse()
+        ->and(api_put_resource_data($resource, ['resource_type' => 2]))->toBeFalse()
+        ->and(api_put_resource_data($resource, ['resource_type' => 2, 'archive' => 0]))->toBeFalse()
+        ->and(api_update_resource_type($resource, 2))->toBeFalse();
+    $data = get_resource_data($resource, false);
+    expect((int) $data['archive'])->toBe(-2)
+        ->and((int) $data['resource_type'])->toBe(1)
+        ->and(api_put_resource_data($resource, ['geo_lat' => 51.5]))->toBeTrue();
+
+    setup_user(get_user($fixtures->user('workflow_admin_' . generateRandomTestID(10), 3)));
+    expect(api_put_resource_data($resource, ['resource_type' => 2]))->toBeTrue()
+        ->and((int) get_resource_data($resource, false)['resource_type'])->toBe(2)
+        ->and(api_put_resource_data($resource, ['archive' => $GLOBALS['resource_deletion_state']]))->toBeTrue()
+        ->and((int) get_resource_data($resource, false)['archive'])->toBe($GLOBALS['resource_deletion_state']);
+});
+
+it('keeps dynamic keyword edits inside the authorised field', function () use (&$fixtures): void {
+    $server = $_SERVER;
+    $fixtures->onCleanup(static function () use ($server): void {
+        $_SERVER = $server;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $id = generateRandomTestID(10);
+    $dynamic = $fixtures->field('Dynamic API ' . $id, 1, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST);
+    $managed = $fixtures->field('Managed API ' . $id, 1, FIELD_TYPE_CHECK_BOX_LIST);
+    $protected = set_node(null, $managed, 'Protected ' . $id, null, 10);
+    $resource = $fixtures->resource(1, 0);
+    add_resource_nodes($resource, [$protected]);
+    $group = $fixtures->group('Dynamic editors ' . $id, 's,g,e0,f*');
+    setup_user(get_user($fixtures->user('dynamic_api_' . $id, $group)));
+
+    expect(api_set_node($protected, $dynamic, 'Hijacked ' . $id))->toBeFalse();
+    $original = [];
+    expect(get_node($protected, $original, false))->toBeTrue()
+        ->and((int) $original['resource_type_field'])->toBe($managed)
+        ->and($original['name'])->toBe('Protected ' . $id)
+        ->and(get_resource_nodes($resource))->toContain($protected);
+
+    $created = api_set_node('NULL', $dynamic, 'Allowed ' . $id);
+    expect($created)->toBeInt()->toBeGreaterThan(0);
+    $GLOBALS['userpermissions'][] = 'bdk' . $dynamic;
+    expect(api_set_node('NULL', $dynamic, 'Denied ' . $id))->toBeFalse();
+});
+
+it('limits keyword creation to editable dynamic fields on the target resource', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $dynamic = $fixtures->field('Editable keywords ' . $id, 1, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST);
+    $managed = $fixtures->field('Managed options ' . $id, 1, FIELD_TYPE_CHECK_BOX_LIST);
+    $other_type = $fixtures->field('Other type keywords ' . $id, 2, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST);
+    $resource = $fixtures->resource(1, 0);
+    $group = $fixtures->group('Keyword endpoint editors ' . $id, 's,g,e0,f*');
+    $user = $fixtures->user('keyword_endpoint_' . $id, $group);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $headers = $server->signInFixtureUser($user);
+    $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user], '');
+    $token = generateCSRFToken($session, 'selectKeyword_test');
+    $endpoint = '/pages/edit_fields/9_ajax/add_keyword.php';
+    $data = [
+        'resource' => $resource,
+        'keyword' => 'New option ' . $id,
+        'ajax' => 'true',
+        $GLOBALS['CSRF_token_identifier'] => $token,
+    ];
+    $get = $server->request($endpoint . '?' . http_build_query($data + ['field' => $dynamic]), headers: $headers);
+    expect($get['status'])->toBe(405);
+    foreach ([$managed, $other_type] as $field) {
+        expect($server->request($endpoint, $data + ['field' => $field], $headers)['status'])->toBe(403);
+        expect(ps_value('SELECT COUNT(*) AS value FROM node WHERE resource_type_field = ? AND name = ?', [
+            'i', $field, 's', 'New option ' . $id,
+        ], 0))->toBe(0);
+    }
+    $created = $server->request($endpoint, $data + ['field' => $dynamic], $headers);
+    expect($created['status'])->toBe(200)
+        ->and((int) (json_decode($created['body'], true)['new_node_id'] ?? 0))->toBeGreaterThan(0);
+});
+
+it('requires an upload-share POST token and an editable keyword field', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $dynamic = $fixtures->field('Share keywords ' . $id, 1, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST);
+    $managed = $fixtures->field('Share managed options ' . $id, 1, FIELD_TYPE_CHECK_BOX_LIST);
+    $group = $fixtures->group('Upload keyword group ' . $id, 's,g,e0,c,exup,f*');
+    $owner = $fixtures->user('keyword_share_' . $id, $group);
+    $collection = $fixtures->collection($owner, 'Keyword upload ' . $id);
+    $resource = $fixtures->resource(1, 0, $owner);
+    $outside_resource = $fixtures->resource(1, 0, $owner);
+    expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+    setup_user(get_user($owner));
+    $keys = create_upload_link($collection, [
+        'usergroup' => $group,
+        'user' => $owner,
+        'expires' => date('Y-m-d', strtotime('+3 days')),
+    ]);
+    expect($keys)->toBeArray()->not->toBeEmpty();
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $server->signInFixtureUser($owner);
+    $headers = array_map(
+        static fn (string $header): string => str_starts_with($header, 'Cookie:')
+            ? $header . '; upload_share_active=' . $collection
+            : $header,
+        $server->sessionHeaders('')
+    );
+    $endpoint = '/pages/edit_fields/9_ajax/add_keyword.php?k=' . rawurlencode($keys[0]);
+    $data = ['field' => $dynamic, 'resource' => $resource, 'keyword' => 'Shared ' . $id, 'ajax' => 'true'];
+    expect($server->request($endpoint, $data, $headers)['status'])->toBe(403);
+    $data[$GLOBALS['CSRF_token_identifier']] = generateCSRFToken(null, 'share_keyword_test');
+    expect($server->request($endpoint, array_replace($data, ['field' => $managed]), $headers)['status'])->toBe(403);
+    expect($server->request($endpoint, array_replace($data, ['resource' => $outside_resource]), $headers)['status'])
+        ->toBe(403);
+    $created = $server->request($endpoint, $data, $headers);
+    expect($created['status'])->toBe(200)
+        ->and((int) (json_decode($created['body'], true)['new_node_id'] ?? 0))->toBeGreaterThan(0);
+});
+
+it('checks copy permissions and omits inaccessible metadata from API copies', function () use (&$fixtures): void {
+    $server = $_SERVER;
+    $fixtures->onCleanup(static function () use ($server): void {
+        $_SERVER = $server;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $id = generateRandomTestID(10);
+    $ref = $fixtures->resource(1, 0);
+    $private = $fixtures->resource(1, 0);
+    expect(put_resource_data($private, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue();
+    $visible = $fixtures->field('Visible ' . $id);
+    $hidden = $fixtures->field('Hidden ' . $id);
+    $errors = [];
+    foreach ([$visible, $hidden] as $field) {
+        expect(update_field($ref, $field, "Value {$field}", $errors))->toBeTrue();
+    }
+    $group = $fixtures->group('Copy group ' . $id, "s,g,f*,f-{$hidden}");
+    setup_user(get_user($fixtures->user('api_copy_' . $id, $group)));
+    unset($GLOBALS['get_resource_data_cache'][$private]);
+    $GLOBALS['resource_access_cache'] = [];
+    expect(api_copy_resource($ref))->toBeFalse();
+    $GLOBALS['userpermissions'][] = 'c';
+    $GLOBALS['userpermissions'][] = 'XU2';
+    expect(api_copy_resource($private))->toBeFalse()
+        ->and(api_copy_resource($ref, '02'))->toBeFalse()
+        ->and(api_copy_resource($ref, 999999))->toBeFalse();
+    $copy = api_copy_resource((string) $ref, '-1');
+    expect($copy)->toBeInt()->toBeGreaterThan(0);
+    $fixtures->trackResource($copy);
+    $values = array_column(get_resource_field_data($copy, false, false), 'value', 'ref');
+    expect($values)->toHaveKey($visible, "Value {$visible}")
+        ->and($values[$hidden])->toBeNull();
 });
 
 it('smoke tests the declared API binding contracts against the test installation', function () use (&$fixtures): void {
@@ -75,7 +334,7 @@ it('smoke tests the declared API binding contracts against the test installation
         'get_alternative_files' => [[$resource], $array],
         'get_resource_types' => [[], static fn($v) => is_array($v) && count($v) > 0],
         'add_alternative_file' => [[$resource, 'API alternative'], $positive],
-        'delete_access_keys' => [['smoke-nonexistent-key', (string) $resource, '-'], $true],
+        'delete_access_keys' => [['smoke-nonexistent-key', (string) $resource, '-'], $false],
         'delete_alternative_file' => [[$resource, $alternative], $bool],
         'upload_file' => [[$resource, true, false, false, '/api-smoke-invalid/file.txt'], $false],
         'upload_file_by_url' => [[$resource, true, false, false, 'invalid-url'], $false],
@@ -209,4 +468,104 @@ it('validates resource lock arguments and enforces lock ownership', function () 
     $assert_lock([0, 1], false, 0);
     $assert_lock([-1, 1], false, 0);
     $assert_lock([$resource, 2], false, 0);
+});
+
+it('validates every share creator before revocation through the API and management page', function () use (
+    &$fixtures,
+): void {
+    $initial = $_SERVER;
+    $fixtures->onCleanup(static function () use ($initial): void {
+        $_SERVER = $initial;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $id = generateRandomTestID(10);
+    $group = $fixtures->group('Sharers ' . $id, 's,g,f*');
+    $owner = $fixtures->user('creator_' . $id, $group);
+    $reader = $fixtures->user('reader_' . $id, $group);
+    $resource = $fixtures->resource(1, 0);
+    $collection = $fixtures->collection($owner, 'Shared ' . $id);
+    expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+    setup_user(get_user($owner));
+    $shared = generate_collection_access_key($collection, 0, '', RESOURCE_ACCESS_FULL);
+    setup_user(get_user($reader));
+    $own = generate_resource_access_key($resource, $reader, RESOURCE_ACCESS_FULL, '', '');
+    $fixtures->onCleanup(static fn () => delete_resource_access_key($resource, $own));
+    $exists = static fn ($key) => (bool) ps_value(
+        'SELECT 1 AS value FROM external_access_keys WHERE access_key = ? LIMIT 1',
+        ['s', $key],
+        0
+    );
+    expect($exists($own))->toBeTrue()->and($exists($shared))->toBeTrue();
+    expect(api_delete_access_keys("$own,$shared", "$resource,-", "-,$collection"))->toBeFalse()
+        ->and(api_delete_access_keys($shared, '-', '0'))->toBeFalse()
+        ->and(api_delete_access_keys($own, (string) ($resource + 1), '-'))->toBeFalse()
+        ->and(api_delete_access_keys("$own,$shared", (string) $resource, '-'))->toBeFalse()
+        ->and($exists($own))->toBeTrue()->and($exists($shared))->toBeTrue();
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    foreach ([$reader, $owner] as $user) {
+        $headers = $server->signInFixtureUser($user);
+        $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user], '');
+        $response = $server->request('/pages/manage_external_shares.php', [
+            'delete_collection' => $collection,
+            'delete_access_key' => $shared,
+            $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'delete_access_key'),
+        ], $headers);
+        expect($response['status'])->toBe(200)
+            ->and(json_decode($response['body'], true))->toBe(['success' => $user === $owner])
+            ->and($exists($shared))->toBe($user !== $owner);
+    }
+    setup_user(get_user($owner));
+    expect(api_delete_access_keys($own, $resource, '-'))->toBeFalse();
+    $GLOBALS['userpermissions'][] = 'ex';
+    expect(api_delete_access_keys($own, $resource, '-'))->toBeTrue()->and($exists($own))->toBeFalse();
+
+    $expiring = substr(generateSecureKey(20), 0, 10);
+    ps_query(
+        'INSERT INTO external_access_keys (resource, access_key, user, access, expires, date)
+         VALUES (?, ?, ?, ?, ?, NOW())',
+        ['i', $resource, 's', $expiring, 'i', $reader, 'i', RESOURCE_ACCESS_FULL, 's', '2099-12-31']
+    );
+    expect(api_delete_access_keys($expiring, $resource, '-'))->toBeFalse()
+        ->and(api_delete_access_keys($expiring, '-', '0'))->toBeFalse()
+        ->and($exists($expiring))->toBeTrue();
+    $GLOBALS['userpermissions'][] = 'a';
+    expect(api_delete_access_keys($expiring, $resource, '-'))->toBeTrue()
+        ->and($exists($expiring))->toBeFalse();
+});
+
+it('checks original and alternative file permissions independently', function () use (&$fixtures): void {
+    $initial = $_SERVER;
+    $fixtures->onCleanup(static function () use ($initial): void {
+        $_SERVER = $initial;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $resource = $fixtures->resource(1, 0);
+    $alternative = add_alternative_file($resource, 'Existing');
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    foreach (['s,g,c,A', 's,g,c,e0,A', 's,g,c,e0'] as $i => $permissions) {
+        $group = $fixtures->group('File editors ' . generateRandomTestID(10), $permissions);
+        $user = $fixtures->user('file_' . generateRandomTestID(12), $group);
+        setup_user(get_user($user));
+        $headers = $server->signInFixtureUser($user);
+        $page = $server->request('/pages/alternative_files.php?ref=' . $resource, headers: $headers);
+        expect(str_contains($page['body'], 'id="fileform"'))->toBe($i === 2)
+            ->and(api_can_replace_original($resource))->toBe($i !== 0)
+            ->and(api_add_alternative_file(-($user + 1), 'Foreign template'))->toBeFalse();
+        if ($i === 0) {
+            expect(api_upload_file($resource, file_path: testFixture('Images/image_1.jpg')))->toBeFalse()
+                ->and(api_upload_file_by_url($resource, url: 'https://example.invalid/test.jpg'))->toBeFalse()
+                ->and(api_replace_resource_file($resource, 'input.jpg')['Status'])->toBe('FAILED');
+        }
+        if ($i !== 2) {
+            expect(api_add_alternative_file($resource, 'Blocked'))->toBeFalse()
+                ->and(api_delete_alternative_file($resource, $alternative))->toBeFalse()
+                ->and(get_alternative_file($resource, $alternative))->toBeArray();
+        } else {
+            expect(api_add_alternative_file($resource, 'Allowed'))->toBeInt()
+                ->and(api_delete_alternative_file($resource, $alternative))->toBeTrue();
+        }
+    }
 });

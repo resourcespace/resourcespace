@@ -634,20 +634,25 @@ if($k=="" || $internal_share_access)
     }
 if($use_selection_collection) {
 
-    $selection_state = reconcile_selection_collection(
-        isset($USER_SELECTION_COLLECTION) ? (int) $USER_SELECTION_COLLECTION : null,
-        $check_selection_collection ? (is_array($full_search_results ?? null) ? $full_search_results : []) : null
-    );
-    $resource_not_in_search = $selection_state['removed'];
-    if ($resource_not_in_search !== []) {
-        $selection_collection_resources_count = (int) get_collection_resources($USER_SELECTION_COLLECTION, null, true);
+    // Only a requested reconciliation can remove members and trigger a counter update.
+    $selection_state = null;
+    if ($check_selection_collection && $selection_collection_resources_count > 0) {
+        $selection_state = reconcile_selection_collection(
+            (int) $USER_SELECTION_COLLECTION,
+            is_array($full_search_results ?? null) ? $full_search_results : []
+        );
+        if ($selection_state['removed'] !== []) {
+            $selection_collection_resources_count = (int) get_collection_resources(
+                $USER_SELECTION_COLLECTION,
+                count_only: true
+            );
+        }
     }
-
     ?>
     <script>
-    <?php 
-    $clear = $selection_state['empty'] ? 'true' : 'false';
-    if (count($resource_not_in_search) > 0) {
+    <?php
+    if (!empty($selection_state['removed'])) {
+        $clear = $selection_state['empty'] ? 'true' : 'false';
         ?>
         UpdateSelectedResourcesCounter(<?php echo $clear; ?>);
         UpdateSelectedBtns(<?php echo $clear; ?>);
@@ -1279,7 +1284,7 @@ if (!hook("replacesearchheader")) # Always show search header now.
         $url=generateURL($baseurl . "/pages/search.php",$searchparams); // Moved above render_actions as $url is used to render search actions
         if($use_selection_collection && $selection_collection_resources_count > 0)
             {
-            render_selected_collection_actions();
+            render_selected_collection_actions($selection_collection_resources_count);
             }
         else
             {
@@ -1659,41 +1664,25 @@ if (!hook("replacesearchheader")) # Always show search header now.
 
         // Determine geolocation parameters for map search view.
         if (!$disable_geocoding && $display == "map") {
-            global $marker_metadata_field, $preview_images;
+            global $marker_metadata_field, $preview_images, $geomarker;
             $preview_images = [];
-
-            // Loop through search results.
-            for ($n = 0; $n < $result_count; $n++) {
-                if (
-                    !isset($result[$n]) || !is_array($result[$n])
-                    || ($search_map_max_results > 0 && $n > $search_map_max_results)
-                ) {
-                    continue;
-                }
-                // Get resource data for resources returned by the current search.
-                $geo = $result[$n]['ref'];
-                $geomark = get_resource_data($geo, true);
-                $geomark2 = isset($marker_metadata_field) ? get_data_by_field($geo, $marker_metadata_field) : '';
-
-                // Check for resources without geolocation or invalid coordinates and skip those.
-                if (
-                    is_numeric($geomark['geo_lat']) && is_numeric($geomark['geo_long'])
-                    && $geomark['geo_lat'] >= -90 && $geomark['geo_lat'] <= 90
-                    && $geomark['geo_long'] >= -180 && $geomark['geo_long'] <= 180
-                ) {
-                    // Create array of geolocation parameters.
-                    $geomarker[] = "[" . $geomark['geo_long'] . ", " . $geomark['geo_lat'] . ", "
-                        . $geomark['ref'] . ", " . $geomark['resource_type'] . ","
-                        . (trim($geomark2) != "" ? floatval($geomark2) : "") . "]";
-                    if ($marker_resource_preview) {
-                        $access = get_resource_access($result[$n]);
-                        $thumbnail = get_resource_preview($result[$n], ['thm'], $access, check_use_watermark());
-                        $preview_images[] = render_preview_image(
-                            $thumbnail['url'] ?? $baseurl_short . 'gfx/no_preview/default.png',
-                            ['width' => $thumbnail['width'] ?? null, 'height' => $thumbnail['height'] ?? null],
-                            $thumbnail['blurhash'] ?? ''
-                        );
+            $geomarker = [];
+            foreach (search_map_markers(is_array($result) ? $result : [], $search_map_max_results) as $n => $marker) {
+                if (isset($marker_metadata_field)) {
+                    $colour_value = get_data_by_field($marker[2], $marker_metadata_field);
+                    if (trim($colour_value) !== '') {
+                        $marker[] = (float) $colour_value;
                     }
+                }
+                $geomarker[] = $marker;
+                if ($marker_resource_preview) {
+                    $access = get_resource_access($result[$n]);
+                    $thumbnail = get_resource_preview($result[$n], ['thm'], $access, check_use_watermark());
+                    $preview_images[] = render_preview_image(
+                        $thumbnail['url'] ?? $baseurl_short . 'gfx/no_preview/default.png',
+                        ['width' => $thumbnail['width'] ?? null, 'height' => $thumbnail['height'] ?? null],
+                        $thumbnail['blurhash'] ?? ''
+                    );
                 }
             }
         }

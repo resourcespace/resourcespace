@@ -3931,3 +3931,8 @@ $lang['featured-hierarchy-empty'] = 'کۆلەکشنە تایبەت نەدۆزر�
 $lang['featured-hierarchy-error'] = 'پێکهاتەی کۆلەکشن نەتوانراوە نوێکرابێت. تکایە دووبارە هەوڵ بدە.';
 
 $lang['featured-hierarchy-expand'] = 'هەموو فڕۆکەکان بگشێنە';
+
+$lang['collection-bar-load-error'] = 'نەتوانرا کۆلەکشن بارەکە باربکرێت.';
+$lang['systemconfig_case_insensitive_username'] = 'ناوی بەکارهێنەر بە شێوەی بێ کەیس لە چوونەژوورەوەدا چارەسەر بکە';
+$lang['systemconfig_login_autocomplete'] = 'ڕێگە بدە خۆکار پڕکردن لە فۆڕمی چوونەژوورەوەدا';
+$lang['systemconfig_login_autocomplete_help'] = 'گەڕانەکان و بەڕێوەبەرەکانی وشەی نهێنی دەتوانن ئەم هەڵبژاردەیە لەبەر بگرن.';

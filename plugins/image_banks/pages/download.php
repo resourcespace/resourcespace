@@ -1,5 +1,7 @@
 <?php
 
+use ImageBanks\ResourceSpace;
+
 use function ImageBanks\getProviders;
 use function ImageBanks\getProviderSelectInstance;
 use function ImageBanks\providersCheckedAndActive;
@@ -32,7 +34,19 @@ if (!validFileSource($file_path, $provider) || $provider->prepareImport($id, $fi
     }
 
 debug(sprintf('[image_banks][Provider: %s] Downloading file %s', $providers_select_list[$image_bank_provider_id], $file_path));
-$file = file_get_contents($file_path, false, $provider->getFileStreamContext());
+if ($provider instanceof ResourceSpace) {
+    $stream = $provider->openFileStream($file_path);
+    $file = false;
+    if ($stream) {
+        try {
+            $file = stream_get_contents($stream);
+        } finally {
+            fclose($stream);
+        }
+    }
+} else {
+    $file = file_get_contents($file_path, false, $provider->getFileStreamContext());
+}
 if ($file === false) {
     http_response_code(502);
     exit();

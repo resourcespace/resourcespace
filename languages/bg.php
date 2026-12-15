@@ -3945,3 +3945,8 @@ $lang['featured-hierarchy-empty'] = 'Няма отличени колекции 
 $lang['featured-hierarchy-error'] = 'Не може да се обнови йерархията на колекциите. Моля, опитайте отново.';
 
 $lang['featured-hierarchy-expand'] = 'Разгъване на всички';
+
+$lang['collection-bar-load-error'] = 'Не може да се зареди лентата с колекции.';
+$lang['systemconfig_case_insensitive_username'] = 'Обработвайте потребителските имена без значение на главни и малки букви при влизане';
+$lang['systemconfig_login_autocomplete'] = 'Позволете автоматично довършване във формата за вход';
+$lang['systemconfig_login_autocomplete_help'] = 'Браузърите и мениджърите на пароли може да игнорират тази настройка.';

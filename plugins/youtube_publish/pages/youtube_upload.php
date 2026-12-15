@@ -21,12 +21,14 @@ if ($ref == "") {
     $ref = getval("state", "");
 }
 
-# Load access level
-$access = get_resource_access($ref);
-
-# check permissions (error message is not pretty but they shouldn't ever arrive at this page unless entering a URL manually)
-if ($access != 0) {
-    exit($lang["youtube_publish_accessdenied"]);
+if (
+    !in_array('youtube_publish', $plugins, true)
+    || !is_positive_int_loose($ref)
+    || !resource_original_processing_allowed((int) $ref)
+    || !in_array(get_resource_data($ref)['resource_type'], $youtube_publish_restypes)
+) {
+    http_response_code(403);
+    exit;
 }
 
 # fetch the current search (for finding similar matches)
@@ -119,29 +121,7 @@ if ($youtube_object && isset($_POST['video_title']) && isset($_POST['video_descr
     if (!$uploadsuccess) {
             $youtube_error = $lang["youtube_publish_failedupload_error"] . ": " . $youtube_new_url;
     } else {
-        if ($youtube_publish_url_field > 0) {
-            if ($youtube_publish_allow_multiple) {
-                if ($youtube_publish_add_anchor) {
-                    $save_url = $youtube_url . "<br><a href=\"" . $youtube_new_url . "\" target=\"_blank\">" . $youtube_new_url . "</a>";
-                } else {
-                    $save_url = $youtube_url . "," . $youtube_new_url;
-                }
-
-                    update_field($ref, $youtube_publish_url_field, $save_url);
-                    $youtube_old_url = $youtube_url;
-                    $youtube_url = $youtube_url . "<br><a href=\"" . $youtube_new_url . "\" target=\"_blank\">" . $youtube_new_url . "</a>";
-            } else {
-                if ($youtube_publish_add_anchor) {
-                    $save_url = "<a href=\"" . $youtube_new_url . "\" target=\"_blank\">" . $youtube_new_url . "</a>";
-                } else {
-                                            $save_url = $youtube_new_url;
-                }
-                update_field($ref, $youtube_publish_url_field, $save_url);
-                $youtube_old_url = $youtube_url;
-                $youtube_url = $youtube_new_url;
-            }
-        }
-        resource_log($ref, 'e', $youtube_publish_url_field ? $youtube_publish_url_field : 0, $lang["youtube_publish_log_share"], $fromvalue = $youtube_old_url ?? "", $tovalue = $save_url ?? "");
+        $youtube_url = youtube_record_publication($ref, $youtube_url, $youtube_new_url);
     }
 }
 
@@ -199,7 +179,7 @@ return false ;
 <?php
 
 
-if (isset($youtube_new_url) && $youtube_new_url) {
+if (!empty($uploadsuccess)) {
             echo "<div><p><b>" . $lang["youtube_publish_success"]   . "</b></p></div>";
 } else {
     if ($youtube_error) {
@@ -216,7 +196,7 @@ if (isset($youtube_new_url) && $youtube_new_url) {
 <p> 
 <?php echo escape($lang["youtube_publish_existingurl"]) . "<p>";
 if (isset($youtube_url) && $youtube_url != "") {
-    echo $youtube_url;
+    echo !empty($uploadsuccess) ? escape($youtube_url) : $youtube_url;
     if (!$youtube_publish_allow_multiple && !isset($youtube_new_url)) {
         echo "</p><div class=\"FormIncorrect\"><p><br>" . $lang["youtube_publish_alreadypublished"] . "</p></div>";
         echo "</div>";

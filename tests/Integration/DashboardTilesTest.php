@@ -110,3 +110,71 @@ it('applies dashboard management permissions to shared and personal tile creatio
         }
     }
 });
+
+it('rejects shared dashboard reorders outside the caller’s management scope', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $manager_group = $fixtures->group('Tile manager ' . $id, 's,g,dta');
+    $other_group = $fixtures->group('Other tile manager ' . $id, 's,g,dta');
+    $reader_group = $fixtures->group('Tile reader ' . $id, 's,g');
+    $manager = $fixtures->user('tile_manager_' . $id, $manager_group);
+    $other = $fixtures->user('other_manager_' . $id, $other_group);
+    $reader = $fixtures->user('tile_reader_' . $id, $reader_group);
+    $tiles = [];
+    foreach ([10, 20] as $position) {
+        $tile = create_dash_tile('pages/home.php', '', 'Order tile ' . $position . $id, 0, true, $position, false);
+        $fixtures->onCleanup(static fn () => delete_dash_tile($tile, true, true));
+        add_usergroup_dash_tile($manager_group, $tile, $position);
+        $tiles[] = $tile;
+    }
+    [$first, $second] = $tiles;
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'home_dash' => true, 'managed_home_dash' => false]);
+    $path = '/pages/ajax/dash_tile.php';
+    $default_order = static fn (): int => (int) ps_value(
+        'SELECT default_order_by AS value FROM dash_tile WHERE ref = ?',
+        ['i', $first],
+        0
+    );
+    $group_order = static fn (): int => (int) ps_value(
+        'SELECT default_order_by AS value FROM usergroup_dash_tile WHERE usergroup = ? AND dash_tile = ?',
+        ['i', $manager_group, 'i', $first],
+        0
+    );
+    $csrf = static fn (int $user): array => [
+        $GLOBALS['CSRF_token_identifier'] => generateCSRFToken(
+            ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user], ''),
+            'dash_tile_reorder'
+        ),
+    ];
+
+    $reader_headers = $server->signInFixtureUser($reader);
+    foreach (
+        [
+            ['tile' => $first, 'new_index' => 20],
+            ['tile' => $first, 'new_index' => 20, 'selected_user_group' => $manager_group],
+        ] as $post
+    ) {
+        $response = $server->request($path, $post + $csrf($reader), $reader_headers);
+        expect(trim($response['body']))->toBe($GLOBALS['lang']['error-permissiondenied']);
+    }
+    $other_headers = $server->signInFixtureUser($other);
+    $wrong_group = $server->request(
+        $path,
+        ['tile' => $first, 'new_index' => 20, 'selected_user_group' => $manager_group] + $csrf($other),
+        $other_headers
+    );
+    expect(trim($wrong_group['body']))->toBe($GLOBALS['lang']['error-permissiondenied'])
+        ->and($default_order())->toBe(10)
+        ->and($group_order())->toBe(10);
+
+    $headers = $server->signInFixtureUser($manager);
+    $default = $server->request($path, ['tile' => $first, 'new_index' => 20] + $csrf($manager), $headers);
+    expect($default['body'])->toContain('Tile ' . $first)->and($default_order())->toBe(20);
+    $group = $server->request(
+        $path,
+        ['tile' => $first, 'new_index' => 20, 'selected_user_group' => $manager_group] + $csrf($manager),
+        $headers
+    );
+    expect($group['body'])->toContain('Tile ' . $first)->and($group_order())->toBe(20);
+});

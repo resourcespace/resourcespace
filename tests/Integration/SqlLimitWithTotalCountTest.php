@@ -63,7 +63,7 @@ it('runs a count only when the page cannot establish the total', function (
     'short first page' => [5, 0, 3, 1],
     'short final page' => [2, 2, 3, 1],
     'page after the final result' => [2, 5, 3, 2],
-    'zero rows requested' => [0, 0, 3, 2],
+    'zero rows requested' => [0, 0, 3, 1],
     'unbounded result' => [-1, 0, 3, 1],
 ]);
 

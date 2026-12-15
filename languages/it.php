@@ -3970,3 +3970,8 @@ $lang['featured-hierarchy-empty'] = 'Non ci sono collezioni in evidenza da mostr
 $lang['featured-hierarchy-error'] = 'Impossibile aggiornare la gerarchia delle collezioni. Riprova.';
 
 $lang['featured-hierarchy-expand'] = 'Espandi tutto';
+
+$lang['collection-bar-load-error'] = 'Impossibile caricare la barra della collezione.';
+$lang['systemconfig_case_insensitive_username'] = 'Tratta i nomi utente senza distinzione tra maiuscole e minuscole al login';
+$lang['systemconfig_login_autocomplete'] = 'Consenti completamento automatico nel modulo di accesso';
+$lang['systemconfig_login_autocomplete_help'] = 'I browser e i gestori di password potrebbero ignorare questa preferenza.';

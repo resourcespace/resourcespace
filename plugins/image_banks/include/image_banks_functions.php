@@ -141,10 +141,34 @@ function getProviders(array $loaded_providers): array
  * @param Provider $provider Image bank Provider
  */
 function validFileSource(string $file, Provider $provider): bool
-    {
+{
     $endpoint = $provider->getAllowedDownloadEndpoint();
-    return $endpoint !== '' && url_starts_with($endpoint, $file);
+    if (!filter_var($endpoint, FILTER_VALIDATE_URL) || !filter_var($file, FILTER_VALIDATE_URL)) {
+        return false;
     }
+
+    $base = parse_url($endpoint);
+    $url = parse_url($file);
+    $ports = ['http' => 80, 'https' => 443];
+    $scheme = strtolower($base['scheme'] ?? '');
+    if (
+        !isset($ports[$scheme], $base['host'], $url['host'])
+        || isset($base['user']) || isset($url['user'])
+        || isset($base['pass']) || isset($url['pass'])
+        || strtolower($url['scheme'] ?? '') !== $scheme
+        || strcasecmp($url['host'], $base['host']) !== 0
+        || ($url['port'] ?? $ports[$scheme]) !== ($base['port'] ?? $ports[$scheme])
+    ) {
+        return false;
+    }
+
+    $root = rtrim($base['path'] ?? '', '/') . '/';
+    $path = $url['path'] ?? '';
+    $decoded = rawurldecode($path);
+    return str_starts_with($path, $root)
+        && !str_contains($decoded, '\\')
+        && !in_array('..', explode('/', $decoded), true);
+}
 
 /**
  * List providers' (instance) name.

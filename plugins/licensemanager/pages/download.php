@@ -4,23 +4,20 @@ include "../../../include/boot.php";
 include_once "../../../include/authenticate.php";
 include "../include/file_functions.php";
 
-$ref = getval("ref", 0, true);
-$resource = getval("resource", 0, true);
-$file_path = get_license_file_path((int) $ref);
+require_once __DIR__ . '/../include/license_functions.php';
 
-# Check access
-if (is_positive_int_loose($resource)) {
-    $edit_access = get_edit_access($resource);
-    if (!$edit_access && !checkperm("a") && !checkperm("lm")) {
-        # Should never arrive at this page without edit access
-        exit("Access denied");
-    }
-} else {
-    # Editing all license via Manage Licenses - admin only
-    if (!checkperm("a") && !checkperm("lm")) {
-        exit("Access denied");
-    }
+$ref = getval('ref', '');
+$resource = getval('resource', '');
+if (
+    !in_array('licensemanager', $plugins, true)
+    || !is_positive_int_loose($ref)
+    || ($resource !== '' && !is_positive_int_loose($resource))
+    || !licensemanager_can_access_license((int) $ref, (int) $resource, false)
+) {
+    http_response_code(403);
+    exit;
 }
+$file_path = get_license_file_path((int) $ref);
 
 // Load license details
 $license = ps_query(

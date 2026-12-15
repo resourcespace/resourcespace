@@ -13,9 +13,7 @@ $collection = getval('collection', 0, true);
 $success = false;
 
 if ($collection >  0) {
-    if (allow_multi_edit($collection)) {
-        $success = relate_all_collection($collection, false);
-    }
+    $success = relate_all_collection($collection);
 } else {
     if (get_edit_access($ref) && get_edit_access($related)) {
         $success = update_related_resource($ref, $related, $add);

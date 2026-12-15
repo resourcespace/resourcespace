@@ -37,6 +37,8 @@ $lang['vimeo_publish_access_denied']              = 'Access denied!';
 $lang['vimeo_publish_not_configured']             = 'ResourceSpace plugin "vimeo_publish" has not been configured. Please go to: ';
 $lang['vimeo_publish_resource_already_published'] = 'Resource with ID  [ref] has already been published to Vimeo. You can check it out at [vimeo_url]';
 $lang['vimeo_publish_resource_published']         = 'Resource has been published to Vimeo. You can check it out at [vimeo_url]';
+$lang['vimeo_publish_details_not_updated'] = 'Resource has been published to Vimeo at [vimeo_url], '
+    . 'but Vimeo did not save the title and description.';
 
 // Support for use of a single system wide Vimeo account
 $lang['vimeo_publish_account_options']      = "Vimeo account options";

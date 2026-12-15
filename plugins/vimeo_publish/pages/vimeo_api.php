@@ -8,18 +8,22 @@ use Vimeo\Exceptions\VimeoUploadException;
 
 // May have come from plugin setup page to get or delete a system wide token
 $systemtoken    = getval("systemtoken","") != "" && checkperm('a');
-$ref            = getval('resource',0, true);
-if(!$systemtoken && $ref > 0)
-    {
-    $access        = get_resource_access($ref);
-    if(0 != $access)
-        {
-        exit($lang['vimeo_publish_access_denied']);
-        }
-    
-    $resource_data = get_resource_data($ref);
-    $error         = '';
+$ref = (int) getval('resource', 0, false, 'is_positive_int_loose');
+if (!in_array('vimeo_publish', $plugins, true)) {
+    http_response_code(403);
+    exit;
+}
+if (!$systemtoken && ($ref > 0 || getval('upload', '') !== '')) {
+    if (
+        !resource_original_processing_allowed($ref)
+        || !($resource_data = get_resource_data($ref))
+        || !in_array($resource_data['resource_type'], $vimeo_publish_restypes)
+    ) {
+        http_response_code(403);
+        exit;
     }
+    $error = '';
+}
 $modal = (getval("modal", "") == "true");
 
 $publish_params = array();
@@ -55,9 +59,9 @@ if($systemtoken)
     }
 
 // Try uploading resource to Vimeo
-$successfully_uploaded = false;
-if(getval('upload', '') !=  '' && enforcePostRequest(false))
-    {
+$published_url = '';
+$video_details_updated = true;
+if (getval('upload', '') != '' && enforcePostRequest(false)) {
     $video_id   = '';
     $file_path  = get_resource_path($ref, true, '', false, $resource_data['file_extension'], -1, 1, false, '', -1);
     $parameters = array(
@@ -65,29 +69,42 @@ if(getval('upload', '') !=  '' && enforcePostRequest(false))
         'description' => getval('video_description', '')
     );
 
-    if(vimeo_upload($vimeo_publish_client_id, $vimeo_publish_client_secret, $vimeo_publish_access_token, $ref, $file_path, $vimeo_publish_vimeo_link_field, $video_id, $error)
-        && set_video_information($vimeo_publish_client_id, $vimeo_publish_client_secret, $vimeo_publish_access_token, $video_id, $parameters)
-    )
-        {
-        $successfully_uploaded = true;
-        }
+    $uploaded = vimeo_upload(
+        $vimeo_publish_client_id,
+        $vimeo_publish_client_secret,
+        $vimeo_publish_access_token,
+        $ref,
+        $file_path,
+        $vimeo_publish_vimeo_link_field,
+        $video_id,
+        $error,
+        $published_url
+    );
+    if ($uploaded) {
+        $video_details_updated = set_video_information(
+            $vimeo_publish_client_id,
+            $vimeo_publish_client_secret,
+            $vimeo_publish_access_token,
+            $video_id,
+            $parameters
+        );
     }
+}
 
-if(0 < $vimeo_publish_vimeo_link_field)
-    {
+$vimeo_url = $published_url;
+if (
+    $vimeo_url === ''
+    && $vimeo_publish_vimeo_link_field > 0
+    && metadata_field_view_access($vimeo_publish_vimeo_link_field)
+) {
     $vimeo_url = get_data_by_field($ref, $vimeo_publish_vimeo_link_field);
-
-    // Show confirmation message
-    if($successfully_uploaded && '' !== $vimeo_url)
-        {
-        $error = str_replace('[vimeo_url]', "<a href=\"{$vimeo_url}\" target=\"_blank\">{$vimeo_url}</a>", $lang['vimeo_publish_resource_published']);
-        }
-    // Show warning that video has already been published to Vimeo
-    elseif('' !== $vimeo_url)
-        {
-        $error = str_replace(array('[ref]', '[vimeo_url]'), array($ref, "<a href=\"{$vimeo_url}\" target=\"_blank\">{$vimeo_url}</a>"), $lang['vimeo_publish_resource_already_published']);
-        }
+}
+if ($vimeo_url !== '') {
+    $confirmation = vimeo_publication_message((int) $ref, $vimeo_url, $published_url !== '', $video_details_updated);
+    if ($confirmation !== '') {
+        $error = $confirmation;
     }
+}
 
 if(0 < $vimeo_publish_video_title_field)
     {

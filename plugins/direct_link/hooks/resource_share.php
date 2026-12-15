@@ -11,7 +11,7 @@ function HookDirect_LinkResource_ShareAdditionalshares() {
     $url=$resource["url"];
     $accesskey = generate_temp_download_key($userref, $ref, $resource["size_code"]=="original"?"":$resource["size_code"]);
     if ($accesskey !== "") {
-            $url.= "&access_key={$accesskey}";
+            $url .= '&access_key=' . rawurlencode($accesskey);
     }
     $urls .= '<tr><td>'
         . '<a style=\'display:block;width:300px;\' target="_blank" href="' . sanitise_url($url) . '">'

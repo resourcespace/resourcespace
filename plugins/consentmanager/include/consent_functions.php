@@ -1,6 +1,139 @@
 <?php
 
 /**
+ * Check the general consent permission and every associated resource.
+ *
+ * @param int[] $resources Existing or proposed resource references.
+ * @return bool Whether the user may manage all of the associations.
+ */
+function consentmanager_can_edit_resources(array $resources): bool
+{
+    if (!consentmanager_check_write()) {
+        return false;
+    }
+    foreach ($resources as $resource) {
+        if (!is_positive_int_loose($resource) || !consentmanager_check_write((int) $resource)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/**
+ * Check existing consent associations in one batch before offering edit actions.
+ *
+ * @param int[] $ids Consent IDs on the current resource.
+ * @return array<int,bool> Edit permission keyed by consent ID.
+ */
+function consentmanager_edit_permissions(array $ids): array
+{
+    if (!$ids || !consentmanager_check_write()) {
+        return [];
+    }
+    if (checkperm('cm')) {
+        return array_fill_keys($ids, true);
+    }
+
+    $resources = [];
+    $rows = ps_query(
+        'SELECT consent, resource FROM resource_consent WHERE consent IN (' . ps_param_insert(count($ids)) . ')',
+        ps_param_fill($ids, 'i')
+    );
+    foreach ($rows as $row) {
+        $resources[$row['consent']][] = $row['resource'];
+    }
+
+    $resource_ids = array_unique(array_column($rows, 'resource'));
+    $resource_data = get_resource_data_batch($resource_ids);
+    $can_edit = [];
+    foreach ($resource_ids as $resource) {
+        $can_edit[$resource] = isset($resource_data[$resource])
+            && consentmanager_can_edit_resources([$resource]);
+    }
+
+    $editable = [];
+    foreach ($resources as $consent => $associated) {
+        $editable[$consent] = true;
+        foreach ($associated as $resource) {
+            if (!$can_edit[$resource]) {
+                $editable[$consent] = false;
+                break;
+            }
+        }
+    }
+    return $editable;
+}
+
+/**
+ * Save the editable consent and its resource associations as one transaction.
+ *
+ * @param int $ref Consent reference, or zero for a new record.
+ * @param array $values Ordered consent fields shared by the create and update helpers.
+ * @param string $input Comma-separated resource IDs from the editor.
+ * @return int|false Saved consent ID, or false on validation or permission failure.
+ */
+function consentmanager_save_record(int $ref, array $values, string $input): int|false
+{
+    global $userref;
+
+    $requested = trim($input) === '' ? [] : array_map('trim', explode(',', $input));
+    if (!consentmanager_can_edit_resources($requested)) {
+        return false;
+    }
+    $requested = array_unique(array_map('intval', $requested));
+    foreach ($requested as $resource) {
+        if (!get_resource_data($resource)) {
+            return false;
+        }
+    }
+
+    $transaction = 'consentmanager_save';
+    if (!db_begin_transaction($transaction, true)) {
+        return false;
+    }
+    $committed = false;
+    try {
+        $existing = [];
+        if ($ref > 0) {
+            if (!ps_value('SELECT ref AS value FROM consent WHERE ref = ? FOR UPDATE', ['i', $ref], 0)) {
+                return false;
+            }
+            $record = consentmanager_get_consent($ref);
+            if (!$record || !consentmanager_can_edit_resources($record['resources'])) {
+                return false;
+            }
+            $existing = $record['resources'];
+            if (!consentmanager_update_consent($ref, ...$values)) {
+                return false;
+            }
+        } else {
+            $values[] = (string) $userref;
+            $ref = consentmanager_create_consent(...$values);
+            if (!is_int($ref) || $ref <= 0) {
+                return false;
+            }
+        }
+
+        foreach (array_diff($existing, $requested) as $resource) {
+            if (!consentmanager_unlink_consent($ref, (int) $resource)) {
+                return false;
+            }
+        }
+        foreach (array_diff($requested, $existing) as $resource) {
+            if (!consentmanager_link_consent($ref, $resource)) {
+                return false;
+            }
+        }
+        $committed = db_end_transaction($transaction, true);
+        return $committed ? $ref : false;
+    } finally {
+        if (!$committed) {
+            db_rollback_transaction($transaction, true);
+        }
+    }
+}
+
+/**
  * Check if the user should have read access to a consent record
  *
  * Determines if the user has read access for a specific resource or general read permissions.

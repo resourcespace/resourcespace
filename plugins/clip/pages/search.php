@@ -9,35 +9,26 @@ if ($search != "") {
     redirect(generateURL("/pages/search.php", ["search" => "!clipsearch " . $search]));
 }
 
-$clip_image_base64 = getval("clip_image_base64", "");
-
-if ($clip_image_base64 != "") {
-    // Search by image. First get the image.
-
-    $binary = base64_decode($clip_image_base64);
-    $tmpfile = tempnam(sys_get_temp_dir(), 'clipimg_') . '.jpg';
-    file_put_contents($tmpfile, $binary);
-
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $clip_service_url . "/vector");
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, [
-        'db' => $mysql_db,
-        'image' => new CURLFile($tmpfile, 'image/jpeg', 'clip.jpg')
-    ]);
-
-    $response = curl_exec($ch);
-    $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    unset($ch);
-    unlink($tmpfile);
-
-    if ($http_code != 200) {
-        echo "CLIP vector request failed (HTTP $http_code)\n";
+if (isset($_GET['clip_image_base64']) || isset($_POST['clip_image_base64'])) {
+    if (!enforcePostRequest(false)) {
+        exit;
+    }
+    if (!in_array('clip', $plugins, true)) {
+        http_response_code(403);
         exit;
     }
 
-    $vector = json_decode($response, true);
+    $input = $_POST['clip_image_base64'] ?? null;
+    $image = is_string($input) ? clip_search_image($input) : false;
+    if (!$image) {
+        http_response_code(400);
+        exit;
+    }
+    $vector = get_vector(false, $image, 0);
+    if ($vector === false) {
+        http_response_code(502);
+        exit;
+    }
     $vector = array_map('floatval', $vector); // ensure float values
     $blob = pack('f*', ...$vector);
 

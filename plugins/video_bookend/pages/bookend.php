@@ -15,21 +15,47 @@ if (!in_array("video_bookend", $plugins)) {
 include_once "../../../include/image_processing.php";
 include_once "../../../include/video_functions.php";
 
-$ref             = getval("ref", 0, true);
-$alternatives    = get_alternative_files($ref);
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
+if (
+    !$ref
+    || resource_file_readonly($ref)
+    || get_resource_access($ref) !== RESOURCE_ACCESS_FULL
+    || !($resource = get_resource_data($ref))
+    || !resource_download_allowed($ref, 'pre', $resource['resource_type'])
+) {
+    http_response_code(403);
+    exit;
+}
+
+$alternatives = array_column(array_filter(
+    get_alternative_files($ref),
+    static fn($file) => in_array($file['file_extension'], ['jpg', 'png', 'gif'], true)
+        && resource_download_allowed($ref, '', $resource['resource_type'], $file['ref'])
+), null, 'ref');
 $ffmpeg_fullpath = get_utility_path("ffmpeg");
 
 # Process submitted form
 
 if(getval("submit", "") != "" && enforcePostRequest(false))
     {
+    $selected = [];
+    for ($n = 1; $n <= 2; $n++) {
+        $alt = getval("image{$n}", '');
+        if ($alt === '' || $alt === '-1') {
+            continue;
+        }
+        if (!is_positive_int_loose($alt) || !isset($alternatives[(int) $alt])) {
+            http_response_code(403);
+            exit;
+        }
+        $selected[$n] = (int) $alt;
+    }
+
     $temp_dir = get_temp_dir(false, uniqid('bookend'));
 
     # Join videos (this will stitch the 2 image => video files into one (variable $final)
 
     $final = "{$temp_dir}/video_bookend_temp_final_{$ref}.mp4";
-    $resource = get_resource_data($ref);
-    $source = get_resource_path($ref, true, "", false, $resource["file_extension"]);
     $source_pre = get_resource_path($ref, true, "pre", false, $ffmpeg_preview_extension);
 
     $video_properties = get_video_resolution($source_pre);
@@ -42,66 +68,42 @@ if(getval("submit", "") != "" && enforcePostRequest(false))
     $framerate_params = '-r ' . $video_properties['framerate'];
     
     $bookend_clips = [];
-    for($n = 1; $n <= 2; $n++)
-        {
-        $alt = getval("image{$n}", -1, true);
+    foreach ($selected as $n => $alt) {
+        $extension = $alternatives[$alt]['file_extension'];
+        $image = get_resource_path($ref, true, '', false, $extension, true, 1, false, '', $alt);
+        $bookend_clips[$n] = "{$temp_dir}/video_bookend_temp_alt_{$alt}.mp4";
 
-        if($alt != "")
-            {
-            $extension = "";
-            foreach($alternatives as $alternative)
-                {
-                if($alternative["ref"] == $alt)
-                    {
-                    $extension = $alternative["file_extension"];         
-                    }
-                }                 
-            }
+        # We need to know if the extension is jpg or gif as the code differs
+        # Each gif duration will differ; it will be the gif file duration, not 5 seconds set by ffmpeg
+        # $shell_exec_cmd .= " -f lavfi -i aevalsrc=0 -c:v libx264";
+        # Playback Issues for Quicktime/Other Codecs - FFMpeg suggests "-pix_fmt yuv420p"
+        # Please make sure to use images which have sizes divisible by 2. As required by libx264, the "divisible
+        # By 2" for width and height is needed for YUV 4:2:0 chroma subsampled outputs
+        # $shell_exec_cmd .= " -pix_fmt yuv420p -c:a mp3";
 
-        $image = get_resource_path($ref, true, "", false, $extension, true, 1, false, '', $alt);
-
-        # Accommodate if 'title image' or 'closing image' is missing, then render image to video accordingly
-
-        if($alt != -1) 
-            {
-            $bookend_clips[$n] = "{$temp_dir}/video_bookend_temp_alt_{$alt}.mp4";
-
-            # We need to know if the extension is jpg or gif as the code differs
-            # Each gif duration will differ; it will be the gif file duration, not 5 seconds set by ffmpeg
-            # $shell_exec_cmd .= " -f lavfi -i aevalsrc=0 -c:v libx264";
-            # Playback Issues for Quicktime/Other Codecs - FFMpeg suggests "-pix_fmt yuv420p"
-            # Please make sure to use images which have sizes divisible by 2. As required by libx264, the "divisible 
-            # By 2" for width and height is needed for YUV 4:2:0 chroma subsampled outputs
-            # $shell_exec_cmd .= " -pix_fmt yuv420p -c:a mp3";
-
-            if ($extension == 'jpg' || $extension == 'png')
-                {
-                run_command(
-                    "{$ffmpeg_fullpath} -y -loop 1 -i image -t video_bookend_seconds $framerate_params -filter:v \"crop=trunc(iw/2)*2:trunc(ih/2)*2, $scaling_params\" path_n",
-                    false,
-                    [
-                        'image' => new CommandPlaceholderArg($image, 'is_valid_rs_path'),
-                        'video_bookend_seconds' => new CommandPlaceholderArg($video_bookend_seconds, 'is_int_loose'),
-                        'path_n' => new CommandPlaceholderArg($bookend_clips[$n], 'is_safe_basename'),
-                    ]
-                );
-                }
-
-            if($extension == 'gif')
-                {
-                run_command(
-                    "{$ffmpeg_fullpath} -i image $framerate_params -filter:v \"$scaling_params\" path_n",
-                    false,
-                    [
-                        'image' => new CommandPlaceholderArg($image, 'is_valid_rs_path'),
-                        'path_n' => new CommandPlaceholderArg($bookend_clips[$n], 'is_safe_basename'),
-                    ]
-                );
-                }
-            }
+        if ($extension === 'jpg' || $extension === 'png') {
+            run_command(
+                "{$ffmpeg_fullpath} -y -loop 1 -i image -t video_bookend_seconds $framerate_params"
+                    . " -filter:v \"crop=trunc(iw/2)*2:trunc(ih/2)*2, $scaling_params\" path_n",
+                false,
+                [
+                    'image' => new CommandPlaceholderArg($image, 'is_valid_rs_path'),
+                    'video_bookend_seconds' => new CommandPlaceholderArg($video_bookend_seconds, 'is_int_loose'),
+                    'path_n' => new CommandPlaceholderArg($bookend_clips[$n], 'is_safe_basename'),
+                ]
+            );
+        } else {
+            run_command(
+                "{$ffmpeg_fullpath} -i image $framerate_params -filter:v \"$scaling_params\" path_n",
+                false,
+                [
+                    'image' => new CommandPlaceholderArg($image, 'is_valid_rs_path'),
+                    'path_n' => new CommandPlaceholderArg($bookend_clips[$n], 'is_safe_basename'),
+                ]
+            );
         }
+    }
 
-        
     # Build text file so it works with mp4. Also don't use the original mp4 for source as this just freezes when outputed
     # Only add a line (for the title/closing) if the exist
 

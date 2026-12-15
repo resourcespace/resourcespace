@@ -4010,3 +4010,8 @@ $lang['featured-hierarchy-empty'] = 'No hay colecciones destacadas para mostrar.
 $lang['featured-hierarchy-error'] = 'No se pudo actualizar la jerarquía de colecciones. Por favor, inténtelo de nuevo.';
 
 $lang['featured-hierarchy-expand'] = 'Expandir todo';
+
+$lang['collection-bar-load-error'] = 'No se pudo cargar la barra de colecciones.';
+$lang['systemconfig_case_insensitive_username'] = 'Tratar los nombres de usuario como insensibles a mayúsculas y minúsculas al iniciar sesión';
+$lang['systemconfig_login_autocomplete'] = 'Permitir autocompletar en el formulario de inicio de sesión';
+$lang['systemconfig_login_autocomplete_help'] = 'Los navegadores y gestores de contraseñas pueden ignorar esta preferencia.';

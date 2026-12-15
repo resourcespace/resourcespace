@@ -21,20 +21,7 @@ $links_trail = array(
 render_admin_page_header($lang["rse_workflow_manage_workflow"], $links_trail);
 ?>
 <div class="main-content">
-    <ul class="admin-page-link-grid">
-        <?php
-        render_admin_page_link(
-            $baseurl_short . 'pages/rse_workflow/edit_workflow_states.php',
-            'icon-list-tree',
-            $lang['rse_workflow_manage_states']
-        );
-        render_admin_page_link(
-            $baseurl_short . 'pages/rse_workflow/edit_workflow_actions.php',
-            'icon-workflow',
-            $lang['rse_workflow_manage_actions']
-        );
-        ?>
-    </ul>
+    <?php render_workflow_admin_links(); ?>
 </div>
 
 <?php

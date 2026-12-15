@@ -3997,3 +3997,8 @@ $lang['featured-hierarchy-empty'] = 'Nu există colecții recomandate de afișat
 $lang['featured-hierarchy-error'] = 'Ierarhia colecției nu a putut fi actualizată. Vă rugăm să încercați din nou.';
 
 $lang['featured-hierarchy-expand'] = 'Extinde tot';
+
+$lang['collection-bar-load-error'] = 'Nu s-a putut încărca bara colecției.';
+$lang['systemconfig_case_insensitive_username'] = 'Tratează numele de utilizator ca fiind insensibile la majuscule la autentificare';
+$lang['systemconfig_login_autocomplete'] = 'Permite completarea automată în formularul de autentificare';
+$lang['systemconfig_login_autocomplete_help'] = 'Browserele și managerii de parole pot ignora această preferință.';

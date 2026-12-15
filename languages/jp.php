@@ -4006,3 +4006,8 @@ $lang['featured-hierarchy-empty'] = '表示する注目コレクションがあ�
 $lang['featured-hierarchy-error'] = 'コレクション階層を更新できませんでした。もう一度お試しください。';
 
 $lang['featured-hierarchy-expand'] = 'すべて展開';
+
+$lang['collection-bar-load-error'] = 'コレクションバーを読み込めませんでした。';
+$lang['systemconfig_case_insensitive_username'] = 'ログイン時にユーザー名を大文字小文字を区別しないで扱う';
+$lang['systemconfig_login_autocomplete'] = 'ログインフォームでの自動補完を許可する';
+$lang['systemconfig_login_autocomplete_help'] = 'ブラウザやパスワードマネージャーはこの設定を無視する場合があります。';

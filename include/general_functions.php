@@ -3821,8 +3821,28 @@ function hook($name, $pagename = "", $params = array(), $last_hook_value_wins = 
         return isset($GLOBALS['hook_return_value']) ? $GLOBALS['hook_return_value'] : false;
     }
 
-    # we have not encountered this hook and page combination before so go add it
-    global $plugins;
+    $hook_cache[$hook_cache_index] = get_hook_functions($name, $pagename);
+
+    // The next call executes the cached callbacks.
+    return hook($name, $pagename, $params, $last_hook_value_wins);
+}
+
+/**
+ * Resolve active callbacks without invoking them, using the same precedence and cache as hook().
+ *
+ * @param string $name Hook name.
+ * @param string|null $pagename Page name, defaulting to the current page.
+ * @return array Registered callbacks in execution order.
+ */
+function get_hook_functions(string $name, ?string $pagename = null): array
+{
+    global $plugins, $hook_cache;
+
+    $pagename ??= $GLOBALS['pagename'] ?? '';
+    $key = $name . '|' . $pagename;
+    if (isset($hook_cache[$key])) {
+        return $hook_cache[$key];
+    }
 
     # this will hold all of the functions to call when hitting this hook name and page combination
     $function_list = array();
@@ -3848,11 +3868,7 @@ function hook($name, $pagename = "", $params = array(), $last_hook_value_wins = 
         $function_list[] = $function;
     }
 
-    # add the function list to cache
-    $hook_cache[$hook_cache_index] = $function_list;
-
-    # do a callback to run the function(s) - this will not cause an infinite loop as we have just added to cache for execution.
-    return hook($name, $pagename, $params, $last_hook_value_wins);
+    return $function_list;
 }
 
 /**
@@ -4782,19 +4798,26 @@ function ip_matches($ip, $ip_restrict)
  *
  * @param  string $filename     Requested filename to be added. Passed by reference
  * @param  array $filenames     Array of filenames already in use. Passed by reference
+ * @param array|null $index Optional filename to next suffix map, maintained alongside the list.
  * @return string               New filename
  */
-function set_unique_filename(&$filename, &$filenames)
+function set_unique_filename(&$filename, &$filenames, ?array &$index = null)
 {
     global $lang;
-    if (in_array($filename, $filenames)) {
+    if ($index === [] && $filenames !== []) {
+        $index = array_fill_keys($filenames, 1);
+    }
+    if ($index === null ? in_array($filename, $filenames) : isset($index[$filename])) {
         $path_parts = pathinfo($filename);
         if (isset($path_parts['extension']) && isset($path_parts['filename'])) {
             $filename_ext = $path_parts['extension'];
             $filename_wo  = $path_parts['filename'];
             // Run through function to guarantee unique filename
-            $filename = makeFilenameUnique($filenames, $filename_wo, $lang["_dupe"], $filename_ext);
+            $filename = makeFilenameUnique($filenames, $filename_wo, $lang["_dupe"], $filename_ext, index: $index);
         }
+    }
+    if ($index !== null) {
+        $index[$filename] = 1;
     }
     $filenames[] = $filename;
     return $filename;

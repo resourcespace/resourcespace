@@ -1,5 +1,11 @@
 <?php
 
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    header('Allow: GET');
+    http_response_code(405);
+    exit;
+}
+
 include __DIR__ . "/../../../include/boot.php";
 include_once __DIR__ . "/../../../include/image_processing.php";
 
@@ -9,108 +15,57 @@ if (!function_exists("get_api_key")) {
 
 include __DIR__ . "/rssfeed.php";
 
-# Get parameters
-$user = base64_decode(getval("user", ""));
-$sign = getval("sign", "");
-
-# Remove the sign and authmode parameters as these would not have been present when signed on the client.
-$strip_params = array("sign","authmode");
-parse_str($_SERVER["QUERY_STRING"], $params);
-foreach ($strip_params as $strip_param) {
-    unset($params[$strip_param]);
+// Authenticate and execute the same query, without cookie or form overrides.
+parse_str($_SERVER['QUERY_STRING'], $params);
+if (count(array_filter($params, 'is_string')) !== count($params)) {
+    http_response_code(403);
+    exit;
 }
+$user = base64_decode($params['user'] ?? '', true);
+$sign = $params['sign'] ?? '';
+unset($params['sign'], $params['authmode']);
 $query = http_build_query($params);
 
 # Authenticate based on the provided signature.
-if (!check_api_key($user, $query, $sign)) {
+if (!$user || $sign === '' || !check_api_key($user, $query, $sign)) {
     header("HTTP/1.0 403 Forbidden.");
     echo "HTTP/1.0 403 Forbidden.";
     exit;
 }
 
-function xmlentities($text)
-{
-    return htmlentities($text, ENT_XML1);
-}
+$xmlentities = static fn($text) => htmlentities($text, ENT_XML1);
 
 # Log them in.
 setup_user(get_user(get_user_by_username($user)));
 
-$search = getval("search", "");
+$search = ($params['search'] ?? '');
 
 # Append extra search parameters
-$country = getval("country", "");
+$country = ($params['country'] ?? '');
 if ($country != "") {
     $search = (($search == "") ? "" : join(", ", split_keywords($search)) . ", ") . "country:" . $country;
 }
-$year = getval("year", "");
+$year = ($params['year'] ?? '');
 if ($year != "") {
     $search = (($search == "") ? "" : join(", ", split_keywords($search)) . ", ") . "year:" . $year;
 }
-$month = getval("month", "");
+$month = ($params['month'] ?? '');
 if ($month != "") {
     $search = (($search == "") ? "" : join(", ", split_keywords($search)) . ", ") . "month:" . $month;
 }
-$day = getval("day", "");
+$day = ($params['day'] ?? '');
 if ($day != "") {
     $search = (($search == "") ? "" : join(", ", split_keywords($search)) . ", ") . "day:" . $day;
 }
 
 
-if (strpos($search, "!") === false) {
-    setcookie("search", $search, 0, '', '', false, true);
-} # store the search in a cookie if not a special search
-$offset = getval("offset", 0, true);
-if (strpos($search, "!") === false) {
-    setcookie("saved_offset", $offset, 0, '', '', false, true);
-}
-if ((!is_numeric($offset)) || ($offset < 0)) {
-    $offset = 0;
-}
-
-$order_by = getval("order_by", "date");
-if (strpos($search, "!") === false) {
-    setcookie("saved_order_by", $order_by, 0, '', '', false, true);
-}
-$display = getval("display", "thumbs");
-setcookie("display", $display, 0, '', '', false, true);
-$per_page = getval("per_page", get_per_page_cookie());
-set_per_page_cookie($per_page);
-$archive = getval("archive", 0);
-if (strpos($search, "!") === false) {
-    setcookie("saved_archive", $archive, 0, '', '', false, true);
-}
-
-# fetch resource types from query string and generate a resource types cookie
-if (getval("resetrestypes", "") == "") {
-    $restypes = getval("restypes", "");
-} else {
-    $restypes = "";
-    reset($_GET);foreach ($_GET as $key => $value) {
-        if (substr($key, 0, 8) == "resource") {
-            if ($restypes != "") {
-                $restypes .= ",";
-            } $restypes .= substr($key, 8);
-        }
-    }
-    setcookie("restypes", $restypes, 0, '', '', false, true);
-
-    # This is a new search, log this activity
-    if ($archive == 2) {
-        daily_stat("Archive search", 0);
-    } else {
-        daily_stat("Search", 0);
-    }
-}
-
-# If returning to an old search, restore the page/order by
-if (!array_key_exists("search", $_GET)) {
-    $offset = getval("saved_offset", 0);
-    setcookie("saved_offset", $offset, 0, '', '', false, true);
-    $order_by = getval("saved_order_by", "relevance");
-    setcookie("saved_order_by", $order_by, 0, '', '', false, true);
-    $archive = getval("saved_archive", 0);
-    setcookie("saved_archive", $archive, 0, '', '', false, true);
+$archive = $params['archive'] ?? 0;
+$restypes = $params['restypes'] ?? '';
+if (!empty($params['resetrestypes'])) {
+    $restypes = implode(',', array_map(
+        static fn($key) => substr($key, 8),
+        array_filter(array_keys($params), static fn($key) => str_starts_with($key, 'resource'))
+    ));
 }
 
 $refs = array();
@@ -130,9 +85,13 @@ if (substr($search, 0, 11) == "!collection") {
     $collection = $collection[0];
     $collectiondata = get_collection($collection);
 }
-$feed_title = xmlentities($applicationname . " - " . get_search_title($searchstring));
+$feed_title = $xmlentities($applicationname . " - " . get_search_title($searchstring));
 
-$r = new RSSFeed($feed_title, $baseurl, xmlentities(str_replace("%search%", $searchstring, $lang["filtered_resource_update_for"])));
+$r = new RSSFeed(
+    $feed_title,
+    $baseurl,
+    $xmlentities(str_replace("%search%", $searchstring, $lang["filtered_resource_update_for"]))
+);
 
 // rss fields can include any of thumbs, list, xlthumbs display fields, or data_joins.
 $all_field_info = get_fields_for_search_display($rss_fields);
@@ -164,7 +123,7 @@ if (is_array($result)) {
         }
 
         $ref = $result[$n]["ref"];
-        $title = xmlentities(i18n_get_translated($result[$n]["field" . $view_title_field]));
+        $title = $xmlentities(i18n_get_translated($result[$n]["field" . $view_title_field]));
         $creation_date = $result[$n]["creation_date"];
 
         $year = (int)substr($creation_date, 0, 4);
@@ -210,7 +169,7 @@ if (is_array($result)) {
                         }
                     }
 
-                    $add_desc .= xmlentities(strip_tags($value)) . "<![CDATA[<br/>]]>";
+                    $add_desc .= $xmlentities(strip_tags($value)) . "<![CDATA[<br/>]]>";
                 }
             }
         }

@@ -199,18 +199,7 @@ foreach ($results as $result_data) {
     // Add the preview image
     $use_watermark = $force_watermark || check_use_watermark();
 
-    // Determine the image path. If no file is found then do not continue.
-    $img_path = dirname(__DIR__, 2) . "/gfx/no_preview/default.png";
-    foreach ([$img_size, 'lpr', 'scr', 'pre'] as $img_preview_size) {
-        if (
-            !resource_has_access_denied_by_RT_size($result_data['resource_type'], $img_preview_size)
-            && ($img_preview_size_path = get_resource_path($result_data['ref'], true, $img_preview_size, false, $result_data['preview_extension'], -1, 1, $use_watermark))
-            && file_exists($img_preview_size_path)
-        ) {
-            $img_path = $img_preview_size_path;
-            break;
-        }
-    }
+    $img_path = contact_sheet_preview_path($result_data, $img_size, $use_watermark);
 
     // Note: _drawImage from html2pdf.class.php supports paths. If using URLs, allow_url_fopen should be turned ON but on
     // some systems, even with allow_url_fopen On, it still couldn't load the image. Using the path seemed to have fixed

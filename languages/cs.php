@@ -3938,3 +3938,8 @@ $lang['featured-hierarchy-empty'] = 'Nejsou k dispozici žádné vybrané kolekc
 $lang['featured-hierarchy-error'] = 'Nepodařilo se aktualizovat hierarchii kolekcí. Zkuste to prosím znovu.';
 
 $lang['featured-hierarchy-expand'] = 'Rozbalit vše';
+
+$lang['collection-bar-load-error'] = 'Nepodařilo se načíst panel kolekcí.';
+$lang['systemconfig_case_insensitive_username'] = 'Při přihlašování nerozlišovat velká a malá písmena uživatelských jmen';
+$lang['systemconfig_login_autocomplete'] = 'Povolit automatické doplňování ve formuláři přihlášení';
+$lang['systemconfig_login_autocomplete_help'] = 'Prohlížeče a správci hesel mohou toto nastavení ignorovat.';

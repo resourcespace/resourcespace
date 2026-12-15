@@ -7,26 +7,33 @@ include '../../include/authenticate.php'; if (!checkperm('a')) {exit ($lang['err
 require_core_feature('rse_workflow');
 include_once '../../include/rse_workflow/rse_workflow_functions.php';
 
-$wfstates=rse_workflow_get_archive_states();
+$delete = getval('delete', '');
+if ($delete !== '' && !enforcePostRequest(false)) {
+    exit;
+}
 
-$delete=getval("delete","",true);
-$saveerror=false;
-if($delete!="" && (in_array($delete,$fixed_archive_states) || ($delete>-3 && $delete <4) || !isset($wfstates[$delete]))){$saveerror=true;$noticetext=$lang["rse_workflow_state_not_editable"];}
-
-$deletenewstate=getval("deletenewstate","",true);
-if($delete!="" && ($deletenewstate=="" || $deletenewstate==$delete))
-   {
-    $saveerror=true;
-    $noticetext=$lang["rse_workflow_state_need_target"];
-   }
-
-if ($delete!="" &&  !$saveerror)
-    {
-    # Delete state
-    $deleted=rse_workflow_delete_state($delete,$deletenewstate);
-    if($deleted){$noticetext=$lang['rse_workflow_state_deleted'];unset($wfstates[$delete]);}
-    else{$noticetext=$lang['error'];}
+$wfstates = rse_workflow_get_archive_states();
+$saveerror = false;
+if ($delete !== '') {
+    $deletenewstate = getval('deletenewstate', '');
+    if (
+        !is_int_loose($delete)
+        || !isset($wfstates[$delete])
+        || in_array($delete, $fixed_archive_states)
+        || ($delete > -3 && $delete < 4)
+    ) {
+        $saveerror = true;
+        $noticetext = $lang['rse_workflow_state_not_editable'];
+    } elseif (!is_int_loose($deletenewstate) || !isset($wfstates[$deletenewstate]) || $deletenewstate == $delete) {
+        $saveerror = true;
+        $noticetext = $lang['rse_workflow_state_need_target'];
+    } elseif (rse_workflow_delete_state($delete, $deletenewstate)) {
+        $noticetext = $lang['rse_workflow_state_deleted'];
+        unset($wfstates[$delete]);
+    } else {
+        $noticetext = $lang['error'];
     }
+}
 
 include '../../include/header.php';
 

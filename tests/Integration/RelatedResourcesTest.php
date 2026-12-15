@@ -103,6 +103,43 @@ it('unrelates only collection members and denies changes to an uneditable collec
         ->and(get_related_resources($second))->toBe([$first]);
 });
 
+it('rejects bulk relation and deletion changes when a collection contains protected resources', function () use (
+    &$fixtures
+): void {
+    require_once RESOURCESPACE_BASE_PATH . '/include/api_bindings.php';
+    $server = $_SERVER;
+    $fixtures->onCleanup(static function () use ($server): void {
+        $_SERVER = $server;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+
+    $group = $fixtures->group('Collection editor ' . generateRandomTestID(10), 's,g,e0,T2,XE2');
+    $owner = $fixtures->user('collection_editor_' . generateRandomTestID(10), $group);
+    $collection = $fixtures->collection($owner, 'Mixed permission collection');
+    $allowed = $fixtures->resource(1, 0);
+    $protected = $fixtures->resource(2, 0);
+    expect(add_resource_to_collection($allowed, $collection))->toBeTrue()
+        ->and(add_resource_to_collection($protected, $collection))->toBeTrue()
+        ->and(update_related_resource($allowed, $protected))->toBeTrue();
+    setup_user(get_user($owner));
+    unset($GLOBALS['get_resource_data_cache'][$allowed], $GLOBALS['get_resource_data_cache'][$protected]);
+
+    expect(collection_writeable($collection))->toBeTrue()
+        ->and(get_edit_access($allowed))->toBeTrue()
+        ->and(get_edit_access($protected))->toBeFalse()
+        ->and(allow_multi_edit($collection))->toBeFalse()
+        ->and(relate_all_collection($collection))->toBeFalse()
+        ->and(unrelate_all_collection($collection))->toBeFalse()
+        ->and(api_delete_resources_in_collection($collection))->toBeFalse()
+        ->and(get_related_resources($allowed))->toContain($protected)
+        ->and((int) get_resource_data($protected, false)['archive'])->toBe(0);
+
+    $editable_collection = $fixtures->collection($owner, 'Editable collection');
+    expect(add_resource_to_collection($allowed, $editable_collection))->toBeTrue()
+        ->and(api_delete_resources_in_collection($editable_collection))->toBeTrue()
+        ->and((int) get_resource_data($allowed, false)['archive'])->toBe($GLOBALS['resource_deletion_state']);
+});
+
 it('finds related resources and orders pushed metadata from permitted types', function () use (&$fixtures): void {
     $child_type = 2;
     $prior = ps_value('SELECT push_metadata AS value FROM resource_type WHERE ref = ?', ['i', $child_type], 0);

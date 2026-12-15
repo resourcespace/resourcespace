@@ -4002,3 +4002,8 @@ $lang['featured-hierarchy-empty'] = 'Tidak ada koleksi unggulan untuk ditampilka
 $lang['featured-hierarchy-error'] = 'Hierarki koleksi tidak dapat diperbarui. Silakan coba lagi.';
 
 $lang['featured-hierarchy-expand'] = 'Perluas semua';
+
+$lang['collection-bar-load-error'] = 'Tidak dapat memuat bilah koleksi.';
+$lang['systemconfig_case_insensitive_username'] = 'Perlakukan nama pengguna tanpa membedakan huruf besar kecil saat login';
+$lang['systemconfig_login_autocomplete'] = 'Izinkan autocomplete pada formulir login';
+$lang['systemconfig_login_autocomplete_help'] = 'Browser dan pengelola kata sandi mungkin mengabaikan preferensi ini.';

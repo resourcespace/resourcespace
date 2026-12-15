@@ -7,7 +7,10 @@ use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures();
+    $fixtures = new IntegrationFixtures([
+        'userpermissions', 'usergroup', 'userref', 'userdata',
+        'resource_access_cache', 'get_resource_data_cache',
+    ]);
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
@@ -47,6 +50,7 @@ it('exports the selected resources with the correct metadata and field visibilit
         expect(update_field($ref, $shape, $name, $errors))->toBeTrue()
             ->and(update_field($ref, $technical, $value, $errors))->toBeTrue()
             ->and(update_field($ref, $hidden, 'Hidden fixture', $errors))->toBeTrue();
+        $type_names[$ref] = get_resource_type_name($type);
         $rows[$ref] = [$name, $value, implode(', ', array_map(
             static fn (int $node): string => $node === $first ? 'Contributor A' : 'Contributor B',
             $nodes
@@ -100,6 +104,7 @@ it('exports the selected resources with the correct metadata and field visibilit
             $refs[] = $ref;
             $values = array_combine($headers, $row);
             expect($values[$person_label])->toBe($rows[$ref][2])
+                ->and($values[$GLOBALS['lang']['resourcetype']])->toBe($type_names[$ref])
                 ->and($values[$GLOBALS['lang']['status']])->toBe($GLOBALS['lang']['status0']);
             if ($has_shape) {
                 expect($values[$shape_label])->toBe($rows[$ref][0]);
@@ -118,3 +123,113 @@ it('exports the selected resources with the correct metadata and field visibilit
     'ordinary export' => [false, false, true, false],
     'all visible data' => [false, true, true, true],
 ]);
+
+it('omits hidden metadata only for resources with restricted access', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $visible = $fixtures->field('Visible CSV ' . $id);
+    $hidden = $fixtures->field('Restricted CSV ' . $id);
+    ps_query(
+        'UPDATE resource_type_field SET include_in_csv_export = 1 WHERE ref IN (?, ?)',
+        ['i', $visible, 'i', $hidden]
+    );
+    ps_query('UPDATE resource_type_field SET hide_when_restricted = 1 WHERE ref = ?', ['i', $hidden]);
+    clear_query_cache('schema');
+    $full = $fixtures->resource(1, 0);
+    $restricted = $fixtures->resource(1, 0);
+    foreach ([$full, $restricted] as $ref) {
+        $errors = [];
+        expect(update_field($ref, $visible, 'Visible ' . $ref, $errors))->toBeTrue()
+            ->and(update_field($ref, $hidden, 'Secret ' . $ref, $errors))->toBeTrue();
+    }
+    expect(put_resource_data($restricted, ['access' => RESOURCE_ACCESS_RESTRICTED]))->toBeTrue();
+
+    $group = $fixtures->group('CSV restricted readers ' . $id, 's,g,f*');
+    setup_user(get_user($fixtures->user('csvreader' . $id, $group)));
+    unset($GLOBALS['resource_access_cache'][$full], $GLOBALS['resource_access_cache'][$restricted]);
+    unset($GLOBALS['get_resource_data_cache'][$full], $GLOBALS['get_resource_data_cache'][$restricted]);
+    expect(get_resource_access($full))->toBe(RESOURCE_ACCESS_FULL)
+        ->and(get_resource_access($restricted))->toBe(RESOURCE_ACCESS_RESTRICTED);
+
+    $file = get_temp_dir() . '/csv_restricted_' . $id . '.csv';
+    $fixtures->onCleanup(static function () use ($file): void {
+        if (file_exists($file)) {
+            unlink($file);
+        }
+    });
+    expect(generateResourcesMetadataCSV([$full, $restricted], outputfile: $file))->toBeTrue();
+    $handle = fopen($file, 'rb');
+    expect($handle)->not->toBeFalse();
+    try {
+        $columns = fgetcsv($handle, escape: '');
+        $rows = [];
+        while (($row = fgetcsv($handle, escape: '')) !== false) {
+            $rows[(int) $row[0]] = array_combine($columns, $row);
+        }
+    } finally {
+        fclose($handle);
+    }
+    expect($rows[$full]['Restricted CSV ' . $id])->toBe('Secret ' . $full)
+        ->and($rows[$restricted]['Restricted CSV ' . $id])->toBe('')
+        ->and($rows[$restricted]['Visible CSV ' . $id])->toBe('Visible ' . $restricted);
+});
+
+it('writes a header-only CSV when every selected resource is inaccessible', function () use (&$fixtures): void {
+    $denied = $fixtures->resource(1, 0);
+    expect(put_resource_data($denied, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue();
+    $group = $fixtures->group('CSV denied ' . generateRandomTestID(10), 's,g,f*');
+    setup_user(get_user($fixtures->user('csv_denied_' . generateRandomTestID(10), $group)));
+    unset($GLOBALS['resource_access_cache'][$denied], $GLOBALS['get_resource_data_cache'][$denied]);
+    expect(get_resource_access($denied))->toBe(RESOURCE_ACCESS_CONFIDENTIAL);
+
+    $file = get_temp_dir() . '/csv_denied_' . generateRandomTestID(10) . '.csv';
+    $fixtures->onCleanup(static function () use ($file): void {
+        if (is_file($file)) {
+            unlink($file);
+        }
+    });
+    expect(generateResourcesMetadataCSV([$denied], outputfile: $file))->toBeTrue();
+    $handle = fopen($file, 'rb');
+    expect($handle)->not->toBeFalse();
+    try {
+        expect(fgetcsv($handle, escape: ''))->toContain($GLOBALS['lang']['resourceids'])
+            ->and(fgetcsv($handle, escape: ''))->toBeFalse();
+    } finally {
+        fclose($handle);
+    }
+});
+
+it('keeps accessible CSV rows after a fully denied batch', function () use (&$fixtures): void {
+    $denied = $fixtures->resource(1, 0);
+    $allowed = $fixtures->resource(1, 0);
+    expect(put_resource_data($denied, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue();
+    $group = $fixtures->group('CSV mixed ' . generateRandomTestID(10), 's,g,f*');
+    setup_user(get_user($fixtures->user('csv_mixed_' . generateRandomTestID(10), $group)));
+    unset(
+        $GLOBALS['resource_access_cache'][$denied],
+        $GLOBALS['resource_access_cache'][$allowed],
+        $GLOBALS['get_resource_data_cache'][$denied],
+        $GLOBALS['get_resource_data_cache'][$allowed]
+    );
+    expect(get_resource_access($denied))->toBe(RESOURCE_ACCESS_CONFIDENTIAL)
+        ->and(get_resource_access($allowed))->toBe(RESOURCE_ACCESS_FULL);
+
+    $file = get_temp_dir() . '/csv_mixed_' . generateRandomTestID(10) . '.csv';
+    $fixtures->onCleanup(static function () use ($file): void {
+        if (is_file($file)) {
+            unlink($file);
+        }
+    });
+    $selection = array_merge(array_fill(0, 2000, $denied), [$allowed]);
+    expect(generateResourcesMetadataCSV($selection, outputfile: $file))->toBeTrue();
+    $handle = fopen($file, 'rb');
+    expect($handle)->not->toBeFalse();
+    try {
+        expect(fgetcsv($handle, escape: ''))->toContain($GLOBALS['lang']['resourceids']);
+        $row = fgetcsv($handle, escape: '');
+        expect($row)->toBeArray()
+            ->and((int) $row[0])->toBe($allowed)
+            ->and(fgetcsv($handle, escape: ''))->toBeFalse();
+    } finally {
+        fclose($handle);
+    }
+});

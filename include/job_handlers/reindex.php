@@ -37,9 +37,6 @@ if (isset($job_data['field_refs']) && $job_data['field_refs'] !== '') {
 // Disable sql_logging
 $mysql_log_transactions = false;
 
-$sql = '';
-$params = [];
-
 $total_fields = count($allfields);
 $field_count = 1;
 
@@ -49,35 +46,13 @@ foreach ($allfields as $field) {
 
     logScript("[reindex] indexing nodes for field #" . $field["ref"] . " (" . $field["title"] . ")", $log_file);
     
-    // node query
-    $query = "SELECT n.ref, n.name, n.resource_type_field, f.partial_index FROM node n JOIN resource_type_field f ON n.resource_type_field=f.ref WHERE n.resource_type_field = ?";
-    $params = ["i", $field["ref"]];
-
-    $nodes = ps_query($query, $params);
-    $count = count($nodes);
-
-    logScript("[reindex] found " . $count . " nodes...", $log_file);
-
-    $start = 0;
-    $batchsize = 100;
-    $indexed = 0;
-
-    while ($indexed < $count) {
-        db_begin_transaction("reindex_field_nodes");
-        for ($n = $start; $n < ($start + $batchsize) && $indexed < $count; $n++) {
-            // Remove any existing keywords for this field first
-            remove_all_node_keyword_mappings($nodes[$n]['ref']);
-            if ($field["keywords_index"] == 1) {
-                // Populate node_keyword table only if indexing enabled
-                add_node_keyword_mappings($nodes[$n], $nodes[$n]["partial_index"]);
-            }
-            $indexed++;
+    foreach (reindex_field_nodes($field) as $indexed => $count) {
+        if ($indexed === 0) {
+            logScript("[reindex] found {$count} nodes...", $log_file);
+        } else {
+            $percent = round($indexed / $count * 100, 2);
+            logScript("[reindex] {$percent}% completed {$indexed}/{$count} nodes", $log_file);
         }
-        db_end_transaction("reindex_field_nodes");
-
-        logScript("[reindex] " . round(($indexed / $count * 100), 2) . "% completed " . $indexed . "/" . $count . " nodes", $log_file);
-
-        $start += $batchsize;
     }
 
     $progress = round(($field_count / $total_fields) * 100, 0);

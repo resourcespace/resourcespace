@@ -50,6 +50,32 @@ it('records and removes a resource usage using a configured medium', function ()
             'usage_date' => '2024-04-19',
         ]);
 
+        $group = $fixtures->group('Usage readers ' . $id, 's,g,f*,z0');
+        $reader = $fixtures->user('usage_reader_' . $id, $group);
+        $reader_headers = $server->signInFixtureUser($reader);
+        $other = $fixtures->resource(1, 1);
+        $path = $edit . '?ref=' . $stored[0]['ref'] . '&resource=' . $other;
+        $denied = $server->request($path, headers: $reader_headers);
+        expect($denied['status'])->toBe(403)
+            ->and($denied['body'])->not->toContain($description, $location)
+            ->and($server->request($edit . '?resource=' . $resource, headers: $reader_headers)['status'])->toBe(403);
+        $allowed = $server->request($edit . '?ref=' . $stored[0]['ref'], headers: $headers);
+        expect($allowed['status'])->toBe(200)->and($allowed['body'])->toContain($description);
+
+        $plain = '<b>Press & "archive"</b>';
+        ps_query(
+            'UPDATE resource_usage SET usage_location = ?, usage_medium = ?, description = ? WHERE ref = ?',
+            ['s', $plain, 's', $plain, 's', $plain, 'i', $stored[0]['ref']]
+        );
+        foreach ([$view, $edit . '?ref=' . $stored[0]['ref']] as $target) {
+            $rendered = $server->request($target, headers: $headers);
+            expect($rendered['body'])->not->toContain($plain)
+                ->and(substr_count($rendered['body'], escape($plain)))->toBeGreaterThanOrEqual(3);
+        }
+        ps_query(
+            'UPDATE resource_usage SET usage_location = ?, usage_medium = ?, description = ? WHERE ref = ?',
+            ['s', $location, 's', $medium, 's', $description, 'i', $stored[0]['ref']]
+        );
         $delete = '/plugins/resource_usage/pages/delete.php';
         $delete_link = $delete . '?ref=' . $stored[0]['ref'] . '&resource=' . $resource;
         $page = $server->request($view, headers: $headers);

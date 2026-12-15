@@ -14,6 +14,36 @@ if ($iiif_enabled) {
 }
 
 /**
+ * Validate an API resource reference before loading data, which can create upload templates.
+ *
+ * @param mixed $ref Resource ID supplied by the caller.
+ * @return bool True for a positive ID or the caller's own upload template. Access must still be checked.
+ */
+function is_valid_api_resource_ref(mixed $ref): bool
+{
+    global $userref;
+
+    return (is_int($ref) || is_string($ref))
+        && is_int_loose($ref)
+        && ($ref > 0 || ($ref < 0 && (int) $ref === -(int) $userref));
+}
+
+/**
+ * Authorise an upload to an existing original before opening or staging any file.
+ *
+ * @param mixed $ref Requested resource ID.
+ * @return bool Whether this caller may replace the file.
+ */
+function api_can_replace_original(mixed $ref): bool
+{
+    return is_valid_api_resource_ref($ref)
+        && $ref > 0
+        && (checkperm('c') || checkperm('d'))
+        && !resource_file_readonly((int) $ref)
+        && get_edit_access((int) $ref);
+}
+
+/**
  * Return a private scramble key for this user.
  *
  * @param  integer $user The user ID
@@ -301,44 +331,204 @@ function api_login($username, #[\SensitiveParameter] $password): string|false
 }
 
 /**
- * Validate URL supplied in APIs create resource or upload by URL. Requires the URL hostname to be added in config $api_upload_urls
+ * Validate a remote API upload URL against configured hosts and resolved addresses.
  *
  * @param   string   $url   The full URL.
  *
- * @return  bool   Returns true if a valid URL is found.
+ * @return bool True for an allowed HTTP(S) URL with a permitted address.
  */
-function api_validate_upload_url($url)
+function api_validate_upload_url($url): bool
 {
-    $url_parts = parse_url($url);
-    if ($url === false || !isset($url_parts['scheme']) || !isset($url_parts['host'])) {
-        return false;
-    }
+    return api_upload_url_target($url) !== false;
+}
 
-    if (isset($url_parts['path'])) {
-        # URL encode non ascii characters in path or file name for FILTER_VALIDATE_URL.
-        $url_parts['path'] = implode('/', array_map(fn($segment) => rawurlencode($segment), explode('/', $url_parts['path'])));
-        $url = $url_parts['scheme'] . '://' . $url_parts['host'] . $url_parts['path'];
-    }
+/**
+ * Check that a resolved upload address is globally routable.
+ *
+ * @param string $address Resolved IPv4 or IPv6 address.
+ * @return bool Whether the address is safe for unrestricted remote uploads.
+ */
+function api_public_upload_ip(string $address): bool
+{
+    return (bool) filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)
+        && !\Symfony\Component\HttpFoundation\IpUtils::checkIp($address, [
+            '0.0.0.0/8', '100.64.0.0/10', '192.0.0.0/24', '192.0.2.0/24',
+            '192.88.99.0/24', '198.18.0.0/15', '198.51.100.0/24',
+            '203.0.113.0/24', '224.0.0.0/4',
+            '64:ff9b::/96', '64:ff9b:1::/48', '2001::/32', '2002::/16',
+        ]);
+}
 
-    $url = filter_var($url, FILTER_VALIDATE_URL, FILTER_FLAG_PATH_REQUIRED);
-    if ($url === false) {
-        return false;
-    }
-
-    if (in_array($url_parts['scheme'], BLOCKED_STREAM_WRAPPERS)) {
-        return false;
-    }
-
+/**
+ * Resolve a permitted API upload host to a pinned connection address.
+ *
+ * @param mixed $url URL supplied by an API caller.
+ * @return array{host: string, address: string, port: int, url: string}|false Resolved target or false.
+ */
+function api_upload_url_target(mixed $url): array|false
+{
     global $api_upload_urls;
-    if (!isset($api_upload_urls)) {
-        return true; // For systems prior to this config.
+
+    if (
+        !is_string($url)
+        || (isset($api_upload_urls) && !is_array($api_upload_urls))
+        || str_contains($url, '\\')
+    ) {
+        return false;
+    }
+    try {
+        $parts = parse_url($url);
+    } catch (ValueError $exception) {
+        return false;
+    }
+    if (
+        !is_array($parts)
+        || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+        || !isset($parts['host'])
+        || !isset($parts['path'])
+        || isset($parts['user'])
+        || isset($parts['pass'])
+        || isset($parts['fragment'])
+    ) {
+        return false;
+    }
+    $path = preg_replace_callback(
+        '/[^\x21-\x7E]/u',
+        static fn (array $match): string => rawurlencode($match[0]),
+        $parts['path']
+    );
+    if ($path === null) {
+        return false;
+    }
+    $normalised_url = $parts['scheme'] . '://' . $parts['host']
+        . (isset($parts['port']) ? ':' . $parts['port'] : '')
+        . $path
+        . (isset($parts['query']) ? '?' . $parts['query'] : '');
+    if (!filter_var($normalised_url, FILTER_VALIDATE_URL, FILTER_FLAG_PATH_REQUIRED)) {
+        return false;
+    }
+    $host = strtolower(trim($parts['host'], '[]'));
+    $allowed = array_map('strtolower', array_filter($api_upload_urls ?? [], 'is_string'));
+    if (isset($api_upload_urls) && !in_array($host, $allowed, true)) {
+        return false;
+    }
+    $private_host_explicitly_allowed = isset($api_upload_urls)
+        && in_array($host, $allowed, true)
+        && ($host === 'localhost' || filter_var($host, FILTER_VALIDATE_IP));
+
+    $address = filter_var($host, FILTER_VALIDATE_IP) ? $host : false;
+    if ($address !== false && !$private_host_explicitly_allowed && !api_public_upload_ip($address)) {
+        return false;
+    }
+    if ($address === false) {
+        $addresses = gethostbynamel($host) ?: [];
+        if (!$addresses) {
+            return false;
+        }
+        foreach ($addresses as $candidate) {
+            if (!$private_host_explicitly_allowed && !api_public_upload_ip($candidate)) {
+                return false;
+            }
+        }
+        $address = $addresses[0];
     }
 
-    if (in_array($url_parts['host'], $api_upload_urls)) {
-        return true;
+    return [
+        'host' => $host,
+        'address' => $address,
+        'port' => (int) ($parts['port'] ?? (strtolower($parts['scheme']) === 'https' ? 443 : 80)),
+        'url' => $normalised_url,
+    ];
+}
+
+/**
+ * Fetch an API upload through a pinned HTTP connection without following redirects.
+ *
+ * @param string $url Validated upload URL.
+ * @param string $key Optional collision-avoidance key.
+ * @return string|false Temporary file path on success, false on failure.
+ */
+function api_download_remote_file(string $url, string $key = ''): string|false
+{
+    $target = api_upload_url_target($url);
+    if ($target === false || ($key !== '' && preg_match('/\W+/', $key) !== 0)) {
+        return false;
     }
 
-    return false;
+    $userref = (int) ($GLOBALS['userref'] ?? 0);
+    if ($userref <= 0) {
+        return false;
+    }
+    $directory = get_temp_dir(false) . '/remote_files/'
+        . $userref . '_' . $key . generateUserFilenameUID($userref);
+    if (!mkdir($directory, 0777, true)) {
+        return false;
+    }
+    $download = $directory . '/download';
+    $file = fopen($download, 'wb');
+    if ($file === false) {
+        rmdir($directory);
+        return false;
+    }
+    $content_disposition = '';
+    $curl = curl_init($target['url']);
+    if ($curl === false) {
+        fclose($file);
+        unlink($download);
+        rmdir($directory);
+        return false;
+    }
+    $options = [
+        CURLOPT_FILE => $file,
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+        CURLOPT_PROXY => '',
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 120,
+        CURLOPT_HEADERFUNCTION => static function ($handle, string $header) use (&$content_disposition): int {
+            if (stripos($header, 'Content-Disposition:') === 0) {
+                $content_disposition = trim(substr($header, strlen('Content-Disposition:')));
+            }
+            return strlen($header);
+        },
+    ];
+    if (!filter_var($target['host'], FILTER_VALIDATE_IP)) {
+        $options[CURLOPT_RESOLVE] = ["{$target['host']}:{$target['port']}:{$target['address']}"];
+    }
+    $configured = curl_setopt_array($curl, $options);
+    $success = $configured && curl_exec($curl);
+    $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+    $connected_address = curl_getinfo($curl, CURLINFO_PRIMARY_IP);
+    unset($curl);
+    fclose($file);
+    if (!$success || $status < 200 || $status >= 300 || $connected_address !== $target['address']) {
+        unlink($download);
+        rmdir($directory);
+        return false;
+    }
+
+    $filename = basename(rawurldecode((string) parse_url($target['url'], PHP_URL_PATH)));
+    $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+    if (
+        ($extension === '' || is_banned_extension($extension))
+        && preg_match('/filename=["\']?([^"\';]+)/i', $content_disposition, $matches)
+    ) {
+        $filename = basename(trim($matches[1]));
+    }
+    $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+    if ($extension === '' || is_banned_extension($extension)) {
+        unlink($download);
+        rmdir($directory);
+        return false;
+    }
+    $name = safe_file_name(pathinfo($filename, PATHINFO_FILENAME), true);
+    $destination = $directory . '/' . $name . '.' . $extension;
+    if ($name === '' || !rename($download, $destination)) {
+        unlink($download);
+        rmdir($directory);
+        return false;
+    }
+    return $destination;
 }
 
 /**

@@ -119,13 +119,14 @@ if ($insert == "") {
                 <?php echo render_resource_placeholder_attribute($resource, $size, $watermarked); ?>
                 align="top"
                 src="<?php echo escape($url); ?>"
-                alt="<?php echo $imagename ?>" class="Picture"/>
+                alt="<?php echo escape($imagename); ?>" class="Picture"/>
             <br />
             <?php
         } else {
             # Show the no-preview icon
             ?>
-            <img src="<?php echo $baseurl_short ?>gfx/no_preview/default.png" alt="<?php echo $imagename ?>" class="Picture"/>
+            <img src="<?php echo escape($baseurl_short); ?>gfx/no_preview/default.png"
+                alt="<?php echo escape($imagename); ?>" class="Picture"/>
             <?php
         } ?>
     </div>  

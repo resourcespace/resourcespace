@@ -232,7 +232,11 @@ include "include/login_background.php";
 
         <div class="field-input">
             <label for="password"><?php echo escape($lang["password"]); ?></label>
-            <input type="password" name="password" id="password" autocomplete="current-password"<?php echo $autocomplete_attr; ?>/>
+            <input
+                type="password"
+                name="password"
+                id="password" autocomplete="<?php echo $login_autocomplete ? 'current-password' : 'off'; ?>"
+            />
             <div class="show-hide-password">
                 <a href="#" type="button" id="togglePassword">
                     <i class="icon-eye" id="show-hide-password-icon"></i><span id="show-hide-password-label"><?php echo escape($lang["show_password"]); ?></span>

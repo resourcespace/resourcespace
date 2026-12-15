@@ -3,12 +3,23 @@ include "../../../include/boot.php";
 include_once "../../../include/authenticate.php";
 include_once "../include/file_functions.php";
 
-$ref = getval("ref", "");
-if (!is_numeric($ref)) {
-    $ref = "new";
-} // force to either a number or "new"
+$submitted = getval('submitted', '') !== '';
+if ($submitted && !enforcePostRequest(false)) {
+    exit;
+}
+$ref = getval('ref', 'new');
+$resource = getval('resource', '');
+if (
+    !in_array('consentmanager', $plugins, true)
+    || ($ref !== 'new' && !is_positive_int_loose($ref))
+    || ($resource !== '' && !is_positive_int_loose($resource))
+    || !consentmanager_check_write()
+    || ($resource !== '' && !consentmanager_check_write((int) $resource))
+) {
+    http_response_code(403);
+    exit;
+}
 
-$resource = getval("resource", "", true);
 if ($ref !== 'new' && consentmanager_external_immutable((int) $ref)) {
     try {
         $evidence = consentmanager_external_record((int) $ref);
@@ -19,12 +30,13 @@ if ($ref !== 'new' && consentmanager_external_immutable((int) $ref)) {
     include __DIR__ . '/../include/external_record.php';
     exit;
 }
-$file_path = get_consent_file_path($ref);
-
-# Check access
-if ($resource != "" && !consentmanager_check_write($resource)) {
-    exit("Access denied");
-} # Should never arrive at this page without edit access
+if ($ref !== 'new') {
+    $consent = consentmanager_get_consent((int) $ref);
+    if (!$consent || !consentmanager_can_edit_resources($consent['resources'])) {
+        http_response_code(403);
+        exit;
+    }
+}
 
 $url_params = array(
     'search'     => getval('search', ''),
@@ -43,7 +55,7 @@ if ($resource != "") {
     $redirect_url = generateURL($baseurl_short . "plugins/consentmanager/pages/list.php", $url_params);
 }
 
-if (getval("submitted", "") != "") {
+if ($submitted) {
     # Save consent data
 
     # Construct expiry date
@@ -78,49 +90,23 @@ if (getval("submitted", "") != "") {
         $expires = null;
     }
 
-    if ($ref == "new") {
-        # New record
-        $ref = consentmanager_create_consent(getval('name', ''), 
-                                             $date_of_birth,
-                                             getval('address', ''),
-                                             getval('parent_guardian_name', ''),
-                                             getval('email', ''), 
-                                             getval('telephone', ''), 
-                                             $consent_usage, 
-                                             getval('notes', ''),
-                                             $date_of_consent,
-                                             $expires, 
-                                             $userref);
-
-        $file_path = get_consent_file_path($ref); // get updated path
-
-        # Add to all the selected resources
-        if (getval("resources", "") != "") {
-            $resources = explode(", ", getval("resources", ""));
-            foreach ($resources as $r) {
-                $r = trim($r);
-                if (is_numeric($r)) {
-                    consentmanager_link_consent($ref, $r);
-                }
-            }
-        }
-    } else {
-        # Update existing record
-        consentmanager_update_consent($ref, getval('name', ''), $date_of_birth, getval('address', ''), getval('parent_guardian_name', ''),getval('email', ''), getval('telephone', ''), $consent_usage, getval('notes', ''), $date_of_consent, $expires);
-
-        # Add all the selected resources
-        ps_query("delete from resource_consent where consent= ?", ['i', $ref]);
-        $resources = explode(",", getval("resources", ""));
-
-        if (getval("resources", "") != "") {
-            foreach ($resources as $r) {
-                $r = trim($r);
-                if (is_numeric($r)) {
-                    consentmanager_link_consent($ref, $r);
-                }
-            }
-        }
+    $ref = consentmanager_save_record((int) $ref, [
+        getval('name', ''),
+        $date_of_birth,
+        getval('address', ''),
+        getval('parent_guardian_name', ''),
+        getval('email', ''),
+        getval('telephone', ''),
+        $consent_usage,
+        getval('notes', ''),
+        $date_of_consent,
+        $expires,
+    ], getval('resources', ''));
+    if ($ref === false) {
+        http_response_code(403);
+        exit;
     }
+    $file_path = get_consent_file_path($ref);
 
     # Handle file upload
     global $banned_extensions;
@@ -146,7 +132,7 @@ if (getval("submitted", "") != "") {
     }
 
     # Handle file clear
-    if (getval("clear_file", "") != "") {
+    if (!empty($_POST['clear_file'])) {
         if (file_exists($file_path)) {
             unlink($file_path);
         }
@@ -178,10 +164,6 @@ if ($ref == "new") {
         $resources = array($resource);
     }
 } else {
-    $consent = consentmanager_get_consent($ref);
-    if ($consent === false) {
-        exit("Consent not found.");
-    }
     $resources = $consent["resources"];
 
     $created_by_user = get_user($consent['created_by']);

@@ -55,3 +55,48 @@ it('applies the current CLIP similarity threshold and result limit on each searc
         $fixtures->cleanUp();
     }
 });
+
+it('accepts only bounded JPEG search images and submits them without creating a temporary file', function (): void {
+    require_once dirname(__DIR__, 2) . '/hooks/all.php';
+    $fixtures = new IntegrationFixtures();
+    try {
+        $fixtures->plugin('clip');
+        CheckDBStruct(dirname(__DIR__, 2) . '/dbstruct');
+        $directory = get_temp_dir(false, 'clip-vector-' . generateRandomTestID(12));
+        $fixtures->onCleanup(static fn () => rcRmdir($directory));
+        $vector = array_fill(0, 512, 0.5);
+        file_put_contents($directory . '/vector', json_encode($vector, JSON_THROW_ON_ERROR));
+        $service = new LocalTestServer();
+        $fixtures->onCleanup($service->close(...));
+        $server = new LocalTestServer();
+        $fixtures->onCleanup($server->close(...));
+        $url = $service->url . substr($directory, strlen(RESOURCESPACE_BASE_PATH));
+        expect(set_plugin_config('clip', ['clip_service_url' => $url]))->toBeTrue();
+        $server->configure(['baseurl' => $server->url, 'clip_service_url' => $url]);
+        $user = $fixtures->user('clip_' . generateRandomTestID(12), 3);
+        $fixtures->onCleanup(static fn () => ps_query('DELETE FROM resource_clip_vector WHERE user = ?', ['i', $user]));
+        $headers = $server->signInFixtureUser($user);
+        $path = '/plugins/clip/pages/search.php';
+        $page = $server->request($path, headers: $headers);
+        $form = LocalTestServer::hiddenFields($page['body'], '//form[@id="clipform"]');
+        $encode = static function (int $width): string {
+            ob_start();
+            imagejpeg(imagecreatetruecolor($width, 256));
+            return base64_encode(ob_get_clean());
+        };
+        $input = $encode(256);
+        expect(clip_search_image($input))->toBeInstanceOf(CURLStringFile::class)
+            ->and(clip_search_image($encode(257)))->toBeFalse()
+            ->and(clip_search_image(base64_encode(str_repeat('A', 524289))))->toBeFalse()
+            ->and(clip_search_image('%%%'))->toBeFalse();
+        $get = $server->request($path . '?clip_image_base64=invalid', headers: $headers);
+        expect($get['status'])->toBe(405);
+        $invalid = $server->request($path, ['clip_image_base64' => $encode(257)] + $form, $headers);
+        expect($invalid['status'])->toBe(400);
+        $response = $server->request($path, ['clip_image_base64' => $input] + $form, $headers);
+        expect($response['status'])->toBe(302)
+            ->and(ps_query('SELECT ref FROM resource_clip_vector WHERE user = ?', ['i', $user]))->toHaveCount(1);
+    } finally {
+        $fixtures->cleanUp();
+    }
+});

@@ -216,10 +216,15 @@ it('loads text and multiple ordered options for resources of different types in 
     }
 
     $values = get_resource_field_data_batch(array_keys($expected));
+    $compact = get_resource_field_data_batch(
+        get_resource_data_batch(array_keys($expected)),
+        exportoptions: ['values_only' => true]
+    );
     expect($values)->toHaveCount(count($expected));
     foreach ($expected as $ref => $fields) {
         $stored = array_column($values[$ref], 'value', 'resource_type_field');
-        expect(array_intersect_key($stored, $fields))->toEqual($fields);
+        expect(array_intersect_key($stored, $fields))->toEqual($fields)
+            ->and($compact[$ref])->toEqual($stored);
     }
     expect(get_resource_field_data_batch(['invalid resource']))->toBeEmpty();
 });

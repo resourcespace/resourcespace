@@ -24,7 +24,11 @@ if (count($validsharegroups) == 0) {
     $validsharegroups[$usergroup] = $up_group["name"];
 }
 
-$share_collection   = getval('share_collection', 0, true);
+$share_collection = (int) getval('share_collection', 0, false, 'is_positive_int_loose');
+if (!$share_collection || !can_share_upload_link($share_collection)) {
+    http_response_code(403);
+    exit;
+}
 $uploadkey          = getval("uploadkey", "");
 $emailmessage       = getval("message", "");
 $messages           = array();
@@ -79,6 +83,9 @@ $curshares = get_external_shares($cursharefltr);
 $submitted = getval("submitted", "") != "";
 
 if ($submitted) {
+    if (!enforcePostRequest(false)) {
+        exit;
+    }
     if ($shareexpires == "") {
         $messages[] = $lang["error_invalid_date"];
     }

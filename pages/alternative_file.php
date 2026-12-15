@@ -25,7 +25,7 @@ if (substr($order_by, 0, 5) == "field") {
 }
 
 $sort = getval("sort", $default_sort_direction);
-$resource = getval("resource", "", true);
+$resource = (int) getval('resource', 0, false, 'is_int_loose');
 
 # Fetch resource data.
 $resourcedata = get_resource_data($resource);
@@ -45,7 +45,7 @@ if ($resourcedata["lock_user"] > 0 && $resourcedata["lock_user"] != $userref) {
 resource_type_config_override($resourcedata["resource_type"]);
 
 # Not allowed to edit this resource?
-if ((!get_edit_access($resource, $resourcedata["archive"], $resourcedata) || checkperm('A')) && $resource > 0) {
+if (!resource_alternative_write_allowed($resource)) {
     exit("Permission denied.");
 }
 

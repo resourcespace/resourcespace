@@ -219,3 +219,29 @@ it('creates an alternative file record only for a valid mapped filename', functi
     'missing extension' => ['alternate', false, 'unable to extract extension'],
     'banned extension' => ['alternate.php', false, 'contains banned extension'],
 ]);
+
+it('matches translated and numeric options and reuses a new option across rows', function () use (
+    &$fixtures,
+    &$import,
+): void {
+    $field = $fixtures->field('CSV options', 0, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST);
+    $first = $fixtures->resource(1, 0);
+    $second = $fixtures->resource(1, 0);
+    $translated = set_node(null, $field, '~en:Green~fr:Vert', null, null);
+    $numeric = set_node(null, $field, '001', null, null);
+    $rows = [
+        ['Resource ID', 'Options'],
+        [$first, '1, Vert, Green, Blue'],
+        [$second, 'Blue'],
+    ];
+    $options = ['csv_mode' => 'update_existing', 'fieldmapping' => [1 => $field]];
+    [$ok] = $import($rows, $options);
+    expect($ok)->toBeTrue()->and(get_nodes($field))->toHaveCount(2)
+        ->and(get_resource_nodes($first, $field))->toBeEmpty();
+
+    [$ok] = $import($rows, $options, true);
+    $blue = get_resource_nodes($second, $field);
+    expect($ok)->toBeTrue()->and(get_nodes($field))->toHaveCount(3)
+        ->and($blue)->toHaveCount(1)
+        ->and(get_resource_nodes($first, $field))->toEqualCanonicalizing([$translated, $numeric, $blue[0]]);
+});

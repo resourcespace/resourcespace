@@ -411,7 +411,7 @@ function db_rollback_transaction($name, bool $required = false)
  * @param  boolean $dbstruct                    Set to false to prevent the dbstruct being checked on an error - only set by operations doing exactly that to prevent an infinite loop
  * @param  integer $logthis                 No longer used
  * @param  boolean $reconnect
- * @param  mixed $fetch_specific_columns
+ * @param  string|false $fetch_specific_columns Return a flat list for this column name, or full rows by default.
  * @return array
  */
 function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -1, $dbstruct = true, $logthis = 2, $reconnect = true, $fetch_specific_columns = false)
@@ -424,7 +424,7 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
 
     // Check cache for this query
     $cache_write = false;
-    $serialised_query = $sql . ":" . serialize($parameters); // Serialised query needed to differentiate between different queries.
+    $column = is_string($fetch_specific_columns) ? $fetch_specific_columns : null;
     // Caching active and this cache group has not been cleared by a previous operation this run
     if (
         $query_cache_enabled
@@ -432,6 +432,7 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
         && (!isset($query_cache_already_completed_this_time) || !in_array($cache, $query_cache_already_completed_this_time))
     ) {
         $cache_write = true;
+        $serialised_query = $sql . ":" . serialize($parameters);
         $cache_location = get_query_cache_location();
         $cache_file = $cache_location . "/" . $cache . "_" . md5($serialised_query) . "_" . md5($scramble_key . $serialised_query) . ".json"; // Scrambled path to cache
         if (file_exists($cache_file)) {
@@ -450,10 +451,13 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
             ) {
                     debug("[ps_query] returning cached data (source: {$cache_file})");
                     db_clear_connection_mode();
-                    return $cachedata["results"];
+                    return $column === null ? $cachedata['results'] : array_column($cachedata['results'], $column);
             }
         }
     }
+
+    // Cache files always contain complete rows so callers can share the same query.
+    $flat = $column !== null && !$cache_write;
 
     if (!isset($debug_log_override)) {
         $original_con_mode = db_get_connection_mode();
@@ -586,7 +590,7 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
                 $count = 0;
                 while ($prepared_statement_cache[$statement_cache_key]->fetch() && ($fetchrows == -1 || $count < $fetchrows)) { // Return requested no. of rows
                     $count++;
-                    $result[] = array_map("copy_value", $args);
+                    $result[] = $flat ? $args[$column] : array_map('copy_value', $args);
                 }
                 $prepared_statement_cache[$statement_cache_key]->free_result();
             }
@@ -607,7 +611,7 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
             $result = [];
             while (($fetchrows == -1 || $return_row_count < $fetchrows) && $result_row = mysqli_fetch_assoc($result_set)) {
                 $return_row_count++;
-                $result[] = $result_row;
+                $result[] = $flat ? $result_row[$column] : $result_row;
             }
             mysqli_free_result($result_set);
         }
@@ -707,6 +711,9 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
         unset($GLOBALS["use_error_exception"]);
     }
 
+    if ($cache_write && $column !== null) {
+        return array_column($result, $column);
+    }
     if ($fetchrows == -1) {
         return $result;
     }
@@ -782,16 +789,8 @@ function ps_value($query, $parameters, $default, $cache = "")
 */
 function ps_array($query, $parameters = array(), $cache = "")
 {
-    $return = array();
-
     db_set_connection_mode("read_only");
-    $result = ps_query($query, $parameters, $cache, -1, true, 0, true, false);
-
-    for ($n = 0; $n < count($result); $n++) {
-        $return[] = $result[$n]["value"];
-    }
-
-    return $return;
+    return ps_query($query, $parameters, $cache, logthis: 0, fetch_specific_columns: 'value');
 }
 
 /**
@@ -1224,7 +1223,8 @@ function sql_limit_with_total_count(PreparedStatementQuery $query, int $rows, in
 {
     global $cache_search_count;
     $limit = sql_limit($offset, $rows);
-    $data = ps_query("{$query->sql} {$limit}", $query->parameters);
+    // Count-only callers have no page to fetch.
+    $data = $rows === 0 ? [] : ps_query("{$query->sql} {$limit}", $query->parameters);
     $datacount = count($data);
     // An unbounded result or a nonempty final page already establishes the exact total.
     // An empty page beyond offset zero does not establish where the result set ended.

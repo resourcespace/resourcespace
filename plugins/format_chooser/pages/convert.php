@@ -12,7 +12,6 @@ $usage = getval('usage', "-1");
 $usagecomment=getval('usagecomment',"");
 $email=getval('email',"");
 
-$resource = get_resource_data($ref);
 $width = getval('width', 0, true);
 $height = getval('height', 0, true);
 
@@ -21,23 +20,17 @@ if('' == $k || !check_access_key($ref, $k)) //Check if available through externa
     include __DIR__ . '/../../../include/authenticate.php';
     }
 
-// Permissions check
-$allowed = resource_download_allowed($ref, $size, $resource['resource_type'], $alternative);
-debug("PLUGINS/FORMAT_CHOOSER/PAGES/CONVERT.PHP: \$allowed = " . ($allowed ? 'TRUE' : 'FALSE'));
-
-if(!$allowed || $ref <= 0)
-    {
-    debug("PLUGINS/FORMAT_CHOOSER/PAGES/CONVERT.PHP: Permission denied!");
-    # This download is not allowed. How did the user get here?
-    exit('Permission denied');
-    }
-
-if ($width == 0 && $height == 0)
-    {
-    $format = getImageFormat($size);
-    $width = (int)$format['width'];
-    $height = (int)$format['height'];
-    }
+$resource = get_resource_data($ref);
+if (
+    !in_array('format_chooser', $plugins, true)
+    || $ref <= 0
+    || !$resource
+    || ($alternative !== -1 && $alternative !== '-1' && !is_positive_int_loose($alternative))
+    || !resource_download_allowed($ref, $size, $resource['resource_type'], $alternative)
+) {
+    http_response_code(403);
+    exit;
+}
 
 $ext = getval('ext', getDefaultOutputFormat());
 if(is_banned_extension($ext))
@@ -51,13 +44,16 @@ $profile = getProfileFileName(getval('profile', null));
 $target = sprintf('%s/%s_%s.%s',
     get_temp_dir(false, 'format_chooser' . $scramble_key),
     $ref,
-    md5($username . date('Ymd', time()) . $scramble_key),
+    generateSecureKey(32),
     $ext
 );
 
 set_time_limit(0);
 
-convertImage($resource, $page, $alternative, $target, $width, $height, $profile);
+if (convertImage($resource, $page, $alternative, $target, $width, $height, $profile, $size) === false) {
+    http_response_code(403);
+    exit;
+}
 
 daily_stat('Resource download', $ref);
 resource_log($ref, LOG_CODE_DOWNLOADED, 0, $lang['format_chooser'] . ' ' . $usagecomment, '', $size, $usage);

@@ -4007,3 +4007,8 @@ $lang['featured-hierarchy-empty'] = 'පෙන්වීමට විශේෂි
 $lang['featured-hierarchy-error'] = 'සංග්‍රහ අනුක්‍රමය යාවත්කාලීන කළ නොහැක. කරුණාකර නැවත උත්සාහ කරන්න.';
 
 $lang['featured-hierarchy-expand'] = 'සියල්ල විස්තාර කරන්න';
+
+$lang['collection-bar-load-error'] = 'සංග්‍රහ තීරුව පූරණය කළ නොහැක.';
+$lang['systemconfig_case_insensitive_username'] = 'පිවිසුමේදී පරිශීලක නාම අකුරු විශේෂණය නොකිරීම';
+$lang['systemconfig_login_autocomplete'] = 'පිවිසුම් පෝරමයේ ස්වයංපූරණය සලස්වන්න';
+$lang['systemconfig_login_autocomplete_help'] = 'බ්‍රවුසර සහ මුරපද කළමනාකරුවන් මෙම කැමැත්ත නොසලකා හැරිය හැක.';

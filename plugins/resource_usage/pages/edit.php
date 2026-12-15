@@ -2,8 +2,13 @@
 include "../../../include/boot.php";
 include "../../../include/authenticate.php";
 
-$ref      = getval('ref', 0, true);
-$resource = getval('resource', 0, true);
+if (!in_array('resource_usage', $plugins, true)) {
+    http_response_code(403);
+    exit;
+}
+
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
+$resource = (int) getval('resource', 0, false, 'is_positive_int_loose');
 
 # Set default values for the creation of a new record
 $new_record = true;
@@ -31,6 +36,16 @@ if ($ref > 0)
     $resource   = $usage_data['resource'];
     }
 
+// Existing records are authorised against the stored resource, never a form override.
+if (
+    $resource <= 0
+    || !in_array(get_resource_access($resource), [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)
+    || ($new_record && !resource_download_allowed($resource, '', get_resource_data($resource)['resource_type']))
+) {
+    http_response_code(403);
+    exit;
+}
+
 if(getval('submitted', '') != '' && enforcePostRequest(false))
     {
     $usage_location = getval('usage_location', '');
@@ -40,8 +55,7 @@ if(getval('submitted', '') != '' && enforcePostRequest(false))
     # Construct usage date
     $usage_date = getval('usage_date_year', '') . '-' . getval('usage_date_month', '') . '-' . getval('usage_date_day', '-');
 
-    $resource_data = get_resource_data($resource);
-    if($new_record && $resource_data !== false && resource_download_allowed($resource, "", $resource_data["resource_type"]))
+    if ($new_record)
         {
         # New record 
         $parameters=array("i",$resource, "s",$usage_location, "s",$usage_medium, "s",$description, "s",$usage_date);
@@ -104,7 +118,8 @@ include "../../../include/header.php";
         foreach($resource_usage_mediums as $medium)
             {
             ?>
-            <input type="checkbox" name="usage_medium[]" value="<?php echo $medium; ?>" <?php if(in_array($medium, $s)) { ?>checked<?php } ?>>&nbsp;<?php echo $medium; ?>
+            <input type="checkbox" name="usage_medium[]" value="<?php echo escape($medium); ?>"
+                <?php echo in_array($medium, $s) ? "checked" : ""; ?>>&nbsp;<?php echo escape($medium); ?>
             <br>
             <?php
             }
@@ -116,7 +131,8 @@ include "../../../include/header.php";
             if('' !== trim($old_medium) && !in_array($old_medium, $resource_usage_mediums))
                 {
                 ?>
-                <input type="checkbox" name="usage_medium[]" value="<?php echo $old_medium; ?>" checked>&nbsp;<?php echo $old_medium; ?>
+                <input type="checkbox" name="usage_medium[]" value="<?php echo escape($old_medium); ?>"
+                    checked>&nbsp;<?php echo escape($old_medium); ?>
                 <br>
                 <?php
                 }

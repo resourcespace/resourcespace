@@ -270,3 +270,29 @@ function youtube_upload_get_categories()
     }
     return $availablecategories;
 }
+
+/**
+ * Record a successful publication even when the metadata field cannot be updated.
+ *
+ * @param int $ref Published resource.
+ * @param string $previous Previous URL field value.
+ * @param string $url Published video URL.
+ * @return string URL to display in the confirmation.
+ */
+function youtube_record_publication(int $ref, string $previous, string $url): string
+{
+    global $lang, $youtube_publish_url_field, $youtube_publish_allow_multiple, $youtube_publish_add_anchor;
+
+    $field = (int) $youtube_publish_url_field;
+    if ($field > 0 && get_edit_access($ref) && metadata_field_edit_access($field)) {
+        $value = $youtube_publish_add_anchor
+            ? '<a href="' . escape($url) . '" target="_blank">' . escape($url) . '</a>'
+            : $url;
+        if ($youtube_publish_allow_multiple && $previous !== '') {
+            $value = $previous . ($youtube_publish_add_anchor ? '<br>' : ',') . $value;
+        }
+        update_field($ref, $field, $value);
+    }
+    resource_log($ref, 'e', $field, $lang['youtube_publish_log_share'], $previous, $url);
+    return $url;
+}

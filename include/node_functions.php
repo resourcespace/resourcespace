@@ -156,6 +156,26 @@ function set_node($ref, $resource_type_field, $name, $parent, $order_by)
 }
 
 /**
+ * Check whether the current user can create an option in a dynamic keyword field.
+ *
+ * @param mixed $field Metadata field reference from a request.
+ * @return bool Whether the field permits dynamic keyword creation.
+ */
+function can_create_dynamic_keyword_node(mixed $field): bool
+{
+    if (!is_positive_int_loose($field)) {
+        return false;
+    }
+
+    $field_data = get_resource_type_field((int) $field);
+    return $field_data !== false
+        && (int) $field_data['type'] === FIELD_TYPE_DYNAMIC_KEYWORDS_LIST
+        && !checkperm('bdk' . (int) $field)
+        && metadata_field_view_access((int) $field)
+        && metadata_field_edit_access((int) $field);
+}
+
+/**
 * Delete node. This will fully delete a node and remove any association between the deleted node and resources / keywords.
 *
 * @param  integer  $ref  ID of the node
@@ -958,17 +978,113 @@ function node_field_options_override(&$field, $resource_type_field = null)
 }
 
 /**
+ * Rebuild one field in primary-key order, stopping at its initial highest node ref.
+ * Yield progress only outside transactions so logging cannot hold node locks.
+ *
+ * @param array $field Full metadata field definition.
+ * @return Generator<int, int> Number processed => initial node count, starting at zero.
+ * @throws Throwable On failure, after rolling back the current batch.
+ */
+function reindex_field_nodes(array $field): Generator
+{
+    $bounds = ps_query(
+        'SELECT COUNT(*) AS total, MAX(ref) AS last_ref FROM node WHERE resource_type_field = ?',
+        ['i', $field['ref']],
+        logthis: 0
+    )[0];
+    $count = (int) $bounds['total'];
+    $last = (int) $bounds['last_ref'];
+    $indexed = 0;
+    $after = 0;
+    yield $indexed => $count;
+
+    while ($after < $last) {
+        if (!db_begin_transaction(__FUNCTION__, true)) {
+            throw new RuntimeException('Could not start reindex transaction');
+        }
+        try {
+            $nodes = ps_query(
+                'SELECT ref, name, resource_type_field FROM node
+                  WHERE resource_type_field = ? AND ref > ? AND ref <= ?
+                  ORDER BY ref LIMIT 100 FOR UPDATE',
+                ['i', $field['ref'], 'i', $after, 'i', $last]
+            );
+            if ($nodes !== []) {
+                remove_all_node_keyword_mappings(array_column($nodes, 'ref'));
+                if ($field['keywords_index'] == 1) {
+                    $pending = [];
+                    foreach ($nodes as $node) {
+                        add_node_keyword_mappings(
+                            $node,
+                            $field['partial_index'],
+                            pending: $pending,
+                            field_data: $field
+                        );
+                    }
+                    flush_node_keyword_mappings($pending);
+                }
+            }
+            if (!db_end_transaction(__FUNCTION__, true)) {
+                throw new RuntimeException('Could not commit reindex transaction');
+            }
+        } catch (Throwable $error) {
+            db_rollback_transaction(__FUNCTION__, true);
+            $GLOBALS['resolve_keyword_cache'] = [];
+            clear_query_cache('keyword');
+            throw $error;
+        }
+        if ($nodes === []) {
+            break;
+        }
+        // Do not retain a catalogue of unique caption words for the lifetime of the worker.
+        if (count($GLOBALS['resolve_keyword_cache'] ?? []) > 10000) {
+            $GLOBALS['resolve_keyword_cache'] = [];
+        }
+        $after = (int) $nodes[array_key_last($nodes)]['ref'];
+        $indexed += count($nodes);
+        yield $indexed => $count;
+    }
+}
+
+/**
+ * Insert a bounded buffer of prepared node, keyword and position parameters and clear it.
+ *
+ * @param array $pending Alternating types and values for complete mapping triples.
+ * @return void
+ */
+function flush_node_keyword_mappings(array &$pending): void
+{
+    if ($pending === []) {
+        return;
+    }
+    ps_query(
+        'INSERT INTO node_keyword (node, keyword, position) VALUES '
+            . implode(',', array_fill(0, intdiv(count($pending), 6), '(?, ?, ?)')),
+        $pending
+    );
+    $pending = [];
+}
+
+/**
 * Adds node keyword for indexing purposes
 *
 * @param  integer  $node        ID of the node (from node table) the keyword should be linked to
 * @param  string   $keyword     Keyword to index
 * @param  integer  $position    The position of the keyword in the string that was indexed
-* @param  boolean  $normalized  If this keyword is normalized by the time we add it, set as true
+* @param  boolean  $normalize   Normalise the keyword during resolution.
+* @param  boolean  $stem        Also index a stem when enabled.
+* @param  array|null $pending   Reindex buffer, or null to insert immediately.
 *
 * @return boolean
 */
-function add_node_keyword($node, $keyword, $position, $normalize = true, $stem = true)
-{
+function add_node_keyword(
+    $node,
+    $keyword,
+    $position,
+    $normalize = true,
+    $stem = true,
+    ?array &$pending = null
+) {
     global $noadd, $stemming;
 
     debug("add_node_keyword: node:" . $node . ", keyword: " . $keyword . ", position: " . $position . ", normalize:" . ($normalize ? "TRUE" : "FALSE") . ", stem:" . ($stem ? "TRUE" : "FALSE"));
@@ -980,7 +1096,7 @@ function add_node_keyword($node, $keyword, $position, $normalize = true, $stem =
         if ($keyword !== $lowercase_keyword) {
             // $keyword has been changed by stemming, also index the original value
             debug("add_node_keyword - adding unstemmed: " . $unstemmed);
-            add_node_keyword($node, $unstemmed, $position, $normalize, false);
+            add_node_keyword($node, $unstemmed, $position, $normalize, false, $pending);
         }
     }
 
@@ -992,7 +1108,18 @@ function add_node_keyword($node, $keyword, $position, $normalize = true, $stem =
 
     $keyword_ref = resolve_keyword($keyword, true, $normalize, false); // We have already stemmed
 
-    ps_query("INSERT INTO node_keyword (node, keyword, position) VALUES (?, ?, ?)", array("i",$node,"i",$keyword_ref,"i",$position));
+    if ($pending === null) {
+        ps_query(
+            'INSERT INTO node_keyword (node, keyword, position) VALUES (?, ?, ?)',
+            ['i', $node, 'i', $keyword_ref, 'i', $position]
+        );
+        return true;
+    }
+
+    array_push($pending, 'i', $node, 'i', $keyword_ref, 'i', $position);
+    if (count($pending) >= 6 * SYSTEM_DATABASE_IDS_CHUNK_SIZE) {
+        flush_node_keyword_mappings($pending);
+    }
     return true;
 }
 
@@ -1030,15 +1157,20 @@ function remove_node_keyword($node, $keyword, $position, $normalized = false)
 }
 
 /**
-* Removes all indexed keywords for a specific node ID
+* Removes all indexed keywords for one node or a batch of nodes.
 *
-* @param  integer  $node  Node ID
+* @param int|array $node Node ID or list of node IDs.
 *
 * @return void
 */
 function remove_all_node_keyword_mappings($node)
 {
-    ps_query("DELETE FROM node_keyword WHERE node = ?", array("i",$node));
+    foreach (db_chunk_id_list((array) $node) as $refs) {
+        ps_query(
+            'DELETE FROM node_keyword WHERE node IN (' . ps_param_insert(count($refs)) . ')',
+            ps_param_fill($refs, 'i')
+        );
+    }
 }
 
 /**
@@ -1074,19 +1206,29 @@ function check_node_indexed(array $node, $partial_index = false)
 * @param  array         $node           Individual node for a field ( as returned by get_nodes() )
 * @param  boolean|null  $partial_index  Partially index flag for node keywords. Use NULL if code doesn't
 *                                       have access to the fields' data
+* @param bool $is_date Split date values.
+* @param bool $is_html Split HTML values.
+* @param array|null $pending Optional reindex buffer, flushed by the caller before commit.
+* @param array|null $field_data Field definition when already available during reindexing.
 *
 * @return boolean
 */
-function add_node_keyword_mappings(array $node, $partial_index = false, bool $is_date = false, bool $is_html = false)
-{
+function add_node_keyword_mappings(
+    array $node,
+    $partial_index = false,
+    bool $is_date = false,
+    bool $is_html = false,
+    ?array &$pending = null,
+    ?array $field_data = null
+) {
     global $node_keyword_index_chars,$index_whole_field;
     if ('' == trim($node['ref']) && '' == trim($node['name']) && '' == trim($node['resource_type_field'])) {
         return false;
     }
 
-    $field_data = get_field($node['resource_type_field']);
+    $field_data ??= get_field($node['resource_type_field']);
     if (isset($field_data['complete_index']) && $field_data['complete_index']) {
-        add_node_keyword($node['ref'], $node['name'], 0);
+        add_node_keyword($node['ref'], $node['name'], 0, pending: $pending);
         return true;
     }
 
@@ -1136,7 +1278,7 @@ function add_node_keyword_mappings(array $node, $partial_index = false, bool $is
                 $keyword_position = $n;
             }
 
-            add_node_keyword($node['ref'], $keywords[$n], $keyword_position);
+            add_node_keyword($node['ref'], $keywords[$n], $keyword_position, pending: $pending);
         }
     }
     if (!$in_transaction) {
@@ -1565,8 +1707,9 @@ function delete_node_resources(int $node)
 *
 * @param integer $resourcefrom Resource we are copying data from
 * @param integer $resourceto   Resource we are copying data to
+* @param int[] $excluded_fields Additional metadata fields to omit from the copy.
 */
-function copy_resource_nodes($resourcefrom, $resourceto): void
+function copy_resource_nodes($resourcefrom, $resourceto, array $excluded_fields = []): void
 {
     $omit_fields_sql = '';
     $omit_fields_sql_params = array();
@@ -1590,7 +1733,7 @@ function copy_resource_nodes($resourcefrom, $resourceto): void
         }
     }
 
-    $omitfields = array_merge($omitfields, array_unique($no_permission_fields));
+    $omitfields = array_unique(array_merge($omitfields, $no_permission_fields, $excluded_fields));
 
     if (count($omitfields) > 0) {
         $omit_fields_sql = " AND n.resource_type_field NOT IN (" . ps_param_insert(count($omitfields)) . ") ";
@@ -2630,73 +2773,52 @@ function update_resource_node_hitcount($resource, $nodes)
  */
 function order_tree_nodes($nodes, $order_by_translated_name = false)
 {
-    if (count($nodes) == 0) {
+    if ($nodes === []) {
         return [];
     }
 
-    if ($order_by_translated_name) {
-        $sort = 'node_translated_name_comparator';
-    } else {
-        $sort = 'node_orderby_comparator';
+    $sort = $order_by_translated_name ? 'node_translated_name_comparator' : 'node_orderby_comparator';
+    $children = [];
+    foreach ($nodes as $node) {
+        $children[(int) $node['parent']][] = $node;
     }
-    // Find parent nodes first
-    $parents = array_column($nodes, "parent");
-    $toplevels = min($parents) > 0 ? $parents : [0];
-    $orderednodes = array_values(array_filter($nodes, function ($node) use ($toplevels) {
-        return in_array((int)$node["parent"], $toplevels);
-    }));
 
+    // With no root in a partial result, every supplied row is also a top-level candidate.
+    // Translated roots retain the database collation order.
+    $roots = min(array_keys($children)) > 0 ? $nodes : ($children[0] ?? []);
+    unset($children[0]);
     if (!$order_by_translated_name) {
-        usort($orderednodes, $sort);
+        usort($roots, $sort);
     }
 
-    for ($n = 0; $n < count($orderednodes); $n++) {
-        $orderednodes[$n]["path"] = $orderednodes[$n]["name"];
-        if (!isset($orderednodes[$n]["translated_name"]) || is_i18n_language_string($orderednodes[$n]["translated_name"])) {
-            // Where translated_path is in i18n format, add_sql_node_language() couldn't find a match with the current language. Translate it to get default language.
-            $orderednodes[$n]["translated_path"] = i18n_get_translated($orderednodes[$n]["name"]);
-        } else {
-            $orderednodes[$n]["translated_path"] = $orderednodes[$n]["translated_name"];
+    $ordered = [];
+    $stack = [];
+    foreach (array_reverse($roots) as $root) {
+        $stack[] = [$root, null];
+    }
+    while ($stack !== []) {
+        [$node, $parent] = array_pop($stack);
+        $translation = $node['translated_name'] ?? null;
+        if ($translation === null || is_i18n_language_string($translation)) {
+            $translation = i18n_get_translated($node['name']);
         }
-    }
+        $node['path'] = $parent === null ? $node['name'] : $ordered[$parent]['path'] . '/' . $node['name'];
+        $node['translated_path'] = $parent === null
+            ? $translation
+            : $ordered[$parent]['translated_path'] . '/' . $translation;
+        $ordered[] = $node;
 
-    // Find child nodes
-    $parents_processed = [];
-    while (count($nodes) > 0) {
-        // Loop to find children
-        for ($n = 0; $n < count($orderednodes); $n++) {
-            if (!in_array($orderednodes[$n]["ref"], $parents_processed)) {
-                // Add the children of this node with the the path added (relative to paremnt)
-                $children = array_filter($nodes, function ($node) use ($orderednodes, $n) {
-                    return (int)$node["parent"] == $orderednodes[$n]["ref"];
-                });
-                // Set order
-                uasort($children, $sort);
-                $children = array_values($children);
-                for ($c = 0; $c < count($children); $c++) {
-                    $children[$c]["path"] = $orderednodes[$n]["path"] . "/" .  $children[$c]["name"];
-                    if (!isset($children[$c]["translated_name"]) || is_i18n_language_string($children[$c]["translated_name"])) {
-                        // Where translated_path is in i18n format, add_sql_node_language() couldn't find a match with the current language. Translate it to get default language.
-                        $children[$c]["translated_path"] = $orderednodes[$n]["translated_path"] . "/" .  i18n_get_translated($children[$c]["name"]);
-                    } else {
-                        $children[$c]["translated_path"] = $orderednodes[$n]["translated_path"] . "/" .  ($children[$c]["translated_name"]);
-                    }
-                    // Insert the child after the parent and any nodes with a lower order_by value
-                    array_splice($orderednodes, $n + 1 + $c, 0, [$children[$c]]);
-                    // Remove child from $treenodes
-                    $pos = array_search($children[$c]["ref"], array_column($nodes, "ref"));
-                    unset($nodes[$pos]);
-                    $nodes = array_values($nodes);
-                }
-                $parents_processed[] = $orderednodes[$n]["ref"];
-            } else {
-                $pos = array_search($orderednodes[$n]["ref"], array_column($nodes, "ref"));
-                unset($nodes[$pos]);
+        // Push siblings in reverse so the next pop visits the first child before its siblings.
+        $ref = $node['ref'];
+        if (isset($children[$ref])) {
+            usort($children[$ref], $sort);
+            for ($i = count($children[$ref]) - 1; $i >= 0; --$i) {
+                $stack[] = [$children[$ref][$i], array_key_last($ordered)];
             }
+            unset($children[$ref]);
         }
-        $nodes = array_values($nodes);
     }
-    return $orderednodes;
+    return $ordered;
 }
 
 /**

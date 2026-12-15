@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
+
+require_once RESOURCESPACE_BASE_PATH . '/include/api_bindings.php';
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
@@ -104,4 +107,62 @@ it('validates current and future file paths against the configured storage roots
     expect(symlink($directory, $link))->toBeTrue();
     expect(is_valid_rs_path($link . '/unrelated.txt'))->toBeTrue()
         ->and(is_valid_rs_path($link . '/future.jpg', [$link]))->toBeTrue();
+});
+
+it('confines staticsync alternative paths and rejects API-supplied paths', function () use (&$fixtures): void {
+    $server = $_SERVER;
+    $fixtures->onCleanup(static function () use ($server): void {
+        $_SERVER = $server;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+
+    $directory = sys_get_temp_dir() . '/rs_alt_path_' . generateRandomTestID(10);
+    $GLOBALS['syncdir'] = $directory . '/sync';
+    expect(mkdir($GLOBALS['syncdir'], 0700, true))->toBeTrue();
+    $outside = $directory . '/outside.txt';
+    $inside = $GLOBALS['syncdir'] . '/asset_alt.txt';
+    $link = $GLOBALS['syncdir'] . '/linked.txt';
+    $fixtures->onCleanup(static function () use ($outside, $inside, $link, $directory): void {
+        foreach ([$link, $inside, $outside] as $path) {
+            if (is_file($path) || is_link($path)) {
+                unlink($path);
+            }
+        }
+        rmdir($directory . '/sync');
+        rmdir($directory);
+    });
+    expect(file_put_contents($outside, 'outside fixture'))->toBeGreaterThan(0)
+        ->and(file_put_contents($inside, 'inside fixture'))->toBeGreaterThan(0)
+        ->and(symlink($outside, $link))->toBeTrue();
+
+    $resource = $fixtures->resource(1, 0, file_extension: 'jpg');
+    ps_query('UPDATE resource SET file_path = ? WHERE ref = ?', ['s', 'asset.jpg', 'i', $resource]);
+    unset($GLOBALS['get_resource_path_fpcache'][$resource], $GLOBALS['get_resource_data_cache'][$resource]);
+    $group = $fixtures->group('Static alternative editor ' . generateRandomTestID(10), 's,g,e0,f*');
+    $user = $fixtures->user('static_alt_' . generateRandomTestID(10), $group);
+    setup_user(get_user($user));
+
+    expect(api_add_alternative_file($resource, 'Outside', file_name: $outside, file_extension: 'txt'))->toBeFalse()
+        ->and(api_add_alternative_file($resource, 'Traversal', file_name: '../outside.txt', file_extension: 'txt'))
+        ->toBeFalse()
+        ->and(api_add_alternative_file($resource, 'Ordinary', file_name: 'asset_note.txt', file_extension: 'txt'))
+        ->toBeInt();
+
+    $rogue = add_alternative_file($resource, 'Stored outside', '', $outside, 'txt');
+    $linked = add_alternative_file($resource, 'Stored symlink', '', $link, 'txt');
+    $valid = add_alternative_file($resource, 'Stored inside', '', $inside, 'txt');
+    expect(get_resource_path($resource, true, '', false, 'txt', alternative: $rogue))->not->toBe($outside)
+        ->and(get_resource_path($resource, true, '', false, 'txt', alternative: $linked))->not->toBe($link)
+        ->and(get_resource_path($resource, true, '', false, 'txt', alternative: $valid))->toBe($inside);
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'syncdir' => $GLOBALS['syncdir']]);
+    $headers = $server->signInFixtureUser($user);
+    $download = '/pages/download.php?ref=' . $resource . '&size=&ext=txt&alternative=';
+    $denied = $server->request($download . $rogue, headers: $headers);
+    $permitted = $server->request($download . $valid, headers: $headers);
+    expect($denied['body'])->not->toContain('outside fixture')
+        ->and($permitted['status'])->toBe(200)
+        ->and($permitted['body'])->toBe('inside fixture');
 });

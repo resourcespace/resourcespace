@@ -4013,3 +4013,8 @@ $lang['featured-hierarchy-empty'] = 'Es sind keine vorgestellten Kollektionen vo
 $lang['featured-hierarchy-error'] = 'Die Kollektion-Hierarchie konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.';
 
 $lang['featured-hierarchy-expand'] = 'Alle erweitern';
+
+$lang['collection-bar-load-error'] = 'Die Kollektion-Leiste konnte nicht geladen werden.';
+$lang['systemconfig_case_insensitive_username'] = 'Benutzernamen beim Login ohne Berücksichtigung der Groß- und Kleinschreibung behandeln';
+$lang['systemconfig_login_autocomplete'] = 'Autovervollständigung im Login-Formular erlauben';
+$lang['systemconfig_login_autocomplete_help'] = 'Browser und Passwortmanager können diese Einstellung ignorieren.';

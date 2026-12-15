@@ -44,7 +44,13 @@ it('applies group permissions when opening a management page directly', function
 })->with([
     'archive management' => ['i', false, '/pages/team/team_archive.php', '//a[contains(@href,"search_advanced.php")]', 'Permission denied.'],
     'admin area' => ['t', false, '/pages/team/team_home.php', '//*[@id="CentralSpace"]//h1', 'Permission denied.'],
-    'alternative file management' => ['A', false, '/pages/alternative_files.php?ref={resource}', '//form[@id="fileform"]', 'Permission denied.'],
+    'alternative file management' => [
+        'e0',
+        false,
+        '/pages/alternative_files.php?ref={resource}',
+        '//form[@id="fileform"]',
+        'Permission denied.',
+    ],
     'collection bar' => ['b', true, '/pages/collections.php', '//select[@id="collection"]', 'error-permissiondenied'],
     'change own password' => ['p', true, '/pages/user/user_change_password.php', '//form//input[@name="password2"]', 'not_allowed'],
 ]);

@@ -11,7 +11,7 @@ include "../../include/header.php";
 
 $find = getval("find", "");
 $filter_by_parent = getval("filterbyparent", "");
-$filter_by_permissions = getval("filterbypermissions", "");
+$filter_by_permissions = trim(getval("filterbypermissions", ""), " ,\t\n\r\0\x0B");
 
 $sql_permission_filter_params = array();
 
@@ -33,9 +33,6 @@ if ($filter_by_permissions != "") {
     }
     $sql_permission_filter .= ")";
 }
-
-$offset = getval("offset", 0, true);
-$order_by = getval("orderby", "name");
 
 $sql_where = "";
 $sql_params = array();
@@ -89,12 +86,20 @@ $results = count($groups);
 $offset = clamp_list_offset((int) $offset, (int) $per_page, $results);
 $totalpages = ceil($results / $per_page);
 $curpage = floor($offset / $per_page) + 1;
-$url = "admin_group_management.php";
-$url_params = array("find" => $find,"orderby" => $order_by);
+$url = $baseurl_short . 'pages/admin/admin_group_management.php';
+$url_params = [
+    'find' => $find,
+    'orderby' => $order_by,
+    'filterbyparent' => $filter_by_parent,
+    'filterbypermissions' => $filter_by_permissions,
+];
 
 function addColumnHeader($orderName, $labelKey)
 {
-    global $baseurl, $order_by, $filter_by_parent, $filter_by_permissions, $find, $lang;
+    global $url, $url_params, $order_by, $lang;
+
+    $sort = $order_by === $orderName ? $orderName . ' desc' : $orderName;
+    $sort_url = generateURL($url, $url_params, ['orderby' => $sort]);
 
     if ($order_by == $orderName) {
         $image = '<span class="ASC"></span>';
@@ -106,17 +111,7 @@ function addColumnHeader($orderName, $labelKey)
     ?>
 
     <th>
-        <a href="<?php echo $baseurl ?>/pages/admin/admin_group_management.php?<?php
-        if ($find != "") {
-            ?>&find=<?php echo escape($find);
-        }
-        if ($filter_by_parent != "") {
-            ?>&filterbyparent=<?php echo escape($filter_by_parent);
-        }
-        if ($filter_by_permissions != "") {
-            ?>&filterbypermissions=<?php echo escape($filter_by_permissions);
-        }
-        ?>&orderby=<?php echo $orderName . ($order_by == $orderName ? '+desc' : ''); ?>"
+        <a href="<?php echo escape($sort_url); ?>"
             onClick="return CentralSpaceLoad(this);"><?php echo escape($lang[$labelKey]) . $image ?>
         </a>
     </th>
@@ -135,33 +130,62 @@ $links_trail = array(
         'help' => 'systemadmin/creating-user-groups',
     )
 );
-render_admin_page_header($lang["page-title_user_group_management"], $links_trail, static function () use ($baseurl_short, $find, $filter_by_parent, $filter_by_permissions, $lang, $order_by): void {
+render_admin_page_header($lang["page-title_user_group_management"], $links_trail, static function () use (
+    $url,
+    $find,
+    $filter_by_parent,
+    $filter_by_permissions,
+    $lang,
+    $order_by
+): void {
+    $groups = get_usergroups();
+    $parents = array_intersect_key(
+        array_column($groups, 'name', 'ref'),
+        array_fill_keys(array_filter(array_column($groups, 'parent')), true)
+    );
+    natcasesort($parents);
     ?>
-    <form class="admin-header-search" method="post" action="<?php echo escape($baseurl_short); ?>pages/admin/admin_group_management.php" onsubmit="return CentralSpacePost(this, false);">
+    <form class="admin-filter-fields" method="post" action="<?php echo escape($url); ?>"
+        onsubmit="return CentralSpacePost(this, false);">
         <?php generateFormToken("admin_group_management_find"); ?>
         <input type="hidden" name="orderby" value="<?php echo escape($order_by); ?>">
-        <input type="hidden" name="filterbyparent" value="<?php echo escape($filter_by_parent); ?>">
-        <input type="hidden" name="filterbypermissions" value="<?php echo escape($filter_by_permissions); ?>">
-        <input name="find" type="text" role="searchbox" value="<?php echo escape($find); ?>"
-            aria-label="<?php echo escape($lang['property-search_filter']); ?>">
-        <input name="save" type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+        <?php
+        render_dropdown_question(
+            $lang['action-title_filter_by_parent_group'],
+            'filterbyparent',
+            ['' => $lang['all']] + $parents,
+            $filter_by_parent,
+            'onchange="this.form.requestSubmit();"'
+        );
+        ?>
+        <div class="Question">
+            <label for="filterbypermissions"><?php echo escape($lang['action-title_filter_by_permissions']); ?></label>
+            <input name="filterbypermissions" id="filterbypermissions" type="text"
+                title="<?php echo escape($lang['fieldhelp-permissions_filter']); ?>"
+                value="<?php echo escape($filter_by_permissions); ?>">
+        </div>
+        <div class="admin-header-search">
+            <input name="find" type="text" role="searchbox" value="<?php echo escape($find); ?>"
+                aria-label="<?php echo escape($lang['property-search_filter']); ?>">
+            <input name="save" type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+            <?php if ($find !== '' || $filter_by_permissions !== '' || $filter_by_parent !== '') { ?>
+                <a href="<?php echo escape(generateURL($url, ['orderby' => $order_by])); ?>"
+                    onclick="return CentralSpaceLoad(this, false);"><?php echo escape($lang['clearall']); ?></a>
+            <?php } ?>
+        </div>
     </form>
     <?php
 }, $lang['page-subtitle_user_group_management']);
 ?>
 <div class="main-content BasicsBox">
-    
+    <?php if ($totalpages > 1) { ?>
+        <div class="TopInpageNav">
+            <?php pager(false); ?>
+        </div>
+    <?php } ?>
     <?php if ($groups === []) { ?>
         <p><?php echo escape($lang['no_results_found']); ?></p>
     <?php } else { ?>
-    <div class="TopInpageNav">
-        <div class="TopInpageNavLeft">
-            <div class="InpageNavLeftBlock">&nbsp;</div>        
-        </div>
-        <?php pager(false); ?>
-        <div class="clearerleft"></div>             
-    </div>
-    
     <div class="Listview">
         <table class="ListviewStyle">
             <tr class="ListviewTitleStyle">
@@ -175,14 +199,7 @@ render_admin_page_header($lang["page-title_user_group_management"], $links_trail
             </tr>
 
             <?php
-            $url_params = array(
-                "offset" => $offset ?? '',
-                "orderby" => $order_by ?? '',
-                "filterbyparent" => $filter_by_parent ?? '',
-                "find" => $find ?? '',
-                "filterbypermissions" => $filter_by_permissions ?? ''
-            );
-
+            $url_params['offset'] = $offset;
             for ($n = $offset; (($n < count($groups)) && ($n < ($offset + $per_page))); $n++) {
                 $edit_url = generateURL($baseurl_short . "pages/admin/admin_group_management_edit.php", array_merge(["ref" => $groups[$n]["ref"]], $url_params));
                 $users_url = generateURL($baseurl_short . "pages/team/team_user.php", ["group" => $groups[$n]["ref"], "backlink" => generateURL($baseurl_short . "pages/admin/admin_group_management.php", $url_params)]);
@@ -237,96 +254,26 @@ render_admin_page_header($lang["page-title_user_group_management"], $links_trail
             ?>
         </table>
     </div>
-
-    <div class="BottomInpageNav">
-        <?php
-        $url = "admin_group_management.php";
-        $url_params = array("find" => $find,"orderby" => $order_by);
-        pager(false);
-        ?>
-    </div>
     <?php } ?>
-</div><!-- end of BasicsBox -->
-
-<div class="main-content BasicsBox">
-    <form method="post" action="<?php echo $baseurl_short?>pages/admin/admin_group_management.php" onSubmit="return CentralSpacePost(this,false);">
-        <?php generateFormToken("admin_group_management_find"); ?>
-        <input type="hidden" name="orderby" value="<?php echo $order_by; ?>">
-
-        <input type="hidden" name="find" value="<?php echo escape($find); ?>">
-        <div class="Question">
-            <label for="filterbyparent"><?php echo escape($lang['action-title_filter_by_parent_group']); ?></label>
-            <div class="tickset">
-                <select name="filterbyparent" class="medwidth" onchange="this.form.submit();">
-                    <option value="">
-                        <?php if ($filter_by_parent != "") {
-                            echo escape($lang["removethisfilter"]);
-                        } ?>
-                    </option>
-
-                    <?php
-                    $groups = ps_query("
-                        SELECT 	distinct 	
-                            parentusergroup.ref AS ref,
-                            parentusergroup.name AS name
-                        FROM 
-                            usergroup 
-                        LEFT OUTER JOIN usergroup parentusergroup
-                        ON 			
-                            usergroup.parent=parentusergroup.ref		
-                        WHERE parentusergroup.ref IS NOT null
-                        ORDER BY usergroup.name");
-
-                    foreach ($groups as $group) { ?>
-                        <option
-                            <?php if ($filter_by_parent != "" && $filter_by_parent == $group['ref']) { ?>
-                                selected="true"
-                            <?php } ?>
-                            value="<?php echo $group['ref']; ?>">
-                            <?php echo $group['name']; ?>
-                        </option>
-                        <?php
-                    } ?>
-                </select>
-            </div>
-            <div class="clearerleft"></div>
+    <?php if ($totalpages > 1) { ?>
+        <div class="BottomInpageNav">
+            <?php pager(false); ?>
         </div>
+    <?php } ?>
 
-        <div class="Question">
-            <label for="filterbypermissions"><?php echo escape($lang["action-title_filter_by_permissions"]); ?></label>
-            <input name="filterbypermissions" type="text" class="medwidth" value="<?php echo escape($filter_by_permissions); ?>">
-            <input name="save" type="submit" value="<?php echo escape($lang["action-title_apply"]); ?>">
-            <div class="clearerleft"></div>
-        </div>
-
-        <div class="FormHelp">
-            <div class="FormHelpInner"><?php echo escape($lang["fieldhelp-permissions_filter"]); ?></div>
-        </div>
-
-        <?php if ($find != "" || $filter_by_permissions != "" || $filter_by_parent != "") { ?>
-            <div class="QuestionSubmit">
-                <input
-                    name="buttonsave"
-                    type="submit"
-                    onclick="CentralSpaceLoad('admin_group_management.php?orderby=<?php echo $order_by; ?>',false);"
-                    value="<?php echo escape($lang["clearall"]); ?>"
-                >
-            </div>
-        <?php } ?>
-    </form>
-</div>
-
-<div class="main-content BasicsBox">
-    <form method="post" action="<?php echo $baseurl_short; ?>pages/admin/admin_group_management_edit.php" onSubmit="return CentralSpacePost(this,false);">
+    <form method="post" action="<?php echo escape($baseurl_short); ?>pages/admin/admin_group_management_edit.php"
+        onsubmit="return CentralSpacePost(this, false);">
         <?php generateFormToken("admin_group_management"); ?>
         <div class="Question">
-            <label for="name"><?php echo escape($lang['action-title_create_user_group_called']); ?></label>         
+            <label for="newusergroupname">
+                <?php echo escape($lang['action-title_create_user_group_called']); ?>
+            </label>
             <div class="tickset">
                 <div class="Inline">
-                    <input name="newusergroupname" type="text" value="" class="shrtwidth">  
+                    <input name="newusergroupname" id="newusergroupname" type="text" class="shrtwidth" required>
                 </div>
                 <div class="Inline">
-                    <input name="Submit" type="submit" value="<?php echo escape($lang["create"]); ?>" onclick="return (this.form.elements[0].value!='');">
+                    <input name="Submit" type="submit" value="<?php echo escape($lang["create"]); ?>">
                 </div>
             </div>          
             <div class="clearerleft"></div>     

@@ -135,8 +135,58 @@ function get_vimeo_user($client_id, $client_secret, $access_token, array &$vimeo
     }
 
 
-function vimeo_upload($client_id, $client_secret, $access_token, $ref, $file_path, $rs_vimeo_link_field, &$new_video_id, &$error)
-    {
+/**
+ * Return the published URL independently of permission to store it in metadata.
+ *
+ * @param int $ref Resource ID.
+ * @param int $field Optional destination field, or zero.
+ * @param string $url Link returned by Vimeo.
+ * @return string Published URL for confirmation.
+ */
+function vimeo_record_publication(int $ref, int $field, string $url): string
+{
+    if ($field > 0 && get_edit_access($ref) && metadata_field_edit_access($field)) {
+        update_field($ref, $field, $url);
+    }
+    return $url;
+}
+
+/**
+ * Render the publication result, including a warning if video details failed to save.
+ *
+ * @param int $ref Resource reference.
+ * @param string $url Published Vimeo URL.
+ * @param bool $published Whether this request uploaded the video.
+ * @param bool $details_updated Whether Vimeo accepted the title and description.
+ * @return string Safe HTML confirmation, or an empty string for an invalid URL.
+ */
+function vimeo_publication_message(int $ref, string $url, bool $published, bool $details_updated): string
+{
+    global $lang;
+
+    if ($url === '' || !is_safe_url($url)) {
+        return '';
+    }
+    $link = '<a href="' . escape($url) . '" target="_blank" rel="noopener">' . escape($url) . '</a>';
+    $message = $published
+        ? ($details_updated
+            ? $lang['vimeo_publish_resource_published']
+            : $lang['vimeo_publish_details_not_updated'])
+        : $lang['vimeo_publish_resource_already_published'];
+    return str_replace(['[ref]', '[vimeo_url]'], [$ref, $link], $message);
+}
+
+function vimeo_upload(
+    $client_id,
+    $client_secret,
+    $access_token,
+    $ref,
+    $file_path,
+    $rs_vimeo_link_field,
+    &$new_video_id,
+    &$error,
+    &$published_url = null
+) {
     $vimeo_lib = new Vimeo($client_id, $client_secret, $access_token);
     try
         {
@@ -151,8 +201,7 @@ function vimeo_upload($client_id, $client_secret, $access_token, $ref, $file_pat
             {
             // example URI: "/videos/154836329"
             $new_video_id = substr($video_data['body']['uri'], 8);
-            update_field($ref, $rs_vimeo_link_field, $video_data['body']['link']);
-
+            $published_url = vimeo_record_publication($ref, (int) $rs_vimeo_link_field, $video_data['body']['link']);
             return true;
             }
         }

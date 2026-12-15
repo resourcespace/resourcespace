@@ -128,19 +128,30 @@ function api_search_get_previews($search, $restypes = "", $order_by = "relevance
 
 function api_get_resource_field_data($resource)
 {
-    # Get all field data for a resource
-    $results = get_resource_field_data($resource);
-    if (is_array($results)) {
-        $resultcount = count($results);
-            {
-        for ($n = 0; $n < $resultcount; $n++) {
-            // Remove node_values array as not required for the API
-            unset($results[$n]['nodes_values']);
-            $results[$n] = array_map("i18n_get_translated", $results[$n]);
-        }
-            }
+    if (!is_valid_api_resource_ref($resource)) {
+        return false;
     }
-    return $results;
+
+    $resource = (int) $resource;
+    $access = get_resource_access($resource);
+    if (!in_array($access, [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)) {
+        return false;
+    }
+
+    $results = get_resource_field_data($resource);
+    if (!is_array($results)) {
+        return false;
+    }
+
+    $fields = [];
+    foreach ($results as $field) {
+        if ($access === RESOURCE_ACCESS_RESTRICTED && $field['hide_when_restricted']) {
+            continue;
+        }
+        unset($field['nodes_values']);
+        $fields[] = array_map('i18n_get_translated', $field);
+    }
+    return $fields;
 }
 
 function api_create_resource($resource_type, $archive = 999, $url = "", $no_exif = false, $revert = false, $autorotate = false, $metadata = "")
@@ -179,7 +190,7 @@ function api_create_resource($resource_type, $archive = 999, $url = "", $no_exif
     if ($url != "") {
         // Generate unique hash to use so that other uploads with the same name won't conflict
         $upload_key = uniqid($ref . "_");
-        $tmp_dld_fpath = temp_local_download_remote_file($url, $upload_key);
+        $tmp_dld_fpath = api_download_remote_file($url, $upload_key);
         if ($tmp_dld_fpath === false) {
             return "FAILED: Resource #{$ref} was created, but the file was not uploaded. Enable debug log and try again to identify why uploading it failed.";
         }
@@ -283,7 +294,15 @@ function api_copy_resource($from, $resource_type = -1)
     }
 
     global $lang;
-    return copy_resource($from, $resource_type, $lang["createdfromapi"]);
+    if (
+        !is_valid_api_resource_ref($from)
+        || (!is_int($resource_type) && !is_string($resource_type))
+        || !is_int_loose($resource_type)
+    ) {
+        return false;
+    }
+
+    return copy_resource_for_user((int) $from, (int) $resource_type, $lang['createdfromapi']);
 }
 
 function api_get_resource_log($resource, $fetchrows = -1)
@@ -296,6 +315,20 @@ function api_update_resource_type($resource, $type)
     $assert_post = assert_post_request(defined('API_AUTHMODE_NATIVE'));
     if (!empty($assert_post)) {
         return $assert_post;
+    }
+
+    if (
+        !is_valid_api_resource_ref($resource)
+        || (!is_int($type) && !is_string($type))
+        || !is_positive_int_loose($type)
+    ) {
+        return false;
+    }
+
+    $resource = (int) $resource;
+    $type = (int) $type;
+    if (!get_edit_access($resource) || !acl_can_edit_resource_of_type($type) || !get_resource_types($type, false)) {
+        return false;
     }
 
     return update_resource_type($resource, $type);
@@ -433,11 +466,24 @@ function api_add_alternative_file($resource, $name, $description = '', $file_nam
         return $assert_post;
     }
 
-    if (0 < $resource && (!(get_edit_access($resource) || checkperm('A')))) {
+    if (!is_valid_api_resource_ref($resource) || !resource_alternative_write_allowed((int) $resource)) {
         return false;
     }
 
     if ($file_extension != '' && is_banned_extension($file_extension)) {
+        return false;
+    }
+
+    if (
+        !is_string($file_name)
+        || ($file_name !== '' && (
+            $file_name === '.'
+            || $file_name === '..'
+            || str_contains($file_name, '/')
+            || str_contains($file_name, '\\')
+            || !is_safe_basename($file_name)
+        ))
+    ) {
         return false;
     }
 
@@ -452,7 +498,7 @@ function api_add_alternative_file($resource, $name, $description = '', $file_nam
     if (api_validate_upload_url($file)) {
         // Path is a url
         $upload_key = uniqid($resource . "_");
-        $file = temp_local_download_remote_file($file, $upload_key);
+        $file = api_download_remote_file($file, $upload_key);
         $deletesourcefile = true;
     } elseif (is_valid_upload_path($file, $valid_upload_paths)) {
         // Path is a file
@@ -499,22 +545,14 @@ function api_delete_access_keys($access_keys, $resources, $collections)
         return $assert_post;
     }
 
-    // Incoming parameters are csv strings; "-" entries denote a null resource or collection
-    // The number of entries in each parameter is always the same
-    $access_key_array = explode(",", $access_keys);
-    $resource_array = explode(",", $resources);
-    $collection_array = explode(",", $collections);
-
-    for ($i = 0; $i < count($access_key_array); $i++) {
-        if ($collection_array[$i] != "-") {
-            debug("ACCESSKEY DELETING COL=" . $collection_array[$i] . " KEY=" . $access_key_array[$i]);
-            delete_collection_access_key($collection_array[$i], $access_key_array[$i]);
-        } else {
-            debug("ACCESSKEY DELETING RES=" . $resource_array[$i] . " KEY=" . $access_key_array[$i]);
-            delete_resource_access_key($resource_array[$i], $access_key_array[$i]);
-        }
+    if (!is_string($access_keys) || !is_scalar($resources) || !is_scalar($collections)) {
+        return false;
     }
-    return true;
+    return revoke_external_shares(
+        explode(',', $access_keys),
+        explode(',', (string) $resources),
+        explode(',', (string) $collections)
+    );
 }
 
 function api_delete_alternative_file($resource, $ref)
@@ -524,7 +562,7 @@ function api_delete_alternative_file($resource, $ref)
         return $assert_post;
     }
 
-    if (0 < $resource && (!(get_edit_access($resource) || checkperm('A')))) {
+    if (!is_valid_api_resource_ref($resource) || !resource_alternative_write_allowed((int) $resource)) {
         return false;
     }
     return delete_alternative_file($resource, $ref);
@@ -535,6 +573,10 @@ function api_upload_file($ref, $no_exif = false, $revert = false, $autorotate = 
     $assert_post = assert_post_request(defined('API_AUTHMODE_NATIVE'));
     if (!empty($assert_post)) {
         return $assert_post;
+    }
+
+    if (!api_can_replace_original($ref)) {
+        return false;
     }
 
     $no_exif    = filter_var($no_exif, FILTER_VALIDATE_BOOLEAN);
@@ -568,6 +610,10 @@ function api_upload_file_by_url($ref, $no_exif = false, $revert = false, $autoro
         return $assert_post;
     }
 
+    if (!api_can_replace_original($ref)) {
+        return false;
+    }
+
     $no_exif    = filter_var($no_exif, FILTER_VALIDATE_BOOLEAN);
     $revert     = filter_var($revert, FILTER_VALIDATE_BOOLEAN);
     $autorotate = filter_var($autorotate, FILTER_VALIDATE_BOOLEAN);
@@ -584,7 +630,7 @@ function api_upload_file_by_url($ref, $no_exif = false, $revert = false, $autoro
 
     // Generate unique hash to use so that other uploads with the same name won't conflict
     $upload_key = uniqid((int)$ref . "_");
-    $tmp_dld_fpath = temp_local_download_remote_file($url, $upload_key);
+    $tmp_dld_fpath = api_download_remote_file($url, $upload_key);
 
     if ($tmp_dld_fpath === false) {
         return "FAILED: The file for resource #{$ref} was not uploaded. Enable debug log and try again to identify why uploading it failed.";
@@ -788,19 +834,36 @@ function api_set_node($ref, $resource_type_field, $name, $parent = '', $order_by
 
     global $FIXED_LIST_FIELD_TYPES;
 
-    $fieldinfo = get_resource_type_field($resource_type_field);
-    if (
-        !in_array($fieldinfo['type'], $FIXED_LIST_FIELD_TYPES)
-        ||
-        !(checkperm('a') || checkperm('k') || ($fieldinfo['type'] == FIELD_TYPE_DYNAMIC_KEYWORDS_LIST && !checkperm('bdk' . $resource_type_field)))
-    ) {
-        // API user doesn't have permission to add new nodes
+    if (!is_positive_int_loose($resource_type_field)) {
         return false;
     }
-    if (strtoupper($ref) == 'NULL') {
+    $fieldinfo = get_resource_type_field((int) $resource_type_field);
+    if (!$fieldinfo) {
+        return false;
+    }
+    $can_manage_options = checkperm('a') || checkperm('k');
+    if (
+        !in_array($fieldinfo['type'], $FIXED_LIST_FIELD_TYPES)
+        || (!$can_manage_options && !can_create_dynamic_keyword_node($resource_type_field))
+    ) {
+        return false;
+    }
+    if (is_string($ref) && (trim($ref) === '' || strtoupper($ref) === 'NULL')) {
         $ref = null;
     }
-    if (strtoupper($parent) == 'NULL') {
+    if ($ref !== null) {
+        if (!is_positive_int_loose($ref)) {
+            return false;
+        }
+        $current_node = [];
+        if (
+            !get_node((int) $ref, $current_node)
+            || (!$can_manage_options && (int) $current_node['resource_type_field'] !== (int) $resource_type_field)
+        ) {
+            return false;
+        }
+    }
+    if (is_string($parent) && strtoupper($parent) === 'NULL') {
         $parent = null;
     }
     return set_node($ref, $resource_type_field, $name, $parent, $order_by);
@@ -870,25 +933,14 @@ function api_resource_log_last_rows($minref = 0, $days = 7, $maxrecords = 0, str
 function api_get_resource_all_image_sizes($resource)
 {
     $sizes = get_resource_all_image_sizes($resource);
-    if ($GLOBALS["hide_real_filepath"]) {
-        // Add a temporary key so the file can be accessed unauthenticated
-        for ($n = 0; $n < count($sizes); $n++) {
-            if ($sizes[$n]['size_code'] == 'original') {
-                $size_id = '';
-            } else {
-                $size_id = $sizes[$n]['size_code'];
-            }
-
-            $accesskey = generate_temp_download_key($GLOBALS["userref"], $resource, $size_id);
-            if ($accesskey !== "") {
-                $sizes[$n]["url"] .= "&access_key={$accesskey}";
-            }
+    foreach ($sizes as $index => $size) {
+        $size_id = $size['size_code'] === 'original' ? '' : $size['size_code'];
+        $access_key = generate_temp_download_key($GLOBALS['userref'], $resource, $size_id);
+        if ($access_key !== '') {
+            $sizes[$index]['url'] .= '&access_key=' . rawurlencode($access_key);
         }
+        unset($sizes[$index]['path']);
     }
-    // Remove the path elements
-    array_walk($sizes, function (&$size) {
-        unset($size["path"]);
-    });
     return $sizes;
 }
 
@@ -917,9 +969,12 @@ function api_replace_resource_file($ref, $file_location, $no_exif = false, $auto
         "Message" => "Resource not replaced. Refer to ResourceSpace system administrator",
     ];
 
+    if (!api_can_replace_original($ref)) {
+        return $generic_err_msg;
+    }
     $file_location_parts = pathinfo($file_location);
 
-    if (is_valid_upload_path($file_location_parts["dirname"], $valid_upload_paths)) {
+    if (is_valid_upload_path($file_location, $valid_upload_paths)) {
         if (is_banned_extension(pathinfo($file_location_parts["basename"], PATHINFO_EXTENSION))) {
             return array("Status" => "FAILED","Message" => "The file for resource {$ref} was not replaced. File {$file_location} is invalid.");
         }
@@ -928,7 +983,7 @@ function api_replace_resource_file($ref, $file_location, $no_exif = false, $auto
             return ajax_response_fail(ajax_build_message($GLOBALS['lang']['disk_size_no_upload_explain']));
         }
         $upload_key = uniqid((int) $ref . "_");
-        $tmp_file_location = temp_local_download_remote_file($file_location, $upload_key);
+        $tmp_file_location = api_download_remote_file($file_location, $upload_key);
         if ($tmp_file_location === false) {
             return ["Status" => "FAILED", "Message" => "The file for resource {$ref} was not replaced. The file could not be retrieved from {$file_location}"];
         }
@@ -989,14 +1044,26 @@ function api_replace_resource_file($ref, $file_location, $no_exif = false, $auto
 */
 function api_get_data_by_field($ref, $field)
 {
-    // Security: Check resource access, if not accessible to user, return FALSE.
+    if (!is_valid_api_resource_ref($ref) || !is_positive_int_loose($field)) {
+        return false;
+    }
+
     $access = get_resource_access($ref);
-    if ($access == 2 || $access == RESOURCE_ACCESS_INVALID_REQUEST) {
+    if (!in_array($access, [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)) {
+        return false;
+    }
+
+    $field_data = get_resource_type_field((int) $field);
+    if (
+        $field_data === false
+        || ($access === RESOURCE_ACCESS_RESTRICTED && $field_data['hide_when_restricted'])
+        || !metadata_field_view_access((int) $field)
+    ) {
         return false;
     }
 
     // Get the data for a specific field for a specific resource.
-    $results = metadata_field_view_access($field) ? get_data_by_field($ref, $field) : false;
+    $results = get_data_by_field($ref, $field);
 
     if (is_array($results)) {
         $results_count = count($results);
@@ -1389,7 +1456,11 @@ function api_upload_multipart(int $ref, bool $no_exif, bool $revert, bool $previ
     // Set the userfile so upload_file can carry out the rest of the work as usual
     $_FILES['userfile'] = $_FILES['file'];
 
-    if (!get_edit_access($ref)) {
+    if (
+        ($previewonly || $alternative > 0)
+            ? !get_edit_access($ref)
+            : !api_can_replace_original($ref)
+    ) {
         return ajax_response_fail(ajax_build_message($GLOBALS['lang']['error-permissiondenied']));
     }
 
@@ -1656,7 +1727,10 @@ function api_new_user($username, $usergroup = 0): array
         return $assert_post;
     }
 
-    if (!checkPermission_manage_users() || !can_set_admin_usergroup($usergroup)) {
+    if (
+        !checkPermission_manage_users()
+        || (!in_array($usergroup, [0, '0'], true) && !can_assign_usergroup($usergroup))
+    ) {
         http_response_code(403);
         return ajax_response_fail(ajax_build_message($GLOBALS['lang']['error-permissiondenied']));
     }

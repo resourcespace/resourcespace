@@ -3930,3 +3930,8 @@ $lang['featured-hierarchy-empty'] = 'ไม่มีคอลเลกชัน�
 $lang['featured-hierarchy-error'] = 'ไม่สามารถอัปเดตลำดับชั้นของคอลเลกชันได้ กรุณาลองใหม่อีกครั้ง';
 
 $lang['featured-hierarchy-expand'] = 'ขยายทั้งหมด';
+
+$lang['collection-bar-load-error'] = 'ไม่สามารถโหลดแถบคอลเลกชันได้';
+$lang['systemconfig_case_insensitive_username'] = 'ปฏิบัติต่อชื่อผู้ใช้โดยไม่สนใจตัวพิมพ์ใหญ่หรือตัวพิมพ์เล็กในขณะเข้าสู่ระบบ';
+$lang['systemconfig_login_autocomplete'] = 'อนุญาตการเติมข้อความอัตโนมัติในแบบฟอร์มเข้าสู่ระบบ';
+$lang['systemconfig_login_autocomplete_help'] = 'เบราว์เซอร์และตัวจัดการรหัสผ่านอาจไม่สนใจการตั้งค่านี้';

@@ -20,6 +20,14 @@ global $filename_field, $offline_job_prefixes;
 $jobsuccess = false;
 $job_cmd_ok = false;
 
+// A queued job can outlive the original user's permissions and cached resource state.
+$source_ref = (int) ($job_data['resource'] ?? 0);
+unset($GLOBALS['resource_access_cache'][$source_ref], $GLOBALS['get_resource_data_cache'][$source_ref]);
+if (!resource_original_processing_allowed($source_ref) || !resource_alternative_write_allowed($source_ref)) {
+    job_queue_update($jobref, $job_data, STATUS_ERROR);
+    return;
+}
+
 
 $resource = get_resource_data($job_data["resource"]);
 $origfilename = get_data_by_field($job_data["resource"], $filename_field);

@@ -4016,3 +4016,8 @@ $lang['featured-hierarchy-empty'] = 'Δεν υπάρχουν επιλεγμέν�
 $lang['featured-hierarchy-error'] = 'Η ιεραρχία συλλογής δεν μπόρεσε να ενημερωθεί. Παρακαλώ δοκιμάστε ξανά.';
 
 $lang['featured-hierarchy-expand'] = 'Ανάπτυξη όλων';
+
+$lang['collection-bar-load-error'] = 'Δεν ήταν δυνατή η φόρτωση της γραμμής συλλογής.';
+$lang['systemconfig_case_insensitive_username'] = 'Αντιμετώπιση των ονομάτων χρήστη ως μη ευαίσθητων σε πεζά-κεφαλαία κατά τη σύνδεση';
+$lang['systemconfig_login_autocomplete'] = 'Επιτρέψτε την αυτόματη συμπλήρωση στη φόρμα σύνδεσης';
+$lang['systemconfig_login_autocomplete_help'] = 'Οι περιηγητές και οι διαχειριστές κωδικών ενδέχεται να αγνοήσουν αυτήν την προτίμηση.';

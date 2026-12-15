@@ -654,6 +654,81 @@ function collection_remove_resources($collection, $resources = '', $removeall = 
 }
 
 /**
+ * Check whether a selection overlaps the current collection, for the remove-selected action.
+ * The caller supplies the current user's collections. Membership does not grant resource access.
+ *
+ * @param int $selection Selection reference.
+ * @param int $current Current collection reference.
+ * @return bool Whether at least one existing resource belongs to both.
+ */
+function selection_overlaps_collection(int $selection, int $current): bool
+{
+    if ($current === -(int) $GLOBALS['userref'] || get_hook_functions('replace_get_collection_resources') !== []) {
+        // Preserve review cleanup and plugin-defined membership.
+        $members = get_collection_resources($current);
+        $selected = array_column(get_collection_resources_with_data($selection), 'ref');
+        return is_array($members) && array_intersect($members, $selected) !== [];
+    }
+
+    return (bool) ps_value(
+        'SELECT 1 AS value FROM collection_resource selected
+           JOIN collection_resource current_cr ON current_cr.resource = selected.resource
+           JOIN resource r ON r.ref = selected.resource
+          WHERE selected.collection = ? AND current_cr.collection = ? LIMIT 1',
+        ['i', $selection, 'i', $current],
+        0
+    );
+}
+
+/**
+ * Check edit-button visibility for the visible selection, including per-resource plugin grants.
+ *
+ * @param int $collection Selection collection.
+ * @param string $restypes Resource type filter.
+ * @param string $archive Workflow filter.
+ * @return bool True when the selection has visible members and all are editable.
+ */
+function selection_allows_edit(int $collection, string $restypes, string $archive): bool
+{
+    $search = '!collection' . $collection;
+    $check_grants = get_hook_functions('customediteaccess') !== []
+        || get_hook_functions('alternativeresults') !== []
+        || get_hook_functions('modifyfetchrows') !== [];
+    $fetch = $check_grants ? -1 : [0, 0];
+    $editable = do_search(
+        $search,
+        $restypes,
+        'resourceid',
+        $archive,
+        $fetch,
+        stats_logging: false,
+        return_refs_only: true,
+        editable_only: true
+    );
+    $all = do_search(
+        $search,
+        $restypes,
+        'resourceid',
+        $archive,
+        $fetch,
+        stats_logging: false,
+        return_refs_only: true
+    );
+    if (!$check_grants) {
+        return ($all['total'] ?? 0) > 0 && ($editable['total'] ?? 0) === $all['total'];
+    }
+
+    $refs = is_array($all) ? array_column($all, 'ref') : [];
+    $editable_refs = is_array($editable) ? array_column($editable, 'ref') : [];
+    foreach (array_diff($refs, $editable_refs) as $ref) {
+        if (!hook('customediteaccess', '', [$ref])) {
+            return false;
+        }
+    }
+    return $refs !== [];
+}
+
+/**
  * Reconcile visible selection members with search matches and reuse them to determine emptiness.
  * Hidden members are retained, as with the collection search previously used by the search page.
  * Removal goes through the collection helpers to preserve authorisation, logging and hooks.
@@ -2627,19 +2702,24 @@ function add_saved_search_items(
         }
     }
 
-    if (is_array($results["data"])) {
-        $n = 0;
-        foreach ($results["data"] as $result) {
-            $resource = $result["ref"];
-            if (!isset($resourcesnotadded[$resource]) && !in_array($result["resource_type"], $collection_block_restypes) && !isset($blockedshares[$resource])) {
-                ps_query("DELETE FROM collection_resource WHERE resource=? AND collection=?", array("i",$resource,"i",$collection));
-                ps_query("INSERT INTO collection_resource(resource,collection,sortorder) VALUES (?,?,?)", array("i",$resource,"i",$collection,"s",$n));
-
-                #log this
-                collection_log($collection, LOG_CODE_COLLECTION_ADDED_RESOURCE, $resource);
-                $n++;
-            }
+    // Finish all share checks before changing membership. Keep the snapshot order even
+    // when the destination itself contributed to the search.
+    $accepted = [];
+    foreach ($results['data'] as $result) {
+        $resource = $result['ref'];
+        if (
+            !isset($resourcesnotadded[$resource])
+            && !in_array($result['resource_type'], $collection_block_restypes)
+            && !isset($blockedshares[$resource])
+        ) {
+            $accepted[] = (int) $resource;
         }
+    }
+    unset($results);
+    $position = 0;
+    foreach (array_chunk($accepted, SYSTEM_DATABASE_IDS_CHUNK_SIZE) as $batch) {
+        replace_collection_search_members((int) $collection, $batch, $position);
+        $position += count($batch);
     }
 
     // Clear theme image cache
@@ -2668,6 +2748,54 @@ function add_saved_search_items(
 }
 
 /**
+ * Replace one batch of accepted search hits and log every addition in search order.
+ * Repeated refs keep their last position, including across batch boundaries.
+ *
+ * @param int $collection Destination collection.
+ * @param list<int> $batch Non-empty batch of accepted resource refs.
+ * @param int $position Starting sort position.
+ * @return void
+ * @throws RuntimeException If the batch transaction cannot be started or committed.
+ */
+function replace_collection_search_members(int $collection, array $batch, int $position): void
+{
+    $positions = [];
+    foreach ($batch as $ref) {
+        $positions[$ref] = $position++;
+    }
+    $params = [];
+    foreach ($positions as $ref => $sortorder) {
+        array_push($params, 'i', $ref, 'i', $collection, 'i', $sortorder);
+    }
+
+    $own_transaction = !isset($GLOBALS['sql_transaction_in_progress']);
+    if ($own_transaction && !db_begin_transaction(__FUNCTION__, true)) {
+        throw new RuntimeException('Could not start collection membership update');
+    }
+    try {
+        ps_query(
+            'DELETE FROM collection_resource WHERE collection = ? AND resource IN ('
+                . ps_param_insert(count($positions)) . ')',
+            ['i', $collection, ...ps_param_fill(array_keys($positions), 'i')]
+        );
+        ps_query(
+            'INSERT INTO collection_resource (resource, collection, sortorder) VALUES '
+                . implode(',', array_fill(0, count($positions), '(?, ?, ?)')),
+            $params
+        );
+        collection_log_batch($collection, LOG_CODE_COLLECTION_ADDED_RESOURCE, $batch);
+        if ($own_transaction && !db_end_transaction(__FUNCTION__, true)) {
+            throw new RuntimeException('Could not commit collection membership update');
+        }
+    } catch (Throwable $error) {
+        if ($own_transaction) {
+            db_rollback_transaction(__FUNCTION__, true);
+        }
+        throw $error;
+    }
+}
+
+/**
  * Returns true or false, can all resources in this collection be edited by the user?
  *
  * @param  array|int  $collection     Collection IDs
@@ -2678,6 +2806,11 @@ function add_saved_search_items(
 function allow_multi_edit($collection, $collectionid = 0)
 {
     global $resource;
+
+    if (!is_array($collection)) {
+        return is_int_loose($collection) && (int) $collection !== 0
+            && get_editable_collection_resources((int) $collection) !== false;
+    }
 
     if (is_array($collection) && $collectionid == 0) {
         // Do this the hard way by checking every resource for edit access
@@ -2728,6 +2861,36 @@ function allow_multi_edit($collection, $collectionid = 0)
         # All non_editables have grant edit
         return true;
     }
+}
+
+/**
+ * Return the actual members of a readable collection only when every member is editable.
+ *
+ * @param int $collection Collection reference.
+ * @return array<int>|false Member references, or false when access is denied.
+ */
+function get_editable_collection_resources(int $collection): array|false
+{
+    if (!collection_readable($collection)) {
+        return false;
+    }
+    $members = get_collection_resources($collection);
+    if (!is_array($members)) {
+        return false;
+    }
+    foreach (array_chunk($members, SYSTEM_DATABASE_IDS_CHUNK_SIZE) as $chunk) {
+        $data = get_resource_data_batch($chunk);
+        foreach ($chunk as $ref) {
+            if (!isset($data[$ref])) {
+                return false;
+            }
+            $resource_data = $data[$ref];
+            if (!get_edit_access($ref, (int) $resource_data['archive'], $resource_data)) {
+                return false;
+            }
+        }
+    }
+    return $members;
 }
 
 /**
@@ -3540,17 +3703,38 @@ function delete_collection_access_key($collection, $access_key)
  */
 function collection_log($collection, $type, $resource, $notes = "")
 {
-    global $userref;
-
     if (!is_numeric($collection)) {
         return false;
     }
+    collection_log_batch((int) $collection, $type, [$resource], (string) $notes);
+}
 
-    $user = ($userref ?: null);
-    $resource = ($resource ?: null);
+/**
+ * Write one audit row per resource for the same collection event.
+ *
+ * @param int $collection Collection ref.
+ * @param string $type Log code.
+ * @param array $resources Resource references in event order, including null for collection events.
+ * @param string $notes Shared audit notes.
+ * @return void
+ */
+function collection_log_batch(int $collection, string $type, array $resources, string $notes = ''): void
+{
+    global $userref;
+
     $notes = mb_strcut($notes, 0, 255);
-
-    ps_query("INSERT INTO collection_log (date, user, collection, type, resource, notes) VALUES (now(), ?, ?, ?, ?, ?)", array("i",$user,"i",$collection,"s",$type,"i",$resource,"s",$notes));
+    $user = $userref ?: null;
+    foreach (array_chunk($resources, SYSTEM_DATABASE_IDS_CHUNK_SIZE) as $batch) {
+        $params = [];
+        foreach ($batch as $resource) {
+            array_push($params, 'i', $user, 'i', $collection, 's', $type, 'i', $resource ?: null, 's', $notes);
+        }
+        ps_query(
+            'INSERT INTO collection_log (date, user, collection, type, resource, notes) VALUES '
+                . implode(',', array_fill(0, count($batch), '(NOW(), ?, ?, ?, ?, ?)')),
+            $params
+        );
+    }
 }
 
 /**
@@ -3995,11 +4179,13 @@ function compile_collection_actions(array $collection_data, $top_actions, $resou
             $result = get_collection_resources_with_data($collection_data['ref']);
         }
 
-        if (('' == $k || $internal_share_access) && is_null($list)) {
+        if (!$top_actions && ('' == $k || $internal_share_access) && is_null($list)) {
             $list = get_user_collections($userref);
         }
 
-        $count_result = count($result);
+        $count_result = $is_selection_collection && $top_actions && isset($collection_data['c'])
+            ? $collection_data['c']
+            : count($result);
     }
 
     if (isset($search) && substr($search, 0, 11) == '!collection' && ($k == '' || $internal_share_access)) {
@@ -4123,7 +4309,7 @@ function compile_collection_actions(array $collection_data, $top_actions, $resou
 
      // Remove all resources from collection
     if (!checkperm("b") && 0 < $count_result && ($k == "" || $internal_share_access) && isset($emptycollection) && !$system_read_only && collection_writeable($collection_data['ref'])) {
-        $data_attribute['url'] = generateURL($baseurl_short . "pages/collections.php", $urlparams, array("emptycollection" => $collection_data['ref'],"removeall" => "true","ajax" => "true","submitted" => "removeall"));
+        $data_attribute['url'] = generateURL($baseurl_short . 'pages/collections.php', $urlparams);
         $options[$o]['value']     = 'empty_collection';
         $options[$o]['label']     = $lang['emptycollection'];
         $options[$o]['data_attr'] = $data_attribute;
@@ -4249,7 +4435,9 @@ function compile_collection_actions(array $collection_data, $top_actions, $resou
         ($k === '' || $internal_share_access)
         && !$system_read_only
         && $count_result > 0
-        && get_collection_resources($collection_data['ref'], count_only: true) <= collection_sheet_resource_limit()
+        && ($is_selection_collection && $top_actions && isset($collection_data['c'])
+            ? $count_result
+            : get_collection_resources($collection_data['ref'], count_only: true)) <= collection_sheet_resource_limit()
     ) {
         $allow_sheet_edit = $allow_multi_edit || count($resource_data) !== $count_result
             || !isset($lastresource['ref']);
@@ -4546,23 +4734,30 @@ function compile_collection_actions(array $collection_data, $top_actions, $resou
 * @param string $filename
 * @param string $dupe_string
 * @param string $extension
-* @param int $dupe_increment
+* @param int|null $dupe_increment First suffix to test
+* @param array|null $index Optional filename to next suffix map for an append-only list.
 *
 * @return string Unique filename
 */
-function makeFilenameUnique($base_values, $filename, $dupe_string, $extension, $dupe_increment = null)
-{
-    // Create filename to check if exist in $base_values
-    $check_filename = $filename . ($dupe_increment ? $dupe_string . $dupe_increment : '') . '.' . $extension;
+function makeFilenameUnique(
+    $base_values,
+    $filename,
+    $dupe_string,
+    $extension,
+    $dupe_increment = null,
+    ?array &$index = null
+) {
+    $base = $filename . '.' . $extension;
+    $suffix = $dupe_increment ?? $index[$base] ?? 0;
+    do {
+        $candidate = $filename . ($suffix ? $dupe_string . $suffix : '') . '.' . $extension;
+        $suffix++;
+    } while ($index === null ? in_array($candidate, $base_values) : isset($index[$candidate]));
 
-    if (!in_array($check_filename, $base_values)) {
-        // Confirmed filename does not exist yet
-        return $check_filename;
+    if ($index !== null) {
+        $index[$base] = $suffix;
     }
-
-    // Recursive call this function with incremented value
-    // Doing $dupe_increment = null, ++$dupe_increment results in $dupe_increment = 1
-    return makeFilenameUnique($base_values, $filename, $dupe_string, $extension, ++$dupe_increment);
+    return $candidate;
 }
 
 /**
@@ -4670,7 +4865,7 @@ function collection_download_use_original_filenames_when_downloading (
 
     $fs = explode("/", $filename);
     $filename = $fs[count($fs) - 1];
-    set_unique_filename($filename, $dl_data['filenames']);
+    set_unique_filename($filename, $dl_data['filenames'], $dl_data['filename_index']);
 
     # Copy to tmp (if exiftool failed) or rename this file
     # this is for extra efficiency to reduce copying and disk usage
@@ -5134,11 +5329,15 @@ function collection_cleanup_inaccessible_resources($collection)
 */
 function relate_all_collection($collection, $checkperms = true)
 {
-    if (!is_int_loose($collection) || ($checkperms && !allow_multi_edit($collection))) {
+    if (!is_int_loose($collection)) {
         return false;
     }
-
-    $rlist = get_collection_resources($collection);
+    $rlist = $checkperms
+        ? get_editable_collection_resources((int) $collection)
+        : get_collection_resources($collection);
+    if ($rlist === false) {
+        return false;
+    }
     for ($n = 0; $n < count($rlist); $n++) {
         for ($m = 0; $m < count($rlist); $m++) {
             if (
@@ -5161,11 +5360,23 @@ function relate_all_collection($collection, $checkperms = true)
 */
 function unrelate_all_collection($collection, $checkperms = true)
 {
-    if (!is_int_loose($collection) || ($checkperms && !allow_multi_edit($collection))) {
+    if (!is_int_loose($collection)) {
         return false;
     }
-
-    ps_query('DELETE FROM resource_related WHERE `resource` IN (SELECT `resource` FROM collection_resource WHERE collection = ?) AND `related` IN (select `resource` FROM collection_resource WHERE collection = ?)', array('i', $collection, 'i', $collection));
+    $members = $checkperms
+        ? get_editable_collection_resources((int) $collection)
+        : get_collection_resources($collection);
+    if ($members === false) {
+        return false;
+    }
+    if ($members === []) {
+        return true;
+    }
+    $placeholders = ps_param_insert(count($members));
+    ps_query(
+        "DELETE FROM resource_related WHERE resource IN ({$placeholders}) AND related IN ({$placeholders})",
+        array_merge(ps_param_fill($members, 'i'), ps_param_fill($members, 'i'))
+    );
 
     return true;
 }
@@ -6499,7 +6710,10 @@ function can_share_upload_link($collection_data)
     if (!is_array($collection_data) && is_numeric($collection_data)) {
         $collection_data = get_collection($collection_data);
     }
-    return allow_upload_to_collection($collection_data) && (checkperm('a') || checkperm("exup"));
+    return is_array($collection_data)
+        && (checkperm('a') || checkperm('exup') || in_array($usergroup, $upload_link_usergroups))
+        && allow_upload_to_collection($collection_data)
+        && collection_writeable($collection_data['ref']);
 }
 
 /**
@@ -6539,6 +6753,10 @@ function create_upload_link($collection, $shareoptions)
 {
     global $upload_link_usergroups, $lang, $scramble_key, $usergroup, $userref;
     global $baseurl, $applicationname;
+
+    if (!is_positive_int_loose($collection) || !can_share_upload_link((int) $collection)) {
+        return $lang['error-permissiondenied'];
+    }
 
     $stdshareopts = array("user","usergroup","expires");
 
@@ -6659,6 +6877,31 @@ function create_upload_link($collection, $shareoptions)
 function generate_share_key($string)
 {
     return substr(md5($string . "," . time() . rand()), 0, 10);
+}
+
+/**
+ * Authenticate an upload-enabled collection share before issuing a TUS token.
+ * A normal read-only collection share does not confer upload permission.
+ *
+ * @param int|string $collection Collection reference from the request.
+ * @param string $key External collection share key.
+ * @return bool True if this is a current upload share and its normal checks pass.
+ */
+function check_upload_share_access_key_collection(int|string $collection, string $key): bool
+{
+    if (!is_positive_int_loose($collection) || $key === '') {
+        return false;
+    }
+
+    $is_upload_share = (int) ps_value(
+        'SELECT COUNT(*) AS value FROM external_access_keys
+         WHERE collection = ? AND access_key = ? AND upload = 1
+         AND (expires IS NULL OR expires > NOW())',
+        ['i', (int) $collection, 's', $key],
+        0
+    ) > 0;
+
+    return $is_upload_share && check_access_key_collection($collection, $key);
 }
 
 /**
@@ -7146,6 +7389,129 @@ function reorder_all_featured_collections_with_parent(?int $parent): array
 }
 
 /**
+ * Fetch current resource rows in batches for the download form or archive.
+ * Preserve the search order and access columns. Skip refs deleted since the search.
+ * Callers still check resource and size access before using a file.
+ *
+ * @param array $rows Search rows or ref-only job entries.
+ * @param bool $archive Apply per-resource download configuration while archiving.
+ * @return Generator<int, array> Original index to resource row.
+ */
+function collection_download_resources(array $rows, bool $archive): Generator
+{
+    $previous_type = $GLOBALS['resource_type_config_override_last'] ?? 0;
+    try {
+        for ($start = 0; $start < count($rows); $start += SYSTEM_DATABASE_IDS_CHUNK_SIZE) {
+            $batch = array_slice($rows, $start, SYSTEM_DATABASE_IDS_CHUNK_SIZE, true);
+            $current = get_resource_data_batch(array_column($batch, 'ref'));
+            foreach ($batch as $index => $row) {
+                $ref = $row['ref'];
+                if (!isset($current[$ref])) {
+                    debug("Collection download skipped missing resource #{$ref}");
+                    continue;
+                }
+
+                // Path lookups can truncate both caches during a long download.
+                truncate_cache_arrays();
+                $GLOBALS['get_resource_data_cache'][$ref] = $current[$ref];
+                $GLOBALS['get_resource_path_fpcache'][$ref] = $current[$ref]['file_path'] ?? '';
+                if (!isset($row['resource_type'])) {
+                    $row = $current[$ref];
+                }
+                if ($archive) {
+                    resource_type_config_override($row['resource_type'], false);
+                }
+                yield $index => $row;
+                unset($GLOBALS['get_resource_path_fpcache'][$ref]);
+            }
+        }
+    } finally {
+        if ($archive) {
+            resource_type_config_override($previous_type, false);
+        }
+    }
+}
+
+/**
+ * Find the available download sizes for one resource, preserving the size order and plugin checks.
+ *
+ * @param array $resource Search or job resource row.
+ * @param int $access Resource access level for the requester.
+ * @param array $sizes Candidate preview sizes for that access level.
+ * @return array Available size IDs as keys.
+ */
+function collection_download_available_sizes(array $resource, int $access, array $sizes): array
+{
+    global $ffmpeg_supported_extensions, $ffmpeg_audio_extensions, $restricted_full_download;
+
+    $available = [];
+    $ref = $resource['ref'];
+    $type = $resource['resource_type'];
+    $extension = $resource['file_extension'];
+    $path = get_resource_path($ref, true, '', false, $extension);
+    if (
+        file_exists($path)
+        && ($access === RESOURCE_ACCESS_FULL || ($access === RESOURCE_ACCESS_RESTRICTED && $restricted_full_download))
+        && resource_download_allowed($ref, '', $type, -1, true)
+    ) {
+        $available['original'] = true;
+    }
+
+    $video = in_array($extension, $ffmpeg_supported_extensions);
+    $audio = $extension === 'mp3' || in_array($extension, $ffmpeg_audio_extensions);
+    foreach ($sizes as $candidate) {
+        // Video and audio use a single derivative for all candidate sizes.
+        if ($video) {
+            $size = 'pre';
+            $file_extension = $extension;
+        } elseif ($audio) {
+            $size = '';
+            $file_extension = 'mp3';
+        } else {
+            $size = $candidate['id'];
+            $file_extension = get_extension($resource, $size);
+        }
+        $path = get_resource_path($ref, true, $size, false, $file_extension);
+        if (
+            resource_download_allowed($ref, $size, $type, -1, true)
+            && (hook('size_is_available', '', [$resource, $path, $size]) || file_exists($path))
+        ) {
+            $available[$candidate['id']] = true;
+        }
+    }
+    return $available;
+}
+
+/**
+ * Collect the size choices and data-only count displayed on the download form.
+ *
+ * @param array $rows Collection search results
+ * @param string $size Requested size or largest
+ * @return array Resource lists by size, count of data-only resources and most permissive access
+ */
+function collection_download_options(array $rows, string $size): array
+{
+    $size_options = [];
+    $available_sizes = [];
+    $data_only = 0;
+    $max_access = RESOURCE_ACCESS_CONFIDENTIAL;
+    foreach (collection_download_resources($rows, false) as $resource) {
+        $access = get_resource_access($resource);
+        $max_access = min($max_access, $access);
+        $restricted = (int) ($access >= RESOURCE_ACCESS_RESTRICTED);
+        $size_options[$restricted] ??= get_all_image_sizes($size === 'largest', (bool) $restricted);
+        $available = collection_download_available_sizes($resource, $access, $size_options[$restricted]);
+        foreach ($available as $size_id => $present) {
+            $available_sizes[$size_id][] = $resource['ref'];
+        }
+        if (in_array($resource['resource_type'], $GLOBALS['data_only_resource_types'])) {
+            $data_only++;
+        }
+    }
+    return [$available_sizes, $data_only, $max_access];
+}
+
+/**
  * Generate a collection download ZIP file and the download filename
  *
  * @param  array $dl_data   Array of collection download options passed from collection_download.php or from the offline job
@@ -7231,7 +7597,8 @@ function process_collection_download(array $dl_data): array
 
     $dl_data['includefiles'] = []; // Store array of files to include in download
     $dl_data['deletion_array'] = [];
-    $dl_data['filenames'] = []; // Set up an array to store the filenames as they are found (to analyze dupes)
+    $dl_data['filenames'] = [];
+    $dl_data['filename_index'] = [];
     $dl_data['used_resources'] = [];
     $dl_data['subbed_original_resources'] = [];
     $dl_data['available_sizes'] = [];
@@ -7252,16 +7619,13 @@ function process_collection_download(array $dl_data): array
 
     $resources_for_log_update = array();
 
-    for ($n = 0; $n < $rescount; $n++) {
-        // Set a flag to indicate whether file should be included
+    foreach (collection_download_resources($collection_resources, true) as $n => $resource_row) {
         $skipresource = false;
         $resource_added = false;
         if (!isset($collection_resources[$n]['resource_type'])) {
-            // Resource data is not present - e.g. an offline job
-            $collection_resources[$n] = get_resource_data($collection_resources[$n]["ref"]);
-            $dl_data['collection_resources'][$n] = $collection_resources[$n]; // Update so will be passed to other functions
+            $collection_resources[$n] = $resource_row;
+            $dl_data['collection_resources'][$n] = $resource_row;
         }
-        resource_type_config_override($collection_resources[$n]['resource_type'], false); # False means execute override for every resource
 
         $copy = false;
         $ref = $collection_resources[$n]['ref'];
@@ -7269,11 +7633,6 @@ function process_collection_download(array $dl_data): array
         $use_watermark = check_use_watermark();
         $subbed_original = false;
 
-        // Do not download permanently deleted resources
-        if (get_resource_data($collection_resources[$n]['ref']) === false) {
-            debug('Collection download : skipping resource ID ' . $ref . ' resource does not exist.');
-            continue;
-        }
         // Do not download resources without proper access level
         if ($access > 1) {
             debug('Collection download : skipping resource ID ' . $ref . ' user ID ' . $GLOBALS["userref"] . ' does not have access to this resource');
@@ -7288,61 +7647,9 @@ function process_collection_download(array $dl_data): array
                 && ((int) $availsize["internal"] === 0 || $size == "largest");
         });
 
-        # Check availability of original file
-        $p = get_resource_path($ref, true, "", false, $collection_resources[$n]["file_extension"]);
-        if (
-            file_exists($p) 
-            && (($access == 0) || ($access == 1 && $GLOBALS["restricted_full_download"]))
-            && resource_download_allowed($ref, '', $collection_resources[$n]['resource_type'], -1, true)
-        ) {
-            $dl_data['available_sizes']['original'][] = $ref;
-        }
-
-        // Check for the availability of each size and load it to the available_sizes array
-        foreach ($sizes as $sizeinfo) {
-            if (in_array($collection_resources[$n]['file_extension'], $GLOBALS["ffmpeg_supported_extensions"])) {
-                $size_id = $sizeinfo['id'];
-                // Video files only have a 'pre' sized derivative so flesh out the sizes array using that.
-                $p = get_resource_path($ref, true, 'pre', false, $collection_resources[$n]['file_extension']);
-                $size_id = 'pre';
-                if (
-                    resource_download_allowed($ref, $size_id, $collection_resources[$n]['resource_type'], -1, true)
-                    &&
-                    (
-                        hook('size_is_available', '', array($collection_resources[$n], $p, $size_id))
-                        || file_exists($p)
-                    )
-                ) {
-                    $dl_data['available_sizes'][$sizeinfo['id']][] = $ref;
-                }
-            } elseif (in_array($collection_resources[$n]['file_extension'], array_merge($GLOBALS["ffmpeg_audio_extensions"], ['mp3']))) {
-                // Audio files are ported to mp3 and do not have different preview sizes
-                $p = get_resource_path($ref, true, '', false, 'mp3');
-                if (
-                    resource_download_allowed($ref, '', $collection_resources[$n]['resource_type'], -1, true)
-                    &&
-                    (
-                        hook('size_is_available', '', array($collection_resources[$n], $p, ''))
-                        || file_exists($p)
-                    )
-                ) {
-                        $dl_data['available_sizes'][$sizeinfo['id']][] = $ref;
-                }
-            } else {
-                $size_id = $sizeinfo['id'];
-                $size_extension = get_extension($collection_resources[$n], $size_id);
-                $p = get_resource_path($ref, true, $size_id, false, $size_extension);
-                if (
-                    resource_download_allowed($ref, $size_id, $collection_resources[$n]['resource_type'], -1, true)
-                    &&
-                    (
-                        hook('size_is_available', '', array($collection_resources[$n], $p, $size_id))
-                        || file_exists($p)
-                    )
-                ) {
-                    $dl_data['available_sizes'][$size_id][] = $ref;
-                }
-            }
+        $available = collection_download_available_sizes($resource_row, $access, $sizes);
+        foreach ($available as $size_id => $present) {
+            $dl_data['available_sizes'][$size_id][] = $ref;
         }
 
         if (empty($dl_data['available_sizes'])) {
@@ -7352,13 +7659,12 @@ function process_collection_download(array $dl_data): array
 
         // Check which size to use
         if ($size == "largest") {
-            foreach ($dl_data['available_sizes'] as $available_size => $resources) {
-                if (in_array($ref, $resources)) {
-                    $usesize = $available_size;
-                    if ($available_size == 'original') {
-                        $usesize = "";
-                        // Has access to the original so no need to check previews
-                        break;
+            // Preserve the collection's size order without scanning every previous ref per size.
+            $usesize = '';
+            if (!isset($available['original'])) {
+                foreach (array_keys($dl_data['available_sizes']) as $candidate) {
+                    if (isset($available[$candidate])) {
+                        $usesize = $candidate;
                     }
                 }
             }
@@ -7500,9 +7806,21 @@ function process_collection_download(array $dl_data): array
             // Process alternatives
             $alternatives = get_alternative_files($ref);
             foreach ($alternatives as $alternative) {
-                $pextension = get_extension($alternative, $usesize);
+                $alternative_size = $usesize;
+                $pextension = get_extension($alternative, $alternative_size);
                 debug("Processing alternative file {$alternative['ref']} for resource $ref, extension: $pextension");
-                $p = get_resource_path($ref, true, $usesize, false, $pextension, true, 1, $use_watermark, '', $alternative["ref"]);
+                $p = get_resource_path(
+                    $ref,
+                    true,
+                    $alternative_size,
+                    false,
+                    $pextension,
+                    true,
+                    1,
+                    $use_watermark,
+                    '',
+                    $alternative['ref']
+                );
                 $target_exists = file_exists($p);
                 if (
                     !$target_exists
@@ -7515,11 +7833,20 @@ function process_collection_download(array $dl_data): array
                     $p = get_resource_path($ref, true, '', false, $alternative['file_extension'], -1, 1, $use_watermark, '', $alternative["ref"]);
                     $pextension = $alternative['file_extension'];
                     $target_exists = file_exists($p);
-                    $usesize = "";
+                    $alternative_size = "";
                 }
 
                 debug("Using filepath $p for alternative ref " . $alternative["ref"]);
-                if ($target_exists) {
+                if (
+                    $target_exists
+                    && resource_download_allowed(
+                        $ref,
+                        $alternative_size,
+                        $collection_resources[$n]['resource_type'],
+                        $alternative['ref'],
+                        true
+                    )
+                ) {
                     $download_filename_format_saved = $GLOBALS["download_filename_format"];
                     if (strpos($GLOBALS["download_filename_format"], "%alternative") === false) {
                         // To be safe, add in the alternative ID if not present in configured download filename format or
@@ -7530,7 +7857,7 @@ function process_collection_download(array $dl_data): array
                             $GLOBALS["download_filename_format"]
                         );
                     }
-                    $filename = get_download_filename($ref, $usesize, $alternative["ref"], $pextension);
+                    $filename = get_download_filename($ref, $alternative_size, $alternative["ref"], $pextension);
                     $GLOBALS["download_filename_format"] = $download_filename_format_saved;
 
                     collection_download_use_original_filenames_when_downloading(

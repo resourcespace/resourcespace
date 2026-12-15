@@ -4017,3 +4017,8 @@ $lang['featured-hierarchy-empty'] = 'Нет избранных коллекци�
 $lang['featured-hierarchy-error'] = 'Не удалось обновить иерархию коллекций. Пожалуйста, попробуйте снова.';
 
 $lang['featured-hierarchy-expand'] = 'Развернуть всё';
+
+$lang['collection-bar-load-error'] = 'Не удалось загрузить панель коллекций.';
+$lang['systemconfig_case_insensitive_username'] = 'Обрабатывать имена пользователей без учёта регистра при входе';
+$lang['systemconfig_login_autocomplete'] = 'Разрешить автозаполнение в форме входа';
+$lang['systemconfig_login_autocomplete_help'] = 'Браузеры и менеджеры паролей могут игнорировать эту настройку.';

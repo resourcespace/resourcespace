@@ -4008,3 +4008,9 @@ $lang['featured-hierarchy-empty'] = 'காட்ட சிறப்பு ச�
 $lang['featured-hierarchy-error'] = 'சேமிப்பு அடுக்குமுறையை புதுப்பிக்க முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.';
 
 $lang['featured-hierarchy-expand'] = 'அனைத்தையும் விரிவாக்கு';
+
+$lang['systemconfig_login_autocomplete'] = 'உள்நுழைவு படிவத்தில் தானாக பூர்த்தி செய்ய அனுமதி';
+$lang['systemconfig_login_autocomplete_help'] = 'உலாவிகள் மற்றும் கடவுச்சொல் மேலாளர்கள் இந்த விருப்பத்தை புறக்கணிக்கலாம்.';
+
+$lang['collection-bar-load-error'] = 'சேமிப்புப் பட்டியை ஏற்ற முடியவில்லை.';
+$lang['systemconfig_case_insensitive_username'] = 'உள்நுழைவில் பயனர் பெயர்களை எழுத்துரு வேறுபாடில்லாமல் கருதுக';

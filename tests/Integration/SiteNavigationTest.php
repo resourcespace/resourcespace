@@ -398,6 +398,27 @@ it('opens a public resource as an anonymous visitor and requires the Contact Adm
     }
 });
 
+it('keeps resource titles inside the Contact Admin image attribute', function () use (&$fixtures, &$server): void {
+    $ref = $fixtures->resource(1, 0);
+    $title = 'Quote " data-probe="inert & <title>';
+    $errors = [];
+    expect(update_field($ref, $GLOBALS['view_title_field'], $title, $errors))->toBeTrue();
+    $headers = $server->signInFixtureUser($fixtures->user('contact_view_' . generateRandomTestID(10), 3));
+    $path = '/pages/ajax/contactadmin.php?ref=' . $ref;
+    foreach ([RESOURCE_PREVIEWS_NONE, 1] as $preview) {
+        ps_query('UPDATE resource SET has_image = ? WHERE ref = ?', ['i', $preview, 'i', $ref]);
+        unset($GLOBALS['get_resource_data_cache'][$ref]);
+        $response = $server->request($path, headers: $headers);
+        expect($response['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $image = (new DOMXPath($document))->query('//img[contains(@class,"Picture")]')->item(0);
+        expect($image)->toBeInstanceOf(DOMElement::class)
+            ->and($image->getAttribute('alt'))->toBe($title)
+            ->and($image->hasAttribute('data-probe'))->toBeFalse();
+    }
+});
+
 it('hides a personal collection from the bar and keeps it in the management list', function () use (
     &$fixtures,
     &$server,

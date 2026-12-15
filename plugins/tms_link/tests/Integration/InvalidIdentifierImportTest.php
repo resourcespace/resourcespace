@@ -55,3 +55,41 @@ it('finishes the TMS update when every identifier in successive integer-only bat
         $fixtures->cleanUp();
     }
 });
+
+it('renders mapped TMS values as text in the manager list', function (): void {
+    $fixtures = new IntegrationFixtures();
+    try {
+        $identifier = $fixtures->field('Object number');
+        $checksum = $fixtures->field('Object checksum');
+        $ref = $fixtures->resource(1, 0);
+        $errors = [];
+        expect(update_field($ref, $identifier, '<b>Object</b>', $errors))->toBeTrue()
+            ->and(update_field($ref, $checksum, '<i>Checksum</i>', $errors))->toBeTrue();
+        $original = get_sysvar('tms_link_modules_migrated', null);
+        $fixtures->onCleanup(static fn () => set_sysvar('tms_link_modules_migrated', $original));
+        set_sysvar('tms_link_modules_migrated', 1);
+        $fixtures->plugin('tms_link');
+        expect(set_plugin_config('tms_link', [
+            'tms_link_modules_saved_mappings' => base64_encode(serialize([[
+                'module_name' => 'Arts & Culture',
+                'rs_uid_field' => $identifier,
+                'checksum_field' => $checksum,
+                'tms_uid_field' => 'ObjectID',
+                'applicable_resource_types' => [1],
+                'tms_rs_mappings' => [],
+            ]])),
+        ]))->toBeTrue();
+        $server = new LocalTestServer();
+        $fixtures->onCleanup($server->close(...));
+        $headers = $server->signInFixtureUser($fixtures->user('museum_' . generateRandomTestID(12), 3));
+        $page = $server->request('/plugins/tms_link/pages/show_all.php', headers: $headers);
+        expect($page['body'])->toContain(
+            'Arts &amp; Culture',
+            '&lt;b&gt;Object&lt;/b&gt;',
+            '&lt;i&gt;Checksum&lt;/i&gt;',
+            "test.php?ref={$ref}"
+        )->not->toContain('<b>Object</b>', '<i>Checksum</i>');
+    } finally {
+        $fixtures->cleanUp();
+    }
+});

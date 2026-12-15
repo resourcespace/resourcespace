@@ -3994,3 +3994,8 @@ $lang['featured-hierarchy-empty'] = 'ప్రదర్శించడాని�
 $lang['featured-hierarchy-error'] = 'సేకరణ శ్రేణిని నవీకరించలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.';
 
 $lang['featured-hierarchy-expand'] = 'అన్నింటినీ విస్తరించు';
+
+$lang['collection-bar-load-error'] = 'సేకరణ బార్ లోడ్ చేయలేకపోయాం.';
+$lang['systemconfig_case_insensitive_username'] = 'లాగిన్ సమయంలో యూజర్ పేర్లను కేస్-ఇన్సెన్సిటివ్‌గా పరిగణించండి';
+$lang['systemconfig_login_autocomplete'] = 'లాగిన్ ఫారమ్‌లో ఆటోకంప్లీట్‌ను అనుమతించండి';
+$lang['systemconfig_login_autocomplete_help'] = 'బ్రౌజర్లు మరియు పాస్వర్డ్ మేనేజర్లు ఈ ప్రాధాన్యతను నిర్లక్ష్యం చేయవచ్చు.';

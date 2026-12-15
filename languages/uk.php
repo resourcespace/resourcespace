@@ -3938,3 +3938,8 @@ $lang['featured-hierarchy-branch'] = 'Перемкнути гілку для %na
 $lang['featured-hierarchy-empty'] = 'Немає вибраних колекцій для відображення';
 
 $lang['featured-hierarchy-expand'] = 'Розгорнути все';
+
+$lang['collection-bar-load-error'] = 'Не вдалося завантажити панель колекцій.';
+$lang['systemconfig_case_insensitive_username'] = 'Обробляти імена користувачів без врахування регістру під час входу';
+$lang['systemconfig_login_autocomplete'] = 'Дозволити автозаповнення у формі входу';
+$lang['systemconfig_login_autocomplete_help'] = 'Браузери та менеджери паролів можуть ігнорувати цей параметр.';

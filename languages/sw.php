@@ -3944,3 +3944,8 @@ $lang['featured-hierarchy-empty'] = 'Hakuna mikusanyiko iliyochaguliwa ya kuonye
 $lang['featured-hierarchy-error'] = 'Haiwezi kusasisha hierarkia ya mkusanyiko. Tafadhali jaribu tena.';
 
 $lang['featured-hierarchy-expand'] = 'Panua yote';
+
+$lang['collection-bar-load-error'] = 'Haiwezi kupakia upau wa mkusanyiko.';
+$lang['systemconfig_case_insensitive_username'] = 'Tibu majina ya watumiaji bila kujali herufi kubwa au ndogo wakati wa kuingia';
+$lang['systemconfig_login_autocomplete'] = 'Ruhusu kujaza moja kwa moja kwenye fomu ya kuingia';
+$lang['systemconfig_login_autocomplete_help'] = 'Vivinjari na wasimamizi wa nywila vinaweza kupuuza upendeleo huu.';

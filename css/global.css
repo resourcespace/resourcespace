@@ -7540,9 +7540,31 @@ fieldset.config-dependent-field {
     background: var(--colour-surface-100);
 }
 
+[data-config-name="rse_workflow"] + .config-sub-options {
+    margin-inline-start: 0;
+    padding-inline: 0;
+    border: 0;
+    background: transparent;
+}
+
+.config-sub-options .admin-page-link-grid {
+    padding-block: var(--space-16);
+}
+
 .config-sub-options .Question :is(input, select, textarea) {
     box-sizing: border-box;
     max-width: 100%;
+}
+
+.system-config-fields [data-config-boolean] ~ .FormHelp .FormHelpInner {
+    max-width: 100%;
+}
+
+@media (max-width: 767px) {
+    .system-config-fields [data-config-boolean] ~ .FormHelp {
+        clear: both;
+        margin-inline-start: 0;
+    }
 }
 
 .system-config-fields .Question {

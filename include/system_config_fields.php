@@ -568,6 +568,19 @@ if ($section === 'SystemConfigUserAccountsSection') {
 }
 
 if ($section === 'SystemConfigSecuritySection') {
+    $page_def[] = config_add_boolean_select(
+        'case_insensitive_username',
+        $lang['systemconfig_case_insensitive_username'],
+        autosave: true,
+        checkbox: true
+    );
+    $page_def[] = config_add_boolean_select(
+        'login_autocomplete',
+        $lang['systemconfig_login_autocomplete'],
+        autosave: true,
+        help: $lang['systemconfig_login_autocomplete_help'],
+        checkbox: true
+    );
     $page_def[] = config_add_single_select(
         'password_min_length',
         $lang['systemconfig_password_min_length_label'],

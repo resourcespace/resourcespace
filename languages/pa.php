@@ -3946,3 +3946,8 @@ $lang['featured-hierarchy-empty'] = 'ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਵਿ�
 $lang['featured-hierarchy-error'] = 'ਸੰਗ੍ਰਹਿ ਹਾਇਰਾਰਕੀ ਨੂੰ ਅਪਡੇਟ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
 
 $lang['featured-hierarchy-expand'] = 'ਸਭ ਨੂੰ ਵਧਾਓ';
+
+$lang['collection-bar-load-error'] = 'ਸੰਗ੍ਰਹਿ ਬਾਰ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ।';
+$lang['systemconfig_case_insensitive_username'] = 'ਲਾਗਇਨ \'ਤੇ ਯੂਜ਼ਰਨੇਮ ਨੂੰ ਕੇਸ-ਅਸੰਵੇਦਨਸ਼ੀਲ ਮੰਨੋ';
+$lang['systemconfig_login_autocomplete'] = 'ਲਾਗਇਨ ਫਾਰਮ \'ਤੇ ਆਟੋਮੈਟਿਕ ਪੂਰਾ ਕਰਨ ਦੀ ਆਗਿਆ ਦਿਓ';
+$lang['systemconfig_login_autocomplete_help'] = 'ਬ੍ਰਾਊਜ਼ਰ ਅਤੇ ਪਾਸਵਰਡ ਮੈਨੇਜਰ ਇਸ ਪਸੰਦ ਨੂੰ ਨਜ਼ਰਅੰਦਾਜ਼ ਕਰ ਸਕਦੇ ਹਨ।';

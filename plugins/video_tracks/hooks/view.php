@@ -39,7 +39,8 @@ function HookVideo_tracksViewAfterresourceactions()
     {    
     global $altfiles, $ref, $resource, $video_tracks_permitted_video_extensions, $baseurl_short, $order_by, $sort,$search, $offset,$archive, $lang, $access;
     if(
-        $access == 0 
+        $access == 0
+        && resource_original_processing_allowed($ref)
         && in_array(mb_strtolower((string) $resource["file_extension"]),$video_tracks_permitted_video_extensions) 
         && count($altfiles) > 0
         && !resource_file_readonly($ref)
@@ -61,6 +62,7 @@ function HookVideo_tracksViewAdditionalresourcetools2($resource, $access)
         !(
             $video_tracks_allow_original_custom_formats
             && $access == 0
+            && resource_original_processing_allowed($resource['ref'])
             && in_array(mb_strtolower($resource['file_extension']), $video_tracks_permitted_video_extensions)
         )
     )

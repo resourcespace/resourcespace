@@ -96,6 +96,104 @@ function get_tus_upload_filename(
 }
 
 /**
+ * Select a TUS temporary root outside the application and web server document roots.
+ * Preserve a configured external temporary directory when it is safe to use.
+ *
+ * @return string|false Root path, or false when no non-web-served root is available.
+ */
+function get_tus_temp_dir(): string|false
+{
+    global $scramble_key;
+
+    $roots = [realpath(dirname(__DIR__))];
+    if (!empty($_SERVER['DOCUMENT_ROOT'])) {
+        $roots[] = realpath($_SERVER['DOCUMENT_ROOT']);
+    }
+    $roots = array_filter($roots, 'is_string');
+    $is_web_path = static function (string $path) use ($roots): bool {
+        foreach ($roots as $root) {
+            $path_to_check = str_replace('\\', '/', $path);
+            $root_to_check = str_replace('\\', '/', $root);
+            if ($GLOBALS['config_windows']) {
+                $path_to_check = strtolower($path_to_check);
+                $root_to_check = strtolower($root_to_check);
+            }
+            if ($path_to_check === $root_to_check || str_starts_with($path_to_check, rtrim($root_to_check, '/') . '/')) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    $preferred = realpath(get_temp_dir());
+    if ($preferred !== false && !$is_web_path($preferred)) {
+        return $preferred;
+    }
+
+    $system_temp = realpath(sys_get_temp_dir());
+    if ($system_temp === false || $is_web_path($system_temp)) {
+        return false;
+    }
+
+    return $system_temp . DIRECTORY_SEPARATOR . 'resourcespace-tus-' . substr(hash('sha256', $scramble_key), 0, 16);
+}
+
+/**
+ * Check the filename that the TUS server will place in its staging directory.
+ * Reject paths, hidden files and executable components of double extensions.
+ *
+ * @param string $filename Decoded TUS name or filename metadata.
+ * @return bool True for an ordinary upload filename with an allowed extension.
+ */
+function is_valid_tus_upload_filename(string $filename): bool
+{
+    if (
+        $filename === ''
+        || strlen($filename) > 255
+        || $filename[0] === '.'
+        || strpbrk($filename, '/\\:<>|?*') !== false
+        || preg_match('/[\x00-\x1f\x7f]/', $filename) === 1
+    ) {
+        return false;
+    }
+
+    $parts = explode('.', $filename);
+    if (count($parts) < 2) {
+        return false;
+    }
+    foreach (array_slice($parts, 1) as $extension) {
+        if (is_banned_extension($extension)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
+ * Validate a short-lived token issued specifically by the TUS upload page.
+ *
+ * @param string $token Encrypted companion upload token.
+ * @param string $session Upload session embedded in the token.
+ * @return bool True only for a matching token issued within the last six hours.
+ */
+function is_valid_tus_upload_token(string $token, string $session): bool
+{
+    if ($token === '' || $session === '') {
+        return false;
+    }
+
+    $plaintext = rsDecrypt($token, $session);
+    $data = $plaintext === false ? null : json_decode($plaintext, true);
+    return is_array($data)
+        && ($data['session'] ?? null) === $session
+        && ($data['form_id'] ?? null) === 'companion_upload'
+        && is_int($data['timestamp'] ?? null)
+        && $data['timestamp'] <= time()
+        && $data['timestamp'] >= time() - 6 * 3600;
+}
+
+/**
 * Generate a UID for filnames that can be different from user to user (e.g. contact sheets)
 *
 * @param integer $user_id
@@ -327,23 +425,33 @@ function remove_empty_temp_directory(string $path_to_file = "")
  */
 function is_valid_upload_path(string $file_path, array $valid_upload_paths): bool
 {
-    $orig_use_error_exception_val = $GLOBALS['use_error_exception'] ?? false;
-    $GLOBALS["use_error_exception"] = true;
-    try {
-        $file_path = realpath($file_path);
-    } catch (Exception $e) {
-        debug("Invalid file path specified" . $e->getMessage());
+    if ($file_path === '' || str_contains($file_path, "\0")) {
         return false;
     }
-    $GLOBALS['use_error_exception'] = $orig_use_error_exception_val;
-
-    foreach ($valid_upload_paths as $valid_upload_path) {
-        if (is_dir($valid_upload_path)) {
-            $checkpath = realpath($valid_upload_path);
-            if (strpos($file_path, $checkpath) === 0) {
+    $previous = $GLOBALS['use_error_exception'] ?? false;
+    $GLOBALS['use_error_exception'] = true;
+    try {
+        $candidate = realpath($file_path);
+        if ($candidate === false || !is_file($candidate)) {
+            return false;
+        }
+        foreach ($valid_upload_paths as $root) {
+            if (!is_string($root) || $root === '' || str_contains($root, "\0")) {
+                continue;
+            }
+            $directory = realpath($root);
+            if (
+                $directory !== false
+                && is_dir($directory)
+                && str_starts_with($candidate, rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)
+            ) {
                 return true;
             }
         }
+    } catch (Exception $e) {
+        debug("Invalid upload path: " . $e->getMessage());
+    } finally {
+        $GLOBALS['use_error_exception'] = $previous;
     }
 
     return false;
@@ -743,6 +851,10 @@ function delete_temp_files(): void
     // Set up array of folders to scan
     $folderstoscan = [];
     $folderstoscan[] = get_temp_dir();
+    $tus_temp_dir = get_tus_temp_dir();
+    if ($tus_temp_dir !== false && $tus_temp_dir !== get_temp_dir()) {
+        $folderstoscan[] = $tus_temp_dir . DIRECTORY_SEPARATOR . 'tus';
+    }
 
     $modified_folderstoscan = hook("add_folders_to_delete_from_temp", "", array($folderstoscan));
     if (is_array($modified_folderstoscan) && !empty($modified_folderstoscan)) {

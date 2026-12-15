@@ -3938,3 +3938,8 @@ $lang['featured-hierarchy-empty'] = 'Không có bộ sưu tập nổi bật đ�
 $lang['featured-hierarchy-error'] = 'Không thể cập nhật cấu trúc bộ sưu tập. Vui lòng thử lại.';
 
 $lang['featured-hierarchy-expand'] = 'Mở rộng tất cả';
+
+$lang['collection-bar-load-error'] = 'Không thể tải thanh bộ sưu tập.';
+$lang['systemconfig_case_insensitive_username'] = 'Xử lý tên người dùng không phân biệt chữ hoa chữ thường khi đăng nhập';
+$lang['systemconfig_login_autocomplete'] = 'Cho phép tự động hoàn thành trên biểu mẫu đăng nhập';
+$lang['systemconfig_login_autocomplete_help'] = 'Trình duyệt và trình quản lý mật khẩu có thể bỏ qua tùy chọn này.';

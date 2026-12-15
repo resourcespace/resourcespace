@@ -1,6 +1,10 @@
 <?php
 include "../../../include/boot.php";
-include "../../../include/authenticate.php"; if (!checkperm("u")) {exit ("Permission denied.");}
+include "../../../include/authenticate.php";
+if (!checkperm('a')) {
+    http_response_code(403);
+    exit($lang['error-permissiondenied']);
+}
 
 
 require_once __DIR__ . '/../include/simpleldap_functions.php';
@@ -176,39 +180,33 @@ if(getval("testConnflag","")!="" && getval("submit","")=="" && getval("save","")
                   url: testurl,
                   data: post_data,
                   dataType: 'json', 
-                  success: function(response){
-                        if(response.complete === true){
-                        
-                        jQuery('#testbindresult').html(response.bindsuccess);
-                        if(response.success){
-                            jQuery('#testgetuserresult').html('<?php echo escape($lang["status-ok"]); ?> (' + response.binduser + ')');
-                        }
-                        else {
-                            jQuery('#testgetuserresult').html('<?php echo escape($lang["status-fail"]); ?>');
-                        }
-                            
-                                                
-                        returnmessage = response.message;
-                        if(response.success) {                      
-                            returnmessage += "<tr class='resultrow'><td><?php echo escape($lang["email"]); ?>: </td><td>" + response.email + "</td></tr>";
-                            returnmessage += "<tr class='resultrow'><td><?php echo escape($lang["simpleldap_telephone"]); ?>: </td><td>" + response.phone + "</td></tr>";
-                            returnmessage += "<tr class='resultrow'><td><?php echo escape($lang["simpleldap_memberof"]); ?>";
-                            for (var i = 0, len = response.memberof.length; i < len; i++) {
-                              returnmessage += "</td><td>" + response.memberof[i]  + "</td></tr><tr class='resultrow'><td>";
-                            }       
-                            returnmessage += "</td></tr>";
-                        }
-                        jQuery('#blankrow').before(returnmessage);
+                success: function (response) {
+                    const result = jQuery('#testgetuserresult');
+                    if (response.complete !== true) {
+                        result.text(response.message || <?php echo encode_js_value($lang['error']); ?>);
+                        return;
                     }
-                    else if(response.complete === false && response.message && response.message.length > 0) {
-                        jQuery('#testgetuserdata').html('<?php echo escape($lang["error"]); ?> : ' + response.message);
+
+                    jQuery('#testbindresult').text(response.bindsuccess || '');
+                    if (!response.success) {
+                        result.text(<?php echo encode_js_value($lang['status-fail']); ?>);
+                        return;
                     }
-                    else {
-                        jQuery('#testgetuserdata').html('<?php echo escape($lang["error"]); ?>');
-                    }
+                    result.text(<?php echo encode_js_value($lang['status-ok']); ?> + ' (' + response.binduser + ')');
+                    const addRow = function (label, value) {
+                        const row = jQuery('<tr>').addClass('resultrow');
+                        jQuery('<td>').text(label).appendTo(row);
+                        jQuery('<td>').text(value || '').appendTo(row);
+                        jQuery('#blankrow').before(row);
+                    };
+                    addRow(<?php echo encode_js_value($lang['email']); ?>, response.email);
+                    addRow(<?php echo encode_js_value($lang['simpleldap_telephone']); ?>, response.phone);
+                    const groups = Array.isArray(response.memberof) ? response.memberof : [];
+                    const label = <?php echo encode_js_value($lang['simpleldap_memberof']); ?>;
+                    groups.forEach((group, index) => addRow(index === 0 ? label : '', group));
                 },
-                  error: function(xhr, textStatus, error){
-                      jQuery('#simpleldaptestresults').html(textStatus + ":&nbsp;" + xhr.status    + "&nbsp;" + error  );
+                error: function (xhr, textStatus, error) {
+                    jQuery('#testgetuserresult').text(textStatus + ' ' + xhr.status + ' ' + error);
                 }
             });
             

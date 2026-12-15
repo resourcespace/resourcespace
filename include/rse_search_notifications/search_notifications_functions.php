@@ -206,108 +206,142 @@ function search_notification_rename(int $ref, string $name): bool
             }
         }
 
-    function search_notification_process($owner=-1,$search_saved=-1)
-        {
+/**
+ * Compare enabled watches with current search results and notify their owners of changes.
+ *
+ * @param int|string $owner Owner ref or -1 for all owners.
+ * @param int|string $search_saved Watch ref or -1 for all watches.
+ * @return void Writes new checksums and stores the previous match list on changes.
+ */
+function search_notification_process($owner = -1, $search_saved = -1)
+{
+    global $lang, $baseurl, $search_notification_max_thumbnails;
 
-        global $lang,$baseurl,$search_notification_max_thumbnails;
+    $sql_and = "";
+    $parameters = array();
+    if ($owner != -1) {
+        $sql_and = " AND owner = ?";
+        $parameters = array("i", $owner);
+    }
+    if ($search_saved != -1) {
+        $sql_and .= " AND ref = ?";
+        $parameters = array_merge($parameters, array("i", $search_saved));
+    }
 
-        $sql_and = "";
-        $parameters = array();
-        if ($owner != -1)
-            {
-            $sql_and = " AND owner = ?";
-            $parameters = array("i", $owner);
-            }
-        if ($search_saved != -1)
-            {
-            $sql_and .= " AND ref = ?";
-            $parameters = array_merge($parameters, array("i", $search_saved));
-            }
+    // Avoid loading two potentially large ID histories for every watch owned by this user.
+    $saved_searches = ps_query(
+        'SELECT ref, owner, title, display_name, search, restypes, archive, checksum
+               FROM search_saved WHERE enabled = 1' . $sql_and . ' ORDER BY owner',
+        $parameters
+    );
 
-        $saved_searches = ps_query("SELECT * FROM search_saved WHERE enabled = 1" . $sql_and . " ORDER BY owner", $parameters);
+    // Preserve provider ordering, full row callbacks and zero-result handling.
+    $full_results = false;
+    $result_hooks = [
+        'external_search', 'alternativeresults', 'modifyfetchrows', 'modifyselect',
+        'modifyselect2', 'beforereturnresults', 'zero_search_results', 'search_pipeline_setup',
+    ];
+    foreach ($result_hooks as $hook_name) {
+        if (get_hook_functions($hook_name) !== []) {
+            $full_results = true;
+            break;
+        }
+    }
+    foreach ($saved_searches as $search) {
+        // Special searches can order reduced columns differently.
+        if ($full_results || str_contains((string) $search['search'], '!')) {
+            $results = do_search($search['search'], $search['restypes'], 'resourceid', $search['archive']);
+            $resources_found = is_array($results) ? array_column($results, 'ref') : [];
+            unset($results);
+        } else {
+            $resources_found = search_resource_ids($search['search'], $search['restypes'], $search['archive']);
+        }
 
-        foreach ($saved_searches as $search)
-            {
-            $results=do_search($search['search'],$search['restypes'],'resourceid',$search['archive']);
-            $resources_found=array();
+        $checksum_data = implode(',', $resources_found);
+        $checksum = sha1('#' . $checksum_data);
+        $checksum_matches = count($resources_found);
+        if ($checksum === $search['checksum']) {
+            unset($resources_found, $checksum_data);
+            continue;
+        }
 
-            if (is_array($results) && count($results) > 0)
-                {
-                foreach ($results as $result)
-                    {
-                    array_push($resources_found, $result['ref']);
-                    }
-                }
-
-            $checksum_data=implode(',',$resources_found);
-            $checksum=sha1('#' . $checksum_data);       // the '#' avoids blank checksum if no resources found
-            $checksum_matches=count($resources_found);
-
-            if ($checksum==$search['checksum'])     // nothing has changed so process the next saved search
-                {
+        if ($search['checksum'] != '') {
+            // Do not send changes against a watch that was disabled or replaced during the search.
+            $history = ps_query(
+                'SELECT checksum_data FROM search_saved
+                      WHERE ref = ? AND owner = ? AND enabled = 1 AND checksum = ? AND BINARY search = ?',
+                ['i', $search['ref'], 'i', $search['owner'], 's', $search['checksum'], 's', $search['search']]
+            );
+            if ($history === []) {
+                unset($resources_found, $checksum_data);
                 continue;
+            }
+            $search['checksum_data'] = $history[0]['checksum_data'] ?? '';
+            unset($history);
+            $resources_existing = $search['checksum_data'] === '' ? [] : explode(',', $search['checksum_data']);
+            $resources_subtracted_count = count(array_diff($resources_existing, $resources_found));
+            $resources_added = array_diff($resources_found, $resources_existing);
+            $resources_added_count = count($resources_added);
+            unset($resources_existing, $resources_found);
+
+            $changes = [];
+            if ($resources_added_count > 0) {
+                $label = $resources_added_count === 1
+                    ? $lang['search_notifications_new match_found']
+                    : $lang['search_notifications_new matches_found'];
+                $changes[] = "{$resources_added_count} {$label}";
+            }
+            if ($resources_subtracted_count > 0) {
+                $label = $resources_subtracted_count === 1
+                    ? $lang['search_notifications_resource_no_longer_matches']
+                    : $lang['search_notifications_resources_no_longer_match'];
+                $changes[] = "{$resources_subtracted_count} {$label}";
+            }
+            $message = implode(" {$lang['and']} ", $changes)
+                . " {$lang['search_notifications_for_watch_search']} "
+                . escape($search['display_name'] ?? $search['title']) . "<br />";
+
+            $added_to_message_count = 0;
+
+            foreach ($resources_added as $resource_added) {
+                if ($added_to_message_count == $search_notification_max_thumbnails) {
+                    break;
                 }
 
-            if ($search['checksum'] != "")      // this search has been run before so work out differences
-                {
-
-                $resources_existing=$search['checksum_data']=='' ? array() : explode(',',$search['checksum_data']);     // ensure empty resource list produces zero array entries
-
-                $resources_subtracted=array_diff($resources_existing,$resources_found);
-                $resources_added=array_diff($resources_found,$resources_existing);
-                $resources_added_count=count($resources_added);
-                $resources_subtracted_count=count($resources_subtracted);
-
-                $message=
-                ($resources_added_count == 1 ? "{$resources_added_count} {$lang['search_notifications_new match_found']}" : "") .
-                ($resources_added_count > 1 ? "{$resources_added_count} {$lang['search_notifications_new matches_found']}" : "") .
-                ($resources_added_count > 0 && $resources_subtracted_count > 0 ? " {$lang['and']} " : "") .
-                ($resources_subtracted_count == 1 ? "{$resources_subtracted_count} {$lang['search_notifications_resource_no_longer_matches']}" : "") .
-                ($resources_subtracted_count > 1 ? "{$resources_subtracted_count} {$lang['search_notifications_resources_no_longer_match']}" : "") .
-                " {$lang['search_notifications_for_watch_search']} " . escape($search['display_name'] ?? $search['title']) . "<br />";
-
-                $added_to_message_count = 0;
-
-                foreach ($resources_added as $resource_added)
-                    {
-                    if ($added_to_message_count == $search_notification_max_thumbnails)
-                        {
-                        break;
-                        }
-
-                    $thumb_file=get_resource_path($resource_added,true,'col');
-                    if (file_exists($thumb_file))
-                        {
-                        $thumb_url=get_resource_path($resource_added,false,'col');
-                        $message.="<a href='{$baseurl}/pages/view.php?ref={$resource_added}&search={$search['search']}&restypes={$search['restypes']}&archive={$search['archive']}'";
-                        $message.=" onclick='return ModalLoad(this,true);'>";
-                        $message.="<img src='{$thumb_url}' >";
-                        $message.="</a>";
-                        $added_to_message_count++;
-                        }
-                    }
-
-                $search['checksum_data_previous'] = $search['checksum_data'];
-                $search['checksum_data'] = implode(',', $resources_found);              
-
-                message_add(
-                    $search['owner'],
-                    $message,
-                    search_notification_make_url($search)
-                );
-
+                $thumb_file = get_resource_path($resource_added, true, 'col');
+                if (file_exists($thumb_file)) {
+                    $thumb_url = get_resource_path($resource_added, false, 'col');
+                    $message .= "<a href='{$baseurl}/pages/view.php?ref={$resource_added}"
+                        . "&search={$search['search']}&restypes={$search['restypes']}&archive={$search['archive']}'";
+                    $message .= " onclick='return ModalLoad(this,true);'>";
+                    $message .= "<img src='{$thumb_url}' >";
+                    $message .= "</a>";
+                    $added_to_message_count++;
                 }
+            }
 
-            // finally update with the new checksum, timestamp and resources
-            ps_query(
-                'UPDATE search_saved SET checksum = ?, checksum_matches = ?, checksum_when = NOW(),
+            $search['checksum_data_previous'] = $search['checksum_data'];
+            $search['checksum_data'] = $checksum_data;
+
+            message_add(
+                $search['owner'],
+                $message,
+                search_notification_make_url($search)
+            );
+            unset($resources_added);
+        }
+
+        // finally update with the new checksum, timestamp and resources
+        ps_query(
+            'UPDATE search_saved SET checksum = ?, checksum_matches = ?, checksum_when = NOW(),
                     checksum_data_previous = checksum_data, checksum_data = ?
                   WHERE ref = ? AND BINARY search = ?',
-                ['s', $checksum, 'i', $checksum_matches, 's', $checksum_data, 'i', $search['ref'], 's', $search['search']]
-            );
+            ['s', $checksum, 'i', $checksum_matches, 's', $checksum_data, 'i', $search['ref'], 's', $search['search']]
+        );
 
-            }       // end for each saved search
-        }
+        unset($resources_found, $checksum_data);
+    }
+}
 
     function search_notification_make_url($watched_search)
         {

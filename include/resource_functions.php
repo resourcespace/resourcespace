@@ -29,6 +29,7 @@ $GLOBALS['get_resource_path_fpcache'] = array();
 * @param  string|null   $file_modified     Specify when the file was last modified as a Unix timestamp
 * @param  integer       $alternative       ID of the alternative file
 * @param  boolean       $includemodified   Show when the file was last modified
+* @param  bool          $guarded_url       Use the download endpoint even on direct filestore installations.
 *
 * @return string   resource path / resource URL / download URL
 */
@@ -43,7 +44,8 @@ function get_resource_path(
     bool $watermarked = false,
     ?string $file_modified = '',
     int $alternative = -1,
-    bool $includemodified = true): string
+    bool $includemodified = true,
+    bool $guarded_url = false): string
 {
     global $storagedir, $originals_separate_storage, $fstemplate_alt_threshold, $fstemplate_alt_storagedir, $fstemplate_alt_storageurl,
     $fstemplate_alt_scramblekey, $scramble_key, $hide_real_filepath, $migrating_scrambled, $scramble_key_old, $filestore_evenspread,
@@ -79,7 +81,7 @@ function get_resource_path(
     }
 
     // Return URL pointing to download.php. download.php will call again get_resource_path() to ask for the physical path
-    if (!$getfilepath && $hide_real_filepath) {
+    if (!$getfilepath && ($hide_real_filepath || $guarded_url)) {
         if (
             !isset($get_resource_path_extra_download_query_string_params)
             || is_null($get_resource_path_extra_download_query_string_params)
@@ -135,7 +137,11 @@ function get_resource_path(
                     // Alternative file and using staticsync. Would not be generating path if checking for an existing file.
                     // Check if file is present in syncdir, else continue to get the $storagedir location
                     $altfile = get_alternative_file($ref, $alternative);
-                    if ($altfile["file_extension"] == $extension && file_exists($altfile["file_name"])) {
+                    if (
+                        is_array($altfile)
+                        && $altfile['file_extension'] == $extension
+                        && is_valid_upload_path($altfile['file_name'], [$syncdir])
+                    ) {
                         return $altfile["file_name"];
                     }
                 }
@@ -503,6 +509,8 @@ function put_resource_data($resource, $data)
     $sql = "";
     $params = array();
     $logupdates = [];
+    $new_archive = null;
+    $new_type = null;
     foreach ($data as $column => $value) {
         if (!in_array($column, $safe_columns)) {
             // Attempted to update a column outside of the expected set
@@ -510,6 +518,29 @@ function put_resource_data($resource, $data)
         }
         if (isset($currentdata[$column]) && $value == $currentdata[$column]) {
             // No change
+            continue;
+        }
+        if ($column === 'archive') {
+            if (
+                !is_int_loose($value)
+                || !checkperm('e' . (int) $value)
+                || update_archive_required_fields_check($resource, (int) $value) !== []
+            ) {
+                return false;
+            }
+            $new_archive = (int) $value;
+            continue;
+        }
+        if ($column === 'resource_type') {
+            if (
+                !is_positive_int_loose($value)
+                || !acl_can_edit_resource_of_type((int) $value)
+                || !get_resource_types((int) $value, false)
+                || checkperm('XU' . (int) $value)
+            ) {
+                return false;
+            }
+            $new_type = (int) $value;
             continue;
         }
         if ($sql != "") {
@@ -532,12 +563,24 @@ function put_resource_data($resource, $data)
         }
     }
 
-    if ($sql == "") {
+    if ($sql === '' && $new_archive === null && $new_type === null) {
         return false;
     } // Nothing to do.
-    $params[] = "i";
-    $params[] = $resource;
-    ps_query("UPDATE resource SET $sql WHERE ref=?", $params);
+    // Required fields depend on resource type. Assess a type change before a later status request.
+    if ($new_type !== null && $new_archive !== null) {
+        return false;
+    }
+    if ($sql !== '') {
+        $params[] = 'i';
+        $params[] = $resource;
+        ps_query("UPDATE resource SET $sql WHERE ref=?", $params);
+    }
+    if ($new_type !== null) {
+        update_resource_type($resource, $new_type);
+    }
+    if ($new_archive !== null) {
+        update_archive_status($resource, $new_archive, [$currentdata['archive']]);
+    }
     if (count($logupdates) > 0) {
         db_begin_transaction("resource_log_updates");
         foreach ($logupdates as $logupdate) {
@@ -1543,25 +1586,46 @@ function save_resource_data_multi($collection, $editsearch = array(), $postvals 
     $save_warnings = [];
     if ($collection == 0 && isset($editsearch["search"])) {
         // Editing a result set, not a collection
-        $edititems  = do_search($editsearch["search"], $editsearch["restypes"], 'resourceid', $editsearch["archive"], -1, 'ASC', false, 0, false, false, '', false, false, true, true, false, $editsearch["search_access"]);
-        $list       = array_column($edititems, "ref");
+        $list = search_resource_ids(
+            $editsearch['search'],
+            $editsearch['restypes'],
+            $editsearch['archive'],
+            'ASC',
+            true,
+            $editsearch['search_access']
+        );
     } else {
         # Save all submitted data for collection $collection,
         $list   = get_collection_resources($collection);
     }
 
+    if (empty($list)) {
+        return [$lang['noresourcesfound']];
+    }
+
     // Check that user can edit all resources, edit access and not locked by another user
     $noeditaccess = array();
     $lockedresources = array();
-    foreach ($list as $listresource) {
-        $resource_data[$listresource]  = get_resource_data($listresource, true);
-        if (!get_edit_access($listresource, $resource_data[$listresource]["archive"])) {
-            $noeditaccess[] = $listresource;
-        }
-        if ($resource_data[$listresource]["lock_user"] > 0 && $resource_data[$listresource]["lock_user"] != $userref) {
-            $lockedresources[] = $listresource;
+    $resource_types = [];
+    foreach (array_chunk($list, SYSTEM_DATABASE_IDS_CHUNK_SIZE) as $chunk) {
+        // Read current locks even when the request has already cached some search results.
+        $rows = get_resource_data_batch($chunk);
+        foreach ($chunk as $listresource) {
+            $row = $rows[$listresource] ?? null;
+            if ($row === null) {
+                $noeditaccess[] = $listresource;
+                continue;
+            }
+            $resource_types[$listresource] = $row['resource_type'];
+            if (!get_edit_access($listresource, $row['archive'], $row)) {
+                $noeditaccess[] = $listresource;
+            }
+            if ($row['lock_user'] > 0 && $row['lock_user'] != $userref) {
+                $lockedresources[] = $listresource;
+            }
         }
     }
+    unset($rows, $row);
 
     if (count($noeditaccess) > 0) {
         $errors[] = $lang["error-edit_noaccess_resources"] . implode(",", $noeditaccess);
@@ -1990,7 +2054,10 @@ function save_resource_data_multi($collection, $editsearch = array(), $postvals 
                 // Reset nodes to add/remove as may differ for each resource
                 $nodes_to_add       = [];
                 $nodes_to_remove    = [];
-                if ($fields[$n]["global"] == 0 && !in_array($resource_data[$ref]["resource_type"], $field_restypes[$fields[$n]["ref"]])) {
+                if (
+                    $fields[$n]["global"] == 0
+                    && !in_array($resource_types[$ref], $field_restypes[$fields[$n]["ref"]])
+                ) {
                     continue;
                 }
 
@@ -3402,8 +3469,9 @@ function get_resource_field_data($ref, $multi = false, $use_permissions = true, 
  *                                   "csvexport" (bool) - get data for CSV export (uses \ separator for category tree nodes)
  *                                   "personal"  (bool) - include data in fields marked as personal
  *                                   "alldata"   (bool) - include data in all fields, including technical metadata
+ *                                   "values_only" (bool) - return values keyed by field ID without display sorting
  *
- * @return array                    Array of resource data organised by resource then metadata field ID
+ * @return array                    Resource data by resource, then field rows or a field ID to value map
  */
 function get_resource_field_data_batch($resources, $use_permissions = true, $external_access = false, $ord_by = false, $exportoptions = array())
 {
@@ -3418,6 +3486,7 @@ function get_resource_field_data_batch($resources, $use_permissions = true, $ext
     global $view_title_field, $NODE_FIELDS;
 
     $restype = $allresdata = [];
+    $values_only = $exportoptions['values_only'] ?? false;
     $csvexport = isset($exportoptions["csvexport"]) ? $exportoptions["csvexport"] : false;
     $personal = isset($exportoptions["personal"]) ? $exportoptions["personal"] : false;
     $alldata = isset($exportoptions["alldata"]) ? $exportoptions["alldata"] : false;
@@ -3436,6 +3505,17 @@ function get_resource_field_data_batch($resources, $use_permissions = true, $ext
         ORDER BY f.order_by, f.ref",
         ps_param_fill($nontree_field_types, 'i')
     );
+
+    if ($values_only) {
+        // Retain the same visibility checks without copying full definitions for every value.
+        $keys = array_flip([
+            'ref', 'resource_type_field', 'fref', 'global', 'external_user_access',
+            'personal_data', 'include_in_csv_export',
+        ]);
+        foreach ($fields_info as $index => $definition) {
+            $fields_info[$index] = array_intersect_key($definition, $keys);
+        }
+    }
 
     # Build arrays of resources
     $resource_chunks = array_chunk($resources, SYSTEM_DATABASE_IDS_CHUNK_SIZE);
@@ -3508,24 +3588,18 @@ function get_resource_field_data_batch($resources, $use_permissions = true, $ext
                     # Process the data just assembled for the last resource
 
                     # Build an array of fields for this resource using the fields_info array
-                    foreach (array_keys($fields_info) as $fikey) {
-                        $this_base_field = $fields_info[$fikey]['resource_type_field'];
-                        # Add base field info for this field
-                        $data_for_this_field = $fields_info[$fikey];
-                        # Now enrich the data for this field for this resource
-                        $data_for_this_field['resource'] = $last_resource;
-                        if (isset($field_node_list[$this_base_field])) {
-                            $data_for_this_field['value'] = $field_node_list[$this_base_field]['values'];
-                            $data_for_this_field['nodes'] = $field_ref_list[$this_base_field]['refs'];
-                            $data_for_this_field['nodes_values'] = $field_node_values[$this_base_field];
-                            # The data for this resource field is ready so attach it to the final result array for this chunk
-                            $fields[] = $data_for_this_field;
-                        } else {
-                            # Empty fields are not attached
-                            $data_for_this_field['value'] = null;
-                            $data_for_this_field['nodes'] = null;
-                            $data_for_this_field['node_values'] = null;
+                    foreach ($fields_info as $definition) {
+                        $field_ref = $definition['resource_type_field'];
+                        if (!isset($field_node_list[$field_ref])) {
+                            continue;
                         }
+                        $definition['resource'] = $last_resource;
+                        $definition['value'] = $field_node_list[$field_ref]['values'];
+                        if (!$values_only) {
+                            $definition['nodes'] = $field_ref_list[$field_ref]['refs'];
+                            $definition['nodes_values'] = $field_node_values[$field_ref];
+                        }
+                        $fields[] = $definition;
                     }
 
                     # Clear node list and ref list for new resource
@@ -3571,11 +3645,6 @@ function get_resource_field_data_batch($resources, $use_permissions = true, $ext
             }
         }
 
-        // Prepare the all resource data array if there is data
-        if (empty($fields)) {
-            return array();
-        }
-
         // Convert to array with resource ID as index
         for ($n = 0; $n < count($fields); $n++) {
             $rowadded = false;
@@ -3610,21 +3679,25 @@ function get_resource_field_data_batch($resources, $use_permissions = true, $ext
                 &&
                     ($alldata || $fields[$n]["include_in_csv_export"])
             ) {
-                $fields[$n]["title"] = lang_or_i18n_get_translated($fields[$n]["title"], "fieldtitle-");
-                $allresdata[$fields[$n]["resource"]][$fields[$n]["ref"]] = $fields[$n];
+                if (!$values_only) {
+                    $fields[$n]['title'] = lang_or_i18n_get_translated($fields[$n]['title'], 'fieldtitle-');
+                }
                 $rowadded = true;
             }
 
-            # Add title field
+            // Include the view title when visible, even if omitted by the export filters.
             if (
-                !$rowadded &&
-                    $fields[$n]['ref'] == $view_title_field  #Check field against $title_field for default title reference
-                    &&
-                    metadata_field_view_access($fields[$n]["fref"]) #Check permissions to access title field
+                $rowadded
+                || ($fields[$n]['ref'] == $view_title_field && metadata_field_view_access($fields[$n]['fref']))
             ) {
-                $allresdata[$fields[$n]["resource"]][$fields[$n]["ref"]] = $fields[$n];
+                $allresdata[$fields[$n]['resource']][$fields[$n]['ref']] = $values_only
+                    ? $fields[$n]['value']
+                    : $fields[$n];
             }
         }
+    }
+    if ($values_only) {
+        return $allresdata;
     }
     $fields = array();
     foreach ($allresdata as $resourceid => $resdata) {
@@ -3741,6 +3814,58 @@ function clear_resource_data($resource)
 }
 
 /**
+ * Check whether a user may duplicate a resource from an interactive request.
+ *
+ * @param int $from Source resource or the current user's upload template.
+ * @param int $type Destination type, or -1 to inherit the source type.
+ * @return bool Whether the source is visible and the destination permits creation.
+ */
+function can_copy_resource(int $from, int $type = -1): bool
+{
+    global $userref;
+
+    if (
+        (!checkperm('c') && !checkperm('d'))
+        || ($from <= 0 && $from !== -(int) $userref)
+        || !in_array(get_resource_access($from), [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)
+    ) {
+        return false;
+    }
+
+    $source_type = (int) get_resource_data($from)['resource_type'];
+    $target = $type === -1 ? $source_type : $type;
+    return $target > 0
+        && !checkperm("T{$source_type}")
+        && !checkperm("XU{$target}")
+        && get_resource_types($target, false) !== [];
+}
+
+/**
+ * Copy visible metadata only for an interactive request, preserving trusted internal copy workflows.
+ *
+ * @param int $from Source resource reference.
+ * @param int $type Destination type, or -1 to inherit the source type.
+ * @param string $origin Resource log description.
+ * @return int|false New resource ID or false on failure or denial.
+ */
+function copy_resource_for_user(int $from, int $type, string $origin): int|false
+{
+    if (!can_copy_resource($from, $type)) {
+        return false;
+    }
+
+    $restricted = get_resource_access($from) === RESOURCE_ACCESS_RESTRICTED;
+    $excluded = [];
+    foreach (ps_query('SELECT ref, hide_when_restricted FROM resource_type_field', [], 'schema') as $field) {
+        if (!metadata_field_view_access($field['ref']) || ($restricted && $field['hide_when_restricted'])) {
+            $excluded[] = (int) $field['ref'];
+        }
+    }
+
+    return copy_resource($from, $type, $origin, $excluded);
+}
+
+/**
 *  Create a new resource, copying all data from the resource with reference $from.
 *  Note this copies only the data and not any attached file. It's very unlikely the
 *  same file would be in the system twice, however users may want to clone an existing resource
@@ -3752,9 +3877,10 @@ function clear_resource_data($resource)
 * @param  int    $resource_type   ID of resource type
 * @param  string $origin          Origin of resource when uploading, leave blank if not an upload
 *
+* @param  int[]  $excluded_fields Additional metadata fields to omit from joined columns and nodes.
 * @return boolean|integer
 */
-function copy_resource($from, $resource_type = -1, $origin = '')
+function copy_resource($from, $resource_type = -1, $origin = '', array $excluded_fields = [])
 {
     debug("copy_resource: copy_resource(\$from = {$from}, \$resource_type = {$resource_type})");
     global $userref;
@@ -3780,7 +3906,7 @@ function copy_resource($from, $resource_type = -1, $origin = '')
         $query = 'SELECT ref AS value FROM resource_type_field WHERE global = 1 OR ref IN (SELECT resource_type_field FROM resource_type_field_resource_type WHERE resource_type = ?);';
         $relevant_rtype_fields = ps_array($query, ["i", $resource_type]);
     }
-    $filtered_joins = array_values(array_intersect($joins, $relevant_rtype_fields));
+    $filtered_joins = array_values(array_diff(array_intersect($joins, $relevant_rtype_fields), $excluded_fields));
     $joins_sql = empty($filtered_joins) ? '' : ',' . implode(',', array_map(prefix_value('field'), $filtered_joins));
 
     $archive = ps_value("SELECT archive value FROM resource WHERE ref = ?", ["i",$from], 0);
@@ -3831,7 +3957,7 @@ function copy_resource($from, $resource_type = -1, $origin = '')
     }
 
     # Copy Metadata
-    copy_resource_nodes($from, $to);
+    copy_resource_nodes($from, $to, $excluded_fields);
     reconcile_search_field_columns([$to => null], $joins);
 
     # Copy relationships
@@ -5512,6 +5638,35 @@ function edit_resource_external_access($key, $access = -1, $expires = "", $group
 }
 
 /**
+ * Check the current user's right to process an original file for a download or publication.
+ *
+ * @param int $ref Resource reference.
+ * @return bool Whether full access and permission to download the original are both present.
+ */
+function resource_original_processing_allowed(int $ref): bool
+{
+    if ($ref <= 0 || get_resource_access($ref) !== RESOURCE_ACCESS_FULL) {
+        return false;
+    }
+    $resource = get_resource_data($ref);
+    return $resource && resource_download_allowed($ref, '', $resource['resource_type']);
+}
+
+/**
+ * Check whether the current user can write a derived alternative file.
+ *
+ * @param int $ref Resource reference.
+ * @return bool Whether the resource is writable and the user may manage its alternatives.
+ */
+function resource_alternative_write_allowed(int $ref): bool
+{
+    return !checkperm('A')
+        && !resource_file_readonly($ref)
+        && ($ref > 0 || can_edit_upload_template($ref))
+        && get_edit_access($ref);
+}
+
+/**
  * For the given resource and size, can the current user download it?
  * resource type and access may already be available in the case of search, so pass them along to get_resource_access to avoid extra queries
  * $resource can be a resource-specific search result array.
@@ -5528,7 +5683,7 @@ function resource_download_allowed($resource, $size, $resource_type, $alternativ
 {
     global $userref, $usergroup, $user_dl_limit, $user_dl_days, $sizes_always_allowed, $download_access_cache;
 
-    $cacheid = $resource . "_" . $size;
+    $cacheid = $resource . "_" . $size . "_" . $alternative;
     if ($usecache && isset($download_access_cache[$cacheid])) {
         return $download_access_cache[$cacheid];
     }
@@ -5601,6 +5756,24 @@ function resource_download_allowed($resource, $size, $resource_type, $alternativ
     # Unable to determine access
     $download_access_cache[$cacheid] = false;
     return $download_access_cache[$cacheid];
+}
+
+/**
+ * An upload share emulates its creator for review, but does not own their personal template.
+ *
+ * @param mixed $ref Requested template reference.
+ * @return bool Whether this is the current uploader's own template.
+ */
+function can_edit_upload_template(mixed $ref): bool
+{
+    global $userref;
+
+    return is_int_loose($ref)
+        && $ref < 0
+        && (int) $ref === -(int) $userref
+        && upload_share_active() === false
+        && getval('k', '') === ''
+        && (checkperm('c') || checkperm('d'));
 }
 
 /**
@@ -6131,12 +6304,17 @@ function get_page_count($resource, $alternative = -1)
  * associated folder to compute the total disk usage, excluding any files in staticsync locations.
  *
  * @param int $resource The resource reference whose disk usage is to be updated.
+ * @param string|null $extension Original extension if already fetched by the caller.
  * @return bool Returns true on success, or false if the directory does not exist.
  */
-function update_disk_usage($resource)
+function update_disk_usage($resource, ?string $extension = null)
 {
     # we're also going to record the size of the primary resource here before we do the entire folder
-    $ext = ps_value("SELECT file_extension `value` FROM `resource` WHERE ref = ?", array("i", $resource), 'jpg');
+    $ext = $extension ?? ps_value(
+        'SELECT file_extension AS value FROM resource WHERE ref = ?',
+        ['i', $resource],
+        'jpg'
+    );
     $path = get_resource_path($resource, true, '', false, $ext);
     if (file_exists($path)) {
         clearstatcache(true, $path);
@@ -6167,6 +6345,40 @@ function update_disk_usage($resource)
 }
 
 /**
+ * Read due files in descending primary key order, wrapping at most once.
+ * New uploads cannot keep the cursor from reaching older resources. Failed
+ * directory scans stay due but get another turn only after the cursor wraps.
+ *
+ * @param int $before Last attempted resource, or zero to start at the newest.
+ * @param int $limit Maximum number of resources to attempt.
+ * @return Generator<int, array> File details in scan order.
+ */
+function disk_usage_resources(int $before, int $limit): Generator
+{
+    $ranges = $before > 1 ? [[1, $before], [$before, PHP_INT_MAX]] : [[1, PHP_INT_MAX]];
+    foreach ($ranges as [$low, $high]) {
+        while ($limit > 0) {
+            $size = min(SYSTEM_DATABASE_IDS_CHUNK_SIZE, $limit);
+            $files = ps_query(
+                'SELECT ref, file_extension, file_path FROM resource
+                  WHERE ref >= ? AND ref < ?
+                    AND (disk_usage_last_updated IS NULL OR disk_usage_last_updated < CURRENT_DATE - INTERVAL 30 DAY)
+                  ORDER BY ref DESC LIMIT ?',
+                ['i', $low, 'i', $high, 'i', $size]
+            );
+            foreach ($files as $file) {
+                $high = (int) $file['ref'];
+                $limit--;
+                yield $file;
+            }
+            if (count($files) < $size) {
+                break;
+            }
+        }
+    }
+}
+
+/**
  * Update disk usage for all resources that have not yet been updated or have not been updated in the past 30 days.
  * Limit to a reasonable amount so that this process is spread over several cron intervals for large data sets.
  *
@@ -6191,34 +6403,34 @@ function update_disk_usage_cron()
         return;
     }
 
-    $resources = ps_array(
-        "SELECT ref value
-            FROM resource
-        WHERE ref>0
-            AND (disk_usage_last_updated IS NULL
-                OR disk_usage_last_updated < CURRENT_DATE - INTERVAL 30 DAY)
-        ORDER BY disk_usage_last_updated ASC
-        LIMIT " . (int) $update_disk_usage_batch_size,
-        []
-    );
-    $remaining = count($resources);
-    $processed = 0;
-    foreach ($resources as $resource) {
-        update_disk_usage($resource);
-        $remaining--;
-        $processed++;
-        if (PHP_SAPI === 'cli' && $processed % 100 === 0) {
-            echo " - Disk usage: {$processed} resources processed, {$remaining} remaining in this batch." . PHP_EOL;
-            if (ob_get_level() > 0) {
-                ob_flush();
+    try {
+        $cursor = (int) get_sysvar('disk_usage_cursor', 0);
+        $limit = (int) $update_disk_usage_batch_size;
+        $processed = 0;
+        foreach (disk_usage_resources($cursor, $limit) as $file) {
+            $cursor = (int) $file['ref'];
+            // get_resource_path() uses this cache to locate external originals.
+            $GLOBALS['get_resource_path_fpcache'][$cursor] = $file['file_path'] ?? '';
+            try {
+                update_disk_usage($cursor, $file['file_extension'] ?? '');
+            } finally {
+                unset($GLOBALS['get_resource_path_fpcache'][$cursor]);
             }
-            flush();
+            $processed++;
+            if (PHP_SAPI === 'cli' && $processed % 100 === 0) {
+                echo " - Disk usage: {$processed} resources processed, batch limit {$limit}." . PHP_EOL;
+                if (ob_get_level() > 0) {
+                    ob_flush();
+                }
+                flush();
+            }
         }
+        set_sysvar('disk_usage_cursor', $processed === $limit && $limit > 0 ? $cursor : null);
+        clear_query_cache('stats');
+        set_sysvar('last_update_disk_usage_cron', date('Y-m-d H:i:s'));
+    } finally {
+        clear_process_lock('disk_usage_cron');
     }
-
-    clear_query_cache("stats");
-    set_sysvar("last_update_disk_usage_cron", date("Y-m-d H:i:s"));
-    clear_process_lock("disk_usage_cron");
 }
 
 /**
@@ -6493,6 +6705,72 @@ function get_resource_external_access($resource)
     return ps_query("select access_key,group_concat(DISTINCT user ORDER BY user SEPARATOR ', ') users,group_concat(DISTINCT email ORDER BY email SEPARATOR ', ') emails,max(date) maxdate,max(lastused) lastused,access,expires,collection,usergroup, password_hash from external_access_keys where resource=? $condition group by access_key,access,expires,collection,usergroup order by maxdate", $params);
 }
 
+/**
+ * Authorise the entire selection before deleting or logging any external shares.
+ * The object and creator must match every row affected by the underlying delete.
+ *
+ * @param array $keys Access keys in selection order.
+ * @param array $resources Corresponding resource IDs or "-" for collections.
+ * @param array $collections Corresponding collection IDs or "-" for resources.
+ * @return bool False for missing shares, malformed selections or denied access.
+ */
+function revoke_external_shares(array $keys, array $resources, array $collections): bool
+{
+    global $userref;
+
+    if (!$keys || count($keys) !== count($resources) || count($keys) !== count($collections)) {
+        return false;
+    }
+
+    $administrator = checkperm('a');
+    $never_manager = checkperm('ex');
+    $targets = [];
+    foreach ($keys as $i => $key) {
+        $collection = $collections[$i] ?? '';
+        $resource = $resources[$i] ?? '';
+        $is_collection = $collection !== '-' && $collection !== '';
+        $ref = $is_collection ? $collection : $resource;
+        $all = $is_collection && (string) $ref === '0';
+        if (
+            !is_string($key)
+            || $key === ''
+            || ($all ? !($administrator || $never_manager) : !is_positive_int_loose($ref))
+        ) {
+            return false;
+        }
+
+        $sql = 'SELECT DISTINCT user, expires FROM external_access_keys WHERE access_key = ?';
+        $params = ['s', $key];
+        if (!$all) {
+            $sql .= $is_collection ? ' AND collection = ?' : ' AND resource = ?';
+            $params = array_merge($params, ['i', (int) $ref]);
+        }
+        $shares = ps_query($sql, $params);
+        if (!$shares) {
+            return false;
+        }
+        foreach ($shares as $share) {
+            if (
+                !$administrator
+                && (int) $share['user'] !== (int) $userref
+                && !($never_manager && $share['expires'] === null)
+            ) {
+                return false;
+            }
+        }
+        $targets[] = [$is_collection, (int) $ref, $key];
+    }
+
+    foreach ($targets as [$is_collection, $ref, $key]) {
+        if ($is_collection) {
+            delete_collection_access_key($ref, $key);
+        } else {
+            delete_resource_access_key($ref, $key);
+        }
+    }
+    return true;
+}
+
 function delete_resource_access_key($resource, $access_key)
 {
     global $lang;
@@ -6602,7 +6880,6 @@ function delete_resources_in_collection($collection)
     if (
         !is_int_loose($collection)
         || checkperm("D")
-        || !allow_multi_edit($collection)
         || !collection_writeable($collection)
     ) {
         debug("Unable to delete resources in collection: $collection");
@@ -6611,41 +6888,42 @@ function delete_resources_in_collection($collection)
 
     global $resource_deletion_state, $lang;
 
-    // Always find all resources in deleted state and delete them permanently:
-    // Note: when resource_deletion_state is null it will find all resources in collection and delete them permanently
-    $query = "SELECT ref AS value FROM resource INNER JOIN collection_resource ON collection_resource.resource = resource.ref AND collection_resource.collection = ?";
-    $params = array("i",$collection);
-
-    if (isset($resource_deletion_state)) {
-        $query .= " WHERE archive = ?";
-        $params[] = "i";
-        $params[] = $resource_deletion_state;
-    }
-
-    $resources_in_deleted_state = ps_array($query, $params);
-
-    if (!empty($resources_in_deleted_state)) {
-        foreach ($resources_in_deleted_state as $resource_in_deleted_state) {
-            delete_resource($resource_in_deleted_state);
-            collection_log($collection, 'D', '', 'Resource ' . $resource_in_deleted_state . ' deleted permanently.');
+    // Check every actual member before deleting or changing any resource.
+    $resources = ps_query(
+        'SELECT cr.resource, r.archive FROM collection_resource cr
+         LEFT JOIN resource r ON r.ref = cr.resource WHERE cr.collection = ?',
+        ['i', $collection]
+    );
+    $data = get_resource_data_batch(array_column($resources, 'resource'));
+    foreach ($resources as $member) {
+        $ref = (int) $member['resource'];
+        if (!isset($data[$ref])) {
+            return false;
+        }
+        $resource_data = $data[$ref];
+        if (!get_edit_access($ref, (int) $resource_data['archive'], $resource_data)) {
+            return false;
         }
     }
 
-    // Create a comma separated list of all resources remaining in this collection:
-    $resources = ps_query("SELECT cr.resource, r.archive FROM collection_resource cr LEFT JOIN resource r on r.ref=cr.resource WHERE cr.collection = ?", ["i",$collection]);
-    $r_refs = array_column($resources, "resource");
-    $r_states = array_column($resources, "archive");
-
-    // If all resources had their state the same as resource_deletion_state, stop here:
-    // Note: when resource_deletion_state is null it will always stop here
-    if (empty($resources)) {
-        return true;
+    $remaining = [];
+    foreach ($resources as $member) {
+        $ref = (int) $member['resource'];
+        if (!isset($resource_deletion_state) || (int) $member['archive'] === $resource_deletion_state) {
+            delete_resource($ref);
+            collection_log($collection, 'D', '', 'Resource ' . $ref . ' deleted permanently.');
+        } else {
+            $remaining[] = $member;
+        }
     }
 
-    // Delete (ie. move to resource_deletion_state set in config):
-    if (isset($resource_deletion_state)) {
-        update_archive_status($r_refs, $resource_deletion_state, $r_states);
-        collection_log($collection, 'D', '', str_replace("%ARCHIVE", $resource_deletion_state, $lang['log-deleted_all']));
+    if ($remaining !== [] && isset($resource_deletion_state)) {
+        update_archive_status(
+            array_column($remaining, 'resource'),
+            $resource_deletion_state,
+            array_column($remaining, 'archive')
+        );
+        collection_log($collection, 'D', '', str_replace('%ARCHIVE', $resource_deletion_state, $lang['log-deleted_all']));
     }
 
     return true;
@@ -7218,20 +7496,32 @@ function get_last_resource_edit_array($resources = array())
         return false;
     }
 
-    $chunks = array_chunk($resources, SYSTEM_DATABASE_IDS_CHUNK_SIZE);
-    foreach ($chunks as $chunk) {
-        $rows  = ps_query(
-            "SELECT r.ref, r.modified 
-                FROM resource r 
-            WHERE r.ref IN (" . ps_param_insert(count($chunk)) . ") 
-            ORDER BY r.modified DESC",
-            ps_param_fill($chunk, "i")
+    $lastmodified = null;
+    for ($start = 0; $start < count($resources); $start += SYSTEM_DATABASE_IDS_CHUNK_SIZE) {
+        $chunk = array_slice($resources, $start, SYSTEM_DATABASE_IDS_CHUNK_SIZE);
+        $rows = ps_query(
+            'SELECT ref, modified FROM resource
+              WHERE ref IN (' . ps_param_insert(count($chunk)) . ')
+              ORDER BY modified DESC, ref ASC LIMIT 1',
+            ps_param_fill($chunk, 'i')
         );
-        if (!isset($lastmodified) || $rows[0]["modified"] > $lastmodified["modified"]) {
+        // A whole batch can disappear between the search and the edit form.
+        if ($rows !== [] && ($lastmodified === null || $rows[0]['modified'] > $lastmodified['modified'])) {
             $lastmodified = $rows[0];
         }
     }
-    $lastuserdetails = ps_query("SELECT u.username, u.fullname, rl.date FROM resource_log rl LEFT JOIN user u on u.ref=rl.user WHERE rl.resource = ? AND rl.type='e' ORDER BY rl.date DESC", array("i",$lastmodified["ref"]));
+    if ($lastmodified === null) {
+        return false;
+    }
+
+    $lastuserdetails = ps_query(
+        'SELECT u.username, u.fullname, rl.date
+           FROM resource_log rl
+      LEFT JOIN user u ON u.ref = rl.user
+          WHERE rl.resource = ? AND rl.type = ?
+          ORDER BY rl.date DESC, rl.ref DESC LIMIT 1',
+        ['i', $lastmodified['ref'], 's', LOG_CODE_EDITED]
+    );
     if (count($lastuserdetails) == 0) {
         return false;
     }
@@ -7450,7 +7740,10 @@ function get_resource_all_image_sizes($ref)
         foreach ($available_sizes_by_extension as $size_data) {
             $size_id = trim($size_data["id"]) === "" ? "original" : $size_data["id"];
 
-            if (array_key_exists("{$size_id}_{$size_data["extension"]}", $all_image_sizes)) {
+            if (
+                array_key_exists("{$size_id}_{$size_data["extension"]}", $all_image_sizes)
+                || !resource_download_allowed($ref, $size_id === 'original' ? '' : $size_id, $resource_data['resource_type'])
+            ) {
                 continue;
             }
 
@@ -7458,7 +7751,14 @@ function get_resource_all_image_sizes($ref)
             $all_image_sizes[$key]["size_code"] = $size_id;
             $all_image_sizes[$key]["extension"] = $size_data["extension"];
             $all_image_sizes[$key]["path"] = $size_data["path"];
-            $all_image_sizes[$key]["url"] = $size_data["url"];
+            $all_image_sizes[$key]["url"] = get_resource_path(
+                $ref,
+                false,
+                $size_data['id'],
+                false,
+                $size_data['extension'],
+                guarded_url: true
+            );
             $all_image_sizes[$key]["width"] = $size_data["width"];
             $all_image_sizes[$key]["height"] = $size_data["height"];
             $all_image_sizes[$key]["filesize"] = $size_data["filesize"];
@@ -7476,7 +7776,7 @@ function get_resource_all_image_sizes($ref)
                         continue;
                     }
 
-                    $url = get_resource_path($ref, false, "scr", false, $extension, true, $page);
+                    $url = get_resource_path($ref, false, 'scr', false, $extension, true, $page, guarded_url: true);
 
                     $key = "{$size_id}_{$size_data["extension"]}_{$page}";
                     $all_image_sizes[$key]["size_code"] = $size_id;
@@ -7631,14 +7931,52 @@ function update_node_hitcount_from_search($resource, $search)
     }
 }
 
+/**
+ * Publish staged counts on the primary, scanning for differences without locking the whole catalogue.
+ * Each update reads the current staged value. Increments behind the cursor remain for the next run.
+ * Retrying a failed run skips already published values.
+ *
+ * @return void
+ */
 function copy_hitcount_to_live()
 {
-    # Also update the resource table
-    # greatest() is used so the value is taken from the hit_count column in the event that new_hit_count is zero to support installations that did not previously have a new_hit_count column (i.e. upgrade compatability)
-    ps_query("update resource set hit_count=greatest(hit_count,new_hit_count)");
+    $connection = db_get_connection_mode();
+    db_set_connection_mode('read_write');
+    try {
+        // Resource counts never decrease on upgrade. Links copy exactly, including old NULL counts.
+        $tables = [
+            ['resource', 'ref', 'new_hit_count > hit_count'],
+            ['resource_node', 'resource', 'NOT (hit_count <=> new_hit_count)'],
+        ];
+        foreach ($tables as [$table, $key, $changed]) {
+            $after = null;
+            do {
+                $cursor = $after === null ? '' : " AND {$key} > ?";
+                $rows = ps_query(
+                    "SELECT {$key} FROM {$table} WHERE {$changed}{$cursor} ORDER BY {$key} LIMIT ?",
+                    $after === null
+                        ? ['i', SYSTEM_DATABASE_IDS_CHUNK_SIZE]
+                        : ['i', $after, 'i', SYSTEM_DATABASE_IDS_CHUNK_SIZE],
+                    logthis: 0
+                );
+                if ($rows === []) {
+                    break;
+                }
 
-    # Also now update resource_node_hitcount())
-    ps_query("update resource_node set hit_count=new_hit_count");
+                // One ref may span the limit. Publish all its changed links before advancing.
+                $refs = array_unique(array_column($rows, $key));
+                $after = end($refs);
+                ps_query(
+                    "UPDATE {$table} SET hit_count = new_hit_count WHERE {$key} IN ("
+                        . ps_param_insert(count($refs)) . ") AND {$changed}",
+                    ps_param_fill($refs, 'i')
+                );
+            } while (count($rows) === SYSTEM_DATABASE_IDS_CHUNK_SIZE);
+        }
+    } finally {
+        db_clear_connection_mode();
+        db_set_connection_mode($connection);
+    }
 }
 
 /**
@@ -9487,8 +9825,6 @@ function check_resources(array $resources = [], bool $presenceonly = false): arr
 
     $return_failed = [];
     foreach (array_chunk($resources, 1000) as $checkresources) {
-        db_begin_transaction("checkresources");
-
         // Resources with no file_size have no file so can't be checked.
         $resources_with_no_file = array();
         $resource_with_file = array();
@@ -9567,7 +9903,6 @@ function check_resources(array $resources = [], bool $presenceonly = false): arr
         }
 
         if (count($checkresources) === 0) {
-            db_end_transaction("checkresources");
             return array();
         }
 
@@ -9588,6 +9923,7 @@ function check_resources(array $resources = [], bool $presenceonly = false): arr
             }
         }
 
+        db_begin_transaction("checkresources");
         if (count($failed) > 0) {
             $failed_sql = "UPDATE resource SET integrity_fail = 1, last_verified = NOW() WHERE ref IN (" . ps_param_insert(count($failed)) . ")";
             $failed_params = ps_param_fill($failed, "i");
@@ -9599,9 +9935,10 @@ function check_resources(array $resources = [], bool $presenceonly = false): arr
             $success_params = ps_param_fill($succeeded, "i");
             ps_query($success_sql, $success_params);
         }
+        db_end_transaction("checkresources");
+
         // Add any failures to the array to return
         $return_failed = array_merge($return_failed, $failed, $had_uploads_no_file_found);
-        db_end_transaction("checkresources");
 
         // Log any newly failed resources
         db_begin_transaction("logfailedresources");

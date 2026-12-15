@@ -236,6 +236,48 @@ it('uses the API URL and key displayed in the user profile to retrieve a resourc
         ->and(str_contains($profile['body'], 'class="show-hidden-btn"'))->toBeFalse();
 });
 
+it('enforces resource permissions on signed metadata and type requests', function (
+    string $permissions,
+    bool $allowed,
+) use (
+    &$fixtures,
+    &$server,
+): void {
+    $name = 'resourceapi' . generateRandomTestID(12);
+    $group = $fixtures->group($name, $permissions);
+    $user = $fixtures->user($name, $group);
+    ps_query('UPDATE user SET approved = 1 WHERE ref = ?', ['i', $user]);
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM api_log WHERE user = ?', ['s', $name]));
+    $ref = $fixtures->resource(1, 0);
+    $field = $fixtures->field('API field ' . $name);
+    $errors = [];
+    expect(update_field($ref, $field, 'Test value', $errors))->toBeTrue();
+    expect(put_resource_data($ref, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue();
+    $server->configure(['enable_remote_apis' => true]);
+    $key = get_api_key($name);
+    $call = static function (string $function, array $params = []) use ($server, $name, $key, $ref) {
+        $query = http_build_query(['user' => $name, 'function' => $function, 'resource' => $ref] + $params);
+        $signature = hash('sha256', $key . $query);
+        $response = $server->request('/api/index.php', [
+            'user' => $name, 'sign' => $signature, 'query' => $query . '&sign=' . $signature,
+        ]);
+        expect($response['status'])->toBe(200);
+        return json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+    };
+
+    $fields = $call('get_resource_field_data');
+    if ($allowed) {
+        expect(array_column($fields, 'value', 'ref'))->toHaveKey($field, 'Test value');
+    } else {
+        expect($fields)->toBeFalse();
+    }
+    expect($call('update_resource_type', ['type' => 2]))->toBe($allowed)
+        ->and((int) get_resource_data($ref, false)['resource_type'])->toBe($allowed ? 2 : 1);
+})->with([
+    'reader without access' => ['s,g,f*', false],
+    'editor with access' => ['s,g,f*,v,e0', true],
+]);
+
 it('enforces deletion permissions for editors through the resource API', function (
     string $permissions,
     bool $allowed,
@@ -260,3 +302,47 @@ it('enforces deletion permissions for editors through the resource API', functio
     'editor prohibited from deleting' => ['s,g,e0,f*,D', false],
     'user without edit access' => ['s,g,f*', false],
 ]);
+
+it('exposes only downloadable sizes and denies replacement by a non-editor', function () use (
+    &$fixtures,
+    &$server,
+): void {
+    $ref = $fixtures->resource(1, 0, file_extension: 'jpg');
+    ps_query("UPDATE resource SET preview_extension = 'jpg' WHERE ref = ?", ['i', $ref]);
+    $source = testFixture('Images/image_1.jpg');
+    foreach (['', 'scr', 'pre'] as $size) {
+        expect(copy($source, get_resource_path($ref, true, $size, true, 'jpg')))->toBeTrue();
+    }
+    $path = get_resource_path($ref, true, '', false, 'jpg');
+    $before = hash_file('sha256', $path);
+    $server->configure(['enable_remote_apis' => true, 'hide_real_filepath' => false, 'baseurl' => $server->url]);
+    foreach (['s,g,c,f*,X1_,X1_scr', 's,g,c,f*'] as $index => $permissions) {
+        $name = 'size_' . generateRandomTestID(10);
+        $group = $fixtures->group('Size ' . $name, $permissions);
+        $user = $fixtures->user($name, $group);
+        ps_query('UPDATE user SET approved = 1 WHERE ref = ?', ['i', $user]);
+        $fixtures->onCleanup(static fn () => ps_query('DELETE FROM api_log WHERE user = ?', ['s', $name]));
+        $key = get_api_key($name);
+        $url = static function (string $method, array $args) use ($name, $key): string {
+            $query = http_build_query(['user' => $name, 'function' => $method] + $args);
+            return '/api/index.php?' . $query . '&sign=' . hash('sha256', $key . $query);
+        };
+        $response = $server->request($url('get_resource_all_image_sizes', ['resource' => $ref]));
+        $sizes = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        $codes = array_column($sizes, 'size_code');
+        expect($codes)->toContain('pre')
+            ->and(in_array('original', $codes, true))->toBe($index === 1)
+            ->and(in_array('scr', $codes, true))->toBe($index === 1);
+        foreach ($sizes as $size) {
+            parse_str(parse_url($size['url'], PHP_URL_QUERY), $params);
+            expect($size)->not->toHaveKey('path')
+                ->and(parse_url($size['url'], PHP_URL_PATH))->toBe('/pages/download.php')
+                ->and($params['size'])->toBe($size['size_code'] === 'original' ? '' : $size['size_code'])
+                ->and($params['access_key'])->not->toBeEmpty();
+        }
+        $upload = $url('upload_multipart', ['ref' => $ref, 'no_exif' => 1, 'revert' => 0]);
+        $denied = $server->request($upload, ['file' => new CURLFile($source, 'image/jpeg', 'replacement.jpg')]);
+        expect(json_decode($denied['body'], true, flags: JSON_THROW_ON_ERROR)['status'])->toBe('fail')
+            ->and(hash_file('sha256', $path))->toBe($before);
+    }
+});

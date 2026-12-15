@@ -13,6 +13,12 @@ if (is_string($path) && str_starts_with($path, '/iiif/')) {
     return true;
 }
 
+// Deterministic local redirect for HTTP client tests, with no caller-controlled destination.
+if ($path === '/__rs_test_redirect') {
+    header('Location: /gfx/ajax-loader.gif', true, 302);
+    exit;
+}
+
 // Other application and asset requests retain the built-in server's normal handling.
 if ($path !== '/__rs_browser_ready') {
     return false;

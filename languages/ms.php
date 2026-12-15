@@ -3932,3 +3932,8 @@ $lang['featured-hierarchy-empty'] = 'Tiada koleksi pilihan untuk dipaparkan.';
 $lang['featured-hierarchy-error'] = 'Hierarki koleksi tidak dapat dikemas kini. Sila cuba lagi.';
 
 $lang['featured-hierarchy-expand'] = 'Kembangkan semua';
+
+$lang['collection-bar-load-error'] = 'Tidak dapat memuat bar koleksi.';
+$lang['systemconfig_case_insensitive_username'] = 'Layan nama pengguna sebagai tidak sensitif huruf besar kecil semasa log masuk';
+$lang['systemconfig_login_autocomplete'] = 'Benarkan auto lengkap pada borang log masuk';
+$lang['systemconfig_login_autocomplete_help'] = 'Pelayar dan pengurus kata laluan mungkin mengabaikan keutamaan ini.';

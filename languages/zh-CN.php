@@ -4021,3 +4021,8 @@ $lang['featured-hierarchy-empty'] = '没有可显示的精选收藏夹。';
 $lang['featured-hierarchy-error'] = '无法更新收藏夹层级。请重试。';
 
 $lang['featured-hierarchy-expand'] = '全部展开';
+
+$lang['collection-bar-load-error'] = '无法加载收藏夹栏。';
+$lang['systemconfig_case_insensitive_username'] = '登录时用户名不区分大小写';
+$lang['systemconfig_login_autocomplete'] = '允许登录表单自动完成';
+$lang['systemconfig_login_autocomplete_help'] = '浏览器和密码管理器可能会忽略此偏好设置。';

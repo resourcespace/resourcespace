@@ -63,7 +63,7 @@ $internal_share_only = checkperm("noex") || (isset($user_dl_limit) && intval($us
 
 # Process deletion of access keys
 if ('' != $deleteaccess && enforcePostRequest($ajax)) {
-    delete_resource_access_key($ref, $deleteaccess);
+    revoke_external_shares([$deleteaccess], [$ref], ['-']);
 }
 
 # Process deletion of custom user access

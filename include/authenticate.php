@@ -46,14 +46,16 @@ if (array_key_exists("user", $_COOKIE) || array_key_exists("user", $_GET) || iss
     if (isset($anonymous_login) && $username == $anonymous_login) {
         $user_select_sql->sql = "u.username = ? AND usergroup IN (SELECT ref FROM usergroup)";
         $user_select_sql->parameters = ["s",$username];
-    } else {
-        $user_select_sql->sql = "u.session=?";
+    } elseif (trim($session_hash) !== '') {
+        $user_select_sql->sql = "u.session = ? AND u.session <> ''";
         $user_select_sql->parameters = ["s",$session_hash];
     }
 
     hook('provideusercredentials');
 
-    $userdata = validate_user($user_select_sql, true); // validate user and get user details
+    // A credential provider may supply its own lookup even without a session cookie.
+    // Never look up an empty session, including legacy rows left by idle logout.
+    $userdata = $user_select_sql->sql === '' ? [] : validate_user($user_select_sql, true);
 
     if (count($userdata) > 0) {
         debug("[authenticate.php] User valid!");
@@ -99,7 +101,10 @@ if (array_key_exists("user", $_COOKIE) || array_key_exists("user", $_GET) || iss
                 # Reached the end of valid session time, auto log out the user.
 
                 # Remove session
-                ps_query("update user set logged_in = 0, session = '' where ref= ?", array("i",$userref));
+                ps_query(
+                    'UPDATE user SET logged_in = 0, session = NULL, csrf_token = NULL WHERE ref = ? AND session = ?',
+                    ['i', $userref, 's', $session_hash]
+                );
                 hook("removeuseridcookie");
                 # Blank cookie / var
                 rs_setcookie("user", "", -1, "", "", substr($baseurl, 0, 5) == "https", true);

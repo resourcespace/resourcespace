@@ -108,64 +108,7 @@ $archiver = (
     : false
 );
 
-// This array will store all the available downloads.
-$available_sizes = array();
-$count_data_only_types = 0;
-
-// Build the available sizes array
-for ($n = 0; $n < count($result); $n++) {
-    $ref = $result[$n]["ref"];
-    // Load access level (0,1,2) for this resource
-    $access = get_resource_access($result[$n]);
-
-    // Get all possible sizes for this resource. If largest available has been requested then include internal or user could end up with no file depite being able to see the preview
-    $sizes = get_all_image_sizes($size == "largest", $access >= 1);
-
-    // Check availability of original file
-    $p = get_resource_path($ref, true, "", false, $result[$n]["file_extension"]);
-    if (file_exists($p) && (($access == 0) || ($access == 1 && $restricted_full_download)) && resource_download_allowed($ref, '', $result[$n]['resource_type'], -1, true)) {
-        $available_sizes['original'][] = $ref;
-    }
-
-    // Check availability of each size and load it to the available_sizes array
-    foreach ($sizes as $sizeinfo) {
-        if (in_array($result[$n]['file_extension'], $ffmpeg_supported_extensions)) {
-            $size_id = $sizeinfo['id'];
-            // Video files will only have a 'pre' sized derivative so add to the sizes array
-            $p = get_resource_path($ref, true, 'pre', false, $result[$n]['file_extension']);
-            $size_id = 'pre';
-            if (
-                resource_download_allowed($ref, $size_id, $result[$n]['resource_type'], -1, true)
-                && (hook('size_is_available', '', array($result[$n], $p, $size_id)) || file_exists($p))
-            ) {
-                $available_sizes[$sizeinfo['id']][] = $ref;
-            }
-        } elseif (in_array($result[$n]['file_extension'], array_merge($ffmpeg_audio_extensions, ['mp3']))) {
-            // Audio files are ported to mp3 and do not have different preview sizes
-            $p = get_resource_path($ref, true, '', false, 'mp3');
-            if (
-                resource_download_allowed($ref, '', $result[$n]['resource_type'], -1, true)
-                && (hook('size_is_available', '', array($result[$n], $p, '')) || file_exists($p))
-            ) {
-                $available_sizes[$sizeinfo['id']][] = $ref;
-            }
-        } else {
-            $size_id = $sizeinfo['id'];
-            $size_extension = get_extension($result[$n], $size_id);
-            $p = get_resource_path($ref, true, $size_id, false, $size_extension);
-            if (
-                resource_download_allowed($ref, $size_id, $result[$n]['resource_type'], -1, true)
-                && (hook('size_is_available', '', array($result[$n], $p, $size_id)) || file_exists($p))
-            ) {
-                $available_sizes[$size_id][] = $ref;
-            }
-        }
-    }
-
-    if (in_array($result[$n]['resource_type'], $data_only_resource_types)) {
-        $count_data_only_types++;
-    }
-}
+[$available_sizes, $count_data_only_types, $maxaccess] = collection_download_options($result, $size);
 
 if (isset($user_dl_limit) && intval($user_dl_limit) > 0) {
     $download_limit_check = get_user_downloads($userref, $user_dl_days);
@@ -368,7 +311,9 @@ include "../include/header.php";
                 <label for="downloadsize"><?php echo strip_tags_and_attributes($lang["downloadsize"], array('a'), array('href', 'target')); ?></label>
                 <div class="tickset">
                     <?php
-                    $maxaccess = collection_max_access($collection);
+                    if (is_array($modified_result)) {
+                        $maxaccess = collection_max_access($collection);
+                    }
                     $sizes = get_all_image_sizes(false, $maxaccess >= 1);
                     $available_sizes = array_reverse($available_sizes, true);
 

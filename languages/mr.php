@@ -4006,3 +4006,8 @@ $lang['featured-hierarchy-empty'] = 'दाखविण्यासाठी व
 $lang['featured-hierarchy-error'] = 'संग्रह रचना अद्यतनित करू शकली नाही. कृपया पुन्हा प्रयत्न करा.';
 
 $lang['featured-hierarchy-expand'] = 'सर्व विस्तार करा';
+
+$lang['collection-bar-load-error'] = 'संग्रह पट्टी लोड करू शकली नाही.';
+$lang['systemconfig_case_insensitive_username'] = 'लॉगिन करताना वापरकर्तानाव केस-इन्सेंसिटिव (मोठ्या-लहान अक्षरांची पर्वा न करता) म्हणून वागवा';
+$lang['systemconfig_login_autocomplete'] = 'लॉगिन फॉर्मवर ऑटो-कम्प्लीटला परवानगी द्या';
+$lang['systemconfig_login_autocomplete_help'] = 'ब्राउझर आणि पासवर्ड व्यवस्थापक हा प्राधान्यक्रम दुर्लक्षित करू शकतात.';

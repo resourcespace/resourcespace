@@ -3,7 +3,7 @@ include __DIR__ . "/../include/consent_functions.php";
 
 function HookConsentmanagerViewCustompanels()
 {
-    global $lang,$baseurl_short,$ref,$edit_access,$k,$consent_usage_mediums;
+    global $lang,$baseurl_short,$ref,$k,$consent_usage_mediums;
 
     if ($k != "") {
         return false;
@@ -14,12 +14,16 @@ function HookConsentmanagerViewCustompanels()
     }
 
     $consents = consentmanager_get_consents($ref);
-    $consent_states = consentmanager_consent_display_statuses(array_column($consents, 'ref'), (int) $ref);
+    $ids = array_column($consents, 'ref');
+    $consent_states = consentmanager_consent_display_statuses($ids, (int) $ref);
+    $can_unlink = consentmanager_check_write((int) $ref);
+    $can_create = $can_unlink && consentmanager_check_write();
+    $editable = $can_create ? consentmanager_edit_permissions($ids) : [];
     ?>
     <div class="RecordBox">
         <div class="RecordPanel">
             <div class="Title"><?php echo escape($lang["consent_management"]); ?></div>
-            <?php if ($edit_access || checkperm("cm")) {
+            <?php if ($can_create) {
                 $new_consent_url_params = array(
                     'ref'        => 'new',
                     'resource'   => $ref,
@@ -51,7 +55,7 @@ function HookConsentmanagerViewCustompanels()
                             <th><?php echo escape($lang["date_of_consent"]); ?></th>
                             <th><?php echo escape($lang["user_created_by"]); ?></th>
 
-                            <?php if ($edit_access || checkperm("cm")) { ?>
+                            <?php if ($can_unlink) { ?>
                                 <th>
                                     <div class="ListTools"><?php echo escape($lang["tools"]); ?></div>
                                 </th>
@@ -91,12 +95,21 @@ function HookConsentmanagerViewCustompanels()
                                         }
                                     ?>
                                 </td>
-                                <?php if ($edit_access || checkperm("cm")) { ?>
+                                <?php if ($can_unlink) { ?>
                                     <td>
                                         <div class="ListTools">
-                                            <a href="<?php echo $baseurl_short ?>plugins/consentmanager/pages/edit.php?ref=<?php echo $consent["ref"]; ?>&resource=<?php echo $ref ?>" onClick="return CentralSpaceLoad(this,true);">
-                                                &gt;&nbsp;<?php echo escape($lang["action-edit"]); ?>
-                                            </a>
+                                            <?php
+                                            if ($editable[$consent['ref']] ?? false) {
+                                                $edit_url = generateURL(
+                                                    $baseurl_short . 'plugins/consentmanager/pages/edit.php',
+                                                    ['ref' => $consent['ref'], 'resource' => $ref]
+                                                );
+                                                ?>
+                                                <a href="<?php echo escape($edit_url); ?>"
+                                                    onclick="return CentralSpaceLoad(this, true);">
+                                                    &gt;&nbsp;<?php echo escape($lang["action-edit"]); ?>
+                                                </a>
+                                            <?php } ?>
                                             <a href="<?php echo $baseurl_short ?>plugins/consentmanager/pages/unlink.php?ref=<?php echo $consent["ref"]; ?>&resource=<?php echo $ref ?>" onClick="return CentralSpaceLoad(this,true);">
                                                 &gt;&nbsp;<?php echo escape($lang["action-unlink"]); ?>
                                             </a>

@@ -42,21 +42,7 @@ $messages           = array();
 if ($delete_access_key != "" && enforcePostRequest($ajax)) {
     $deleteresource   = getval('delete_resource', '');
     $deletecollection = getval('delete_collection', '');
-    $response   = array(
-        'success' => false
-    );
-
-    if ($deleteresource != "" && $deleteresource != "-") {
-        delete_resource_access_key($deleteresource, $delete_access_key);
-        $response['success'] = true;
-    } elseif ($deletecollection != "") {
-        delete_collection_access_key($deletecollection, $delete_access_key);
-        $response['success'] = true;
-    } else {
-        delete_collection_access_key(0, $delete_access_key);
-        $response['success'] = true;
-    }
-
+    $response = ['success' => revoke_external_shares([$delete_access_key], [$deleteresource], [$deletecollection])];
     exit(json_encode($response));
 }
 

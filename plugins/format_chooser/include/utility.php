@@ -137,12 +137,12 @@ function parseFormatExtensions(string $input): array
  */
 function getImageFormat($size)
     {
-    if (empty($size)) {
+    if ($size === '') {
         return array('width' => 0, 'height' => 0);
     }
 
     $sizes = get_all_image_sizes();
-    $found_idx = array_search($size, array_column($sizes, 'id'));
+    $found_idx = array_search($size, array_column($sizes, 'id'), true);
     if($found_idx === false)
         {
         die('Unknown size: "' . escape($size) . '"');
@@ -160,7 +160,7 @@ function getImageFormat($size)
  * The original colorspace of the image is retained. If $width and $height are zero, the image
  * keeps its original size.
  */
-function convertImage($resource, $page, $alternative, $target, $width, $height, $profile)
+function convertImage($resource, $page, $alternative, $target, $width, $height, $profile, $size = '')
     {
     global $exiftool_write, $exiftool_write_option, $username, $scramble_key, $preview_no_flatten_extensions;
 
@@ -169,10 +169,45 @@ function convertImage($resource, $page, $alternative, $target, $width, $height, 
     if ($alternative > 0)
         {
         $alt_file = get_alternative_file($resource['ref'], $alternative);
+        if (!$alt_file) {
+            return false;
+        }
         $requested_extension = $alt_file['file_extension'];
         }
 
     $originalPath = get_resource_path($resource['ref'], true, '', false, $requested_extension, -1, $page, false, '', $alternative);
+
+    // The source is always the original. Never let a client disable resizing for a preview.
+    if ($size !== '') {
+        $bounds = getImageFormat($size);
+        if ($width == 0 && $height == 0) {
+            $width = (int) $bounds['width'];
+            $height = (int) $bounds['height'];
+        }
+        if (
+            !is_positive_int_loose($width)
+            || !is_positive_int_loose($height)
+            || $width > $bounds['width']
+            || $height > $bounds['height']
+        ) {
+            return false;
+        }
+    }
+    $original_download_allowed = resource_download_allowed(
+        $resource['ref'],
+        '',
+        $resource['resource_type'],
+        $alternative
+    );
+    if (!$original_download_allowed) {
+        if ($size === '' || !is_file($originalPath)) {
+            return false;
+        }
+        $dimensions = getimagesize($originalPath);
+        if (!$dimensions || ($width >= $dimensions[0] && $height >= $dimensions[1])) {
+            return false;
+        }
+    }
 
     if($exiftool_write && $exiftool_write_option)
         {
@@ -237,6 +272,21 @@ function convertImage($resource, $page, $alternative, $target, $width, $height, 
     if (!transform_file($path, $target, $transform_actions)) {
         debug('Unable to transform file!');
         return false;
+    }
+
+    // Auto-orientation can swap the axes after the bounding-box check above.
+    if (!$original_download_allowed) {
+        $converted_dimensions = getimagesize($target);
+        if (
+            !$converted_dimensions
+            || $converted_dimensions[0] * $converted_dimensions[1] >= $dimensions[0] * $dimensions[1]
+        ) {
+            unlink($target);
+            if (isset($temp_path)) {
+                rcRmdir($temp_path);
+            }
+            return false;
+        }
     }
 
     //remove temp once completed

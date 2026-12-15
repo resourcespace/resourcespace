@@ -4003,3 +4003,8 @@ $lang['featured-hierarchy-hide'] = 'Ukryj hierarchię kolekcji';
 $lang['featured-hierarchy-collapse'] = 'Zwiń wszystko';
 
 $lang['featured-hierarchy-expand'] = 'Rozwiń wszystko';
+
+$lang['collection-bar-load-error'] = 'Nie można załadować paska kolekcji.';
+$lang['systemconfig_case_insensitive_username'] = 'Traktuj nazwy użytkowników jako nieczułe na wielkość liter podczas logowania';
+$lang['systemconfig_login_autocomplete'] = 'Zezwól na autouzupełnianie w formularzu logowania';
+$lang['systemconfig_login_autocomplete_help'] = 'Przeglądarki i menedżery haseł mogą ignorować to ustawienie.';

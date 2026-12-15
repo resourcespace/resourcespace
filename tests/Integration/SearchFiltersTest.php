@@ -133,6 +133,14 @@ it('counts distinct custom access combinations without counting duplicate joins'
     }
     $GLOBALS['userpermissions'] = ['s', 'g', 'f*'];
     expect(do_search($term, fetchrows: [0, 1])['total'])->toBe(6);
+    foreach (['asc', 'desc'] as $sort) {
+        $rows = do_search($term, order_by: 'resourceid', sort: $sort);
+        $refs = do_search($term, order_by: 'resourceid', sort: $sort, return_refs_only: true);
+        expect($refs)->toHaveCount(6)
+            ->and(array_column($refs, 'ref'))->toBe(array_column($rows, 'ref'))
+            ->and(search_resource_ids($term, '', '0', $sort))->toBe(array_column($rows, 'ref'))
+            ->and(array_keys($refs[0]))->toBe(['ref']);
+    }
 });
 
 it('omits joined metadata fields the user cannot view from search results', function () use (&$fixtures): void {
@@ -427,4 +435,22 @@ it('matches orientation using original dimensions and handles missing height', f
     expect($find('portrait'))->toBe([$portrait])
         ->and($find('square'))->toBe([$square])
         ->and($find('landscape'))->toEqualCanonicalizing([$landscape, $missing]);
+});
+
+it('keeps page order and totals for single and overlapping node matches', function () use (&$fixtures): void {
+    $field = $fixtures->field('Count options', 0, FIELD_TYPE_CHECK_BOX_LIST);
+    $a = set_node(null, $field, 'First', null, 10);
+    $b = set_node(null, $field, 'Second', null, 20);
+    foreach ([[$a], [$a, $b], [$a], [$b]] as $nodes) {
+        add_resource_nodes($fixtures->resource(1, 0), $nodes);
+    }
+    foreach (["@@{$a}" => 3, "@@{$a}@@{$b}" => 4] as $term => $total) {
+        $rows = do_search($term);
+        expect($rows)->toHaveCount($total);
+        foreach ([0, 1, 2, 4] as $offset) {
+            $page = do_search($term, fetchrows: [$offset, 2]);
+            expect($page['total'])->toBe($total)
+                ->and($page['data'])->toBe(array_slice($rows, $offset, 2));
+        }
+    }
 });

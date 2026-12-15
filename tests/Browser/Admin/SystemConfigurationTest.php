@@ -250,3 +250,78 @@ it('searches across sections from a category and clears back to the configuratio
     $browser->assertVisible('.admin-page-link-grid')
         ->assertNotPresent('#system-config-search-results');
 });
+
+it('autosaves login security settings', function (int $width, bool $dark): void {
+    $fixtures = new IntegrationFixtures();
+    $config = getTestConfiguration();
+    try {
+        $settings = ['case_insensitive_username', 'login_autocomplete'];
+        foreach ($settings as $name) {
+            $stored = get_config_option([], $name, $previous);
+            $fixtures->onCleanup(static fn () => $stored
+                ? set_config_option(null, $name, $previous)
+                : delete_config_option([], $name));
+            set_config_option(null, $name, '1');
+        }
+        setTestConfiguration('$user_pref_appearance = "device";');
+        $login = visit($this->browserUrl('/login.php'));
+        $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
+        $page->page()->setViewportSize($width, 900);
+        $browser = new BrowserPage($page);
+        $url = $this->browserUrl('/pages/admin/admin_system_config.php?section=SystemConfigSecuritySection');
+        $browser->openAndWaitFor($url, '#login_autocomplete');
+        foreach ($settings as $name) {
+            $page->assertChecked("#{$name}")->click("#{$name}");
+            $browser->waitForAjax();
+        }
+        $browser->openAndWaitFor($url, '#login_autocomplete');
+        $page->assertNotChecked('#case_insensitive_username')->assertNotChecked('#login_autocomplete')
+            ->assertScript('document.documentElement.scrollWidth <= window.innerWidth', true);
+    } finally {
+        $fixtures->cleanUp();
+        setTestConfiguration($config, false);
+    }
+})->with(['desktop light' => [1280, false], 'mobile dark' => [390, true]]);
+
+it('links directly to both workflow editors below the workflow switch', function (bool $dark): void {
+    $fixtures = new IntegrationFixtures();
+    $config = getTestConfiguration();
+    try {
+        $fixtures->coreFeature('rse_workflow');
+        setTestConfiguration('$user_pref_appearance = "device";');
+        $login = visit($this->browserUrl('/login.php'));
+        $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
+        $browser = new BrowserPage($page);
+        $url = $this->browserUrl('/pages/admin/admin_system_config.php?section=SystemConfigActionsSection');
+        $grid = '[data-config-parent="rse_workflow"] .admin-page-link-grid';
+        $browser->openAndWaitFor($url, $grid);
+        $page->click('#rse_workflow');
+        $browser->waitForAjax();
+        $page->page()->locator($grid)->waitFor(['state' => 'hidden']);
+        $page->click('#rse_workflow');
+        $browser->waitForAjax();
+        $page->assertVisible($grid);
+        foreach ([390, 499, 500, 950, 1450] as $width) {
+            $page->page()->setViewportSize($width, 900);
+            $page->assertScript(<<<'JS'
+                (() => {
+                    const row = document.querySelector('#question_rse_workflow');
+                    const cards = document.querySelectorAll('[data-config-parent="rse_workflow"] li > a');
+                    const [a, b] = [...cards].map(card => card.getBoundingClientRect());
+                    return cards.length === 2 && Math.abs(a.left - row.getBoundingClientRect().left) < 1
+                        && b.right <= innerWidth && (innerWidth < 500 ? b.top > a.bottom : b.top === a.top);
+                })()
+                JS, true);
+        }
+        $target = $dark ? 'states' : 'actions';
+        $path = "/pages/rse_workflow/edit_workflow_{$target}.php";
+        $link = $page->page()->locator($grid . ' a[href$="' . $path . '"]');
+        $link->hover();
+        $link->focus();
+        $link->press('Enter');
+        $page->assertVisible($dark ? '#rse_workflow_table' : '#filterstate');
+    } finally {
+        $fixtures->cleanUp();
+        setTestConfiguration($config, false);
+    }
+})->with(['light' => [false], 'dark' => [true]]);

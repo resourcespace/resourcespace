@@ -98,9 +98,9 @@ get_geo_maps_scripts();
     // If no data (markers), only show the empty Leaflet map
     <?php if (!empty($geomarker)) { ?>
         // Setup and configure initial marker info from resource data
-        var geomarker = <?php echo str_replace(array('"', '\\'), '', json_encode($geomarker))?>;
+        var geomarker = <?php echo encode_js_value($geomarker); ?>;
         var previewImages = <?php echo encode_js_value($preview_images ?? []); ?>;
-        var markerArray = [];
+        var markerBounds = L.latLngBounds();
         var win_url;
 
         // Setup marker clustering using leaflet.markercluster.js for many overlapping markers common in low zoom levels
@@ -163,11 +163,7 @@ get_geo_maps_scripts();
                     ?>
                 }
 
-                // Define the marker arrays for the markers, zoom to the markers, and marker click function using leaflet.js and leaflet-color-markers.js
-                // Create a marker for each resource for map zoom to the markers
-                markerArray.push(new L.marker([lat, lon], {
-                    opacity: 0
-                }).addTo(map1));
+                markerBounds.extend([lat, lon]);
 
                 // Create a marker for each resource
                 <?php if ($marker_resource_preview) { ?>
@@ -207,8 +203,7 @@ get_geo_maps_scripts();
 
         jQuery(document).ready(function() {
             // Zoom to the markers on the map regardless of the initial view
-            var group = L.featureGroup(markerArray);
-            map1.fitBounds(group.getBounds().pad(0.25));
+            map1.fitBounds(markerBounds.pad(0.25));
         });
         
         // On marker click, open a modal corresponding to the specific resource

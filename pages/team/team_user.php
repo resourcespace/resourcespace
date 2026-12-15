@@ -46,20 +46,14 @@ if (getval("newuser", "") != "" && !hook("replace_create_user_save") && enforceP
  */
 function show_team_user_filter_search(): void
 {
-    global $baseurl_short, $lang, $group;
-    ?>
-    <form class="user-directory-filter" method="get" action="<?php echo escape($baseurl_short); ?>pages/team/team_user.php">
-        <label for="group"><?php echo escape($lang['group']); ?></label>
-        <select name="group" id="group" onchange="this.form.submit();">
-            <option value="0"><?php echo escape($lang['all']); ?></option>
-            <?php foreach (get_usergroups(true) as $user_group) { ?>
-                <option value="<?php echo (int) $user_group['ref']; ?>" <?php if ($group == $user_group['ref']) { ?>selected<?php } ?>>
-                    <?php echo escape($user_group['name']); ?>
-                </option>
-            <?php } ?>
-        </select>
-    </form>
-    <?php
+    global $lang, $group;
+    render_dropdown_question(
+        $lang['group'],
+        'group',
+        [0 => $lang['all']] + get_usergroups(true, '', true),
+        $group,
+        'onchange="this.form.requestSubmit();"'
+    );
 }
 
 include "../../include/header.php";
@@ -92,12 +86,27 @@ $links_trail[] = array(
     'help' => 'systemadmin/creating-users',
 );
 
-render_admin_page_header($lang['manageusers'], $links_trail, static function () use ($baseurl_short, $lang, $find): void {
+render_admin_page_header($lang['manageusers'], $links_trail, static function () use (
+    $baseurl_short,
+    $lang,
+    $find,
+    $team_user_filter_top,
+    $order_by
+): void {
     ?>
-    <form class="admin-header-search" method="get" action="<?php echo escape($baseurl_short); ?>pages/team/team_user.php">
-        <input type="text" name="find" id="find" maxlength="100" value="<?php echo escape($find); ?>"
-            aria-label="<?php echo escape($lang['searchusers']); ?>" placeholder="<?php echo escape($lang['searchusers']); ?>">
-        <input name="Submit" type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+    <form class="admin-filter-fields" method="get"
+        action="<?php echo escape($baseurl_short); ?>pages/team/team_user.php">
+        <input type="hidden" name="order_by" value="<?php echo escape($order_by); ?>">
+        <?php if ($team_user_filter_top) {
+            show_team_user_filter_search();
+        } ?>
+        <div class="admin-header-search">
+            <input type="text" name="find" id="find" role="searchbox" maxlength="100"
+                value="<?php echo escape($find); ?>"
+                aria-label="<?php echo escape($lang['searchusers']); ?>"
+                placeholder="<?php echo escape($lang['searchusers']); ?>">
+            <input name="Submit" type="submit" value="<?php echo escape($lang['searchbutton']); ?>">
+        </div>
     </form>
     <?php
 }, text('introtext'));
@@ -108,10 +117,6 @@ render_admin_page_header($lang['manageusers'], $links_trail, static function () 
     <?php if (isset($error)) { ?>
         <div class="FormError">!! <?php echo $error?> !!</div>
     <?php }
-
-    if ($team_user_filter_top) {
-        show_team_user_filter_search();
-    }
 
     # Fetch users
     $usersfound = false;
@@ -351,9 +356,12 @@ render_admin_page_header($lang['manageusers'], $links_trail, static function () 
 
     <div class="user-directory-tools">
         <div class="user-directory-actions">
-            <?php if (!$team_user_filter_top) {
-                show_team_user_filter_search();
-            } ?>
+            <?php if (!$team_user_filter_top) { ?>
+                <form class="user-directory-filter" method="get"
+                    action="<?php echo escape($baseurl_short); ?>pages/team/team_user.php">
+                    <?php show_team_user_filter_search(); ?>
+                </form>
+            <?php } ?>
             <form id="new_user_form" method="post" action="<?php echo escape($baseurl_short); ?>pages/team/team_user.php">
                 <?php generateFormToken('create_new_user'); ?>
                 <label for="newuser"><?php echo escape($lang['createuserwithusername']); ?></label>

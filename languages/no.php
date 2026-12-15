@@ -4015,3 +4015,8 @@ $lang['featured-hierarchy-empty'] = 'Det finnes ingen utvalgte lysbord å vise.'
 $lang['featured-hierarchy-error'] = 'Lysbordhierarkiet kunne ikke oppdateres. Vennligst prøv igjen.';
 
 $lang['featured-hierarchy-expand'] = 'Utvid alle';
+
+$lang['collection-bar-load-error'] = 'Kunne ikke laste lysbordsfeltet.';
+$lang['systemconfig_case_insensitive_username'] = 'Behandle brukernavn som ikke skiller mellom store og små bokstaver ved pålogging';
+$lang['systemconfig_login_autocomplete'] = 'Tillat autofullføring i påloggingsskjemaet';
+$lang['systemconfig_login_autocomplete_help'] = 'Nettlesere og passordbehandlere kan ignorere denne innstillingen.';

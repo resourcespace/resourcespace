@@ -3934,3 +3934,8 @@ $lang['featured-hierarchy-empty'] = 'Няма выбраных калекцый 
 $lang['featured-hierarchy-error'] = 'Не ўдалося абнавіць іерархію калекцый. Калі ласка, паспрабуйце яшчэ раз.';
 
 $lang['featured-hierarchy-expand'] = 'Разгарнуць усё';
+
+$lang['collection-bar-load-error'] = 'Не ўдалося загрузіць панэль калекцый.';
+$lang['systemconfig_case_insensitive_username'] = 'Разглядаць імёны карыстальнікаў без уліку рэгістра пры ўваходзе';
+$lang['systemconfig_login_autocomplete'] = 'Дазволіць аўтазапаўненне ў форме ўваходу';
+$lang['systemconfig_login_autocomplete_help'] = 'Браўзэры і менеджары пароляў могуць ігнараваць гэтую настройку.';

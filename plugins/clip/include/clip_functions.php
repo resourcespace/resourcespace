@@ -1,16 +1,52 @@
 <?php
 
 /**
+ * Validate the base64 JPEG produced by the 256-pixel search canvas before requesting a vector.
+ *
+ * @param string $encoded Base64 image data, limited to 512 KiB when decoded.
+ * @return CURLStringFile|false In-memory upload or false if validation fails.
+ */
+function clip_search_image(string $encoded): CURLStringFile|false
+{
+    $limit = 512 * 1024;
+    if ($encoded === '' || strlen($encoded) > 4 * ceil($limit / 3)) {
+        return false;
+    }
+    $bytes = base64_decode($encoded, true);
+    if ($bytes === false || strlen($bytes) > $limit) {
+        return false;
+    }
+
+    $previous = $GLOBALS['use_error_exception'] ?? false;
+    $GLOBALS['use_error_exception'] = true;
+    try {
+        $info = getimagesizefromstring($bytes);
+        if (!$info || $info[2] !== IMAGETYPE_JPEG || min($info[0], $info[1]) < 1 || max($info[0], $info[1]) > 256) {
+            return false;
+        }
+        if (!imagecreatefromstring($bytes)) {
+            return false;
+        }
+    } catch (Throwable $error) {
+        debug('CLIP search image could not be decoded.');
+        return false;
+    } finally {
+        $GLOBALS['use_error_exception'] = $previous;
+    }
+    return new CURLStringFile($bytes, 'clip.jpg', 'image/jpeg');
+}
+
+/**
  * Sends an image file or text input to the CLIP vector service and returns the resulting vector.
  *
  * @param bool   $is_text   Whether the input is text (true) or an image file (false).
- * @param string $input     Either the text string or the path to the image file.
+ * @param string|CURLStringFile $input Text, image file path or validated search image.
  * @param int    $ref       The resource ID (used for logging/debugging purposes only).
  *
  * @return array|false      Returns a 512-float array representing the CLIP vector,
  *                          or false if the service failed or returned invalid data.
  */
-function get_vector(bool $is_text, string $input, int $ref): array|false
+function get_vector(bool $is_text, string|CURLStringFile $input, int $ref): array|false
 {
     global $clip_service_url;
     $ch = curl_init();
@@ -18,7 +54,9 @@ function get_vector(bool $is_text, string $input, int $ref): array|false
     curl_setopt($ch, CURLOPT_POST, 1);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 
-    if (!$is_text) {
+    if ($input instanceof CURLStringFile) {
+        $post_fields = ['db' => $GLOBALS['mysql_db'], 'image' => $input];
+    } elseif (!$is_text) {
         $post_fields = [
             'image' => new CURLFile($input)
         ];

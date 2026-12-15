@@ -74,3 +74,25 @@ it('round trips saved queries and scopes collection searches', function () use (
     update_smart_collection($smart);
     expect(get_collection_resources($collection) === [])->toBeTrue('Smart query ignored current resource type permissions');
 });
+
+it('replaces overlapping search members in order and audits each addition', function () use (&$fixtures): void {
+    $collection = $fixtures->collection((int) $GLOBALS['userref'], 'Ordered hits ' . generateRandomTestID(8));
+    $first = $fixtures->resource(1, 0);
+    $second = $fixtures->resource(1, 0);
+    $other = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($other, $collection))->toBeTrue()
+        ->and(add_resource_to_collection($second, $collection))->toBeTrue();
+
+    $query = "!list{$first}:{$second}";
+    $order = array_column(do_search($query), 'ref');
+    expect($order)->toHaveCount(2);
+    foreach ([1, 2] as $pass) {
+        expect(add_saved_search_items($collection, $query, '', '0'))->toBe([])
+            ->and(get_collection_resources($collection))->toBe([...$order, $other]);
+    }
+    $logged = ps_array(
+        'SELECT resource AS value FROM collection_log WHERE collection = ? AND type = ? ORDER BY ref',
+        ['i', $collection, 's', LOG_CODE_COLLECTION_ADDED_RESOURCE]
+    );
+    expect(array_slice($logged, -4))->toBe([...$order, ...$order]);
+});

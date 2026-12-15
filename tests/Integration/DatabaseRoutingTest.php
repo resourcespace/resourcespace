@@ -8,7 +8,7 @@ use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
-        'db_connection_mode', 'use_error_exception',
+        'db_connection_mode', 'use_error_exception', 'query_cache_enabled', 'query_cache_already_completed_this_time',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
@@ -163,4 +163,26 @@ it('deletes only specified table records and calls the logger for each deleted r
 
     $remaining = ps_array('SELECT ref AS value FROM resource WHERE ref IN (?, ?, ?, ?, ?)', ps_param_fill($refs, 'i'));
     expect($remaining)->toBe([$control]);
+});
+
+it('shares complete cached rows with ordered single-column reads', function () use (&$fixtures): void {
+    $GLOBALS['query_cache_enabled'] = true;
+    $cases = [
+        ['SELECT 1 AS pos, 7 AS value UNION ALL SELECT 2, NULL UNION ALL SELECT 3, 7 ORDER BY pos', []],
+        ['SELECT 1 AS pos, ? AS value UNION ALL SELECT 2, NULL UNION ALL SELECT 3, ? ORDER BY pos',
+            ['s', 'A', 's', 'A']],
+    ];
+    foreach ($cases as [$sql, $parameters]) {
+        $rows = ps_query($sql, $parameters);
+        $values = array_column($rows, 'value');
+        expect($values)->toHaveCount(3)
+            ->and($values[1])->toBeNull()
+            ->and($values[2])->toBe($values[0])
+            ->and(ps_array($sql, $parameters))->toBe($values);
+        $group = 'testflat' . generateRandomTestID(12);
+        $fixtures->onCleanup(static fn() => clear_query_cache($group));
+        expect(ps_array($sql, $parameters, $group))->toBe($values)
+            ->and(ps_query($sql, $parameters, $group))->toBe($rows)
+            ->and(ps_array($sql, $parameters, $group))->toBe($values);
+    }
 });

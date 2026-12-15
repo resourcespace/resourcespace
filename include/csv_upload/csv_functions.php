@@ -4,6 +4,47 @@ include_once __DIR__ . "/../metadata_functions.php";
 include_once __DIR__ . "/../definitions.php";
 
 /**
+ * Index one CSV option per translation, retaining its position in field order.
+ *
+ * @param array  $index Field lookup to extend
+ * @param string $label Translated label or complete category path
+ * @param int    $ref   Option node
+ * @return int Position assigned to this translation
+ */
+function csv_index_option(array &$index, string $label, int $ref): int
+{
+    $position = $index['next']++;
+    if (is_numeric($label)) {
+        $index['numeric'][$position] = [$label, $ref];
+    } else {
+        $index['labels'][$label][$position] = $ref;
+    }
+    return $position;
+}
+
+/**
+ * Look up a CSV value using the importer's loose comparison for numeric strings.
+ *
+ * @param array  $index Option lookup for one field
+ * @param string $value Trimmed cell item
+ * @return array Node references keyed by translation position
+ */
+function csv_matching_options(array $index, string $value): array
+{
+    if (!is_numeric($value)) {
+        return $index['labels'][$value] ?? [];
+    }
+
+    $matches = [];
+    foreach ($index['numeric'] ?? [] as $position => [$label, $ref]) {
+        if ($label == $value) {
+            $matches[$position] = $ref;
+        }
+    }
+    return $matches;
+}
+
+/**
  * Process the uploaded CSV
  *
  * @param  string $filename         Path to CSV file
@@ -102,7 +143,6 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
 
     foreach ($restypefields as $field) {
         $allfields[$field["ref"]] = $field;
-        $allfields[$field["ref"]]["options"] =  in_array($field["type"], $FIXED_LIST_FIELD_TYPES) ? get_field_options($field["ref"], true) : array();
         $allfields[$field["ref"]]["resource_types"] = $field["global"] == 0 ? explode(",", $field["resource_types"] ?? "") : array_keys($resource_types);
     }
 
@@ -113,59 +153,42 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
             str_replace('%count', count($csv_set_options["fieldmapping"]), $lang['csv_upload_processing_x_meta_columns'])
         );
 
-        $field_nodes = array();
-        $node_trans_arr = array();
-
-        // Get nodes data for each relevant field
+        $option_indexes = [];
+        $multiple_types = array_diff($FIXED_LIST_FIELD_TYPES, [FIELD_TYPE_DROP_DOWN_LIST, FIELD_TYPE_RADIO_BUTTONS]);
         foreach ($headers as $column_id => $field_name) {
-            $fieldid        = (isset($csv_set_options["fieldmapping"][$column_id])) ? $csv_set_options["fieldmapping"][$column_id] : -1;
-
-            if ($fieldid == -1) {
+            $fieldid = $csv_set_options["fieldmapping"][$column_id] ?? -1;
+            if ($fieldid == -1 || isset($option_indexes[$fieldid])) {
                 continue;
             }
 
-            $field_type     = $allfields[$fieldid]['type'];
+            $field_type = $allfields[$fieldid]['type'];
+            if (!in_array($field_type, $FIXED_LIST_FIELD_TYPES)) {
+                continue;
+            }
 
+            $option_indexes[$fieldid] = ['next' => 0];
             if ($field_type == FIELD_TYPE_CATEGORY_TREE) {
-                $field_nodes = get_nodes($fieldid, '', true);
-                $allfields[$fieldid]["nodes"] = $field_nodes;
-                $allfields[$fieldid]["node_options"] = get_node_strings($field_nodes, true);
-            } elseif (in_array($field_type, $FIXED_LIST_FIELD_TYPES)) {
-                // Get all current field options, including translations
-                $field_nodes = get_nodes($fieldid, '', false);
-                $allfields[$fieldid]["nodes"] = $field_nodes;
-                $allfields[$fieldid]["node_options"] = array_column($field_nodes, 'name', 'ref');
-
-                $currentoptions = array();
-                $node_trans_arr[$fieldid] = array();
-                foreach ($field_nodes as $field_node) {
-                    // Create array to hold all translations for a node so that any translation can match the correct node
-                    $node_trans_arr[$fieldid][$field_node["ref"]] = array();
-                    $nodetranslations = explode('~', $field_node["name"]);
-
-                    if (count($nodetranslations) < 2) {
-                        $currentoptions[] = trim($field_node['name']); # Not a translatable field
-                        $node_trans_arr[$fieldid][$field_node["ref"]][] = trim($field_node['name']);
-                    } else {
-                        for ($n = 1; $n < count($nodetranslations); $n++) {
-                            if (substr($nodetranslations[$n], 2, 1) != ":" && substr($nodetranslations[$n], 5, 1) != ":" && substr($nodetranslations[$n], 0, 1) != ":") {
-                                # Not a translated string, return as-is
-                                $currentoptions[] = trim($field_node['name']);
-                                $node_trans_arr[$fieldid][$field_node["ref"]][] = trim($field_node['name']);
-                            } else {
-                                # Support both 2 character and 5 character language codes (for example en, en-US)
-                                $p = strpos($nodetranslations[$n], ':');
-                                $currentoptions[] = trim(substr($nodetranslations[$n], $p + 1));
-                                $node_trans_arr[$fieldid][$field_node["ref"]][] = trim(substr($nodetranslations[$n], $p + 1));
-                            }
-                        }
-                    }
+                // Tree paths use the importing user's language.
+                foreach (get_node_strings(get_nodes($fieldid, '', true), true) as $ref => $path) {
+                    csv_index_option($option_indexes[$fieldid], $path, $ref);
                 }
-                $allfields[$fieldid]["current_options"] =  $currentoptions;
-            } elseif ($allfields[$fieldid]['type'] == FIELD_TYPE_DATE_RANGE) {
-                $field_nodes   = get_nodes($fieldid);
-                $allfields[$fieldid]["nodes"] = $field_nodes;
-                $allfields[$fieldid]["node_options"] = array_column($field_nodes, 'name', 'ref');
+                continue;
+            }
+
+            foreach (get_nodes($fieldid, '', false) as $node) {
+                $parts = explode('~', $node['name']);
+                if (count($parts) === 1) {
+                    csv_index_option($option_indexes[$fieldid], trim($node['name']), $node['ref']);
+                    continue;
+                }
+
+                // Preserve repeated languages and literal tildes in CSV labels.
+                foreach (array_slice($parts, 1) as $part) {
+                    $label = ($part[2] ?? '') === ':' || ($part[5] ?? '') === ':' || str_starts_with($part, ':')
+                        ? substr($part, strpos($part, ':') + 1)
+                        : $node['name'];
+                    csv_index_option($option_indexes[$fieldid], trim($label), $node['ref']);
+                }
             }
         }
     }
@@ -593,22 +616,8 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
                 $field_type     = $field_def['type'];
                 $required       = $field_def['required'];
 
-                if ($field_type == FIELD_TYPE_CATEGORY_TREE) {
-                    // For category trees user must be using the same language as the CSV
-                    $currentoptions = array();
-                    $node_options = $allfields[$fieldid]["node_options"];
-                    $node_trans_arr[$fieldid] = array();
-                    foreach ($node_options as $noderef => $nodestring) {
-                        $node_trans_arr[$fieldid][$noderef] = array($nodestring);
-                        $currentoptions[] = $nodestring;
-                    }
-                } elseif (in_array($field_type, $FIXED_LIST_FIELD_TYPES)) {
-                    // Get all current field options, including translations
-                    $node_options = $allfields[$fieldid]["node_options"];
-                    $currentoptions = $allfields[$fieldid]["current_options"];
-                }
-
-                $cell_value = trim($line[$column_id]);        // important! we trim values, as options may contain a space after the comma
+                $matched_options = [];
+                $cell_value = trim($line[$column_id]);
 
                 // Raise error if it's a required field and has an empty or null value
                 if (
@@ -622,29 +631,18 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
                     continue;
                 }
 
-                // Check for multiple options
-                // cell value may be a series of values, but not for radio or drop down types
-                if (in_array($field_type, array_diff($FIXED_LIST_FIELD_TYPES, [FIELD_TYPE_DROP_DOWN_LIST, FIELD_TYPE_RADIO_BUTTONS]))) {
-                    // Replace curly quotes with standard quotes and use split_keywords() to get separate entries
-                    $cell_value_array = array_map('trim', array_map('strval', str_getcsv($cell_value, escape: '\\')));
-                } elseif (trim($cell_value) != "") {
-                    // Make single value into a dummy array
-                    $cell_value_array = array(trim($cell_value));
-                } else {
-                    $cell_value_array = array();
+                $cell_value_array = $cell_value === '' ? [] : [$cell_value];
+                if (in_array($field_type, $multiple_types)) {
+                    $cell_value_array = str_getcsv($cell_value, escape: '\\');
                 }
 
                 # validate option against multiple option list
                 foreach ($cell_value_array as $cell_value_item) {
-                    $cell_value_item = trim($cell_value_item); # strip whitespace from beginning and end of string
-                    if ($cell_value_item == "") {
-                        continue;
-                    }
-
-                    #if the field type has options and the value is not in the current option list:
+                    $cell_value_item = trim((string) $cell_value_item);
                     if (in_array($field_type, $FIXED_LIST_FIELD_TYPES)) {
-                        // Check nodes are valid for this field, remove quotes
-                        if ('' != $cell_value_item && !in_array($cell_value_item, $currentoptions)) {
+                        $matches = csv_matching_options($option_indexes[$fieldid], $cell_value_item);
+                        $matched_options += $matches;
+                        if ($cell_value_item !== '' && !$matches) {
                             if ($field_type == FIELD_TYPE_DYNAMIC_KEYWORDS_LIST) {
                                 # add option
                                 if (checkperm("bdk" . $fieldid)) {
@@ -658,14 +656,21 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
                                 if ($processcsv) {
                                     $new_node = set_node(null, $fieldid, $cell_value_item, null, null);
                                 } else {
-                                    $lastref = ps_value("SELECT MAX(ref) value FROM node", [], 0);
-                                    $new_node  = isset($new_node) ? $new_node + 1 : $lastref + 1;
+                                    $new_node ??= ps_value("SELECT MAX(ref) AS value FROM node", [], 0);
+                                    $new_node++;
                                     $logtext = ($processcsv ? "Added" : "Add") . " new field option to field " . $field_name .  " as node " . $new_node . ", value:'" . $cell_value_item . "'";
                                     csv_upload_log($logfile, $logtext);
                                 }
 
-                                $node_trans_arr[$fieldid][$new_node] = array($cell_value_item);
-                                $node_options[$new_node] = $cell_value_item;
+                                if ($new_node === false) {
+                                    $error_count++;
+                                    $logtext = $field_name . ' - ' . $lang['systemconfig_option_list_save_error'];
+                                    csv_upload_log($logfile, $logtext);
+                                    $messages[] = $logtext;
+                                    continue 2;
+                                }
+                                $position = csv_index_option($option_indexes[$fieldid], $cell_value_item, $new_node);
+                                $matched_options[$position] = $new_node;
                             } else {
                                 # field doesn't allow options to be added so raise error
                                 $error_count++;
@@ -675,6 +680,8 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
                                 continue 2;
                             }
                         }
+                    } elseif ($cell_value_item === '') {
+                        continue;
                     } elseif ($field_type == FIELD_TYPE_DATE_RANGE) {
                         if (strpos($cell_value, ",") !== false) {
                             $rangedates = explode(",", $cell_value_item);
@@ -712,6 +719,19 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
                 }
 
                 if ($cell_value != '') {
+                    if ($processcsv && in_array($field_type, $FIXED_LIST_FIELD_TYPES)) {
+                        ksort($matched_options);
+                        $setnodes = [];
+                        foreach ($matched_options as $node_id) {
+                            $setnodes[] = $node_id;
+                            if ($field_type == FIELD_TYPE_CATEGORY_TREE && $category_tree_add_parents) {
+                                foreach (array_keys(get_parent_nodes($node_id)) as $parent) {
+                                    $setnodes[] = $parent;
+                                }
+                            }
+                        }
+                    }
+
                     // Set values if processing
                     foreach ($resourcerefs as $resource_id) {
                         # if the resource_id is not an integer do not continue with following actions
@@ -747,12 +767,6 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
                                 $daterangestartnode = set_node(null, $fieldid, $rangedates[0], null, null);
                                 $daterangeendnode   = set_node(null, $fieldid, isset($rangedates[1]) ? $rangedates[1] : "", null, null);
 
-                                // get latest list of nodes, in case new nodes added with set_node() above
-                                $node_options = $allfields[$fieldid]["node_options"];
-
-                                $node_trans_arr[$fieldid][$daterangestartnode]  = $rangedates[0];
-                                $node_trans_arr[$fieldid][$daterangeendnode]    = isset($rangedates[1]) ? $rangedates[1] : "";
-
                                 if ($daterangeendnode != "") {
                                     $daterangenodes = array($daterangestartnode,$daterangeendnode);
                                 } else {
@@ -763,25 +777,9 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
                                 $nodes_to_remove = array_diff($current_field_nodes, $daterangenodes);
                             } elseif (in_array($field_type, $FIXED_LIST_FIELD_TYPES)) {
                                 // Get currently selected nodes for this field
-                                $setnodes = array();
-                                $current_field_nodes = $csv_set_options["csv_mode"] == "update_existing" ? get_resource_nodes($resource_id, $fieldid) : array();
-                                if (count($cell_value_array) > 0) {
-                                    foreach ($node_trans_arr[$fieldid] as $node_id => $translations) {
-                                        foreach ($translations as $translation) {
-                                            // Add to array of nodes, unless it has been added to array already as a parent for a previous node
-                                            if (in_array($translation, $cell_value_array)) {
-                                                $setnodes[] = $node_id;
-                                                // We need to add all parent nodes for category trees
-                                                if ($field_def['type'] == FIELD_TYPE_CATEGORY_TREE && $category_tree_add_parents) {
-                                                    $parent_nodes = get_parent_nodes($node_id);
-                                                    foreach ($parent_nodes as $parent_node_ref => $parent_node_name) {
-                                                        $setnodes[] = $parent_node_ref;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                                $current_field_nodes = $csv_set_options["csv_mode"] == "update_existing"
+                                    ? get_resource_nodes($resource_id, $fieldid)
+                                    : [];
                                 $nodes_to_add = array_diff($setnodes, $current_field_nodes);
                                 $nodes_to_remove = array_diff($current_field_nodes, $setnodes);
                             } else {

@@ -55,9 +55,9 @@ function HookResource_usageViewCustompanels()
         ?>
         <tr>
         <td><?php echo $usage['ref']; ?></td>
-        <td><?php echo $usage['usage_location']; ?></td>
-        <td><?php echo $usage['usage_medium']; ?></td>
-        <td><?php echo $usage['description']; ?></td>
+        <td><?php echo escape($usage['usage_location']); ?></td>
+        <td><?php echo escape($usage['usage_medium']); ?></td>
+        <td><?php echo escape($usage['description']); ?></td>
         <td><?php echo nicedate($usage['usage_date']); ?></td>
     
         <?php 

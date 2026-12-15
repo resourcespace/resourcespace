@@ -19,7 +19,7 @@ $editaccess     = trim(getval("editaccess", ""));
 $editing        = ($editaccess != "");
 
 $editexternalurl    = (getval("editexternalurl", "") != "");
-$deleteaccess       = (getval("deleteaccess", "") != "");
+$deleteaccess       = getval("deleteaccess", "");
 $generateurl        = (getval("generateurl", "") != "");
 
 // Share options
@@ -181,7 +181,7 @@ if (!$allow_custom_access_share && isset($customgroupaccess) && isset($customuse
 
 # Process deletion of access keys
 if ($deleteaccess && !isset($show_error) && enforcePostRequest(getval("ajax", false))) {
-    delete_collection_access_key($ref, getval("deleteaccess", ""));
+    revoke_external_shares([$deleteaccess], ['-'], [$ref]);
 }
 
 include "../include/header.php";

@@ -946,6 +946,31 @@ function get_usergroup_tile($tile_id, $user_group_id)
     return array();
 }
 
+/**
+ * Check whether the current user may reorder shared dashboard tiles.
+ *
+ * @param int|null $target_group Group being reordered, or null for the default dashboard.
+ * @return bool Whether this user may manage the selected dashboard.
+ */
+function can_reorder_shared_dash_tile(?int $target_group): bool
+{
+    global $system_read_only, $usergroup;
+
+    if ($system_read_only || checkPermission_anonymoususer() || !checkPermission_dashadmin()) {
+        return false;
+    }
+
+    if ($target_group === null) {
+        return true;
+    }
+
+    if ($target_group <= 0) {
+        return false;
+    }
+
+    return (checkperm('h') && checkperm('hdt_ug')) || $target_group === (int) $usergroup;
+}
+
 /*
  * User Dash Functions
  */

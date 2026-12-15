@@ -3993,3 +3993,8 @@ $lang['featured-hierarchy-empty'] = 'Er zijn geen uitgelichte collecties om weer
 $lang['featured-hierarchy-error'] = 'De collectiehiërarchie kon niet worden bijgewerkt. Probeer het opnieuw.';
 
 $lang['featured-hierarchy-expand'] = 'Alles uitvouwen';
+
+$lang['collection-bar-load-error'] = 'Kon de collectiebalk niet laden.';
+$lang['systemconfig_case_insensitive_username'] = 'Behandel gebruikersnamen als niet-hoofdlettergevoelig bij het inloggen';
+$lang['systemconfig_login_autocomplete'] = 'Sta automatisch aanvullen toe op het inlogformulier';
+$lang['systemconfig_login_autocomplete_help'] = 'Browsers en wachtwoordbeheerders kunnen deze voorkeur negeren.';

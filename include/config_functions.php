@@ -3553,13 +3553,12 @@ function system_config_sections(): array
  */
 function core_feature_setup_definitions(string $feature): array
 {
-    global $lang, $system_wide_config_options, $baseurl;
+    global $lang, $system_wide_config_options;
 
     if ($feature === 'rse_workflow') {
-        $url = generateURL($baseurl . '/pages/rse_workflow/edit_workflow.php');
-        return [config_add_html('<a class="underline" href="' . escape($url) . '" onclick="return CentralSpaceLoad(this,true);">'
-            . '<i class="icon-workflow" aria-hidden="true"></i> '
-            . escape($lang['manage_workflow_states_and_actions']) . '</a>')];
+        ob_start();
+        render_workflow_admin_links();
+        return [config_add_html(ob_get_clean())];
     }
     // The third item is a language key when it differs from the setting name.
     $settings = match ($feature) {

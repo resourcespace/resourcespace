@@ -6,6 +6,46 @@ use Spipu\Html2Pdf\Html2Pdf;
 use Spipu\Html2Pdf\Locale;
 
 /**
+ * Select an image for a contact sheet using the caller's download permissions.
+ *
+ * @param array $resource Search result including ref, type and preview extension.
+ * @param string $requested_size Requested preview size, or an empty string for the original.
+ * @param bool $watermarked Whether to use a watermarked image.
+ * @return string Local image path, or the standard no-preview image.
+ */
+function contact_sheet_preview_path(array $resource, string $requested_size, bool $watermarked): string
+{
+    $fallback = dirname(__DIR__) . '/gfx/no_preview/default.png';
+    static $valid_sizes = null;
+    $valid_sizes ??= array_column(get_all_image_sizes(false, false), 'id');
+    $first_size = $requested_size === '' || in_array($requested_size, $valid_sizes, true)
+        ? $requested_size
+        : 'lpr';
+
+    foreach (array_unique([$first_size, 'lpr', 'scr', 'pre']) as $size) {
+        if (!resource_download_allowed($resource['ref'], $size, $resource['resource_type'])) {
+            continue;
+        }
+
+        $path = get_resource_path(
+            $resource['ref'],
+            true,
+            $size,
+            false,
+            $resource['preview_extension'],
+            -1,
+            1,
+            $watermarked
+        );
+        if (is_file($path)) {
+            return $path;
+        }
+    }
+
+    return $fallback;
+}
+
+/**
 * Returns the path to a pdf template
 *
 * @param  string  $resource_type  ID of the resource type

@@ -189,6 +189,7 @@ $add_searched_nodes_function_call = '';
             // Add the word.
             args = {
                 field: '<?php echo $field["ref"]; ?>',
+                resource: <?php echo (int) ($ref ?? 0); ?>,
                 ajax: true,
                 keyword: keyword,
                 k: '<?php echo escape($k) ?>',

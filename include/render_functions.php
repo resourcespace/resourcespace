@@ -1469,6 +1469,7 @@ function render_actions(array $collection_data, $top_actions = true, $two_line =
                     CollectionDivLoad(option_url);
                     break;
 
+                <?php if (isset($collection_data['ref'])) { ?>
                 case 'empty_collection':
                     if(!confirm('<?php echo escape($lang["emptycollectionareyousure"]); ?>'))
                         {
@@ -1476,9 +1477,15 @@ function render_actions(array $collection_data, $top_actions = true, $two_line =
                         }
 
                     var option_url = jQuery('#<?php echo escape($action_selection_id); ?> option:selected').data('url');
-                    CollectionDivLoad(option_url);
+                    CollectionDivLoad(option_url, false, false, {
+                        emptycollection: <?php echo (int) $collection_data['ref']; ?>,
+                        removeall: 'true',
+                        submitted: 'removeall',
+                        <?php echo generateAjaxToken('empty_collection'); ?>
+                    });
                     break;
 
+                <?php } ?>
                 case 'copy_collection':
                     var option_url = jQuery('#<?php echo escape($action_selection_id); ?> option:selected').data('url');
                     ModalLoad(option_url, false, true);
@@ -3009,6 +3016,32 @@ function render_admin_page_link(
 }
 
 /**
+ * Display the workflow state and action editors in the administration grid.
+ *
+ * @return void
+ */
+function render_workflow_admin_links(): void
+{
+    global $baseurl_short, $lang;
+    ?>
+    <ul class="admin-page-link-grid">
+        <?php
+        render_admin_page_link(
+            generateURL($baseurl_short . 'pages/rse_workflow/edit_workflow_states.php'),
+            'icon-list-tree',
+            $lang['rse_workflow_manage_states']
+        );
+        render_admin_page_link(
+            generateURL($baseurl_short . 'pages/rse_workflow/edit_workflow_actions.php'),
+            'icon-workflow',
+            $lang['rse_workflow_manage_actions']
+        );
+        ?>
+    </ul>
+    <?php
+}
+
+/**
 * Renders a full breadcrumbs trail.
 * 
 * @param array  $links     List of link "objects" that create the trail
@@ -4012,52 +4045,9 @@ function render_edit_selected_btn()
     global $baseurl_short, $lang, $USER_SELECTION_COLLECTION, $restypes, $archive;
 
     $search = "!collection{$USER_SELECTION_COLLECTION}";
-    # Editable_only=true (so returns editable resources only)
-    $editable_resources = do_search($search, $restypes, "resourceid", $archive, -1, "desc", false, 0, false, false, "", false, false, true, true);
-    # Editable_only=false (so returns resources whether editable or not)
-    $all_resources = do_search($search, $restypes, "resourceid", $archive, -1, "desc", false, 0, false, false, "", false, false, true, false);
-
-    # If there are no editable resources then don't render the edit selected button
-
-    # Setup count of editable resources
-    $editable_resources_count = 0;
-    $editable_resource_refs=array();
-    if(is_array($editable_resources))
-        {
-        $editable_resources_count = count($editable_resources);
-        $editable_resource_refs=array_column($editable_resources,"ref");
-        }
-
-    # Setup count of editable and non-editable resources
-    $all_resources_count = 0;
-    $all_resource_refs=array();
-    if(is_array($all_resources))
-        {
-        $all_resources_count = count($all_resources);
-        $all_resource_refs=array_column($all_resources,"ref");
-        }
-
-    # If both counts are zero then there cannot be any editable resources, so no edit selected button
-    if($editable_resources_count == 0 && $all_resources_count == 0)
-        {
+    if (!selection_allows_edit((int) $USER_SELECTION_COLLECTION, (string) $restypes, (string) $archive)) {
         return;
-        }
-
-    # If not all selected resources are editable then the edit selected button may be inappropriate
-    if($editable_resources_count != $all_resources_count)
-        {
-        # Counts differ meaning there are non-editable resources
-        $non_editable_resource_refs=array_diff($all_resource_refs,$editable_resource_refs);
-
-        # Is grant edit present for all non-editables?
-        foreach($non_editable_resource_refs as $non_editable_ref) 
-            {
-            if ( !hook('customediteaccess','',array($non_editable_ref)) ) { return; }
-            }
-
-        # All non_editables have grant edit
-        # Don't return as edit button can be rendered
-        }
+    }
 
     $batch_edit_url = generateURL(
         "{$baseurl_short}pages/edit.php",
@@ -4100,26 +4090,28 @@ function render_clear_selected_btn()
 
 /**
 * Render the actions specific to when a user selected resources (using the special "COLLECTION_TYPE_SELECTION" collection)
-* 
+*
+* @param int|null $selection_count Known membership count, or null on standalone AJAX requests.
 * @return void
 */
-function render_selected_collection_actions()
+function render_selected_collection_actions(?int $selection_count = null)
     {
     global $USER_SELECTION_COLLECTION, $usercollection, $usersession, $lang, $CSRF_token_identifier, $search,
            $render_actions_extra_options, $render_actions_filter, $resources_count, $result;
+
+    $collection_data = get_collection($USER_SELECTION_COLLECTION);
+    if (!$collection_data) {
+        return;
+    }
 
     $orig_resources_count = $resources_count;
     $orig_search = $search;
     $search = "!collection{$USER_SELECTION_COLLECTION}";
 
     $orig_result = $result;
-    $result = get_collection_resources_with_data($USER_SELECTION_COLLECTION);
-
-    $selected_resources = array_column($result, "ref");
-    $resources_count = count($selected_resources);
-    $usercollection_resources = get_collection_resources($usercollection);
-    $refs_to_remove = count(array_intersect($selected_resources, $usercollection_resources));
-    $collection_data = get_collection($USER_SELECTION_COLLECTION);
+    $result = [];
+    $resources_count = $selection_count ?? (int) get_collection_resources($USER_SELECTION_COLLECTION, count_only: true);
+    $collection_data['c'] = $resources_count;
 
     $valid_selection_collection_actions = array(
         "relate_all",
@@ -4135,8 +4127,10 @@ function render_selected_collection_actions()
         'unlink_consent_batch'
     );
 
-    if($refs_to_remove > 0)
-        {
+    if (
+        $resources_count > 0
+        && selection_overlaps_collection((int) $USER_SELECTION_COLLECTION, (int) $usercollection)
+    ) {
         $callback_csrf_token = generateCSRFToken($usersession, "collection_remove_resources");
         $render_actions_extra_options = array(
             array(
@@ -4148,7 +4142,7 @@ function render_selected_collection_actions()
                 "category" => ACTIONGROUP_COLLECTION,
             ),
         );
-        }
+    }
     $render_actions_filter = function($action) use ($valid_selection_collection_actions)
         {
         return in_array($action["value"], $valid_selection_collection_actions);

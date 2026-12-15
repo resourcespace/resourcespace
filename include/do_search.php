@@ -42,6 +42,7 @@
 * @param bool        $exclude_confidential_overrides Exclude effective confidentiality before pagination.
 * @param string      $custom_access_mode Internal native query for candidates, possible or confirmed matches.
 * @param int[]       $custom_access_edit_refs Bounded edit exceptions for a confirmed search.
+* @param bool        $native_ref_list Internal to search_resource_ids(). Fetch an unpaged native ref column directly.
 *
 * @return null|string|array|PreparedStatementQuery
 */
@@ -67,7 +68,8 @@ function do_search(
     $resource_collection = null,
     bool $exclude_confidential_overrides = false,
     string $custom_access_mode = '',
-    array $custom_access_edit_refs = []
+    array $custom_access_edit_refs = [],
+    bool $native_ref_list = false
 ) {
     debug_function_call("do_search", func_get_args());
 
@@ -312,7 +314,8 @@ function do_search(
     // *******************************************************************************
     //                                                      order by RESOURCE TYPE
     // *******************************************************************************
-    $sql_join->sql .= " JOIN resource_type AS rty ON r.resource_type = rty.ref ";
+    $type_join = " JOIN resource_type AS rty ON r.resource_type = rty.ref ";
+    $sql_join->sql .= $type_join;
     $select->sql .= ", rty.order_by ";
 
     $count_source_select = $select->sql;
@@ -323,10 +326,14 @@ function do_search(
     if ($return !== 1) {
         return $return;
     } // Forward any return from this include.
+    // The type primary key and an exact (resource, node) lookup each match at most once.
+    // Capture the join text so any extra joins from the pipeline or hooks retain DISTINCT.
+    $unique_join = $sql_join->sql === $type_join;
     $return = include "do_search_nodes.php";
     if ($return !== 1) {
         return $return;
     } // Handle returns from this include.
+    $unique_join_sql = $unique_join ? $sql_join->sql : null;
     $return = include "do_search_suggest.php";
     if ($return !== 1) {
         return $return;
@@ -431,9 +438,26 @@ function do_search(
         $sql->sql = " AND " . $sql->sql;
     }
 
-    # Compile final SQL
+    $standard_projection = !$return_disk_usage
+        && str_starts_with($count_source_select, 'r.ref, ')
+        && $select->sql === $count_source_select . ", " . $sql_hitcount_select . " total_hit_count";
+    $unique_ref = $count_select === 'r.ref' && $t->sql === $unique_join_sql;
+    $distinct = 'DISTINCT ';
+    $group_by = ' GROUP BY r.ref, user_access, group_access';
+    if (
+        $standard_projection && $unique_ref && !$returnsql && !$modified_select && !$modified_select2
+        && $score === $sql_hitcount_select
+    ) {
+        // Each result already has a unique ref. Keep the node aggregates for identical
+        // score types and NULL handling. With no positive node joins there is no sum.
+        $distinct = '';
+        $group_by = $sql_hitcount_select === 'r.hit_count' ? '' : ' GROUP BY r.ref';
+    }
+
+    $from = " FROM resource r" . $t->sql . " WHERE " . $t2->sql . $sql->sql;
     $results_sql = new PreparedStatementQuery();
-    $results_sql->sql = $sql_prefix . "SELECT DISTINCT $score score, $select->sql FROM resource r" . $t->sql . " WHERE " . $t2->sql . $sql->sql . " GROUP BY r.ref, user_access, group_access ORDER BY " . $order_by . $sql_suffix;
+    $results_sql->sql = $sql_prefix . "SELECT {$distinct}{$score} score, {$select->sql}"
+        . $from . $group_by . " ORDER BY " . $order_by . $sql_suffix;
     $results_sql->parameters = array_merge($select->parameters, $t->parameters, $t2->parameters, $sql->parameters);
 
     # Debug
@@ -447,17 +471,28 @@ function do_search(
 
     $count_sql = clone $results_sql;
     $count_sql->sql = str_replace("ORDER BY " . $order_by, "", $count_sql->sql);
-    if (
-        !$return_disk_usage
-        && str_starts_with($count_source_select, 'r.ref, ')
-        && $select->sql === $count_source_select . ", " . $sql_hitcount_select . " total_hit_count"
-    ) {
+    if ($standard_projection) {
         // These are the GROUP BY identity columns. Retain access variants and duplicate-join
         // elimination without fetching display columns or evaluating relevance aggregates.
+        $count_distinct = $unique_ref ? '' : 'DISTINCT ';
         $count_sql = new PreparedStatementQuery(
-            "SELECT DISTINCT {$count_select} FROM resource r" . $t->sql . " WHERE " . $t2->sql . $sql->sql,
+            "SELECT {$count_distinct}{$count_select}" . $from,
             array_merge($t->parameters, $t2->parameters, $sql->parameters)
         );
+
+        // For unpaged, ID-ordered ref lists the count projection already contains every
+        // grouping key. Preserve duplicates for different access variants of the same ref.
+        if (
+            $return_refs_only && $fetchrows === -1 && $order_by === "r.ref {$sort}"
+            && !$modified_select && !$modified_select2
+        ) {
+            $results_sql = $count_sql->withStatement(new PreparedStatementQuery(" ORDER BY {$order_by}"));
+        }
+    }
+    if ($native_ref_list && $return_refs_only && $fetchrows === -1) {
+        $ids = ps_query($results_sql->sql, $results_sql->parameters, fetch_specific_columns: 'ref');
+        log_keyword_usage($keywords_used, ['total' => count($ids)]);
+        return ['refs' => $ids];
     }
     $result = sql_limit_with_total_count($results_sql, $search_chunk_size, $chunk_offset, true, $count_sql);
 
@@ -471,9 +506,12 @@ function do_search(
 
         $resultcount = $result["total"]  ?? 0;
         if ($resultcount > 0 && count($result["data"]) > 0) {
-            $result = array_map(function ($val) {
-                return ["ref" => $val["ref"]];
-            }, $result["data"]);
+            $result = $result['data'];
+            for ($index = 0; $index < count($result); ++$index) {
+                if (count($result[$index]) > 1) {
+                    $result[$index] = ['ref' => $result[$index]['ref']];
+                }
+            }
         } elseif (!is_array($fetchrows)) {
             $result = [];
         }

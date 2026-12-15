@@ -59,10 +59,15 @@ render_admin_page_header(
                 <label for="user_group_selector"><?php echo escape($lang['property-user_group']); ?></label>
                 <select id="user_group_selector" name="user_group_selector">
                     <?php
-                    $usergroups = get_usergroups();
+                    $usergroups = array_filter(
+                        get_usergroups(true),
+                        static fn (array $group): bool => can_assign_usergroup($group['ref'])
+                    );
                     foreach ($usergroups as $usergroup) {
                         ?>
-                        <option value="<?php echo $usergroup['ref']; ?>"><?php echo $usergroup['name']; ?></option>
+                        <option value="<?php echo (int) $usergroup['ref']; ?>">
+                            <?php echo escape($usergroup['name']); ?>
+                        </option>
                         <?php
                     }
                     ?>

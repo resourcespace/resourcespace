@@ -4006,3 +4006,8 @@ $lang['featured-hierarchy'] = 'Hiérarchie des collections en vedette';
 $lang['featured-hierarchy-show'] = 'Afficher la hiérarchie des collections';
 
 $lang['featured-hierarchy-expand'] = 'Tout développer';
+
+$lang['collection-bar-load-error'] = 'Impossible de charger la barre de collection.';
+$lang['systemconfig_case_insensitive_username'] = 'Traiter les noms d\'utilisateur sans distinction de casse lors de la connexion';
+$lang['systemconfig_login_autocomplete'] = 'Autoriser l\'autocomplétion dans le formulaire de connexion';
+$lang['systemconfig_login_autocomplete_help'] = 'Les navigateurs et gestionnaires de mots de passe peuvent ignorer cette préférence.';

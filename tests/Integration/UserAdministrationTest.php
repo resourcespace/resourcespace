@@ -104,6 +104,88 @@ it('restricts delegated user management to allowed accounts and groups', functio
         ->and(checkperm_login_as_user(['permissions' => 'a']))->toBeTrue();
 });
 
+it('prevents a delegated manager changing or deleting an administrator account', function () use (&$fixtures): void {
+    $request = $_SERVER;
+    $post = $_POST;
+    $fixtures->onCleanup(static function () use ($request, $post): void {
+        $_SERVER = $request;
+        $_POST = $post;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+
+    $id = generateRandomTestID(10);
+    $manager_group = $fixtures->group('Unscoped manager ' . $id, 's,g,t,u');
+    $manager = $fixtures->user('unscoped_' . $id, $manager_group);
+    $administrator = $fixtures->user('protected_admin_' . $id, 3);
+    $administrator_actor = $fixtures->user('admin_actor_' . $id, 3);
+    $password_hash = ps_value('SELECT password AS value FROM user WHERE ref = ?', ['i', $administrator], '');
+    $password = make_password();
+    expect(check_password($password))->toBeTrue();
+
+    setup_user(get_user($manager));
+    expect(checkperm_user_edit($administrator))->toBeTrue()
+        ->and(api_save_user($administrator, json_encode([
+            'password' => $password,
+            'fullname' => 'Protected administrator',
+        ]))['status'])->toBe('fail')
+        ->and(ps_value('SELECT password AS value FROM user WHERE ref = ?', ['i', $administrator], ''))
+        ->toBe($password_hash);
+    $_POST['deleteme'] = 'yes';
+    $delete = api_save_user($administrator, json_encode(['fullname' => 'Protected administrator']));
+    expect($delete['status'])->toBe('fail')
+        ->and(ps_value('SELECT COUNT(*) AS value FROM user WHERE ref = ?', ['i', $administrator], 0))->toBe(1);
+    unset($_POST['deleteme']);
+
+    setup_user(get_user($administrator_actor));
+    $update = api_save_user($administrator, json_encode(['fullname' => 'Updated administrator']));
+    expect($update['status'])->toBe('success');
+});
+
+it('keeps administrator accounts out of delegated purge previews and deletion', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $manager_group = $fixtures->group('Purge manager ' . $id, 's,g,t,u');
+    $manager = $fixtures->user('purge_manager_' . $id, $manager_group);
+    $administrator = $fixtures->user('purge_admin_' . $id, 3);
+    $ordinary = $fixtures->user('purge_ordinary_' . $id, 2);
+    $name = 'Preview <em data-probe="inert">account</em>';
+    expect(save_user($ordinary, ['fullname' => $name]))->toBeTrue();
+    foreach ([$administrator, $ordinary] as $ref) {
+        ps_query(
+            'UPDATE user SET created = ?, last_active = ? WHERE ref = ?',
+            ['s', '2000-01-01 00:00:00', 's', '2000-01-01 00:00:00', 'i', $ref]
+        );
+    }
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url,
+        'session_autologout' => false,
+        'user_purge' => true,
+        'user_purge_disable' => false,
+    ]);
+    $headers = $server->signInFixtureUser($manager);
+    $path = '/pages/team/team_user_purge.php';
+    $preview = $server->request($path . '?months=120', headers: $headers);
+    expect($preview['status'])->toBe(200)
+        ->and($preview['body'])->toContain('purge_ordinary_' . $id)
+        ->not->toContain('purge_admin_' . $id)
+        ->and($preview['body'])->toContain(escape($name));
+    $document = new DOMDocument();
+    $document->loadHTML($preview['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    expect((new DOMXPath($document))->query('//em[@data-probe="inert"]')->length)->toBe(0);
+
+    $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $manager], '');
+    $result = $server->request($path, [
+        'months' => '120',
+        'purge2' => '1',
+        $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'team_user_purge'),
+    ], $headers);
+    expect($result['status'])->toBe(302)
+        ->and((int) ps_value('SELECT COUNT(*) AS value FROM user WHERE ref = ?', ['i', $administrator], 0))->toBe(1)
+        ->and((int) ps_value('SELECT COUNT(*) AS value FROM user WHERE ref = ?', ['i', $ordinary], 0))->toBe(0);
+});
+
 it('keeps groups with members and deletes empty groups', function () use (&$fixtures): void {
     $suffix = generateRandomTestID(16);
     $occupied = $fixtures->group('Occupied group ' . $suffix, 's');
@@ -422,4 +504,60 @@ it('limits group and login-as controls on the delegated user edit form', functio
     $denied = $server->request($edit . $administrator . '&loginas=true', headers: $headers);
     expect(trim($denied['body']))->toBe('permission denied')
         ->and($denied['cookies'])->not->toHaveKey('user_impersonation');
+});
+
+it('enforces delegated destination groups on creation and changes in the API and editor', function () use (
+    &$fixtures,
+): void {
+    require_once RESOURCESPACE_BASE_PATH . '/include/api_functions.php';
+    require_once RESOURCESPACE_BASE_PATH . '/include/ajax_functions.php';
+    require_once RESOURCESPACE_BASE_PATH . '/include/api_bindings.php';
+    $original = $_SERVER;
+    $fixtures->onCleanup(static function () use ($original): void {
+        $_SERVER = $original;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $id = generateRandomTestID(10);
+    $manager = $fixtures->group('Manager ' . $id, 's,g,t,u,U');
+    $child = $fixtures->group('Child ' . $id, 's,g');
+    $outside = $fixtures->group('Outside ' . $id, 's,g,t,u');
+    $parent = $fixtures->group('Administrator ' . $id, 's,g,a');
+    $inherited = $fixtures->group('Inherited ' . $id, 's,g');
+    ps_query('UPDATE usergroup SET parent = ? WHERE ref = ?', ['i', $manager, 'i', $child]);
+    ps_query("UPDATE usergroup SET parent = ?, inherit_flags = 'permissions' WHERE ref = ?", [
+        'i', $parent, 'i', $inherited,
+    ]);
+    $actor = $fixtures->user('delegate_' . $id, $manager);
+    $user = $fixtures->user('managed_' . $id, $child);
+    expect(save_user($user, ['fullname' => 'Managed user']))->toBeTrue();
+    unset($GLOBALS['udata_cache'][$user], $GLOBALS['can_set_admin_usergroup_perms_array']);
+    $GLOBALS['usergroup_approval_mappings'] = [$manager => [$inherited]];
+    setup_user(get_user($actor));
+    $group = static fn () => (int) ps_value('SELECT usergroup AS value FROM user WHERE ref = ?', ['i', $user], 0);
+    expect(checkperm_user_edit($user))->toBeTrue()
+        ->and(can_assign_usergroup($manager))->toBeTrue()
+        ->and(can_assign_usergroup($child))->toBeTrue()
+        ->and(can_assign_usergroup($inherited))->toBeFalse();
+    foreach ([$outside, $inherited, 99999999] as $blocked) {
+        expect(api_new_user('blocked_' . $id, $blocked)['status'])->toBe('fail')
+            ->and(api_save_user($user, json_encode(['usergroup' => $blocked]))['status'])->toBe('fail')
+            ->and($group())->toBe($child);
+    }
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $headers = $server->signInFixtureUser($actor);
+    $path = '/pages/team/team_user_edit.php?ref=' . $user;
+    $page = $server->request($path, headers: $headers);
+    $form = LocalTestServer::hiddenFields($page['body'], '//form[contains(@action, "team_user_edit.php")]');
+    expect($form)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $response = $server->request($path, [
+        'usergroup' => $outside, 'username' => 'managed_' . $id, 'password' => $GLOBALS['lang']['hidden'],
+    ] + $form, $headers);
+    expect($response['body'])->toContain(escape($GLOBALS['lang']['error-permissiondenied']))
+        ->and($group())->toBe($child)
+        ->and(api_save_user($user, json_encode(['usergroup' => $manager])))->toMatchArray(['status' => 'success'])
+        ->and($group())->toBe($manager);
+    $created = api_new_user('allowed_' . $id, $child);
+    expect($created['status'])->toBe('success');
+    $fixtures->trackUser($created['data']['ref']);
 });

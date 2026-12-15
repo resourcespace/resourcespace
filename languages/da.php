@@ -4001,3 +4001,8 @@ $lang['featured-hierarchy-empty'] = 'Der er ingen fremhævede samlinger at vise.
 $lang['featured-hierarchy-error'] = 'Samlingshierarkiet kunne ikke opdateres. Prøv venligst igen.';
 
 $lang['featured-hierarchy-expand'] = 'Udvid alle';
+
+$lang['collection-bar-load-error'] = 'Kunne ikke indlæse samlingsbjælken.';
+$lang['systemconfig_case_insensitive_username'] = 'Behandl brugernavne som ikke-følsomme over for store og små bogstaver ved login';
+$lang['systemconfig_login_autocomplete'] = 'Tillad autofuldførelse på loginformularen';
+$lang['systemconfig_login_autocomplete_help'] = 'Browsere og adgangskodeadministratorer kan ignorere denne indstilling.';

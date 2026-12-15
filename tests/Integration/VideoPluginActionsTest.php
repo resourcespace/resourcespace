@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
+use Montala\ResourceSpace\Tests\Support\LocalTestScript;
 
 require_once RESOURCESPACE_BASE_PATH . '/plugins/video_bookend/hooks/view.php';
 require_once RESOURCESPACE_BASE_PATH . '/plugins/video_splice/hooks/view.php';
@@ -201,6 +202,10 @@ it('uses the selected alternative images for the opening and closing frames of a
     $path = '/plugins/video_bookend/pages/bookend.php?ref=' . $ref;
     $form = $server->request($path, headers: $headers);
     $fields = LocalTestServer::hiddenFields($form['body'], '//form[.//select[@name="image1"]]');
+    $other = $fixtures->resource(3, 0, $user, file_extension: 'mp4');
+    $foreign = add_alternative_file($other, 'Foreign', '', 'foreign.jpg', 'jpg');
+    $invalid = $server->request($path, ['image2' => $foreign, 'submit' => '1'] + $fields, $headers);
+    expect($invalid['status'])->toBe(403);
     $video = $server->request($path, ['image1' => $images[0], 'image2' => $images[1], 'submit' => '1'] + $fields, $headers);
     expect($video['status'])->toBe(200)->and($video['headers']['content-type'] ?? '')->toBe('video/mp4');
     $download = $directory . '/result.mp4';
@@ -316,3 +321,100 @@ it('splices videos in the selected order with the requested resolution and frame
     'small at 30 fps' => ['426 x 240', 426, 240, 30],
     'large at 60 fps' => ['640 x 360', 640, 360, 60],
 ]);
+
+it('checks original download and alternative permissions before processing or queuing video', function () use (
+    &$fixtures,
+): void {
+    $fixtures->plugin('video_tracks');
+    $fixtures->plugin('vimeo_publish');
+    $fixtures->plugin('youtube_publish');
+    expect(set_plugin_config('video_tracks', ['video_tracks_allow_original_custom_formats' => true]))->toBeTrue();
+    expect(set_plugin_config('vimeo_publish', ['vimeo_publish_restypes' => [3]]))->toBeTrue();
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'offline_job_queue' => true]);
+    $ref = $fixtures->resource(3, 0, file_extension: 'mp4');
+    $path = '/plugins/video_tracks/pages/create_video.php?ref=' . $ref;
+    foreach (['s,g,f*', 's,g,f*,e0,A', 's,g,f*,e0,X3_'] as $index => $permissions) {
+        $id = generateRandomTestID(10);
+        $group = $fixtures->group('Video ' . $id, $permissions);
+        $user = $fixtures->user('video_' . $id, $group);
+        $session = generateSecureKey(32);
+        ps_query('UPDATE user SET approved = 1, session = ?, last_active = NOW() WHERE ref = ?', [
+            's', $session, 'i', $user,
+        ]);
+        $headers = $server->sessionHeaders($session);
+        $payload = [
+            'generate' => 'yes', 'video_track_format' => 'mp4',
+            $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'video_tracks_create_form'),
+        ];
+        $save = $server->request($path, ['video_track_save_alt' => 'yes'] + $payload, $headers);
+        expect($save['status'])->toBe(403)->and(get_alternative_files($ref))->toBeEmpty()
+            ->and(job_queue_get_jobs('create_alt_file', STATUS_ACTIVE, $user))->toBeEmpty();
+        if ($index === 2) {
+            $download = $server->request($path, ['video_track_download' => 'yes'] + $payload, $headers);
+            expect($download['status'])->toBe(403);
+            foreach (['youtube_publish/pages/youtube_upload', 'vimeo_publish/pages/vimeo_api'] as $page) {
+                $result = $server->request("/plugins/{$page}.php?resource={$ref}", headers: $headers);
+                expect($result['status'])->toBe(403);
+            }
+        }
+    }
+});
+
+it('rechecks permissions in the conversion worker after a change of user group', function () use (&$fixtures): void {
+    $fixtures->plugin('video_tracks');
+    $id = generateRandomTestID(12);
+    $user = $fixtures->user('former_editor_' . $id, 3);
+    $group = $fixtures->group('Former video editors ' . $id, 's,g,f*,X3_');
+    $resource = $fixtures->resource(3, 0, file_extension: 'mp4');
+    $jobs = [];
+    foreach (['create_alt_file', 'create_download_file'] as $type) {
+        $job = job_queue_add($type, ['resource' => $resource], $user);
+        expect($job)->toBeInt();
+        $fixtures->onCleanup(static fn () => job_queue_delete($job));
+        $jobs[] = $job;
+    }
+    ps_query('UPDATE user SET usergroup = ?, approved = 1 WHERE ref = ?', ['i', $group, 'i', $user]);
+    foreach ($jobs as $ref) {
+        LocalTestScript::run('pages/tools/offline_jobs.php', [
+            'offline_job_queue' => true, 'offline_job_delete_completed' => false,
+        ], ['--job=' . $ref]);
+        expect((int) job_queue_get_job($ref)['status'])->toBe(STATUS_ERROR);
+    }
+    expect(get_alternative_files($resource))->toBeEmpty();
+});
+
+it('confirms and logs publications independently of permission to persist links', function () use (&$fixtures): void {
+    require_once RESOURCESPACE_BASE_PATH . '/plugins/vimeo_publish/include/vimeo_publish_functions.php';
+    require_once RESOURCESPACE_BASE_PATH . '/plugins/youtube_publish/include/youtube_functions.php';
+    register_plugin_language('vimeo_publish');
+    register_plugin_language('youtube_publish');
+    $settings = new IntegrationFixtures([
+        'youtube_publish_url_field', 'youtube_publish_allow_multiple', 'youtube_publish_add_anchor',
+    ]);
+    $fixtures->onCleanup($settings->cleanUp(...));
+    $ref = $fixtures->resource(3, 0);
+    $field = $fixtures->field('Published video');
+    $GLOBALS['youtube_publish_url_field'] = $field;
+    $GLOBALS['youtube_publish_allow_multiple'] = false;
+    $GLOBALS['youtube_publish_add_anchor'] = false;
+    foreach (['s,g,f*', 's,g,f*,e0,F' . $field, 's,g,f*,e0'] as $index => $permissions) {
+        $GLOBALS['userpermissions'] = explode(',', $permissions);
+        $vimeo = 'https://vimeo.com/1234' . $index;
+        $youtube = 'https://www.youtube.com/watch?v=fixture' . $index;
+        expect(vimeo_record_publication($ref, $field, $vimeo))->toBe($vimeo)
+            ->and(vimeo_publication_message($ref, $vimeo, true, false))->toContain(
+                'but Vimeo did not save the title and description'
+            )
+            ->and(vimeo_publication_message($ref, $vimeo, true, true))->toContain('has been published to Vimeo')
+            ->and(get_data_by_field($ref, $field))->toBe($index === 2 ? $vimeo : '')
+            ->and(youtube_record_publication($ref, '', $youtube))->toBe($youtube)
+            ->and(get_data_by_field($ref, $field))->toBe($index === 2 ? $youtube : '');
+        expect(ps_value(
+            'SELECT diff AS value FROM resource_log WHERE resource = ? AND notes = ? ORDER BY ref DESC LIMIT 1',
+            ['i', $ref, 's', $GLOBALS['lang']['youtube_publish_log_share']],
+            ''
+        ))->toContain('fixture' . $index);
+    }
+});

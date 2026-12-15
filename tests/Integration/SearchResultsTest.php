@@ -336,3 +336,17 @@ it('links search card actions to the selected resource and honours user and coll
     $server->configure(['allow_share' => false] + $settings);
     expect($card($search, $owner)->evaluate('count(' . $action('share') . ')'))->toBe(0.0);
 });
+
+it('keeps map points in page order and skips missing coordinates within the cap', function () use (&$fixtures): void {
+    $left = $fixtures->resource(1, 0);
+    $right = $fixtures->resource(2, 0);
+    $missing = $fixtures->resource(1, 0);
+    expect(put_resource_data($left, ['geo_lat' => 51.5, 'geo_long' => -0.12]))->toBeTrue()
+        ->and(put_resource_data($right, ['geo_lat' => -30.5, 'geo_long' => 0]))->toBeTrue();
+    $results = [['ref' => $right], ['ref' => $missing], ['ref' => $left]];
+    expect(iterator_to_array(search_map_markers($results, 2)))->toBe([0 => [0.0, -30.5, $right, 2]])
+        ->and(iterator_to_array(search_map_markers($results, 0)))->toBe([
+            0 => [0.0, -30.5, $right, 2],
+            2 => [-0.12, 51.5, $left, 1],
+        ]);
+});

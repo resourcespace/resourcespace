@@ -16,6 +16,11 @@ function csv_user_import_process($csv_file, $user_group_id, &$messages, $process
 {
     global $defaultlanguage, $languages, $lang;
 
+    if (!can_assign_usergroup($user_group_id)) {
+        $messages[] = $lang['error-permissiondenied'];
+        return false;
+    }
+
     // Recheck the complete file before creating accounts in case the data has changed since preview.
     if ($processcsv) {
         $validation_messages = [];
@@ -26,8 +31,10 @@ function csv_user_import_process($csv_file, $user_group_id, &$messages, $process
     }
 
     $mandatory_columns = array('username', 'email');
-    $possible_columns = ps_query("describe user", array());
-    $possible_columns = array_column($possible_columns, "Field");
+    $possible_columns = [
+        'username', 'email', 'password', 'fullname', 'account_expires',
+        'comments', 'ip_restrict', 'lang',
+    ];
 
     $default_columns_values = array(
         'lang' => $defaultlanguage
@@ -56,10 +63,11 @@ function csv_user_import_process($csv_file, $user_group_id, &$messages, $process
         $header_check_valid = false;
     }
 
-    // Validation of column headers in csv - only allow those matching table column names.
+    // Only the documented import columns may be written to a user account.
     $unknown_columns = array_diff($headers, $possible_columns);
     foreach ($unknown_columns as $column_header) {
-        array_push($messages, 'Info: ResourceSpace has no use (ie. unknown) for column "' . $column_header . '" and as such it will not be taken into account');
+        $messages[] = str_replace('[column]', $column_header, $lang['csv_user_import_unsupported_column']);
+        $header_check_valid = false;
     }
 
     // No point to continue since headers are not right
@@ -199,10 +207,13 @@ function csv_user_import_process($csv_file, $user_group_id, &$messages, $process
 
         if ($processcsv && 0 === $error_count) {
             // Create new user if we can process it and don't have any errors
-            $new_user_id = new_user($user_creation_data['username']);
+            $new_user_id = new_user($user_creation_data['username'], (int) $user_group_id);
 
-            if ($new_user_id === -2) {
-                array_push($messages, 'Error: User(s) could not be imported: user limit exceeded');
+            if ($new_user_id === -2 || $new_user_id === false) {
+                $messages[] = $new_user_id === -2
+                    ? 'Error: User(s) could not be imported: user limit exceeded'
+                    : 'Error: User(s) could not be imported: username already exists';
+                fclose($file);
                 return false;
             }
             

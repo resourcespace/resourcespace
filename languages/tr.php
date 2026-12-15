@@ -3945,3 +3945,8 @@ $lang['featured-hierarchy-empty'] = 'Gösterilecek öne çıkan koleksiyon yok.'
 $lang['featured-hierarchy-error'] = 'Koleksiyon hiyerarşisi güncellenemedi. Lütfen tekrar deneyin.';
 
 $lang['featured-hierarchy-expand'] = 'Tümünü genişlet';
+
+$lang['collection-bar-load-error'] = 'Koleksiyon çubuğu yüklenemedi.';
+$lang['systemconfig_case_insensitive_username'] = 'Kullanıcı adlarını girişte büyük/küçük harf duyarsız olarak ele al';
+$lang['systemconfig_login_autocomplete'] = 'Giriş formunda otomatik tamamlama izni ver';
+$lang['systemconfig_login_autocomplete_help'] = 'Tarayıcılar ve parola yöneticileri bu tercihi yok sayabilir.';

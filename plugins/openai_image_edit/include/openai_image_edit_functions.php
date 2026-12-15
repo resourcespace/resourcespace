@@ -8,6 +8,40 @@ use finfo;
 use Throwable;
 
 /**
+ * Decode the PNG canvas sent by the editor. The source canvas is at most 1024 by 1024.
+ *
+ * @param string $input PNG data URL with at most 6 MiB of base64 text.
+ * @return \GdImage|false Decoded mask, or false for invalid or oversized input.
+ */
+function decode_edit_mask(string $input): \GdImage|false
+{
+    $prefix = 'data:image/png;base64,';
+    if (strlen($input) > strlen($prefix) + 6 * 1024 * 1024 || !str_starts_with($input, $prefix)) {
+        return false;
+    }
+
+    $png = base64_decode(substr($input, strlen($prefix)), true);
+    if ($png === false || !str_starts_with($png, "\x89PNG\r\n\x1a\n")) {
+        return false;
+    }
+
+    $previous = $GLOBALS['use_error_exception'] ?? false;
+    $GLOBALS['use_error_exception'] = true;
+    try {
+        $info = getimagesizefromstring($png);
+        if (!$info || $info[2] !== IMAGETYPE_PNG || min($info[0], $info[1]) < 1 || max($info[0], $info[1]) > 1024) {
+            return false;
+        }
+        return imagecreatefromstring($png);
+    } catch (Throwable $error) {
+        debug('Unable to decode the image editing mask.');
+        return false;
+    } finally {
+        $GLOBALS['use_error_exception'] = $previous;
+    }
+}
+
+/**
  * Process an untrusted submitted file that has been base64 encoded.
  *
  * @param string $image_data File data as submitted

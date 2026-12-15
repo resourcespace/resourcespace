@@ -3934,3 +3934,8 @@ $lang['featured-hierarchy-empty'] = '沒有可顯示的精選收藏。';
 $lang['featured-hierarchy-error'] = '無法更新收藏層級。請再試一次。';
 
 $lang['featured-hierarchy-expand'] = '全部展開';
+
+$lang['collection-bar-load-error'] = '無法載入收藏欄。';
+$lang['systemconfig_case_insensitive_username'] = '登入時使用者名稱不區分大小寫';
+$lang['systemconfig_login_autocomplete'] = '允許登入表單自動完成';
+$lang['systemconfig_login_autocomplete_help'] = '瀏覽器和密碼管理器可能會忽略此偏好設定。';

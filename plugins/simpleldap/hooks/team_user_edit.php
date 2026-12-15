@@ -6,7 +6,11 @@ function HookSimpleldapTeam_user_editAdditionaluserfields()
     if (isset($user["telephone"]))
         {
         ?>      
-        <div class="Question"><label><?php echo escape($lang["simpleldap_telephone"]); ?></label><div class="fixed"><?php echo $user["telephone"]; ?></div><div class="clearerleft"> </div></div>
+        <div class="Question">
+            <label><?php echo escape($lang['simpleldap_telephone']); ?></label>
+            <div class="fixed"><?php echo escape($user['telephone']); ?></div>
+            <div class="clearerleft"></div>
+        </div>
         <?php
         }
     }

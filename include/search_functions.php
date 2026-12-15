@@ -1439,6 +1439,9 @@ function search_special($search, $sql_join, $fetchrows, $sql_prefix, $sql_suffix
             $validcollections = [];
             if (upload_share_active() !== false) {
                 $validcollections = get_session_collections(get_rs_session_id(), $userref);
+            } elseif ($collection > 0 && $collection === (int) $USER_SELECTION_COLLECTION) {
+                // The selection is already on the candidate list. Still check collection_readable() below.
+                $validcollections = [$collection];
             } else {
                 $user_collections = array_column(get_user_collections($userref, "", "name", "ASC", -1, false), "ref");
                 $public_collections = array_column(search_public_collections('', 'name', 'ASC', true, false, false), 'ref');
@@ -1521,6 +1524,11 @@ function search_special($search, $sql_join, $fetchrows, $sql_prefix, $sql_suffix
 
         $sql->parameters = array_merge($select->parameters, $colcustperm->parameters, ["i",$collection], $sql_filter->parameters);
 
+        // A plain collection count needs only the grouping key. Keep the normal projection
+        // for wrappers, bound SELECT expressions and replacement searches.
+        if ($search_chunk_size === 0 && $sql_prefix === '' && $select->parameters === []) {
+            $collection_count_sql = $sql->sql;
+        }
         $collectionsearchsql = hook('modifycollectionsearchsql', '', array($sql));
 
         if ($collectionsearchsql) {
@@ -2013,6 +2021,9 @@ function search_special($search, $sql_join, $fetchrows, $sql_prefix, $sql_suffix
             $reducedselect = preg_replace("/(,\s?r\\.field\\d+)/", "", $reducedselect); // remove any fieldXX columns from select
         }
 
+        if (isset($collection_count_sql) && $sql->sql === $collection_count_sql && !$returnsql) {
+            $reducedselect = 'r.ref';
+        }
         $reduced_sql = clone $sql;
         $reduced_sql->sql = str_replace(
             ["[SELECT_SQL]", "[GROUP_BY_SQL]", "[ORDER_BY_SQL]"],
@@ -2199,6 +2210,67 @@ function get_upload_here_selected_nodes($search, array $nodes)
     }
 
     return array_merge($nodes, $upload_here_nodes);
+}
+
+/**
+ * Get authorised IDs in resource ID order without an associative array per native hit.
+ * Special searches and external providers retain their existing results and ordering.
+ *
+ * @param string $search Search terms
+ * @param string $restypes Resource type filter
+ * @param string $archive Workflow states
+ * @param string $sort Resource ID sort direction
+ * @param bool $editable_only Restrict to editable matches
+ * @param mixed $access Optional access filter
+ * @return array Matching resource IDs, including any separate custom access variants
+ */
+function search_resource_ids(
+    $search,
+    $restypes,
+    $archive,
+    $sort = 'desc',
+    $editable_only = false,
+    $access = null
+): array {
+    $result = do_search(
+        $search,
+        $restypes,
+        'resourceid',
+        $archive,
+        sort: $sort,
+        return_refs_only: true,
+        editable_only: $editable_only,
+        access: $access,
+        native_ref_list: true
+    );
+    if (!is_array($result)) {
+        return [];
+    }
+    return $result['refs'] ?? array_column($result, 'ref');
+}
+
+/**
+ * Yield valid marker coordinates in search order, warming the resource cache for each preview batch.
+ *
+ * @param array $results Authorised search page rows.
+ * @param int $limit Maximum rows to consider, or zero for no limit.
+ * @return Generator<int, array> Search row index to longitude, latitude, ref and resource type.
+ */
+function search_map_markers(array $results, int $limit): Generator
+{
+    $count = $limit > 0 ? min(count($results), $limit) : count($results);
+    for ($start = 0; $start < $count; $start += SYSTEM_DATABASE_IDS_CHUNK_SIZE) {
+        $batch = array_slice($results, $start, min(SYSTEM_DATABASE_IDS_CHUNK_SIZE, $count - $start), true);
+        $resources = get_resource_data_batch(array_column($batch, 'ref'));
+        foreach ($batch as $index => $result) {
+            $resource = $resources[$result['ref'] ?? ''] ?? null;
+            $lat = $resource['geo_lat'] ?? null;
+            $lon = $resource['geo_long'] ?? null;
+            if (is_numeric($lat) && is_numeric($lon) && $lat >= -90 && $lat <= 90 && $lon >= -180 && $lon <= 180) {
+                yield $index => [(float) $lon, (float) $lat, (int) $resource['ref'], (int) $resource['resource_type']];
+            }
+        }
+    }
 }
 
 /**

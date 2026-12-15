@@ -3948,3 +3948,8 @@ $lang['featured-hierarchy-empty'] = 'دکھانے کے لیے کوئی نمای�
 $lang['featured-hierarchy-error'] = 'مجموعہ کی ترتیب کو اپ ڈیٹ نہیں کیا جا سکا۔ براہ کرم دوبارہ کوشش کریں۔';
 
 $lang['featured-hierarchy-expand'] = 'سب کو پھیلائیں';
+
+$lang['collection-bar-load-error'] = 'مجموعہ بار لوڈ نہیں ہو سکا۔';
+$lang['systemconfig_case_insensitive_username'] = 'لاگ ان کے وقت صارف نام کو کیس حساس نہ سمجھیں';
+$lang['systemconfig_login_autocomplete'] = 'لاگ ان فارم پر خودکار تکمیل کی اجازت دیں';
+$lang['systemconfig_login_autocomplete_help'] = 'براؤزرز اور پاس ورڈ مینیجرز اس ترجیح کو نظر انداز کر سکتے ہیں۔';

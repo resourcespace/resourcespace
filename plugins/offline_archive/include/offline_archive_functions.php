@@ -1,6 +1,38 @@
 <?php
 
 /**
+ * Determine whether the request action is available for an archived resource.
+ *
+ * @param array $resource Resource data from get_resource_data().
+ * @return bool Whether the user may ask an archive operator to restore this resource.
+ */
+function offline_archive_can_request_restore(array $resource): bool
+{
+    return (int) $resource['archive'] === 2
+        && empty($resource['pending_restore'])
+        && !checkperm('i')
+        && in_array(get_resource_access($resource['ref']), [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true);
+}
+
+/**
+ * Suppress duplicate notifications from the same user for five minutes.
+ *
+ * @param int $ref Resource reference.
+ * @return bool Whether the user recently submitted a request for this resource.
+ */
+function offline_archive_recent_request(int $ref): bool
+{
+    global $userref, $lang;
+
+    return (bool) ps_value(
+        'SELECT 1 AS value FROM resource_log WHERE resource = ? AND user = ? AND notes = ?
+            AND date >= DATE_SUB(NOW(), INTERVAL 5 MINUTE) LIMIT 1',
+        ['i', $ref, 'i', $userref, 's', $lang['offline_archive_resource_log_restore_request']],
+        0
+    );
+}
+
+/**
  * Run any outstanding offline archive jobs
  *
  * @param bool $showoutput  Display progress?

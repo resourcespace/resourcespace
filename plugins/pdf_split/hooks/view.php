@@ -7,6 +7,8 @@ function HookPdf_splitViewAfterresourceactions()
     if (
         strtoupper((string) $resource["file_extension"]) != "PDF" # PDF files only.
         || resource_file_readonly($ref)
+        || !resource_original_processing_allowed($ref)
+        || (!resource_alternative_write_allowed($ref) && !can_copy_resource($ref))
     ) {
         return false;
     }

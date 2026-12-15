@@ -111,3 +111,46 @@ it('creates a fileless record from the resource administration menu', function (
         ->and((int) $record['has_image'])->toBe(RESOURCE_PREVIEWS_NONE)
         ->and(get_resource_path($ref, true, '', false, (string) $record['file_extension']))->not->toBeFile();
 });
+
+it('copies node scores and preserves higher resource scores', function () use (&$fixtures): void {
+    $resource = $fixtures->resource(1, 0);
+    $field = $fixtures->field('Hit count options', 0, FIELD_TYPE_CHECK_BOX_LIST);
+    $node = set_node(null, $field, 'Score', null, 10);
+    add_resource_nodes($resource, [$node]);
+    ps_query('UPDATE resource SET hit_count = 7, new_hit_count = 3 WHERE ref = ?', ['i', $resource]);
+    ps_query(
+        'UPDATE resource_node SET hit_count = 6, new_hit_count = 2 WHERE resource = ? AND node = ?',
+        ['i', $resource, 'i', $node]
+    );
+    foreach ([2, 3] as $expected) {
+        copy_hitcount_to_live();
+        expect((int) get_resource_data($resource, false)['hit_count'])->toBe(7)
+            ->and((int) ps_value(
+                'SELECT hit_count AS value FROM resource_node WHERE resource = ? AND node = ?',
+                ['i', $resource, 'i', $node],
+                -1
+            ))->toBe($expected);
+        update_resource_node_hitcount($resource, [$node]);
+    }
+});
+
+it('advances disk scans past missing directories and wraps without repeating a resource', function () use (
+    &$fixtures,
+): void {
+    $older = $fixtures->resource(1, 0, file_extension: 'txt');
+    $recent = $fixtures->resource(1, 0, file_extension: 'txt');
+    $newer = $fixtures->resource(1, 0, file_extension: 'txt');
+    ps_query(
+        'UPDATE resource SET disk_usage_last_updated = NULL WHERE ref IN (?, ?)',
+        ['i', $older, 'i', $newer]
+    );
+    ps_query('UPDATE resource SET disk_usage_last_updated = NOW() WHERE ref = ?', ['i', $recent]);
+
+    $next = iterator_to_array(disk_usage_resources($newer, 1));
+    expect(array_column($next, 'ref'))->toBe([$older])
+        ->and($next[0]['file_extension'])->toBe('txt')
+        ->and(iterator_to_array(disk_usage_resources(0, 0)))->toBeEmpty();
+    $due = array_column(iterator_to_array(disk_usage_resources($newer, 10000)), 'ref');
+    expect($due)->toContain($older, $newer)->not->toContain($recent)
+        ->and(array_unique($due))->toBe($due);
+});

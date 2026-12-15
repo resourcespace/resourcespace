@@ -3,7 +3,7 @@
 include "../include/boot.php";
 include "../include/authenticate.php";
 
-$ref = getval("ref", "", true);
+$ref = (int) getval('ref', 0, false, 'is_int_loose');
 $alt = getval("alternative", "", true);
 
 $search = getval("search", "");
@@ -49,10 +49,10 @@ if (!is_array($resource)) {
     exit($lang['resourcenotfound']);
 }
 
-$editaccess = get_edit_access($ref, $resource["archive"], $resource);
+$editaccess = resource_alternative_write_allowed($ref);
 
 # Not allowed to edit this resource?
-if (!($editaccess || checkperm('A')) && $ref > 0) {
+if (!$editaccess) {
     exit("Permission denied.");
 }
 

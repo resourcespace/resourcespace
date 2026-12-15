@@ -11,7 +11,8 @@ beforeEach(function () use (&$fixtures): void {
         'collection_block_restypes', 'anonymous_login', 'collection_share_warning', 'CACHE_FC_ACCESS_CONTROL',
         'userpermissions', 'use_error_exception', 'CACHE_FC_RESOURCES', 'collection_allow_not_approved_share',
         'userderestrictfilter', 'resource_access_cache', 'get_resource_data_cache', 'resource_deletion_state',
-        'query_cache_enabled', 'query_cache_already_completed_this_time', 'tempdir',
+        'query_cache_enabled', 'query_cache_already_completed_this_time', 'tempdir', 'hook_cache', 'pagename',
+        'USER_SELECTION_COLLECTION',
     ]);
     $GLOBALS['collection_block_restypes'] = [];
     $GLOBALS['anonymous_login'] = '';
@@ -607,3 +608,58 @@ it('lets another user edit members only when the collection owner allows changes
     'public collection' => [true],
     'private collection shared with a named user' => [false],
 ]);
+
+it('requires a token-bearing POST to empty a collection and revoke its links', function () use (&$fixtures): void {
+    $owner = $fixtures->user('empty_' . generateRandomTestID(10), 3);
+    $collection = $fixtures->collection($owner, 'Clear collection');
+    $resource = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+    $key = generate_collection_access_key($collection, 0, '', RESOURCE_ACCESS_FULL);
+    $links = static fn () => ps_array('SELECT resource AS value FROM external_access_keys WHERE access_key = ?', [
+        's', $key,
+    ]);
+    expect($links())->not->toBeEmpty();
+    $session = generateSecureKey(32);
+    ps_query('UPDATE user SET approved = 1, session = ?, last_active = NOW() WHERE ref = ?', [
+        's', $session, 'i', $owner,
+    ]);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url]);
+    $headers = $server->sessionHeaders($session);
+    $path = '/pages/collections.php';
+    $params = ['emptycollection' => $collection, 'submitted' => 'removeall', 'removeall' => 'true', 'ajax' => 'true'];
+    expect($server->request($path . '?' . http_build_query($params), headers: $headers)['status'])->toBe(405)
+        ->and($server->request($path, $params, $headers)['status'])->toBe(400)
+        ->and(get_collection_resources($collection))->toBe([$resource])
+        ->and($links())->not->toBeEmpty();
+    $params[$GLOBALS['CSRF_token_identifier']] = generateCSRFToken($session, 'empty_collection');
+    expect($server->request($path, $params, $headers)['status'])->toBe(200)
+        ->and(get_collection_resources($collection))->toBeEmpty()
+        ->and($links())->toBeEmpty();
+});
+
+it('checks selection overlap and visible edit rights', function () use (&$fixtures): void {
+    $owner = (int) $GLOBALS['userref'];
+    $selection = $fixtures->collection($owner, 'Selected ' . generateRandomTestID(8));
+    $current = $fixtures->collection($owner, 'Current ' . generateRandomTestID(8));
+    $member = $fixtures->resource(1, 0);
+    expect(selection_allows_edit($selection, '', '0'))->toBeFalse()
+        ->and(add_resource_to_collection($member, $selection))->toBeTrue()
+        ->and(selection_overlaps_collection($selection, $current))->toBeFalse()
+        ->and(add_resource_to_collection($member, $current))->toBeTrue()
+        ->and(selection_overlaps_collection($selection, $current))->toBeTrue()
+        ->and(selection_allows_edit($selection, '', '0'))->toBeTrue();
+
+    $reader = $fixtures->user('selection' . generateRandomTestID(8), 2);
+    add_collection($reader, $selection);
+    setup_user(get_user($reader));
+    $GLOBALS['USER_SELECTION_COLLECTION'] = $selection;
+    expect(selection_allows_edit($selection, '', '0'))->toBeFalse();
+
+    $GLOBALS['pagename'] = 'search';
+    $GLOBALS['hook_cache']['customediteaccess|search'] = [static fn($ref): bool => (int) $ref === $member];
+    expect(selection_allows_edit($selection, '', '0'))->toBeTrue();
+    $GLOBALS['hook_cache']['replace_get_collection_resources|search'] = [static fn(): array => []];
+    expect(selection_overlaps_collection($selection, $current))->toBeFalse();
+});

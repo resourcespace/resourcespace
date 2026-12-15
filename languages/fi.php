@@ -3994,3 +3994,8 @@ $lang['featured-hierarchy-empty'] = 'Näytettävää esiteltyä kokoelmaa ei ole
 $lang['featured-hierarchy-error'] = 'Kokoelman hierarkiaa ei voitu päivittää. Yritä uudelleen.';
 
 $lang['featured-hierarchy-expand'] = 'Laajenna kaikki';
+
+$lang['collection-bar-load-error'] = 'Kokoelmapalkkia ei voitu ladata.';
+$lang['systemconfig_case_insensitive_username'] = 'Käsittele käyttäjätunnuksia kirjainkoolla erottelematta kirjautumisessa';
+$lang['systemconfig_login_autocomplete'] = 'Salli automaattinen täydennys kirjautumislomakkeessa';
+$lang['systemconfig_login_autocomplete_help'] = 'Selaimet ja salasanojen hallintaohjelmat saattavat ohittaa tämän asetuksen.';

@@ -4034,3 +4034,8 @@ $lang['featured-hierarchy-empty'] = 'لا توجد مجموعات مميزة ل�
 $lang['featured-hierarchy-error'] = 'تعذر تحديث تسلسل المجموعات. يرجى المحاولة مرة أخرى.';
 
 $lang['featured-hierarchy-expand'] = 'توسيع الكل';
+
+$lang['collection-bar-load-error'] = 'تعذّر تحميل شريط المجموعة.';
+$lang['systemconfig_case_insensitive_username'] = 'اعتبر أسماء المستخدمين غير حساسة لحالة الأحرف عند تسجيل الدخول';
+$lang['systemconfig_login_autocomplete'] = 'السماح بالإكمال التلقائي في نموذج تسجيل الدخول';
+$lang['systemconfig_login_autocomplete_help'] = 'قد تتجاهل المتصفحات ومديرو كلمات المرور هذا التفضيل.';

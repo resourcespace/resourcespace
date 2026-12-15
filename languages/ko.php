@@ -3947,3 +3947,8 @@ $lang['featured-hierarchy-empty'] = '표시할 추천 컬렉션이 없습니다.
 $lang['featured-hierarchy-error'] = '컬렉션 계층 구조를 업데이트할 수 없습니다. 다시 시도하십시오.';
 
 $lang['featured-hierarchy-expand'] = '모두 확장';
+
+$lang['collection-bar-load-error'] = '컬렉션 바를 불러올 수 없습니다.';
+$lang['systemconfig_case_insensitive_username'] = '로그인 시 사용자 이름을 대소문자 구분 없이 처리';
+$lang['systemconfig_login_autocomplete'] = '로그인 양식에서 자동 완성 허용';
+$lang['systemconfig_login_autocomplete_help'] = '브라우저 및 비밀번호 관리자가 이 설정을 무시할 수 있습니다.';

@@ -3948,3 +3948,8 @@ $lang['featured-hierarchy-empty'] = 'هیچ مجموعه ویژه‌ای برا�
 $lang['featured-hierarchy-error'] = 'ساختار مجموعه قابل به‌روزرسانی نیست. لطفاً دوباره تلاش کنید.';
 
 $lang['featured-hierarchy-expand'] = 'بازکردن همه';
+
+$lang['collection-bar-load-error'] = 'بارگذاری نوار مجموعه امکان‌پذیر نیست.';
+$lang['systemconfig_case_insensitive_username'] = 'در ورود، نام‌های کاربری را بدون حساسیت به حروف بزرگ و کوچک در نظر بگیرید';
+$lang['systemconfig_login_autocomplete'] = 'اجازه تکمیل خودکار در فرم ورود';
+$lang['systemconfig_login_autocomplete_help'] = 'مرورگرها و مدیران رمز عبور ممکن است این تنظیم را نادیده بگیرند.';

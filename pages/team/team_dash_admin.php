@@ -86,7 +86,28 @@ array(
     'help'  => "user/manage-dash-tile"
 )
 );
-render_admin_page_header($lang['manage_dash_tiles'], $links_trail);
+render_admin_page_header($lang['manage_dash_tiles'], $links_trail, static function () use (
+    $lang,
+    $user_groups,
+    $selected_user_group,
+    $baseurl_short
+): void {
+    $url = generateURL($baseurl_short . 'pages/team/team_dash_admin.php', ['show_usergroups_dash' => 'true']);
+    ?>
+    <div class="admin-filter-fields">
+        <?php
+        render_dropdown_question(
+            $lang['property-user_group'],
+            'select_user_group',
+            $user_groups,
+            $selected_user_group,
+            'data-url="' . escape($url) . '"',
+            ['onchange' => "CentralSpaceLoad(this.dataset.url + '&amp;selected_user_group=' + this.value, true);"]
+        );
+        ?>
+    </div>
+    <?php
+});
 ?>
 <div class="main-content BasicsBox">
     <?php
@@ -112,16 +133,6 @@ render_admin_page_header($lang['manage_dash_tiles'], $links_trail);
         <?php
     }
 
-    render_dropdown_question(
-        $lang['property-user_group'],
-        'select_user_group',
-        $user_groups,
-        $selected_user_group,
-        "onchange=\"CentralSpaceLoad('{$baseurl_short}pages/team/team_dash_admin.php?show_usergroups_dash=true&selected_user_group=' + jQuery(this[this.selectedIndex]).val(), true);\""
-    );
-    ?>
-
-    <?php
     $dtiles_available = $show_usergroups_dash
         ? get_usergroup_available_tiles($selected_user_group)
         : get_alluser_available_tiles();

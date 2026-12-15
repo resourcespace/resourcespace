@@ -24,17 +24,11 @@ function generateResourcesMetadataCSV(array $resources, $personal = false, $alld
     $tempcsv = trim($outputfile) != "" ? $outputfile : get_temp_dir() . "/csv_export_" . uniqid() . ".csv";
 
     $csv_field_headers      = array();
-    $csvoptions = array("csvexport" => true,"personal" => $personal,"alldata" => $alldata);
+    $csvoptions = ['csvexport' => true, 'personal' => $personal, 'alldata' => $alldata, 'values_only' => true];
     $allfields = get_resource_type_fields("", "order_by", "asc");
     $cache_location = get_temp_dir();
     $cache_data = array();
-    $restypearr = get_resource_types();
-    $resource_types = array();
-    // Sort into array with ids as keys
-    foreach ($restypearr as $restype) {
-        $resource_types[$restype["ref"]] = $restype;
-    }
-
+    $resource_type_names = array_column(get_resource_types(), 'name', 'ref');
     $field_restypes = get_resource_type_field_resource_types();
 
     // Break resources up into smaller arrays to avoid hitting memory limits
@@ -56,19 +50,23 @@ function generateResourcesMetadataCSV(array $resources, $personal = false, $alld
 
     for ($n = 0; $n < count($resourcebatches); $n++) {
         $resources_fields_data = array();
-        $fullresdata = get_resource_field_data_batch($resourcebatches[$n], true, $k != '', true, $csvoptions);
-
-        // Get data for all resources
         $resource_data_array = get_resource_data_batch($resourcebatches[$n]);
+        $fullresdata = get_resource_field_data_batch($resource_data_array, true, $k != '', true, $csvoptions);
         foreach ($resourcebatches[$n] as $resource) {
             $resdata = isset($resource_data_array[$resource]) ? $resource_data_array[$resource] : false;
             if (!$resdata || checkperm("T" . $resdata["resource_type"])) {
                 continue;
             }
+            $access = get_resource_access($resdata);
+            if (!in_array($access, [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)) {
+                continue;
+            }
 
             // Add resource type
-            $restype = get_resource_type_name($resdata["resource_type"]);
-            $resources_fields_data[$resource]["resource_type"] = $restype;
+            $type = $resdata['resource_type'];
+            $resources_fields_data[$resource]['resource_type'] = $type == 999
+                ? get_resource_type_name($type)
+                : ($resource_type_names[$type] ?? get_resource_type_name($type));
 
             // Add resource status
             $resources_fields_data[$resource]['status'] = $lang["status{$resource_data_array[$resource]['archive']}"] ?? $lang['unknown'];
@@ -99,6 +97,7 @@ function generateResourcesMetadataCSV(array $resources, $personal = false, $alld
             foreach ($allfields as $restypefield) {
                 if (
                     metadata_field_view_access($restypefield["ref"])
+                    && !($access === RESOURCE_ACCESS_RESTRICTED && $restypefield['hide_when_restricted'])
                     &&
                         (!$personal || $restypefield["personal_data"])
                     &&
@@ -111,18 +110,15 @@ function generateResourcesMetadataCSV(array $resources, $personal = false, $alld
                     if (!isset($csv_field_headers[$restypefield["ref"]])) {
                         $csv_field_headers[$restypefield["ref"]] = $restypefield['title'];
                     }
-                    // Check if the resource has a value for this field in the data retrieved
-                    if (isset($fullresdata[$resource])) {
-                        $resdataidx = array_search($restypefield["ref"], array_column($fullresdata[$resource], 'ref'));
-                        $fieldvalue = ($resdataidx !== false) ? $fullresdata[$resource][$resdataidx]["value"] : "";
-                        $resources_fields_data[$resource][$restypefield['ref']] = $fieldvalue;
+                    $field = $restypefield['ref'];
+                    if (isset($fullresdata[$resource][$field])) {
+                        $resources_fields_data[$resource][$field] = $fullresdata[$resource][$field];
                     }
                 }
             }
 
             /*Provide the original URL only if we have access to the resource or the user group
             doesn't have restricted access to the original size*/
-            $access = get_resource_access($resdata);
             if (0 != $access || resource_has_access_denied_by_RT_size($resdata['resource_type'], '')) {
                 continue;
             }
@@ -151,11 +147,11 @@ function generateResourcesMetadataCSV(array $resources, $personal = false, $alld
     file_put_contents($tempcsv, $header);
 
     // Results
-    for ($n = 0; $n < count($resourcebatches); $n++) {
+    foreach ($cache_data as $cache_file) {
         $filedata = "";
         $resources_fields_data = array();
-        if (file_exists($cache_data[$n])) {
-            $resources_fields_data = json_decode(file_get_contents($cache_data[$n]), true);
+        if (file_exists($cache_file)) {
+            $resources_fields_data = json_decode(file_get_contents($cache_file), true);
         }
         if (is_null($resources_fields_data)) {
             $resources_fields_data = array();
@@ -172,11 +168,8 @@ function generateResourcesMetadataCSV(array $resources, $personal = false, $alld
                     continue;
                 }
 
-                foreach ($resource_fields as $field_name => $field_value) {
-                    if ($column_header == $field_name) {
-                        $csv_row .= '"' . str_replace(array("\""), array("\"\""), i18n_get_translated($field_value)) . '",';
-                    }
-                }
+                $value = i18n_get_translated($resource_fields[$column_header]);
+                $csv_row .= '"' . str_replace('"', '""', $value) . '",';
             }
 
             $csv_row = rtrim($csv_row, ',');
@@ -186,8 +179,8 @@ function generateResourcesMetadataCSV(array $resources, $personal = false, $alld
 
         // Add this data to the file and delete disk copy of array
         file_put_contents($tempcsv, $filedata, FILE_APPEND);
-        if (file_exists($cache_data[$n])) {
-            unlink($cache_data[$n]);
+        if (file_exists($cache_file)) {
+            unlink($cache_file);
         }
     }
 

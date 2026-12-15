@@ -58,7 +58,9 @@ include "../../../include/header.php";
 <div class="Question"><label><?php echo escape($lang["license_id"]); ?></label>
 <select name="ref"><option value=""><?php echo escape($lang["select"]); ?></option>
 <?php $licenses=ps_query("select ref,description,holder from license order by ref"); foreach ($licenses as $license) { ?>
-<option value="<?php echo $license["ref"]; ?>"><?php echo $license["ref"]; ?> - <?php echo $license["description"] . " / " . $license["holder"]; ?></option>
+<option value="<?php echo (int) $license['ref']; ?>">
+    <?php echo (int) $license['ref']; ?> - <?php echo escape($license['description'] . ' / ' . $license['holder']); ?>
+</option>
 <?php } ?>
 </select>
 <div class="clearerleft"> </div></div>
