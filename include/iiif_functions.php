@@ -965,9 +965,24 @@ final class IIIFRequest
                             $this->errors[] = "Requested image is not currently available";
                             $this->triggerError(503);
                         }
+                        // A JPEG original has no 'hpr' preview, so the largest preview can be smaller than the
+                        // requested size and would not be enlarged. Resize from the original file instead.
+                        $resource_extension = (string) ($resource["file_extension"] ?? "");
+                        $from_original = is_jpeg_extension($resource_extension);
                         $GLOBALS["use_error_exception"] = true;
                         try {
-                            $imgfound = create_previews($this->request["id"], false, "jpg", false, true, -1, true, false, false, array($this->request["getsize"]));
+                            $imgfound = create_previews(
+                                $this->request["id"],
+                                false,
+                                $from_original ? $resource_extension : "jpg",
+                                false,
+                                !$from_original,
+                                -1,
+                                true,
+                                false,
+                                false,
+                                [$this->request["getsize"]]
+                            ) && file_exists($imgpath);
                             clear_process_lock('create_previews_' . $resource["ref"] . "_" . $this->request["getsize"]);
                         } catch (Exception $e) {
                             debug("IIIF: error - " . $e->getMessage());
