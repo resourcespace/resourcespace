@@ -42,15 +42,8 @@ if ($url == '') {
     }
 } else {
     $url = sanitise_url($url);
-    $link_parts = parse_url($url);
-    if (
-        mb_strpos($url, $baseurl_short) === 0
-        || mb_strpos($url, $baseurl) === 0
-        || mb_strpos( //If the scheme for the base url and the provided url don't match
-            mb_substr($url, mb_strlen(parse_url($url, PHP_URL_SCHEME))),
-            mb_substr($baseurl, mb_strlen(parse_url($baseurl, PHP_URL_SCHEME)))
-        ) === 0
-    ) {
+    if (is_internal_url($url) && preg_match('/[\x00-\x1F\x7F]/', $url) !== 1) {
+        $link_parts = parse_url(convert_to_absolute_url($url));
         // check that the download redirect is complete i.e. contains, usage, email 
         $url_parts = [];
         parse_str($link_parts['query'] ?? '', $url_parts);
@@ -65,7 +58,9 @@ include "../include/header.php";
 if (!$save_as) {
     ?>
     <script type="text/javascript">
-        window.setTimeout("document.location='<?php echo str_replace('\'', '%27', $url); ?>'",1000);
+        window.setTimeout(function () {
+            document.location = <?php echo encode_js_value($url); ?>;
+        }, 1000);
     </script>
     <?php
 }

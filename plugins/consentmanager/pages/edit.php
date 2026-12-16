@@ -350,7 +350,9 @@ if ($resource !== '') {
                 ?>
                 <span>
                     <i class="icon-file"></i>
-                    <a href="download.php?resource=<?php echo escape($resource); ?>&ref=<?php echo $ref ?>"><?php echo $consent['file']; ?></a>
+                    <a href="download.php?resource=<?php echo escape($resource); ?>&ref=<?php echo $ref ?>">
+                        <?php echo escape($consent['file']); ?>
+                    </a>
                 </span>
                 &nbsp;&nbsp;&nbsp;&nbsp;
                 <input type="submit" name="clear_file" value="<?php echo escape($lang["clearbutton"]); ?>" onclick="return confirm('<?php echo escape($lang["confirmdeleteconsentfile"]); ?>');">

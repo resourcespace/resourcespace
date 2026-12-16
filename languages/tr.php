@@ -2208,7 +2208,6 @@ $lang['userpreference_high_contrast_mode'] = 'Yüksek kontrast modu';
 $lang['systemconfig'] = 'Yapılandırma';
 $lang['systemconfig_customfont_label'] = 'Özel yazı tipi dosyası';
 $lang['systemconfig_invalid_extension'] = 'Bu seçim için dosya türü geçerli değil. Lütfen şunlardan birini seçin: [extensions]';
-$lang['systemconfig_linkedheaderimgsrc_label'] = 'Uygulama logosu';
 $lang['systemconfig_header_favicon_label'] = 'Uygulama favicon\'u';
 $lang['watermark_header'] = 'Filigran';
 $lang['watermark_label'] = 'Filigran resmi - Mevcut kaynakları güncellemek için filigranı değiştirdikten sonra önizlemeleri yeniden oluşturun. Dosyayı kaldırmak filigranlamayı devre dışı bırakacaktır.';
@@ -2835,7 +2834,6 @@ $lang['error-processlock-aborting'] = 'İşlem zaten çalışıyor. Çıkılıyo
 $lang['action-title_remove_user_group_logo_dark'] = 'Kullanıcı grubu logosunu kaldırmak için işaretleyin - Koyu';
 $lang['fieldtitle-group_logo_dark'] = 'Grup spesifik logosu - Koyu';
 $lang['fieldtitle-group_logo_dark_replace'] = 'Grup spesifik logosunu değiştir - Koyu';
-$lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Uygulama logosu - Koyu';
 $lang['user_pref_appearance'] = 'Görünüm';
 $lang['user_pref_appearance_light'] = 'Işık';
 $lang['user_pref_appearance_dark'] = 'Karanlık';
@@ -3950,3 +3948,11 @@ $lang['collection-bar-load-error'] = 'Koleksiyon çubuğu yüklenemedi.';
 $lang['systemconfig_case_insensitive_username'] = 'Kullanıcı adlarını girişte büyük/küçük harf duyarsız olarak ele al';
 $lang['systemconfig_login_autocomplete'] = 'Giriş formunda otomatik tamamlama izni ver';
 $lang['systemconfig_login_autocomplete_help'] = 'Tarayıcılar ve parola yöneticileri bu tercihi yok sayabilir.';
+
+$lang['navy'] = 'Lacivert';
+$lang['maintenance_cli_only'] = 'Bu bakım işlemi yalnızca komut satırından kullanılabilir.';
+
+$lang['search_tab_key'] = 'Sekme';
+$lang['systemconfig_linkedheaderimgsrc_label'] = 'Uygulama logosu - açık mod';
+$lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Uygulama logosu - koyu mod';
+$lang['orange'] = 'Turuncu';

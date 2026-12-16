@@ -40,3 +40,5 @@ $lang["plugin-vimeo_publish-title"]='Publier sur Vimeo';
 $lang["plugin-vimeo_publish-desc"]='Publier des ressources sur Vimeo en utilisant OAuth 2.0';
 $lang["page-title_vimeo_publish_setup"] = 'Configurer le plugin de publication Vimeo';
 $lang["page-title_vimeo_publish_vimeo_api"] = 'Publier sur Vimeo';
+
+$lang['vimeo_publish_details_not_updated'] = 'La ressource a été publiée sur Vimeo à [vimeo_url], mais Vimeo n\'a pas enregistré le titre et la description.';

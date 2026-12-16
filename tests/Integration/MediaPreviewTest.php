@@ -20,6 +20,7 @@ beforeEach(function () use (&$fixtures): void {
         'previews_allow_enlarge', 'preview_generate_max_file_size', 'use_error_exception', 'watermark', 'watermark_single_image',
         'icc_extraction', 'icc_preview_profile_embed', 'icc_embed_source_profile',
         'unoconv_path', 'non_image_types_generate_preview_only', 'dUseCIEColor', 'pdf_pages',
+        'exiftool_path', 'ffmpeg_path',
     ]);
     $GLOBALS['use_error_exception'] = true;
     $GLOBALS['valid_upload_paths'][] = RESOURCESPACE_BASE_PATH . '/tests/Fixtures/Files';
@@ -82,6 +83,56 @@ it('creates document previews without altering the uploaded originals', function
     imagetruecolortopalette($image, false, 16);
     expect(imagecolorstotal($image))->toBeGreaterThan(1);
 })->with(['PDF' => 'pdf', 'plain text' => 'txt', 'DOCX' => 'docx', 'PPTX' => 'pptx', 'ODT' => 'odt']);
+
+it('reads the duration of an MP4 with spaces in its filename', function (
+    string $utility,
+    string $disabled_path,
+) use (&$fixtures): void {
+    if (!get_utility_path($utility)) {
+        $this->markTestSkipped("This duration check requires {$utility}.");
+    }
+    unset($GLOBALS[$disabled_path]);
+    $file = $fixtures->temporaryFilestore() . '/five second clip.mp4';
+    expect(copy(testFixture('Videos/short_5seconds.mp4'), $file))->toBeTrue()
+        ->and(get_video_duration($file))->toBe(5.0);
+})->with([
+    'ExifTool only' => ['exiftool', 'ffmpeg_path'],
+    'FFprobe only' => ['ffprobe', 'exiftool_path'],
+]);
+
+it('returns zero for unknown media durations', function () use (&$fixtures): void {
+    $file = $fixtures->temporaryFilestore() . '/invalid.mp4';
+    expect(get_video_duration($file))->toBe(0.0);
+    file_put_contents($file, 'Invalid video');
+    expect(get_ffprobe_duration($file))->toBeNull()
+        ->and(get_video_duration($file))->toBe(0.0);
+
+    $GLOBALS['exiftool_path'] = __DIR__;
+    $GLOBALS['ffmpeg_path'] = __DIR__;
+    expect(get_video_duration(testFixture('Videos/short_5seconds.mp4')))->toBe(0.0);
+});
+
+it('generates the first snapshot for a one-frame FLV with zero duration', function () use (&$fixtures): void {
+    if (!get_utility_path('ffmpeg', $ffmpeg) || !get_utility_path('ffprobe') || !get_utility_path('im-convert')) {
+        $this->markTestSkipped('Video snapshots require FFmpeg, FFprobe and ImageMagick.');
+    }
+    $GLOBALS['ffmpeg_preview'] = false;
+    $GLOBALS['ffmpeg_snapshot_frames'] = 2;
+    $resource = $fixtures->resource(3, 0, file_extension: 'flv');
+    $original = get_resource_path($resource, true, '', true, 'flv');
+
+    // A non-seekable output leaves the FLV duration header at zero.
+    $video = (new Symfony\Component\Process\Process([
+        $ffmpeg, '-v', 'error', '-f', 'lavfi', '-i', 'color=s=128x96', '-frames:v', '1', '-f', 'flv', 'pipe:1',
+    ]))->mustRun()->getOutput();
+    expect(file_put_contents($original, $video))->toBeGreaterThan(0)
+        ->and(get_ffprobe_duration($original))->toBe(0.0);
+
+    create_previews($resource, extension: 'flv');
+    $snapshots = get_video_snapshots($resource, true);
+    expect($snapshots)->toHaveCount(1)
+        ->and(getimagesize($snapshots[1])[2])->toBe(IMAGETYPE_JPEG);
+});
 
 it('recreates a shorter playable video preview without modifying the original', function () use (&$fixtures): void {
     /** @var ResourceSpaceBootTestCase $this */
@@ -452,3 +503,79 @@ it('renders linear RGB preview colours and honours ICC embedding', function (boo
         }
     }
 })->with(['convert and strip' => [false, false], 'embed converted' => [true, false], 'retain source' => [true, true]]);
+
+it('limits restricted document pages to permitted viewers and watermarked previews', function () use (&$fixtures): void {
+    /** @var ResourceSpaceBootTestCase $this */
+    if (!get_utility_path('im-convert') || !get_utility_path('ghostscript')) {
+        $this->markTestSkipped('Document previews require ImageMagick and Ghostscript.');
+    }
+
+    $directory = $fixtures->temporaryFilestore();
+    $GLOBALS['watermark'] = RESOURCESPACE_BASE_PATH . '/gfx/watermark.png';
+    $GLOBALS['pdf_pages'] = 2;
+    $pdf = new TCPDF();
+    foreach (['First', 'Second'] as $text) {
+        $pdf->AddPage();
+        $pdf->Write(10, $text);
+    }
+    $source = $directory . '/pages.pdf';
+    $pdf->Output($source, 'F');
+    $ref = $fixtures->resource(2, 0);
+    expect(upload_file($ref, no_exif: true, file_path: $source, deletesource: false))->toBeTrue()
+        ->and(put_resource_data($ref, ['access' => RESOURCE_ACCESS_RESTRICTED]))->toBeTrue();
+    $marked = get_resource_path($ref, true, 'pre', false, page: 2, watermarked: true);
+    $plain = get_resource_path($ref, true, 'pre', false, page: 2);
+    expect($marked)->toBeFile()->and($plain)->toBeFile()
+        ->and(hash_file('sha256', $marked))->not->toBe(hash_file('sha256', $plain));
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'storagedir' => $directory, 'hide_real_filepath' => true,
+        'lightbox_preview' => true, 'session_autologout' => false, 'terms_download' => false,
+        'watermark' => 'gfx/watermark.png', 'open_access_for_contributor' => false,
+    ]);
+    $id = generateRandomTestID(10);
+    $group = $fixtures->group("Document readers $id", 's,g,q,f*,w');
+    $other = $fixtures->group("Other readers $id", 's,g,q,f*');
+    $reader = $server->signInFixtureUser($fixtures->user("reader$id", $group));
+    $second = $server->signInFixtureUser($fixtures->user("other$id", $other));
+    $admin = $fixtures->user("admin$id", 3);
+    $headers = $server->signInFixtureUser($admin);
+    $option = 'restricted_document_page_previews';
+    $system = '/pages/admin/admin_system_config.php?section=SystemConfigResourceViewSection';
+    $group_url = "/pages/admin/admin_group_config_edit.php?ref=$group";
+    $form = $server->request($system, headers: $headers);
+    $token = LocalTestServer::hiddenFields($form['body'], '//form[@id="SearchSystemPages"]');
+    $save = static function (string $url) use ($server, $headers, $option, $token): void {
+        expect($server->request($url, headers: $headers)['body'])->toContain('id="' . $option . '"');
+        $response = $server->request($url, $token + [
+            'ajax' => 'true', 'autosave' => 'true', 'autosave_option_name' => $option, 'autosave_option_value' => '1',
+        ], $headers);
+        expect(json_decode($response['body'], true)['success'])->toBeTrue();
+    };
+    $check = static function (array $user, bool $allowed, string $key = '') use ($server, $ref): void {
+        $query = "?ref=$ref&k=$key";
+        $view = $server->request('/pages/view.php' . $query, headers: $user);
+        $preview = $server->request('/pages/preview.php' . $query, headers: $user);
+        expect($view['status'])->toBe(200)->and($preview['status'])->toBe(200)
+            ->and(str_contains($view['body'], "data-lightbox='lightbox$ref'"))->toBe($allowed)
+            ->and(str_contains($preview['body'], 'PDFnav pageNext'))->toBe($allowed);
+    };
+    $download = "/pages/download.php?ref=$ref&page=2&ext=jpg&size=pre";
+    $check($reader, false);
+    expect($server->request($download, headers: $reader)['body'])->not->toBe(file_get_contents($marked));
+    $save($group_url);
+    $check($reader, true);
+    $check($second, false);
+    expect(hash('sha256', $server->request($download, headers: $reader)['body']))->toBe(hash_file('sha256', $marked))
+        ->and($server->request("/pages/download.php?ref=$ref&ext=pdf", headers: $reader)['body'])->not->toStartWith('%PDF');
+    $fixtures->onCleanup(static fn() => delete_config_option([], $option));
+    $save($system);
+    $check($second, true);
+    expect(hash('sha256', $server->request($download, headers: $second)['body']))->toBe(hash_file('sha256', $plain));
+    $key = generate_resource_access_key($ref, $admin, RESOURCE_ACCESS_RESTRICTED, '', '');
+    expect($key)->toBeString()->not->toBeEmpty();
+    $fixtures->onCleanup(static fn() => delete_resource_access_key($ref, $key));
+    $check($server->sessionHeaders(""), false, $key);
+});

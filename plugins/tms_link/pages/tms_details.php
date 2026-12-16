@@ -14,6 +14,10 @@ if($ref == 0 && $tmsid == 0)
     {
     exit($lang["tms_link_no_resource"]);
     }
+if ($ref > 0 && get_resource_access($ref) >= RESOURCE_ACCESS_CONFIDENTIAL) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 
 $tmsdata = tms_link_get_tms_data($ref, $tmsid);
 $modules_mappings = array_column(array_values(tms_link_get_modules_mappings()), 'tms_uid_field', 'module_name');

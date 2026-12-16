@@ -8,6 +8,50 @@ use finfo;
 use Throwable;
 
 /**
+ * Check whether the current user may use the image editor on this source.
+ *
+ * @param int $ref Source resource reference.
+ * @return bool Whether both plugins and source editing are available.
+ */
+function can_edit_source(int $ref): bool
+{
+    return $ref > 0
+        && in_array('openai_gpt', $GLOBALS['plugins'], true)
+        && in_array('openai_image_edit', $GLOBALS['plugins'], true)
+        && \get_resource_access($ref) === RESOURCE_ACCESS_FULL
+        && \get_edit_access($ref)
+        && !\resource_file_readonly($ref);
+}
+
+/**
+ * Check whether the current user may save an edited image as an alternative.
+ *
+ * @param int $ref Source resource reference.
+ * @return bool Whether alternative-file writes are permitted.
+ */
+function can_save_alternative(int $ref): bool
+{
+    return can_edit_source($ref) && \resource_alternative_write_allowed($ref);
+}
+
+/**
+ * Check whether the current user may create a new image resource.
+ *
+ * @param int $ref Source resource reference.
+ * @param int $target_type Resource type to create.
+ * @param int $target_status Archive state for the new resource.
+ * @return bool Whether creation is permitted for this type and state.
+ */
+function can_save_new(int $ref, int $target_type, int $target_status): bool
+{
+    return can_edit_source($ref)
+        && \checkperm('c')
+        && !\checkperm("XU{$target_type}")
+        && \acl_can_edit_resource_of_type($target_type)
+        && ($target_status < 0 || \checkperm("e{$target_status}"));
+}
+
+/**
  * Decode the PNG canvas sent by the editor. The source canvas is at most 1024 by 1024.
  *
  * @param string $input PNG data URL with at most 6 MiB of base64 text.

@@ -38,10 +38,13 @@ if ($smart_rtf > 0 && !metadata_field_view_access($smart_rtf)) {
 
 $tile_data = get_featured_collection_tile_data($parent, $smart_rtf, $smart_fc_parent);
 $batch_limit = get_featured_collection_row_aware_batch_limit(
-    $offset,
+    max(0, (int) getval('row_remainder', $offset, true)) % $columns,
     $batch_target,
     $columns,
-    $fill_row
+    $fill_row,
+    $columns > 1 && getval('double_span', '', true) === '2'
+        ? array_slice($tile_data['featured'], $offset, $batch_target + $columns)
+        : []
 );
 
 // A stale resize reconciliation can arrive after another request has completed the row. Return an empty batch rather

@@ -40,3 +40,5 @@ $lang["plugin-vimeo_publish-title"]='Δημοσίευση στο Vimeo';
 $lang["plugin-vimeo_publish-desc"]='Δημοσιεύστε πόρους στο Vimeo χρησιμοποιώντας OAuth 2.0';
 $lang["page-title_vimeo_publish_setup"] = 'Ρύθμιση Πρόσθετου Δημοσίευσης Vimeo';
 $lang["page-title_vimeo_publish_vimeo_api"] = 'Δημοσίευση στο Vimeo';
+
+$lang['vimeo_publish_details_not_updated'] = 'Ο πόρος έχει δημοσιευτεί στο Vimeo στη διεύθυνση [vimeo_url], αλλά το Vimeo δεν αποθήκευσε τον τίτλο και την περιγραφή.';

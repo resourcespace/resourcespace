@@ -30,11 +30,14 @@ function render_search_field(
     $reset="",
     $simpleSearchFieldsAreHidden=false
 ) {
-    node_field_options_override($field);
-
     global $auto_order_checkbox, $auto_order_checkbox_case_insensitive, $lang, $category_tree_open, $minyear, $daterange_search, $searchbyday, 
         $is_search, $values, $n, $simple_search_show_dynamic_as_dropdown, $clear_function, $simple_search_display_condition, $autocomplete_search, 
         $baseurl, $fields, $baseurl_short, $extrafooterhtml,$FIXED_LIST_FIELD_TYPES, $maxyear_extends_current, $DATE_FIELD_TYPES;
+
+    node_field_options_override(
+        $field,
+        selected_nodes: $forsearchbar && $simple_search_show_dynamic_as_dropdown ? null : $searched_nodes
+    );
 
     # Certain edit_fields/x.php functions check for bulk edit which must be defined as false prior to rendering the search field  
     $multiple=false;
@@ -1983,6 +1986,18 @@ function display_field($n, $field, $newtab=false,$modal=false)
         <h2 class="CollapsibleSectionHead" id="resource_type_properties"><?php echo escape($lang["typespecific"]); ?></h2>
         <div class="CollapsibleSection" id="ResourceProperties<?php if ($ref<0) {echo "Upload";} ?>TypeSpecificSection">
         <?php
+    }
+
+    // Both the edit page and sheet editor resolve copy and lock selections before loading options.
+    if ($field['type'] == FIELD_TYPE_DYNAMIC_KEYWORDS_LIST) {
+        $submitted = getval('nodes', [], false, 'is_array')[$field['ref']] ?? [];
+        $stored = $omit_when_copying_enacted ? [] : explode(',', $field['nodes'] ?? '');
+        node_field_options_override(
+            $field,
+            selected_nodes: array_merge($selected_nodes, $stored, (array) $submitted)
+        );
+    } else {
+        node_field_options_override($field);
     }
 
     # Blank form if 'reset form' has been clicked
@@ -4679,31 +4694,26 @@ function display_field_data(array $field,$valueonly=false,$fixedwidth=452)
         $value=implode(DATE_RANGE_SEPARATOR,$rangedates);
         }
     
-        if($field['type'] == FIELD_TYPE_CATEGORY_TREE)
-            {
-            $parentnode = null;
-            $recursive = true;
-            $treenodes = get_nodes($field["ref"], $parentnode, $recursive);
-            $detailed=false; # Just get the nodes
-            $node_sort=false; # Do not sort the nodes
-            $resource_nodes=get_resource_nodes($ref, $field["ref"], $detailed, $node_sort);
-            $treenodenames = array();
-            foreach ($treenodes as $treenode)
-                {
-                if(in_array($treenode["ref"],$resource_nodes)) 
-                    {
-                    $treenodenames[] = ["ref" => $treenode["ref"], "name" => $treenode["translated_path"]];
-                    }
-                }
-
-                // Render as plain text if the user is not authenticated as they will not be able to use the node searches from the pills view
-                if (is_authenticated()) {
-                    $value = render_fixed_list_as_pills($treenodenames);
-                } else {
-                    $value = implode(', ', array_column($treenodenames, 'name'));
+    if ($field['type'] == FIELD_TYPE_CATEGORY_TREE) {
+        // The field loader already returned the selected IDs. Keep full paths from the complete tree.
+        $resource_nodes = !$modified_field && isset($field['nodes_values'])
+            ? $field['nodes_values']
+            : array_fill_keys(get_resource_nodes($ref, $field['ref']), true);
+        $treenodenames = [];
+        if ($resource_nodes) {
+            foreach (get_nodes($field['ref'], recursive: true) as $treenode) {
+                if (array_key_exists($treenode['ref'], $resource_nodes)) {
+                    $treenodenames[] = ['ref' => $treenode['ref'], 'name' => $treenode['translated_path']];
                 }
             }
-    
+        }
+
+        // Unauthenticated users cannot follow the search links on the pills.
+        $value = is_authenticated()
+            ? render_fixed_list_as_pills($treenodenames)
+            : implode(', ', array_column($treenodenames, 'name'));
+    }
+
     if (($value!="") && ($value!=",") && ($field["display_field"]==1) && ($access==0 || ($access==1 && !$field["hide_when_restricted"])))
         {
         debug('Field can display...');
@@ -4726,11 +4736,8 @@ function display_field_data(array $field,$valueonly=false,$fixedwidth=452)
             # The field value may be a list of comma separated language encoded values, so process the nodes
             $field_nodes_in_value = explode(",", $field["nodes"]);
             if (count($field_nodes_in_value) > 1) {
-                # Multiple nodes in value; Get all nodes for the field and translate each one which is in the metadata
-                $field_nodes_all = get_nodes($field['ref']);
-                $names_i18n_in_value = extract_node_options($field_nodes_all, true, true);
-                # Convert the field nodes in value as an array keyed by the names to allow an intersect by key operation 
-                $node_names_in_value = array_intersect_key($names_i18n_in_value, array_flip($field_nodes_in_value));
+                $field_nodes = get_nodes($field['ref'], refs: $field_nodes_in_value);
+                $node_names_in_value = extract_node_options($field_nodes, true, true);
                 $value = implode(', ', $node_names_in_value);
                 $field_nodes_translated = array_map(function($node_value, $node_id) 
                         {
@@ -5460,6 +5467,68 @@ function render_featured_collections(array $ctx, array $items)
 
 
 /**
+ * Render the single/double width selector for a dashboard or Featured Collection tile.
+ *
+ * @param string $size Selected width, empty for single width.
+ * @param bool $preview Update the live dashboard preview on change.
+ * @return void
+ */
+function render_tile_size(string $size, bool $preview = false): void
+{
+    global $lang;
+    ?>
+    <div class="Question">
+        <label for="DashTileSize"><?php echo escape($lang['size']); ?></label>
+        <select id="DashTileSize" class="stdwidth" name="tlsize"
+            <?php if ($preview) { ?>onchange="updateDashTilePreview();"<?php } ?>>
+            <option value=""><?php echo escape($lang['single_width']); ?></option>
+            <option value="double" <?php if ($size === 'double') { ?>selected<?php } ?>>
+                <?php echo escape($lang['double_width']); ?>
+            </option>
+        </select>
+        <div class="clearerleft"></div>
+    </div>
+    <?php
+}
+
+/**
+ * Render tile style radio buttons, selecting the first style by default.
+ *
+ * @param string $label Group label.
+ * @param array<string,string> $styles Style keys and translated labels.
+ * @param string|null $selected Existing style, if set.
+ * @return void
+ */
+function render_tile_style(string $label, array $styles, ?string $selected): void
+{
+    $selected ??= array_key_first($styles);
+    ?>
+    <div class="Question" role="radiogroup" aria-label="<?php echo escape($label); ?>">
+        <label><?php echo escape($label); ?></label>
+        <table>
+            <tbody>
+                <tr>
+                    <?php foreach ($styles as $style => $text) { ?>
+                        <td width="10" valign="middle">
+                            <input type="radio" class="tlstyle" id="tile_style_<?php echo escape($style); ?>"
+                                name="tlstyle" value="<?php echo escape($style); ?>"
+                                <?php if ($selected === $style) { ?>checked<?php } ?>>
+                        </td>
+                        <td align="left" valign="middle">
+                            <label class="customFieldLabel nowrap" for="tile_style_<?php echo escape($style); ?>">
+                                <?php echo escape($text); ?>
+                            </label>
+                        </td>
+                    <?php } ?>
+                </tr>
+            </tbody>
+        </table>
+        <div class="clearerleft"></div>
+    </div>
+    <?php
+}
+
+/**
 * Render a featured collection (as tiles on the collections_featured.php page)
 * 
 * @param array $ctx Context data to allow caller code to decide rendering requirements
@@ -5478,7 +5547,8 @@ function render_featured_collection(array $ctx, array $fc)
 
     $is_smart_featured_collection = (isset($ctx["smart"]) ? (bool) $ctx["smart"] : false);
 
-    $has_cover_selection = (
+    $text_only = !$is_smart_featured_collection && !empty($fc['tile_text_only']);
+    $has_cover_selection = !$text_only && (
         (!$is_smart_featured_collection || !is_null($fc["parent"]))
         && (
             $is_smart_featured_collection
@@ -5496,6 +5566,10 @@ function render_featured_collection(array $ctx, array $fc)
     $html_container_class = array("FeaturedSimpleTile", "HomePanel");
     $html_container_data_items = [];
 
+    if (!$is_smart_featured_collection && !empty($fc['tile_double'])) {
+        $html_container_class[] = 'fc-double-width';
+    }
+
     // Make featured collection tile sortable
     if($reorder && !$is_smart_featured_collection)
         {
@@ -5510,16 +5584,20 @@ function render_featured_collection(array $ctx, array $fc)
 
     $fc_display_name = strip_prefix_chars(i18n_get_collection_name($fc),"*");
 
+    if ($text_only) {
+        $html_container_data_items['aria-label'] = $fc_display_name;
+    }
     $html_contents_h2 = $fc_display_name;
     $counter_html = "";
     if (
-        !$is_smart_featured_collection 
-        && $flag_new_themes 
+        !$text_only
+        && !$is_smart_featured_collection
+        && $flag_new_themes
         && (time() - strtotime((string)$fc["created"])) < (60 * 60 * 24 * $flag_new_themes_age)
         && !$show_resources_count
     ) {
         $counter_html = "<p class=\"tile_corner_box\">" . escape($lang['newflag']) . "</p>";
-    } elseif ($show_resources_count && !is_anonymous_user() && !is_authenticated()) {
+    } elseif (!$text_only && $show_resources_count && !is_anonymous_user() && !is_authenticated()) {
         $counter_html = "<p data-tag=\"resources_count\" 
                             data-fc-ref=\"{$fc['ref']}\"
                             class=\"tile_corner_box\">" . escape($lang['counting_resources']) . "</p>";
@@ -5562,7 +5640,7 @@ function render_featured_collection(array $ctx, array $fc)
 
     $tools = (isset($ctx["tools"]) && is_array($ctx["tools"]) ? $ctx["tools"] : array());
 
-    $image_html = generate_featured_collection_image_html($theme_images, $fc);
+    $image_html = $text_only ? '' : generate_featured_collection_image_html($theme_images, $fc);
 
     // DEVELOPER NOTE: anything past this point should be set. All logic is handled above
     ?>
@@ -5579,20 +5657,27 @@ function render_featured_collection(array $ctx, array $fc)
                 data-fc-smart="<?php echo $is_smart_featured_collection ? 1 : 0; ?>"
             <?php } ?>
             <?php echo $html_container_data; ?> >
-            <div class="featured-tile-image-container">
-                <?php echo $image_html; ?>
-                <?php if ($load_fc_image) { ?>
-                    <div class="featured-collection-image-loading">
-                        <?php echo escape($lang["loading"]); ?>
-                    </div>
-                <?php } ?>
-            </div>
-            <div class="tile-desc">
-                <h2><?php echo $html_contents_h2; ?></h2>
-                <?php
-                render_top_right_menu_btn($tools);
-                ?>
-            </div>
+            <?php if ($text_only) { ?>
+                <div class="tile-desc tile-freetext">
+                    <p><?php echo escape(i18n_get_translated((string) $fc['description'])); ?></p>
+                    <?php render_top_right_menu_btn($tools); ?>
+                </div>
+            <?php } else { ?>
+                <div class="featured-tile-image-container">
+                    <?php echo $image_html; ?>
+                    <?php if ($load_fc_image) { ?>
+                        <div class="featured-collection-image-loading">
+                            <?php echo escape($lang["loading"]); ?>
+                        </div>
+                    <?php } ?>
+                </div>
+                <div class="tile-desc">
+                    <h2><?php echo $html_contents_h2; ?></h2>
+                    <?php
+                    render_top_right_menu_btn($tools);
+                    ?>
+                </div>
+            <?php } ?>
             <?php echo $counter_html; ?>
         </div>
         <?php

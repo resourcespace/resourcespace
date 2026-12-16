@@ -223,6 +223,9 @@ $selected_search_tab = getval("selected_search_tab", "search");
         onsubmit="return CentralSpacePost(this,true);"
     >
         <?php generateFormToken("simple_search_form"); ?>
+        <?php if (!$simple_search_reset_after_search) { ?>
+            <input type="hidden" name="noreload" value="true">
+        <?php } ?>
         <div class="input-wrapper">
             <input 
                 type="search"
@@ -254,18 +257,80 @@ $selected_search_tab = getval("selected_search_tab", "search");
                     >
 
                     <script>
-                        <?php
-                        $autocomplete_src = '';
-                        if ($autocomplete_search) {
-                            $autocomplete_src = "{$baseurl}/pages/ajax/autocomplete_search.php";
-                        }
-                        ?>
                         jQuery(document).ready(function () {
-                            jQuery('#ssearchbox').autocomplete({
-                                source: "<?php echo $autocomplete_src; ?>",
-                                minLength: 3,
+                            const input = document.getElementById('ssearchbox');
+                            input.form.addEventListener('submit', () => {
+                                // Keep the current selection even when clicking the search button.
+                                const {selectionStart, selectionEnd, selectionDirection} = input;
+                                input.focus({preventScroll: true});
+                                input.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
                             });
-                            
+                            <?php if ($autocomplete_search) { ?>
+                            const url =
+                                <?php echo encode_js_value($baseurl . '/pages/ajax/autocomplete_search.php'); ?>;
+                            let pending;
+                            const search = jQuery(input);
+                            // Start from the highlighted row before jQuery UI handles Tab or Down.
+                            // Leave Enter alone so it can submit the typed text.
+                            search.on('keydown', function (event) {
+                                if (!['Tab', 'ArrowDown'].includes(event.key) || !menu.is(':visible')) {
+                                    return;
+                                }
+                                if (event.key === 'Tab') {
+                                    if (event.shiftKey) {
+                                        search.autocomplete('close');
+                                        return;
+                                    }
+                                    event.preventDefault();
+                                } else if (menu.children().length === 1) {
+                                    // Down should select the only completion instead of cycling past it.
+                                    return;
+                                }
+                                if (!menu.find('.ui-state-active').length) {
+                                    menu.menu('next');
+                                }
+                            });
+                            search.autocomplete({
+                                appendTo: input.parentElement,
+                                classes: {'ui-autocomplete': 'quick-search-suggestions'},
+                                position: {
+                                    of: input.parentElement,
+                                    my: 'left top',
+                                    at: 'left bottom+5',
+                                    collision: 'none'
+                                },
+                                minLength: 3,
+                                delay: 150,
+                                open: function () {
+                                    const left = input.parentElement.getBoundingClientRect().left;
+                                    menu.outerWidth(input.getBoundingClientRect().right - left);
+                                    jQuery('<kbd>', {'aria-hidden': true})
+                                        .text(<?php echo encode_js_value($lang['search_tab_key']); ?>)
+                                        .append(jQuery('<span>', {class: 'icon-arrow-right-to-line'}))
+                                        .appendTo(menu.find('.ui-menu-item-wrapper'));
+                                },
+                                select: function (event, ui) {
+                                    event.preventDefault();
+                                    input.value = ui.item.value;
+                                    input.setSelectionRange(input.value.length, input.value.length);
+                                    input.form.requestSubmit();
+                                },
+                                source: function (request, respond) {
+                                    pending?.abort();
+                                    const selected = jQuery('#simple_search_form')
+                                        .find('[name="restypes[]"], #restypes')
+                                        .first().val();
+                                    const types = Array.isArray(selected) ? selected : (selected || '').split(',');
+                                    const ids = types.filter(value => /^\d+$/.test(value));
+                                    pending = jQuery.getJSON(
+                                        url,
+                                        {term: request.term, restypes: types.includes('Global') ? '' : ids.join(',')}
+                                    ).done(respond).fail(() => respond([]));
+                                }
+                            });
+                            const menu = search.autocomplete('widget');
+                            <?php } ?>
+
                             // Ensure any previously hidden search fields remain hidden
                             SimpleSearchFieldsHideOrShow();
                         });

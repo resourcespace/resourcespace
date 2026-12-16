@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = 'Cyhoeddi i Vimeo';
 
 $lang['plugin-vimeo_publish-title'] = 'Cyhoeddi Vimeo';
 $lang['plugin-vimeo_publish-desc'] = 'Cyhoeddi adnoddau i Vimeo.';
+
+$lang['vimeo_publish_details_not_updated'] = 'Mae\'r adnodd wedi cael ei gyhoeddi ar Vimeo yn [vimeo_url], ond ni chadwodd Vimeo\'r teitl a\'r disgrifiad.';

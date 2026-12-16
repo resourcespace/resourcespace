@@ -3,6 +3,7 @@ include "../../../include/boot.php";
 include "../../../include/authenticate.php";
 include_once "../../../include/image_processing.php";
 include_once "../include/trim_functions.php";
+include_once "../include/splice_functions.php";
 
 $ref=getval("ref","",true);
 $alt=getval("alternative","",true);
@@ -57,10 +58,12 @@ $editaccess = get_edit_access($resource['ref'], $resource["archive"], $resource)
 
 $can_create_resource = $editaccess && (checkperm("d") || checkperm("c"));
 $can_create_alternative = $editaccess && !checkperm("A");
-$can_download = $access === RESOURCE_ACCESS_FULL;
+$can_process_original = video_splice_can_process_original((int) $ref);
+$can_download = $access === RESOURCE_ACCESS_FULL && $can_process_original;
 
-if ($ref < 0 || !$can_create_resource && !$can_create_alternative && !$can_download)
+if ($ref < 0 || !$can_process_original || !$can_create_resource && !$can_create_alternative && !$can_download)
     {
+    http_response_code(403);
     exit(escape($lang["error-permissiondenied"]));
     }
 
@@ -103,6 +106,18 @@ if(!$video_preview_original && ($preview_duration < $original_duration) && $prev
 if(isset($start_time) && isset($end_time) && isset($output_type))
     {
     global $ffmpeg_preview_extension, $videosplice_description_field, $alternative_file_previews, $notify_on_resource_change_days, $usercollection;
+
+    if (!enforcePostRequest(false)) {
+        exit();
+    }
+    if (
+        !is_int_loose($start_time) || !is_int_loose($end_time)
+        || (int) $start_time < 0 || (int) $end_time <= (int) $start_time
+        || (int) $end_time > $original_duration
+    ) {
+        http_response_code(400);
+        exit(escape($lang['error_invalid_input']));
+    }
 
     // process video
     // set up the start and end timepoints which will be used

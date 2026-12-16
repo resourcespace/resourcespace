@@ -126,10 +126,16 @@ if (substr($search, 0, 11) == '!collection' && ($k == '' || $internal_share_acce
     $search_collection = str_replace('!collection', '', $search_collection[0]);
     $search_collection = explode(',', $search_collection); // just get the number
     $search_collection = $search_collection[0];
-    if ($search_collection == $last_collection || ($last_collection !== '' && $search_collection == $usercollection)) {
+    if (
+        ctype_digit($search_collection)
+        && (int) $search_collection > 0
+        && ($search_collection == $last_collection || ($last_collection !== '' && $search_collection == $usercollection))
+    ) {
+        $update_actions_url = '/pages/ajax/update_search_actions.php?'
+            . $change_col_url . '&collection=' . (int) $search_collection;
         ?>
         <script>            
-            jQuery('.ActionsContainer.InpageNavLeftBlock').load(baseurl + "/pages/ajax/update_search_actions.php?<?php echo $change_col_url?>&collection=<?php echo $search_collection?>", function() {
+            jQuery('.ActionsContainer.InpageNavLeftBlock').load(baseurl + <?php echo encode_js_value($update_actions_url); ?>, function() {
                 jQuery(this).children(':first').unwrap();
             });
         </script>

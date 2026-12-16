@@ -260,3 +260,30 @@ it('backfills existing thumbnail hashes in bounded batches without modifying fil
     expect(get_sysvar('last_blurhash_backfill'))->not->toBe('1970-01-01')
         ->and((int) get_sysvar('blurhash_backfill_cursor'))->toBe(PHP_INT_MAX);
 });
+
+it('batches search preview dimensions and checks permissions on warm reads', function () use (&$fixtures): void {
+    $rows = [];
+    foreach ([40, 60] as $width) {
+        $ref = $fixtures->resource(1, 0, file_extension: 'jpg');
+        $path = get_resource_path($ref, true, 'thm', true, 'jpg');
+        expect(imagejpeg(imagecreatetruecolor($width, 20), $path))->toBeTrue();
+        $rows[] = get_resource_data($ref, false);
+    }
+    $cache = get_search_preview_cache($rows);
+    foreach ($rows as $row) {
+        $preview = get_resource_preview($row, ['thm'], preview_cache: $cache);
+        expect($preview)->toBeArray()->toBe(get_resource_preview($row, ['thm']));
+    }
+    expect($cache['pending'])->toHaveCount(2)
+        ->and(array_filter(get_search_preview_cache($rows)['rows']))->toBeEmpty();
+    save_preview_size_cache($cache['pending']);
+    $cache = get_search_preview_cache($rows);
+    expect($cache['rows'])->toHaveCount(2);
+    foreach ($rows as $row) {
+        $cache['rows'][$row['ref']]['thm']['width'] = 45;
+        expect(get_resource_preview($row, ['thm'], preview_cache: $cache)['width'])->toBe(45);
+    }
+    expect($cache['pending'])->toBeEmpty();
+    $GLOBALS['userpermissions'][] = 'T1_thm';
+    expect(get_resource_preview($rows[0], ['thm'], preview_cache: $cache))->toBeFalse();
+});

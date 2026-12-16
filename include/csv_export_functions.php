@@ -5,6 +5,55 @@
  */
 
 /**
+ * Fetch the ordered resource references for an immediate or queued metadata export.
+ *
+ * @param string $search Search terms or special search.
+ * @param string $restypes Resource type filter.
+ * @param string $order_by Requested sort field.
+ * @param string $archive Workflow filter.
+ * @param string $sort Sort direction.
+ * @param mixed $access Optional access filter.
+ * @return array Visible resource references in export order.
+ */
+function csv_export_resource_refs($search, $restypes, $order_by, $archive, $sort, $access): array
+{
+    // A native result can be read as a flat column without repeating a large sort for
+    // each offset. Other providers can require paging and their own result handling.
+    if (
+        !str_contains($search, '!')
+        && get_hook_functions('external_search') === []
+        && get_hook_functions('alternativeresults') === []
+        && get_hook_functions('modifyfetchrows') === []
+    ) {
+        return search_resource_ids($search, $restypes, $archive, $sort, access: $access, order_by: $order_by);
+    }
+
+    $refs = [];
+    $offset = 0;
+    do {
+        $page = do_search(
+            $search,
+            $restypes,
+            $order_by,
+            $archive,
+            [$offset, SYSTEM_CSV_SEARCH_CHUNK_SIZE],
+            $sort,
+            stats_logging: false,
+            return_refs_only: true,
+            access: $access
+        );
+        if (empty($page['data'])) {
+            break;
+        }
+        foreach (array_column($page['data'], 'ref') as $ref) {
+            $refs[] = $ref;
+        }
+        $offset += SYSTEM_CSV_SEARCH_CHUNK_SIZE;
+    } while ($offset < $page['total']);
+    return $refs;
+}
+
+/**
 * Generates the CSV content of the metadata for resources passed in the array
 * The CSV is echoed to output for direct download or saved to a file
 *
@@ -17,11 +66,12 @@
 */
 function generateResourcesMetadataCSV(array $resources, $personal = false, $alldata = false, $outputfile = "")
 {
-    global $lang, $csv_export_add_original_size_url_column, $file_checksums, $k, $scramble_key,
-        $get_resource_data_cache,$csv_export_add_data_fields;
+    global $lang, $csv_export_add_original_size_url_column, $file_checksums, $k,
+        $csv_export_add_data_fields;
 
-    // Write the CSV to a disk to avoid memory issues with large result sets
-    $tempcsv = trim($outputfile) != "" ? $outputfile : get_temp_dir() . "/csv_export_" . uniqid() . ".csv";
+    // Direct downloads use the request output stream. Jobs and ZIPs retain their named file.
+    $download = trim((string) $outputfile) === '';
+    $tempcsv = $download ? 'php://output' : $outputfile;
 
     $csv_field_headers      = array();
     $csvoptions = ['csvexport' => true, 'personal' => $personal, 'alldata' => $alldata, 'values_only' => true];
@@ -31,8 +81,7 @@ function generateResourcesMetadataCSV(array $resources, $personal = false, $alld
     $resource_type_names = array_column(get_resource_types(), 'name', 'ref');
     $field_restypes = get_resource_type_field_resource_types();
 
-    // Break resources up into smaller arrays to avoid hitting memory limits
-    $resourcebatches = array_chunk($resources, 2000);
+    $batch_size = 2000;
 
     $csv_field_headers["resource_type"] = $lang["resourcetype"];
     $csv_field_headers["status"] = $lang['status'];
@@ -48,11 +97,12 @@ function generateResourcesMetadataCSV(array $resources, $personal = false, $alld
         $csv_field_headers['original_link'] = $lang['collection_download_original'];
     }
 
-    for ($n = 0; $n < count($resourcebatches); $n++) {
+    for ($offset = 0; $offset < count($resources); $offset += $batch_size) {
+        $batch = array_slice($resources, $offset, $batch_size);
         $resources_fields_data = array();
-        $resource_data_array = get_resource_data_batch($resourcebatches[$n]);
+        $resource_data_array = get_resource_data_batch($batch);
         $fullresdata = get_resource_field_data_batch($resource_data_array, true, $k != '', true, $csvoptions);
-        foreach ($resourcebatches[$n] as $resource) {
+        foreach ($batch as $resource) {
             $resdata = isset($resource_data_array[$resource]) ? $resource_data_array[$resource] : false;
             if (!$resdata || checkperm("T" . $resdata["resource_type"])) {
                 continue;
@@ -117,12 +167,12 @@ function generateResourcesMetadataCSV(array $resources, $personal = false, $alld
                 }
             }
 
-            /*Provide the original URL only if we have access to the resource or the user group
-            doesn't have restricted access to the original size*/
-            if (0 != $access || resource_has_access_denied_by_RT_size($resdata['resource_type'], '')) {
-                continue;
-            }
-            if ($csv_export_add_original_size_url_column) {
+            // Original links must follow the same permission decision as a direct download.
+            if (
+                $csv_export_add_original_size_url_column
+                && $access === RESOURCE_ACCESS_FULL
+                && resource_download_allowed($resource, '', (int) $resdata['resource_type'])
+            ) {
                 $filepath      = get_resource_path($resource, true, '', false, $resdata['file_extension'], -1, 1, false, '', -1, false);
                 $original_link = get_resource_path($resource, false, '', false, $resdata['file_extension'], -1, 1, false, '', -1, false);
                 if (file_exists($filepath)) {
@@ -132,14 +182,14 @@ function generateResourcesMetadataCSV(array $resources, $personal = false, $alld
         }
 
         if (count($resources_fields_data) > 0) {
-            // Save data to temporay files in order to prevent memory limits being reached
-            $tempjson = json_encode($resources_fields_data);
-            $cache_data[$n] = $cache_location . "/csv_export_" . md5($scramble_key . $tempjson) . ".json"; // Scrambled path to cache
-            file_put_contents($cache_data[$n], $tempjson);
-            $tempjson = null;
+            // Headers depend on all batches. Keep each batch private to this export.
+            $cache_file = $cache_location . '/csv_export_' . generateSecureKey(32) . '.json';
+            file_put_contents($cache_file, json_encode($resources_fields_data));
+            $cache_data[] = $cache_file;
         }
     }
 
+    unset($batch, $resource_data_array, $fullresdata, $resources_fields_data);
     $csv_field_headers = array_unique($csv_field_headers);
 
     // Header
@@ -184,13 +234,10 @@ function generateResourcesMetadataCSV(array $resources, $personal = false, $alld
         }
     }
 
-    if ($outputfile != "") {
+    if (!$download) {
         // Data has been saved to file, just return
         return true;
     }
-
-    // Echo the data for immediate download
-    echo file_get_contents($tempcsv);
 }
 
 /**

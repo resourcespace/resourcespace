@@ -38,26 +38,7 @@ if (count($user_data) > 0) {
 }
 
 if (!$exportresources) {
-    $do_search_result = do_search($search, $restypes, $order_by, $archive, 1, $sort, false, DEPRECATED_STARSEARCH, false, false, '', false, false, false, false, false, $access);
-
-    $resources_found = 0;
-
-    if (is_array($do_search_result)) {
-        $resources_found = count($do_search_result);
-    }
-
-    $exportresources = array();
-
-    if ($resources_found > 0) {
-        $search_chunk_size = SYSTEM_CSV_SEARCH_CHUNK_SIZE;
-        $chunk_offset = 0; // Return data in batches. Required for particularly large csv export where there is a risk of PHP memory_limit being exceeded by search returning too many results.
-
-        while ($chunk_offset < $resources_found) {
-            $search_results = do_search($search, $restypes, $order_by, $archive, array($chunk_offset, $search_chunk_size), $sort, false, DEPRECATED_STARSEARCH, false, false, '', false, false, true, false, false, $access, null);
-            $exportresources = array_merge($exportresources, array_column($search_results["data"], "ref"));
-            $chunk_offset = $chunk_offset + $search_chunk_size;
-        }
-    }
+    $exportresources = csv_export_resource_refs($search, $restypes, $order_by, $archive, $sort, $access);
 }
 
 $randstring = md5(json_encode($job_data));

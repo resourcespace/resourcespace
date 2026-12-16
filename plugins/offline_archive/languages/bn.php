@@ -58,3 +58,5 @@ $lang["page-title_offline_archive_view_pending"] = 'অপেক্ষমাণ 
 
 $lang['plugin-offline_archive-title'] = 'অফলাইন আর্কাইভ';
 $lang['plugin-offline_archive-desc'] = 'আর্কাইভ করা ফাইলগুলি অফলাইন অবস্থানে স্থানান্তর করার সুবিধা প্রদান করে।';
+
+$lang['offline_archive_invalid_name'] = 'আর্কাইভ প্রিফিক্সের জন্য অক্ষর, সংখ্যা, আন্ডারস্কোর বা হাইফেন ব্যবহার করুন (সর্বোচ্চ ৪২ অক্ষর)।';

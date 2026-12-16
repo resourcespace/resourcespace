@@ -92,7 +92,11 @@ if ($go != "") {
 }
 
 $bypass_permission_check = can_view_download_log((int) $ref, $filter_by_type);
-if (!checkperm('v') && !$bypass_permission_check) {
+if (
+    (checkperm('v') && trim((string) $usersearchfilter) !== ''
+        && get_resource_access((int) $ref) >= RESOURCE_ACCESS_CONFIDENTIAL)
+    || (!checkperm('v') && !$bypass_permission_check)
+) {
     exit(escape($lang['log-adminpermissionsrequired']));
 }
 

@@ -3,8 +3,8 @@ include_once "../include/boot.php";
 
 // External share support
 $k = getval('k','');
-$upload_collection = getval('upload_share_active',''); 
-if ($k=="" || (!check_access_key_collection($upload_collection,$k)))
+$upload_collection = getval('upload_share_active','');
+if ($k === '' || !check_upload_share_access_key_collection($upload_collection, $k))
     {  
     include "../include/authenticate.php";
     }
@@ -313,7 +313,14 @@ if($editsearch)
     # Check all resources are editable
     
     # Editable_only=false (so returns resources whether editable or not)
-    $all_resource_refs = search_resource_ids($search, $restypes, $archive, $sort, access: $search_access);
+    $all_resource_refs = search_resource_ids(
+        $search,
+        $restypes,
+        $archive,
+        $sort,
+        access: $search_access,
+        stats_logging: false
+    );
     if ($all_resource_refs === []) {
         $error = $lang['searchnomatches'];
         error_alert($error, !$modal);
@@ -353,7 +360,8 @@ if($editsearch)
     $items = $all_resource_refs;
 
     # Establish a list of resource types which will be involved in this edit
-    $items_resource_types = array_unique(array_column($edititems,"resource_type")) ?: $restypes;
+    $edit_refs_by_type = get_bulk_edit_refs_by_type($editable_resource_refs);
+    $items_resource_types = array_keys($edit_refs_by_type) ?: $restypes;
     if(in_array('2',(array_column($edititems,'archive')))){$items_resource_types[]=999;}
     unset($edititems, $editable_resource_refs);
 
@@ -673,11 +681,23 @@ if ($autosave || (getval('tweak', '') === '' && $submitted !== '' && !$resetform
 
                         $review_collection_contents_count = count($review_collection_contents);
                         $message_interval = 10;
+                        $locked_copy_batch = hook(
+                            'copy_locked_data_extra_batch',
+                            '',
+                            [
+                                $lastedited,
+                                $locked_fields,
+                                array_column(array_slice($review_collection_contents, 1), 'ref'),
+                            ],
+                            true
+                        );
+                        $locked_copy_batch = is_array($locked_copy_batch) ? $locked_copy_batch : [];
+                        $all_auto_next_errors = [];
                         set_processing_message('');
                         for($n=1;$n<$review_collection_contents_count;$n++)
                             {
-                            $auto_next_errors = array();
                             $ref = $review_collection_contents[$n]["ref"];
+                            $auto_next_errors = [];
                             
                             if ($n === $message_interval) {
                                 set_processing_message(str_replace(["[done]", "[total]"], [$n , $review_collection_contents_count], $lang["processing_updating_resources"])); 
@@ -694,13 +714,31 @@ if ($autosave || (getval('tweak', '') === '' && $submitted !== '' && !$resetform
                                 }
                                 
                             // Load resource metadata
-                            $fields=get_resource_field_data($ref,false,!hook("customgetresourceperms"),null,"",$tabs_on_edit);
-                            $all_selected_nodes = get_resource_nodes($ref);
+                            $all_selected_nodes = [];
+                            $fields = get_resource_field_data(
+                                $ref,
+                                use_permissions: !hook('customgetresourceperms'),
+                                ord_by: $tabs_on_edit,
+                                selected_nodes: $all_selected_nodes
+                            );
                             
                             // Update resource data with locked resource data from last edited resource
                             $resource = copy_locked_data($resource, $locked_fields, $lastedited, true);
                                  
-                            $hookresource = hook('copy_locked_data_extra', '', [$resource, $locked_fields, $lastedited, true]);
+                            $hookresource = hook(
+                                'copy_locked_data_extra',
+                                '',
+                                [$resource, $locked_fields, $lastedited, true, $locked_copy_batch]
+                            );
+                            $locked_copy_errors = hook(
+                                'copy_locked_data_extra_batch_item',
+                                '',
+                                [$resource, $locked_fields, $locked_copy_batch],
+                                true
+                            );
+                            if (is_array($locked_copy_errors)) {
+                                $auto_next_errors += $locked_copy_errors;
+                            }
 
                             if (is_numeric($collection_add))
                                 {
@@ -720,7 +758,7 @@ if ($autosave || (getval('tweak', '') === '' && $submitted !== '' && !$resetform
                                 copyRelatedResources($lastedited, $ref);
                                 }
                                 
-                            $auto_next_errors = upload_review_field_errors($resource);
+                            $auto_next_errors += upload_review_field_errors($resource);
 
                             // If no errors, remove from collection and continue
                             if(count($auto_next_errors) == 0)
@@ -732,6 +770,7 @@ if ($autosave || (getval('tweak', '') === '' && $submitted !== '' && !$resetform
                                 {
                                 debug("edit: autosave errors saving resource: " . $ref);
                                 $auto_next_errors_found = true;                   
+                                $all_auto_next_errors += $auto_next_errors;
                                 }
                             }
                         set_processing_message('');
@@ -744,7 +783,7 @@ if ($autosave || (getval('tweak', '') === '' && $submitted !== '' && !$resetform
                             <script>
                             CentralSpaceLoad('<?php echo generateURL($baseurl_short . "pages/edit.php",$urlparams, 
                                                 array("upload_review_mode"=>"true","lastedited"=>$lastedited,
-                                                "showextraerrors"=>json_encode($auto_next_errors))); ?>',true);
+                                                "showextraerrors"=>json_encode($all_auto_next_errors))); ?>',true);
                             </script>
                             <?php
                             exit();
@@ -1686,27 +1725,31 @@ $originalref=$use;
 $original_fields=array();
 $original_nodes=array();
 
-if (getval("copyfrom","")!="")
-  {
-  # Copy from function
-  $copyfrom=getval("copyfrom","");
-  $copyfrom_access=get_resource_access($copyfrom);
-  debug(sprintf('Copy from #%s (access: %s)', $copyfrom, $copyfrom_access));
+if (getval('copyfrom', '') != '') {
+    $copyfrom = getval('copyfrom', '');
+    $copyfrom_access = get_resource_access($copyfrom);
+    debug(sprintf('Copy from #%s (access: %s)', $copyfrom, $copyfrom_access));
 
-  # Check access level
-  if ($copyfrom_access!=2) # Do not allow confidential resources (or at least, confidential to that user) to be copied from
-    {
-    $use=$copyfrom;
-    $original_fields=get_resource_field_data($ref,$multiple,true,null,"",$tabs_on_edit);
-    $original_nodes = get_resource_nodes($ref);
+    if ($copyfrom_access != RESOURCE_ACCESS_CONFIDENTIAL) {
+        $use = $copyfrom;
+        $original_fields = get_resource_field_data(
+            $ref,
+            $multiple,
+            ord_by: $tabs_on_edit,
+            selected_nodes: $original_nodes
+        );
     }
-  }
+}
 
 if(($ref < 0 || $upload_review_mode) && isset($metadata_template_resource_type) && !$multiple && $metadatatemplate != 0 && !isset($show_error))
     {
     $use             = $metadatatemplate;
-    $original_fields = get_resource_field_data($ref, $multiple, true, null, '', $tabs_on_edit);
-    $original_nodes  = get_resource_nodes($ref);
+    $original_fields = get_resource_field_data(
+        $ref,
+        $multiple,
+        ord_by: $tabs_on_edit,
+        selected_nodes: $original_nodes
+    );
     debug(sprintf('$use = %s', $use));
     copyAllDataToResource($use, $ref);
     }
@@ -1718,7 +1761,15 @@ if ($ref < 0 && !$upload_review_mode)
     set_resource_defaults($ref);  # Get resource defaults for edit then upload mode.
     }
 
-$fields=get_resource_field_data($use,$multiple,!hook("customgetresourceperms"),$originalref,"",$tabs_on_edit);
+$all_selected_nodes = [];
+$fields = get_resource_field_data(
+    $use,
+    $multiple,
+    !hook('customgetresourceperms'),
+    $originalref,
+    ord_by: $tabs_on_edit,
+    selected_nodes: $all_selected_nodes
+);
 
 $updated_resource = get_resource_data($ref, false); # By this point the resource type might've been changed
 
@@ -1737,6 +1788,14 @@ if ($multiple) {
         {
         if($field_candidate["global"] == 1 || in_array($field_candidate["ref"],$edit_valid_fields))
             {
+            if ((int) $field_candidate['type'] === FIELD_TYPE_DYNAMIC_KEYWORDS_LIST && !$field_candidate['global']) {
+                foreach (explode(',', $field_candidate['resource_types'] ?? '') as $type_ref) {
+                    if (isset($edit_refs_by_type[$type_ref])) {
+                        $field_candidate['keyword_resource'] = $edit_refs_by_type[$type_ref];
+                        break;
+                    }
+                }
+            }
             $fields_to_include[]=$field_candidate;
             }
         }
@@ -1752,7 +1811,6 @@ if ($multiple) {
 debug(sprintf('$fields = %s', json_encode(array_column($fields, 'ref'))));
 debug(sprintf('$edit_valid_fields = %s', json_encode($edit_valid_fields)));
 
-$all_selected_nodes = get_resource_nodes($use);
 debug(sprintf('$all_selected_nodes = %s', json_encode($all_selected_nodes)));
 
 if($upload_here)
@@ -1993,7 +2051,6 @@ foreach($fields as $n => $field)
         $last_tab_drawn = $field['tab'];
         }
 
-    node_field_options_override($field);
     if(in_array($field['resource_type_field'], $edit_valid_fields))
         {
         display_field($n, $field, $newtab, $modal);

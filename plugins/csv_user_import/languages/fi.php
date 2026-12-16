@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = 'Mahdollistaa käyttäjäerän tuomisen e
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Käyttäjän Tuonti';
 
 $lang['csv_user_import_repeated_identity'] = 'Rivi [line] toistaa sarakkeen [column] riviltä [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'CSV-saraketta "[column]" ei tueta.';

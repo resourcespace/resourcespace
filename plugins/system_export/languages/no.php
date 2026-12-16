@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'Systemeksport';
+$lang['system_export_intro'] = 'Eksporter filestore som en TAR-arkiv og databasen som en separat SQL-dump.';
+$lang['system_export_filestore'] = 'Filestore';
+$lang['system_export_database'] = 'Database';
+$lang['system_export_download_all'] = 'Last ned hele filestore';
+$lang['system_export_download_sql'] = 'Last ned SQL-dump';
+$lang['system_export_folder_downloads'] = 'Last ned etter toppnivåmappe';
+$lang['system_export_root_files'] = 'Filer og lenker i filestore-roten';
+$lang['system_export_estimate_sizes'] = 'Estimer filestore-størrelser';
+$lang['system_export_estimate_starting'] = 'Estimerer filestore-størrelser. Skanning av filestore kan ta litt tid.';
+$lang['system_export_estimate_progress'] = 'Skanner [folder]. Talt [count] filer så langt ([size]).';
+$lang['system_export_size_note'] = 'Størrelser er total filinnhold før TAR-overhead. Beregning av dem skanner filestore.';
+$lang['system_export_retry_note'] = 'Hvis en nedlasting blir avbrutt, prøv igjen med den berørte arkivet. Pakk ut alle mappearkiver og rotfilarkivet i samme katalog.';
+$lang['system_export_filestore_note'] = 'Den øverste tmp-mappen er ekskludert. Symbolske lenker arkiveres som lenker.';
+$lang['system_export_snapshot_note'] = 'Filestore- og databasenedlastinger er separate. Sett skriving og bakgrunnsjobber på pause for en konsistent sikkerhetskopi.';
+$lang['system_export_tar_unavailable'] = 'Filestore-eksport krever PHP-prosesskjøring, GNU tar eller bsdtar, og en lesbar filestore.';
+$lang['system_export_sql_unavailable'] = 'Databasekontroll mislyktes. Sjekk PHP-prosesskjøring, den konfigurerte MySQL-verktøykatalogen, og databaseforbindelse og dump-tillatelser.';
+$lang['system_export_failed'] = 'Systemeksporten mislyktes. Sjekk aktivitetsloggen og serverens eksportverktøy og tillatelser.';
+$lang['system_export_incomplete'] = 'Systemeksport mislyktes etter oppstart av [filename]. Forkast denne nedlastingen og prøv eksporten på nytt. Sjekk aktivitetsloggen for detaljer.';
+$lang['system_export_failure_notice'] = 'Hvis en eksport mislykkes etter at nedlastingen har startet, sender ResourceSpace deg en melding som identifiserer den ufullstendige filen.';
+$lang['system_export_started'] = 'Systemeksport startet';
+$lang['plugin-system_export-title'] = 'Systemeksport';
+$lang['plugin-system_export-desc'] = 'Streamer filestore som TAR og databasen som SQL uten staging av filer.';

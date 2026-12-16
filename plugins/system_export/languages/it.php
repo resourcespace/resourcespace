@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'Esportazione di sistema';
+$lang['system_export_intro'] = 'Esporta il filestore come archivio TAR e il database come dump SQL separato.';
+$lang['system_export_filestore'] = 'Filestore';
+$lang['system_export_database'] = 'Database';
+$lang['system_export_download_all'] = 'Scarica l\'intero filestore';
+$lang['system_export_download_sql'] = 'Scarica il dump SQL';
+$lang['system_export_folder_downloads'] = 'Scarica per cartella di primo livello';
+$lang['system_export_root_files'] = 'File e collegamenti nella radice del filestore';
+$lang['system_export_estimate_sizes'] = 'Stima delle dimensioni del filestore';
+$lang['system_export_estimate_starting'] = 'Stima delle dimensioni del filestore in corso. La scansione del filestore può richiedere tempo.';
+$lang['system_export_estimate_progress'] = 'Scansione di [folder]. Finora contati [count] file ([size]).';
+$lang['system_export_size_note'] = 'Le dimensioni sono il contenuto totale dei file prima dell\'overhead TAR. Calcolarle richiede la scansione del filestore.';
+$lang['system_export_retry_note'] = 'Se un download viene interrotto, riprova l\'archivio interessato. Estrai tutti gli archivi delle cartelle e l\'archivio dei file root nella stessa directory.';
+$lang['system_export_filestore_note'] = 'La cartella tmp di primo livello è esclusa. I collegamenti simbolici sono archiviati come link.';
+$lang['system_export_snapshot_note'] = 'I download del filestore e del database sono separati. Metti in pausa le scritture e i processi in background per un backup coerente.';
+$lang['system_export_tar_unavailable'] = 'L\'esportazione del filestore richiede l\'esecuzione del processo PHP, GNU tar o bsdtar e un filestore leggibile.';
+$lang['system_export_sql_unavailable'] = 'Il controllo preliminare del database è fallito. Controlla l\'esecuzione del processo PHP, la directory degli strumenti MySQL configurata e la connessione e i permessi del database per il dump.';
+$lang['system_export_failed'] = 'L\'esportazione del sistema è fallita. Controlla il registro attività e gli strumenti e permessi di esportazione del server.';
+$lang['system_export_incomplete'] = 'L\'esportazione del sistema è fallita dopo l\'avvio di [filename]. Scarta questo download e riprova l\'esportazione. Controlla il registro attività per i dettagli.';
+$lang['system_export_failure_notice'] = 'Se un\'esportazione fallisce dopo l\'inizio del download, ResourceSpace ti invierà un messaggio che identifica il file incompleto.';
+$lang['system_export_started'] = 'Esportazione del sistema avviata';
+$lang['plugin-system_export-title'] = 'Esportazione di sistema';
+$lang['plugin-system_export-desc'] = 'Trasmette il filestore come TAR e il database come SQL senza file temporanei.';

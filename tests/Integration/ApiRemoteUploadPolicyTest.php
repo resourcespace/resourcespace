@@ -9,7 +9,7 @@ require_once RESOURCESPACE_BASE_PATH . '/include/api_functions.php';
 require_once RESOURCESPACE_BASE_PATH . '/include/api_bindings.php';
 
 it('limits API uploads to public hosts by default and pins configured destinations', function (): void {
-    $fixtures = new IntegrationFixtures(['api_upload_urls', 'userpermissions']);
+    $fixtures = new IntegrationFixtures(['api_upload_urls', 'userpermissions', 'valid_upload_remote_sources']);
     $request_method = $_SERVER['REQUEST_METHOD'] ?? null;
     $fixtures->onCleanup(static function () use ($request_method): void {
         if ($request_method === null) {
@@ -58,6 +58,16 @@ it('limits API uploads to public hosts by default and pins configured destinatio
             unlink($download);
             rmdir(dirname($download));
         });
+
+        $dynamic = $server->url . '/__rs_test_dynamic.html';
+        $GLOBALS['valid_upload_remote_sources'] = [$dynamic];
+        $asset = api_download_remote_file($dynamic, generateRandomTestID(10));
+        expect($asset)->toBeString()->toBeFile();
+        $fixtures->onCleanup(static function () use ($asset): void {
+            unlink($asset);
+            rmdir(dirname($asset));
+        });
+        expect(basename($asset))->toBe('asset.jpg');
 
         // The test router redirects to a local asset. Uploads do not follow it.
         expect($server->request('/__rs_test_redirect')['status'])->toBe(302)

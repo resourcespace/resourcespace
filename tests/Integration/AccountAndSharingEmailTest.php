@@ -317,3 +317,41 @@ it('delivers internal share emails and access grants only to eligible recipient 
         : [$users['own'], $users['parent']])
         ->and($granted_groups)->toEqualCanonicalizing($collection_share ? [] : [$groups['child']]);
 })->with(['resource email' => [false], 'collection email' => [true]]);
+
+it('does not let a viewer grant internal resource access through a forged share form', function (): void {
+    $viewer_group = $this->fixtures->group('View sharers ' . $this->id, 's,g,f*,v');
+    $recipient_group = $this->fixtures->group('Restricted recipients ' . $this->id, 's,g,f*,X1');
+    $viewer = $this->fixtures->user('viewer' . $this->id, $viewer_group);
+    $recipient_name = 'recipient' . $this->id;
+    $recipient = $this->fixtures->user($recipient_name, $recipient_group);
+    expect(save_user($recipient, [
+        'approved' => 1,
+        'fullname' => 'Restricted recipient',
+        'email' => $this->email,
+    ]))->toBeTrue();
+    $resource = $this->fixtures->resource(1, 0);
+    $headers = $this->server->signInFixtureUser($viewer);
+    $this->server->configure([
+        'baseurl' => $this->server->url,
+        'rs_test_mail_outbox' => $this->outbox,
+        'allow_share' => true,
+        'session_autologout' => false,
+    ]);
+    $path = '/pages/resource_email.php?ref=' . $resource;
+    $page = $this->server->request($path, headers: $headers);
+    $form = LocalTestServer::hiddenFields($page['body'], '//form[@id="resourceform"]');
+    expect($page['body'])->not->toContain('name="grant_internal_access"')
+        ->and($form)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+
+    $reply = $this->server->request($path, $form + [
+        'save' => 'yes',
+        'users' => $recipient_name,
+        'grant_internal_access' => 'on',
+    ], $headers);
+    expect($reply['status'])->not->toBe(302);
+    expect(ps_value(
+        'SELECT COUNT(*) AS value FROM resource_custom_access WHERE resource = ? AND user = ?',
+        ['i', $resource, 'i', $recipient],
+        0
+    ))->toBe(0);
+});

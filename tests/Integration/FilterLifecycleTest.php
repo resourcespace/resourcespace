@@ -9,7 +9,7 @@ $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'usereditfilter', 'usersearchfilter', 'userderestrictfilter', 'userpermissions', 'resource_access_cache',
-        'get_resource_data_cache', 'userdata',
+        'get_resource_data_cache', 'userdata', 'search_page_filter_lookup', 'search_all_workflow_states',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
@@ -289,4 +289,43 @@ it('migrates a legacy derestrict filter and grants open access only to matching 
     expect(get_resource_access($matching))->toBe(RESOURCE_ACCESS_FULL)
         ->and(get_resource_access($wrong_region))->toBe(RESOURCE_ACCESS_RESTRICTED)
         ->and(get_resource_access($wrong_classification))->toBe(RESOURCE_ACCESS_RESTRICTED);
+});
+
+it('matches individual access checks when filtering a page of results', function () use (&$fixtures): void {
+    $field = $fixtures->field('Visible tag', 0, FIELD_TYPE_CHECK_BOX_LIST);
+    $node = set_node(null, $field, 'Visible', null, 10);
+    $filter = save_filter(0, 'Result visibility', (string) RS_FILTER_ALL);
+    $fixtures->onCleanup(static fn () => delete_filter($filter));
+    save_filter_rule(0, $filter, [[RS_FILTER_NODE_IN, [$node]]]);
+    $allowed = $fixtures->resource(1, 0);
+    $granted = $fixtures->resource(1, 0);
+    $denied = $fixtures->resource(1, 0);
+    $archived = $fixtures->resource(1, 1);
+    add_resource_nodes($allowed, [$node]);
+    add_resource_nodes($archived, [$node]);
+    expect(put_resource_data($granted, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue();
+    get_resource_data($granted, false);
+    ps_query(
+        'INSERT INTO resource_custom_access (resource, user, access) VALUES (?, ?, ?)',
+        ['i', $granted, 'i', $GLOBALS['userref'], 'i', RESOURCE_ACCESS_FULL]
+    );
+    $fixtures->onCleanup(static function () use ($granted): void {
+        ps_query('DELETE FROM resource_custom_access WHERE resource = ?', ['i', $granted]);
+    });
+    $GLOBALS['userpermissions'] = ['s', 'g', 'f*'];
+    $GLOBALS['usersearchfilter'] = $filter;
+    $refs = [$allowed, $granted, $denied, $archived];
+    $rows = array_map('get_resource_data', $refs);
+    $GLOBALS['resource_access_cache'] = [];
+    $expected = array_map('get_resource_access', $refs);
+    $full = RESOURCE_ACCESS_FULL;
+    expect($expected)->toBe([$full, $full, RESOURCE_ACCESS_CONFIDENTIAL, $full]);
+    $GLOBALS['resource_access_cache'] = [];
+    $before = $GLOBALS['search_all_workflow_states'];
+    $GLOBALS['search_page_filter_lookup'] = search_page_filter_lookup($rows);
+    expect($GLOBALS['search_page_filter_lookup'])->toBeInstanceOf(Closure::class);
+    expect(array_map('get_resource_access', $refs))->toBe($expected)
+        ->and($GLOBALS['search_all_workflow_states'])->toBe($before);
+    $GLOBALS['usersearchfilter'] = '';
+    expect(($GLOBALS['search_page_filter_lookup'])($allowed, 1))->toBeNull();
 });

@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = '[متقدم] يوفر القدرة عل�
 $lang["page-title_csv_user_import_csv_user_import"] = 'استيراد مستخدم CSV';
 
 $lang['csv_user_import_repeated_identity'] = 'السطر [line] يكرر [column] من السطر [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'عمود CSV غير مدعوم "[column]".';

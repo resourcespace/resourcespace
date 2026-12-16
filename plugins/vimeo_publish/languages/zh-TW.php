@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = '發布到Vimeo';
 
 $lang['plugin-vimeo_publish-title'] = 'Vimeo 發佈';
 $lang['plugin-vimeo_publish-desc'] = '將資源發佈到 Vimeo。';
+
+$lang['vimeo_publish_details_not_updated'] = '資源已發布至 Vimeo，位於 [vimeo_url]，但 Vimeo 未保存標題和描述。';

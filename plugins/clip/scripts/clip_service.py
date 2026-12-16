@@ -17,14 +17,32 @@ import clip
 import requests
 import hashlib, os, time
 import tempfile
+import secrets
+from fastapi import Depends, Header
 
 # Command-line arguments
 parser = argparse.ArgumentParser(description="CLIP search service for ResourceSpace")
 parser.add_argument("--dbuser", help="MySQL username")
 parser.add_argument("--dbpass", help="MySQL password")
-parser.add_argument("--host", default="0.0.0.0", help="Host to run on")
+parser.add_argument("--host", default="127.0.0.1", help="Host to run on")
 parser.add_argument("--port", type=int, default=8000, help="Port to run on")
 args = parser.parse_args()
+service_token = os.getenv("CLIP_SERVICE_TOKEN", "")
+service_db = os.getenv("CLIP_DB_NAME", "")
+if not service_token or not service_db:
+    parser.error("CLIP_SERVICE_TOKEN and CLIP_DB_NAME must be set")
+
+
+def authenticate_service(x_clip_token: str = Header(default="")):
+    """Reject requests without the configured service credential."""
+    if not secrets.compare_digest(x_clip_token, service_token):
+        raise HTTPException(status_code=401, detail="Invalid service token")
+
+
+def check_database(db_name):
+    """Limit queries to the database selected by the service operator."""
+    if db_name != service_db:
+        raise HTTPException(status_code=403, detail="Database is not available")
 
 # Prefer environment variables if set
 db_user = os.getenv("CLIP_DB_USER", args.dbuser)
@@ -45,7 +63,7 @@ DB_CONFIG = {
 }
 
 # Set up FastAPI app and in-memory cache
-app = FastAPI()
+app = FastAPI(dependencies=[Depends(authenticate_service)], docs_url=None, redoc_url=None, openapi_url=None)
 device = "cpu"
 print("Loading CLIP model...")
 model, preprocess = clip.load("ViT-B/32", device=device)
@@ -59,6 +77,7 @@ tag_faiss_index_cache = {}   # { url: faiss.IndexFlatIP }
 
 def load_vectors_for_db(db_name, force_reload=False):
     global cached_vectors, loaded_max_ref, faiss_indexes
+    check_database(db_name)
 
     if db_name in cached_vectors and not force_reload:
         return cached_vectors[db_name]
@@ -338,6 +357,7 @@ async def tag_search(
     resource: Optional[int] = Form(None),
     vector: Optional[str] = Form(None)
 ):
+    check_database(db)
     CACHE_DIR = os.path.join(tempfile.gettempdir(), "clip_tag_cache")
     os.makedirs(CACHE_DIR, exist_ok=True)
 

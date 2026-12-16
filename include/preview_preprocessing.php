@@ -331,6 +331,7 @@ if (in_array($extension, $unoconv_extensions) && $extension != 'pdf' && isset($u
     } elseif (file_exists($pdffile)) {
         # Attach this PDF file as an alternative download.
         ps_query("delete from resource_alt_files where resource = ? and unoconv='1'", array("i",$ref));
+        unset($GLOBALS['download_alternative_membership_cache'][(int) $ref]);
         $alt_ref = add_alternative_file($ref, "PDF version");
         $alt_path = get_resource_path($ref, true, "", false, "pdf", -1, 1, false, "", $alt_ref);
         global $lang;
@@ -396,6 +397,7 @@ if (in_array($extension, $calibre_extensions) && isset($calibre_path) && !isset(
     if (file_exists($pdffile)) {
         # Attach this PDF file as an alternative download.
         ps_query("delete from resource_alt_files where resource = ? and unoconv='1'", array("i",$ref));
+        unset($GLOBALS['download_alternative_membership_cache'][(int) $ref]);
         $alt_ref = add_alternative_file($ref, "PDF version");
         $alt_path = get_resource_path($ref, true, "", false, "pdf", -1, 1, false, "", $alt_ref);
         global $lang;
@@ -523,7 +525,6 @@ if ($extension == "txt" && !isset($newfile)) {
    ----------------------------------------
 */
 $ffmpeg_fullpath  = get_utility_path('ffmpeg');
-$ffprobe_fullpath = get_utility_path('ffprobe');
 $php_fullpath     = get_utility_path("php");
 
 global $ffmpeg_preview,$ffmpeg_preview_seconds,$ffmpeg_preview_extension,$ffmpeg_preview_options,
@@ -547,25 +548,9 @@ if (($ffmpeg_fullpath != false) && !isset($newfile) && in_array($extension, $ffm
     }
 
     $snapshottime = 1;
-    $duration = 0; // Set this as default if the duration is not determined so that previews will always work
-    $cmd = $ffprobe_fullpath . ' -v error -show_entries format=duration -of json ' . escapeshellarg($file);
-    $out = run_command($cmd, true);
-    $data = null;
-    if (function_exists('json_validate') && json_validate($out)) {
-        $data = json_decode($out, true);
-    } else {
-        $data = json_decode($out, true);
-        $data = json_last_error() === JSON_ERROR_NONE ? $data : null;
-    }
-    debug("FFMPEG-VIDEO: Running information command: {$cmd}");
-
-    if (
-        is_array($data) 
-        && array_key_exists('format', $data)
-        && array_key_exists('duration', $data['format'])
-    ) {
-        $duration = $data['format']['duration'];
-        debug("FFMPEG-VIDEO: \$dur  ation = {$duration} seconds");
+    $duration = get_ffprobe_duration($file);
+    if ($duration !== null) {
+        debug("FFMPEG-VIDEO: Duration = {$duration} seconds");
 
         if (isset($ffmpeg_snapshot_seconds)) { // Overrides the other settings
             if ($ffmpeg_snapshot_seconds < $duration) {
@@ -626,7 +611,7 @@ if (($ffmpeg_fullpath != false) && !isset($newfile) && in_array($extension, $ffm
         }
     }
 
-    if ('mxf' == $extension || $duration == 0) {
+    if ('mxf' == $extension || $duration === null || $duration === 0.0) {
         $snapshottime = 0;
     }
 
@@ -651,8 +636,6 @@ if (($ffmpeg_fullpath != false) && !isset($newfile) && in_array($extension, $ffm
             "%%TARGET%%" => new CommandPlaceholderArg($target, 'is_valid_rs_path'),
         ];
         $output = run_command($ffmpeg_fullpath . ' ' . $ffmpeg_global_options . ' -y  -loglevel error -ss %%SNAPSHOTTIME%% -i %%FILEPATH%% ' . $scale . ' -f image2 -vframes 1 %%TARGET%%', false, $cmdparams); // $scale can't be a parameter - see how it is constructed above
-
-        debug("FFMPEG-VIDEO: Get snapshot: {$cmd}");
     }
 
     if (file_exists($target)) {

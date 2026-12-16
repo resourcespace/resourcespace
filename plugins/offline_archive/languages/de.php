@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Archiv wiederherstellen';
 $lang["page-title_offline_archive_setup"] = 'Einrichten Plugin';
 $lang["page-title_offline_archive_view_archives"] = 'Ressourcenarchive anzeigen';
 $lang["page-title_offline_archive_view_pending"] = 'Anstehende Archive anzeigen';
+
+$lang['offline_archive_invalid_name'] = 'Verwenden Sie Buchstaben, Zahlen, Unterstriche oder Bindestriche für das Archivpräfix (bis zu 42 Zeichen).';

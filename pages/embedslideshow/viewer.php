@@ -33,13 +33,14 @@ if ($size === '' || !in_array($size, array_column(get_all_image_sizes(true), 'id
 
 # Load watermark settings
 $use_watermark = check_use_watermark();
+$jquery_url = generateURL($baseurl . $jquery_path, ['css_reload_key' => $css_reload_key]);
 ob_start();
 ?>
 <html>
     <head>
         <link href="../../css/embedslideshow/embedslideshow.css?css_reload_key=<?php echo $css_reload_key; ?>" rel="stylesheet" type="text/css" media="screen,projection,print" /> 
         <link rel="stylesheet" href="<?php echo $baseurl?>/lib/lucide/lucide.css?css_reload_key=<?php echo $css_reload_key?>">
-        <script src="../../..<?php echo $jquery_path ?>?css_reload_key=<?php echo $css_reload_key; ?>" type="text/javascript"></script>
+        <script src="<?php echo escape($jquery_url); ?>" type="text/javascript"></script>
         <script src="../../js/preview_images.js?css_reload_key=<?php echo (int) $css_reload_key; ?>" defer></script>
     </head>
     <body>

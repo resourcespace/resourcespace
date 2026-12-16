@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'Ekspor Sistem';
+$lang['system_export_intro'] = 'Ekspor filestore sebagai arsip TAR dan database sebagai dump SQL terpisah.';
+$lang['system_export_filestore'] = 'Filestore';
+$lang['system_export_database'] = 'Database';
+$lang['system_export_download_all'] = 'Unduh seluruh filestore';
+$lang['system_export_download_sql'] = 'Unduh dump SQL';
+$lang['system_export_folder_downloads'] = 'Unduh berdasarkan folder tingkat atas';
+$lang['system_export_root_files'] = 'File dan tautan di root filestore';
+$lang['system_export_estimate_sizes'] = 'Perkirakan ukuran filestore';
+$lang['system_export_estimate_starting'] = 'Memperkirakan ukuran filestore. Memindai filestore bisa memakan waktu.';
+$lang['system_export_estimate_progress'] = 'Memindai [folder]. Telah menghitung [count] file sejauh ini ([size]).';
+$lang['system_export_size_note'] = 'Ukuran adalah total isi file sebelum overhead TAR. Menghitungnya memindai filestore.';
+$lang['system_export_retry_note'] = 'Jika unduhan terputus, coba ulang arsip yang terkena dampak. Ekstrak semua arsip folder dan arsip file root ke direktori yang sama.';
+$lang['system_export_filestore_note'] = 'Folder tmp tingkat atas dikecualikan. Tautan simbolik diarsipkan sebagai tautan.';
+$lang['system_export_snapshot_note'] = 'Unduhan filestore dan database terpisah. Jeda penulisan dan pekerjaan latar belakang untuk cadangan yang konsisten.';
+$lang['system_export_tar_unavailable'] = 'Ekspor filestore memerlukan eksekusi proses PHP, GNU tar atau bsdtar, dan filestore yang dapat dibaca.';
+$lang['system_export_sql_unavailable'] = 'Pra-penerbangan database gagal. Periksa eksekusi proses PHP, direktori utilitas MySQL yang dikonfigurasi, dan koneksi serta izin dump database.';
+$lang['system_export_failed'] = 'Ekspor sistem gagal. Periksa log aktivitas dan utilitas serta izin ekspor server.';
+$lang['system_export_incomplete'] = 'Ekspor sistem gagal setelah memulai [filename]. Buang unduhan ini dan coba ekspor ulang. Periksa log aktivitas untuk detail.';
+$lang['system_export_failure_notice'] = 'Jika ekspor gagal setelah unduhan dimulai, ResourceSpace akan mengirim pesan yang mengidentifikasi file yang tidak lengkap.';
+$lang['system_export_started'] = 'Ekspor sistem dimulai';
+$lang['plugin-system_export-title'] = 'Ekspor Sistem';
+$lang['plugin-system_export-desc'] = 'Streaming filestore sebagai TAR dan database sebagai SQL tanpa staging file.';

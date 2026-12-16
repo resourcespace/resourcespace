@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
@@ -10,6 +11,30 @@ beforeEach(function () use (&$fixtures): void {
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
+});
+
+it('keeps double-encoded markup as text in the message inbox', function () use (&$fixtures): void {
+    $recipient = $fixtures->user('encodedinbox' . generateRandomTestID(12));
+    $payload = '<p>Notice</p>&amp;lt;img id=rs-inbox-breakout src=x onerror=alert(1)&amp;gt;';
+    message_add($recipient, $payload);
+    $message_id = (int) ps_value(
+        'SELECT message AS value FROM user_message WHERE user = ? ORDER BY message DESC LIMIT 1',
+        ['i', $recipient],
+        0
+    );
+    $fixtures->onCleanup(static fn () => message_remove($message_id));
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($recipient);
+    $page = $server->request('/pages/user/user_messages.php', headers: $headers);
+    expect($page['status'])->toBe(200)
+        ->and($page['body'])->toContain('rs-inbox-breakout');
+    $document = new DOMDocument();
+    $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    expect($xpath->query('//*[@id="rs-inbox-breakout"]'))->toHaveCount(0);
 });
 
 it('keeps read state and deletion isolated between message recipients', function () use (&$fixtures): void {

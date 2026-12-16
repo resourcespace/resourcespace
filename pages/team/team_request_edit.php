@@ -107,7 +107,7 @@ include "../../include/header.php";
 
                 <div class="Question">
                     <label><?php echo escape($lang["requestedby"]); ?></label>
-                    <div class="Fixed"><?php echo $request["fullname"]; ?> (<?php echo $request["username"]; ?> / <?php echo $request["email"]; ?>)</div>
+                    <div class="Fixed"><?php echo escape((string) $request["fullname"]); ?> (<?php echo escape((string) $request["username"]); ?> / <?php echo escape((string) $request["email"]); ?>)</div>
                     <div class="clearerleft"></div>
                 </div>
 
@@ -119,7 +119,7 @@ include "../../include/header.php";
 
                 <div class="Question">
                     <label><?php echo escape($lang["comments"]); ?></label>
-                    <div class="Fixed"><?php echo strip_tags(nl2br($request["comments"]), '<br>')?></div>
+                    <div class="Fixed"><?php echo nl2br(escape((string) $request["comments"])); ?></div>
                     <div class="clearerleft"></div>
                 </div>
 
@@ -164,7 +164,7 @@ include "../../include/header.php";
                                     ['href', 'onclick']
                                 );
                                 ?><br/>
-                                <?php echo $warning["name"]; ?>
+                                <?php echo escape((string) $warning["name"]); ?>
                             </div>
                             <div class="clearerleft"></div>
                         </div>

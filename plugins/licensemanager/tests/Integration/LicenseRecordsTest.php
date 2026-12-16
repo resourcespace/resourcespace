@@ -20,6 +20,62 @@ afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
+it('rejects unconfigured licence usage and renders legacy usage as text', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $group = $fixtures->group('Licence editors ' . $id, 's,g,f*,e0');
+    $editor = $fixtures->user('licenceeditor' . $id, $group);
+    $resource = $fixtures->resource(1, 0);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $editor_headers = $server->signInFixtureUser($editor);
+    $path = '/plugins/licensemanager/pages/edit.php?ref=new&resource=' . $resource;
+    $form = $server->request($path, headers: $editor_headers);
+    $fields = LocalTestServer::hiddenFields(
+        $form['body'],
+        '//form[contains(@action, "plugins/licensemanager/pages/edit.php")]'
+    );
+    expect($form['status'])->toBe(200)->and($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+
+    $description = 'Usage validation ' . $id;
+    $marker = '<span id="rs-licence-usage-breakout">marker</span>';
+    $payload = array_replace($fields, [
+        'submitted' => 'yes',
+        'holder' => 'Example rights holder',
+        'outbound' => '0',
+        'description' => $description,
+        'resources' => (string) $resource,
+        'license_usage[0]' => $marker,
+    ]);
+    $rejected = $server->request('/plugins/licensemanager/pages/edit.php', $payload, $editor_headers);
+    expect(ps_value('SELECT COUNT(*) AS value FROM license WHERE description = ?', ['s', $description], 0))
+        ->toBe(0)
+        ->and($rejected['status'])->toBe(400);
+
+    $payload['license_usage[0]'] = 'Book';
+    $accepted = $server->request('/plugins/licensemanager/pages/edit.php', $payload, $editor_headers);
+    expect($accepted['status'])->toBeIn([302, 303]);
+    $licence = (int) ps_value('SELECT ref AS value FROM license WHERE description = ?', ['s', $description], 0);
+    expect($licence)->toBeGreaterThan(0);
+    $fixtures->onCleanup(static function () use ($licence): void {
+        ps_query('DELETE FROM resource_license WHERE license = ?', ['i', $licence]);
+        ps_query('DELETE FROM license WHERE ref = ?', ['i', $licence]);
+    });
+
+    // An old or imported record can still contain text saved before input validation.
+    ps_query('UPDATE license SET license_usage = ? WHERE ref = ?', ['s', $marker, 'i', $licence]);
+    $manager_headers = $server->signInFixtureUser((int) $GLOBALS['userref']);
+    foreach (['/pages/view.php?ref=' . $resource, '/plugins/licensemanager/pages/list.php'] as $url) {
+        $response = $server->request($url, headers: $manager_headers);
+        expect($response['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        expect($xpath->query('//*[@id="rs-licence-usage-breakout"]'))->toHaveCount(0)
+            ->and($response['body'])->toContain(escape($marker));
+    }
+});
+
 it('manages a licence and delivers its attachment through the plugin pages', function () use (&$fixtures): void {
     register_plugin_language('licensemanager');
     $id = generateRandomTestID(12);
@@ -73,7 +129,7 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
         'holder' => 'Example <em>rights</em> holder',
         'outbound' => '1',
         'description' => $description,
-        'license_usage[0]' => 'Publication',
+        'license_usage[0]' => 'Book',
         'expires' => '2001-01-01',
         'resources' => (string) $outside,
     ];
@@ -160,6 +216,37 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
         ->and($linked())->toBeEmpty();
 });
 
+it('downloads SVG licence evidence as an attachment', function () use (&$fixtures): void {
+    $resource = $fixtures->resource(1, 0);
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>fixture</text></svg>';
+    ps_query(
+        'INSERT INTO license (holder, description, file) VALUES (?, ?, ?)',
+        ['s', 'Fixture holder', 's', 'SVG fixture', 's', 'licence-evidence.svg']
+    );
+    $ref = sql_insert_id();
+    expect($ref)->toBeGreaterThan(0);
+    ps_query('INSERT INTO resource_license (resource, license) VALUES (?, ?)', ['i', $resource, 'i', $ref]);
+    expect(file_put_contents(get_license_file_path($ref), $svg))->toBe(strlen($svg));
+    $fixtures->onCleanup(static function () use ($ref): void {
+        ps_query('DELETE FROM resource_license WHERE license = ?', ['i', $ref]);
+        ps_query('DELETE FROM license WHERE ref = ?', ['i', $ref]);
+        $path = get_license_file_path($ref);
+        if (is_file($path)) {
+            unlink($path);
+        }
+    });
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url]);
+    $headers = $server->signInFixtureUser($fixtures->user('licence_svg_' . generateRandomTestID(10), 3));
+    $download = $server->request('/plugins/licensemanager/pages/download.php?ref=' . $ref, headers: $headers);
+    expect($download['status'])->toBe(200)
+        ->and($download['headers']['content-type'])->toBe('application/octet-stream')
+        ->and($download['headers']['content-disposition'])->toStartWith('attachment;')
+        ->and($download['headers']['x-content-type-options'] ?? '')->toBe('nosniff')
+        ->and($download['body'])->toBe($svg);
+});
+
 it('creates and links provider licence details through the resource edit permission', function () use (&$fixtures): void {
     require_once dirname(__DIR__, 2) . '/include/license_functions.php';
     register_plugin_language('licensemanager');
@@ -240,4 +327,105 @@ it('binds licence access to existing and proposed resource associations', functi
         ->and(ps_value('SELECT description AS value FROM license WHERE ref = ?', ['i', $license], ''))->toBe('Updated');
     setup_user(get_user($editor));
     expect(licensemanager_delete_license($license))->toBeFalse();
+});
+
+it('refuses to link an inaccessible licence through an editable upload', function () use (&$fixtures): void {
+    require_once dirname(__DIR__, 2) . '/hooks/edit.php';
+    require_once dirname(__DIR__, 2) . '/include/license_functions.php';
+    $id = generateRandomTestID(10);
+    $group = $fixtures->group('Licence link editors ' . $id, 's,g,f*,e0,z-2,t');
+    $editor = $fixtures->user('licencelink' . $id, $group);
+    $protected = $fixtures->resource(1, -2);
+    $editable = $fixtures->resource(1, 0, $editor);
+    ps_query(
+        'INSERT INTO license (holder, description, file, created_by) VALUES (?, ?, ?, ?)',
+        ['s', 'Private holder ' . $id, 's', 'Private evidence ' . $id,
+            's', 'evidence.txt', 'i', (int) $GLOBALS['userref']]
+    );
+    $licence = (int) sql_insert_id();
+    ps_query('INSERT INTO resource_license (resource, license) VALUES (?, ?)', ['i', $protected, 'i', $licence]);
+    $path = get_license_file_path($licence);
+    expect(file_put_contents($path, 'Private evidence ' . $id))->toBeGreaterThan(0);
+    $fixtures->onCleanup(static function () use ($licence, $path): void {
+        ps_query('DELETE FROM resource_license WHERE license = ?', ['i', $licence]);
+        ps_query('DELETE FROM license WHERE ref = ?', ['i', $licence]);
+        if (is_file($path)) {
+            unlink($path);
+        }
+    });
+
+    $original_user = (int) $GLOBALS['userref'];
+    $fixtures->onCleanup(static function () use ($original_user): void {
+        setup_user(get_user($original_user));
+    });
+    setup_user(get_user($editor));
+    expect(get_edit_access($editable))->toBeTrue()
+        ->and(get_edit_access($protected))->toBeFalse()
+        ->and(licensemanager_can_access_license($licence, $editable, false))->toBeFalse();
+
+    $GLOBALS['license_attach_upload'] = true;
+    $GLOBALS['upload_review_mode'] = true;
+    $GLOBALS['multiple'] = false;
+    $_POST['resource_license'] = (string) $licence;
+    expect(HookLicensemanagerEditAftersaveresourcedata($editable))->toBe(['Error adding license record'])
+        ->and(ps_value('SELECT COUNT(*) AS value FROM resource_license WHERE license = ? AND resource = ?',
+            ['i', $licence, 'i', $editable], 0))->toBe(0)
+        ->and(licensemanager_can_access_license($licence, $editable, false))->toBeFalse();
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($editor);
+    $download = $server->request(
+        '/plugins/licensemanager/pages/download.php?ref=' . $licence . '&resource=' . $editable,
+        headers: $headers
+    );
+    expect($download['status'])->toBe(403);
+
+    $another_editable = $fixtures->resource(1, 0, $editor);
+    ps_query(
+        'INSERT INTO license (holder, created_by) VALUES (?, ?)',
+        ['s', 'Shared holder ' . $id, 'i', $original_user]
+    );
+    $shared_licence = (int) sql_insert_id();
+    $fixtures->onCleanup(static function () use ($shared_licence): void {
+        ps_query('DELETE FROM resource_license WHERE license = ?', ['i', $shared_licence]);
+        ps_query('DELETE FROM license WHERE ref = ?', ['i', $shared_licence]);
+    });
+    ps_query(
+        'INSERT INTO resource_license (resource, license) VALUES (?, ?)',
+        ['i', $editable, 'i', $shared_licence]
+    );
+    $_POST['resource_license'] = (string) $shared_licence;
+    expect(HookLicensemanagerEditAftersaveresourcedata($another_editable))->toBeTrue()
+        ->and(ps_value('SELECT COUNT(*) AS value FROM resource_license WHERE license = ? AND resource = ?',
+            ['i', $shared_licence, 'i', $another_editable], 0))->toBe(1);
+});
+
+it('keeps a crafted batch collection parameter inside its form value', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $manager_group = $fixtures->group('Licence batch managers ' . $id, 's,g,f*,lm');
+    $reader_group = $fixtures->group('Licence batch readers ' . $id, 's,g,f*');
+    $manager = $fixtures->user('licencebatchmanager' . $id, $manager_group);
+    $reader = $fixtures->user('licencebatchreader' . $id, $reader_group);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $collection = '1"><b data-batch-marker="unsafe">';
+    $path = '/plugins/licensemanager/pages/batch.php?' . http_build_query(['collection' => $collection]);
+
+    foreach ([(int) $GLOBALS['userref'], $manager] as $user) {
+        $response = $server->request($path, headers: $server->signInFixtureUser($user));
+        expect($response['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        $input = $xpath->query('//input[@name="collection"]')->item(0);
+        expect($input)->toBeInstanceOf(DOMElement::class)
+            ->and($input->getAttribute('value'))->toBe($collection)
+            ->and($xpath->query('//*[@data-batch-marker="unsafe"]'))->toHaveCount(0);
+    }
+
+    $denied = $server->request($path, headers: $server->signInFixtureUser($reader));
+    expect($denied['body'])->not->toContain('name="collection"');
 });

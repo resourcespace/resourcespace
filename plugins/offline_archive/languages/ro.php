@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Restaurare Arhiva';
 $lang["page-title_offline_archive_setup"] = 'Configurare Plugin';
 $lang["page-title_offline_archive_view_archives"] = 'Vizualizați Arhivele Resurselor';
 $lang["page-title_offline_archive_view_pending"] = 'Vizualizați Arhivele în Așteptare';
+
+$lang['offline_archive_invalid_name'] = 'Folosiţi litere, cifre, liniuţe de subliniere sau cratime pentru prefixul arhivei (până la 42 de caractere).';

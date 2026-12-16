@@ -16,6 +16,10 @@ if($ref == 0)
     {
     exit($lang["tms_link_no_resource"]);
     }
+if (get_resource_access($ref) >= RESOURCE_ACCESS_CONFIDENTIAL) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 
 $tmsdata = tms_link_get_tms_data($ref);
 

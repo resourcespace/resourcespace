@@ -141,6 +141,11 @@ if($resource['has_image'] === 0)
         }
     }
 
+$allow_pages = can_preview_document_pages($access, $alternative);
+if (!$allow_pages) {
+    $page = 1;
+}
+
 // Full screen preview should always use screen size in preference to preview size if possible
 $previewsizes = ["scr", "pre"];
 
@@ -185,9 +190,13 @@ if (!(isset($resource['is_transcoding']) && $resource['is_transcoding']==1) && (
         $use_mp3_player=false;
     }
 if ($use_mp3_player){
+    $mp3_playback_size = strtolower($resource['file_extension']) === 'mp3' ? '' : 'videojs';
+    $use_mp3_player = resource_download_allowed($ref, $mp3_playback_size, $resource['resource_type']);
+}
+if ($use_mp3_player){
     $mp3realpath=get_resource_path($ref,true,"",false,"mp3");
     if (file_exists($mp3realpath)){
-        $mp3path=get_resource_path($ref,false,"",false,"mp3");
+        $mp3path=get_resource_path($ref,false,$hide_real_filepath ? 'videojs' : '',false,"mp3");
     }
 }
 
@@ -281,7 +290,7 @@ if (
     && ($nextpage != PAGE_VIEW_RESTRICTED || $previouspage != PAGE_VIEW_RESTRICTED) 
     && $nextpage != -0
     ) {
-        $pagecount = ($access == RESOURCE_ACCESS_RESTRICTED) ? PAGE_COUNT_RESTRICTED : get_page_count($resource,$alternative);
+        $pagecount = $allow_pages ? get_page_count($resource, $alternative) : PAGE_COUNT_RESTRICTED;
         if ($pagecount != null && $pagecount != PAGE_COUNT_RESTRICTED){
         ?>&nbsp;&nbsp;&nbsp;&nbsp;<?php echo escape($lang['page']);?>: <select class="ListDropdown" style="width:auto" onChange="CentralSpaceLoad('<?php echo $baseurl_short?>pages/preview.php?ref=<?php echo urlencode($ref) ?>&alternative=<?php echo urlencode($alternative)?>&ext=<?php echo urlencode($ext)?>&k=<?php echo urlencode($k)?>&search=<?php echo urlencode($search)?>&offset=<?php echo urlencode($offset)?>&order_by=<?php echo urlencode($order_by)?>&sort=<?php echo urlencode($sort)?><?php if($saved_thumbs_state=="show"){?>&thumbs=show<?php } ?>&archive=<?php echo urlencode($archive)?>&page='+this.value);"><?php 
         for ($n=1;$n<$pagecount+1;$n++)
@@ -316,6 +325,10 @@ if($saved_thumbs_state=="show") {
     $urlparams["thumbs"] = "show";
 }
 
+$show_page_links = $allow_pages && ($nextpage != PAGE_VIEW_RESTRICTED || $previouspage != PAGE_VIEW_RESTRICTED)
+    && ($use_watermark || resource_download_allowed($ref, "scr", $resource["resource_type"])
+        || ($access == RESOURCE_ACCESS_RESTRICTED && resource_download_allowed($ref, "pre", $resource["resource_type"])));
+
 if (!hook("previewimage")) { 
     if (!hook("previewimage2")) { 
 ?>
@@ -323,13 +336,13 @@ if (!hook("previewimage")) {
 <tr>
 <td valign="middle">
     <?php 
-    if ($resource['file_extension']!="jpg" && $previouspage != PAGE_VIEW_RESTRICTED && $pagecount != PAGE_COUNT_RESTRICTED && (resource_download_allowed($ref,"scr",$resource["resource_type"]) || $use_watermark)) {
+    if ($resource['file_extension']!="jpg" && $previouspage != PAGE_VIEW_RESTRICTED && $show_page_links) {
         $urlparams["page"] = $previouspage;
     ?>
     <a onClick="return CentralSpaceLoad(this);" 
         href="<?php echo generateURL($baseurl_short . "pages/preview.php",$urlparams); ?>" class="PDFnav  pagePrev">&lt;</a>
     <?php } 
-    elseif ($nextpage != PAGE_VIEW_RESTRICTED && $pagecount != PAGE_COUNT_RESTRICTED && (resource_download_allowed($ref,"scr",$resource["resource_type"]) || $use_watermark)) {
+    elseif ($nextpage != PAGE_VIEW_RESTRICTED && $show_page_links) {
     ?>
     <a href="#" class="PDFnav pagePrev">&nbsp;&nbsp;&nbsp;</a>
     <?php } 
@@ -391,7 +404,7 @@ if (!(isset($resource['is_transcoding']) && $resource['is_transcoding']==1) && f
 
 <td valign="middle">
     <?php 
-    if ($nextpage != PAGE_VIEW_RESTRICTED && $pagecount != PAGE_COUNT_RESTRICTED && (resource_download_allowed($ref,"scr",$resource["resource_type"]) || $use_watermark)) {
+    if ($nextpage != PAGE_VIEW_RESTRICTED && $show_page_links) {
         $urlparams["page"] = $nextpage;
     ?>
     <a onClick="return CentralSpaceLoad(this);" 

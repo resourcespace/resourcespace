@@ -94,6 +94,160 @@ function resolve_soundex($keyword)
 }
 
 /**
+ * Check whether a visible value contains the complete indexed word.
+ *
+ * @param string $value Metadata text.
+ * @param string $word Indexed word, possibly a stem or fragment.
+ * @return bool Whether the spelling occurs as a standalone word.
+ */
+function search_contains_whole_word(string $value, string $word): bool
+{
+    $pattern = '/(?<![\p{L}\p{M}\p{N}])' . preg_quote($word, '/') . '(?![\p{L}\p{M}\p{N}])/iu';
+    return preg_match($pattern, normalize_keyword($value)) === 1;
+}
+
+/**
+ * Rank indexed spellings by edit distance, breaking ties by usage.
+ *
+ * @param string $word A single search term.
+ * @return list<string> Up to ten similar words, without search operators.
+ */
+function search_spelling_candidates(string $word): array
+{
+    $word = normalize_keyword(mb_strtolower($word));
+    $length = mb_strlen($word);
+    if ($length < 2 || $length > 100 || !preg_match('/^\p{L}[\p{L}\p{M}\p{N}]*$/uD', $word)) {
+        return [];
+    }
+
+    $distance_limit = $length < 4 ? 1 : 2;
+    $prefix = mb_substr($word, 0, min(3, $length - $distance_limit));
+    $words = ps_array(
+        'SELECT keyword AS value FROM keyword
+         WHERE keyword LIKE ? AND keyword <> ? AND CHAR_LENGTH(keyword) BETWEEN ? AND ?
+         ORDER BY hit_count DESC, keyword LIMIT 50',
+        ['s', $prefix . '%', 's', $word, 'i', $length - $distance_limit, 'i', $length + $distance_limit]
+    );
+    // Check adjacent transpositions and repeated keys even outside the popular prefix matches.
+    $shortened = preg_replace('/(\p{L})\1+/u', '$1', $word);
+    $doubled = preg_replace('/(\p{L})\1{2,}/u', '$1$1', $word);
+    $variants = [$shortened, $doubled];
+    $letters = mb_str_split($word);
+    for ($i = 1; $i < $length; $i++) {
+        $swapped = $letters;
+        [$swapped[$i - 1], $swapped[$i]] = [$letters[$i], $letters[$i - 1]];
+        $variants[] = implode('', $swapped);
+    }
+    $variants = array_values(array_diff(array_unique($variants), [$word]));
+    if ($variants !== []) {
+        $priority = ps_array(
+            'SELECT keyword AS value FROM keyword WHERE keyword IN (' . ps_param_insert(count($variants))
+            . ') ORDER BY hit_count DESC, keyword',
+            ps_param_fill($variants, 's')
+        );
+        $words = array_unique(array_merge($priority, $words));
+    }
+    $scores = [];
+    foreach ($words as $candidate) {
+        if (!preg_match('/^\p{L}[\p{L}\p{M}\p{N}]*$/uD', $candidate)) {
+            continue;
+        }
+        // PHP levenshtein counts bytes. Map each distinct character to one byte for this pair.
+        $comparison = normalize_keyword(mb_strtolower($candidate));
+        $alphabet = array_unique(mb_str_split($word . $comparison));
+        $map = array_combine($alphabet, array_map('chr', range(0, count($alphabet) - 1)));
+        $distance = levenshtein(strtr($word, $map), strtr($comparison, $map));
+        if (in_array($comparison, $variants, true)) {
+            $distance = min($distance, 1);
+        }
+        if ($distance > 0 && $distance <= $distance_limit) {
+            $scores[$candidate] = $distance;
+        }
+    }
+    asort($scores);
+    return array_slice(array_keys($scores), 0, 10);
+}
+
+/**
+ * Find a correction that returns a visible resource under the current search page filters.
+ *
+ * @param string $search Original input before search refinement inserts separators.
+ * @param array $params Search page URL parameters.
+ * @return string A plain search string or an empty string when no correction works.
+ */
+function search_visible_suggestion(string $search, array $params): string
+{
+    global $k;
+    $search = trim(strip_leading_comma($search));
+    // Only rewrite plain text when no additional criteria were appended by the search form.
+    if (
+        !preg_match('/^\p{L}[\p{L}\p{M}\p{N}, ]*$/uD', $search)
+        || split_keywords($search) !== split_keywords($params['search'])
+    ) {
+        return '';
+    }
+
+    // A word can be indexed but have no matches in this combination. Try unknown terms first.
+    $parts = preg_split('/([, ]+)/', $search, -1, PREG_SPLIT_DELIM_CAPTURE);
+    $positions = [];
+    foreach (array_reverse($parts, true) as $index => $word) {
+        if ($index % 2 === 0 && mb_strlen($word) >= 2) {
+            $positions[$index] = resolve_keyword($word, stem: false) !== false;
+        }
+        if (count($positions) === 5) {
+            break;
+        }
+    }
+    asort($positions);
+    $corrections = [];
+    foreach (array_keys($positions) as $index) {
+        foreach (search_spelling_candidates($parts[$index]) as $rank => $replacement) {
+            $corrected = $parts;
+            $corrected[$index] = $replacement;
+            $corrections[$rank][] = [implode('', $corrected), $replacement];
+        }
+    }
+    // Try each word's best correction before checking second choices.
+    $attempts = 0;
+    foreach ($corrections as $choices) {
+        foreach ($choices as [$candidate, $replacement]) {
+            if (++$attempts > 10) {
+                return '';
+            }
+            $matches = do_search(
+                refine_searchstring(implode(', ', split_keywords($candidate))),
+                $params['restypes'],
+                $params['order_by'],
+                $params['archive'],
+                [0, 5],
+                $params['sort'],
+                recent_search_daylimit: $params['recentdaylimit'],
+                stats_logging: false,
+                editable_only: $params['foredit'] === 'true',
+                access: $params['access'],
+                exclude_confidential_overrides: true
+            );
+            if (!isset($matches['data'][0]['ref'])) {
+                continue;
+            }
+
+            // A stem or a partially indexed fragment can match without being a real word.
+            $values = get_resource_field_data_batch(
+                array_column($matches['data'], 'ref'),
+                external_access: $k != '',
+                exportoptions: ['values_only' => true]
+            );
+            foreach ($values as $fields) {
+                if (search_contains_whole_word(implode(' ', $fields), $replacement)) {
+                    return $candidate;
+                }
+            }
+        }
+    }
+    return '';
+}
+
+/**
  * Suggests search refinements based on common keywords from a set of resource references.
  *
  * This function analyzes the provided array of resource references and the original search query.
@@ -2170,33 +2324,43 @@ function search_get_previews($search, $restypes = "", $order_by = "relevance", $
 
     $total = $results["total"] ?? count($results);
     $resultset = $results["data"] ?? $results;
-    $use_watermark = check_use_watermark();
-
     if (is_array($resultset) && is_array($getsizes) && count($getsizes) > 0) {
-        $available = get_all_image_sizes(true, ($access == 1));
-        for ($n = 0; $n < $total; $n++) {
-            // if using fetchrows some results may just be == 0 - remove from results array
-            if (!isset($resultset[$n]) || $resultset[$n] == 0) {
-                continue;
-            }
-
-            $access = $resultset[$n]["resultant_access"] ?? get_resource_access($resultset[$n]);
-
-            if ($access == 2) {
-                // No images for confidential resources
-                continue;
-            }
-            foreach ($getsizes as $getsize) {
-                if (!(in_array($getsize, array_column($available, "id")))) {
+        $available = array_column(get_all_image_sizes(true), null, 'id');
+        $previous_access = $access;
+        $previous_lookup = $GLOBALS['search_page_filter_lookup'] ?? null;
+        try {
+            $page_rows = array_values(array_filter($resultset, 'is_array'));
+            get_resource_data_batch(array_column($page_rows, 'ref'));
+            $GLOBALS['search_page_filter_lookup'] = search_page_filter_lookup($page_rows);
+            for ($n = 0; $n < $total; $n++) {
+                // Fetchrows can leave empty entries in the result set.
+                if (!isset($resultset[$n]) || !is_array($resultset[$n])) {
                     continue;
                 }
-                if (
-                    !resource_has_access_denied_by_RT_size($resultset[$n]['resource_type'], $getsize)
-                    && file_exists(get_resource_path($resultset[$n]["ref"], true, $getsize, false, $previewextension, -1, 1, $use_watermark))
-                ) {
-                    $resultset[$n]["url_" . $getsize] = get_resource_path($resultset[$n]["ref"], false, $getsize, false, $previewextension, -1, 1, $use_watermark);
+
+                $ref = (int) $resultset[$n]['ref'];
+                $access = get_resource_access($ref);
+                if ($access >= RESOURCE_ACCESS_CONFIDENTIAL) {
+                    continue;
+                }
+                $use_watermark = check_use_watermark('', $ref, 'search');
+                foreach ($getsizes as $getsize) {
+                    if (
+                        !isset($available[$getsize])
+                        || !resource_download_allowed($ref, $getsize, $resultset[$n]['resource_type'], -1, true)
+                    ) {
+                        continue;
+                    }
+                    if (file_exists(get_resource_path($ref, true, $getsize, false, $previewextension, true, 1, $use_watermark))) {
+                        $resultset[$n]['url_' . $getsize] = get_resource_path(
+                            $ref, false, $getsize, false, $previewextension, true, 1, $use_watermark
+                        );
+                    }
                 }
             }
+        } finally {
+            $access = $previous_access;
+            $GLOBALS['search_page_filter_lookup'] = $previous_lookup;
         }
     }
     return $structured ? ["total" => $total, "data" => $resultset] : $resultset;
@@ -2213,15 +2377,19 @@ function get_upload_here_selected_nodes($search, array $nodes)
 }
 
 /**
- * Get authorised IDs in resource ID order without an associative array per native hit.
+ * Get authorised IDs in the requested order without an associative array per native hit.
  * Special searches and external providers retain their existing results and ordering.
  *
  * @param string $search Search terms
  * @param string $restypes Resource type filter
  * @param string $archive Workflow states
- * @param string $sort Resource ID sort direction
+ * @param string $sort Search sort direction
  * @param bool $editable_only Restrict to editable matches
  * @param mixed $access Optional access filter
+ * @param string $order_by Search order, defaulting to resource ID
+ * @param bool $stats_logging Record keyword usage for this search
+ * @param list<int>|null $candidate_refs Optional subset of resources to search.
+ * @param bool $exclude_confidential_overrides Apply effective custom access, including edit exceptions.
  * @return array Matching resource IDs, including any separate custom access variants
  */
 function search_resource_ids(
@@ -2230,18 +2398,25 @@ function search_resource_ids(
     $archive,
     $sort = 'desc',
     $editable_only = false,
-    $access = null
+    $access = null,
+    $order_by = 'resourceid',
+    bool $stats_logging = true,
+    ?array $candidate_refs = null,
+    bool $exclude_confidential_overrides = false
 ): array {
     $result = do_search(
         $search,
         $restypes,
-        'resourceid',
+        $order_by,
         $archive,
         sort: $sort,
+        stats_logging: $stats_logging,
         return_refs_only: true,
         editable_only: $editable_only,
         access: $access,
-        native_ref_list: true
+        exclude_confidential_overrides: $exclude_confidential_overrides,
+        native_ref_list: true,
+        candidate_refs: $candidate_refs
     );
     if (!is_array($result)) {
         return [];
@@ -2707,52 +2882,183 @@ function add_partial_index($keywords)
 
 
 /**
- * Suggests complete existing keywords based on a partial search term.
- *
- * This function fetches keywords that match the given partial word, returning
- * suggestions from the keyword database. It also considers user permissions by
- * excluding indexed fields that are hidden from the user. Additionally, it can
- * restrict results to a specific resource type field.
- *
- * @param string $search The partial keyword to search for.
- * @param string $ref (optional) The resource type field to restrict suggestions to.
- * @return array An array of suggested keywords matching the search criteria.
+ * @param string $word Indexed spelling.
+ * @return bool Whether this is a word suitable for autocomplete.
  */
-function get_suggested_keywords($search, $ref = "")
+function search_completion_word(string $word): bool
 {
-    global $autocomplete_search_items,$autocomplete_search_min_hitcount;
+    global $noadd;
+    return preg_match('/^\p{L}[\p{L}\p{M}]*$/uD', $word) === 1 && !in_array($word, $noadd, true);
+}
 
-    # Fetch a list of fields that are not available to the user - these must be omitted from the search.
-    $hidden_indexed_fields = get_hidden_indexed_fields();
-
-    $restriction_clause_node = "";
-    $params = array("s",$search . "%");
-
-    if (count($hidden_indexed_fields) > 0) {
-        $restriction_clause_node .= " AND n.resource_type_field NOT IN (" . ps_param_insert(count($hidden_indexed_fields)) . ")";
-        $params = array_merge($params, ps_param_fill($hidden_indexed_fields, "i"));
+/**
+ * Sample indexed metadata from visible matches for the words already entered.
+ * Limit the native query directly unless edit exceptions may require multiple batches.
+ *
+ * @param string $context Completed search terms.
+ * @param string $restypes Selected resource types.
+ * @param string $prefix Normalised start of the next word.
+ * @return array Metadata rows for the matching prefix, pending field visibility checks.
+ */
+function search_context_rows(string $context, string $restypes, string $prefix): array
+{
+    $results = do_search(
+        $context,
+        $restypes,
+        'resourceid',
+        '',
+        [0, 128],
+        stats_logging: false,
+        return_refs_only: true,
+        returnsql: !checkperm('g') || checkperm('v'),
+        exclude_confidential_overrides: true
+    );
+    if ($results instanceof PreparedStatementQuery) {
+        $refs = ps_query($results->sql . ' LIMIT 128', $results->parameters, fetch_specific_columns: 'ref');
+    } elseif (is_array($results)) {
+        $refs = array_column(array_slice($results['data'] ?? $results, 0, 128), 'ref');
+    } else {
+        return [];
+    }
+    if ($refs === []) {
+        return [];
     }
 
-    if ((string)(int)$ref == $ref) {
-        $restriction_clause_node .= " AND n.resource_type_field = ?";
-        $params[] = "i";
-        $params[] = $ref;
+    return ps_query(
+        'SELECT k.keyword, rn.resource, n.resource_type_field, LEFT(n.name, 500) AS name
+         FROM resource_node rn
+         JOIN node_keyword nk ON nk.node = rn.node
+         JOIN keyword k ON k.ref = nk.keyword
+         JOIN node n ON n.ref = rn.node
+         WHERE rn.resource IN (' . ps_param_insert(count($refs)) . ') AND k.keyword LIKE ?
+         LIMIT 512',
+        array_merge(ps_param_fill($refs, 'i'), ['s', $prefix . '%'])
+    );
+}
+
+/**
+ * Sample metadata for the first word, before there is a search context.
+ *
+ * @param string $prefix Normalised start of the word.
+ * @param int $limit Maximum number of suggestions requested.
+ * @param int $minimum Minimum keyword frequency.
+ * @return array Metadata rows pending field and resource visibility checks.
+ */
+function search_prefix_rows(string $prefix, int $limit, int $minimum): array
+{
+    // Read extra spellings cheaply so codes do not crowd words out of the metadata sample.
+    $shortlist = min(60, max(15, $limit * 3));
+    $keywords = ps_query(
+        'SELECT ref, keyword FROM keyword WHERE keyword LIKE ? ORDER BY hit_count DESC, keyword LIMIT ?',
+        ['s', $prefix . '%', 'i', $shortlist * 5]
+    );
+    // A resource can repeat a word across positions and fields. Allow for those
+    // duplicates before counting distinct resources, without scanning all matches.
+    $sample_size = max(32, $minimum);
+    $queries = [];
+    $params = [];
+    foreach ($keywords as $keyword) {
+        $word = $keyword['keyword'];
+        if (!search_completion_word($word)) {
+            continue;
+        }
+        $queries[] = '(SELECT ? AS keyword, rn.resource, n.resource_type_field, LEFT(n.name, 500) AS name
+            FROM node_keyword nk
+            JOIN resource_node rn ON rn.node = nk.node
+            JOIN node n ON n.ref = nk.node
+            WHERE nk.keyword = ? LIMIT ?)';
+        array_push($params, 's', $word, 'i', $keyword['ref'], 'i', $sample_size);
+        if (count($queries) === $shortlist) {
+            break;
+        }
+    }
+    if ($queries === []) {
+        return [];
     }
 
-    $params[] = "i";
-    $params[] = $autocomplete_search_items;
+    return ps_query(implode(' UNION ALL ', $queries), $params);
+}
 
-    return ps_array("SELECT ak.keyword value
-        FROM
-            (
-            SELECT k.keyword, k.hit_count
-            FROM keyword k
-            JOIN node_keyword nk ON nk.keyword=k.ref
-            JOIN node n ON n.ref=nk.node
-            WHERE k.keyword LIKE ? " . $restriction_clause_node . "
-            ) ak
-        GROUP BY ak.keyword, ak.hit_count
-        ORDER BY ak.hit_count DESC LIMIT ?", $params);
+/**
+ * Complete a prefix using whole words from a bounded sample of indexed metadata.
+ * Validate all sampled resources together so typing never runs a search per suggestion.
+ *
+ * @param string $search Last word being typed.
+ * @param string|int $ref Optional metadata field.
+ * @param string $previous Completed words in the same search box.
+ * @param string $restypes Selected resource types, comma separated.
+ * @return list<string> Visible completions with the most matching resources first.
+ */
+function get_suggested_keywords($search, $ref = '', string $previous = '', string $restypes = ''): array
+{
+    global $autocomplete_search_items, $autocomplete_search_min_hitcount, $k, $internal_share_access;
+
+    $prefix = normalize_keyword(mb_strtolower($search));
+    $limit = (int) $autocomplete_search_items;
+    if (
+        $limit <= 0 || !checkperm('s') || ($k != '' && !$internal_share_access)
+        || !preg_match('/^\p{L}[\p{L}\p{M}\p{N}]{1,99}$/uD', $prefix)
+        || !preg_match('/^[\p{L}\p{M}\p{N}, ]{0,200}$/uD', $previous)
+        || ($restypes !== '' && !preg_match('/^[0-9]{1,10}(,[0-9]{1,10}){0,199}$/D', $restypes))
+        || ($ref !== '' && !is_positive_int_loose($ref))
+    ) {
+        return [];
+    }
+
+    $previous = trim($previous, ' ,');
+    $context = $previous === '' ? '' : refine_searchstring($previous);
+    // Once the earlier words narrow the search, even a single match can be useful.
+    $minimum = $context === '' ? max(1, (int) $autocomplete_search_min_hitcount) : 1;
+    $rows = $context === ''
+        ? search_prefix_rows($prefix, $limit, $minimum)
+        : search_context_rows($context, $restypes, $prefix);
+    $hidden = array_flip(get_hidden_indexed_fields());
+    $references = [];
+    foreach ($rows as $row) {
+        $field = $row['resource_type_field'];
+        if (isset($hidden[$field]) || ($ref !== '' && (int) $ref !== (int) $field) || $row['resource'] <= 0) {
+            continue;
+        }
+        $word = $row['keyword'];
+        if ($context !== '' && !search_completion_word($word)) {
+            continue;
+        }
+        if (search_contains_whole_word(i18n_get_translated($row['name']), $word)) {
+            $references[$word][$row['resource']] = true;
+        }
+    }
+    $candidates = [];
+    foreach ($references as $word => $refs) {
+        if (count($refs) < $minimum) {
+            unset($references[$word]);
+            continue;
+        }
+        $candidates += $refs;
+    }
+    if ($candidates === []) {
+        return [];
+    }
+
+    $visible = $context !== '' ? $candidates : array_fill_keys(
+        search_resource_ids(
+            '',
+            $restypes,
+            '',
+            stats_logging: false,
+            candidate_refs: array_keys($candidates),
+            exclude_confidential_overrides: true
+        ),
+        true
+    );
+    $scores = [];
+    foreach ($references as $word => $refs) {
+        $count = count(array_intersect_key($refs, $visible));
+        if ($count > 0) {
+            $scores[$word] = $count;
+        }
+    }
+    arsort($scores);
+    return array_slice(array_keys($scores), 0, $limit);
 }
 
 /**

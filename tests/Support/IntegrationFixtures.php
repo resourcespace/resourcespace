@@ -240,6 +240,41 @@ final class IntegrationFixtures
     }
 
     /**
+     * Create a TUS session directory and register its staged file and directory for cleanup.
+     *
+     * @param string $session Upload session sent to upload_batch.php.
+     * @param string $filename Original browser filename.
+     * @param int $key Legacy duplicate filename key.
+     * @param string $temporary_id Optional upload UUID.
+     * @return string Path where the test should write the completed upload.
+     * @throws RuntimeException If the staging path cannot be prepared.
+     */
+    public function tusUploadPath(string $session, string $filename, int $key, string $temporary_id = ''): string
+    {
+        $root = get_tus_temp_dir();
+        $name = get_tus_upload_filename($filename, $temporary_id, $key);
+        if ($root === false || $name === false) {
+            throw new RuntimeException('Could not resolve the TUS fixture path.');
+        }
+
+        $directory = $root . '/tus/upload_' . hash('sha256', $session . $GLOBALS['scramble_key']);
+        if (!mkdir($directory, 0700, true)) {
+            throw new RuntimeException('Could not create the TUS fixture directory.');
+        }
+
+        $path = $directory . '/' . $name;
+        $this->onCleanup(static function () use ($path, $directory): void {
+            if (is_file($path)) {
+                unlink($path);
+            }
+            if (is_dir($directory)) {
+                rmdir($directory);
+            }
+        });
+        return $path;
+    }
+
+    /**
      * Create a private filestore in the system temporary directory for external converters.
      * Registers the directory for test uploads, then removes it and restores both settings at cleanup.
      *

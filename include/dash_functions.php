@@ -191,12 +191,18 @@ function update_dash_tile($tile, $url, $link, $title, $reload_interval, $all_use
  * Delete a dash tile
  * @$tile, the dash_tile.ref number of the tile to be deleted
  * @$cascade, whether this delete should remove the tile from all users.
+ * @return bool Whether the tile was eligible for deletion.
  */
 function delete_dash_tile($tile, $cascade = true, $force = false)
 {
+    $allow_delete = ps_value('SELECT allow_delete AS value FROM dash_tile WHERE ref = ?', ['i', $tile], null);
+    if ($allow_delete === null || (!$force && !$allow_delete)) {
+        return false;
+    }
+
     #Force Delete ignores the allow_delete flag (This allows removal of config tiles)
-    $allow_delete = $force ? "" : "AND allow_delete=1";
-    ps_query("DELETE FROM dash_tile WHERE ref= ? " . $allow_delete, ['i', $tile]);
+    $delete_condition = $force ? '' : 'AND allow_delete = 1';
+    ps_query('DELETE FROM dash_tile WHERE ref = ? ' . $delete_condition, ['i', $tile]);
 
     if ($cascade) {
         ps_query("DELETE FROM user_dash_tile WHERE dash_tile= ?", ['i', $tile]);
@@ -204,6 +210,7 @@ function delete_dash_tile($tile, $cascade = true, $force = false)
     }
 
     hook('after_delete_dash_tile', '', array($tile, $cascade , $force));
+    return true;
 }
 
 /*
@@ -258,6 +265,33 @@ function get_tile($tile)
 {
     $result = ps_query("SELECT ref, title, txt, all_users, default_order_by, url, link, reload_interval_secs, resource_count, allow_delete FROM dash_tile WHERE ref= ?", ['i', $tile]);
     return isset($result[0]) ? $result[0] : false;
+}
+
+/**
+ * Check whether a dashboard tile belongs on the current user's dashboard.
+ *
+ * @param int $tile Tile reference.
+ * @param int $user User reference.
+ * @return bool Whether the tile is assigned, globally available or manageable.
+ */
+function can_view_dash_tile(int $tile, int $user): bool
+{
+    if (checkPermission_dashadmin()) {
+        return true;
+    }
+
+    return (bool) ps_value(
+        'SELECT 1 AS value FROM dash_tile AS dt
+        WHERE dt.ref = ?
+        AND (
+            EXISTS (SELECT 1 FROM user_dash_tile AS udt WHERE udt.dash_tile = dt.ref AND udt.user = ?)
+            OR (dt.all_users = 1 AND NOT EXISTS (
+                SELECT 1 FROM usergroup_dash_tile AS ugdt WHERE ugdt.dash_tile = dt.ref
+            ))
+        )',
+        ['i', $tile, 'i', $user],
+        false
+    );
 }
 
 /*
@@ -530,7 +564,7 @@ function get_default_dash($user_group_id = null, $edit_mode = false)
                 <script>
                     height = jQuery("#contents_tile<?php echo escape($tile["tile"]);?>").height();
                     width = jQuery("#contents_tile<?php echo escape($tile["tile"]);?>").width();
-                    jQuery("#contents_tile<?php echo escape($tile["tile"]);?>").load("<?php echo $baseurl . "/" . $tile["url"] . "&tile=" . escape($tile["tile"]);?>&tlwidth="+width+"&tlheight="+height);
+                    jQuery("#contents_tile<?php echo escape($tile["tile"]);?>").load(<?php echo encode_js_value($baseurl . '/' . $tile['url'] . '&tile=' . (int) $tile['tile']); ?> + "&tlwidth="+width+"&tlheight="+height);
                 </script>
             </div>
         </a>
@@ -666,7 +700,7 @@ function get_managed_dash()
                 <script>
                     height = jQuery("#contents_tile<?php echo escape($tile["tile"]);?>").height();
                     width = jQuery("#contents_tile<?php echo escape($tile["tile"]);?>").width();
-                    jQuery("#contents_tile<?php echo escape($tile["tile"]);?>").load("<?php echo generateURL($baseurl . '/' . $url_page, array_merge($buildstring, ['tile' => $tile['tile']]));?>&tlwidth="+width+"&tlheight="+height);
+                    jQuery("#contents_tile<?php echo escape($tile["tile"]);?>").load(<?php echo encode_js_value(generateURL($baseurl . '/' . $url_page, array_merge($buildstring, ['tile' => $tile['tile']]))); ?> + "&tlwidth="+width+"&tlheight="+height);
                 </script>
             </div>
         </a>
@@ -1343,7 +1377,7 @@ function get_user_dash($user)
                     jQuery(function() {
                         var height = jQuery("#contents_user_tile<?php echo escape($tile["user_tile"]);?>").height();
                         var width = jQuery("#contents_user_tile<?php echo escape($tile["user_tile"]);?>").width();
-                        jQuery('#contents_user_tile<?php echo escape($tile["user_tile"]) ?>').load("<?php echo generateURL($baseurl . '/' . $url_page, array_merge($buildstring, ['tile' => $tile['tile'], 'user_tile' => $tile['user_tile']]));?>&tlwidth="+width+"&tlheight="+height);
+                        jQuery('#contents_user_tile<?php echo escape($tile["user_tile"]) ?>').load(<?php echo encode_js_value(generateURL($baseurl . '/' . $url_page, array_merge($buildstring, ['tile' => $tile['tile'], 'user_tile' => $tile['user_tile']]))); ?> + "&tlwidth="+width+"&tlheight="+height);
                     });
                 </script>
             </div>  
@@ -1747,7 +1781,7 @@ function generate_dash_tile_toolbar(array $tile, string $tile_id, bool $display_
                 var usertileidname = "#<?php echo escape(substr($tile_id, 9)); ?>";
                 var dashtileactionsid = "#DashTileActions_" + usertileid + " > .tool";
                 var deletetileid = ".dash-delete_" + usertileid;
-                var editlink = "<?php echo isset($tile["url"]) ? $tile["url"] : ""; ?>";
+                var editlink = <?php echo encode_js_value($tile['url'] ?? ''); ?>;
                 var tilehref; //Used to switch off and on tile link to stop issue clicking on tool bar but opening tile link
                 var tileonclick; //Used to switch off and on tile link to stop issue clicking on tool bar but opening tile link
         
@@ -1903,7 +1937,7 @@ function validate_build_url($buildurl)
 
     if ($buildurl != "") {
         # Sanitise the url provided.
-        $build_url_parts = explode('?', $buildurl);
+        $build_url_parts = explode('?', $buildurl, 2);
         $valid_tile_urls = array();
         $valid_tile_urls[] = 'pages/ajax/dash_tile.php';
         $valid_tile_urls[] = 'pages/team/ajax/graph.php';
@@ -1915,6 +1949,9 @@ function validate_build_url($buildurl)
             parse_str(($build_url_parts[1] ?? ""), $build_url_parts_param);
             if (is_array($build_url_parts_param) && count($build_url_parts_param) > 0) {
                 foreach ($build_url_parts_param as $param => $value) {
+                    if (!is_string($value)) {
+                        return '';
+                    }
                     switch ($param) {
                         case 'tltype':
                             # type checks
@@ -1954,6 +1991,9 @@ function validate_build_url($buildurl)
                             break;
                     }
                 }
+            }
+            if ($buildurl !== '') {
+                $buildurl = generateURL($build_url_parts[0], $build_url_parts_param);
             }
         }
     }

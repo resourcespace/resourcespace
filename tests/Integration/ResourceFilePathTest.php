@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
+use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 
 require_once RESOURCESPACE_BASE_PATH . '/include/api_bindings.php';
 
@@ -145,6 +146,12 @@ it('confines staticsync alternative paths and rejects API-supplied paths', funct
     expect(api_add_alternative_file($resource, 'Outside', file_name: $outside, file_extension: 'txt'))->toBeFalse()
         ->and(api_add_alternative_file($resource, 'Traversal', file_name: '../outside.txt', file_extension: 'txt'))
         ->toBeFalse()
+        ->and(api_add_alternative_file($resource, 'Banned', file_name: 'payload.PHP', file_extension: 'php'))
+        ->toBeFalse()
+        ->and(api_add_alternative_file($resource, 'Dotted', file_name: 'report.v2.pdf', file_extension: 'pdf'))
+        ->toBeInt()
+        ->and(api_add_alternative_file($resource, 'Unicode', file_name: 'café (final).jpg', file_extension: 'jpg'))
+        ->toBeInt()
         ->and(api_add_alternative_file($resource, 'Ordinary', file_name: 'asset_note.txt', file_extension: 'txt'))
         ->toBeInt();
 
@@ -165,4 +172,40 @@ it('confines staticsync alternative paths and rejects API-supplied paths', funct
     expect($denied['body'])->not->toContain('outside fixture')
         ->and($permitted['status'])->toBe(200)
         ->and($permitted['body'])->toBe('inside fixture');
+});
+
+it('keeps ordinary original filenames when the API uploads an alternative', function () use (&$fixtures): void {
+    ResourceSpaceTestEnvironment::setUpDefaultTestUser();
+    $server = $_SERVER;
+    $fixtures->onCleanup(static function () use ($server): void {
+        $_SERVER = $server;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+
+    $resource = $fixtures->resource(1, 0, file_extension: 'jpg');
+    $source = $GLOBALS['storagedir'] . '/api_alt_' . generateRandomTestID(12) . '.txt';
+    $bytes = 'Alternative upload fixture';
+    expect(file_put_contents($source, $bytes))->toBe(strlen($bytes));
+    $fixtures->onCleanup(static function () use ($source): void {
+        if (is_file($source)) {
+            unlink($source);
+        }
+    });
+
+    $filename = 'café.v2 (final).txt';
+    expect(is_safe_original_filename($filename))->toBeTrue()
+        ->and(resource_alternative_write_allowed($resource))->toBeTrue()
+        ->and(is_valid_upload_path($source, $GLOBALS['valid_upload_paths']))->toBeTrue();
+    $alternative = api_add_alternative_file(
+        $resource,
+        'Uploaded',
+        file_name: $filename,
+        file_extension: 'txt',
+        file: $source
+    );
+    expect($alternative)->toBeInt();
+    $record = get_alternative_file($resource, $alternative);
+    expect($record['file_name'])->toBe($filename)
+        ->and(file_get_contents(get_resource_path($resource, true, '', false, 'txt', alternative: $alternative)))
+        ->toBe($bytes);
 });

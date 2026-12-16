@@ -40,3 +40,5 @@ $lang["plugin-vimeo_publish-title"]='Vimeo Udgiv';
 $lang["plugin-vimeo_publish-desc"]='Udgiv ressourcer til Vimeo ved hjælp af OAuth 2.0';
 $lang["page-title_vimeo_publish_setup"] = 'Opsæt Vimeo Publicer Plugin';
 $lang["page-title_vimeo_publish_vimeo_api"] = 'Udgiv til Vimeo';
+
+$lang['vimeo_publish_details_not_updated'] = 'Ressourcen er blevet offentliggjort på Vimeo på [vimeo_url], men Vimeo gemte ikke titlen og beskrivelsen.';

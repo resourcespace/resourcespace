@@ -22,6 +22,10 @@ if (isset($rawtile) && !empty($rawtile)) {
     if (!$tile) {
         exit($lang["nodashtilefound"]);
     }
+    if (!can_view_dash_tile((int) $tile['ref'], (int) $userref)) {
+        http_response_code(403);
+        exit($lang['error-permissiondenied']);
+    }
 }
 
 /* User Tile */
@@ -109,7 +113,11 @@ if ($delete && isset($usertile) && enforcePostRequest(true)) {
     exit();
 }
 if ($delete && isset($tile) && !isset($usertile) && enforcePostRequest(true)) {
-    if (!checkPermission_dashcreate()) {
+    if (
+        !checkPermission_dashcreate()
+        || !can_edit_tile((int) $tile['ref'], (int) $tile['all_users'], (int) $userref)
+    ) {
+        http_response_code(403);
         exit($lang["error-permissiondenied"]);
     }
 
@@ -121,7 +129,10 @@ if ($delete && isset($tile) && !isset($usertile) && enforcePostRequest(true)) {
         $force = !checkTileConfig($tile, $search_string["tlstyle"]);
     }
 
-    delete_dash_tile($tile["ref"], true, $force);
+    if (!delete_dash_tile($tile['ref'], true, $force)) {
+        http_response_code(403);
+        exit($lang['error-permissiondenied']);
+    }
     log_activity($lang['manage_all_dash'], LOG_CODE_DELETED, $tile["title"], 'dash_tile', null, $tile["ref"]);
     reorder_default_dash();
     echo "Deleted " . $tile['ref'];

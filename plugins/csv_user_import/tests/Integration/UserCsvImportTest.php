@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 require_once dirname(__DIR__, 2) . '/include/csv_functions.php';
 
@@ -181,4 +182,42 @@ it('rejects out-of-scope destinations and security columns before creating an ac
     $created = get_user_by_username($username);
     expect($created)->toBeInt()->and(get_user($created)['usergroup'])->toBe($allowed);
     $fixtures->trackUser($created);
+});
+
+it('renders unsupported CSV headers as text in the preview', function () use (&$fixtures): void {
+    $fixtures->plugin('csv_user_import');
+    $manager = $fixtures->user('csvpreview' . generateRandomTestID(10), 3);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($manager);
+    $path = '/plugins/csv_user_import/pages/csv_user_import.php';
+    $form = $server->request($path, headers: $headers);
+    expect($form['status'])->toBe(200)
+        ->and($form['body'])->not->toBeEmpty();
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="upload_csv_form"]');
+
+    $csv = tempnam(sys_get_temp_dir(), 'rs_csv_preview_');
+    expect($csv)->not->toBeFalse();
+    $fixtures->onCleanup(static function () use ($csv): void {
+        if (is_file($csv)) {
+            unlink($csv);
+        }
+    });
+    $stream = fopen($csv, 'w');
+    expect($stream)->not->toBeFalse();
+    $malicious_header = '</textarea><b data-csv-marker="unsafe">';
+    fputcsv($stream, ['username', 'email', $malicious_header], escape: '');
+    fclose($stream);
+
+    $upload = $server->request($path, [
+        'user_' . $manager . '_csv_user_batch_uploaded_data' => new CURLFile($csv, 'text/csv', 'preview.csv'),
+        'user_group_selector' => 2,
+    ] + $fields, $headers);
+    $document = new DOMDocument();
+    $document->loadHTML($upload['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    expect($upload['status'])->toBe(200)
+        ->and($xpath->query('//b[@data-csv-marker="unsafe"]')->length)->toBe(0)
+        ->and($xpath->evaluate('string(//textarea)'))->toContain($malicious_header);
 });

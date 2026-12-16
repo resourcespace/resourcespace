@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = '[Расширенный] Предост�
 $lang["page-title_csv_user_import_csv_user_import"] = 'Импорт пользователей из CSV';
 
 $lang['csv_user_import_repeated_identity'] = 'Строка [line] повторяет [column] из строки [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Неподдерживаемый столбец CSV "[column]".';

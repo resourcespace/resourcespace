@@ -154,3 +154,62 @@ it('advances disk scans past missing directories and wraps without repeating a r
     expect($due)->toContain($older, $newer)->not->toContain($recent)
         ->and(array_unique($due))->toBe($due);
 });
+
+it('indexes pending link scores on upgrade and publishes old null scores', function (): void {
+    ps_query('CREATE TEMPORARY TABLE previous_links LIKE resource_node', dbstruct: false);
+    try {
+        ps_query('CREATE TEMPORARY TABLE resource_node LIKE previous_links', dbstruct: false);
+        ps_query(
+            'ALTER TABLE resource_node DROP INDEX hit_count_pending, DROP COLUMN hit_count_pending',
+            dbstruct: false
+        );
+        ps_query('INSERT INTO resource_node (resource, node, hit_count, new_hit_count)
+            VALUES (1, 1, NULL, 4), (1, 2, 3, 3), (2, 3, 5, 2)');
+        CheckDBStruct(RESOURCESPACE_BASE_PATH . '/dbstruct');
+        $columns = array_column(dbstruct_table_columns('resource_node'), null, 'Field');
+        expect($columns['hit_count_pending']['Type'])->toContain('GENERATED ALWAYS AS')
+            ->toContain('VIRTUAL')
+            ->toContain('<=>');
+        $index = array_filter(
+            ps_query('SHOW INDEX FROM resource_node'),
+            static fn (array $row): bool => $row['Key_name'] === 'hit_count_pending'
+        );
+        expect(array_column($index, 'Column_name'))->toBe(['hit_count_pending', 'resource'])
+            ->and(ps_array('SELECT node AS value FROM resource_node WHERE hit_count_pending = 1 ORDER BY node'))
+            ->toEqual([1, 3]);
+        copy_hitcount_to_live();
+        expect(ps_array('SELECT hit_count AS value FROM resource_node ORDER BY node'))->toEqual([4, 3, 2])
+            ->and(ps_array('SELECT node AS value FROM resource_node WHERE hit_count_pending = 1'))->toBeEmpty();
+    } finally {
+        ps_query('DROP TEMPORARY TABLE IF EXISTS resource_node, previous_links', dbstruct: false);
+    }
+});
+
+it('exports resource node links without generated values', function () use (&$fixtures): void {
+    $field = $fixtures->field('Exported link', 0, FIELD_TYPE_CHECK_BOX_LIST);
+    $node = set_node(null, $field, 'Exported option', null, 1);
+    $source = $fixtures->resource(1, 0);
+    $target = $fixtures->resource(1, 0);
+    add_resource_nodes($source, [$node]);
+    ps_query('UPDATE resource_node SET new_hit_count = 3 WHERE resource = ? AND node = ?', [
+        'i', $source, 'i', $node,
+    ]);
+    $rows = db_rows_without_generated_columns(
+        'resource_node',
+        ps_query('SELECT * FROM resource_node WHERE resource = ? AND node = ?', ['i', $source, 'i', $node])
+    );
+    expect($rows)->toHaveCount(1);
+    expect($rows[0])->not->toHaveKey('hit_count_pending');
+    $rows[0]['resource'] = $target;
+    $columns = array_keys($rows[0]);
+    ps_query(
+        'INSERT INTO resource_node (`' . implode('`, `', $columns) . '`) VALUES ('
+        . ps_param_insert(count($columns)) . ')',
+        ps_param_fill(array_values($rows[0]), 'i')
+    );
+    expect((int) ps_value(
+        'SELECT hit_count_pending AS value FROM resource_node WHERE resource = ? AND node = ?',
+        ['i', $target, 'i', $node],
+        -1
+    ))->toBe(1);
+});

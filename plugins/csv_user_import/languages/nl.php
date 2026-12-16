@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = 'Biedt de mogelijkheid om een batch gebru
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Gebruikersimport';
 
 $lang['csv_user_import_repeated_identity'] = 'Regel [line] herhaalt de [column] van regel [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Niet-ondersteunde CSV-kolom "[column]".';

@@ -147,6 +147,12 @@ $use_mp3_player = (
 
 if($use_mp3_player)
     {
+    $mp3_playback_size = strtolower($resource['file_extension']) === 'mp3' ? '' : 'videojs';
+    $use_mp3_player = resource_download_allowed($ref, $mp3_playback_size, $resource['resource_type']);
+    }
+
+if ($use_mp3_player)
+    {
     $mp3realpath = get_resource_path($ref, true, '', false, 'mp3');
     if(file_exists($mp3realpath))
         {
@@ -482,6 +488,9 @@ if ($k!="" && !$internal_share_access) {$edit_access=0;}
                     'k'                 => $k,
                     'curpos'            => $curpos
                 );
+                if (getval('featured_navigation', '') === '1') {
+                    $urlparams['featured_navigation'] = '1';
+                }
                 debug(sprintf('$urlparams = %s', http_build_query($urlparams)));
 
                 # Check if actually coming from a search, but not if a numeric search and config_search_for_number is set or if this is a direct request e.g. ?r=1234.

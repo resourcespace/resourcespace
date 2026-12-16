@@ -141,18 +141,31 @@ function delete_youtube_tokens()
     ps_query("UPDATE user SET youtube_access_token = '', youtube_refresh_token = '' WHERE ref = ?", array("i", $userref));
 }
 
-function upload_video()
+/**
+ * Publish the authorised resource original to the linked YouTube account.
+ *
+ * @param int $resource_ref Resource to publish.
+ * @return array Upload success flag and published URL or error message.
+ */
+function upload_video(int $resource_ref)
 {
-    global $lang, $video_title, $video_description, $video_keywords, $video_category, $filename, $ref, $video_status, $youtube_video_url, $youtube_publish_developer_key,$youtube_chunk_size, $client,$youtube;
-    debug("youtube_publish: uploading video resource ID:" . $ref);
+    global $lang, $video_title, $video_description, $video_keywords, $video_category, $filename, $video_status, $youtube_video_url, $youtube_publish_developer_key,$youtube_chunk_size, $client,$youtube, $youtube_publish_restypes;
+    $resource = get_resource_data($resource_ref);
+    if (
+        !is_array($resource)
+        || !resource_original_processing_allowed($resource_ref)
+        || !in_array($resource['resource_type'], $youtube_publish_restypes)
+    ) {
+        return [false, $lang['error-permissiondenied']];
+    }
+    debug("youtube_publish: uploading video resource ID:" . $resource_ref);
     $errortext = "";
     try {
         # Get file info for upload
-        $resource = get_resource_data($ref);
         $alternative = -1;
         $ext = $resource["file_extension"];
 
-        $videoPath = get_resource_path($ref, true, "", false, $ext, -1, 1, false, "", $alternative);
+        $videoPath = get_resource_path($resource_ref, true, "", false, $ext, -1, 1, false, "", $alternative);
 
         // Create a snippet with title, description, tags and category ID
         // Create an asset resource and set its snippet metadata and type.

@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = 'Omogućuje uvoz serije korisnika na teme
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Uvoz Korisnika';
 
 $lang['csv_user_import_repeated_identity'] = 'Redak [line] ponavlja [column] iz reda [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Nepodržani CSV stupac "[column]".';

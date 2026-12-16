@@ -18,6 +18,7 @@ $offset     = getval("offset",0,true);
 $order_by   = getval("order_by","");
 $sort       = getval("sort","");
 $k          = getval("k","");
+$dl_key     = getval('dl_key', '');
 
 $reload_image   = getval('reload_image','') != '';
 $reset          = getval('reset','') != '';
@@ -50,6 +51,9 @@ if (!in_array(strtoupper($resource['file_extension']), $cropper_allowed_extensio
 # Load edit access level
 $edit_access=get_edit_access($ref);
 $access     =get_resource_access($ref);
+$can_process_original = resource_original_processing_allowed((int) $ref);
+$can_download_transform = $can_process_original
+    && !check_use_watermark($dl_key, $ref, 'download');
 
 $cropperestricted = in_array($usergroup,$cropper_restricteduse_groups);
 
@@ -59,7 +63,12 @@ $ssheight = 640;
 $blockcrop = false;
 
 // Check sufficient access
-if ($access!=0 || ($saveaction =="original" && !$edit_access))
+if (
+    $access != 0
+    || !$can_process_original
+    || (!$can_download_transform && !$edit_access && !checkperm('a'))
+    || ($saveaction == "original" && !$edit_access)
+)
     {
     $blockcrop= true;
     $error = $lang['error-permissiondenied'];
@@ -78,10 +87,11 @@ if($blockcrop)
     {
     if(getval("ajax","") != "")
         {
-        error_alert($error, true,200); // 200 so that history works
+        error_alert($error, true, $saveaction === '' ? 200 : 403);
         }
     else
         {
+        http_response_code(403);
         include "../../include/header.php";
         $onload_message = array("title" => $lang["error"],"text" => $error);
         include "../../include/footer.php";    
@@ -258,6 +268,16 @@ $is_resource_template = resource_file_readonly($ref);
 if ($saveaction != '' && enforcePostRequest(false))
     {
     debug("[transform][pages/crop] save action triggered - $saveaction");
+
+    if (
+        !$can_process_original
+        || ($saveaction == 'download' && !$can_download_transform)
+        || ($saveaction == 'alternative' && !resource_alternative_write_allowed((int) $ref))
+        || (in_array($saveaction, ['original', 'preview']) && (!$edit_access || $is_resource_template))
+    ) {
+        error_alert($lang['error-permissiondenied'], true, 403);
+        exit();
+    }
 
     if ($is_resource_template && !in_array($saveaction, array('download', 'slideshow', 'alternative'))) {
         exit(escape($lang['error-permissiondenied']));
@@ -695,9 +715,15 @@ $blurb = $cropperestricted ? $lang['transformblurbrestricted']
             return true;
             }
 
-        function postCrop(download=false)
+        function postCrop(expectedAction, download=false)
             {
             cropform = document.getElementById('imagetools_form');
+            const selectedAction = cropform.querySelector('input[name="saveaction"]:checked')
+                || cropform.querySelector('input[name="saveaction"][type="hidden"]');
+            if (!selectedAction || selectedAction.value !== expectedAction)
+                {
+                return false;
+                }
             if(check_cropper_selection() && validate_transform(cropform))
                 {
                 if(download)
@@ -781,6 +807,7 @@ $blurb = $cropperestricted ? $lang['transformblurbrestricted']
             jQuery("#tfactions").val(tfactions.join());
             var crop_data = {
                 ref: '<?php echo (int) $ref; ?>',
+                dl_key: <?php echo encode_js_value($dl_key); ?>,
                 reload_image: 'true',
                 gamma: jQuery('#gamma').val(),
                 tfactions: tfactions.join(),
@@ -907,6 +934,7 @@ $blurb = $cropperestricted ? $lang['transformblurbrestricted']
                         cropper_always=false;
                         }
                     });
+                jQuery('input[type=radio][name=saveaction]:checked').trigger('change');
                 });
             <?php
             }
@@ -930,12 +958,16 @@ $blurb = $cropperestricted ? $lang['transformblurbrestricted']
 
     <?php
     // Set up available actions 
-    $saveactions = array("download"=>$lang["download"]);
+    $saveactions = array();
+    if ($can_download_transform)
+        {
+        $saveactions["download"] = $lang["download"];
+        }
     if ($cropper_enable_replace_slideshow && !$cropperestricted && checkperm('t') && is_writable(__DIR__."/../../" . $homeanim_folder)) 
         {
         $saveactions["slideshow"] = $lang['replaceslideshowimage'];
         }
-    if ($cropper_enable_alternative_files && $edit_access && !$cropperestricted)
+    if ($cropper_enable_alternative_files && resource_alternative_write_allowed((int) $ref) && !$cropperestricted)
         {
         $saveactions["alternative"] = $lang['savealternative'];
         }
@@ -1016,6 +1048,7 @@ $blurb = $cropperestricted ? $lang['transformblurbrestricted']
         <input type='hidden' name='width' id='width' value='' />
         <input type='hidden' name='height' id='height'  value='' />
         <input type='hidden' name='ref' id='ref' value='<?php echo (int) $ref; ?>' />
+        <input type='hidden' name='dl_key' value='<?php echo escape($dl_key); ?>' />
         <input type='hidden' name='cropsize' id='cropsize' value='<?php echo $cropper_cropsize; ?>' />
         <input type='hidden' name='lastWidthSetting' id='lastWidthSetting' value='' />
         <input type='hidden' name='lastHeightSetting' id='lastHeightSetting' value='' />
@@ -1034,7 +1067,14 @@ $blurb = $cropperestricted ? $lang['transformblurbrestricted']
             <?php
             if('' === trim($manage_slideshow_action))
                 {
-                render_radio_buttons_question($lang["action"],"saveaction",$saveactions,'download','',true);
+                render_radio_buttons_question(
+                    $lang["action"],
+                    "saveaction",
+                    $saveactions,
+                    array_key_first($saveactions) ?? '',
+                    '',
+                    true
+                );
                 }
             else
                 {?>
@@ -1060,7 +1100,7 @@ $blurb = $cropperestricted ? $lang['transformblurbrestricted']
                         }
                     ?>
                     <div class="QuestionSubmit">
-                        <input type='submit' name='savealternative' value="<?php echo escape($lang['savealternative']); ?>"  onclick="postCrop();return false;" />
+                        <input type='submit' name='savealternative' value="<?php echo escape($lang['savealternative']); ?>"  onclick="postCrop('alternative');return false;" />
                         <div class="clearerleft"></div>
                     </div>
                 </div>
@@ -1068,12 +1108,12 @@ $blurb = $cropperestricted ? $lang['transformblurbrestricted']
                 }
                 ?>
 
-            <div class="imagetools_save_action" id="imagetools_download_actions" <?php if('' !== trim($manage_slideshow_action)) { ?> style="display: none;"<?php } ?>>
+            <div class="imagetools_save_action" id="imagetools_download_actions" style="display: none;">
                 <?php
                 render_dropdown_question($lang["format"],"new_ext",array_combine($cropper_formatarray , $cropper_formatarray),strtoupper($orig_ext));
                 ?>
                 <div class="QuestionSubmit">
-                    <input type='submit' name='download' value="<?php echo escape($lang["action-download"]); ?>" onclick="postCrop(true);return false;" />
+                    <input type='submit' name='download' value="<?php echo escape($lang["action-download"]); ?>" onclick="postCrop('download', true);return false;" />
                 
                     <div class="clearerleft"></div>
                 </div>
@@ -1099,7 +1139,7 @@ $blurb = $cropperestricted ? $lang['transformblurbrestricted']
                         <div class="clearerleft"></div>
                     </div>
                     <div class="Question">
-                        <input type='submit' name='replace' value="<?php echo escape($lang['transform_original']); ?>"  onclick="postCrop();return false;" />
+                        <input type='submit' name='replace' value="<?php echo escape($lang['transform_original']); ?>"  onclick="postCrop('original');return false;" />
                         <div class="clearerleft"></div>
                     </div>
                 </div>
@@ -1108,7 +1148,7 @@ $blurb = $cropperestricted ? $lang['transformblurbrestricted']
 
             <div class="imagetools_save_action" id="imagetools_preview_actions" style="display:none;">
                 <div class="QuestionSubmit">
-                    <input type='submit' name='preview' value="<?php echo escape($lang['useaspreviewimage']); ?>"   onclick="postCrop();return false;"/>
+                    <input type='submit' name='preview' value="<?php echo escape($lang['useaspreviewimage']); ?>"   onclick="postCrop('preview');return false;"/>
                     <div class="clearerleft"></div>
                 </div>
             </div>
@@ -1123,7 +1163,7 @@ $blurb = $cropperestricted ? $lang['transformblurbrestricted']
 
                     <input type="submit"
                         name="submitTransformAction"
-                        value="<?php echo escape($lang['replaceslideshowimage']); ?>" onclick="postCrop();return false;" >
+                        value="<?php echo escape($lang['replaceslideshowimage']); ?>" onclick="postCrop('slideshow');return false;" >
                     <div class="clearerleft"></div>
                 </div>
             </div>

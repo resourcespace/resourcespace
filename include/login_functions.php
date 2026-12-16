@@ -206,6 +206,11 @@ function perform_login($loginuser = "", #[\SensitiveParameter] $loginpass = "")
             return $result;
         }
 
+        if (!user_ip_allowed($user_data)) {
+            $result['error'] = $lang['error-permissiondenied'];
+            return $result;
+        }
+
         $session_hash = generate_session_hash($password_hash);
 
         $result['valid'] = true;

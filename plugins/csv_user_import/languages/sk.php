@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = 'Omogoča uvoz serije uporabnikov na podl
 $lang["page-title_csv_user_import_csv_user_import"] = 'Import používateľov z CSV';
 
 $lang['csv_user_import_repeated_identity'] = 'Riadok [line] opakuje [column] z riadku [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Nepodporovaný stĺpec CSV "[column]".';

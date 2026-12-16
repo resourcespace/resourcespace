@@ -2466,8 +2466,6 @@ $lang['systemconfig'] = 'கட்டமைப்பு';
 $lang['systemconfig_customfont_label'] = 'தனிப்பயன் எழுத்துரு கோப்பு';
 $lang['systemconfig_customheadingfont_label'] = 'தனிப்பயன் தலைப்பு எழுத்துரு கோப்பு';
 $lang['systemconfig_invalid_extension'] = 'இந்த தேர்விற்கு கோப்பு வகை செல்லுபடியாகாது. தயவுசெய்து இதிலிருந்து தேர்ந்தெடுக்கவும்: [extensions]';
-$lang['systemconfig_linkedheaderimgsrc_label'] = 'விண்ணப்ப லோகோ';
-$lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'விண்ணப்ப லோகோ - இருண்டது';
 $lang['systemconfig_header_favicon_label'] = 'விண்ணப்ப ஃபேவிகான்';
 $lang['watermark_header'] = 'வாட்டர்மார்க்';
 $lang['systemconfig_watermark_open'] = '"w" அனுமதி கொண்ட குழுக்களுக்கு திறந்த அணுகல் இருந்தாலும் தும்ப்/முன்னோட்டத்திற்கு வாட்டர்மார்க் பயன்படுத்தவும்';
@@ -4014,3 +4012,10 @@ $lang['systemconfig_login_autocomplete_help'] = 'உலாவிகள் மற
 
 $lang['collection-bar-load-error'] = 'சேமிப்புப் பட்டியை ஏற்ற முடியவில்லை.';
 $lang['systemconfig_case_insensitive_username'] = 'உள்நுழைவில் பயனர் பெயர்களை எழுத்துரு வேறுபாடில்லாமல் கருதுக';
+
+$lang['search_tab_key'] = 'தாவல்';
+$lang['systemconfig_linkedheaderimgsrc_label'] = 'பயன்பாட்டு லோகோ - வெளிச்ச நிலை';
+$lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'பயன்பாட்டு லோகோ - இருண்ட நிலை';
+$lang['orange'] = 'ஆரஞ்சு';
+$lang['navy'] = 'நேவி';
+$lang['maintenance_cli_only'] = 'இந்த பராமரிப்பு செயல்பாடு கட்டளை வரியில் மட்டுமே கிடைக்கிறது.';

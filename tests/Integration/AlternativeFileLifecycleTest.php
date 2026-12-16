@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
@@ -75,4 +76,32 @@ it('deletes only the matching alternative and its previews', function () use (&$
         ->and(file_get_contents($second_path))->toBe('Second')
         ->and(get_alternative_file($resource, $second))->toBeArray();
     expect(delete_alternative_file($resource, $first))->toBeFalse();
+});
+
+it('renders stored alternative types as text for other viewers', function () use (&$fixtures): void {
+    $resource = $fixtures->resource(1, 0);
+    $type = 'Special <b data-injected="type">';
+    add_alternative_file($resource, 'Alternate', '', 'alternate.txt', 'txt', 10, $type);
+    $reader = $fixtures->user(
+        'alternative_reader_' . generateRandomTestID(10),
+        $fixtures->group('Alternative readers ' . generateRandomTestID(10), 's,g,f*')
+    );
+    $admin = $fixtures->user('alternative_admin_' . generateRandomTestID(10), 3);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url,
+        'alt_types_organize' => true,
+        'alt_types' => ['Normal', $type],
+    ]);
+    $requests = [
+        ['/pages/view.php?ref=' . $resource, $server->signInFixtureUser($reader)],
+        ['/pages/alternative_files.php?ref=' . $resource, $server->signInFixtureUser($admin)],
+    ];
+    foreach ($requests as [$path, $headers]) {
+        $response = $server->request($path, headers: $headers);
+        expect($response['status'])->toBe(200)
+            ->and($response['body'])->not->toContain($type)
+            ->and($response['body'])->toContain(escape($type));
+    }
 });

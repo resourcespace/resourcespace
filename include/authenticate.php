@@ -9,6 +9,7 @@ $valid = true;
 $autologgedout = false;
 $nocookies = false;
 $is_authenticated = false;
+$GLOBALS['password_change_required'] = false;
 
 if (array_key_exists("user", $_COOKIE) || array_key_exists("user", $_GET) || isset($anonymous_login) || hook('provideusercredentials')) {
     debug("[authenticate.php] Attempting to resolve user session...");
@@ -66,7 +67,6 @@ if (array_key_exists("user", $_COOKIE) || array_key_exists("user", $_GET) || iss
             $password_expiry > 0
             && !checkperm("p")
             && $allow_password_change
-            && in_array($pagename, ["user_change_password","index","collections","user_home"]) === false
             && strlen(trim((string) $userdata[0]["password_last_change"])) > 0
             && getval("modal", "") == ""
             && trim((string) $userdata[0]["origin"]) === "" // Don't force change if ResourceSpace doesn't manage the user's password
@@ -74,12 +74,15 @@ if (array_key_exists("user", $_COOKIE) || array_key_exists("user", $_GET) || iss
             # Redirect the user to the password change page if their password has expired.
             $last_password_change = time() - strtotime((string) $userdata[0]["password_last_change"]);
             if ($last_password_change > ($password_expiry * 60 * 60 * 24)) {
-                debug("[authenticate.php] Redirecting user to change password...");
-                ?>
-                <script>
-                top.location.href="<?php echo $baseurl_short?>pages/user/user_change_password.php?expired=true";
-                </script>
-                <?php
+                $GLOBALS['password_change_required'] = true;
+                if (!in_array($pagename, ["user_change_password", "index", "collections", "user_home"], true)) {
+                    debug("[authenticate.php] Redirecting user to change password...");
+                    ?>
+                    <script>
+                    top.location.href="<?php echo $baseurl_short?>pages/user/user_change_password.php?expired=true";
+                    </script>
+                    <?php
+                }
             }
         }
 
@@ -183,24 +186,9 @@ if (!$valid && !isset($system_login)) {
 }
 
 # Handle IP address restrictions
-$ip = get_ip();
-if (isset($ip_restrict_group)) {
-    $ip_restrict = $ip_restrict_group;
-    if ($ip_restrict_user != "") {
-        $ip_restrict = $ip_restrict_user;
-    } # User IP restriction overrides the group-wide setting.
-    if ($ip_restrict != "") {
-        $allow = false;
-
-        if (!hook('iprestrict')) {
-            $allow = ip_matches($ip, $ip_restrict);
-        }
-
-        if (!$allow) {
-            header("HTTP/1.0 403 Access Denied");
-            exit("Access denied.");
-        }
-    }
+if (!user_ip_allowed()) {
+    header("HTTP/1.0 403 Access Denied");
+    exit("Access denied.");
 }
 
 #update activity table

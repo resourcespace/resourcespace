@@ -7,7 +7,28 @@ use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures(['userpermissions']);
+    $fixtures = new IntegrationFixtures(['userpermissions', 'upload_share_active', 'edit_access_for_contributor']);
+});
+
+it('confines contributor edits and original replacement to the upload collection', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $owner = $fixtures->user('uploadscope' . $id, 3);
+    $inside = $fixtures->resource(1, 0, $owner);
+    $outside = $fixtures->resource(1, 0, $owner);
+    $collection = $fixtures->collection($owner, 'Upload scope ' . $id);
+    expect(add_resource_to_collection($inside, $collection))->toBeTrue();
+
+    $original_user = (int) $GLOBALS['userref'];
+    $fixtures->onCleanup(static function () use ($original_user): void {
+        setup_user(get_user($original_user));
+    });
+    setup_user(get_user($owner));
+    $GLOBALS['edit_access_for_contributor'] = true;
+    $GLOBALS['upload_share_active'] = $collection;
+    expect(get_edit_access($inside))->toBeTrue()
+        ->and(resource_file_replace_allowed($inside))->toBeTrue()
+        ->and(get_edit_access($outside))->toBeFalse()
+        ->and(resource_file_replace_allowed($outside))->toBeFalse();
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
@@ -33,6 +54,7 @@ it('issues TUS tokens only for upload-enabled collection shares', function () us
     $id = generateRandomTestID(12);
     $owner = $fixtures->user('upload_token_owner_' . $id, 3);
     $resource = $fixtures->resource(1, 0);
+    $outside = $fixtures->resource(1, 0);
     $collection = $fixtures->collection($owner, 'Upload token collection ' . $id);
     expect(add_resource_to_collection($resource, $collection))->toBeTrue();
     $expires = date('Y-m-d', strtotime('+3 days'));
@@ -51,9 +73,49 @@ it('issues TUS tokens only for upload-enabled collection shares', function () us
     $url = '/pages/upload_batch.php?collection_add=' . $collection . '&k=';
     $read_page = $server->request($url . rawurlencode($read_key), headers: $headers);
     expect($read_page['body'])->not->toContain('uppy-auth-token');
+    $read_edit = $server->request(
+        '/pages/edit.php?ref=' . $outside . '&upload_share_active=' . $collection . '&k=' . rawurlencode($read_key),
+        headers: $headers
+    );
+    expect($read_edit['body'])->not->toContain('id="mainform"');
     $upload_page = $server->request($url . rawurlencode($upload_key), headers: $headers);
     expect($upload_page['status'])->toBe(200)
         ->and($upload_page['body'])->toContain('uppy-auth-token');
+
+    $edit_url = '/pages/edit.php?upload_share_active=' . $collection . '&k=' . rawurlencode($upload_key);
+    $inside_edit = $server->request($edit_url . '&ref=' . $resource, headers: $headers);
+    $outside_edit = $server->request($edit_url . '&ref=' . $outside, headers: $headers);
+    expect($inside_edit['body'])->toContain('id="mainform"')
+        ->and($outside_edit['body'])->not->toContain('id="mainform"');
+
+    $forged_headers = array_map(
+        static fn (string $header): string => str_starts_with($header, 'Cookie:')
+            ? $header . '; upload_share_active=' . $outside
+            : $header,
+        $headers
+    );
+    $forged_edit = $server->request($edit_url . '&ref=' . $outside, headers: $forged_headers);
+    expect($forged_edit['body'])->not->toContain('id="mainform"');
+
+    $owned_inside = $fixtures->resource(1, 0, $owner);
+    $owned_outside = $fixtures->resource(1, 0, $owner);
+    expect(add_resource_to_collection($owned_inside, $collection))->toBeTrue();
+    $server->configure(['edit_access_for_contributor' => true]);
+    $contributor_inside = $server->request($edit_url . '&ref=' . $owned_inside, headers: $headers);
+    $contributor_outside = $server->request($edit_url . '&ref=' . $owned_outside, headers: $headers);
+    expect($contributor_inside['body'])->toContain('id="mainform"')
+        ->and($contributor_outside['body'])->not->toContain('id="mainform"');
+
+    $read_only_with_cookie = $server->request(
+        '/pages/edit.php?ref=' . $owned_outside . '&k=' . rawurlencode($read_key),
+        headers: array_map(
+            static fn (string $header): string => str_starts_with($header, 'Cookie:')
+                ? $header . '; upload_share_active=' . $collection
+                : $header,
+            $headers
+        )
+    );
+    expect($read_only_with_cookie['body'])->not->toContain('id="mainform"');
 });
 
 it('checks upload share ownership and purges only expired shares in scope', function () use (&$fixtures): void {

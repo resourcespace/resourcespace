@@ -20,3 +20,5 @@ $lang['plugin-csv_user_import-title'] = 'Імпарт карыстальніка
 $lang['plugin-csv_user_import-desc'] = 'Дазваляе імпартаваць групу карыстальнікаў на аснове папярэдне фарматаванага CSV-файла';
 
 $lang['csv_user_import_repeated_identity'] = 'Радок [line] паўтарае [column] з радка [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Непадтрыманы слупок CSV "[column]".';

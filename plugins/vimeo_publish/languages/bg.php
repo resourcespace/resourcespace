@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = 'Публикуване във Vim
 
 $lang['plugin-vimeo_publish-title'] = 'Публикуване във Vimeo';
 $lang['plugin-vimeo_publish-desc'] = 'Публикувайте ресурси във Vimeo.';
+
+$lang['vimeo_publish_details_not_updated'] = 'Ресурсът е публикуван във Vimeo на [vimeo_url], но Vimeo не запази заглавието и описанието.';

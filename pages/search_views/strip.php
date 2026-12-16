@@ -1,5 +1,11 @@
 <?php
-$thumbnail = get_resource_preview($result[$n], ["pre","thm"], $access, $use_watermark);
+$thumbnail = get_resource_preview(
+    $result[$n],
+    ['pre', 'thm'],
+    $access,
+    $use_watermark,
+    preview_cache: $search_preview_cache
+);
 $strip_width = $thumbnail !== false ? (int) $thumbnail["width"] : 150;
 $strip_height = $thumbnail !== false ? (int) $thumbnail["height"] : 150;
 ?>

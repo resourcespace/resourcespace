@@ -292,7 +292,7 @@ function email_collection_request($ref, $details, $external_email): bool
     # shared collection is a copy.
     # A complicated scenario that is best avoided using 'managed requests'.
     $newcopy = create_collection(-2, $lang["requestcollection"]);
-    copy_collection($ref, $newcopy);
+    copy_collection($ref, $newcopy, false, false);
 
     // Make sure a collection does not include resources that may have been hidden from the user due
     // to archive state, resource type or access changes and that they are not aware they are requesting.
@@ -488,7 +488,7 @@ function managed_collection_request($ref, $details, $ref_is_resource = false)
     } else {
         # Create a copy of the collection to attach to the request so that subsequent collection changes do not affect the request
         $c = create_collection($userref, $lang["request"] . " " . date("ymdHis"), 0, 0, 0, false, array("type" => COLLECTION_TYPE_REQUEST));
-        copy_collection($ref, $c);
+        copy_collection($ref, $c, false, false);
 
         // Make sure a collection does not include resources that may have been hidden from the user due
         // to archive state, resource type or access changes and that they are not aware they are requesting.

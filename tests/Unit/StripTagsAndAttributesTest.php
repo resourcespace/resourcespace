@@ -20,6 +20,18 @@ afterEach(function () use (&$saved_html_url_config, &$strip_libxml_errors): void
     libxml_use_internal_errors($strip_libxml_errors);
 });
 
+it('does not activate disallowed tags after decoding encoded text', function (): void {
+    foreach ([
+        '<p>Allowed text</p>&amp;lt;img src=x onerror=window.rsMarker=1&amp;gt;',
+        '&amp;lt;img src=x onerror=window.rsMarker=1&amp;gt;',
+    ] as $source) {
+        $sanitised = strip_tags_and_attributes($source);
+        $document = new DOMDocument();
+        $document->loadHTML($sanitised, LIBXML_NOERROR | LIBXML_NOWARNING);
+        expect($document->getElementsByTagName('img'))->toHaveCount(0);
+    }
+});
+
 it('keeps permitted HTML and strips disallowed tags and attributes', function (
     array $input,
     string $expected,

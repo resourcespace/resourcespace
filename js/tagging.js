@@ -47,14 +47,14 @@ function TaggingLookup(object,taggingname)
 function TaggingSuggest(object,username)
     {
     var TagHint = document.createElement("a");
-    TagHint.innerHTML=username;
+    TagHint.textContent=username;
     TagHint.className='TaggingHint';
     TagHint.href='#';
     TagHint.onclick=function(evt)
         {
         // Auto complete with this username.
         var atsign=object.value.lastIndexOf('@');
-        object.value=object.value.substring(0,atsign+1) + this.innerHTML.split(' ').join('_') + " ";
+        object.value=object.value.substring(0,atsign+1) + this.textContent.split(' ').join('_') + " ";
         object.focus();
         TaggingStop(object);
         return false;

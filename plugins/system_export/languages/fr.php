@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'Exportation du système';
+$lang['system_export_intro'] = 'Exporter le magasin de fichiers en tant qu’archive TAR et la base de données en tant que vidage SQL séparé.';
+$lang['system_export_filestore'] = 'Magasin de fichiers';
+$lang['system_export_database'] = 'Base de données';
+$lang['system_export_download_all'] = 'Télécharger l’intégralité du magasin de fichiers';
+$lang['system_export_download_sql'] = 'Télécharger le vidage SQL';
+$lang['system_export_folder_downloads'] = 'Télécharger par dossier de premier niveau';
+$lang['system_export_root_files'] = 'Fichiers et liens à la racine du magasin de fichiers';
+$lang['system_export_estimate_sizes'] = 'Estimer la taille du magasin de fichiers';
+$lang['system_export_estimate_starting'] = 'Estimation des tailles du magasin de fichiers. L’analyse du magasin peut prendre un certain temps.';
+$lang['system_export_estimate_progress'] = 'Analyse de [folder]. [count] fichiers comptés jusqu’à présent ([size]).';
+$lang['system_export_size_note'] = 'Les tailles correspondent au contenu total des fichiers avant la surcharge TAR. Leur calcul nécessite une analyse du magasin de fichiers.';
+$lang['system_export_retry_note'] = 'Si un téléchargement est interrompu, réessayez l’archive concernée. Extrayez toutes les archives de dossiers et l’archive racine dans le même répertoire.';
+$lang['system_export_filestore_note'] = 'Le dossier temporaire de premier niveau est exclu. Les liens symboliques sont archivés en tant que liens.';
+$lang['system_export_snapshot_note'] = 'Les téléchargements du magasin de fichiers et de la base de données sont séparés. Suspendez les écritures et les tâches en arrière-plan pour une sauvegarde cohérente.';
+$lang['system_export_tar_unavailable'] = 'L’exportation du magasin de fichiers nécessite l’exécution de processus PHP, GNU tar ou bsdtar, et un magasin de fichiers lisible.';
+$lang['system_export_sql_unavailable'] = 'La pré-vérification de la base de données a échoué. Vérifiez l’exécution des processus PHP, le répertoire des utilitaires MySQL configuré, ainsi que la connexion et les permissions de la base de données.';
+$lang['system_export_failed'] = 'L’exportation du système a échoué. Vérifiez le journal d’activité ainsi que les utilitaires et permissions d’exportation du serveur.';
+$lang['system_export_incomplete'] = 'L’exportation du système a échoué après le démarrage de [filename]. Supprimez ce téléchargement et réessayez l’exportation. Consultez le journal d’activité pour plus de détails.';
+$lang['system_export_failure_notice'] = 'Si une exportation échoue après le début du téléchargement, ResourceSpace vous enverra un message identifiant le fichier incomplet.';
+$lang['system_export_started'] = 'Exportation du système démarrée';
+$lang['plugin-system_export-title'] = 'Exportation du système';
+$lang['plugin-system_export-desc'] = 'Diffuse le magasin de fichiers en TAR et la base de données en SQL sans mise en scène des fichiers.';

@@ -15,7 +15,10 @@ if (!checkperm("c")) {
 
 if (getval("from", "") != "" && enforcePostRequest(false)) {
     # Copy data
-    $to = copy_resource(getval("from", ""), -1, $lang["createdfromteamcentre"]);
+    $from = getval('from', '');
+    $to = is_int_loose($from)
+        ? copy_resource_for_user((int) $from, -1, $lang['createdfromteamcentre'])
+        : false;
     if ($to === false) {
         $error = true;
     } else {

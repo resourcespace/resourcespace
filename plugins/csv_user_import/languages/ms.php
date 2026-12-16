@@ -20,3 +20,5 @@ $lang['plugin-csv_user_import-title'] = 'Import Pengguna CSV';
 $lang['plugin-csv_user_import-desc'] = 'Menyediakan keupayaan untuk mengimport sekumpulan pengguna berdasarkan fail CSV yang telah diformatkan';
 
 $lang['csv_user_import_repeated_identity'] = 'Baris [line] mengulangi [column] dari baris [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Lajur CSV "[column]" tidak disokong.';

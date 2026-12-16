@@ -58,3 +58,5 @@ $lang["page-title_offline_archive_view_pending"] = 'Nézd meg a függőben lév�
 
 $lang['plugin-offline_archive-title'] = 'Offline archívum';
 $lang['plugin-offline_archive-desc'] = 'Lehetővé teszi az archivált fájlok áthelyezését offline helyre.';
+
+$lang['offline_archive_invalid_name'] = 'Használjon betűket, számokat, alulvonásokat vagy kötőjeleket az archívum előtagjaként (legfeljebb 42 karakter).';

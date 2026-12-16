@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = '시스템 내보내기';
+$lang['system_export_intro'] = '파일 저장소를 TAR 아카이브로, 데이터베이스를 별도의 SQL 덤프로 내보냅니다.';
+$lang['system_export_filestore'] = '파일 저장소';
+$lang['system_export_database'] = '데이터베이스';
+$lang['system_export_download_all'] = '전체 파일 저장소 다운로드';
+$lang['system_export_download_sql'] = 'SQL 덤프 다운로드';
+$lang['system_export_folder_downloads'] = '최상위 폴더별 다운로드';
+$lang['system_export_root_files'] = '파일 저장소 루트의 파일 및 링크';
+$lang['system_export_estimate_sizes'] = '파일 저장소 크기 추정';
+$lang['system_export_estimate_starting'] = '파일 저장소 크기 추정 중입니다. 파일 저장소 스캔에는 시간이 걸릴 수 있습니다.';
+$lang['system_export_estimate_progress'] = '[folder] 스캔 중입니다. 지금까지 [count]개의 파일([size])을 계산했습니다.';
+$lang['system_export_size_note'] = '크기는 TAR 오버헤드 이전의 총 파일 내용입니다. 계산하려면 파일 저장소를 스캔합니다.';
+$lang['system_export_retry_note'] = '다운로드가 중단된 경우, 영향을 받은 아카이브를 다시 시도하십시오. 모든 폴더 아카이브와 루트 파일 아카이브를 동일한 디렉터리에 추출하십시오.';
+$lang['system_export_filestore_note'] = '최상위 tmp 폴더는 제외됩니다. 심볼릭 링크는 링크로 아카이브됩니다.';
+$lang['system_export_snapshot_note'] = '파일 저장소와 데이터베이스 다운로드는 별개입니다. 일관된 백업을 위해 쓰기 및 백그라운드 작업을 일시 중지하십시오.';
+$lang['system_export_tar_unavailable'] = '파일 저장소 내보내기는 PHP 프로세스 실행, GNU tar 또는 bsdtar, 읽기 가능한 파일 저장소가 필요합니다.';
+$lang['system_export_sql_unavailable'] = '데이터베이스 사전 점검에 실패했습니다. PHP 프로세스 실행, 구성된 MySQL 유틸리티 디렉터리, 데이터베이스 연결 및 덤프 권한을 확인하십시오.';
+$lang['system_export_failed'] = '시스템 내보내기에 실패했습니다. 활동 로그와 서버의 내보내기 유틸리티 및 권한을 확인하십시오.';
+$lang['system_export_incomplete'] = '[filename] 시작 후 시스템 내보내기에 실패했습니다. 이 다운로드를 폐기하고 내보내기를 다시 시도하십시오. 자세한 내용은 활동 로그를 확인하십시오.';
+$lang['system_export_failure_notice'] = '다운로드 시작 후 내보내기에 실패하면 ResourceSpace가 불완전한 파일을 식별하는 메시지를 보냅니다.';
+$lang['system_export_started'] = '시스템 내보내기 시작됨';
+$lang['plugin-system_export-title'] = '시스템 내보내기';
+$lang['plugin-system_export-desc'] = '파일을 스테이징하지 않고 파일 저장소를 TAR로, 데이터베이스를 SQL로 스트리밍합니다.';

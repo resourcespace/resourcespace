@@ -458,6 +458,7 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
 
     // Cache files always contain complete rows so callers can share the same query.
     $flat = $column !== null && !$cache_write;
+    $stream = $flat && $fetchrows === -1;
 
     if (!isset($debug_log_override)) {
         $original_con_mode = db_get_connection_mode();
@@ -569,8 +570,11 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
         if ($error == "") {
             // Results section
 
-            // Buffering of result set
-            $prepared_statement_cache[$statement_cache_key]->store_result();
+            // A flat read consumes the entire result before another query can run.
+            // Avoid holding a second copy of all the rows in the driver.
+            if (!$stream) {
+                $prepared_statement_cache[$statement_cache_key]->store_result();
+            }
 
             // Fetch result set
             $metadata = $prepared_statement_cache[$statement_cache_key]->result_metadata();
@@ -592,6 +596,9 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
                     $count++;
                     $result[] = $flat ? $args[$column] : array_map('copy_value', $args);
                 }
+                if ($stream) {
+                    $error = mysqli_stmt_error($prepared_statement_cache[$statement_cache_key]);
+                }
                 $prepared_statement_cache[$statement_cache_key]->free_result();
             }
         }
@@ -600,7 +607,8 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
         $GLOBALS["use_error_exception"] = true;
         try {
             // No parameters, this cannot be executed as a prepared statement. Execute in the standard way.
-            $result = $result_set = mysqli_query($db_connection, $sql);
+            $mode = $stream ? MYSQLI_USE_RESULT : MYSQLI_STORE_RESULT;
+            $result = $result_set = mysqli_query($db_connection, $sql, $mode);
         } catch (Throwable $e) {
             $error = $e->getMessage();
         }
@@ -612,6 +620,9 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
             while (($fetchrows == -1 || $return_row_count < $fetchrows) && $result_row = mysqli_fetch_assoc($result_set)) {
                 $return_row_count++;
                 $result[] = $flat ? $result_row[$column] : $result_row;
+            }
+            if ($stream) {
+                $error = mysqli_error($db_connection);
             }
             mysqli_free_result($result_set);
         }
@@ -1221,10 +1232,31 @@ function sql_limit($offset, $rows)
  */
 function sql_limit_with_total_count(PreparedStatementQuery $query, int $rows, int $offset, bool $cachecount = false, ?PreparedStatementQuery $countquery = null)
 {
-    global $cache_search_count;
     $limit = sql_limit($offset, $rows);
     // Count-only callers have no page to fetch.
     $data = $rows === 0 ? [] : ps_query("{$query->sql} {$limit}", $query->parameters);
+    return sql_page_with_total_count($data, $rows, $offset, $cachecount, $countquery ?? $query);
+}
+
+/**
+ * Complete a fetched page, including queries where LIMIT belongs inside a derived table.
+ *
+ * @param array $data Fetched rows in display order.
+ * @param int $rows Requested page size, or -1 for all rows.
+ * @param int $offset Offset into the unpaged results.
+ * @param bool $cachecount Whether the search count may be cached.
+ * @param PreparedStatementQuery $total_query Unpaged query with one row per match.
+ * @return array{total: int, data: array} Page and total number of matching rows.
+ */
+function sql_page_with_total_count(
+    array $data,
+    int $rows,
+    int $offset,
+    bool $cachecount,
+    PreparedStatementQuery $total_query
+): array {
+    global $cache_search_count;
+
     $datacount = count($data);
     // An unbounded result or a nonempty final page already establishes the exact total.
     // An empty page beyond offset zero does not establish where the result set ended.
@@ -1235,8 +1267,12 @@ function sql_limit_with_total_count(PreparedStatementQuery $query, int $rows, in
         return ['total' => $offset + $datacount, 'data' => $data];
     }
 
-    $total_query = is_a($countquery, "PreparedStatementQuery") ? $countquery : $query;
-    $total = (int) ps_value("SELECT COUNT(*) AS `value` FROM ({$total_query->sql}) AS count_select", $total_query->parameters, 0, ($cachecount && $cache_search_count) ? "schema" : "");
+    $total = (int) ps_value(
+        "SELECT COUNT(*) AS `value` FROM ({$total_query->sql}) AS count_select",
+        $total_query->parameters,
+        0,
+        ($cachecount && $cache_search_count) ? 'schema' : ''
+    );
 
     // Check if cached total will cause errors
     if ($datacount ==  0 && $rows > 0) {
@@ -1351,6 +1387,65 @@ function sql_reorder_records(string $table, array $refs)
         );
         ps_query($sql, array_merge($cases_params, ps_param_fill($refs, 'i')));
     }
+}
+
+/**
+ * Remove database generated columns from rows before exporting INSERT statements.
+ *
+ * @param string $table Database table name.
+ * @param array $rows Rows returned by SELECT *.
+ * @return array Rows containing only insertable columns.
+ */
+function db_rows_without_generated_columns(string $table, array $rows): array
+{
+    if ($rows === []) {
+        return $rows;
+    }
+    $generated_columns = ps_array(
+        "SELECT COLUMN_NAME AS value FROM INFORMATION_SCHEMA.COLUMNS"
+        . " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?"
+        . " AND GENERATION_EXPRESSION IS NOT NULL AND GENERATION_EXPRESSION <> ''",
+        ['s', $table]
+    );
+    foreach ($rows as &$row) {
+        foreach ($generated_columns as $column) {
+            unset($row[$column]);
+        }
+    }
+    unset($row);
+    return $rows;
+}
+
+/**
+ * Describe a table for dbstruct, preserving generated column expressions.
+ *
+ * @param string $table Database table name.
+ * @return array Table columns in DESCRIBE format.
+ */
+function dbstruct_table_columns(string $table): array
+{
+    if (!preg_match('/^[a-zA-Z0-9_]+$/', $table)) {
+        return [];
+    }
+
+    $describe = ps_query("DESCRIBE `$table`");
+    $generated = ps_query(
+        'SELECT COLUMN_NAME, GENERATION_EXPRESSION, EXTRA FROM INFORMATION_SCHEMA.COLUMNS'
+        . " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?"
+        . " AND GENERATION_EXPRESSION IS NOT NULL AND GENERATION_EXPRESSION <> ''",
+        ['s', $table]
+    );
+    $generated = array_column($generated, null, 'COLUMN_NAME');
+    foreach ($describe as &$column) {
+        if (!isset($generated[$column['Field']])) {
+            continue;
+        }
+        $definition = $generated[$column['Field']];
+        $storage = stripos($definition['EXTRA'], 'STORED') !== false ? 'STORED' : 'VIRTUAL';
+        $column['Type'] .= ' GENERATED ALWAYS AS (' . $definition['GENERATION_EXPRESSION'] . ') ' . $storage;
+    }
+    unset($column);
+    return $describe;
 }
 
 /**

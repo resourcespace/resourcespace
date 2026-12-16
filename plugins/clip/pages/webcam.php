@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['image'])) {
     curl_setopt($ch, CURLOPT_URL, $clip_vector_url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Expect:']);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, clip_service_headers());
     curl_setopt($ch, CURLOPT_POSTFIELDS, [
         'image' => new CURLFile($_FILES['image']['tmp_name'], $_FILES['image']['type'], $_FILES['image']['name'])
     ]);
@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['image'])) {
     curl_setopt($ch, CURLOPT_URL, $clip_tag_url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Expect:']);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, clip_service_headers());
     curl_setopt($ch, CURLOPT_POSTFIELDS, [
         'db' => $mysql_db,
         'vector' => json_encode($vector),
@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['image'])) {
     curl_setopt($ch, CURLOPT_URL, $clip_tag_url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Expect:']);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, clip_service_headers());
     curl_setopt($ch, CURLOPT_POSTFIELDS, [
         'db' => $mysql_db,
         'vector' => json_encode($vector),

@@ -2178,7 +2178,6 @@ $lang['userpreference_high_contrast_mode'] = 'Magas kontraszt mód';
 $lang['systemconfig'] = 'Konfiguráció';
 $lang['systemconfig_customfont_label'] = 'Egyedi betűtípus fájl';
 $lang['systemconfig_invalid_extension'] = 'A fájltípus nem érvényes ehhez a kiválasztáshoz. Kérjük, válasszon a következőkből: [extensions]';
-$lang['systemconfig_linkedheaderimgsrc_label'] = 'Alkalmazás logó';
 $lang['systemconfig_header_favicon_label'] = 'Alkalmazás favicon';
 $lang['watermark_header'] = 'Vízjel';
 $lang['watermark_label'] = 'Vízjel kép - Előnézetek újragenerálása a vízjel megváltoztatása után a meglévő erőforrások frissítéséhez. A fájl eltávolítása letiltja a vízjelezést.';
@@ -2831,7 +2830,6 @@ $lang['error-processlock-aborting'] = 'A folyamat már fut. Kilépés';
 $lang['action-title_remove_user_group_logo_dark'] = 'Jelöld be a felhasználói csoport logójának eltávolításához - Sötét';
 $lang['fieldtitle-group_logo_dark'] = 'Csoportspecifikus logó - Sötét';
 $lang['fieldtitle-group_logo_dark_replace'] = 'Csoport-specifikus logó cseréje - Sötét';
-$lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Alkalmazás logó - Sötét';
 $lang['user_pref_appearance'] = 'Megjelenés';
 $lang['user_pref_appearance_light'] = 'Világos';
 $lang['user_pref_appearance_dark'] = 'Sötét';
@@ -3943,3 +3941,11 @@ $lang['collection-bar-load-error'] = 'Nem sikerült betölteni a gyűjteménysá
 $lang['systemconfig_case_insensitive_username'] = 'A felhasználóneveket kis- és nagybetűtől függetlenül kezelje bejelentkezéskor';
 $lang['systemconfig_login_autocomplete'] = 'Engedélyezze az automatikus kitöltést a bejelentkezési űrlapon';
 $lang['systemconfig_login_autocomplete_help'] = 'A böngészők és jelszókezelők figyelmen kívül hagyhatják ezt a beállítást.';
+
+$lang['navy'] = 'Tengerészkék';
+$lang['maintenance_cli_only'] = 'Ez a karbantartási művelet csak parancssorból érhető el.';
+
+$lang['search_tab_key'] = 'Lap';
+$lang['systemconfig_linkedheaderimgsrc_label'] = 'Alkalmazás logó - világos mód';
+$lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Alkalmazás logó - sötét mód';
+$lang['orange'] = 'Narancs';

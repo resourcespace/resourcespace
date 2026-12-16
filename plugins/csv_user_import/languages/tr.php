@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = '[İleri] Önceden biçimlendirilmiş bir
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Kullanıcı İçe Aktarma';
 
 $lang['csv_user_import_repeated_identity'] = 'Satır [line], satır [first] içindeki [column] değerini tekrar ediyor.';
+
+$lang['csv_user_import_unsupported_column'] = 'Desteklenmeyen CSV sütunu "[column]".';

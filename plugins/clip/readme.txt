@@ -43,7 +43,14 @@ pip install faiss-cpu
 Start the CLIP service:
 
 cd /path/to/resourcespace/plugins/clip/scripts
+export CLIP_DB_NAME=resourcespace_database_name
+export CLIP_SERVICE_TOKEN="$(openssl rand -hex 32)"
 python clip_service.py --dbuser [mysql_user] --dbpass [mysql_password]
+
+Set the same CLIP_SERVICE_TOKEN in the PHP web server and background worker
+environment. Set CLIP_DB_NAME to the database configured for ResourceSpace.
+The service listens on 127.0.0.1 by default. Keep it private if using --host
+to listen on another interface.
 You should see:
 
 🔌 Loading CLIP model...

@@ -57,3 +57,23 @@ it('selects a suggested comment recipient and delivers the linked resource notif
         expect($matching)->toHaveCount($expected);
     }
 });
+
+it('shows a stored username as text in comment mention suggestions', function () use (&$fixtures): void {
+    $prefix = 'mh' . strtr(generateRandomTestID(6), '0123456789', 'klmnopqrst');
+    $username = $prefix . 'w<svg id=rsHint onload=window.rsHint=1>';
+    $recipient = $fixtures->user($username);
+    expect(save_user($recipient, ['fullname' => $prefix . ' writer', 'approved' => 1]))->toBeTrue();
+    $resource = $fixtures->resource(1, 0);
+
+    $login = visit($this->browserUrl('/login.php'));
+    $browser = new BrowserPage($this->loginAsAdmin($login));
+    $input = '#comment_form_body';
+    $browser->openAndWaitFor($this->browserUrl('/pages/view.php?ref=' . $resource), $input);
+    $browser->fill($input, 'Please review @' . $prefix);
+    $browser->getPage()->page()->locator($input)->press('w');
+    $hint = $browser->getPage()->page()->locator('#comment_form a.TaggingHint');
+    $hint->waitFor(['state' => 'visible']);
+    $browser->getPage()->assertScript("document.querySelectorAll('#rsHint').length", 0)
+        ->assertScript('window.rsHint === undefined', true);
+    expect($hint->textContent())->toBe($username);
+});

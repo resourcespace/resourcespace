@@ -50,7 +50,9 @@ include "../../../include/header.php";
                     $consents = consentmanager_get_all_consents();
                 }
                 foreach ($consents as $consent) { ?>
-                    <option value="<?php echo $consent["ref"]; ?>"><?php echo $consent["ref"]; ?> - <?php echo $consent["name"]; ?></option>
+                    <option value="<?php echo (int) $consent["ref"]; ?>">
+                        <?php echo (int) $consent["ref"]; ?> - <?php echo escape($consent["name"]); ?>
+                    </option>
                 <?php } ?>
             </select>
             <div class="clearerleft"></div>

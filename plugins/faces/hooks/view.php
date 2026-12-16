@@ -39,20 +39,14 @@ function HookFacesViewCustompanels()
         return false;
     } // No face vectors yet.
 
-    $face_path = get_resource_path($ref, true, "scr", false, "jpg");
-    $face_url  = get_resource_path($ref, false, "scr", false, "jpg");
-    if (!file_exists($face_path)) {
-        $face_path = get_resource_path($ref, true, "", false, "jpg");
-        $face_url  = get_resource_path($ref, false, "", false, "jpg");
-    }
-    if (!file_exists($face_path)) {
-        $face_path = get_resource_path($ref, true, "", false, "jpeg");
-        $face_url  = get_resource_path($ref, false, "", false, "jpeg");
-    }
-    if (!file_exists($face_path)) {
+    $panel_image = faces_panel_image((int) $ref);
+    if ($panel_image === false) {
         // No suitable image exists
         return false;
     }
+    $face_path = $panel_image['path'];
+    $face_url = $panel_image['url'];
+    $can_edit_tag = $edit_access && metadata_field_edit_access($faces_tag_field);
 
     // Get dimensions of the image
     list($image_width, $image_height) = getimagesize($face_path);
@@ -114,11 +108,11 @@ function HookFacesViewCustompanels()
                         ?>
                         <tr>
                             <td>
-                                <div style="<?php echo $style; ?>"></div>
+                                <div style="<?php echo escape($style); ?>"></div>
                             </td>
                             <td><?php echo round($face["det_score"] * 100, 2) ?>%</td>
                             <td>
-                                <?php if (!$edit_access) {
+                                <?php if (!$can_edit_tag) {
                                     $value = "";
                                     foreach ($nodes as $node) {
                                         if ($face["node"] == $node["ref"]) {

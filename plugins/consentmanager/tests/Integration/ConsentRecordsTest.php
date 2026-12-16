@@ -16,7 +16,8 @@ beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'lang', 'userpermissions', 'usergroup', 'get_resource_data_cache', 'querycount',
         'consent_expiry_notification_days', 'consent_attach_upload', 'upload_review_mode',
-        'multiple', 'hook_return_value',
+        'multiple', 'hook_return_value', 'resource', 'locked_fields',
+        'config_show_performance_footer',
     ]);
     register_plugin_language('consentmanager');
     $GLOBALS['consent_expiry_notification_days'] = 30;
@@ -144,6 +145,93 @@ it('saves consent details and attachment bytes and filters by expiry', function 
         ->and(array_column(consentmanager_get_all_consents($name), 'ref'))->toBe([$active]);
 });
 
+it('renders another manager’s consent name and filename as text', function () use (&$fixtures): void {
+    $fixtures->plugin('consentmanager');
+    $id = generateRandomTestID(12);
+    $manager = $fixtures->user('consent_manager_' . $id, $fixtures->group('Consent managers ' . $id, 's,g,f*,cm'));
+    $admin = $fixtures->user('consent_admin_' . $id, 3);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url]);
+    $manager_headers = $server->signInFixtureUser($manager);
+    $base = '/plugins/consentmanager/pages/';
+    $new = $server->request($base . 'edit.php?ref=new', headers: $manager_headers);
+    expect($new['status'])->toBe(200);
+    $fields = LocalTestServer::hiddenFields(
+        $new['body'],
+        '//form[contains(@action,"consentmanager/pages/edit.php")]'
+    );
+    $name = 'Consent </option><b data-injected="name">' . $id;
+    $filename = 'Evidence <img data-injected="file">.pdf';
+    $source = testFixture('Documents/basic.pdf');
+    $saved = $server->request($base . 'edit.php', $fields + [
+        'name' => $name,
+        'date_of_birth' => '1980-02-03',
+        'date_of_consent' => '2020-05-20',
+        'file' => new CURLFile($source, 'application/pdf', $filename),
+    ], $manager_headers);
+    expect($saved['status'])->toBe(302);
+    $ref = (int) ps_value('SELECT ref AS value FROM consent WHERE name = ?', ['s', $name], 0);
+    expect($ref)->toBeGreaterThan(0);
+    $fixtures->onCleanup(static function () use ($ref): void {
+        consentmanager_delete_consent($ref);
+        $path = get_consent_file_path($ref);
+        if (is_file($path)) {
+            unlink($path);
+        }
+    });
+    $stored_filename = consentmanager_get_consent($ref)['file'];
+    expect($stored_filename)->toContain('<img data-injected=');
+
+    $admin_headers = $server->signInFixtureUser($admin);
+    $batch = $server->request($base . 'batch.php', headers: $admin_headers);
+    expect($batch['status'])->toBe(200)
+        ->and($batch['body'])->not->toContain($name)
+        ->and($batch['body'])->toContain(escape($name));
+    $edit = $server->request($base . 'edit.php?ref=' . $ref, headers: $admin_headers);
+    expect($edit['status'])->toBe(200)
+        ->and($edit['body'])->not->toContain($stored_filename)
+        ->and($edit['body'])->toContain(escape($stored_filename));
+});
+
+it('downloads SVG consent evidence as an attachment', function () use (&$fixtures, $create): void {
+    $fixtures->plugin('consentmanager');
+    $name = 'SVG consent ' . generateRandomTestID(12);
+    $ref = $create($fixtures, $name, null);
+    $source = tempnam(sys_get_temp_dir(), 'consent_svg_');
+    expect($source)->toBeString();
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>fixture</text></svg>';
+    expect(file_put_contents($source, $svg))->toBe(strlen($svg));
+    $fixtures->onCleanup(static function () use ($source): void {
+        if (is_file($source)) {
+            unlink($source);
+        }
+    });
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url]);
+    $headers = $server->signInFixtureUser($fixtures->user('consent_svg_' . generateRandomTestID(10), 3));
+    $base = '/plugins/consentmanager/pages/';
+    $page = $server->request($base . 'edit.php?ref=' . $ref, headers: $headers);
+    $fields = LocalTestServer::hiddenFields(
+        $page['body'],
+        '//form[contains(@action,"consentmanager/pages/edit.php")]'
+    );
+    $uploaded = $server->request($base . 'edit.php', $fields + [
+        'name' => $name,
+        'file' => new CURLFile($source, 'image/svg+xml', 'consent-evidence.svg'),
+    ], $headers);
+    expect($uploaded['status'])->toBe(302)
+        ->and(consentmanager_get_consent($ref)['file'])->toBe('consent-evidence.svg');
+
+    $download = $server->request($base . 'download.php?ref=' . $ref, headers: $headers);
+    expect($download['status'])->toBe(200)
+        ->and($download['headers']['content-type'])->toBe('application/octet-stream')
+        ->and($download['headers']['content-disposition'])->toStartWith('attachment;')
+        ->and($download['headers']['x-content-type-options'] ?? '')->toBe('nosniff')
+        ->and($download['body'])->toBe($svg);
+});
+
 it('links and unlinks consent on collection members and respects edit permissions', function () use (&$fixtures, $create): void {
     $consent = $create($fixtures, 'Consent ' . generateRandomTestID(14), null);
     $collection = $fixtures->collection((int) $GLOBALS['userref'], 'Consent scope ' . generateRandomTestID(14));
@@ -268,6 +356,95 @@ it('keeps consent links and attachments intact on denied requests', function () 
         ->and(consentmanager_get_consent($ref))->toMatchArray(['resources' => [$editable], 'name' => 'Approved']);
 });
 
+it('confines consent API links and writes to records the caller may manage', function () use (
+    &$fixtures,
+    $create
+): void {
+    $fixtures->plugin('consentmanager');
+    $id = generateRandomTestID(10);
+    $victim = $create($fixtures, 'Victim consent ' . $id, null);
+    $protected = $fixtures->resource(1, 2);
+    $own = $fixtures->resource(1, 0);
+    expect(consentmanager_link_consent($victim, $protected))->toBeTrue();
+    $file = get_consent_file_path($victim);
+    expect(file_put_contents($file, 'Original evidence'))->toBe(17);
+    ps_query('UPDATE consent SET file = ? WHERE ref = ?', ['s', 'evidence.pdf', 'i', $victim]);
+
+    $basic_name = 'consentbasic' . $id;
+    $team_name = 'consentteam' . $id;
+    $manager_name = 'consentmanager' . $id;
+    $basic = $fixtures->user($basic_name, $fixtures->group('Consent basic ' . $id, 's,g,e0,f*'));
+    $team = $fixtures->user($team_name, $fixtures->group('Consent team ' . $id, 's,g,e0,f*,t'));
+    $fixtures->user($manager_name, $fixtures->group('Consent global ' . $id, 's,g,f*,cm'));
+    $collection = $fixtures->collection($team, 'Team collection ' . $id);
+    expect(add_resource_to_collection($own, $collection))->toBeTrue();
+    $fixtures->onCleanup(static function () use ($basic_name, $team_name, $manager_name): void {
+        ps_query('DELETE FROM api_log WHERE user IN (?, ?, ?)', [
+            's', $basic_name, 's', $team_name, 's', $manager_name,
+        ]);
+    });
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'enable_remote_apis' => true]);
+    $call = static function (string $user, string $function, array $arguments, ?array $post = null) use ($server): mixed {
+        $query = http_build_query(['user' => $user, 'function' => $function] + $arguments);
+        $sign = hash('sha256', get_api_key($user) . $query);
+        $response = $post === null
+            ? $server->request('/api/index.php?' . $query . '&sign=' . $sign)
+            : $server->request('/api/index.php', [
+                'user' => $user, 'sign' => $sign, 'query' => $query . '&sign=' . $sign,
+            ] + $post);
+        expect($response['status'])->toBe(200);
+        return json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+    };
+
+    expect($call($basic_name, 'consentmanager_link_consent', [
+        'consent' => $victim, 'resource' => $own,
+    ]))->toBeFalse();
+    expect($call($basic_name, 'consentmanager_get_consents', ['ref' => $own]))->toBe([]);
+    $basic_headers = $server->signInFixtureUser($basic);
+    expect($server->request(
+        '/plugins/consentmanager/pages/download.php?ref=' . $victim . '&resource=' . $own,
+        headers: $basic_headers
+    )['status'])->toBe(403);
+
+    $update = [
+        'consent' => $victim, 'name' => 'Changed by another team', 'email' => 'changed@example.invalid',
+        'telephone' => '', 'consent_usage' => 'Changed',
+    ];
+    expect($call($team_name, 'consentmanager_update_consent', $update))->toBeFalse()
+        ->and($call($team_name, 'consentmanager_save_file', [
+            'consent' => $victim, 'filename' => 'changed.pdf',
+        ], ['filedata' => 'Changed evidence']))->toBeFalse()
+        ->and($call($team_name, 'consentmanager_link_consent', [
+            'consent' => $victim, 'resource' => $own,
+        ]))->toBeFalse()
+        ->and($call($team_name, 'consentmanager_batch_link_unlink', [
+            'consent' => $victim, 'collection' => $collection, 'unlink' => 0,
+        ]))->toBeFalse();
+    expect(consentmanager_get_consent($victim))->toMatchArray([
+        'name' => 'Victim consent ' . $id, 'file' => 'evidence.pdf', 'resources' => [$protected],
+    ])->and(file_get_contents($file))->toBe('Original evidence');
+
+    setup_user(get_user($team));
+    $local = $create($fixtures, 'Team consent ' . $id, null);
+    expect($call($team_name, 'consentmanager_link_consent', [
+        'consent' => $local, 'resource' => $own,
+    ]))->toBeTrue();
+    $update['consent'] = $local;
+    expect($call($team_name, 'consentmanager_update_consent', $update))->toBeTrue()
+        ->and($call($team_name, 'consentmanager_save_file', [
+            'consent' => $local, 'filename' => 'team.pdf',
+        ], ['filedata' => 'Team evidence']))->toBeTrue();
+    expect(consentmanager_get_consent($local))->toMatchArray([
+        'name' => 'Changed by another team', 'file' => 'team.pdf', 'resources' => [$own],
+    ]);
+    expect($call($manager_name, 'consentmanager_update_consent', array_replace(
+        $update,
+        ['consent' => $victim]
+    )))->toBeTrue();
+});
+
 it('shows consent actions only when the editor permits them', function () use (&$fixtures, $create): void {
     $fixtures->plugin('consentmanager');
     $ref = $fixtures->resource(1, 0);
@@ -319,4 +496,142 @@ it('checks shared consent associations with a bounded number of resource queries
         $second => true,
     ]);
     expect($GLOBALS['querycount'])->toBeLessThan(12);
+});
+
+it('offers only consent records the upload reviewer may link', function () use (&$fixtures, $create): void {
+    require_once dirname(__DIR__, 2) . '/hooks/edit.php';
+    $fixtures->plugin('consentmanager');
+    $id = generateRandomTestID(10);
+    $original_user = (int) $GLOBALS['userref'];
+    $fixtures->onCleanup(static fn () => setup_user(get_user($original_user)));
+    $group = $fixtures->group('Consent upload editor ' . $id, 's,g,e0,f*,t');
+    $editor = $fixtures->user('consentupload' . $id, $group);
+    $target = $fixtures->resource(1, 0, $editor);
+    $restricted = $fixtures->resource(1, 2);
+    $foreign = $create($fixtures, 'Another user unlinked ' . $id, null);
+    $inaccessible = $create($fixtures, 'Inaccessible association ' . $id, null);
+    expect(consentmanager_link_consent($inaccessible, $restricted))->toBeTrue();
+
+    setup_user(get_user($editor));
+    $owned = $create($fixtures, 'Owned unlinked ' . $id, null);
+    expect((int) ps_value('SELECT created_by AS value FROM consent WHERE ref = ?', ['i', $owned], 0))
+        ->toBe($editor);
+    expect(checkperm('t'))->toBeTrue();
+    expect(array_map('intval', array_column(consentmanager_get_all_consents_grouped(), 'ref')))->toContain($owned);
+    expect(array_map('intval', array_column(consentmanager_get_linkable_consents_grouped(), 'ref')))->toContain($owned);
+    $GLOBALS['consent_attach_upload'] = true;
+    $GLOBALS['upload_review_mode'] = true;
+    $GLOBALS['multiple'] = false;
+    $GLOBALS['locked_fields'] = [];
+    $GLOBALS['resource'] = get_resource_data($target) + ['resource_consent' => 0];
+    ob_start();
+    try {
+        HookConsentmanagerEditEndofmetadataaddcustomfield();
+        $html = (string) ob_get_contents();
+    } finally {
+        ob_end_clean();
+    }
+    expect($html)->toContain('value="' . $owned . '"');
+    $document = new DOMDocument();
+    $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+    $options = (new DOMXPath($document))->query('//select[@name="resource_consent"]//option/@value');
+    $available = [];
+    foreach ($options as $option) {
+        $available[] = (int) $option->nodeValue;
+    }
+    expect($available)->toContain($owned)
+        ->not->toContain($foreign, $inaccessible)
+        ->and(consentmanager_link_consent($owned, $target))->toBeTrue()
+        ->and(consentmanager_link_consent($foreign, $target))->toBeFalse()
+        ->and(consentmanager_link_consent($inaccessible, $target))->toBeFalse();
+    expect(array_map('intval', array_column(consentmanager_get_consents($target), 'ref')))->toBe([$owned]);
+});
+
+it('copies locked consent links with linear work and reports denied targets', function () use (
+    &$fixtures,
+    $create
+): void {
+    require_once dirname(__DIR__, 2) . '/hooks/edit.php';
+    $fixtures->plugin('consentmanager');
+    $id = generateRandomTestID(10);
+    $original_user = (int) $GLOBALS['userref'];
+    $fixtures->onCleanup(static fn () => setup_user(get_user($original_user)));
+    $group = $fixtures->group('Consent batch editor ' . $id, 's,g,e0,f*,t');
+    $editor = $fixtures->user('consentbatch' . $id, $group);
+    setup_user(get_user($editor));
+    $GLOBALS['consent_attach_upload'] = true;
+    $GLOBALS['config_show_performance_footer'] = true;
+    $query_counts = [];
+    foreach ([8, 24] as $size) {
+        $source = $fixtures->resource(1, 0, $editor);
+        $consent = $create($fixtures, 'Batch consent ' . $size . $id, null);
+        expect(consentmanager_link_consent($consent, $source))->toBeTrue();
+        $targets = [];
+        for ($index = 0; $index < $size; $index++) {
+            $targets[] = $fixtures->resource(1, 0, $editor);
+        }
+
+        $GLOBALS['querycount'] = 0;
+        $batch = HookConsentmanagerEditCopy_locked_data_extra_batch(
+            $source,
+            ['resource_consent'],
+            $targets
+        );
+        expect($batch['consentmanager'])->toBe(['consent' => $consent, 'authorised' => true]);
+        foreach ($targets as $target) {
+            $resource = get_resource_data($target);
+            expect(HookConsentmanagerEditCopy_locked_data_extra(
+                $resource,
+                ['resource_consent'],
+                $source,
+                true,
+                $batch
+            ))->toBe($resource);
+            expect(HookConsentmanagerEditCopy_locked_data_extra_batch_item(
+                $resource,
+                ['resource_consent'],
+                $batch
+            ))->toBe([]);
+        }
+        $query_counts[$size] = $GLOBALS['querycount'];
+        foreach ($targets as $target) {
+            expect(array_map('intval', array_column(consentmanager_get_consents($target), 'ref')))->toBe([$consent]);
+        }
+    }
+    expect($query_counts[8])->toBeGreaterThan(0)
+        ->and($query_counts[24])->toBeLessThan($query_counts[8] * 4);
+
+    $denied = $fixtures->resource(1, 2);
+    $allowed = $fixtures->resource(1, 0, $editor);
+    $late_denied = $fixtures->resource(1, 0, $editor);
+    $batch = HookConsentmanagerEditCopy_locked_data_extra_batch(
+        $source,
+        ['resource_consent'],
+        [$allowed, $denied, $late_denied]
+    );
+    ps_query('UPDATE resource SET archive = ? WHERE ref = ?', ['i', 2, 'i', $late_denied]);
+    clear_resource_data($late_denied);
+    expect(HookConsentmanagerEditCopy_locked_data_extra_batch_item(
+        get_resource_data($allowed),
+        ['resource_consent'],
+        $batch
+    ))->toBe([]);
+    expect(HookConsentmanagerEditCopy_locked_data_extra_batch_item(
+        get_resource_data($denied),
+        ['resource_consent'],
+        $batch
+    ))->toHaveKey('resource_consent');
+    expect(HookConsentmanagerEditCopy_locked_data_extra_batch_item(
+        get_resource_data($late_denied),
+        ['resource_consent'],
+        $batch
+    ))->toHaveKey('resource_consent');
+    expect(HookConsentmanagerEditCopy_locked_data_extra(
+        get_resource_data($denied),
+        ['resource_consent'],
+        $source,
+        true
+    ))->toBeFalse();
+    expect(consentmanager_get_consent($consent)['resources'])->toContain($allowed)
+        ->not->toContain($denied, $late_denied);
 });

@@ -7,6 +7,37 @@ use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 require_once RESOURCESPACE_BASE_PATH . '/include/dash_functions.php';
 
+it('rejects active markup supplied as a dashboard graph preview path', function (): void {
+    $fixtures = new IntegrationFixtures();
+    try {
+        $server = new LocalTestServer();
+        $fixtures->onCleanup($server->close(...));
+        $server->configure(['baseurl' => $server->url, 'home_dash' => true]);
+        $user = $fixtures->user('graphpreview' . generateRandomTestID(12), 3);
+        $headers = $server->signInFixtureUser($user);
+        $path = '/pages/ajax/dash_tile_preview.php?'
+            . http_build_query([
+                'tltype' => 'conf',
+                'tlstyle' => 'analytics',
+                'data' => '<svg onload="globalThis.rsGraphPreviewProbe=true">',
+            ]);
+
+        $response = $server->request($path, headers: $headers);
+        expect($response['body'])->not->toContain('<svg', 'onload=');
+
+        $valid = '/pages/ajax/dash_tile_preview.php?'
+            . http_build_query([
+                'tltype' => 'conf',
+                'tlstyle' => 'analytics',
+                'data' => 'pages/team/ajax/graph.php?type=summary',
+            ]);
+        $response = $server->request($valid, headers: $headers);
+        expect($response['body'])->toContain('tile-summary');
+    } finally {
+        $fixtures->cleanUp();
+    }
+});
+
 it('creates a tile from its management or analytics link and displays it on the dashboard', function (
     string $source,
     string $match,

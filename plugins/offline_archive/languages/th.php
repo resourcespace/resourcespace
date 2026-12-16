@@ -58,3 +58,5 @@ $lang["page-title_offline_archive_view_pending"] = 'ดูเอกสารท�
 
 $lang['plugin-offline_archive-title'] = 'เก็บถาวรแบบออฟไลน์';
 $lang['plugin-offline_archive-desc'] = 'ช่วยให้ย้ายไฟล์ที่เก็บถาวรไปยังตำแหน่งแบบออฟไลน์ได้';
+
+$lang['offline_archive_invalid_name'] = 'ใช้ตัวอักษร ตัวเลข ขีดล่าง หรือขีดกลางสำหรับคำนำหน้าที่เก็บถาวร (ไม่เกิน 42 ตัวอักษร)';

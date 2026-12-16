@@ -167,53 +167,6 @@ if ($submitdashtile && enforcePostRequest(false)) {
 }
 
 /*
- * For displaying a selector for the different styles of tile.
- * Styles are config controlled.
- */
-function tileStyle(string $tile_type, string|null $existing = null): void
-{
-    global $lang,$tile_styles;
-    ?>
-    <div class="Question">
-        <label for="tltype"><?php echo escape($lang["dashtilestyle"]);?></label> 
-        <table>
-            <tbody>
-                <tr>
-                    <?php
-                    $check = true;
-                    foreach ($tile_styles[$tile_type] as $style) {
-                        ?>
-                        <td width="10" valign="middle">
-                            <input
-                                type="radio" 
-                                class="tlstyle" 
-                                id="tile_style_<?php echo escape($style);?>" 
-                                name="tlstyle" 
-                                value="<?php echo $style;?>" 
-                                <?php
-                                if (isset($existing) && $style == $existing) {
-                                    echo "checked";
-                                } elseif (!isset($existing) && $check) {
-                                    echo "checked";
-                                    $check = false;
-                                }
-                                ?>
-                            />
-                        </td>
-                        <td align="left" valign="middle">
-                            <label class="customFieldLabel" for="tile_style_<?php echo escape($style);?>"><?php echo escape($lang["tile_" . $style]);?></label>
-                        </td>
-                        <?php
-                    } ?>
-                </tr>
-            </tbody>
-        </table>
-        <div class="clearerleft"></div>
-    </div>
-    <?php
-}
-
-/*
  * Tile Form Entry
  */
 $create = getval("create", false);
@@ -428,25 +381,15 @@ $data = $url_parts['data'] ?? '';
         }
 
         if ('' != $tile_type) {
-            ?>
-            <!-- Dash tile size selector -->
-            <div class="Question">
-                <label for="DashTileSize"><?php echo escape($lang['size']); ?></label>
-                <select id="DashTileSize" class="stdwidth" name="tlsize" onchange="updateDashTilePreview();">
-                    <option value=""><?php echo escape($lang['single_width']); ?></option>
-                    <option value="double"<?php echo 'double' === $tlsize ? ' selected' : ''; ?>><?php echo escape($lang['double_width']); ?></option>
-                </select>
-                <div class="clearerleft"></div>
-            </div>
-            <?php
+            render_tile_size((string) $tlsize, true);
         }
 
         if (in_array($tile_type, ['srch', 'fcthm', 'thmsl'])) {
-            if (isset($tile_style)) {
-                tileStyle($tile_type, $tile_style);
-            } else {
-                tileStyle($tile_type);
+            $styles = [];
+            foreach ($tile_styles[$tile_type] as $style) {
+                $styles[$style] = $lang['tile_' . $style];
             }
+            render_tile_style($lang['dashtilestyle'], $styles, $tile_style ?? null);
         }
 
         if ($tile_type == "srch") {

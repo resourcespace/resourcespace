@@ -40,3 +40,5 @@ $lang["plugin-vimeo_publish-title"]='विमियो प्रकाशित
 $lang["plugin-vimeo_publish-desc"]='OAuth 2.0 का उपयोग करके Vimeo पर संसाधन प्रकाशित करें';
 $lang["page-title_vimeo_publish_setup"] = 'Vimeo प्रकाशन प्लगइन सेटअप करें';
 $lang["page-title_vimeo_publish_vimeo_api"] = 'Vimeo पर प्रकाशित करें';
+
+$lang['vimeo_publish_details_not_updated'] = 'संसाधन [vimeo_url] पर Vimeo पर प्रकाशित किया गया है, लेकिन Vimeo ने शीर्षक और विवरण सहेजा नहीं।';

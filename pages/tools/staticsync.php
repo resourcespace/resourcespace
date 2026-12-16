@@ -759,13 +759,20 @@ function ProcessFolder($folder)
                                 $file_size   = filesize_unlimited($altpath . "/" . $altfile);
 
                                 $aref = add_alternative_file($r, $altfile, $description, $altfile, $ext, $file_size);
-                                $path = get_resource_path($r, true, '', true, $ext, -1, 1, false, '', $aref);
+                                $path = get_resource_path(
+                                    $r,
+                                    true,
+                                    extension: $ext,
+                                    alternative: $aref,
+                                    for_write: true
+                                );
                                 $result = copy($altpath . "/" . $altfile, $path); // Copy alternative file instead of rename so that permissions of filestore will be used
                                 if ($result === false) {
                                     # The copy failed.
                                     debug(" - ERROR: Staticsync failed to copy alternative file from: " .  $altpath . "/" . $altfile);
                                     return false;
                                 }
+                                retire_legacy_svg($path, $ext);
                                 $use_error_exception_cache = $GLOBALS["use_error_exception"] ?? false;
                                 $GLOBALS["use_error_exception"] = true;
                                 try {
@@ -834,7 +841,13 @@ function ProcessFolder($folder)
                 echo " - File already imported - $shortpath (resource #$existing, alternative #$alternative). Ingesting.." . PHP_EOL;
 
                 $get_resource_path_fpcache[$existing] = ""; // Forces get_resource_path to ignore the syncdir file_path
-                $destination = get_resource_path($existing, true, "", true, $extension, -1, 1, false, "", $alternative);
+                $destination = get_resource_path(
+                    $existing,
+                    true,
+                    extension: $extension,
+                    alternative: $alternative,
+                    for_write: true
+                );
 
                 $process_file = process_file_upload(
                     new SplFileInfo($fullpath),
@@ -852,6 +865,7 @@ function ProcessFolder($folder)
                     return false;
                 }
 
+                retire_legacy_svg($destination, $extension);
                 $use_error_exception_cache = $GLOBALS["use_error_exception"] ?? false;
                 $GLOBALS["use_error_exception"] = true;
                 try {

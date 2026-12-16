@@ -115,6 +115,24 @@ test('creating a dynamic keyword on Edit shows the saved value on View and Manag
     $reader->assertDontSeeIn('#CentralSpace', $managed);
 });
 
+test('preselected dynamic keywords display literal names on Edit', function () use (&$metadata_fixtures): void {
+    $field = $metadata_fixtures->field('Literal keywords', 0, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST);
+    $resource = $metadata_fixtures->resource(1, 0);
+    $values = ['Arts & Culture', 'Artist\'s "work"', 'Café', '<b>Literal</b>'];
+    $nodes = [];
+    foreach ($values as $value) {
+        $nodes[] = set_node(null, $field, $value, null, count($nodes));
+    }
+    add_resource_nodes($resource, $nodes);
+    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $browser = new BrowserPage($page);
+    $browser->openAndWaitFor($this->browserUrl("/pages/edit.php?ref={$resource}"), "#nodeselected{$nodes[0]}");
+    foreach ($nodes as $index => $node) {
+        $page->assertScript("document.getElementById('nodeselected{$node}').firstChild.textContent", $values[$index]);
+    }
+    $page->assertScript("document.querySelector('#nodeselected{$nodes[3]} b') === null");
+});
+
 test('creating an empty related resource returns to the original resource with the new relationship', function () use (&$metadata_fixtures): void {
     setTestConfiguration('$enable_related_resources = true; $view_panels = false;');
     $original = $metadata_fixtures->resource(1, 0);

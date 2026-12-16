@@ -20,3 +20,5 @@ $lang['plugin-csv_user_import-title'] = 'CSV 使用者匯入';
 $lang['plugin-csv_user_import-desc'] = '提供根據預先格式化的 CSV 檔案批次匯入使用者的功能';
 
 $lang['csv_user_import_repeated_identity'] = '第 [line] 行重複了第 [first] 行的 [column]。';
+
+$lang['csv_user_import_unsupported_column'] = '不支援的 CSV 欄位 "[column]"。';

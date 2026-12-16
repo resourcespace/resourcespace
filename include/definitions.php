@@ -3,7 +3,7 @@
 define('RESOURCESPACE_BASE_PATH', dirname(__DIR__));
 
 // current upgrade level of ResourceSpace (used for migration scripts, will set sysvar using this if not already defined)
-define('SYSTEM_UPGRADE_LEVEL', 37);
+define('SYSTEM_UPGRADE_LEVEL', 38);
 
 // Built-in, configurable features and their default hook execution priorities.
 const CORE_FEATURES = [
@@ -853,6 +853,9 @@ const WORKFLOW_DEFAULT_ICONS = [
 const VIEW_IN_BROWSER_EXTENSIONS = ['pdf', 'mp3'];
 
 
+// Uploaded vector originals must be downloaded as attachments.
+const SVG_EXTENSIONS = ['svg', 'svgz'];
+
 // Array of file extensions and their corresponding MIME types supported for browser inline viewing
 const INLINE_VIEWABLE_TYPES = [
     'pdf' => 'application/pdf',
@@ -862,7 +865,6 @@ const INLINE_VIEWABLE_TYPES = [
     'gif' => 'image/gif',
     'bmp' => 'image/bmp',
     'webp' => 'image/webp',
-    'svg' => 'image/svg+xml',
     'txt' => 'text/plain',
 ];
 

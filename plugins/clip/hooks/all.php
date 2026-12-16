@@ -87,7 +87,7 @@ function HookClipAllAddspecialsearch($search, $select, $sql_join, $sql_filter)
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Connection: keep-alive',
-            'Expect:' // Prevents "100-continue" delay
+            ...clip_service_headers()
         ]);
 
 

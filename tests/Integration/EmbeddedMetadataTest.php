@@ -220,13 +220,13 @@ it('honours upload rotation and removes original EXIF metadata from generated th
     $save_preference($server, $headers, 'autorotation_preference', $rotate);
 
     $upload_session = generateSecureKey(64);
-    $directory = get_temp_dir() . '/tus/upload_' . hash('sha256', $upload_session . $GLOBALS['scramble_key']);
-    expect(mkdir($directory, 0700, true))->toBeTrue();
-    $fixtures->onCleanup(static fn () => rcRmdir($directory));
     $name = 'orientation.jpg';
-    $source = $directory . '/' . get_tus_upload_filename($name, '', 2);
+    $source = $fixtures->tusUploadPath($upload_session, $name, 2);
     expect(imagejpeg(imagecreatetruecolor(96, 64), $source))->toBeTrue();
-    $tags = ['%%IMAGE%%' => new CommandPlaceholderArg($source, is_valid_rs_path(...))];
+    $tags = ['%%IMAGE%%' => new CommandPlaceholderArg(
+        $source,
+        static fn (string $path): bool => is_valid_upload_path($path, [dirname($source)])
+    )];
     run_command("{$tool} -overwrite_original -Orientation#=6 -EXIF:Artist=UploadedFixture %%IMAGE%%", true, $tags);
 
     $upload = $server->request('/pages/upload_batch.php', [

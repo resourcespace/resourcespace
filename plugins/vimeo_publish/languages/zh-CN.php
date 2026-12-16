@@ -40,3 +40,5 @@ $lang["plugin-vimeo_publish-title"]='Vimeo 发布';
 $lang["plugin-vimeo_publish-desc"]='使用 OAuth 2.0 将资源发布到 Vimeo';
 $lang["page-title_vimeo_publish_setup"] = '设置Vimeo发布插件';
 $lang["page-title_vimeo_publish_vimeo_api"] = '发布到Vimeo';
+
+$lang['vimeo_publish_details_not_updated'] = '资源已发布到 Vimeo，地址为 [vimeo_url]，但 Vimeo 未保存标题和描述。';

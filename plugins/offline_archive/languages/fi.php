@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Palauta arkisto';
 $lang["page-title_offline_archive_setup"] = 'Aseta liitännäinen';
 $lang["page-title_offline_archive_view_archives"] = 'Näytä resurssien arkistot';
 $lang["page-title_offline_archive_view_pending"] = 'Näytä odottavat arkistot';
+
+$lang['offline_archive_invalid_name'] = 'Käytä arkiston etuliitteessä kirjaimia, numeroita, alaviivoja tai yhdysmerkkejä (enintään 42 merkkiä).';

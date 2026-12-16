@@ -20,3 +20,5 @@ $lang['plugin-csv_user_import-title'] = 'Импорт на потребител�
 $lang['plugin-csv_user_import-desc'] = 'Позволява импортиране на група потребители въз основа на предварително форматиран CSV файл';
 
 $lang['csv_user_import_repeated_identity'] = 'Ред [line] повтаря [column] от ред [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Неподдържана колона в CSV "[column]".';

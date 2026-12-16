@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'Rendszer exportálás';
+$lang['system_export_intro'] = 'Exportálja a fájltárat TAR archívumként és az adatbázist külön SQL dumpként.';
+$lang['system_export_filestore'] = 'Fájltár';
+$lang['system_export_database'] = 'Adatbázis';
+$lang['system_export_download_all'] = 'Az egész fájltár letöltése';
+$lang['system_export_download_sql'] = 'SQL dump letöltése';
+$lang['system_export_folder_downloads'] = 'Letöltés a legfelső szintű mappa szerint';
+$lang['system_export_root_files'] = 'Fájlok és linkek a fájltár gyökerében';
+$lang['system_export_estimate_sizes'] = 'Fájltár méretének becslése';
+$lang['system_export_estimate_starting'] = 'A fájltár méretének becslése folyamatban. A fájltár átvizsgálása eltarthat egy ideig.';
+$lang['system_export_estimate_progress'] = '[folder] átvizsgálása. Eddig [count] fájl számlálva ([size]).';
+$lang['system_export_size_note'] = 'A méretek a TAR többlet nélkül számított teljes fájltartalom. Ezek kiszámítása a fájltár átvizsgálását igényli.';
+$lang['system_export_retry_note'] = 'Ha egy letöltés megszakad, próbálja újra az érintett archívumot. Csomagolja ki az összes mappa archívumot és a gyökér fájl archívumot ugyanabba a könyvtárba.';
+$lang['system_export_filestore_note'] = 'A legfelső szintű tmp mappa ki van zárva. A szimbolikus linkek linkként kerülnek archiválásra.';
+$lang['system_export_snapshot_note'] = 'A fájltár és az adatbázis letöltése külön történik. A konzisztens mentés érdekében szüneteltesse az írásokat és a háttérfeladatokat.';
+$lang['system_export_tar_unavailable'] = 'A fájltár exportálásához PHP folyamat futtatás, GNU tar vagy bsdtar, valamint olvasható fájltár szükséges.';
+$lang['system_export_sql_unavailable'] = 'Az adatbázis előellenőrzése sikertelen volt. Ellenőrizze a PHP folyamat futtatást, a konfigurált MySQL segédprogramok könyvtárát, valamint az adatbázis kapcsolatot és dump jogosultságokat.';
+$lang['system_export_failed'] = 'A rendszer exportálása sikertelen volt. Ellenőrizze a tevékenységi naplót és a szerver exportálási segédprogramjait és jogosultságait.';
+$lang['system_export_incomplete'] = 'A rendszer exportálása sikertelen volt a(z) [filename] elindítása után. Dobja el ezt a letöltést és próbálja újra az exportálást. Részletekért ellenőrizze a tevékenységi naplót.';
+$lang['system_export_failure_notice'] = 'Ha az exportálás a letöltés megkezdése után sikertelen, a ResourceSpace üzenetet küld az hiányos fájl azonosításával.';
+$lang['system_export_started'] = 'A rendszer exportálása elindult';
+$lang['plugin-system_export-title'] = 'Rendszer exportálás';
+$lang['plugin-system_export-desc'] = 'A fájltárat TAR-ként, az adatbázist SQL-ként közvetlenül, fájlok előkészítése nélkül továbbítja.';

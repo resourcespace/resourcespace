@@ -20,3 +20,5 @@ $lang['plugin-csv_user_import-title'] = 'هێنانەوەی بەکارهێنەر
 $lang['plugin-csv_user_import-desc'] = 'دەتوانێت بەکارهێنەران بە شێوەی کۆمەڵەیەکی پێش پێکهاتووی فایل CSV هێنابێت';
 
 $lang['csv_user_import_repeated_identity'] = 'هێڵی [line] دووبارەی [column] لە هێڵی یەکەم [first] دەکات.';
+
+$lang['csv_user_import_unsupported_column'] = 'ستونی CSV ـی پشتیوانە نەکراو "[column]".';

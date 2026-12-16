@@ -28,6 +28,7 @@ it('reuses category paths when preparing and rebuilding a search column', functi
     $grandchild = set_node(null, $field, 'Grandchild', $child, 1);
     $other = set_node(null, $field, 'Other', $child, 2);
     $template = -$fixtures->user('search-tree-' . generateRandomTestID(12), 3);
+    setup_user(get_user(-$template));
     expect(get_resource_data($template, false))->toBeArray();
     $fixtures->trackResource($template);
     $resources = [$template, $fixtures->resource(1), $fixtures->resource(1), $fixtures->resource(1)];
@@ -231,6 +232,13 @@ it('saves system configuration through the admin form and applies typed override
         expect($response['status'])->toBe(200);
         return json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR)['success'];
     };
+
+    foreach (['orange', 'navy'] as $theme) {
+        expect($save('colour_theme', $theme))->toBeTrue();
+        $home = $server->request('/pages/home.php', headers: $admin_headers);
+        expect($rendered($home['body'])->evaluate('string(/html/@class)'))->toBe("mode-{$theme}");
+    }
+
     // A child can retain a one-feature exception or explicitly return to the parent default.
     $child_group = $fixtures->group("Child {$suffix}", 's');
     save_usergroup($child_group, ['parent' => $group, 'inherit_flags' => 'preferences']);
@@ -383,6 +391,7 @@ it('saves system configuration through the admin form and applies typed override
     $resource = $fixtures->resource(1);
     expect(update_field($resource, $orientation, 'Search field backfill'))->toBeTrue();
     $template = -$admin;
+    setup_user(get_user($admin));
     expect(get_resource_data($template, false))->toBeArray();
     $fixtures->trackResource($template);
     expect(update_field($template, $orientation, 'Existing upload template'))->toBeTrue();
@@ -549,6 +558,7 @@ it('uploads a site branding asset and renders the configured file', function (st
     $file = match ($extension) {
         'ttf' => RESOURCESPACE_BASE_PATH . '/gfx/fonts/vera.ttf',
         'jpg' => testFixture('Images/image_1.jpg'),
+        'svg' => RESOURCESPACE_BASE_PATH . '/gfx/titles/title-black.svg',
         'png' => $root . '/specimen.png',
     };
     if ($extension === 'png') {
@@ -577,6 +587,7 @@ it('uploads a site branding asset and renders the configured file', function (st
     }
 })->with([
     'application logo' => ['linkedheaderimgsrc', 'jpg'],
+    'SVG application logo' => ['linkedheaderimgsrc', 'svg'],
     'favicon' => ['header_favicon', 'png'],
     'watermark' => ['watermark', 'png'],
     'body font' => ['custom_font', 'ttf'],

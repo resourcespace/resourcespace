@@ -58,3 +58,5 @@ $lang["page-title_offline_archive_view_pending"] = 'Tazama Maktaba Zinazosubiri'
 
 $lang['plugin-offline_archive-title'] = 'Kumbukumbu Isiyo Mtandaoni';
 $lang['plugin-offline_archive-desc'] = 'Inawezesha kuhamisha faili zilizohifadhiwa kwenda mahali pasipo mtandao.';
+
+$lang['offline_archive_invalid_name'] = 'Tumia herufi, nambari, mstari chini au alama ya msalaba kwa kiambishi awali cha archive (hadi herufi 42).';

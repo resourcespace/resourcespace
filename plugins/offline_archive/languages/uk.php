@@ -58,3 +58,5 @@ $lang["page-title_offline_archive_view_pending"] = 'Переглянути оч�
 
 $lang['plugin-offline_archive-title'] = 'Офлайн архів';
 $lang['plugin-offline_archive-desc'] = 'Дозволяє переміщувати архівовані файли в офлайн розташування.';
+
+$lang['offline_archive_invalid_name'] = 'Використовуйте літери, цифри, підкреслення або дефіси для префікса архіву (до 42 символів).';

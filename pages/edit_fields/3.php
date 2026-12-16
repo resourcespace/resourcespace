@@ -6,8 +6,6 @@ Inactive nodes should be shown because this type of field can only hold one valu
 allowed to remove a disabled option for another (active) option.
 */
 
-$active_nodes = array_column(array_filter($field['node_options'], 'node_is_active'), 'ref');
-
 // Selected nodes should be used most of the times.
 // When searching, an array of searched_nodes can be found instead
 // which represent the same thing (ie. already selected values)
@@ -48,7 +46,7 @@ if ((bool) $field['automatic_nodes_ordering']) {
                 && in_array($node['ref'], $selected_nodes) || (isset($user_set_values[$field['ref']])
                 && $node['ref'] == $user_set_values[$field['ref']])
             );
-            $inactive = !in_array($node['ref'], $active_nodes);
+            $inactive = !node_is_active($node);
 
             if (($multiple && $inactive) || (!$selected && $inactive)) {
                 continue;

@@ -54,7 +54,13 @@ if ($resource !== false && is_null($alternative)) {
 }
 // Process a resource alternative upload
 elseif ($resource !== false && !is_null($alternative) && $alternative > 0 && $extension != "") {
-    $alt_path = get_resource_path($job_data["resource"], true, "", true, $extension, -1, 1, false, "", $alternative);
+    $alt_path = get_resource_path(
+        $job_data['resource'],
+        true,
+        extension: $extension,
+        alternative: $alternative,
+        for_write: true
+    );
 
     if (is_null($file_path) && $upload_file_by_url != "") {
         $tmp_file_path = temp_local_download_remote_file(
@@ -76,6 +82,7 @@ elseif ($resource !== false && !is_null($alternative) && $alternative > 0 && $ex
     );
 
     if ($process_file_upload['success']) {
+        retire_legacy_svg($alt_path, $extension);
         chmod($alt_path, 0777);
 
         if (isset($job_data['autorotate']) && $job_data['autorotate']) {

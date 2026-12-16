@@ -54,6 +54,104 @@ it('isolates personal tiles and persists ordering and deletion of shared tiles',
         ->and(can_edit_tile($personal, 0, $a))->toBeTrue();
 });
 
+it('confines tile rendering and deletion to its dashboard audience', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $group = $fixtures->group('Tile audience ' . $id, 's,g');
+    $owner = $fixtures->user('tileowner' . $id, $group);
+    $other = $fixtures->user('tileother' . $id, $group);
+    $admin = $fixtures->user('tileadmin' . $id, 3);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'home_dash' => true, 'managed_home_dash' => false]);
+
+    $url = 'pages/ajax/dash_tile.php?tltype=ftxt&tlstyle=ftxt'
+        . '&extra=</script><svg onload="globalThis.rsTileProbe=true">';
+    $private = create_dash_tile($url, '', 'Private ' . $id, 0, false, 10, false, 'Private text');
+    $fixtures->onCleanup(static fn () => delete_dash_tile($private, true, true));
+    add_user_dash_tile($owner, $private, 10, false);
+
+    $owner_headers = $server->signInFixtureUser($owner);
+    $other_headers = $server->signInFixtureUser($other);
+    $admin_headers = $server->signInFixtureUser($admin);
+    $path = '/pages/ajax/dash_tile.php?tltype=ftxt&tlstyle=ftxt&tile=' . $private;
+    $denied = $server->request($path, headers: $other_headers);
+    expect($denied['status'])->toBe(403)
+        ->and($denied['body'])->not->toContain('Private text');
+
+    foreach ([$owner_headers, $admin_headers] as $headers) {
+        $rendered = $server->request($path, headers: $headers);
+        expect($rendered['body'])->toContain('Private text')
+            ->not->toContain('</script><svg');
+    }
+
+    $token = static fn (int $user): array => [
+        $GLOBALS['CSRF_token_identifier'] => generateCSRFToken(
+            ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user], ''),
+            'deleteDefaultDashTile'
+        ),
+    ];
+    $forbidden_delete = $server->request(
+        '/pages/ajax/dash_tile.php',
+        ['tile' => $private, 'delete' => 'true'] + $token($other),
+        $other_headers
+    );
+    expect($forbidden_delete['status'])->toBe(403)
+        ->and(get_tile($private))->not->toBeFalse();
+
+    $shared = create_dash_tile('pages/ajax/dash_tile.php?tltype=ftxt', '', 'Shared ' . $id, 0, true, 20, false);
+    $fixtures->onCleanup(static fn () => delete_dash_tile($shared, true, true));
+    $forbidden_shared_delete = $server->request(
+        '/pages/ajax/dash_tile.php',
+        ['tile' => $shared, 'delete' => 'true'] + $token($owner),
+        $owner_headers
+    );
+    expect($forbidden_shared_delete['status'])->toBe(403)
+        ->and(get_tile($shared))->not->toBeFalse();
+
+    $protected = create_dash_tile(
+        'pages/ajax/dash_tile.php?tltype=ftxt',
+        '',
+        'Protected ' . $id,
+        0,
+        false,
+        30,
+        false,
+        '',
+        0
+    );
+    $fixtures->onCleanup(static fn () => delete_dash_tile($protected, true, true));
+    add_user_dash_tile($owner, $protected, 30, false);
+    $protected_delete = $server->request(
+        '/pages/ajax/dash_tile.php',
+        ['tile' => $protected, 'delete' => 'true'] + $token($owner),
+        $owner_headers
+    );
+    expect($protected_delete['status'])->toBe(403)
+        ->and(get_tile($protected))->not->toBeFalse()
+        ->and((int) ps_value(
+            'SELECT COUNT(*) AS value FROM user_dash_tile WHERE dash_tile = ? AND user = ?',
+            ['i', $protected, 'i', $owner],
+            0
+        ))->toBe(1);
+
+    $allowed_delete = $server->request(
+        '/pages/ajax/dash_tile.php',
+        ['tile' => $private, 'delete' => 'true'] + $token($owner),
+        $owner_headers
+    );
+    expect($allowed_delete['body'])->toContain('Deleted ' . $private)
+        ->and(get_tile($private))->toBeFalse();
+});
+
+it('canonicalises saved tile URLs while retaining ordinary query values', function (): void {
+    $value = 'Report "v2" </script><svg>';
+    $url = validate_build_url('pages/ajax/dash_tile.php?tltype=ftxt&extra=' . rawurlencode($value));
+    expect($url)->not->toContain('<', '>');
+    parse_str((string) parse_url($url, PHP_URL_QUERY), $params);
+    expect($params['extra'])->toBe($value)
+        ->and(validate_build_url('pages/ajax/dash_tile.php?tltype[]=ftxt'))->toBe('');
+});
+
 it('applies dashboard management permissions to shared and personal tile creation', function () use (&$fixtures): void {
     $suffix = generateRandomTestID(12);
     $server = new LocalTestServer();

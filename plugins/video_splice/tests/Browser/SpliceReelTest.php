@@ -36,3 +36,32 @@ it('reorders the splice reel and submitted video sequence by dragging its thumbn
         $fixtures->cleanUp();
     }
 });
+
+it('treats the supplied share key as JavaScript data', function (): void {
+    ResourceSpaceTestEnvironment::setUpDefaultTestUser();
+    $fixtures = new IntegrationFixtures();
+    try {
+        $fixtures->plugin('video_splice');
+        $user = (int) $GLOBALS['userref'];
+        $previous = (int) get_user($user)['current_collection'];
+        $collection = $fixtures->collection($user, 'Splice key ' . generateRandomTestID(12));
+        $fixtures->onCleanup(static fn () => set_user_collection($user, $previous));
+        set_user_collection($user, $collection);
+
+        for ($i = 0; $i < 2; $i++) {
+            $ref = $fixtures->resource(3, 0, $user, file_extension: 'mp4');
+            expect(add_resource_to_collection($ref, $collection))->toBeTrue();
+        }
+
+        $login = visit($this->browserUrl('/login.php'));
+        $tab = $this->loginAsAdmin($login);
+        $key = 'globalThis.rsSpliceKeyProbe=true';
+        $tab->page()->goto($this->browserUrl(
+            '/plugins/video_splice/pages/splice.php?collection=' . $collection . '&k=' . rawurlencode($key)
+        ));
+        $tab->assertScript('globalThis.rsSpliceKeyProbe === undefined', true);
+        expect($tab->page()->content())->toContain('var k = ' . encode_js_value($key) . ';');
+    } finally {
+        $fixtures->cleanUp();
+    }
+});

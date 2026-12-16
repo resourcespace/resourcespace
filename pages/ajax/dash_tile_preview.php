@@ -10,6 +10,11 @@ include "../../include/boot.php";
 include "../../include/authenticate.php";
 include "../../include/dash_functions.php";
 
+if (!checkPermission_dashcreate()) {
+    http_response_code(403);
+    exit($lang['error-permissiondenied']);
+}
+
 global $userref,$baseurl_short;
 
 $tile_type = getval("tltype", "");

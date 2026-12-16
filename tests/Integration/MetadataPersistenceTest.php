@@ -16,6 +16,36 @@ afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
+it('does not let a web request drop a configured joined metadata column', function () use (&$fixtures): void {
+    $field = $fixtures->field('Protected join ' . generateRandomTestID(12), 1);
+    $resource = $fixtures->resource(1, 0);
+    $GLOBALS['data_joins'] = [$field];
+    check_db_structs();
+    expect(update_field($resource, $field, 'preserve joined data'))->toBeTrue();
+    $column = 'field' . $field;
+    $column_exists = static fn (): int => (int) ps_value(
+        'SELECT COUNT(*) AS value FROM INFORMATION_SCHEMA.COLUMNS '
+            . 'WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+        ['s', 'resource', 's', $column],
+        0
+    );
+    expect($column_exists())->toBe(1);
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url,
+        'session_autologout' => false,
+        'data_joins' => [$field],
+    ]);
+    $headers = $server->signInFixtureUser((int) $GLOBALS['userref']);
+    $response = $server->request('/pages/tools/update_data_joins.php?remove=' . $field, headers: $headers);
+    expect($column_exists())->toBe(1)
+        ->and($response['status'])->toBe(403)
+        ->and(ps_value('SELECT ' . $column . ' AS value FROM resource WHERE ref = ?', ['i', $resource], ''))
+        ->toBe('preserve joined data');
+});
+
 it('stores text, category paths and translated keywords and logs their changes', function () use (&$fixtures): void {
     $title = $fixtures->field('Editable title', 1);
     $tree = $fixtures->field('Editable category tree', 1, FIELD_TYPE_CATEGORY_TREE);
@@ -767,4 +797,29 @@ it('rejects a blank required field on edit and restores an available group defau
             expect(get_data_by_field($ref, $field))->toBe($default);
         }
     }
+});
+
+it('loads selected dynamic keywords and keeps category paths with missing parents', function () use (&$fixtures): void {
+    $field = $fixtures->field('Autocomplete', 0, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST);
+    $tree = $fixtures->field('Paths', 0, FIELD_TYPE_CATEGORY_TREE);
+    $parent = set_node(null, $tree, 'Parent', null, 10);
+    $child = set_node(null, $tree, 'Child', $parent, 20);
+    $root = set_node(null, $tree, 'Root', null, 30);
+    $first = set_node(null, $field, 'First', null, 10);
+    $other = set_node(null, $field, 'Other', null, 20);
+    $last = set_node(null, $field, 'Last', null, 30);
+    $resource = $fixtures->resource(1, 0);
+    add_resource_nodes($resource, [$first, $child, $root]);
+    $selected = [];
+    $fields = array_column(get_resource_field_data($resource, selected_nodes: $selected), null, 'ref');
+    expect($selected)->toBe(get_resource_nodes($resource))
+        ->and($fields[$tree]['nodes_values'])
+        ->toBe(array_column(get_cattree_nodes_ordered($tree, $resource), 'name', 'ref'));
+    $options = $fields[$field];
+    node_field_options_override($options, selected_nodes: array_merge([$last], $selected));
+    expect(array_keys($options['node_options']))->toBe([$first, $last]);
+    node_field_options_override($options, selected_nodes: []);
+    expect($options['node_options'])->toBeEmpty();
+    node_field_options_override($options);
+    expect(array_keys($options['node_options']))->toBe([$first, $other, $last]);
 });

@@ -278,7 +278,9 @@ var video_tracks_offline = <?php echo $offline ? 'true' : 'false'; ?>;
                 {
                 if(in_array(mb_strtolower($subtitle_alt["file_extension"]),$video_tracks_subtitle_extensions))
                     {
-                    echo "<option value='" . $subtitle_alt["ref"] . "' >" . escape(trim($subtitle_alt["description"])) . " (" . $subtitle_alt["name"] . ")</option>";
+                    echo "<option value='" . (int) $subtitle_alt["ref"] . "' >"
+                        . escape(trim($subtitle_alt["description"])) . " ("
+                        . escape($subtitle_alt["name"]) . ")</option>";
                     }     
                 }
             ?>
@@ -300,7 +302,9 @@ var video_tracks_offline = <?php echo $offline ? 'true' : 'false'; ?>;
                 {
                 if(in_array(mb_strtolower($audio_alt["file_extension"]),$video_tracks_audio_extensions))
                     {
-                    echo "<option value='" . $audio_alt["ref"] . "' >" . escape(trim($audio_alt["description"])) . " (" . $audio_alt["name"] . ")</option>";
+                    echo "<option value='" . (int) $audio_alt["ref"] . "' >"
+                        . escape(trim($audio_alt["description"])) . " ("
+                        . escape($audio_alt["name"]) . ")</option>";
                     }     
                 }
             ?>

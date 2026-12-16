@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Herstel Archief';
 $lang["page-title_offline_archive_setup"] = 'Instellen Plugin';
 $lang["page-title_offline_archive_view_archives"] = 'Bekijk Resource Archieven';
 $lang["page-title_offline_archive_view_pending"] = 'Bekijk In afwachting zijnde Archieven';
+
+$lang['offline_archive_invalid_name'] = 'Gebruik letters, cijfers, underscores of koppeltekens voor het archiefvoorvoegsel (maximaal 42 tekens).';

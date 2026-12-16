@@ -56,3 +56,5 @@ $lang['page-title_offline_archive_pending_restore'] = 'බලාපොරොත�
 $lang['page-title_offline_archive_restore_request'] = 'සම්පත් ප්‍රතිස්ථාපන ඉල්ලීම';
 $lang['page-title_offline_archive_restore'] = 'ආර්ක්යිව් ප්‍රතිස්ථාපනය';
 $lang['page-title_offline_archive_setup'] = 'අෆ්ලයින් ආර්ක්යිව් ප්ලගිනය සැකසීම';
+
+$lang['offline_archive_invalid_name'] = 'සංග්‍රහ පෙරනිමි නාමය සඳහා අකුරු, අංක, අඩි රේඛා හෝ හයිෆන් භාවිතා කරන්න (අක්ෂර 42 දක්වා).';

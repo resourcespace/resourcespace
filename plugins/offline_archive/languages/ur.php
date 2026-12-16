@@ -58,3 +58,5 @@ $lang["page-title_offline_archive_view_pending"] = 'زیر غور آرکائیو
 
 $lang['plugin-offline_archive-title'] = 'آف لائن آرکائیو';
 $lang['plugin-offline_archive-desc'] = 'آرکائیو شدہ فائلوں کو آف لائن مقام پر منتقل کرنے کی سہولت فراہم کرتا ہے۔';
+
+$lang['offline_archive_invalid_name'] = 'آرکائیو پیشوند کے لیے حروف، اعداد، انڈر اسکور یا ہائفن استعمال کریں (زیادہ سے زیادہ 42 حروف)۔';

@@ -64,12 +64,10 @@ it('renders search, resource, edit, upload and administration in the chosen lang
     );
     $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $this->user], '');
     $upload_session = generateSecureKey(64);
-    $dir = get_temp_dir() . '/tus/upload_' . hash('sha256', $upload_session . $GLOBALS['scramble_key']);
-    expect(mkdir($dir, 0700, true))->toBeTrue();
-    $this->fixtures->onCleanup(static fn () => rcRmdir($dir));
     $source = testFixture('Images/image_1.jpg');
     $filename = 'phototheque.jpg';
-    expect(copy($source, $dir . '/' . get_tus_upload_filename($filename, '', 2)))->toBeTrue();
+    $staged = $this->fixtures->tusUploadPath($upload_session, $filename, 2);
+    expect(copy($source, $staged))->toBeTrue();
     $upload = $this->server->request('/pages/upload_batch.php', [
         'ajax' => 'true', 'processupload' => 'true', 'upload_session' => $upload_session, 'file_name' => $filename,
         'key' => 2, 'status' => 0, 'no_exif' => 'yes',

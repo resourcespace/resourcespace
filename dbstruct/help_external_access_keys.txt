@@ -1,6 +1,6 @@
 When externally sharing there will be one row here for each resource shared.
 resource,int(11),
-access_key,char(10),External access key
+access_key,char(32),External access key
 user,int(11),
 usergroup,int(11),
 collection,int(11),

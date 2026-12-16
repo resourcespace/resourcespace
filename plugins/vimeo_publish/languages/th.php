@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = 'เผยแพร่ไปยั
 
 $lang['plugin-vimeo_publish-title'] = 'เผยแพร่ Vimeo';
 $lang['plugin-vimeo_publish-desc'] = 'เผยแพร่ทรัพยากรไปยัง Vimeo.';
+
+$lang['vimeo_publish_details_not_updated'] = 'ทรัพยากรถูกเผยแพร่ไปยัง Vimeo ที่ [vimeo_url] แต่ Vimeo ไม่ได้บันทึกชื่อเรื่องและคำอธิบายไว้';

@@ -13,6 +13,7 @@ $keywords_used = [];
 
 if ($keysearch) {
     $date_parts = [];
+    $fixed_list_indexes = [];
     for ($n = 0; $n < count($keywords); $n++) {
         $canskip = false;
         $search_field_restrict = "";
@@ -252,17 +253,19 @@ if ($keysearch) {
             ) {
                 // Convert legacy fixed list field search to new format for nodes (@@NodeID)
                 // We've searched using a legacy format (ie. fieldShortName:keyword), try and convert it to @@NodeID
-                $field_nodes      = get_nodes($fieldinfo['ref'], null, false, true);
-
-                // Check if multiple nodes have been specified for an OR search
-                $keywords_expanded = explode(';', $keystring);
+                $field_ref = $fieldinfo['ref'];
+                $fixed_list_indexes[$field_ref] ??= index_fixed_list_keywords(get_nodes($field_ref));
+                $index = $fixed_list_indexes[$field_ref];
                 $nodeorcount = count($node_bucket);
-                foreach ($keywords_expanded as $keyword_expanded) {
+                foreach (explode(';', $keystring) as $keyword_expanded) {
                     debug("keyword_expanded:  " . $keyword_expanded);
-                    $field_node_index = array_search(mb_strtolower(i18n_get_translated($keyword_expanded)), array_map('i18n_get_translated', array_map('mb_strtolower', array_column($field_nodes, 'name'))));
-                    // Take the ref of the node and add it to the node_bucket as an OR
-                    if (false !== $field_node_index) {
-                        $node_bucket[$nodeorcount][] = $field_nodes[$field_node_index]['ref'];
+                    $label = mb_strtolower(i18n_get_translated($keyword_expanded));
+                    // Preserve loose comparisons such as '01' matching '1' in field order.
+                    $node_ref = is_numeric($label)
+                        ? array_search($label, $index['numeric'])
+                        : ($index['labels'][$label] ?? false);
+                    if ($node_ref !== false) {
+                        $node_bucket[$nodeorcount][] = $node_ref;
                         $quoted_field_match = true; // String has been resolved to a node so even if it is quoted we don't need to process it as a quoted string now
                         $keywordprocessed = true;
                     }

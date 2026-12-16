@@ -68,7 +68,7 @@ function HookLicensemanagerViewCustompanels()
                     $translated_mediums = $translated_mediums . lang_or_i18n_get_translated($medium, "license_usage-") . ", ";
                     }
                 $translated_mediums = substr($translated_mediums, 0, -2); # Remove the last ", "
-                echo $translated_mediums;
+                echo escape($translated_mediums);
                 ?>
             </td>
             <td><?php echo escape($license["description"]); ?></td>

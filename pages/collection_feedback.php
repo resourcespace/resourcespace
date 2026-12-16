@@ -120,13 +120,24 @@ if ($errors != "") {
                                     <td>
                                         <?php
                                         if ($result[$n]["has_image"] == 1) {
-                                            $path = get_resource_path($ref, true, "scr", false, $result[$n]["preview_extension"], -1, 1, $use_watermark, $result[$n]["file_modified"]);
-                                            if (file_exists($path)) {
-                                                # Use 'scr' path
-                                                $path = get_resource_path($ref, false, "scr", false, $result[$n]["preview_extension"], -1, 1, $use_watermark, $result[$n]["file_modified"]);
-                                            } elseif (!file_exists($path)) {
-                                                # Attempt original file if jpeg
-                                                $path = get_resource_path($ref, false, "", false, $result[$n]["preview_extension"], -1, 1, $use_watermark, $result[$n]["file_modified"]);
+                                            $lightbox_url = '';
+                                            foreach (['scr', '', 'pre', 'thm'] as $size) {
+                                                if (!resource_download_allowed($ref, $size, (int) $result[$n]['resource_type'])) {
+                                                    continue;
+                                                }
+                                                $image_path = get_resource_path(
+                                                    $ref, true, $size, false, $result[$n]['preview_extension'],
+                                                    true, 1, $use_watermark, $result[$n]['file_modified']
+                                                );
+                                                if (!is_file($image_path)) {
+                                                    continue;
+                                                }
+                                                $lightbox_url = get_resource_path(
+                                                    $ref, false, $size, false, $result[$n]['preview_extension'],
+                                                    true, 1, $use_watermark, $result[$n]['file_modified'],
+                                                    guarded_url: true
+                                                );
+                                                break;
                                             }
                                             $thumbnail = get_resource_preview(
                                                 $result[$n],
@@ -135,7 +146,9 @@ if ($errors != "") {
                                                 $use_watermark
                                             );
                                             ?>
-                                            <a class="lightbox-feedback" href="<?php echo escape($path)?>" title="<?php echo escape($displaytitle); ?>">
+                                            <?php if ($lightbox_url !== '') { ?>
+                                                <a class="lightbox-feedback" href="<?php echo escape($lightbox_url); ?>" title="<?php echo escape($displaytitle); ?>">
+                                            <?php } ?>
                                                 <?php
                                                 if ($thumbnail !== false) {
                                                     echo render_preview_image($thumbnail['url'], [
@@ -153,7 +166,9 @@ if ($errors != "") {
                                                     );
                                                 }
                                                 ?>
-                                            </a>
+                                            <?php if ($lightbox_url !== '') { ?>
+                                                </a>
+                                            <?php } ?>
                                             <?php
                                         } else {
                                             echo get_nopreview_html((string) $result[$n]["file_extension"], $result[$n]["resource_type"]);

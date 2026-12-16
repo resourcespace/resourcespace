@@ -40,3 +40,5 @@ $lang['plugin-vimeo_publish-title'] = 'Vimeo Publish';
 $lang['plugin-vimeo_publish-desc'] = 'සම්පත් Vimeo වෙත පළ කරන්න.';
 
 $lang['vimeo_publish_legal_warning'] = '\'ඔකේ\' ක්ලික් කිරීමෙන් ඔබට අන්තර්ගතය පිළිබඳ සියලුම හිමිකම් හිමිකරුවෙකු බව හෝ අන්තර්ගතය ජනතා ප්‍රවේශයට ලබා දීමට හිමිකරු විසින් අනුමත කර ඇති බව සහ Vimeo හි සේවා කොන්දේසි https://vimeo.com/terms සමඟ අනෙක් සියල්ල අනුකූල බව සහතික කරයි.';
+
+$lang['vimeo_publish_details_not_updated'] = 'සම්පත [vimeo_url] හි Vimeo වෙත ප්‍රකාශයට පත් කර ඇත, නමුත් Vimeo හි මාතෘකාව සහ විස්තරය සුරක්ෂිත කර නොමැත.';

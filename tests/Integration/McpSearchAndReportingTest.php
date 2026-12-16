@@ -14,6 +14,7 @@ beforeEach(function () use (&$fixtures): void {
         'resource_type_config_override_last', 'resource_type_config_override_snapshot',
         'comments_resource_enable', 'comments_flat_view', 'comments_responses_max_level',
         'open_access_for_contributor', 'edit_access_for_contributor', 'custom_access', 'resource_access_cache',
+        'hook_cache', 'get_resource_data_cache',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
@@ -238,4 +239,74 @@ it('bounds edit checks to the search and visits report candidates once across pa
     expect(array_keys($population))->toBe($permitted)
         ->and(count($calls))->toBe(count($refs))
         ->and(max($calls))->toBe(1);
+});
+
+it('counts editable keyword matches once with an external provider', function () use (&$fixtures): void {
+    require_once RESOURCESPACE_BASE_PATH . '/plugins/typesense_search/include/typesense_search_functions.php';
+
+    $keyword = 'provider' . generateRandomTestID(10);
+    $type = create_resource_type($keyword);
+    $group = $fixtures->group($keyword, 's,g,e0,f*');
+    $user = $fixtures->user($keyword, $group);
+    $field = $fixtures->field($keyword, $type, FIELD_TYPE_CHECK_BOX_LIST, '', true);
+    $node = set_node(null, $field, $keyword, null, 1);
+    $fixtures->onCleanup(static function () use ($type, $group, $node): void {
+        ps_query('DELETE FROM resource_node WHERE node = ?', ['i', $node]);
+        ps_query('DELETE FROM resource_custom_access WHERE usergroup = ?', ['i', $group]);
+        ps_query('DELETE FROM resource WHERE resource_type = ?', ['i', $type]);
+        ps_query('DELETE FROM resource_type WHERE ref = ?', ['i', $type]);
+        clear_query_cache('schema');
+    });
+    $values = implode(',', array_fill(0, 300, '(?, 0, 0, NOW())'));
+    ps_query(
+        "INSERT INTO resource (resource_type, archive, access, creation_date) VALUES {$values}",
+        ps_param_fill(array_fill(0, 300, $type), 'i')
+    );
+    $refs = array_map('intval', ps_array(
+        'SELECT ref AS value FROM resource WHERE resource_type = ? ORDER BY ref',
+        ['i', $type]
+    ));
+    add_resource_nodes_multi($refs, [$node], false);
+    setup_user(get_user($user));
+    $GLOBALS['custom_access'] = true;
+    $GLOBALS['pagename'] = 'search';
+
+    // Supply the ordered matches locally and use Typesense's real hydration without a remote index.
+    $calls = 0;
+    $GLOBALS['hook_cache']['external_search|search'] = [static function (...$args) use ($refs, &$calls): array {
+        $calls++;
+        [5 => $order, 7 => $page, 13 => $refs_only, 19 => $join, 20 => $select] = $args;
+        setup_search_chunks($page, $offset, $limit);
+        return typesense_search_hydrate_refs(
+            array_slice($refs, $offset, $limit),
+            count($refs),
+            $page,
+            $refs_only,
+            $select,
+            $join,
+            $order
+        );
+    }];
+    $args = ['query' => $keyword, 'order_by' => 'resourceid', 'sort' => 'asc'];
+    expect(do_search($keyword, fetchrows: [0, 1])['total'])->toBe(300)->and($calls)->toBe(1);
+    foreach ([0, 250, 251] as $exceptions) {
+        if ($exceptions > 0) {
+            ps_query(
+                'INSERT INTO resource_custom_access (resource, usergroup, access)
+                 SELECT ref, ?, 2 FROM resource WHERE resource_type = ? AND access = 0 AND ref <= ?',
+                ['i', $group, 'i', $type, 'i', $refs[$exceptions - 1]]
+            );
+            ps_query('UPDATE resource SET access = 1 WHERE resource_type = ? AND ref <= ?', [
+                'i', $type, 'i', $refs[$exceptions - 1],
+            ]);
+            $GLOBALS['resource_access_cache'] = [];
+            $GLOBALS['get_resource_data_cache'] = [];
+        }
+        $page = mcp_search($args + ['offset' => 249, 'limit' => 3])['structuredContent'];
+        expect($page['total'])->toBe(300)
+            ->and(array_column($page['resources'], 'ref'))->toBe(array_slice($refs, 249, 3))
+            ->and(mcp_report('get_resource_counts', $args)['structuredContent']['total'])->toBe(300)
+            ->and(mcp_native_search($keyword, '', 'resourceid', 0, 300, 1, 'asc')['data'])->toBeEmpty()
+            ->and($calls)->toBe(1);
+    }
 });

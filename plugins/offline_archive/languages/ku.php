@@ -58,3 +58,5 @@ $lang["page-title_offline_archive_view_pending"] = 'بینینی archiveی پێ�
 
 $lang['plugin-offline_archive-title'] = 'تێپەڕبووکردنی ئۆفڵاین';
 $lang['plugin-offline_archive-desc'] = 'ڕێگە دەدات بۆ گواستنەوەی پەڕگەکانی تێپەڕبوو بۆ شوێنی ئۆفڵاین.';
+
+$lang['offline_archive_invalid_name'] = 'بۆ پێشەکی تێپەڕبوو، تەنها پیت، ژمارە، خەتە زیرەکان یان خەتە هێڵەکان بەکاربهێنە (تا ٤٢ پیت).';

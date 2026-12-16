@@ -2462,8 +2462,6 @@ $lang['systemconfig'] = 'සැකසුම්';
 $lang['systemconfig_customfont_label'] = 'අභිරුචි අක්ෂර රූපලාවණ්‍ය ගොනුව';
 $lang['systemconfig_customheadingfont_label'] = 'අභිරුචි හිස අක්ෂර රූපලාවණ්‍ය ගොනුව';
 $lang['systemconfig_invalid_extension'] = 'මෙම තේරීම සඳහා ගොනු වර්ගය වලංගු නොවේ. කරුණාකර තෝරන්න: [extensions]';
-$lang['systemconfig_linkedheaderimgsrc_label'] = 'යෙදුම් ලාංඡනය';
-$lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'යෙදුම් ලාංඡනය - අඳුරු';
 $lang['systemconfig_header_favicon_label'] = 'යෙදුම් ෆැවිකොන්';
 $lang['watermark_header'] = 'ජල ලකුණ';
 $lang['systemconfig_watermark_open'] = '"w" අවසර ඇති කණ්ඩායම් සඳහා තිර රූප / පෙරදසුනට ජල ලකුණ යෙදවන්න, ප්‍රවේශය "විවෘත" වූ විටත්';
@@ -4012,3 +4010,11 @@ $lang['collection-bar-load-error'] = 'සංග්‍රහ තීරුව ප�
 $lang['systemconfig_case_insensitive_username'] = 'පිවිසුමේදී පරිශීලක නාම අකුරු විශේෂණය නොකිරීම';
 $lang['systemconfig_login_autocomplete'] = 'පිවිසුම් පෝරමයේ ස්වයංපූරණය සලස්වන්න';
 $lang['systemconfig_login_autocomplete_help'] = 'බ්‍රවුසර සහ මුරපද කළමනාකරුවන් මෙම කැමැත්ත නොසලකා හැරිය හැක.';
+
+$lang['search_tab_key'] = 'ටැබ්';
+$lang['systemconfig_linkedheaderimgsrc_label'] = 'යෙදුම් ලාංඡනය - ආලෝකමත් මෝඩය';
+
+$lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'යෙදුම් ලාංඡනය - අඳුරු මෝඩය';
+$lang['orange'] = 'ඔරෙන්ජ්';
+$lang['navy'] = 'නේවි';
+$lang['maintenance_cli_only'] = 'මෙම නඩත්තු මෙහෙයුම විධාන පේළියෙන් පමණක් ලබා ගත හැක.';

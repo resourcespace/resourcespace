@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'පද්ධති අපනයනය';
+$lang['system_export_intro'] = 'ගොනු ගබඩාව TAR ආකෘතියෙන් සහ දත්ත සමුදාය වෙනම SQL ඩම්ප් එකක් ලෙස අපනයනය කරන්න.';
+$lang['system_export_filestore'] = 'ගොනු ගබඩාව';
+$lang['system_export_database'] = 'දත්ත සමුදාය';
+$lang['system_export_download_all'] = 'සම්පූර්ණ ගොනු ගබඩාව බාගත කරන්න';
+$lang['system_export_download_sql'] = 'SQL ඩම්ප් එක බාගත කරන්න';
+$lang['system_export_folder_downloads'] = 'ඉහළ මට්ටමේ ෆෝල්ඩර් අනුව බාගත කරන්න';
+$lang['system_export_root_files'] = 'ගොනු සහ සබැඳි ගොනු ගොනු ගබඩාවේ මුල් මට්ටමේ';
+$lang['system_export_estimate_sizes'] = 'ගොනු ගබඩාවේ ප්‍රමාණ ඇස්තමේන්තු කරන්න';
+$lang['system_export_estimate_starting'] = 'ගොනු ගබඩාවේ ප්‍රමාණ ඇස්තමේන්තු කිරීම ආරම්භ වෙමින් පවතී. ගොනු ගබඩාව පිරික්සීම කාලයක් ගත විය හැක.';
+$lang['system_export_estimate_progress'] = '[folder] පිරික්සමින් පවතී. මේ වන විට ගණන් කළ ගොනු [count] ක් ([size]).';
+$lang['system_export_size_note'] = 'ප්‍රමාණයන් TAR අතිරේකය පෙර ගොනු අන්තර්ගතය මුළුල්ලයි. ඒවා ගණනය කිරීම ගොනු ගබඩාව පිරික්සයි.';
+$lang['system_export_retry_note'] = 'බාගත කිරීමක් අක්‍රීය වුවහොත්, බලපෑ ගොනු සංග්‍රහය නැවත උත්සාහ කරන්න. සියලු ෆෝල්ඩර් සංග්‍රහ සහ මුල් ගොනු සංග්‍රහ එකම නාමාවලියට විස්තර කරන්න.';
+$lang['system_export_filestore_note'] = 'ඉහළ මට්ටමේ tmp ෆෝල්ඩරය අඩංගු නොවේ. සංකේත සබැඳි සබැඳි ලෙස සංග්‍රහ කර ඇත.';
+$lang['system_export_snapshot_note'] = 'ගොනු ගබඩාව සහ දත්ත සමුදා බාගත කිරීම් වෙනම වේ. ස්ථායී බැකප් එකක් සඳහා ලිවීම් සහ පසුබැසීමේ කාර්යයන් නවත්වන්න.';
+$lang['system_export_tar_unavailable'] = 'ගොනු ගබඩාව අපනයනය සඳහා PHP ක්‍රියාවලිය, GNU tar හෝ bsdtar සහ කියවිය හැකි ගොනු ගබඩාව අවශ්‍ය වේ.';
+$lang['system_export_sql_unavailable'] = 'දත්ත සමුදා පෙර පරීක්ෂණය අසාර්ථක විය. PHP ක්‍රියාවලිය, සකස් කළ MySQL උපකරණ නාමාවලිය සහ දත්ත සමුදා සම්බන්ධතාවය සහ ඩම්ප් අවසර පරීක්ෂා කරන්න.';
+$lang['system_export_failed'] = 'පද්ධති අපනයනය අසාර්ථක විය. ක්‍රියාකාරී ලොගය සහ සේවාදායකයේ අපනයන උපකරණ සහ අවසර පරීක්ෂා කරන්න.';
+$lang['system_export_incomplete'] = '[filename] ආරම්භ කිරීමෙන් පසු පද්ධති අපනයනය අසාර්ථක විය. මෙම බාගත කිරීම අත්හැර දමන්න සහ අපනයනය නැවත උත්සාහ කරන්න. විස්තර සඳහා ක්‍රියාකාරී ලොගය පරීක්ෂා කරන්න.';
+$lang['system_export_failure_notice'] = 'බාගත කිරීම ආරම්භ වූ පසු අපනයනය අසාර්ථක වුවහොත්, ResourceSpace ඔබට අසම්පූර්ණ ගොනුව හඳුනා දෙන පණිවිඩයක් යවනු ඇත.';
+$lang['system_export_started'] = 'පද්ධති අපනයනය ආරම්භ කරන ලදි';
+$lang['plugin-system_export-title'] = 'පද්ධති අපනයනය';
+$lang['plugin-system_export-desc'] = 'ගොනු ගබඩාව TAR ලෙස සහ දත්ත සමුදාය SQL ලෙස මැදහත් ගොනු නැතුව ප්‍රවාහනය කරයි.';

@@ -21,3 +21,5 @@ parent,int(11),The parent collection for collections existing within a tree stru
 thumbnail_selection_method,int(11),How do we select the thumbnails to show on the tile for this collection?
 bg_img_resource_ref,int(11),The resource ID of the preview image.
 order_by,int(11),YES,,0,The order by of the collection. Used only by Featured Collections at the moment.
+tile_double,tinyint(1),Display this Featured Collection or folder at double width where space permits.
+tile_text_only,tinyint(1),Display only the description on the Featured Collection or folder tile.

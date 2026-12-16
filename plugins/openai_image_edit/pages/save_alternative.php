@@ -1,5 +1,6 @@
 <?php
 
+use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\can_save_alternative;
 use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\process_encoded_file;
 
 include "../../../include/boot.php";
@@ -11,11 +12,12 @@ include_once '../include/openai_image_edit_functions.php';
 
 header('Content-Type: application/json');
 
-$ref=getval("ref",0,true);
-$access=get_resource_access($ref);
-$edit_access=get_edit_access($ref);
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
 
-if ($access != RESOURCE_ACCESS_FULL || !$edit_access)
+if (!enforcePostRequest(true)) {
+    exit;
+}
+if (!can_save_alternative($ref))
     {
     ajax_send_response(403, ajax_response_fail(ajax_build_message(text('error-permissiondenied'))));
     }

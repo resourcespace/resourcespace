@@ -197,6 +197,24 @@
     --colour-brand-primary-lightest: #f7f2f2;
 }
 
+.mode-orange {
+    --colour-brand-primary-dark: #783000;
+    --colour-brand-primary-darkest: #411a00;
+    --colour-brand-primary-default: #b84800;
+    --colour-brand-primary-hover: #c04d00;
+    --colour-brand-primary-light: #fbece2;
+    --colour-brand-primary-lightest: #fff6ef;
+}
+
+.mode-navy {
+    --colour-brand-primary-dark: #0c2340;
+    --colour-brand-primary-darkest: #061426;
+    --colour-brand-primary-default: #143865;
+    --colour-brand-primary-hover: #204e83;
+    --colour-brand-primary-light: #e7edf5;
+    --colour-brand-primary-lightest: #f3f6fa;
+}
+
 /* Default Fonts */
 
 @font-face {
@@ -1927,6 +1945,7 @@ p.tile_corner_box {
 }
 
 .FeaturedSimpleLinks {
+    --fc-double-span: 2;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: var(--space-32);
@@ -2129,6 +2148,9 @@ button#fc-hierarchy-toggle:hover {
 }
 
 @media (max-width:1366px) {
+    .FeaturedSimpleLinks:has(.fc-double-width) {
+        width: auto;
+    }
     #HomePanelContainer, .FeaturedSimpleLinks{
         justify-content: center;
         margin: 0 var(--space-16);
@@ -2162,6 +2184,9 @@ button#fc-hierarchy-toggle:hover {
     #tilecontainer {
         grid-template-columns: 1fr;
         max-width: 320px;
+    }
+    .FeaturedSimpleLinks {
+        --fc-double-span: 1;
     }
     .HomePanel.DashTile.DoubleWidthDashTile {
         grid-column: span 1;
@@ -2210,6 +2235,9 @@ button#fc-hierarchy-toggle:hover {
         grid-template-columns: 1fr 1fr;
         max-width: 600px;
     }
+    .FeaturedSimpleLinks {
+        --fc-double-span: 2;
+    }
     .HomePanel.DashTile.DoubleWidthDashTile {
         grid-column: span 2;
     }
@@ -2240,6 +2268,9 @@ button#fc-hierarchy-toggle:hover {
     #tilecontainer {
         grid-template-columns: 1fr;
         max-width: 360px;
+    }
+    .FeaturedSimpleLinks {
+        --fc-double-span: 1;
     }
     .HomePanel.DashTile.DoubleWidthDashTile {
         grid-column: span 1;
@@ -2736,6 +2767,21 @@ div.MessageBox a {
 }
 .FeaturedSimpleLinks a {
     grid-column: span 1;
+}
+.FeaturedSimpleTile.fc-double-width {
+    grid-column: span var(--fc-double-span);
+}
+@media (max-width: 600px) {
+    .fc-hierarchy-layout.is-open .FeaturedSimpleTile.fc-double-width {
+        grid-column: 1 / -1;
+    }
+}
+.FeaturedSimpleTile .tile-freetext p {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+#collectionform:has(#tile_style_ftxt:checked) .Question:has(#thumbnail_selection_method, #bg_img_resource_ref) {
+    display: none;
 }
 .FeaturedSimpleTile:hover {
     text-decoration: none;
@@ -4437,6 +4483,68 @@ div.slide:not([style]) {
     z-index: 201; /* On top of #search-filters-panel when config $autocomplete_search=true; */
 }
 
+.ui-menu.ui-autocomplete.quick-search-suggestions {
+    box-sizing: border-box;
+    max-height: min(50dvh, 24rem);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--colour-surface-400);
+    border-radius: var(--space-12);
+    background: var(--colour-surface-mode-surface);
+    box-shadow: 0 var(--space-4) var(--space-16) var(--colour-transparency-black-20);
+    font: inherit;
+}
+
+.quick-search-suggestions.ui-menu .ui-menu-item {
+    padding: 0;
+}
+
+.quick-search-suggestions.ui-menu .ui-menu-item-wrapper {
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    margin: 0;
+    border: 0;
+    padding: var(--space-8) var(--space-12);
+    min-height: 44px;
+    overflow-wrap: anywhere;
+    color: var(--colour-typography-900);
+}
+
+.quick-search-suggestions kbd {
+    display: none;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-6);
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    border-radius: var(--space-6);
+    background: var(--colour-surface-mode-surface);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.quick-search-suggestions kbd .icon-arrow-right-to-line {
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.quick-search-suggestions.ui-menu .ui-menu-item-wrapper.ui-state-active,
+.quick-search-suggestions.ui-menu:not(:has(.ui-state-active)) .ui-menu-item:first-child .ui-menu-item-wrapper {
+    background: color-mix(in srgb, var(--colour-brand-primary-default) 18%, var(--colour-surface-mode-surface));
+    color: color-mix(in srgb, var(--colour-brand-primary-default) 24%, var(--colour-typography-1000));
+    font-weight: 600;
+}
+
+.quick-search-suggestions .ui-state-active kbd,
+.quick-search-suggestions:not(:has(.ui-state-active)) .ui-menu-item:first-child kbd {
+    display: inline-flex;
+}
+
 /* ===== New UI elements ===== */
 
 .main-content {
@@ -5236,6 +5344,7 @@ header.LoginHeader {
 }
 
 .header-search-field .input-wrapper {
+    position: relative;
     display: flex;
     min-width: 286px;
     max-height: var(--form-field-min-height);

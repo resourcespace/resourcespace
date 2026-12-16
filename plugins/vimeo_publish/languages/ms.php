@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = 'Terbitkan ke Vimeo';
 
 $lang['plugin-vimeo_publish-title'] = 'Terbitkan Vimeo';
 $lang['plugin-vimeo_publish-desc'] = 'Terbitkan sumber ke Vimeo.';
+
+$lang['vimeo_publish_details_not_updated'] = 'Sumber telah diterbitkan ke Vimeo di [vimeo_url], tetapi Vimeo tidak menyimpan tajuk dan keterangan.';

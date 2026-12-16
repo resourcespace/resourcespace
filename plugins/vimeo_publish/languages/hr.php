@@ -40,3 +40,5 @@ $lang["plugin-vimeo_publish-title"]='Objavi na Vimeu';
 $lang["plugin-vimeo_publish-desc"]='Objavi resurse na Vimeo koristeći OAuth 2.0';
 $lang["page-title_vimeo_publish_setup"] = 'Postavljanje Vimeo Publish Plugina';
 $lang["page-title_vimeo_publish_vimeo_api"] = 'Objavi na Vimeo';
+
+$lang['vimeo_publish_details_not_updated'] = 'Resurs je objavljen na Vimeo na adresi [vimeo_url], ali Vimeo nije spremio naslov i opis.';

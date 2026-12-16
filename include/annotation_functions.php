@@ -457,22 +457,37 @@ function createAnnotation(array $annotation, array $ctx)
 function updateAnnotation(array $annotation, array $ctx): bool
 {
     debug(sprintf('[annotations][fct=updateAnnotation] Param $annotation = %s', json_encode($annotation)));
-    if (!isset($annotation['ref']) || !annotationEditable($annotation, $ctx)) {
+    if (
+        !isset($annotation['ref'], $annotation['resource'], $annotation['resource_type_field'])
+        || !is_positive_int_loose($annotation['ref'])
+    ) {
         return false;
     }
 
-    global $userref;
+    $stored = getAnnotation((int) $annotation['ref']);
+    if (
+        $stored === []
+        || (int) $annotation['resource'] !== (int) $stored['resource']
+        || (isset($annotation['user']) && (int) $annotation['user'] !== (int) $stored['user'])
+        || !annotationEditable($stored, $ctx)
+    ) {
+        return false;
+    }
 
     // ResourceSpace specific properties
-    $annotation_ref      = $annotation['ref'];
+    $annotation_ref      = (int) $stored['ref'];
     $resource_type_field = (int) $annotation['resource_type_field'];
-    $resource            = $annotation['resource'];
+    $resource            = (int) $stored['resource'];
     $page                = (isset($annotation['page']) && 0 < $annotation['page'] ? $annotation['page'] : null);
     // Text (comment) annotations and tagging (bound) fields are mutually exclusive
     $comment_text_mode = $resource_type_field === 0;
     $tags = !$comment_text_mode && isset($annotation['tags']) ? $annotation['tags'] : [];
 
-    if ($comment_text_mode) {
+    if (
+        $comment_text_mode
+        || (int) $stored['resource_type_field'] === 0
+        || !metadata_field_edit_access($resource_type_field)
+    ) {
         // Text (comment) annotations are not to be updated (same as the comments logic for those with o perm)
         return false;
     }
@@ -483,27 +498,29 @@ function updateAnnotation(array $annotation, array $ctx): bool
     $width  = $annotation['shapes'][0]['geometry']['width'];
     $height = $annotation['shapes'][0]['geometry']['height'];
 
+    db_begin_transaction("updateAnnotation");
+
     ps_query(
-        'UPDATE annotation SET resource_type_field = ?, user = ?, x = ?, y = ?, width = ?, height = ?, page = ? WHERE ref = ?',
+        'UPDATE annotation SET resource_type_field = ?, x = ?, y = ?, width = ?, height = ?, page = ?'
+        . ' WHERE ref = ? AND resource = ? AND user = ?',
         [
             'i', $resource_type_field,
-            'i', $userref,
             'd', $x,
             'd', $y,
             'd', $width,
             'd', $height,
             'i', $page,
             'i', $annotation_ref,
+            'i', $resource,
+            'i', $stored['user'],
         ]
     );
 
     // Delete existing associations
     $nodes_to_remove = array();
-    foreach (getAnnotationTags($annotation) as $tag) {
+    foreach (getAnnotationTags($stored) as $tag) {
         $nodes_to_remove[] = $tag['ref'];
     }
-
-    db_begin_transaction("updateAnnotation");
 
     if (0 < count($nodes_to_remove)) {
         delete_resource_nodes($resource, $nodes_to_remove);

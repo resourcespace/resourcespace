@@ -56,3 +56,5 @@ $lang['page-title_offline_archive_restore'] = 'ఆర్కైవ్ పున�
 $lang['page-title_offline_archive_setup'] = 'ఆఫ్‌లైన్ ఆర్కైవ్ ప్లగిన్ సెటప్';
 $lang['page-title_offline_archive_view_archives'] = 'వనరు ఆర్కైవ్‌లను వీక్షించండి';
 $lang['page-title_offline_archive_view_pending'] = 'పెండింగ్ ఆర్కైవ్‌లను వీక్షించండి';
+
+$lang['offline_archive_invalid_name'] = 'ఆర్కైవ్ ప్రిఫిక్స్ కోసం అక్షరాలు, సంఖ్యలు, అండర్‌స్కోర్లు లేదా హైఫెన్లు ఉపయోగించండి (గరిష్టం 42 అక్షరాలు).';

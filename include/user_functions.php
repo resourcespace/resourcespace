@@ -256,6 +256,28 @@ function setup_user(array $userdata)
 }
 
 /**
+ * Check a user's IP restriction using the same rules for web and API access.
+ *
+ * @param array|null $user_data User row, or null for the current loaded user.
+ * @return bool Whether this request's IP address is permitted.
+ */
+function user_ip_allowed(?array $user_data = null): bool
+{
+    $group_restriction = trim((string) ($user_data !== null
+        ? ($user_data['ip_restrict_group'] ?? '')
+        : ($GLOBALS['ip_restrict_group'] ?? '')));
+    $user_restriction = trim((string) ($user_data !== null
+        ? ($user_data['ip_restrict_user'] ?? '')
+        : ($GLOBALS['ip_restrict_user'] ?? '')));
+    $restriction = $user_restriction !== '' ? $user_restriction : $group_restriction;
+    if ($restriction === '') {
+        return true;
+    }
+    // The hook historically runs after setup_user(), not during password verification.
+    return ($user_data !== null || !hook('iprestrict')) && ip_matches(get_ip(), $restriction);
+}
+
+/**
  * Returns a user list. Group or search term is optional. The standard user group names are translated using $lang. Custom user group names are i18n translated.
  *
  * @param  integer        $group                  Can be a single group, or a comma separated list of groups used to limit the results
@@ -646,7 +668,7 @@ function save_user($ref, array $data=[])
 {
     global $lang, $home_dash;
 
-    if (!checkperm_user_edit($ref)) {
+    if (!checkPermission_manage_users() || !checkperm_user_edit($ref)) {
         return $lang['error-permissiondenied'];
     }
 
@@ -879,7 +901,7 @@ function save_user($ref, array $data=[])
  */
 function get_user_purge_candidates(int $months): array
 {
-    if ($months < 0 || !$GLOBALS['user_purge'] || !checkperm('u')) {
+    if ($months < 1 || !$GLOBALS['user_purge'] || !checkPermission_manage_users()) {
         return [];
     }
 
@@ -905,7 +927,7 @@ function get_user_purge_candidates(int $months): array
  * Purge age-eligible accounts within the current user's management scope.
  *
  * @param int $months Minimum age of both creation and last activity.
- * @return int Number of selected accounts, or zero if none are authorised.
+ * @return int Number of accounts actually disabled or deleted.
  */
 function purge_user_accounts(int $months): int
 {
@@ -914,16 +936,75 @@ function purge_user_accounts(int $months): int
         return 0;
     }
 
+    $purged = 0;
     foreach (array_chunk($users, SYSTEM_DATABASE_IDS_CHUNK_SIZE) as $chunk) {
-        $refs = array_column($chunk, 'ref');
+        $purged += purge_user_account_chunk(array_column($chunk, 'ref'), $months);
+    }
+
+    return $purged;
+}
+
+/**
+ * Revalidate and purge one bounded group of users while their rows are locked.
+ *
+ * @param array $refs Candidate user references from get_user_purge_candidates().
+ * @param int $months Minimum age of both creation and last activity.
+ * @return int Number of accounts actually disabled or deleted.
+ */
+function purge_user_account_chunk(array $refs, int $months): int
+{
+    if ($refs === [] || $months < 1 || !$GLOBALS['user_purge'] || !checkPermission_manage_users()) {
+        return 0;
+    }
+    if (!db_begin_transaction(__FUNCTION__, true)) {
+        return 0;
+    }
+
+    $committed = false;
+    try {
         $placeholders = ps_param_insert(count($refs));
-        $params = ps_param_fill($refs, 'i');
-        if ($GLOBALS['user_purge_disable']) {
-            ps_query("UPDATE user SET approved = 2 WHERE ref IN ({$placeholders}) AND approved = 1", $params);
-            continue;
+        $params = array_merge(ps_param_fill($refs, 'i'), ['i', $months, 'i', $months]);
+        $users = ps_query(
+            "SELECT ref, username, usergroup FROM user WHERE ref IN ({$placeholders})
+             AND (created IS NULL OR created < DATE_SUB(NOW(), INTERVAL ? MONTH))
+             AND (last_active IS NULL OR last_active < DATE_SUB(NOW(), INTERVAL ? MONTH))
+             FOR UPDATE",
+            $params
+        );
+        $group_access = [];
+        $eligible = array_values(array_filter($users, static function (array $user) use (&$group_access): bool {
+            $group = (int) $user['usergroup'];
+            if (!array_key_exists($group, $group_access)) {
+                $group_access[$group] = checkperm_user_edit(['usergroup' => $group])
+                    && can_set_admin_usergroup($group);
+            }
+            return $group_access[$group];
+        }));
+        if ($eligible === []) {
+            $committed = db_end_transaction(__FUNCTION__, true);
+            return 0;
         }
 
-        foreach ($chunk as $user) {
+        $eligible_refs = array_column($eligible, 'ref');
+        $eligible_params = ps_param_fill($eligible_refs, 'i');
+        $eligible_placeholders = ps_param_insert(count($eligible_refs));
+        if ($GLOBALS['user_purge_disable']) {
+            ps_query(
+                "UPDATE user SET approved = 2 WHERE ref IN ({$eligible_placeholders}) AND approved = 1",
+                $eligible_params
+            );
+        } else {
+            ps_query("DELETE FROM user WHERE ref IN ({$eligible_placeholders})", $eligible_params);
+        }
+        $changed = sql_affected_rows();
+        if ($GLOBALS['user_purge_disable']) {
+            $committed = db_end_transaction(__FUNCTION__, true);
+            return $committed ? $changed : 0;
+        }
+        if ($changed !== count($eligible)) {
+            return 0;
+        }
+        foreach ($eligible as $user) {
             log_activity(
                 "Purge users - deleted: {$user['username']} ({$user['ref']})",
                 LOG_CODE_DELETED,
@@ -933,10 +1014,13 @@ function purge_user_accounts(int $months): int
                 $user['ref']
             );
         }
-        ps_query("DELETE FROM user WHERE ref IN ({$placeholders})", $params);
+        $committed = db_end_transaction(__FUNCTION__, true);
+        return $committed ? $changed : 0;
+    } finally {
+        if (!$committed) {
+            db_rollback_transaction(__FUNCTION__, true);
+        }
     }
-
-    return count($users);
 }
 
 /**
@@ -2506,6 +2590,37 @@ function create_password_reset_key($username)
 }
 
 /**
+ * Check a password reset code against an issued, unconsumed account secret.
+ *
+ * @param array $user Account record containing the reset hash and username.
+ * @param string $key Fifteen-character code supplied in the reset link.
+ * @return bool Whether the link is valid within the configured expiry window.
+ */
+function is_valid_password_reset_key(array $user, string $key): bool
+{
+    global $scramble_key, $password_reset_link_expiry;
+
+    $reset_hash = $user['password_reset_hash'] ?? null;
+    if (
+        !is_string($reset_hash)
+        || $reset_hash === ''
+        || preg_match('/^[a-f0-9]{15}$/D', $key) !== 1
+    ) {
+        return false;
+    }
+
+    for ($days_ago = 0; $days_ago <= (int) $password_reset_link_expiry; $days_ago++) {
+        $date = date('Ymd', time() - 60 * 60 * 24 * $days_ago);
+        $expected = substr(hash('sha256', $date . $reset_hash . $user['username'] . $scramble_key), 0, 15);
+        if (hash_equals($expected, $key)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
  * For anonymous access - a unique session key to identify the user (e.g. so they can still have their own collections)
  *
  * @param  boolean $create Create one if it doesn't already exist
@@ -3502,10 +3617,11 @@ function get_default_notify_states(): array
  * @param int     $user         User ID
  * @param int     $resource     Resource ID
  * @param string  $size         Download size to access.
+ * @param int     $alternative  Alternative file ID, or -1 for the main resource.
  *
  * @return string           Access key - empty if not permitted
  */
-function generate_temp_download_key(int $user, int $resource, string $size): string
+function generate_temp_download_key(int $user, int $resource, string $size, int $alternative = -1): string
 {
     if (!in_array($size, array('col', 'thm', 'pre')) && (($GLOBALS["userref"] != $user && !checkperm_user_edit($user)) || get_resource_access($resource) != 0)) {
         return "";
@@ -3514,7 +3630,8 @@ function generate_temp_download_key(int $user, int $resource, string $size): str
     $data = $user
         . ":" . $resource
         . ":" . $size
-        . ":" .  time();
+        . ":" .  time()
+        . ":alt=" . $alternative;
     return base64_encode(
         rsEncrypt($data, hash_hmac('sha256', 'dld_key', $GLOBALS['scramble_key']), 32)
     );
@@ -3526,14 +3643,21 @@ function generate_temp_download_key(int $user, int $resource, string $size): str
  * @param int     $ref              Resource ID
  * @param string  $keystring        Key string - includes a nonce prefix
  * @param string  $size             Download size to access.
- * @param int     $expire_seconds   Optional parameter to set specified expiry time in seconds. Use 0 to set system default.
+ * @param int     $expire_seconds   Optional expiry time in seconds. Use 0 for the system default.
  * @param bool    $setup_user       Set to false where there is no need to initialise the user.
+ * @param int     $alternative      Alternative file ID, or -1 for the main resource.
  *
  * @return bool
  *
  */
-function validate_temp_download_key(int $ref, string $keystring, string $size, int $expire_seconds = 0, bool $setup_user = true): bool
-{
+function validate_temp_download_key(
+    int $ref,
+    string $keystring,
+    string $size,
+    int $expire_seconds = 0,
+    bool $setup_user = true,
+    int $alternative = -1
+): bool {
     if ($expire_seconds < 1) {
         global $api_resource_path_expiry_hours;
         $expiry_time_limit = 60 * 60 * $api_resource_path_expiry_hours;
@@ -3559,7 +3683,21 @@ function validate_temp_download_key(int $ref, string $keystring, string $size, i
             array_shift($download_key_parts);
         }
 
-        if ($download_key_parts[1] == $ref && $download_key_parts[2] == $size) {
+        $bound_alternative = -1;
+        if (isset($download_key_parts[4]) && str_starts_with($download_key_parts[4], 'alt=')) {
+            $encoded_alternative = substr($download_key_parts[4], 4);
+            if (!is_int_loose($encoded_alternative)) {
+                return false;
+            }
+            $bound_alternative = (int) $encoded_alternative;
+        }
+
+        if (
+            count($download_key_parts) >= 4
+            && $download_key_parts[1] == $ref
+            && $download_key_parts[2] == $size
+            && $bound_alternative === $alternative
+        ) {
             $ak_user = $download_key_parts[0];
             $ak_userdata = get_user($ak_user);
             $key_time = $download_key_parts[3];

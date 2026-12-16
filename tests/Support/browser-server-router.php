@@ -7,6 +7,23 @@ if (PHP_SAPI !== 'cli-server' || getenv('RS_TEST_MODE') !== '1') {
 }
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+// Mount the slideshow at a subdirectory as well as the server root for URL resolution tests.
+if (in_array($path, ['/rs/pages/embedslideshow/viewer.php', '/rs/plugins/embedslideshow/pages/viewer.php'], true)) {
+    chdir(dirname(__DIR__, 2) . dirname(substr($path, 3)));
+    require 'viewer.php';
+    return true;
+}
+if (is_string($path) && preg_match('~^/rs/((?:lib|css|js)/[a-zA-Z0-9_./-]+|pages/download\.php)$~D', $path, $matches)) {
+    header('Location: /' . $matches[1] . '?' . ($_SERVER['QUERY_STRING'] ?? ''), true, 307);
+    exit;
+}
+
+if ($path === '/__rs_test_dynamic.html') {
+    header('Content-Disposition: attachment; filename="asset.jpg"');
+    readfile(__DIR__ . '/../Fixtures/Files/Images/image_1.jpg');
+    exit;
+}
+
 if (is_string($path) && str_starts_with($path, '/iiif/')) {
     chdir(dirname(__DIR__, 2) . '/api/iiif');
     require 'handler.php';

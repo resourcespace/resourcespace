@@ -20,3 +20,5 @@ $lang['plugin-csv_user_import-title'] = 'Uingizaji Watumiaji wa CSV';
 $lang['plugin-csv_user_import-desc'] = 'Inatoa uwezo wa kuingiza kundi la watumiaji kulingana na faili ya CSV iliyopangwa awali';
 
 $lang['csv_user_import_repeated_identity'] = 'Mstari [line] unarudia [column] kutoka mstari [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Safu ya CSV isiyoungwa mkono "[column]".';

@@ -114,7 +114,7 @@ render_admin_page_header(
             <textarea rows="20" cols="100">
             <?php
             foreach ($messages as $message) {
-                echo $message . PHP_EOL;
+                echo escape($message) . PHP_EOL;
             }
             ?>
             </textarea>

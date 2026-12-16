@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Återställ arkiv';
 $lang["page-title_offline_archive_setup"] = 'Inställningar Plugin';
 $lang["page-title_offline_archive_view_archives"] = 'Visa resursarkiv';
 $lang["page-title_offline_archive_view_pending"] = 'Visa väntande arkiv';
+
+$lang['offline_archive_invalid_name'] = 'Använd bokstäver, siffror, understreck eller bindestreck för arkivprefixet (upp till 42 tecken).';

@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'Systemexport';
+$lang['system_export_intro'] = 'Exportera filförrådet som ett TAR-arkiv och databasen som en separat SQL-dump.';
+$lang['system_export_filestore'] = 'Filförråd';
+$lang['system_export_database'] = 'Databas';
+$lang['system_export_download_all'] = 'Ladda ner hela filförrådet';
+$lang['system_export_download_sql'] = 'Ladda ner SQL-dump';
+$lang['system_export_folder_downloads'] = 'Ladda ner efter översta mapp';
+$lang['system_export_root_files'] = 'Filer och länkar i filförrådets rot';
+$lang['system_export_estimate_sizes'] = 'Beräkna filförrådets storlek';
+$lang['system_export_estimate_starting'] = 'Beräknar filförrådets storlek. Genomsökning av filförrådet kan ta en stund.';
+$lang['system_export_estimate_progress'] = 'Genomsöker [folder]. Har räknat [count] filer hittills ([size]).';
+$lang['system_export_size_note'] = 'Storlekarna är det totala innehållet i filerna före TAR-överhuvud. Beräkningen kräver genomsökning av filförrådet.';
+$lang['system_export_retry_note'] = 'Om en nedladdning avbryts, försök igen med det berörda arkivet. Extrahera alla mapp-arkiv och rotfilarkivet till samma katalog.';
+$lang['system_export_filestore_note'] = 'Den översta tmp-mappen är exkluderad. Symboliska länkar arkiveras som länkar.';
+$lang['system_export_snapshot_note'] = 'Filförrådets och databasens nedladdningar är separata. Pausa skrivningar och bakgrundsjobb för en konsekvent säkerhetskopia.';
+$lang['system_export_tar_unavailable'] = 'Export av filförråd kräver PHP-processkörning, GNU tar eller bsdtar och ett läsbart filförråd.';
+$lang['system_export_sql_unavailable'] = 'Databasförkontroll misslyckades. Kontrollera PHP-processkörning, den konfigurerade MySQL-verktygsmappen samt databasanslutning och dumpbehörigheter.';
+$lang['system_export_failed'] = 'Systemexporten misslyckades. Kontrollera aktivitetsloggen och serverns exportverktyg och behörigheter.';
+$lang['system_export_incomplete'] = 'Systemexporten misslyckades efter att ha startat [filename]. Avbryt denna nedladdning och försök exporten igen. Kontrollera aktivitetsloggen för detaljer.';
+$lang['system_export_failure_notice'] = 'Om en export misslyckas efter att nedladdningen startat skickar ResourceSpace ett meddelande som identifierar den ofullständiga filen.';
+$lang['system_export_started'] = 'Systemexporten har startat';
+$lang['plugin-system_export-title'] = 'Systemexport';
+$lang['plugin-system_export-desc'] = 'Strömmar filförrådet som TAR och databasen som SQL utan staging-filer.';

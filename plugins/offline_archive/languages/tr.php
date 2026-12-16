@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Arşivi Geri Yükle';
 $lang["page-title_offline_archive_setup"] = 'Eklenti Ayarları';
 $lang["page-title_offline_archive_view_archives"] = 'Kaynak Arşivlerini Görüntüle';
 $lang["page-title_offline_archive_view_pending"] = 'Bekleyen Arşivleri Görüntüle';
+
+$lang['offline_archive_invalid_name'] = 'Arşiv öneki için harfler, sayılar, alt çizgi veya kısa çizgi kullanın (en fazla 42 karakter).';

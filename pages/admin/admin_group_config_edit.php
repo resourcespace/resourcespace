@@ -56,7 +56,7 @@ if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
     $page_def[] = config_add_single_select(
         'colour_theme',
         $lang['userpreference_colourtheme'],
-        ['blue' => $lang['blue'], 'green' => $lang['green'], 'red' => $lang['red'], 'purple' => $lang["purple"]],
+        config_colour_theme_options(),
         true,
         300,
         null,
@@ -69,6 +69,12 @@ if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
     $page_def[] = config_add_boolean_select('hide_search_resource_types', $lang['userpreference_hide_search_resource_types'], title: '', autosave: true, checkbox: true);
     $page_def[] = config_add_single_select('upload_then_edit', $lang['upload_sequence'], array(true => $lang['upload_first_then_set_metadata'], false => $lang['set_metadata_then_upload']), true, 300, '', true);
     $page_def[] = config_add_boolean_select('modal_default', $lang['userpreference_modal_default'], title: '', autosave: true, checkbox: true);
+    $page_def[] = config_add_boolean_select(
+        'restricted_document_page_previews',
+        $lang['restricted_document_page_previews'],
+        autosave: true,
+        checkbox: true
+    );
     $page_def[] = config_add_boolean_select('keyboard_navigation', $lang['userpreference_keyboard_navigation'], title: '', autosave: true, checkbox: true);
     $page_def[] = config_add_boolean_select('byte_prefix_mode_decimal', $lang['byte_prefix_mode_decimal'], title: '', autosave: true, checkbox: true);
     $page_def[] = config_add_single_select('user_local_timezone', $lang['systemconfig_user_local_timezone'], timezone_identifiers_list(), false, 300, '', true);

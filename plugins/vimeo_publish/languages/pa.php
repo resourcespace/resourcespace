@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = 'Vimeo \'ਤੇ ਪ੍ਰਕਾਸ
 
 $lang['plugin-vimeo_publish-title'] = 'ویڈیو شیئرنگ پلیٹ فارم \'Vimeo\' \'ਤੇ شائع کریں';
 $lang['plugin-vimeo_publish-desc'] = 'وسائل کو Vimeo \'تے شائع کرو۔';
+
+$lang['vimeo_publish_details_not_updated'] = 'ਸਰੋਤ [vimeo_url] \'ਤੇ Vimeo \'ਤੇ ਪ੍ਰਕਾਸ਼ਿਤ ਕੀਤਾ ਗਿਆ ਹੈ, ਪਰ Vimeo ਨੇ ਸਿਰਲੇਖ ਅਤੇ ਵਰਣਨ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕੀਤਾ।';

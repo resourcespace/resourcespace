@@ -40,3 +40,5 @@ $lang["plugin-vimeo_publish-title"]='Vimeo Publiceren';
 $lang["plugin-vimeo_publish-desc"]='Publiceer bronnen op Vimeo met OAuth 2.0';
 $lang["page-title_vimeo_publish_setup"] = 'Vimeo Publiceren Plugin Instellen';
 $lang["page-title_vimeo_publish_vimeo_api"] = 'Publiceren op Vimeo';
+
+$lang['vimeo_publish_details_not_updated'] = 'Bron is gepubliceerd op Vimeo via [vimeo_url], maar Vimeo heeft de titel en beschrijving niet opgeslagen.';

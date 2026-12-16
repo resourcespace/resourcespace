@@ -233,11 +233,11 @@ hook("homebeforepanels");
                     <div class="tile-desc">
                         <?php if (!empty($home_collection["home_page_text"])) { ?>
                             <p>
-                                <?php echo i18n_get_translated($home_collection["home_page_text"]); ?>
+                                <?php echo escape(i18n_get_translated($home_collection["home_page_text"])); ?>
                             </p>
                         <?php } else { ?>
                             <h2>
-                                <?php echo i18n_get_translated($home_collection["name"]); ?>
+                                <?php echo escape(i18n_get_translated($home_collection["name"])); ?>
                             </h2>
                         <?php } ?>
                     </div>

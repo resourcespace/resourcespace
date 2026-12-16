@@ -85,18 +85,33 @@ function tile_graph(array $tile, string $tile_id): void
 {     
     global $baseurl_short, $lang;
 
-    $url_parts = parse_url($tile['url'], PHP_URL_QUERY);
-    parse_str($url_parts, $url_parts);
-
-    $graph_build_string = $url_parts['data'];
-    $graph_build_string = parse_url($graph_build_string);
-    if (strpos($graph_build_string['path'], 'pages/team/ajax/graph.php') !== 0) {
-        die($graph_build_string['path']);
-        exit();
+    $tile_query = parse_url($tile['url'], PHP_URL_QUERY);
+    if (!is_string($tile_query)) {
+        echo escape($lang['invaliddashtile']);
+        return;
     }
-    // Sanatize url
-    parse_str($graph_build_string['query'], $graph_params);
-    $graph_build_string = generateURL($baseurl_short . $graph_build_string['path'], $graph_params);
+    parse_str($tile_query, $tile_params);
+    if (!is_string($tile_params['data'] ?? null)) {
+        echo escape($lang['invaliddashtile']);
+        return;
+    }
+
+    $graph_parts = parse_url($tile_params['data']);
+    if (
+        !is_array($graph_parts)
+        || ($graph_parts['path'] ?? null) !== 'pages/team/ajax/graph.php'
+        || !isset($graph_parts['query'])
+        || array_intersect(['scheme', 'host', 'port', 'user', 'pass', 'fragment'], array_keys($graph_parts))
+    ) {
+        echo escape($lang['invaliddashtile']);
+        return;
+    }
+    parse_str($graph_parts['query'], $graph_params);
+    if (!is_string($graph_params['type'] ?? null)) {
+        echo escape($lang['invaliddashtile']);
+        return;
+    }
+    $graph_url = generateURL($baseurl_short . $graph_parts['path'], $graph_params);
 
     $graph_types = [
         'pie'               => 'doughnut',
@@ -214,7 +229,7 @@ function tile_graph(array $tile, string $tile_id): void
                 )
 
                 async function load_tile_graph_<?php echo escape($tile_id); ?>() {
-                    let response = await fetch('<?php echo $graph_build_string ?>');
+                    let response = await fetch(<?php echo encode_js_value($graph_url); ?>);
                     let data     = await response.json();
                     let canvas   = jQuery('#tile_graph_canvas<?php echo escape($tile_id); ?>');
                     let chart    = Chart.getChart(canvas);
@@ -272,7 +287,7 @@ function tile_graph(array $tile, string $tile_id): void
         </div>
         <script>
             async function load_tile_graph_<?php echo escape($tile_id); ?>() {
-                let response = await fetch('<?php echo $graph_build_string ?>');
+                let response = await fetch(<?php echo encode_js_value($graph_url); ?>);
                 let data     = await response.json();
                 let parent   = jQuery('#summary_<?php echo escape($tile_id); ?>');
                 

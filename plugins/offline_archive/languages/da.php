@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Gendan Arkiv';
 $lang["page-title_offline_archive_setup"] = 'Opsætning Plugin';
 $lang["page-title_offline_archive_view_archives"] = 'Se Ressource Arkiver';
 $lang["page-title_offline_archive_view_pending"] = 'Se ventende arkiver';
+
+$lang['offline_archive_invalid_name'] = 'Brug bogstaver, tal, understregninger eller bindestreger til arkivpræfikset (op til 42 tegn).';

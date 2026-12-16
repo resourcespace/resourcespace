@@ -7,14 +7,15 @@
 include "../../include/boot.php";
 include "../../include/authenticate.php";
 
-if (!$user_purge || !checkperm("u")) {
-    exit("Permission denied.");
+if (!$user_purge || !checkPermission_manage_users()) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
 }
 
 $months = getval("months", "");
 
 if ($months != "") {
-    if (!is_int_loose($months) || (int) $months < 0) {
+    if (!is_int_loose($months) || (int) $months < 1) {
         $error = $lang["pleaseenteravalidnumber"];
     } else {
         $users = get_user_purge_candidates((int) $months);

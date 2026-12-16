@@ -837,13 +837,14 @@ function collection_writeable($collection)
  * Returns true if the current user has read access to the given collection.
  *
  * @param  integer $collection
+ * @param  boolean $persistent_access_only Ignore share keys, feedback access and access overrides when attaching a collection
  * @return boolean
  */
-function collection_readable($collection)
+function collection_readable($collection, bool $persistent_access_only = false)
 {
     global $userref, $usergroup, $ignore_collection_access, $collection_commenting;
 
-    $k = getval('k', '');
+    $k = $persistent_access_only ? '' : getval('k', '');
     if ($k != '') {
         # Silent check on access key - not updating lastused in external_access_keys
         #  *** This check should not replace access checking on load of the page ***
@@ -872,11 +873,11 @@ function collection_readable($collection)
     # Access if it's a public collection (or featured collection to which user has access to)
     # Access if k is not empty or option to ignore collection access is enabled and k is empty
     if (
-        ($collection_commenting && $collectiondata['request_feedback'] == 1)
+        (!$persistent_access_only && $collection_commenting && $collectiondata['request_feedback'] == 1)
         || $collectiondata['type'] == COLLECTION_TYPE_PUBLIC
         || ($collectiondata['type'] == COLLECTION_TYPE_FEATURED && featured_collection_check_access_control($collection))
         || $valid_external_access_key
-        || ($k == "" && $ignore_collection_access)
+        || (!$persistent_access_only && $k == "" && $ignore_collection_access)
     ) {
         return true;
     }
@@ -898,7 +899,7 @@ function collection_readable($collection)
             || in_array($usergroup, $attached_groups)
             || checkperm("R")
             || $valid_external_access_key
-            || ($k == "" && $ignore_collection_access))
+            || (!$persistent_access_only && $k == "" && $ignore_collection_access))
     ) {
         return true;
     }
@@ -1378,6 +1379,7 @@ function remove_collection($user, $collection)
 {
     ps_query("delete from user_collection where user=? and collection=?", array("i",$user,"i",$collection));
     clear_query_cache('col_total_ref_count_w_perm');
+    clear_query_cache('collection_access' . $user);
     collection_log($collection, LOG_CODE_COLLECTION_STOPPED_SHARING_COLLECTION, 0, ps_value("select username as value from user where ref = ?", array("i",$user), ""));
 }
 
@@ -1468,6 +1470,13 @@ function save_collection($ref, $coldata = array())
     }
 
     $sqlset = array();
+    if (
+        (isset($coldata['tile_double']) || isset($coldata['tile_text_only']))
+        && !can_configure_featured_collection_tile($oldcoldata)
+    ) {
+        unset($coldata['tile_double'], $coldata['tile_text_only']);
+    }
+
     foreach ($coldata as $colopt => $colset) {
         // skip data that is not a collection property (e.g result_limit) otherwise the $sqlset will have an
         // incorrect SQL query for the update statement.
@@ -1599,6 +1608,8 @@ function save_collection($ref, $coldata = array())
             'parent',
             'thumbnail_selection_method',
             'bg_img_resource_ref',
+            'tile_double',
+            'tile_text_only',
             'order_by',
         ];
         $params = [];
@@ -1612,7 +1623,12 @@ function save_collection($ref, $coldata = array())
                 $sqlupdate .= ", ";
             }
 
-            if (in_array($colopt, array("type", "parent", "thumbnail_selection_method", "bg_img_resource_ref"))) {
+            if (
+                in_array($colopt, [
+                    'type', 'parent', 'thumbnail_selection_method', 'bg_img_resource_ref',
+                    'tile_double', 'tile_text_only',
+                ], true)
+            ) {
                 $clear_fc_query_cache = true;
             }
 
@@ -2031,6 +2047,13 @@ function email_collection($colrefs, $collectionname, $fromusername, $userlist, $
     # Make a corresponding array stating whether keys are necessary for the links
     $key_required = $emails_keys['key_required'];
 
+    $share_collections = $themeshare && $fc_category_ref !== null
+        ? array_merge([$fc_category_ref], $reflist)
+        : $reflist;
+    if (array_filter($key_required) && !can_share_collection_access_level($share_collections, (int) $access)) {
+        return $lang['error-permissiondenied'];
+    }
+
     # Make an array of internal userids which are unexpired approved with valid emails
     $internal_user_ids = $emails_keys['refs'] ?? array();
 
@@ -2273,6 +2296,33 @@ function email_collection($colrefs, $collectionname, $fromusername, $userlist, $
 }
 
 /**
+ * Check that collection sharing does not exceed the current user's access to its members.
+ *
+ * @param array $collections Collection references included in the proposed share.
+ * @param int $access Requested share access level; -1 creates no usable access.
+ * @return bool Whether every shareable member can be shared at the requested level.
+ */
+function can_share_collection_access_level(array $collections, int $access): bool
+{
+    if (!in_array($access, [-1, RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)) {
+        return false;
+    }
+
+    foreach ($collections as $collection) {
+        if (!collection_readable($collection)) {
+            return false;
+        }
+        foreach (get_collection_resources($collection) as $resource) {
+            if (can_share_resource($resource) && $access !== -1 && get_resource_access($resource) > $access) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+/**
  * Generate an external access key to allow external people to view the resources in this collection.
  *
  * @param  integer  $collection  Collection ref -or- collection data structure
@@ -2291,7 +2341,7 @@ function generate_collection_access_key($collection, $feedback = 0, $email = "",
 {
     global $userref, $usergroup, $scramble_key, $username, $anonymous_login;
 
-    if (is_anonymous_user()) {
+    if (is_anonymous_user() || checkperm('noex')) {
         // Block anon users from generating keys as they're unneeded.
         return false;
     }
@@ -2317,6 +2367,10 @@ function generate_collection_access_key($collection, $feedback = 0, $email = "",
     $collections = array($collection["ref"]);
     if ($is_featured_collection_category) {
         $collections = (!empty($sub_fcs) ? $sub_fcs : get_featured_collection_categ_sub_fcs($collection));
+    }
+
+    if (!can_share_collection_access_level($collections, (int) $access)) {
+        return false;
     }
 
     // Generate the key based on the original collection. For featured collection category, all sub featured collections
@@ -3549,10 +3603,16 @@ function send_collection_feedback($collection, $comment)
  * @param  integer $copied    The collection to copy from
  * @param  integer $current   The collection to copy to
  * @param  boolean $remove_existing   Should existing items be removed?
- * @return void
+ * @param  boolean $check_access Check the current user's collection and resource access. Set false only for trusted
+ *                               internal copies whose destination is owned by a system account.
+ * @return boolean Whether the copy was permitted
  */
-function copy_collection($copied, $current, $remove_existing = false)
+function copy_collection($copied, $current, $remove_existing = false, bool $check_access = true): bool
 {
+    if ($check_access && (!collection_readable($copied) || !collection_writeable($current))) {
+        return false;
+    }
+
     # Get all data from the collection to copy.
     $copied_collection = ps_query("select cr.resource, r.resource_type, cr.sortorder from collection_resource cr join resource r on cr.resource=r.ref where collection=?", array("i",$copied), "");
 
@@ -3564,9 +3624,14 @@ function copy_collection($copied, $current, $remove_existing = false)
 
     #put all the copied collection records in
     foreach ($copied_collection as $col_resource) {
+        if ($check_access && get_resource_access($col_resource['resource']) >= RESOURCE_ACCESS_CONFIDENTIAL) {
+            continue;
+        }
         # Use correct function so external sharing is honoured.
         add_resource_to_collection($col_resource['resource'], $current, true, "", $col_resource['resource_type'], null, null, '', $col_resource['sortorder']);
     }
+
+    return true;
 }
 
 /**
@@ -3999,6 +4064,18 @@ function edit_collection_external_access($key, $access = -1, $expires = "", $gro
 
     if ($key == "") {
         return false;
+    }
+
+    if (empty($shareopts['upload'])) {
+        $shared_resources = ps_array(
+            'SELECT DISTINCT resource AS value FROM external_access_keys WHERE access_key = ?',
+            ['s', $key]
+        );
+        foreach ($shared_resources as $resource) {
+            if ($resource !== null && !can_share_resource_access_level((int) $resource, (int) $access)) {
+                return false;
+            }
+        }
     }
 
     if (
@@ -4597,7 +4674,7 @@ function compile_collection_actions(array $collection_data, $top_actions, $resou
     }
 
     // Collection Purge
-    if (($k == "" || $internal_share_access) && $collection_purge && isset($collections) && checkperm('e0') && $collection_data['cant_delete'] == 0) {
+    if (isset($collections) && can_purge_collection($collection_data, $userref, $k)) {
         $options[$o]['value'] = 'purge_collection';
         $options[$o]['label'] = $lang['purgeanddelete'];
         $options[$o]['category'] = ACTIONGROUP_EDIT;
@@ -5369,16 +5446,30 @@ function unrelate_all_collection($collection, $checkperms = true)
     if ($members === false) {
         return false;
     }
-    if ($members === []) {
-        return true;
-    }
-    $placeholders = ps_param_insert(count($members));
-    ps_query(
-        "DELETE FROM resource_related WHERE resource IN ({$placeholders}) AND related IN ({$placeholders})",
-        array_merge(ps_param_fill($members, 'i'), ps_param_fill($members, 'i'))
-    );
-
+    unrelate_resource_pairs($members);
     return true;
+}
+
+/**
+ * Remove relationships whose endpoints both belong to the supplied selection.
+ *
+ * @param list<int> $members Resource references already authorised by the caller
+ */
+function unrelate_resource_pairs(array $members): void
+{
+    // Bind at most 16,384 IDs per statement. Both endpoints must be in the authorised snapshot.
+    $chunks = array_chunk($members, 8192);
+    foreach ($chunks as $sources) {
+        $source_ids = ps_param_insert(count($sources));
+        $source_params = ps_param_fill($sources, 'i');
+        foreach ($chunks as $targets) {
+            $target_ids = ps_param_insert(count($targets));
+            ps_query(
+                "DELETE FROM resource_related WHERE resource IN ({$source_ids}) AND related IN ({$target_ids})",
+                array_merge($source_params, ps_param_fill($targets, 'i'))
+            );
+        }
+    }
 }
 
 /**
@@ -5566,10 +5657,12 @@ function get_featured_collections(int $parent, array $ctx)
     }
 
     // Limit resource/child checks to the direct children being displayed and stop each check after the first match.
+    $tile_columns = !empty($ctx['tile_data']) ? 'c.tile_double, c.tile_text_only, c.description,' : '';
     $allfcs = ps_query("SELECT c.ref,
                       c.`name`,
                       c.`type`,
                       c.parent,
+                      {$tile_columns}
                       c.thumbnail_selection_method,
                       c.bg_img_resource_ref,
                       c.order_by,
@@ -5733,7 +5826,7 @@ function get_featured_collection_tile_data(int $parent, int $smart_rtf, ?int $sm
     // pages use metadata nodes instead and must not mix normal collections into their result.
     $featured_collections = [];
     if ($smart_rtf === 0) {
-        $featured_collections = get_featured_collections($parent, []);
+        $featured_collections = get_featured_collections($parent, ['tile_data' => true]);
         usort($featured_collections, "order_featured_collections");
     }
 
@@ -5851,10 +5944,11 @@ function get_featured_collection_tile_batch(array $tile_data, int $offset, int $
  * The configured target remains the main batch-size control. The returned limit can exceed it only by the number of
  * tiles needed to reach the next row boundary. Row-fill requests, used after a resize, return only those missing tiles.
  *
- * @param int  $offset    Zero-based tile offset.
+ * @param int  $offset    Occupied grid cells before this batch.
  * @param int  $target    Configured target tiles per batch, or 0 when batching is disabled.
  * @param int  $columns   Current browser grid column count.
  * @param bool $fill_row  Return only enough tiles to complete an existing partial row.
+ * @param array $upcoming Upcoming Featured Collections when the grid supports double widths.
  *
  * @return int Tile limit for the next request, or 0 when no row fill/batch is required.
  */
@@ -5862,7 +5956,8 @@ function get_featured_collection_row_aware_batch_limit(
     int $offset,
     int $target,
     int $columns,
-    bool $fill_row = false
+    bool $fill_row = false,
+    array $upcoming = []
 ): int {
     if ($target <= 0) {
         return 0;
@@ -5872,18 +5967,19 @@ function get_featured_collection_row_aware_batch_limit(
     $columns = max(1, $columns);
     $row_remainder = $offset % $columns;
 
-    if ($fill_row) {
-        // Resizing can turn a previously complete row into a partial one. Request only its missing cells rather than a
-        // complete target-sized batch. A zero remainder means the existing tiles already end at a row boundary.
-        return $row_remainder === 0 ? 0 : $columns - $row_remainder;
+    $minimum = $fill_row ? 0 : $target;
+    // A wide tile that cannot fit starts a new row. Keep the data offset in tiles, not grid cells.
+    for ($limit = 0; $limit < $minimum || $row_remainder !== 0; $limit++) {
+        $span = $columns > 1 && !empty($upcoming[$limit]['tile_double']) ? 2 : 1;
+        if ($row_remainder + $span > $columns) {
+            if ($limit >= $minimum && $limit > 0) {
+                break;
+            }
+            $row_remainder = 0;
+        }
+        $row_remainder = ($row_remainder + $span) % $columns;
     }
-
-    // Ordinary incremental loads aim for the configured target, then extend the batch to the next complete row. For
-    // example, offset 3, target 1 and 3 columns produces an end position of 6 and therefore a limit of 3.
-    $target_end = $offset + $target;
-    $row_aligned_end = (int) (ceil($target_end / $columns) * $columns);
-
-    return $row_aligned_end - $offset;
+    return $limit;
 }
 
 /**
@@ -6671,6 +6767,17 @@ function can_edit_featured_collection_category(): bool
 }
 
 /**
+ * Check whether a writable collection has editable Featured Collection tile settings.
+ *
+ * @param array $collection Collection returned by get_collection().
+ * @return bool True for Featured Collections and folders managed by this user.
+ */
+function can_configure_featured_collection_tile(array $collection): bool
+{
+    return $GLOBALS['enable_themes'] && checkperm('h') && $collection['type'] == COLLECTION_TYPE_FEATURED;
+}
+
+/**
  * Remove all old anonymous collections
  *
  * @param  int $limit   Maximum number of collections to delete - if run from browser this is kept low to avoid delays
@@ -6915,9 +7022,20 @@ function upload_share_active()
     if (isset($upload_share_active)) {
         return $upload_share_active;
     } elseif (isset($_COOKIE["upload_share_active"]) && getval("k", "") != "") {
-        return (int) $_COOKIE["upload_share_active"];
+        $collection = $_COOKIE['upload_share_active'];
+        if (is_positive_int_loose($collection)) {
+            $upload_share_active = (int) ps_value(
+                'SELECT COUNT(*) AS value FROM external_access_keys
+                 WHERE collection = ? AND access_key = ? AND upload = 1
+                 AND (expires IS NULL OR expires > NOW())',
+                ['i', (int) $collection, 's', getval('k', '')],
+                0
+            ) > 0 ? (int) $collection : false;
+            return $upload_share_active;
+        }
     }
-    return false;
+    $upload_share_active = false;
+    return $upload_share_active;
 }
 
 /**
@@ -6946,14 +7064,14 @@ function upload_share_setup(string $key, $shareopts = array())
     $usergroup = (int) $shareopts['usergroup'];
 
     emulate_user((int) $shareopts['user'], $usergroup);
-    $upload_share_active = upload_share_active();
+    $previous_upload_collection = upload_share_active();
+    $upload_share_active = $collection;
     $upload_then_edit = true;
 
-    if (!$upload_share_active || $upload_share_active != $collection) {
+    if ($previous_upload_collection !== $collection) {
         // Create a new session even if one exists to ensure a new temporary collection is created for this share
         rs_setcookie("rs_session", '', 7, "", "", substr($baseurl, 0, 5) == "https", true, "Lax");
         rs_setcookie("upload_share_active", $collection, 1, "", "", substr($baseurl, 0, 5) == "https", true, "Lax");
-        $upload_share_active = true;
     }
 
     // Set default archive state
@@ -7042,7 +7160,7 @@ function purge_expired_shares($filteropts)
     if ((int)$share_user > 0 && ($share_user == $userref || checkperm_user_edit($share_user))) {
         $conditions[] = "user = ?";
         $params = array_merge($params, ['i', $share_user]);
-    } elseif (!checkperm('a') && !checkperm('ex')) {
+    } elseif (!checkperm('a')) {
         $conditions[] = "user = ?";
         $params = array_merge($params, ['i', $userref]);
     }
@@ -7089,6 +7207,25 @@ function can_delete_collection(array $collection_data, $userref, $k = "")
 }
 
 /**
+ * Check whether the current user may purge a collection and its resources.
+ *
+ * @param array $collection_data Collection details from get_collection().
+ * @param int $userref Current user reference.
+ * @param string $k External share key, when present.
+ * @return bool Whether the purge action is available to this user.
+ */
+function can_purge_collection(array $collection_data, int $userref, string $k = ''): bool
+{
+    global $collection_purge;
+
+    return $collection_purge
+        && checkperm('e0')
+        && !checkperm('D')
+        && can_delete_collection($collection_data, $userref, $k)
+        && collection_writeable($collection_data['ref']);
+}
+
+/**
  * Send collection to administrators - used if $send_collection_to_admin is enabled
  *
  * @param  int $collection  Collection ID
@@ -7115,7 +7252,7 @@ function send_collection_to_admin(int $collection)
     $collectionsent = false;
     // Create a copy of the collection for admin:
     $admin_copy = create_collection(-1, $lang['send_collection_to_admin_emailedcollectionname']);
-    copy_collection($collection, $admin_copy);
+    copy_collection($collection, $admin_copy, false, false);
     $collection_id = $admin_copy;
 
     // Get the user (or username) of the contributor:

@@ -21,9 +21,16 @@ $totalpendingsize=0;
 // Handle create archive form post
 if (getval("create_archive","")!="" && getval("archive_name","")!="" && enforcePostRequest(false))
     {
-    $archive_name=getval("archive_name","") . date("Ymd", time());
-    ps_query("INSERT INTO offline_archive (archive_code, archive_date, archive_status) VALUES (?,NOW(),0)", ['s', $archive_name]);
-    $resulttext=$lang['offline_archive_archive_created'] . ": " . $archive_name;
+    $archive_name = getval('archive_name', '') . date('Ymd');
+    if (offline_archive_valid_code($archive_name)) {
+        ps_query(
+            'INSERT INTO offline_archive (archive_code, archive_date, archive_status) VALUES (?, NOW(), 0)',
+            ['s', $archive_name]
+        );
+        $resulttext = $lang['offline_archive_archive_created'] . ': ' . $archive_name;
+    } else {
+        $resulttext = $lang['offline_archive_invalid_name'];
+    }
     }
 
 include '../../../include/header.php';

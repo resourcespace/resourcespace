@@ -294,7 +294,7 @@ $linkedheaderimgsrc_dark = "";
 // Optional destination for the header logo link.
 // $header_link_url = 'https://example.com';
 
-// UI colour theme - available options are "blue", "green", "red" and "purple".
+// UI colour theme - available options are "blue", "green", "red", "purple", "orange" and "navy".
 $colour_theme = "blue";
 
 // Used by system settings page when setting a custom system font
@@ -686,6 +686,7 @@ $ip_forwarded_for = false;
 
 // A list of file extensions that cannot be uploaded for security reasons. For example; uploading a PHP file may allow
 // arbirtary execution of code, depending on server security settings.
+// Existing SVG files in directly served storage require a storage-origin policy that forces attachment or isolates the origin.
 $banned_extensions = [
     'php',
     'php2',
@@ -912,8 +913,8 @@ $autocomplete_search = true;
 // Maximum number of suggestions returned by search auto-completion.
 $autocomplete_search_items = 15;
 
-// The minimum number of times a keyword appears in metadata before it qualifies for inclusion in auto-complete. Helps
-// to hide spurious values.
+// Minimum number of resources containing a word for first-word autocomplete.
+// Later words need only one visible match for the previous search terms.
 $autocomplete_search_min_hitcount = 10;
 
 // Default resource types to use for searching (leave empty for all)
@@ -2431,6 +2432,10 @@ $imagemagick_mpr_preserve_metadata_profiles = array('iptc');
 // If using imagemagick for PDF, EPS and PS files, up to how many pages should be extracted for the previews? If this
 // is set to more than one the user will be able to page through the PDF file.
 $pdf_pages = 30;
+
+// Allow users with restricted access to browse all generated document page previews in the lightbox and
+// full-screen preview. By default they see only the first page. External shares and download rights are unchanged.
+$restricted_document_page_previews = false;
 
 // When uploading PDF files, split each page to a separate resource file?
 $pdf_split_pages_to_resources = false;

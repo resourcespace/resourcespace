@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'Exportació del sistema';
+$lang['system_export_intro'] = 'Exporteu l’emmagatzematge de fitxers com un arxiu TAR i la base de dades com un volcat SQL separat.';
+$lang['system_export_filestore'] = 'Emmagatzematge de fitxers';
+$lang['system_export_database'] = 'Base de dades';
+$lang['system_export_download_all'] = 'Descarregar tot l’emmagatzematge de fitxers';
+$lang['system_export_download_sql'] = 'Descarregar volcat SQL';
+$lang['system_export_folder_downloads'] = 'Descarregar per carpeta de primer nivell';
+$lang['system_export_root_files'] = 'Fitxers i enllaços a l’arrel de l’emmagatzematge de fitxers';
+$lang['system_export_estimate_sizes'] = 'Estimar mides de l’emmagatzematge de fitxers';
+$lang['system_export_estimate_starting'] = 'Estimat les mides de l’emmagatzematge de fitxers. Escanejar l’emmagatzematge pot trigar una estona.';
+$lang['system_export_estimate_progress'] = 'Escanejant [folder]. Comptats [count] fitxers fins ara ([size]).';
+$lang['system_export_size_note'] = 'Les mides són el contingut total dels fitxers abans de l’overhead TAR. Cal escanejar l’emmagatzematge per calcular-les.';
+$lang['system_export_retry_note'] = 'Si una descàrrega s’interromp, torneu a intentar l’arxiu afectat. Extreu tots els arxius de carpeta i l’arxiu de fitxers arrel a la mateixa carpeta.';
+$lang['system_export_filestore_note'] = 'La carpeta tmp de nivell superior està exclosa. Els enllaços simbòlics s’arxiven com a enllaços.';
+$lang['system_export_snapshot_note'] = 'Les descàrregues de l’emmagatzematge i la base de dades són separades. Pauseu les escriptures i tasques en segon pla per a una còpia de seguretat consistent.';
+$lang['system_export_tar_unavailable'] = 'L’exportació de l’emmagatzematge requereix execució de processos PHP, GNU tar o bsdtar, i un emmagatzematge llegible.';
+$lang['system_export_sql_unavailable'] = 'La comprovació prèvia de la base de dades ha fallat. Comproveu l’execució de processos PHP, el directori configurat d’utilitats MySQL, i la connexió i permisos de la base de dades.';
+$lang['system_export_failed'] = 'L’exportació del sistema ha fallat. Comproveu el registre d’activitats i les utilitats i permisos d’exportació del servidor.';
+$lang['system_export_incomplete'] = 'L’exportació del sistema ha fallat després d’iniciar [filename]. Descarteu aquesta descàrrega i torneu a intentar l’exportació. Consulteu el registre d’activitats per a més detalls.';
+$lang['system_export_failure_notice'] = 'Si una exportació falla després d’iniciar la descàrrega, ResourceSpace us enviarà un missatge identificant el fitxer incomplet.';
+$lang['system_export_started'] = 'Exportació del sistema iniciada';
+$lang['plugin-system_export-title'] = 'Exportació del sistema';
+$lang['plugin-system_export-desc'] = 'Transmet l’emmagatzematge de fitxers com a TAR i la base de dades com a SQL sense preparar fitxers.';

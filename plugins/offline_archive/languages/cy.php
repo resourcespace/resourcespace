@@ -58,3 +58,5 @@ $lang["page-title_offline_archive_view_pending"] = 'Gweld Archifau ar Goll';
 
 $lang['plugin-offline_archive-title'] = 'Archif All-lein';
 $lang['plugin-offline_archive-desc'] = 'Yn galluogi symud ffeiliau archifedig i leoliad all-lein.';
+
+$lang['offline_archive_invalid_name'] = 'Defnyddiwch lythrennau, rhifau, tanlinellau neu hysbysiadau at y rhagddodiad archif (hyd at 42 o gymeriadau).';

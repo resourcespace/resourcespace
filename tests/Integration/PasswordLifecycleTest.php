@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
@@ -42,4 +43,66 @@ it('validates password changes and consumes reset credentials', function () use 
     expect(rs_password_verify('ReplacementPassword2!', $row['password'], ['username' => $username]))->toBeTrue('New password not persisted');
     expect(!rs_password_verify('OriginalPassword1', $row['password'], ['username' => $username]))->toBeTrue('Old password still verifies');
     expect($row['password_reset_hash'] === null && $row['login_tries'] == 0 && !empty($row['password_last_change']))->toBeTrue('Password change did not clear reset credential/lockout or set change date');
+});
+
+it('rejects numeric-looking reset codes without an issued secret', function () use (&$fixtures): void {
+    $prefix = 'magic_reset_' . generateRandomTestID(8) . '_';
+    $username = '';
+    for ($n = 0; $n < 2000000; $n++) {
+        $candidate = $prefix . $n;
+        $derived = substr(
+            hash('sha256', date('Ymd') . $candidate . $GLOBALS['scramble_key']),
+            0,
+            15
+        );
+        if (preg_match('/^0e[0-9]{13}$/', $derived) === 1) {
+            $username = $candidate;
+            break;
+        }
+    }
+    expect($username)->not->toBe('');
+    $user = $fixtures->user($username);
+    $password = 'OriginalPassword1!';
+    expect(save_user($user, [
+        'fullname' => 'Reset code test account', 'password' => $password, 'approved' => 1,
+    ]))->toBeTrue();
+    expect(ps_value('SELECT password_reset_hash AS value FROM user WHERE ref = ?', ['i', $user], null))->toBeNull();
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url]);
+    $guest = $server->sessionHeaders('');
+    $path = '/pages/user/user_change_password.php?rp=' . $user . '0e0000000000000';
+    $get = $server->request($path, headers: $guest);
+    expect($get['status'])->toBe(302)
+        ->and($get['headers']['location'])->toContain('passwordlinkexpired');
+    $post = $server->request(
+        '/pages/user/user_change_password.php',
+        ['rp' => $user . '0e0000000000000', 'save' => 'yes',
+            'password' => 'ReplacementPassword2!', 'password2' => 'ReplacementPassword2!'],
+        $guest
+    );
+    expect($post['status'])->toBe(302)
+        ->and($post['headers']['location'])->toContain('passwordlinkexpired');
+    $stored = ps_value('SELECT password AS value FROM user WHERE ref = ?', ['i', $user], '');
+    expect(rs_password_verify($password, $stored, ['username' => $username]))->toBeTrue();
+
+    $valid_key = create_password_reset_key($username);
+    $valid_path = '/pages/user/user_change_password.php?rp=' . $user . $valid_key;
+    $form = $server->request($valid_path, headers: $guest);
+    expect($form['status'])->toBe(200)
+        ->and($form['body'])->toContain('id="resetkey"');
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[.//input[@id="resetkey"]]');
+    $changed = $server->request(
+        '/pages/user/user_change_password.php',
+        $fields + ['save' => 'yes', 'password' => 'ReplacementPassword2!',
+            'password2' => 'ReplacementPassword2!'],
+        $guest
+    );
+    expect($changed['status'])->toBe(302);
+    $stored = ps_value('SELECT password AS value FROM user WHERE ref = ?', ['i', $user], '');
+    expect(rs_password_verify('ReplacementPassword2!', $stored, ['username' => $username]))->toBeTrue();
+    $replayed = $server->request($valid_path, headers: $guest);
+    expect($replayed['status'])->toBe(302)
+        ->and($replayed['headers']['location'])->toContain('passwordlinkexpired');
 });

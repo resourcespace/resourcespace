@@ -177,7 +177,30 @@ function convertImage($resource, $page, $alternative, $target, $width, $height, 
 
     $originalPath = get_resource_path($resource['ref'], true, '', false, $requested_extension, -1, $page, false, '', $alternative);
 
-    // The source is always the original. Never let a client disable resizing for a preview.
+    // The normal download route serves a watermarked rendition for this user.
+    // Convert that rendition so changing format cannot remove the watermark.
+    $GLOBALS['access'] = get_resource_access($resource['ref']);
+    $watermarked_source = check_use_watermark('', $resource['ref'], 'download') && $alternative == -1;
+    if ($watermarked_source) {
+        if ($size === '') {
+            return false;
+        }
+        $originalPath = get_resource_path(
+            $resource['ref'],
+            true,
+            $size,
+            false,
+            'jpg',
+            -1,
+            $page,
+            true
+        );
+        if (!is_file($originalPath)) {
+            return false;
+        }
+    }
+
+    // Never let a client disable resizing for a preview.
     if ($size !== '') {
         $bounds = getImageFormat($size);
         if ($width == 0 && $height == 0) {
@@ -199,7 +222,7 @@ function convertImage($resource, $page, $alternative, $target, $width, $height, 
         $resource['resource_type'],
         $alternative
     );
-    if (!$original_download_allowed) {
+    if (!$original_download_allowed && !$watermarked_source) {
         if ($size === '' || !is_file($originalPath)) {
             return false;
         }
@@ -275,7 +298,7 @@ function convertImage($resource, $page, $alternative, $target, $width, $height, 
     }
 
     // Auto-orientation can swap the axes after the bounding-box check above.
-    if (!$original_download_allowed) {
+    if (!$original_download_allowed && !$watermarked_source) {
         $converted_dimensions = getimagesize($target);
         if (
             !$converted_dimensions

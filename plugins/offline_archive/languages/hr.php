@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Vrati arhivu';
 $lang["page-title_offline_archive_setup"] = 'Postavke dodatka';
 $lang["page-title_offline_archive_view_archives"] = 'Pogledaj arhive resursa';
 $lang["page-title_offline_archive_view_pending"] = 'Pogledaj čekajuće arhive';
+
+$lang['offline_archive_invalid_name'] = 'Koristite slova, brojeve, donje crte ili crtice za prefiks arhive (do 42 znaka).';

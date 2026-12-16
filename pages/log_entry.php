@@ -25,7 +25,11 @@ $safe_log_codes = array(LOG_CODE_DOWNLOADED);
 $resource_access = get_resource_access($log_entry["resource"]);
 $bypass_permission_check = in_array($log_entry["type"], $safe_log_codes) && in_array($resource_access, array(0, 1));
 
-if (!checkperm('v') && !$bypass_permission_check) {
+if (
+    (checkperm('v') && trim((string) $usersearchfilter) !== ''
+        && $resource_access >= RESOURCE_ACCESS_CONFIDENTIAL)
+    || (!checkperm('v') && !$bypass_permission_check)
+) {
     die($lang['log-adminpermissionsrequired']);
 }
 ?>

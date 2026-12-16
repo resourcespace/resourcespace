@@ -220,9 +220,9 @@ test('the alternative download button returns the alternative bytes rather than 
                     const progress = await fetch(document.querySelector('#dlIFrm').src);
                     if (!progress.ok) throw new Error('Download progress request failed: ' + progress.status);
                     const html = await progress.text();
-                    const redirect = html.match(/document\.location='([^']+)'/);
+                    const redirect = html.match(/document\.location\s*=\s*("[^"]+")/);
                     if (!redirect) throw new Error('Download progress page did not provide a download URL');
-                    const response = await fetch(new URL(redirect[1], progress.url));
+                    const response = await fetch(new URL(JSON.parse(redirect[1]), progress.url));
                     const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
                     return {
                         status: response.status,

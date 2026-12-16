@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = '[Pokročilé] Poskytuje možnost importo
 $lang["page-title_csv_user_import_csv_user_import"] = 'Import uživatelů CSV';
 
 $lang['csv_user_import_repeated_identity'] = 'Řádek [line] opakuje [column] z řádku [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Nepodporovaný sloupec CSV „[column]“.';

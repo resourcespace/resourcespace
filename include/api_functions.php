@@ -323,6 +323,10 @@ function api_login($username, #[\SensitiveParameter] $password): string|false
 
     $result = perform_login($username, $password);
     if ((bool)$result['valid']) {
+        $GLOBALS['plugins'] = register_group_access_plugins((int) $GLOBALS['usergroup'], $GLOBALS['plugins'] ?? []);
+        if (hook('additionalauthenticationrequired', '', [(int) $result['ref']])) {
+            return false;
+        }
         $private_key = get_api_key($result['ref']);
         return hash_hmac("sha256", "{$session_hash}{$private_key}", $scramble_key);
     }
@@ -510,7 +514,7 @@ function api_download_remote_file(string $url, string $key = ''): string|false
     $filename = basename(rawurldecode((string) parse_url($target['url'], PHP_URL_PATH)));
     $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
     if (
-        ($extension === '' || is_banned_extension($extension))
+        ($extension === '' || is_banned_extension($extension) || is_dynamic_upload_source($url))
         && preg_match('/filename=["\']?([^"\';]+)/i', $content_disposition, $matches)
     ) {
         $filename = basename(trim($matches[1]));

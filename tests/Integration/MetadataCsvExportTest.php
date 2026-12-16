@@ -5,12 +5,62 @@ declare(strict_types=1);
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
+require_once RESOURCESPACE_BASE_PATH . '/include/csv_export_functions.php';
+
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'userpermissions', 'usergroup', 'userref', 'userdata',
-        'resource_access_cache', 'get_resource_data_cache',
+        'resource_access_cache', 'get_resource_data_cache', 'download_access_cache', 'udata_cache',
+        'csv_export_add_original_size_url_column', 'hide_real_filepath',
+        'config_show_performance_footer', 'querylog', 'querytime', 'querycount',
     ]);
+});
+
+it('includes original links only when the user may download the original', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $resource = $fixtures->resource(1, 0, file_extension: 'txt');
+    $original = get_resource_path($resource, true, '', true, 'txt');
+    expect(file_put_contents($original, 'Original CSV link ' . $id))->toBeGreaterThan(0);
+    $denied_group = $fixtures->group('CSV preview only ' . $id, 's,g,f*,X1_');
+    $allowed_group = $fixtures->group('CSV downloaders ' . $id, 's,g,f*');
+    $denied_user = $fixtures->user('csvpreview' . $id, $denied_group);
+    $allowed_user = $fixtures->user('csvdownload' . $id, $allowed_group);
+    $GLOBALS['csv_export_add_original_size_url_column'] = true;
+    $GLOBALS['hide_real_filepath'] = false;
+    $output = get_temp_dir() . '/csv_original_link_' . $id . '.csv';
+    $fixtures->onCleanup(static function () use ($output): void {
+        if (is_file($output)) {
+            unlink($output);
+        }
+    });
+    $export_link = static function (int $user) use ($resource, $output): string {
+        setup_user(get_user($user));
+        $GLOBALS['download_access_cache'] = [];
+        expect(generateResourcesMetadataCSV([$resource], outputfile: $output))->toBeTrue();
+        $stream = fopen($output, 'rb');
+        expect($stream)->not->toBeFalse();
+        try {
+            $columns = fgetcsv($stream, escape: '');
+            $row = fgetcsv($stream, escape: '');
+            expect($columns)->toBeArray()->and($row)->toBeArray();
+            return (string) array_combine($columns, $row)[$GLOBALS['lang']['collection_download_original']];
+        } finally {
+            fclose($stream);
+        }
+    };
+
+    expect($export_link($denied_user))->toBe('');
+    $link = $export_link($allowed_user);
+    expect($link)->not->toBeEmpty()
+        ->and($link)->toContain('txt');
+
+    ps_query('UPDATE usergroup SET download_limit = 1 WHERE ref = ?', ['i', $allowed_group]);
+    unset($GLOBALS['udata_cache'][$allowed_user]);
+    setup_user(get_user($allowed_user));
+    resource_log($resource, LOG_CODE_DOWNLOADED, '');
+    expect(get_user_downloads($allowed_user, $GLOBALS['user_dl_days']))->toBe(1)
+        ->and($export_link($allowed_user))->toBe('');
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
@@ -231,5 +281,42 @@ it('keeps accessible CSV rows after a fully denied batch', function () use (&$fi
             ->and(fgetcsv($handle, escape: ''))->toBeFalse();
     } finally {
         fclose($handle);
+    }
+});
+
+it('selects ordered CSV IDs once and respects workflow and access filters', function () use (&$fixtures): void {
+    $field = $fixtures->field('CSV order', 0, FIELD_TYPE_CHECK_BOX_LIST);
+    $node = set_node(null, $field, 'Export order', null, 10);
+    $refs = [];
+    foreach ([2, 3, 1, 0] as $hits) {
+        $ref = $fixtures->resource(1, 0);
+        $refs[] = $ref;
+        add_resource_nodes($ref, [$node]);
+        ps_query('UPDATE resource_node SET hit_count = ? WHERE resource = ? AND node = ?', [
+            'i', $hits, 'i', $ref, 'i', $node,
+        ]);
+    }
+    add_resource_nodes($fixtures->resource(1, 2), [$node]);
+    expect(put_resource_data($refs[3], ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue();
+    $term = "@@{$node}";
+    $GLOBALS['config_show_performance_footer'] = true;
+    foreach ([['s', 'g', 'f*', 'v'], ['s', 'g', 'f*']] as $permissions) {
+        $GLOBALS['userpermissions'] = $permissions;
+        foreach (['relevance', 'resourceid', 'date'] as $order) {
+            foreach (['asc', 'desc'] as $sort) {
+                $page = do_search($term, '1', $order, '0', [0, 10], $sort, return_refs_only: true);
+                $GLOBALS['querylog'] = [];
+                $ids = csv_export_resource_refs($term, '1', $order, '0', $sort, null);
+                expect($ids)->toBe(array_column($page['data'], 'ref'))
+                    ->and($ids)->toHaveCount(in_array('v', $permissions) ? 4 : 3);
+                $searches = array_filter(
+                    array_keys($GLOBALS['querylog']),
+                    static fn(string $sql): bool => str_contains($sql, ' FROM resource r JOIN resource_type')
+                        || str_contains($sql, ' FROM resource r LEFT OUTER JOIN resource_custom_access')
+                );
+                expect($searches)->toHaveCount(1)
+                    ->and($GLOBALS['querylog'][reset($searches)]['dupe'])->toBe(1);
+            }
+        }
     }
 });

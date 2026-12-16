@@ -14,7 +14,7 @@ $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'resource', 'ref', 'access', 'lang', 'urlparams', 'userpermissions', 'videosplice_allowed_extensions',
-        'video_tracks_allow_original_custom_formats', 'video_tracks_permitted_video_extensions',
+        'video_tracks_allow_original_custom_formats', 'video_tracks_permitted_video_extensions', 'usercollection',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
@@ -215,7 +215,10 @@ it('uses the selected alternative images for the opening and closing frames of a
         ->and($dominant_channel($download, 2.5))->toBe(1);
 });
 
-it('trims the selected source interval into a new resource or downloadable alternative', function (string $output) use (
+it('trims the selected source interval into a new resource or downloadable alternative', function (
+    string $output,
+    bool $fragmented,
+) use (
     &$fixtures,
     $dominant_channel,
 ): void {
@@ -226,7 +229,8 @@ it('trims the selected source interval into a new resource or downloadable alter
     (new Symfony\Component\Process\Process([
         'ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'color=red:s=128x96:r=10:d=1',
         '-f', 'lavfi', '-i', 'color=blue:s=128x96:r=10:d=2',
-        '-filter_complex', '[0:v][1:v]concat=n=2:v=1:a=0', '-c:v', 'libx264', '-g', '1', $original,
+        '-filter_complex', '[0:v][1:v]concat=n=2:v=1:a=0', '-c:v', 'libx264', '-g', '1',
+        ...($fragmented ? ['-movflags', '+frag_keyframe+empty_moov'] : []), $original,
     ]))->mustRun();
     expect(copy($original, get_resource_path($ref, true, 'pre', true, 'mp4')))->toBeTrue();
     $server = new LocalTestServer();
@@ -240,6 +244,12 @@ it('trims the selected source interval into a new resource or downloadable alter
     $form = $server->request($path, headers: $headers);
     $selector = '//form[.//select[@name="output_type"]]';
     $fields = LocalTestServer::hiddenFields($form['body'], $selector);
+    $document = new DOMDocument();
+    $document->loadHTML($form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    foreach (['input-start', 'input-end'] as $id) {
+        expect($xpath->evaluate("string(//input[@id='{$id}']/@max)"))->toBe('3');
+    }
     $saved = $server->request($path, ['input_start' => 1, 'input_end' => 3, 'output_type' => $output] + $fields, $headers);
     expect($saved['status'])->toBe(200);
     $result = LocalTestServer::hiddenFields($saved['body'], $selector);
@@ -269,7 +279,81 @@ it('trims the selected source interval into a new resource or downloadable alter
     }
     expect((float) get_video_duration($video))->toBeGreaterThan(1.8)->toBeLessThan(2.2)
         ->and($dominant_channel($video, 0.2))->toBe(2)->and($dominant_channel($video, 1.7))->toBe(2);
-})->with(['new resource' => 'new', 'alternative file' => 'alt']);
+})->with([
+    'new resource' => ['new', false],
+    'alternative file' => ['alt', false],
+    'fragmented MP4' => ['alt', true],
+]);
+
+it('denies trim and merge processing when original video downloads are restricted', function () use (&$fixtures): void {
+    $fixtures->plugin('video_splice');
+    $id = generateRandomTestID(12);
+    $group = $fixtures->group('Preview video ' . $id, 's,g,f*,X3_');
+    $viewer = $fixtures->user('previewvideo' . $id, $group);
+    $collection = $fixtures->collection($viewer, 'Preview video collection');
+    set_user_collection($viewer, $collection);
+    $refs = [];
+    foreach (range(1, 2) as $index) {
+        $ref = $fixtures->resource(3, 0, file_extension: 'mp4');
+        expect(copy(testFixture('Videos/short_5seconds.mp4'), get_resource_path($ref, true, '', true, 'mp4')))
+            ->toBeTrue();
+        expect(add_resource_to_collection($ref, $collection))->toBeTrue();
+        $refs[] = $ref;
+    }
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'offline_job_queue' => true,
+        'session_autologout' => false, 'CSRF_enabled' => false,
+    ]);
+    $headers = $server->signInFixtureUser($viewer);
+    $trim_path = '/plugins/video_splice/pages/trim.php?ref=' . $refs[0];
+    $trim_form = $server->request($trim_path, headers: $headers);
+    expect($trim_form['status'])->toBe(403);
+    $trim = $server->request($trim_path, [
+        'input_start' => 0, 'input_end' => 5, 'output_type' => 'download',
+    ], $headers);
+    expect($trim['status'])->toBe(403)
+        ->and($trim['headers']['content-disposition'] ?? '')->toBe('');
+
+    $splice_path = '/plugins/video_splice/pages/splice.php?collection=' . $collection;
+    $splice_form = $server->request($splice_path, headers: $headers);
+    $fields = LocalTestServer::hiddenFields($splice_form['body'], '//form[@id="spliceform"]');
+    $before = (int) ps_value(
+        'SELECT COUNT(*) AS value FROM job_queue WHERE type = ?', ['s', 'generate_merged_video'], 0
+    );
+    $splice = $server->request($splice_path, [
+        'splice_submit' => '1', 'splice_order' => 'splice_' . implode(',splice_', $refs),
+        'video_splice_type' => 'video_splice_download', 'video_splice_resolution' => '426 x 240',
+        'video_splice_frame_rate' => '30(fps)', 'video_splice_video' => 'MP4 700kbps',
+        'video_splice_audio' => 'AAC 64 kbps 44.1 kHz Mono',
+    ] + $fields, $headers);
+    expect($splice['headers']['content-disposition'] ?? '')->toBe('')
+        ->and((int) ps_value(
+            'SELECT COUNT(*) AS value FROM job_queue WHERE type = ?', ['s', 'generate_merged_video'], 0
+        ))->toBe($before);
+
+    require_once RESOURCESPACE_BASE_PATH . '/plugins/video_splice/include/splice_functions.php';
+    $original_user = (int) $GLOBALS['userref'];
+    expect(video_splice_can_process_original($refs[0]))->toBeTrue();
+    $admin_headers = $server->signInFixtureUser($original_user);
+    $get_trim = $server->request($trim_path . '&input_start=0&input_end=5&output_type=download', headers: $admin_headers);
+    expect($get_trim['status'])->toBe(405)
+        ->and($get_trim['headers']['content-disposition'] ?? '')->toBe('');
+    $invalid_trim = $server->request($trim_path, [
+        'input_start' => 0, 'input_end' => 500, 'output_type' => 'download',
+    ], $admin_headers);
+    expect($invalid_trim['status'])->toBe(400);
+    $fixtures->onCleanup(static fn () => setup_user(get_user($original_user)));
+    setup_user(get_user($viewer));
+    expect(video_splice_can_process_original($refs[0]))->toBeFalse()
+        ->and(generate_merged_video(
+            array_map(static fn (int $ref): array => ['ref' => $ref], $refs),
+            'video_splice_download', 'mp4 -b:v 700k -crf 20', 'mp4', '-acodec aac -b:a 64k',
+            426, 240, 30, '', false, true
+        ))->toBeFalse();
+});
 
 it('splices videos in the selected order with the requested resolution and frame rate', function (
     string $resolution,
@@ -360,6 +444,47 @@ it('checks original download and alternative permissions before processing or qu
             }
         }
     }
+});
+
+it('renders a Vimeo title as one attribute value for a separate publisher', function () use (&$fixtures): void {
+    $fixtures->plugin('vimeo_publish');
+    $link_field = $fixtures->field('Vimeo link ' . generateRandomTestID(8));
+    expect(set_plugin_config('vimeo_publish', [
+        'vimeo_publish_client_id' => 'local-client',
+        'vimeo_publish_client_secret' => 'local-secret',
+        'vimeo_publish_system_token' => 'local-token',
+        'vimeo_publish_allow_user_accounts' => false,
+        'vimeo_publish_vimeo_link_field' => $link_field,
+        'vimeo_publish_video_title_field' => (int) $GLOBALS['view_title_field'],
+        'vimeo_publish_video_description_field' => 18,
+        'vimeo_publish_restypes' => [3],
+    ]))->toBeTrue();
+    $resource = $fixtures->resource(3, 0, file_extension: 'mp4');
+    $title = 'Video " data-injected="title ' . generateRandomTestID(8);
+    $editor = $fixtures->user(
+        'vimeo_editor_' . generateRandomTestID(10),
+        $fixtures->group('Vimeo editors ' . generateRandomTestID(10), 's,g,f*,e0')
+    );
+    $publisher = $fixtures->user('vimeo_publisher_' . generateRandomTestID(10), 3);
+    $original_user = (int) $GLOBALS['userref'];
+    setup_user(get_user($editor));
+    $errors = [];
+    $updated = update_field($resource, (int) $GLOBALS['view_title_field'], $title, $errors);
+    setup_user(get_user($original_user));
+    expect($updated)->toBeTrue();
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url]);
+    $headers = $server->signInFixtureUser($publisher);
+    $response = $server->request('/plugins/vimeo_publish/pages/vimeo_api.php?resource=' . $resource, headers: $headers);
+    expect($response['status'])->toBe(200);
+    $document = new DOMDocument();
+    $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $input = (new DOMXPath($document))->query('//input[@name="video_title"]')->item(0);
+    expect($input)->toBeInstanceOf(DOMElement::class)
+        ->and($input->getAttribute('value'))->toBe($title)
+        ->and($input->hasAttribute('data-injected'))->toBeFalse();
 });
 
 it('rechecks permissions in the conversion worker after a change of user group', function () use (&$fixtures): void {

@@ -36,10 +36,17 @@ foreach ($videos_data as $key => $video) {
     }
 }
 $min_access = collection_min_access($videos);
+$all_originals_allowed = true;
+foreach ($videos as $video) {
+    if (!video_splice_can_process_original((int) $video['ref'])) {
+        $all_originals_allowed = false;
+        break;
+    }
+}
 $allowed_actions = [];
-if ($min_access === 0) {
+if ($min_access === 0 && $all_originals_allowed) {
     $allowed_actions = ['video_splice_save_export', 'video_splice_download'];
-    if (checkperm('c') || checkperm('d')) {
+    if (video_splice_can_create_resource()) {
         $allowed_actions[] = 'video_splice_save_new';
     }
 }
@@ -497,7 +504,7 @@ include "../../../include/header.php";
         var idsInOrder = jQuery('#splice_reel').sortable("toArray");
         jQuery('#splice_reel_order').val(idsInOrder);
         var collection = <?php echo $usercollection; ?>;
-        var k = <?php echo $k? $k : "''"; ?>;
+        var k = <?php echo encode_js_value($k); ?>;
         generateOrderString(idsInOrder);
         jQuery('#splice_reel').sortable(
             {

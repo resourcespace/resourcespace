@@ -418,7 +418,7 @@ if ($show_hierarchy_toggle) {
         let menu_content = jQuery('.FeaturedSimpleTile .flyout-menu, .BreadcrumbsBox .flyout-menu');
         if (menu_content.is(':visible')) {
             menu_content.hide();
-            jQuery('.is-open').removeClass('is-open');
+            jQuery('.FeaturedSimpleTile .top-right-menu, .BreadcrumbsBox .top-right-menu').removeClass('is-open');
         }
     }
 
@@ -607,11 +607,23 @@ if ($show_hierarchy_toggle) {
             return Math.max(1, Math.min(12, columns));
         }
 
-        /** Count collection tiles only; action tiles and temporary row placeholders are deliberately excluded. */
-        function getLoadedFeaturedCollectionTileCount() {
-            return container.find(
-                'a.FeaturedSimpleTile:not(.featured-collection-action-tile)'
-            ).length;
+        /** Count occupied cells in the final row, including any wrapped double-width tiles. */
+        function featuredCollectionRowRemainder(columns) {
+            const tiles = container.find('a.FeaturedSimpleTile:not(.featured-collection-action-tile)');
+            const last = tiles.last()[0];
+            if (!last || columns === 1) {
+                return 0;
+            }
+            const top = last.offsetTop;
+            let cells = 0;
+            for (let i = tiles.length - 1; i >= 0 && tiles[i].offsetTop === top; i--) {
+                cells += tiles[i].classList.contains('fc-double-width') ? featuredCollectionDoubleSpan() : 1;
+            }
+            return cells % columns;
+        }
+
+        function featuredCollectionDoubleSpan() {
+            return Number(getComputedStyle(container[0]).getPropertyValue('--fc-double-span')) || 1;
         }
 
         function removeFeaturedCollectionRowPlaceholders() {
@@ -660,8 +672,7 @@ if ($show_hierarchy_toggle) {
 
             const loader = container.find('#featured-collection-batch-loading');
             const columns = getFeaturedCollectionColumnCount();
-            const loadedTileCount = getLoadedFeaturedCollectionTileCount();
-            const rowRemainder = loadedTileCount % columns;
+            const rowRemainder = featuredCollectionRowRemainder(columns);
 
             if (loader.length === 0) {
                 return;
@@ -691,6 +702,8 @@ if ($show_hierarchy_toggle) {
                     smart_fc_parent: featuredCollectionConfig.smartFcParent,
                     offset: featuredCollectionConfig.offset,
                     columns: columns,
+                    row_remainder: rowRemainder,
+                    double_span: featuredCollectionDoubleSpan(),
                     fill_row: fillRow ? 1 : 0,
                     k: featuredCollectionConfig.key
                 },
@@ -755,7 +768,7 @@ if ($show_hierarchy_toggle) {
             }
 
             const columns = getFeaturedCollectionColumnCount();
-            if (getLoadedFeaturedCollectionTileCount() % columns !== 0) {
+            if (featuredCollectionRowRemainder(columns) !== 0) {
                 loadNextFeaturedCollectionBatch(true);
             }
         }

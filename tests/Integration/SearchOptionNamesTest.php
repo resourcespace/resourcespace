@@ -6,7 +6,9 @@ use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures(['userpermissions', 'language', 'defaultlanguage', 'hidden_fields_cache']);
+    $fixtures = new IntegrationFixtures([
+        'userpermissions', 'language', 'defaultlanguage', 'hidden_fields_cache', 'fieldinfo_cache'
+    ]);
     $GLOBALS['userpermissions'] = ['f*'];
     $GLOBALS['language'] = 'fr';
     $GLOBALS['defaultlanguage'] = 'en';
@@ -115,4 +117,19 @@ it('honours the option lookup cap and fixed vocabulary fallback at the boundary'
     delete_node($translated);
     delete_node(get_node_id('Option 10000', $field));
     expect($preprocess('searchlarge:target;absent'))->toBe(NODE_TOKEN_PREFIX . $partial);
+});
+
+it('matches repeated fixed-list keywords in display order across translations and numeric labels', function () use (
+    &$fixtures,
+): void {
+    $GLOBALS['userpermissions'] = ['s', 'g', 'f*', 'v', 'e0'];
+    $field = $fixtures->field('Keyword options', 0, FIELD_TYPE_CHECK_BOX_LIST, 'keywordoptions', true);
+    $first = set_node(null, $field, '01', null, 10);
+    $second = set_node(null, $field, '1', null, 20);
+    $translated = set_node(null, $field, '~en:Blue~fr:Bleu', null, 30);
+    $match = $fixtures->resource(1, 0);
+    $other = $fixtures->resource(1, 0);
+    expect(add_resource_nodes($match, [$first, $translated]))->toBeTrue();
+    expect(add_resource_nodes($other, [$second, $translated]))->toBeTrue();
+    expect(array_column(do_search('keywordoptions:BLEU keywordoptions:1'), 'ref'))->toBe([$match]);
 });

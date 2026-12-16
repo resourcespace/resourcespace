@@ -1,6 +1,21 @@
 <?php
 
 /**
+ * Return the authentication headers for requests to the local CLIP service.
+ * The service and PHP process must share CLIP_SERVICE_TOKEN.
+ *
+ * @return array<string> HTTP headers.
+ */
+function clip_service_headers(): array
+{
+    $token = getenv('CLIP_SERVICE_TOKEN');
+    if (!is_string($token) || preg_match('/[\r\n]/', $token)) {
+        $token = '';
+    }
+    return ['Expect:', 'X-CLIP-Token: ' . $token];
+}
+
+/**
  * Validate the base64 JPEG produced by the 256-pixel search canvas before requesting a vector.
  *
  * @param string $encoded Base64 image data, limited to 512 KiB when decoded.
@@ -53,6 +68,7 @@ function get_vector(bool $is_text, string|CURLStringFile $input, int $ref): arra
     curl_setopt($ch, CURLOPT_URL, $clip_service_url . "/vector");
     curl_setopt($ch, CURLOPT_POST, 1);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, clip_service_headers());
 
     if ($input instanceof CURLStringFile) {
         $post_fields = ['db' => $GLOBALS['mysql_db'], 'image' => $input];
@@ -232,7 +248,7 @@ function clip_tag(int $resource)
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Connection: keep-alive',
-            'Expect:' // Prevents "100-continue" delay
+            ...clip_service_headers()
         ]);
         curl_setopt($ch, CURLOPT_POSTFIELDS, [
                 'db' => $mysql_db,
@@ -265,7 +281,7 @@ function clip_tag(int $resource)
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Connection: keep-alive',
-            'Expect:'
+            ...clip_service_headers()
         ]);
         curl_setopt($ch, CURLOPT_POSTFIELDS, [
             'db' => $mysql_db,
@@ -390,7 +406,7 @@ function clip_stored_image_matches(int $ref, int $limit): ?array
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 3,
         CURLOPT_TIMEOUT => 12,
-        CURLOPT_HTTPHEADER => ['Expect:'],
+        CURLOPT_HTTPHEADER => clip_service_headers(),
     ]);
     $response = curl_exec($handle);
     if (!is_string($response) || curl_getinfo($handle, CURLINFO_HTTP_CODE) !== 200) {

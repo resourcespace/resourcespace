@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = '아카이브 복원';
 $lang["page-title_offline_archive_setup"] = '설정 플러그인';
 $lang["page-title_offline_archive_view_archives"] = '리소스 아카이브 보기';
 $lang["page-title_offline_archive_view_pending"] = '보류 중인 아카이브 보기';
+
+$lang['offline_archive_invalid_name'] = '아카이브 접두사에는 문자, 숫자, 밑줄 또는 하이픈을 사용하세요(최대 42자).';

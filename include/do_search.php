@@ -43,6 +43,7 @@
 * @param string      $custom_access_mode Internal native query for candidates, possible or confirmed matches.
 * @param int[]       $custom_access_edit_refs Bounded edit exceptions for a confirmed search.
 * @param bool        $native_ref_list Internal to search_resource_ids(). Fetch an unpaged native ref column directly.
+* @param list<int>|null $candidate_refs Limit the native search to a bounded set of resource IDs.
 *
 * @return null|string|array|PreparedStatementQuery
 */
@@ -69,7 +70,8 @@ function do_search(
     bool $exclude_confidential_overrides = false,
     string $custom_access_mode = '',
     array $custom_access_edit_refs = [],
-    bool $native_ref_list = false
+    bool $native_ref_list = false,
+    ?array $candidate_refs = null
 ) {
     debug_function_call("do_search", func_get_args());
 
@@ -111,6 +113,7 @@ function do_search(
     }
 
    // Check the requested order_by is valid for this search. Function also allows plugin hooks to change this
+    $relevance_order = in_array($order_by, ['', 'relevance'], true);
     $orig_order = $order_by;
     $order_by = set_search_order_by($search, $order_by, $sort);
 
@@ -173,6 +176,16 @@ function do_search(
             (SELECT resource FROM collection_resource WHERE collection = ?)';
         $sql_filter->parameters = array_merge($sql_filter->parameters, ['i', $resource_collection]);
     }
+    if ($candidate_refs !== null) {
+        if ($candidate_refs === []) {
+            return is_array($fetchrows) ? ['total' => 0, 'data' => []] : [];
+        }
+        if ($sql_filter->sql !== '') {
+            $sql_filter->sql = '(' . $sql_filter->sql . ') AND ';
+        }
+        $sql_filter->sql .= 'r.ref IN (' . ps_param_insert(count($candidate_refs)) . ')';
+        $sql_filter->parameters = array_merge($sql_filter->parameters, ps_param_fill($candidate_refs, 'i'));
+    }
     debug("do_search(): \$sql_filter = '" . $sql_filter->sql . "', parameters = ['" . implode("','", $sql_filter->parameters) . "']");
 
     # Initialise variables.
@@ -203,10 +216,12 @@ function do_search(
     if ((!checkperm("v")) && !$access_override) {
         # one extra join (rca2) is required for user specific permissions (enabling more intelligent watermarks in search view)
         # the original join is used to gather group access into the search query as well.
-        $sql_join->sql   = " LEFT OUTER JOIN resource_custom_access rca2 ON r.ref=rca2.resource AND rca2.user = ? AND (rca2.user_expires IS null or rca2.user_expires>now()) AND rca2.access<>2  ";
-        array_push($sql_join->parameters, "i", $userref);
-        $sql_join->sql  .= " LEFT OUTER JOIN resource_custom_access rca ON r.ref=rca.resource AND rca.usergroup = ? AND rca.access<>2 ";
-        array_push($sql_join->parameters, "i", $usergroup);
+        $user_grant = 'rca2.user = ? AND (rca2.user_expires IS NULL OR rca2.user_expires > NOW())'
+            . ' AND rca2.access <> 2';
+        $group_grant = 'rca.usergroup = ? AND rca.access <> 2';
+        $sql_join->sql = " LEFT OUTER JOIN resource_custom_access rca2 ON r.ref=rca2.resource AND {$user_grant}  "
+            . " LEFT OUTER JOIN resource_custom_access rca ON r.ref=rca.resource AND {$group_grant} ";
+        $sql_join->parameters = ['i', $userref, 'i', $usergroup];
 
         if ($sql_filter->sql != "") {
             $sql_filter->sql .= " AND ";
@@ -236,6 +251,7 @@ function do_search(
     // Get custom group and user access rights if available to generate resultant_access,
     // otherwise select null values so columns can still be used regardless
     // This can then be passed through  to access checking functions in order to eliminate many single queries.
+    $resource_columns = $select->sql;
     $count_select = 'r.ref';
     if (!checkperm("v") && !$access_override) {
         // Get custom access
@@ -287,6 +303,8 @@ function do_search(
         $select->sql .= ", r.access resultant_access ";
     }
 
+    $access_projection = substr($select->sql, strlen($resource_columns));
+
     # add 'joins' to select (only add fields if not returning the refs only)
     $joins = $return_refs_only === false || $GLOBALS["include_fieldx"] === true ? get_resource_table_joins() : array();
     foreach ($joins as $datajoin) {
@@ -319,6 +337,7 @@ function do_search(
     $select->sql .= ", rty.order_by ";
 
     $count_source_select = $select->sql;
+    $standard_joins = $sql_join->sql;
     hook("search_pipeline_setup", "", array($search, $select, $sql_join , $sql_filter, $sql));
 
     // Search pipeline - each step handles an aspect of search and adds to the assembled SQL.
@@ -327,8 +346,9 @@ function do_search(
         return $return;
     } // Forward any return from this include.
     // The type primary key and an exact (resource, node) lookup each match at most once.
-    // Capture the join text so any extra joins from the pipeline or hooks retain DISTINCT.
-    $unique_join = $sql_join->sql === $type_join;
+    // Compare against the original joins, which may include multiple access grants.
+    // Only searches without those grants can assume one row per resource.
+    $unique_join = $sql_join->sql === $standard_joins;
     $return = include "do_search_nodes.php";
     if ($return !== 1) {
         return $return;
@@ -342,10 +362,16 @@ function do_search(
     if ($return !== 1) {
         return $return;
     } // Handle returns from this include.
+    // The keyword subquery groups by resource before joining, even for multiple terms.
+    $keyword_rank = $sql_keyword_union !== [] && $sql_join->sql === $unique_join_sql;
     $return = include "do_search_union_assembly.php";
     if ($return !== 1) {
         return $return;
     } // Handle returns from this include.
+
+    if ($keyword_rank) {
+        $unique_join_sql = $sql_join->sql;
+    }
 
     # Handle numeric searches when $config_search_for_number=false, i.e. perform a normal search but include matches for resource ID first
     global $config_search_for_number;
@@ -382,8 +408,9 @@ function do_search(
     # We've reached this far without returning.
     # This must be a standard (non-special) search.
 
-    # Support external search providers.
-    $external_search_results = hook(
+    // External providers can ignore the SQL filter. Keep all custom access partitions
+    // native so candidate and confirmed totals cannot count the same resource twice.
+    $external_search_results = $custom_access_mode !== '' ? false : hook(
         'external_search',
         '',
         [
@@ -409,7 +436,7 @@ function do_search(
             $sql_join,
             $select,
         ]
-        );
+    );
 
     if ($external_search_results !== false) {
         log_keyword_usage($keywords_used, $external_search_results);
@@ -444,14 +471,44 @@ function do_search(
     $unique_ref = $count_select === 'r.ref' && $t->sql === $unique_join_sql;
     $distinct = 'DISTINCT ';
     $group_by = ' GROUP BY r.ref, user_access, group_access';
-    if (
-        $standard_projection && $unique_ref && !$returnsql && !$modified_select && !$modified_select2
-        && $score === $sql_hitcount_select
-    ) {
+    $standard_ranking = $standard_projection && $t->sql === $unique_join_sql && !$returnsql
+        && !$modified_select && !$modified_select2
+        && ($score === $sql_hitcount_select || ($keyword_rank && $score === 'h.score'));
+    if ($standard_ranking && $unique_ref) {
         // Each result already has a unique ref. Keep the node aggregates for identical
         // score types and NULL handling. With no positive node joins there is no sum.
         $distinct = '';
         $group_by = $sql_hitcount_select === 'r.hit_count' ? '' : ' GROUP BY r.ref';
+    }
+
+    setup_search_chunks($fetchrows, $chunk_offset, $search_chunk_size);
+    $flat_refs = $native_ref_list && $return_refs_only && $fetchrows === -1;
+    $native_order = $standard_ranking && $relevance_order
+        && get_hook_functions('modifyorderarray') === []
+        && get_hook_functions('search_pipeline_setup') === [];
+    $rank_first = $native_order
+        && (($flat_refs && $unique_ref) || (!$return_refs_only && $search_chunk_size > 0))
+        && str_contains($access_projection, ' resultant_access');
+
+    // Materialising a reader's grants pays off on a broad browse, but can be much
+    // more expensive than indexed lookups when a node or collection narrows the search.
+    $grouped_grants = $rank_first && isset($user_grant, $group_grant) && $search === '' && $t->sql === $standard_joins
+        && !is_int($resource_collection) && !$recent_search_daylimit && !$editable_only && !$usersearchfilter;
+    if ($grouped_grants) {
+        // One row per (resource, user access, group access), including missing grants.
+        // Keep both permission predicates and their parameter order unchanged.
+        $t->sql = " LEFT JOIN (
+                SELECT DISTINCT resource, access FROM resource_custom_access rca2 WHERE {$user_grant}
+            ) rca2 ON r.ref = rca2.resource
+            LEFT JOIN (
+                SELECT DISTINCT resource, access FROM resource_custom_access rca WHERE {$group_grant}
+            ) rca ON r.ref = rca.resource "
+            . $type_join;
+        $group_by = '';
+    }
+    if ($native_order && !$unique_ref) {
+        // Keep tied access variants in the same order across page boundaries.
+        $order_by .= ', user_access ASC, group_access ASC';
     }
 
     $from = " FROM resource r" . $t->sql . " WHERE " . $t2->sql . $sql->sql;
@@ -460,10 +517,40 @@ function do_search(
         . $from . $group_by . " ORDER BY " . $order_by . $sql_suffix;
     $results_sql->parameters = array_merge($select->parameters, $t->parameters, $t2->parameters, $sql->parameters);
 
-    # Debug
-    debug('$results_sql=' . $results_sql->sql . ", parameters: " . implode(",", $results_sql->parameters));
+    $rank_page = false;
+    if ($rank_first) {
+        // Without grant joins each exact node matches once. Preserve SUM's
+        // decimal type and NULL propagation without grouping the matching resources.
+        $rank_hits = $sql_hitcount_select;
+        if ($unique_ref && $node_hitcount !== '') {
+            $rank_hits = "(CAST(r.hit_count AS DECIMAL(32, 0)) + ({$node_hitcount}))";
+            $group_by = '';
+        }
+        // Keyword relevance is independent of the resource and selected node hit counts.
+        $rank_score = $keyword_rank ? $score : $rank_hits;
+        $rank_access = $unique_ref ? '' : $access_projection;
+        $ranked = "SELECT r.ref, {$rank_score} score, {$rank_hits} total_hit_count{$rank_access}"
+            . $from . $group_by . " ORDER BY {$order_by}";
+        if ($flat_refs) {
+            $results_sql->sql = $ranked;
+        } else {
+            // LIMIT keeps the ranking inside the derived table. Fetch the display
+            // columns for the page by primary key and restore its order in the same statement.
+            $limit = sql_limit($chunk_offset, $search_chunk_size);
+            $display = $unique_ref ? $count_source_select : str_replace(
+                $access_projection,
+                ', ranked.group_access, ranked.user_access, ranked.resultant_access',
+                $count_source_select
+            );
+            $results_sql->sql = "SELECT ranked.score, {$display}, ranked.total_hit_count
+                FROM ({$ranked} {$limit}) ranked
+                JOIN resource r ON r.ref = ranked.ref"
+                . $type_join . " ORDER BY {$order_by}";
+            $rank_page = true;
+        }
+    }
 
-    setup_search_chunks($fetchrows, $chunk_offset, $search_chunk_size);
+    debug('$results_sql=' . $results_sql->sql . ", parameters: " . implode(",", $results_sql->parameters));
 
     if ($returnsql) {
         return $results_sql;
@@ -474,7 +561,7 @@ function do_search(
     if ($standard_projection) {
         // These are the GROUP BY identity columns. Retain access variants and duplicate-join
         // elimination without fetching display columns or evaluating relevance aggregates.
-        $count_distinct = $unique_ref ? '' : 'DISTINCT ';
+        $count_distinct = $unique_ref || $grouped_grants ? '' : 'DISTINCT ';
         $count_sql = new PreparedStatementQuery(
             "SELECT {$count_distinct}{$count_select}" . $from,
             array_merge($t->parameters, $t2->parameters, $sql->parameters)
@@ -489,12 +576,17 @@ function do_search(
             $results_sql = $count_sql->withStatement(new PreparedStatementQuery(" ORDER BY {$order_by}"));
         }
     }
-    if ($native_ref_list && $return_refs_only && $fetchrows === -1) {
+    if ($flat_refs) {
         $ids = ps_query($results_sql->sql, $results_sql->parameters, fetch_specific_columns: 'ref');
         log_keyword_usage($keywords_used, ['total' => count($ids)]);
         return ['refs' => $ids];
     }
-    $result = sql_limit_with_total_count($results_sql, $search_chunk_size, $chunk_offset, true, $count_sql);
+    if ($rank_page) {
+        $data = ps_query($results_sql->sql, $results_sql->parameters);
+        $result = sql_page_with_total_count($data, $search_chunk_size, $chunk_offset, true, $count_sql);
+    } else {
+        $result = sql_limit_with_total_count($results_sql, $search_chunk_size, $chunk_offset, true, $count_sql);
+    }
 
     if ($return_refs_only) {
         // Preserve the structured page response or return ref-only rows for legacy callers.

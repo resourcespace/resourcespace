@@ -1,5 +1,5 @@
 resource,int(11),YES,MUL,,
-access_key,char(10),YES,,,
+access_key,char(32),YES,,,
 user,int(11),YES,,,
 usergroup,int(11),YES,,,
 collection,int(11),YES,,,

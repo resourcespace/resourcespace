@@ -2103,7 +2103,6 @@ $lang['userpreference_keyboard_navigation'] = 'Tastaturnavigation';
 $lang['systemconfig'] = 'Konfiguration';
 $lang['systemconfig_customfont_label'] = 'Tilpasset skrifttypefil';
 $lang['systemconfig_invalid_extension'] = 'Filtyper er ikke gyldige for dette valg. Vælg venligst fra: [extensions]';
-$lang['systemconfig_linkedheaderimgsrc_label'] = 'Ansøgningslogo';
 $lang['systemconfig_header_favicon_label'] = 'Ansøgning favicon';
 $lang['systemconfig_description'] = 'Mulighederne på denne side er systemomfattende og kan ændre nogle af de funktioner, der er tilgængelige for brugerne. Bemærk venligst, at enhver mulighed, der også er brugerspecifik, vil have forrang, hvis den er indstillet.';
 $lang['systemconfig_multilingual'] = 'Flersproget';
@@ -2907,7 +2906,6 @@ $lang['collection_download_include_alternatives'] = 'Inkluder alternative filer?
 $lang['action-title_remove_user_group_logo_dark'] = 'Marker for at fjerne brugergruppe-logo - Mørk';
 $lang['fieldtitle-group_logo_dark'] = 'Gruppespecifikt logo - Mørkt';
 $lang['fieldtitle-group_logo_dark_replace'] = 'Erstat gruppe-specifikt logo - Mørk';
-$lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Applikationslogo - Mørk';
 $lang['user_pref_appearance'] = 'Udseende';
 $lang['user_pref_appearance_light'] = 'Lys';
 $lang['user_pref_appearance_dark'] = 'Mørk';
@@ -4006,3 +4004,11 @@ $lang['collection-bar-load-error'] = 'Kunne ikke indlæse samlingsbjælken.';
 $lang['systemconfig_case_insensitive_username'] = 'Behandl brugernavne som ikke-følsomme over for store og små bogstaver ved login';
 $lang['systemconfig_login_autocomplete'] = 'Tillad autofuldførelse på loginformularen';
 $lang['systemconfig_login_autocomplete_help'] = 'Browsere og adgangskodeadministratorer kan ignorere denne indstilling.';
+
+$lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Programlogo - mørk tilstand';
+$lang['orange'] = 'Orange';
+$lang['navy'] = 'Marineblå';
+$lang['maintenance_cli_only'] = 'Denne vedligeholdelsesoperation er kun tilgængelig fra kommandolinjen.';
+
+$lang['search_tab_key'] = 'Fane';
+$lang['systemconfig_linkedheaderimgsrc_label'] = 'Programlogo - lyst tilstand';

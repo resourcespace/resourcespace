@@ -41,6 +41,51 @@ it('changes request status and access only for authorised managers', function ()
     expect(ps_value('SELECT COUNT(*) value FROM resource_custom_access WHERE resource = ? AND user = ?', ['i', $resource, 'i', $user], -1) == 0)->toBeTrue('Rejection retained access grant');
 });
 
+it('renders requester, comment and warning values as text in a managed request', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $manager = $fixtures->user(
+        'requestviewer' . $id,
+        $fixtures->group('Request viewers ' . $id, 's,g,R,Ra')
+    );
+    $requester = $fixtures->user('requestauthor' . $id);
+    $fullname = 'Requester <svg id="rs-requester-breakout">';
+    expect(save_user($requester, ['fullname' => $fullname, 'approved' => 1]))->toBeTrue();
+    $collection = $fixtures->collection($requester, 'Request values ' . $id);
+    $resource = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+    $field = $fixtures->field('Request warning ' . $id, 0, FIELD_TYPE_DROP_DOWN_LIST);
+    $warning = 'Warning <svg id="rs-warning-breakout">';
+    $node = set_node(null, $field, $warning, null, 10);
+    add_resource_nodes($resource, [$node]);
+    $comment = "Please review<br onmouseover=\"window.rsRequestProbe=1\">\nNext line";
+    ps_query(
+        'INSERT INTO request (user, collection, created, status, request_mode, comments, assigned_to)
+         VALUES (?, ?, NOW(), 0, 1, ?, ?)',
+        ['i', $requester, 'i', $collection, 's', $comment, 'i', $manager]
+    );
+    $request = sql_insert_id();
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM request WHERE ref = ?', ['i', $request]));
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url,
+        'session_autologout' => false,
+        'warn_field_request_approval' => $field,
+    ]);
+    $headers = $server->signInFixtureUser($manager);
+    $response = $server->request('/pages/team/team_request_edit.php?ref=' . $request, headers: $headers);
+    expect($response['status'])->toBe(200);
+    $document = new DOMDocument();
+    $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    foreach (['rs-requester-breakout', 'rs-warning-breakout'] as $marker) {
+        expect($xpath->query('//*[@id="' . $marker . '"]'))->toHaveCount(0);
+    }
+    expect($xpath->query('//br[@onmouseover]'))->toHaveCount(0)
+        ->and($response['body'])->toContain(escape($fullname), escape($warning), 'Next line');
+});
+
 it('validates the request owner field and discards malformed routing rules', function () use (&$fixtures): void {
     require_once dirname(__DIR__, 2) . '/include/request_functions.php';
     $field = $fixtures->field('Request owner configuration', 0, FIELD_TYPE_DROP_DOWN_LIST);

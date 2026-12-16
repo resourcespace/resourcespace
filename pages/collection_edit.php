@@ -49,9 +49,12 @@ $resources = do_search("!collection" . $ref);
 $colcount = count($resources);
 
 # Collection copy functionality
-$copy = getval("copy", "");
-if ($copy != "") {
-    copy_collection($copy, $ref, $copycollectionremoveall != "");
+$copy = getval("copy", 0, true);
+if ($copy > 0 && enforcePostRequest(false)) {
+    if (!copy_collection($copy, $ref, $copycollectionremoveall != "")) {
+        error_alert($lang['error-permissiondenied'], true, 403);
+        exit();
+    }
     refresh_collection_frame();
 }
 
@@ -85,8 +88,15 @@ if (getval("submitted", "") != "" && enforcePostRequest(false)) {
         }
     }
 
+    $size = getval('tlsize', null);
+    $style = getval('tlstyle', null);
+    if (in_array($size, ['', 'double'], true) && in_array($style, ['image', 'ftxt'], true)) {
+        $coldata['tile_double'] = (int) ($size === 'double');
+        $coldata['tile_text_only'] = (int) ($style === 'ftxt');
+    }
+
     // User selected a background image
-    if ($enable_themes && $themes_simple_images && $collection["type"] == COLLECTION_TYPE_FEATURED && checkperm("h")) {
+    if ($themes_simple_images && can_configure_featured_collection_tile($collection)) {
         $thumbnail_selection_method = getval("thumbnail_selection_method", $FEATURED_COLLECTION_BG_IMG_SELECTION_OPTIONS["no_image"], true);
         if (in_array($thumbnail_selection_method, $FEATURED_COLLECTION_BG_IMG_SELECTION_OPTIONS)) {
             $coldata["featured_collections_changes"]["thumbnail_selection_method"] = $thumbnail_selection_method;
@@ -314,6 +324,15 @@ include "../include/header.php";
                     )
                 );
 
+                if (can_configure_featured_collection_tile($collection)) {
+                    render_tile_size($collection['tile_double'] ? 'double' : '');
+                    render_tile_style(
+                        $lang['tile_style'],
+                        ['image' => $lang['image'], 'ftxt' => $lang['tile_ftxt']],
+                        $collection['tile_text_only'] ? 'ftxt' : 'image'
+                    );
+                }
+
                 if ($themes_simple_images && $collection["type"] == COLLECTION_TYPE_FEATURED) {
                     $configurable_options = array(
                         $FEATURED_COLLECTION_BG_IMG_SELECTION_OPTIONS["no_image"] => $lang["select"],
@@ -390,7 +409,11 @@ include "../include/header.php";
                                         selected
                                     <?php } ?>
                                 >
-                                    <?php echo str_replace(array("%ref", "%title"), array($resource["ref"], i18n_get_translated($resource["field" . $view_title_field])), $lang["ref-title"]); ?>
+                                    <?php echo escape(str_replace(
+                                        array("%ref", "%title"),
+                                        array($resource["ref"], i18n_get_translated($resource["field" . $view_title_field])),
+                                        $lang["ref-title"]
+                                    )); ?>
                                 </option>
                             <?php } ?>
                         </select>

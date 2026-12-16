@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = 'Közzététel a Vimeo-n';
 
 $lang['plugin-vimeo_publish-title'] = 'Vimeo közzététel';
 $lang['plugin-vimeo_publish-desc'] = 'Erőforrások közzététele a Vimeo-n.';
+
+$lang['vimeo_publish_details_not_updated'] = 'Az erőforrás közzétéve a Vimeo-n a [vimeo_url] címen, de a Vimeo nem mentette el a címet és a leírást.';

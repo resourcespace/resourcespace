@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Przywróć archiwum';
 $lang["page-title_offline_archive_setup"] = 'Konfiguracja wtyczki';
 $lang["page-title_offline_archive_view_archives"] = 'Zobacz archiwa zasobów';
 $lang["page-title_offline_archive_view_pending"] = 'Zobacz oczekujące archiwa';
+
+$lang['offline_archive_invalid_name'] = 'Użyj liter, cyfr, podkreśleń lub myślników jako prefiksu archiwum (do 42 znaków).';

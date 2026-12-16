@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Pulihkan Arsip';
 $lang["page-title_offline_archive_setup"] = 'Pengaturan Plugin';
 $lang["page-title_offline_archive_view_archives"] = 'Lihat Arsip Sumber';
 $lang["page-title_offline_archive_view_pending"] = 'Lihat Arsip yang Menunggu';
+
+$lang['offline_archive_invalid_name'] = 'Gunakan huruf, angka, garis bawah, atau tanda hubung untuk awalan arsip (maksimal 42 karakter).';

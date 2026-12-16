@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = 'به Vimeo منتشر کنید';
 
 $lang['plugin-vimeo_publish-title'] = 'انتشار در Vimeo';
 $lang['plugin-vimeo_publish-desc'] = 'منابع را در Vimeo منتشر کنید.';
+
+$lang['vimeo_publish_details_not_updated'] = 'منبع در Vimeo در [vimeo_url] منتشر شده است، اما Vimeo عنوان و توضیحات را ذخیره نکرد.';

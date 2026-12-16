@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = 'Апублікаваць у Vimeo
 
 $lang['plugin-vimeo_publish-title'] = 'Публікацыя Vimeo';
 $lang['plugin-vimeo_publish-desc'] = 'Апублікаваць рэсурсы на Vimeo.';
+
+$lang['vimeo_publish_details_not_updated'] = 'Рэсурс быў апублікаваны на Vimeo па адрасе [vimeo_url], але Vimeo не захаваў назву і апісанне.';

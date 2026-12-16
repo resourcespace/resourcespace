@@ -17,6 +17,126 @@ afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
+it('keeps expiring private shares out of the legacy share manager', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $group = $fixtures->group('Never share managers ' . $id, 's,g,f*,ex');
+    $manager = $fixtures->user('nevermanager' . $id, $group);
+    $resource = $fixtures->resource(1, 0);
+    $collection = $fixtures->collection((int) $GLOBALS['userref'], 'Private share ' . $id);
+    expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+    $future = date('Y-m-d', strtotime('+3 days'));
+    $owner = (int) $GLOBALS['userref'];
+    $expiring_resource = generate_resource_access_key($resource, $owner, RESOURCE_ACCESS_FULL, $future, '');
+    $never_resource = generate_resource_access_key($resource, $owner, RESOURCE_ACCESS_FULL, '', '');
+    $expiring_collection = generate_collection_access_key($collection, 0, '', RESOURCE_ACCESS_FULL, $future);
+    $never_collection = generate_collection_access_key($collection, 0, '', RESOURCE_ACCESS_FULL, '');
+    $exists = static fn (string $key): bool => (int) ps_value(
+        'SELECT COUNT(*) AS value FROM external_access_keys WHERE access_key = ?',
+        ['s', $key],
+        0
+    ) > 0;
+    expect((int) ps_value(
+        'SELECT user AS value FROM external_access_keys WHERE access_key = ?',
+        ['s', $expiring_resource],
+        0
+    ))->toBe($owner)
+        ->and(ps_value(
+            'SELECT expires AS value FROM external_access_keys WHERE access_key = ?',
+            ['s', $expiring_resource],
+            ''
+        ))->toStartWith($future);
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'CSRF_enabled' => true]);
+    $headers = $server->signInFixtureUser($manager);
+    $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $manager], '');
+    $token = generateCSRFToken($session, 'delete_access_key');
+
+    $legacy = $server->request('/pages/team/team_external_shares.php', headers: $headers);
+    expect($legacy['status'])->toBe(302)
+        ->and($legacy['headers']['location'])->toContain('/pages/manage_external_shares.php')
+        ->and($legacy['body'])->not->toContain($expiring_resource, $expiring_collection);
+    $forged = $server->request('/pages/team/team_external_shares.php', [
+        'ajax' => 'true',
+        'delete_access_key' => $expiring_resource,
+        'resource' => $resource,
+        $GLOBALS['CSRF_token_identifier'] => $token,
+    ], $headers);
+    expect($forged['status'])->toBe(302)
+        ->and($exists($expiring_resource))->toBeTrue();
+
+    $manager_page = $server->request('/pages/manage_external_shares.php', headers: $headers);
+    expect($manager_page['status'])->toBe(200)
+        ->and($manager_page['body'])->not->toContain($expiring_resource, $expiring_collection)
+        ->toContain($never_resource, $never_collection);
+
+    foreach ([
+        [$expiring_resource, 'delete_resource', $resource, false],
+        [$expiring_collection, 'delete_collection', $collection, false],
+        [$never_resource, 'delete_resource', $resource, true],
+        [$never_collection, 'delete_collection', $collection, true],
+    ] as [$key, $target_field, $target, $allowed]) {
+        $response = $server->request('/pages/manage_external_shares.php', [
+            'delete_access_key' => $key,
+            $target_field => $target,
+            $GLOBALS['CSRF_token_identifier'] => $token,
+        ], $headers);
+        expect($response['status'])->toBe(200)
+            ->and(json_decode($response['body'], true))->toBe(['success' => $allowed])
+            ->and($exists($key))->toBe(!$allowed);
+    }
+});
+
+it('reserves purging all expired shares for administrators', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $group = $fixtures->group('Never share managers ' . $id, 's,g,f*,ex');
+    $manager = $fixtures->user('nevermanager' . $id, $group);
+    $other = $fixtures->user('shareowner' . $id);
+    $admin = $fixtures->user('shareadmin' . $id, 3);
+    $resource = $fixtures->resource(1, 0);
+    $expired = date('Y-m-d', strtotime('-2 days'));
+    $own_key = generate_resource_access_key($resource, $manager, RESOURCE_ACCESS_FULL, $expired, '');
+    $other_key = generate_resource_access_key($resource, $other, RESOURCE_ACCESS_FULL, $expired, '');
+    $fixtures->onCleanup(static fn () => delete_resource_access_key($resource, $own_key));
+    $fixtures->onCleanup(static fn () => delete_resource_access_key($resource, $other_key));
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'CSRF_enabled' => true]);
+    $manager_headers = $server->signInFixtureUser($manager);
+    $manager_session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $manager], '');
+    $manager_token = generateCSRFToken($manager_session, 'shareform');
+    $purge = ['purge_expired' => 'true', 'share_user' => 0];
+    $denied = $server->request('/pages/manage_external_shares.php', $purge + [
+        $GLOBALS['CSRF_token_identifier'] => $manager_token,
+    ], $manager_headers);
+    expect($denied['status'])->toBe(403);
+
+    foreach ([$own_key, $other_key] as $key) {
+        expect((int) ps_value(
+            'SELECT COUNT(*) AS value FROM external_access_keys WHERE access_key = ?',
+            ['s', $key],
+            0
+        ))->toBe(1);
+    }
+
+    $admin_headers = $server->signInFixtureUser($admin);
+    $admin_session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $admin], '');
+    $admin_token = generateCSRFToken($admin_session, 'shareform');
+    $allowed = $server->request('/pages/manage_external_shares.php', $purge + [
+        $GLOBALS['CSRF_token_identifier'] => $admin_token,
+    ], $admin_headers);
+    expect($allowed['status'])->toBe(200);
+    foreach ([$own_key, $other_key] as $key) {
+        expect((int) ps_value(
+            'SELECT COUNT(*) AS value FROM external_access_keys WHERE access_key = ?',
+            ['s', $key],
+            0
+        ))->toBe(0);
+    }
+});
+
 it('accepts a resource share until it expires and rejects an unknown key', function () use (&$fixtures): void {
     $resource = $fixtures->resource(1, 0);
     $future = date('Y-m-d H:i:s', strtotime('+3 days'));
@@ -29,6 +149,57 @@ it('accepts a resource share until it expires and rejects an unknown key', funct
         ->and(check_access_key($resource, 'unknown-share-key'))->toBeFalse();
     expect(edit_resource_external_access($key, RESOURCE_ACCESS_FULL, $past))->toBeTrue()
         ->and(check_access_key($resource, $key))->toBeFalse();
+});
+
+it('creates distinct unpredictable direct-share keys', function () use (&$fixtures): void {
+    $resource = $fixtures->resource(1, 0);
+    $user = (int) $GLOBALS['userref'];
+    $before = time();
+    $first = generate_resource_access_key($resource, $user, RESOURCE_ACCESS_FULL, '', '');
+    $second = generate_resource_access_key($resource, $user, RESOURCE_ACCESS_FULL, '', '');
+    $after = time();
+    expect($first)->toBeString()->toHaveLength(32)
+        ->and($second)->toBeString()->toHaveLength(32)
+        ->and($first)->not->toBe($second);
+    for ($time = $before; $time <= $after; $time++) {
+        expect($first)->not->toBe(substr(md5((string) $time), 0, 10));
+    }
+    expect(check_access_key($resource, $first))->toBeTrue()
+        ->and(check_access_key($resource, $second))->toBeTrue();
+});
+
+it('expires legacy direct-share keys during upgrade without revoking newer or collection shares', function () use (
+    &$fixtures
+): void {
+    $resource = $fixtures->resource(1, 0);
+    $user = (int) $GLOBALS['userref'];
+    $legacy = substr(md5((string) time()), 0, 10);
+    ps_query(
+        'INSERT INTO external_access_keys (resource, access_key, user, access, date) VALUES (?, ?, ?, ?, NOW())',
+        ['i', $resource, 's', $legacy, 'i', $user, 'i', RESOURCE_ACCESS_FULL]
+    );
+    $fixtures->onCleanup(static function () use ($legacy): void {
+        ps_query('DELETE FROM external_access_keys WHERE access_key = ?', ['s', $legacy]);
+    });
+    $new = generate_resource_access_key($resource, $user, RESOURCE_ACCESS_FULL, '', '');
+    $collection = $fixtures->collection($user, 'Legacy share ' . generateRandomTestID(10));
+    expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+    $collection_key = generate_collection_access_key(
+        $collection,
+        0,
+        '',
+        RESOURCE_ACCESS_FULL,
+        date('Y-m-d H:i:s', strtotime('+3 days'))
+    );
+    expect(check_access_key($resource, $legacy))->toBeTrue()
+        ->and(check_access_key($resource, $new))->toBeTrue()
+        ->and(check_access_key_collection($collection, $collection_key))->toBeTrue();
+
+    include RESOURCESPACE_BASE_PATH . '/upgrade/scripts/038_expire_predictable_resource_shares.php';
+
+    expect(check_access_key($resource, $legacy))->toBeFalse()
+        ->and(check_access_key($resource, $new))->toBeTrue()
+        ->and(check_access_key_collection($collection, $collection_key))->toBeTrue();
 });
 
 it('accepts a collection share until it expires and rejects shares of an empty collection', function () use (&$fixtures): void {
@@ -49,6 +220,95 @@ it('accepts a collection share until it expires and rejects shares of an empty c
     expect(edit_collection_external_access($key, RESOURCE_ACCESS_FULL, $past))->toBeTrue()
         ->and(check_access_key_collection($collection, $key))->toBeFalse();
 });
+
+it('does not let a restricted viewer mint a full-access share', function (bool $collection_share) use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $group = $fixtures->group('Restricted sharers ' . $id, 's,g,f*');
+    $viewer = $fixtures->user('restrictedsharer' . $id, $group);
+    $resource = $fixtures->resource(1, 0);
+    expect(put_resource_data($resource, ['access' => RESOURCE_ACCESS_RESTRICTED]))->toBeTrue();
+    $target = $resource;
+    $page = 'resource_share.php';
+    $form_id = 'resourceshareform';
+    if ($collection_share) {
+        $target = $fixtures->collection($viewer, 'Restricted collection ' . $id);
+        expect(add_resource_to_collection($resource, $target))->toBeTrue();
+        $page = 'collection_share.php';
+        $form_id = 'collectionform';
+    }
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $outbox = tempnam(sys_get_temp_dir(), 'rs-share-mail-');
+    expect($outbox)->not->toBeFalse();
+    $fixtures->onCleanup(static fn () => unlink($outbox));
+    $server->configure([
+        'baseurl' => $server->url,
+        'allow_share' => true,
+        'restricted_share' => true,
+        'session_autologout' => false,
+        'share_password_required' => false,
+        'rs_test_mail_outbox' => $outbox,
+    ]);
+    $headers = $server->signInFixtureUser($viewer);
+    $path = '/pages/' . $page . '?ref=' . $target;
+    $form = $server->request($path . ($collection_share ? '&generateurl=true' : ''), headers: $headers);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="' . $form_id . '"]');
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+
+    $server->request($path, array_replace($fields, [
+        'generateurl' => 'yes',
+        'access' => RESOURCE_ACCESS_FULL,
+    ]), $headers);
+    $shares = ps_query(
+        'SELECT access_key, access FROM external_access_keys WHERE resource = ? AND user = ?',
+        ['i', $resource, 'i', $viewer]
+    );
+    expect($shares)->toBe([]);
+
+    $server->request($path, array_replace($fields, [
+        'generateurl' => 'yes',
+        'access' => RESOURCE_ACCESS_RESTRICTED,
+    ]), $headers);
+    $shares = ps_query(
+        'SELECT access_key, access FROM external_access_keys WHERE resource = ? AND user = ?',
+        ['i', $resource, 'i', $viewer]
+    );
+    expect($shares)->toHaveCount(1)
+        ->and((int) $shares[0]['access'])->toBe(RESOURCE_ACCESS_RESTRICTED);
+    $key = $shares[0]['access_key'];
+    $edit_path = $path . '&editaccess=' . urlencode($key);
+    $edit_page = $server->request($edit_path, headers: $headers);
+    $edit_fields = LocalTestServer::hiddenFields($edit_page['body'], '//form[@id="' . $form_id . '"]');
+    $server->request($edit_path, array_replace($edit_fields, [
+        'editexternalurl' => 'yes',
+        'access' => RESOURCE_ACCESS_FULL,
+    ]), $headers);
+    expect((int) ps_value(
+        'SELECT access AS value FROM external_access_keys WHERE resource = ? AND access_key = ?',
+        ['i', $resource, 's', $key],
+        -1
+    ))->toBe(RESOURCE_ACCESS_RESTRICTED);
+
+    $email_path = '/pages/' . ($collection_share ? 'collection_email.php' : 'resource_email.php')
+        . '?ref=' . $target;
+    $email_page = $server->request($email_path, headers: $headers);
+    $email_fields = LocalTestServer::hiddenFields(
+        $email_page['body'],
+        '//form[@id="' . ($collection_share ? 'collectionform' : 'resourceform') . '"]'
+    );
+    $emailed = $server->request($email_path, array_replace($email_fields, [
+        'save' => 'yes',
+        'users' => 'outside@example.invalid',
+        'access' => RESOURCE_ACCESS_FULL,
+    ]), $headers);
+    expect($emailed['status'])->not->toBe(302);
+    expect((int) ps_value(
+        'SELECT COUNT(*) AS value FROM external_access_keys WHERE resource = ? AND user = ?',
+        ['i', $resource, 'i', $viewer],
+        0
+    ))->toBe(1);
+})->with(['resource share' => [false], 'collection share' => [true]]);
 
 it('reopens a resource share with the saved access and expiry choices', function () use (&$fixtures): void {
     $user = $fixtures->user('expiry' . generateRandomTestID(12), 3);

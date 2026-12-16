@@ -1,6 +1,34 @@
 <?php
 use Montala\ResourceSpace\CommandPlaceholderArg;
 
+/**
+ * Check whether the current user may process a resource's original video.
+ *
+ * @param int $ref Source resource reference.
+ * @return bool Whether the original can be downloaded by the current user.
+ */
+function video_splice_can_process_original(int $ref): bool
+{
+    $resource = get_resource_data($ref);
+    return is_array($resource)
+        && get_resource_access($ref) === RESOURCE_ACCESS_FULL
+        && resource_download_allowed($ref, '', (int) $resource['resource_type']);
+}
+
+/**
+ * Check whether the current user may create the configured splice output type.
+ *
+ * @return bool Whether a new resource may be created.
+ */
+function video_splice_can_create_resource(): bool
+{
+    $type = (int) $GLOBALS['videosplice_resourcetype'];
+    return (checkperm('c') || checkperm('d'))
+        && $type > 0
+        && !checkperm('XU' . $type)
+        && get_resource_types($type, false) !== [];
+}
+
 function generate_merged_video($videos, $video_splice_type, $target_video_command, $target_video_extension, $target_audio_command, $target_width, $target_height, $target_frame_rate, $description, $auto_populate_video_info, $offline)
 {
     include_once __DIR__ . "/../../../include/image_processing.php";
@@ -17,6 +45,15 @@ function generate_merged_video($videos, $video_splice_type, $target_video_comman
     $target_order_count = 0;
     $target_completed_locations = array();
     $video_refs = array_column($videos, 'ref');
+
+    foreach ($video_refs as $video_ref) {
+        if (!is_int_loose($video_ref) || !video_splice_can_process_original((int) $video_ref)) {
+            return false;
+        }
+    }
+    if ($video_splice_type === 'video_splice_save_new' && !video_splice_can_create_resource()) {
+        return false;
+    }
 
     // Generate temp location to do re encoding, adding blank audio and splicing
     $target_temp_location = get_temp_dir(false,"splice/" . implode("-", $video_refs) . "_" . md5($username . $randstring . $scramble_key));
@@ -95,7 +132,12 @@ function generate_merged_video($videos, $video_splice_type, $target_video_comman
 
     if ($video_splice_type == "video_splice_save_new") {
         // Create new blank resource with the type specified in the config
-        $ref = create_resource($videosplice_resourcetype, 0,-1,$lang["video_splice_createdfromvideosplice"]);
+        $ref = create_resource(
+            (int) $videosplice_resourcetype,
+            get_default_archive_state(),
+            -1,
+            $lang['video_splice_createdfromvideosplice']
+        );
         $resource_location = get_resource_path(
             $ref,
             true,

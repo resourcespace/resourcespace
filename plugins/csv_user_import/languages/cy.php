@@ -20,3 +20,5 @@ $lang['plugin-csv_user_import-title'] = 'Mewnforio Defnyddwyr CSV';
 $lang['plugin-csv_user_import-desc'] = 'Yn darparu’r gallu i fewnforio swmp o ddefnyddwyr yn seiliedig ar ffeil CSV wedi’i fformatio ymlaen llaw';
 
 $lang['csv_user_import_repeated_identity'] = 'Mae llinell [line] yn ailadrodd y [column] o linell [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Colofn CSV heb ei chynnal "[column]".';

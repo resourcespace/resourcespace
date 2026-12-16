@@ -3,16 +3,88 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'get_required_fields', 'update_archive_required_fields_check', 'update_archive_required_fields_check_hook',
-        'plugins', 'hook_cache', 'user_local_timezone',
+        'plugins', 'hook_cache', 'user_local_timezone', 'disable_daily_stat',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
+});
+
+it('targets a matching resource for dynamic keywords in either bulk edit order', function () use (&$fixtures): void {
+    $term = 'mixedbulk' . strtolower(generateRandomTestID(10));
+    $field = $fixtures->field('Type two keywords', 2, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST);
+    $first = $fixtures->resource(1, 0);
+    $second = $fixtures->resource(2, 0);
+    $errors = [];
+    foreach ([$first, $second] as $ref) {
+        expect(update_field($ref, $GLOBALS['view_title_field'], $term, $errors))->toBeTrue();
+    }
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url]);
+    $user = $fixtures->user('mixed' . generateRandomTestID(10), 3);
+    $headers = $server->signInFixtureUser($user);
+    $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user], '');
+    foreach (['asc', 'desc'] as $sort) {
+        $url = "/pages/edit.php?ref={$first}&editsearchresults=true&search={$term}&sort={$sort}";
+        $page = $server->request($url, headers: $headers);
+        expect($page['status'])->toBe(200);
+        expect(preg_match("/field: '{$field}',\\s*resource: (\\d+),/", $page['body'], $matches))->toBe(1);
+        expect((int) $matches[1])->toBe($second);
+        $created = $server->request('/pages/edit_fields/9_ajax/add_keyword.php', [
+            'resource' => $matches[1],
+            'field' => $field,
+            'keyword' => $term . $sort,
+            'ajax' => 'true',
+            $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'selectKeyword_test'),
+        ], $headers);
+        expect($created['status'])->toBe(200)
+            ->and((int) (json_decode($created['body'], true)['new_node_id'] ?? 0))->toBeGreaterThan(0);
+    }
+});
+
+it('counts keyword searches only once across bulk edit opening and saving', function () use (&$fixtures): void {
+    $GLOBALS['disable_daily_stat'] = false;
+    $term = 'bulkstats' . strtolower(generateRandomTestID(10));
+    $ref = $fixtures->resource(1, 0);
+    $field = $fixtures->field('Bulk stats target');
+    $errors = [];
+    expect(update_field($ref, $GLOBALS['view_title_field'], $term, $errors))->toBeTrue();
+    $keyword = resolve_keyword($term);
+    $params = ['s', 'Keyword usage', 'i', $keyword];
+    $fixtures->onCleanup(static fn() => ps_query(
+        'DELETE FROM daily_stat WHERE activity_type = ? AND object_ref = ?',
+        $params
+    ));
+    $usage = static fn(): int => (int) ps_value(
+        'SELECT SUM(count) AS value FROM daily_stat WHERE activity_type = ? AND object_ref = ?',
+        $params,
+        0
+    );
+    expect(array_column(do_search($term), 'ref'))->toBe([$ref])->and($usage())->toBe(1);
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'disable_daily_stat' => false]);
+    $headers = $server->signInFixtureUser($fixtures->user('bulk' . generateRandomTestID(10), 3));
+    $page = $server->request("/pages/edit.php?ref={$ref}&editsearchresults=true&search={$term}", headers: $headers);
+    expect($page['status'])->toBe(200)->and($page['body'])->toContain('id="mainform"');
+    $after_open = $usage();
+    $search = ['search' => $term, 'restypes' => '', 'archive' => '0', 'search_access' => null];
+    expect(save_resource_data_multi(0, $search, [
+        "editthis_field_{$field}" => 'yes',
+        "modeselect_{$field}" => 'RT',
+        "field_{$field}" => 'Updated',
+    ]))->toBeTrue();
+    expect(get_data_by_field($ref, $field, true))->toBe('Updated');
+    expect([$after_open, $usage()])->toBe([1, 1]);
+    expect(search_resource_ids($term, '', '0'))->toBe([$ref])->and($usage())->toBe(2);
 });
 
 it('applies a bulk text edit to each collection member using its original value', function (

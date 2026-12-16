@@ -106,6 +106,8 @@ if ($vimeo_url !== '') {
     }
 }
 
+$default_video_title = '';
+$default_video_description = '';
 if(0 < $vimeo_publish_video_title_field)
     {
     $default_video_title = get_data_by_field($ref, $vimeo_publish_video_title_field);
@@ -173,10 +175,12 @@ if($vimeo_publish_allow_user_accounts && get_vimeo_user($vimeo_publish_client_id
     </div>
     <div class="Question">
         <label for="video_title"><?php echo escape($lang['vimeo_publish_video_title']); ?></label>
-        <input type="text" class="stdwidth" name="video_title" value="<?php echo $default_video_title; ?>"/>
+        <input type="text" class="stdwidth" name="video_title" value="<?php echo escape($default_video_title); ?>"/>
         <br>
         <label for="video_description"><?php echo escape($lang['vimeo_publish_video_description']); ?></label>
-        <textarea class="stdwidth" rows="6" columns="50" id="video_description" name="video_description"><?php echo strip_tags($default_video_description); ?></textarea>
+        <textarea class="stdwidth" rows="6" columns="50" id="video_description" name="video_description"><?php
+            echo escape(strip_tags($default_video_description));
+        ?></textarea>
         <br>
         <input type="submit" value="<?php echo escape($lang['vimeo_publish_button_text']); ?>" onClick="return confirmSubmit();"/>
     </div>

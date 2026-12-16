@@ -280,6 +280,7 @@ function get_node($ref, array &$returned_node, $cache = true)
 *
 * @param bool $active_only Restrict results to active options before applying pagination.
 * @param bool $all_parents Return a flat page from every level when no parent is supplied.
+* @param int[]|null $refs Limit the result to these node IDs. Null leaves the list unrestricted.
 * @return array
 */
 function get_nodes(
@@ -293,7 +294,8 @@ function get_nodes(
     $order_by_translated_name = false,
     $exact_match = false,
     bool $active_only = false,
-    bool $all_parents = false
+    bool $all_parents = false,
+    ?array $refs = null
 ) {
     global $FIXED_LIST_FIELD_TYPES;
     debug_function_call("get_nodes", func_get_args());
@@ -332,6 +334,15 @@ function get_nodes(
         $filter_by_resource_type_field = "resource_type_field=?";
         $parameters[] = "i";
         $parameters[] = $resource_type_field;
+    }
+
+    if ($refs !== null) {
+        $refs = array_unique(array_filter($refs, 'is_int_loose'));
+        if (!$refs) {
+            return [];
+        }
+        $filter_by_resource_type_field .= ' AND ref IN (' . ps_param_insert(count($refs)) . ')';
+        $parameters = array_merge($parameters, ps_param_fill($refs, 'i'));
     }
 
     // Filter by name if required
@@ -397,12 +408,14 @@ function get_nodes(
 
     // If requesting a current use count, do not cache this query in the 'schema' space.
     $sqlcache = (is_null($resource_type_field) || in_array($fieldinfo["type"], $FIXED_LIST_FIELD_TYPES)) && !$use_count ? "schema" : "";
-    $nodes = ps_query($query, $parameters, $sqlcache);
+    // Selections vary per resource and should not populate the shared schema cache.
+    $nodes = ps_query($query, $parameters, $refs === null ? $sqlcache : '');
 
     // No need to recurse if no parent was specified as we already have all nodes
     if ($recursive && (int)$parent > 0) {
         foreach ($nodes as $node) {
-            foreach (get_nodes($resource_type_field, $node['ref'], true, active_only: $active_only) as $sub_node) {
+            $children = get_nodes($resource_type_field, $node['ref'], true, active_only: $active_only, refs: $refs);
+            foreach ($children as $sub_node) {
                 array_push($nodes, $sub_node);
             }
         }
@@ -569,26 +582,20 @@ function reorder_node(array $nodes_new_order)
 }
 
 /**
-* Virtually re-order nodes
-*
-* Temporarily re-order nodes (mostly) for display purposes
-*
-*
-* @param array $unordered_nodes Original nodes array
-*
-* @return array
-*/
+ * Sort options by their translated names for display.
+ *
+ * @param array $unordered_nodes Node rows, possibly filtered or keyed by ref.
+ * @return array Sorted rows keyed by node ref.
+ */
 function reorder_nodes(array $unordered_nodes)
 {
-    // Put $auto_order_checkbox and $auto_order_checkbox_case_insensitive as global
-    // to future proof function for when we will drop globals for easier refactoring
     global $auto_order_checkbox, $auto_order_checkbox_case_insensitive;
 
-    $reordered_options = array();
-    $use_index_key     = array();
-    foreach ($unordered_nodes as $unordered_node_index => $node) {
+    $reordered_options = [];
+    $node_keys = [];
+    foreach ($unordered_nodes as $key => $node) {
         $reordered_options[$node['ref']] = normalize_keyword(i18n_get_translated($node['name']), true);
-        $use_index_key[$node['ref']]     = ($unordered_node_index == $node['ref']);
+        $node_keys[$node['ref']] ??= $key;
     }
 
     if (isset($auto_order_checkbox) && $auto_order_checkbox && $auto_order_checkbox_case_insensitive) {
@@ -597,13 +604,9 @@ function reorder_nodes(array $unordered_nodes)
         natsort($reordered_options);
     }
 
-    $reordered_nodes = array();
-    foreach ($reordered_options as $reordered_node_id => $reordered_node_option) {
-        if (!$use_index_key[$reordered_node_id]) {
-            $reordered_nodes[$reordered_node_id] = $unordered_nodes[array_search($reordered_node_id, array_column($unordered_nodes, 'ref'))];
-        } else {
-            $reordered_nodes[$reordered_node_id] = $unordered_nodes[array_search($reordered_node_id, array_column($unordered_nodes, 'ref', 'ref'))];
-        }
+    $reordered_nodes = [];
+    foreach ($reordered_options as $ref => $name) {
+        $reordered_nodes[$ref] = $unordered_nodes[$node_keys[$ref]];
     }
 
     return $reordered_nodes;
@@ -939,10 +942,11 @@ function draw_tree_node_table(
  *
  * @param  mixed    $field                 Either field array structure or flat options list array
  * @param  integer  $resource_type_field   ID of the metadata field, if specified will treat as flat options list
+ * @param int[]|null $selected_nodes Only load these dynamic keywords for autocomplete controls.
  *
  * @return boolean
  */
-function node_field_options_override(&$field, $resource_type_field = null)
+function node_field_options_override(&$field, $resource_type_field = null, ?array $selected_nodes = null)
 {
     global $FIXED_LIST_FIELD_TYPES;
     if (isset($field["type"]) && !in_array($field["type"], $FIXED_LIST_FIELD_TYPES)) {
@@ -970,7 +974,12 @@ function node_field_options_override(&$field, $resource_type_field = null)
     migrate_resource_type_field_check($field);
 
     $field['node_options'] = [];
-    $nodes = get_nodes($field['ref'], null, $field['type'] == FIELD_TYPE_CATEGORY_TREE, null, null, null, null, (bool)$field['automatic_nodes_ordering']);
+    $nodes = get_nodes(
+        $field['ref'],
+        recursive: $field['type'] == FIELD_TYPE_CATEGORY_TREE,
+        order_by_translated_name: (bool) $field['automatic_nodes_ordering'],
+        refs: $field['type'] == FIELD_TYPE_DYNAMIC_KEYWORDS_LIST ? $selected_nodes : null
+    );
     foreach ($nodes as $node) {
         $field['node_options'][$node['ref']] = $node;
     }
@@ -1993,6 +2002,28 @@ function get_node_by_name(array $nodes, $name, $i18n = true)
 }
 
 /**
+ * Index the legacy field:keyword search vocabulary once per field and search.
+ * Lowercase before translation as in the original lookup. The first match wins.
+ *
+ * @param array $nodes Field options in display order from get_nodes().
+ * @return array{labels: array<string, int>, numeric: array<int, string>} First refs and ordered numeric labels.
+ */
+function index_fixed_list_keywords(array $nodes): array
+{
+    $labels = [];
+    $numeric = [];
+    foreach ($nodes as $node) {
+        $label = i18n_get_translated(mb_strtolower($node['name']));
+        if (is_numeric($label)) {
+            $numeric[$node['ref']] = $label;
+        } else {
+            $labels[$label] ??= $node['ref'];
+        }
+    }
+    return ['labels' => $labels, 'numeric' => $numeric];
+}
+
+/**
  * Resolve names using the search page's translated, case-insensitive matching.
  * Flat fields fetch only candidates, in the same order and vocabulary window as
  * get_nodes(). Trees retain get_nodes() traversal order (including ancestors),
@@ -2212,12 +2243,24 @@ function get_cattree_nodes_ordered($treefield, $resource = null, $allnodes = fal
         }
     }
 
+    return order_category_tree_nodes($nodeentries, $allnodes);
+}
+
+/**
+ * Build and flatten a category tree, promoting children whose parents are absent.
+ *
+ * @param array $nodeentries Node rows in parent and sibling order, including resource and active status.
+ * @param bool $allnodes Include unselected options and the root.
+ * @return array Ordered nodes keyed by reference.
+ */
+function order_category_tree_nodes(array $nodeentries, bool $allnodes): array
+{
     # Any node that doesn't have a parent in the nodes supplied becomes a parent in this context as its real parent might not have been selected.
     # For example, when viewing options set when $category_tree_add_parents=false
     # Needed for sorting below to ensure the container "ROOT" has child items to return.
-    $selected_nodes = array_column($nodeentries, 'ref');
+    $selected_nodes = array_fill_keys(array_column($nodeentries, 'ref'), true);
     for ($n = 0; $n < count($nodeentries); ++$n) {
-        if ($nodeentries[$n]['parent'] !== 0 && !in_array($nodeentries[$n]['parent'], $selected_nodes)) {
+        if ($nodeentries[$n]['parent'] !== 0 && !isset($selected_nodes[$nodeentries[$n]['parent']])) {
             $nodeentries[$n]['parent'] = 0;
         }
     }
@@ -3184,56 +3227,46 @@ function suggest_dynamic_keyword_nodes(int $field, string $keyword, bool $readon
         return [];
     }
 
-    $nodes = get_nodes($field);
-
-    // Return matches
     $exactmatch = false;
-    $results    = [];
+    $results = [];
     $match_is_deactivated = false;
 
-    // Set $keywords_remove_diacritics so as to only add versions with diacritics to return array if none are in the submitted string
+    // Only remove accents when the user entered an unaccented term.
     $GLOBALS['keywords_remove_diacritics'] = mb_strlen($keyword) === strlen($keyword);
     $keyword = normalize_keyword($keyword);
+    $needle = mb_strtolower($keyword);
+    $length = mb_strlen($keyword);
+    $contains = $GLOBALS['dynamic_keyword_suggest_contains'];
+    $nodes = [];
+    if (!$contains || $length >= ($GLOBALS['dynamic_keyword_suggest_contains_characters'] ?? 0)) {
+        // PHP resolves language keys and accents. Cache only the columns used for matching and display.
+        $nodes = $fielddata['type'] == FIELD_TYPE_DYNAMIC_KEYWORDS_LIST
+            ? ps_query(
+                'SELECT ref, name, active FROM node
+                 WHERE resource_type_field = ? AND parent IS NULL ORDER BY order_by, ref',
+                ['i', $field],
+                'schema'
+            )
+            : get_nodes($field);
+    }
 
     foreach ($nodes as $node) {
         $trans = i18n_get_translated($node['name'], true);
-        $compare = normalize_keyword($trans);
-        $node_is_active = node_is_active($node);
-        if ($GLOBALS['dynamic_keyword_suggest_contains']) {
-            if (
-                '' != $trans
-                && (
-                    !isset($GLOBALS['dynamic_keyword_suggest_contains_characters'])
-                    || $GLOBALS['dynamic_keyword_suggest_contains_characters'] <= mb_strlen($keyword)
-                )
-                && mb_strpos(mb_strtolower($compare), mb_strtolower($keyword)) !== false
-            ) {
-                if (mb_strtolower($compare) == mb_strtolower($keyword)) {
-                    $exactmatch = true;
-                    $match_is_deactivated = !$node_is_active;
-                }
+        if ($trans == '') {
+            continue;
+        }
+        $compare = mb_strtolower(normalize_keyword($trans));
+        if ($contains ? !str_contains($compare, $needle) : mb_substr($compare, 0, $length) != $needle) {
+            continue;
+        }
 
-                if ($node_is_active) {
-                    $results[] = [
-                        'label' => $trans,
-                        'value' => $node['ref']
-                    ];
-                }
-            }
-        } else {
-            if ('' != $compare && mb_substr(mb_strtolower($compare), 0, mb_strlen($keyword)) == mb_strtolower($keyword)) {
-                if (mb_strtolower($compare) == mb_strtolower($keyword)) {
-                    $exactmatch = true;
-                    $match_is_deactivated = !$node_is_active;
-                }
-
-                if ($node_is_active) {
-                    $results[] = [
-                        'label' => $trans,
-                        'value' => $node['ref']
-                    ];
-                }
-            }
+        $active = node_is_active($node);
+        if ($compare == $needle) {
+            $exactmatch = true;
+            $match_is_deactivated = !$active;
+        }
+        if ($active) {
+            $results[] = ['label' => $trans, 'value' => $node['ref']];
         }
     }
 

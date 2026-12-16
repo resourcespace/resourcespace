@@ -40,3 +40,5 @@ $lang["plugin-vimeo_publish-title"]='Vimeo Publicera';
 $lang["plugin-vimeo_publish-desc"]='Publicera resurser till Vimeo med OAuth 2.0';
 $lang["page-title_vimeo_publish_setup"] = 'Installera Vimeo Publicera Plugin';
 $lang["page-title_vimeo_publish_vimeo_api"] = 'Publicera till Vimeo';
+
+$lang['vimeo_publish_details_not_updated'] = 'Resursen har publicerats på Vimeo på [vimeo_url], men Vimeo sparade inte titel och beskrivning.';

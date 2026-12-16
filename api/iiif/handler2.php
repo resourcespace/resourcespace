@@ -307,6 +307,22 @@ if (count($xpath) == 1 && $xpath[0] == "") {
                 }
 
                 if (!isset($errorcode)) {
+                    $requested_size = $getsize;
+                    $authorised_size = iiif_authorised_image_size(
+                        (int) $resource['ref'],
+                        (int) $resource['resource_type'],
+                        $requested_size,
+                        $availsizes,
+                        !$tile_request && in_array($size, ['full', 'max'], true)
+                    );
+                    if ($authorised_size === false) {
+                        iiif_error(403, ['Image size is not available to this viewer']);
+                    }
+                    $getsize = $authorised_size;
+                    if ($authorised_size !== $requested_size) {
+                        $getext = 'jpg';
+                    }
+
                     // Request is supported, send the image
                     $imgpath = get_resource_path($resourceid, true, $getsize, false, $getext);
                     if ($tile_request && !file_exists($imgpath)) {

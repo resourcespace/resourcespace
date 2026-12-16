@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = '[Avançat] Proporciona la capacitat d\'i
 $lang["page-title_csv_user_import_csv_user_import"] = 'Importació d\'Usuaris CSV';
 
 $lang['csv_user_import_repeated_identity'] = 'La línia [line] repeteix el [column] de la línia [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Columna CSV no compatible "[column]".';

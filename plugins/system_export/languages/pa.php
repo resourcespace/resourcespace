@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'ਸਿਸਟਮ ਨਿਰਯਾਤ';
+$lang['system_export_intro'] = 'ਫਾਇਲਸਟੋਰ ਨੂੰ TAR ਆਰਕਾਈਵ ਵਜੋਂ ਅਤੇ ਡੇਟਾਬੇਸ ਨੂੰ ਵੱਖਰੇ SQL ਡੰਪ ਵਜੋਂ ਨਿਰਯਾਤ ਕਰੋ।';
+$lang['system_export_filestore'] = 'ਫਾਇਲਸਟੋਰ';
+$lang['system_export_database'] = 'ਡੇਟਾਬੇਸ';
+$lang['system_export_download_all'] = 'ਸਾਰਾ ਫਾਇਲਸਟੋਰ ਡਾਊਨਲੋਡ ਕਰੋ';
+$lang['system_export_download_sql'] = 'SQL ਡੰਪ ਡਾਊਨਲੋਡ ਕਰੋ';
+$lang['system_export_folder_downloads'] = 'ਸਿਖਰ-ਸਤਰ ਫੋਲਡਰ ਅਨੁਸਾਰ ਡਾਊਨਲੋਡ ਕਰੋ';
+$lang['system_export_root_files'] = 'ਫਾਇਲਸਟੋਰ ਰੂਟ \'ਤੇ ਫਾਇਲਾਂ ਅਤੇ ਲਿੰਕ';
+$lang['system_export_estimate_sizes'] = 'ਫਾਇਲਸਟੋਰ ਦੇ ਆਕਾਰ ਦਾ ਅੰਦਾਜ਼ਾ ਲਗਾਓ';
+$lang['system_export_estimate_starting'] = 'ਫਾਇਲਸਟੋਰ ਦੇ ਆਕਾਰ ਦਾ ਅੰਦਾਜ਼ਾ ਲਗਾਇਆ ਜਾ ਰਿਹਾ ਹੈ। ਫਾਇਲਸਟੋਰ ਨੂੰ ਸਕੈਨ ਕਰਨਾ ਕੁਝ ਸਮਾਂ ਲੈ ਸਕਦਾ ਹੈ।';
+$lang['system_export_estimate_progress'] = '[folder] ਨੂੰ ਸਕੈਨ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ। ਹੁਣ ਤੱਕ [count] ਫਾਇਲਾਂ ਗਿਣੀਆਂ ਗਈਆਂ ਹਨ ([size])।';
+$lang['system_export_size_note'] = 'ਆਕਾਰ TAR ਓਵਰਹੈੱਡ ਤੋਂ ਪਹਿਲਾਂ ਕੁੱਲ ਫਾਇਲ ਸਮੱਗਰੀ ਹਨ। ਇਹਨਾਂ ਦੀ ਗਿਣਤੀ ਕਰਨ ਲਈ ਫਾਇਲਸਟੋਰ ਨੂੰ ਸਕੈਨ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।';
+$lang['system_export_retry_note'] = 'ਜੇ ਡਾਊਨਲੋਡ ਰੁਕ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਪ੍ਰਭਾਵਿਤ ਆਰਕਾਈਵ ਨੂੰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। ਸਾਰੇ ਫੋਲਡਰ ਆਰਕਾਈਵ ਅਤੇ ਰੂਟ ਫਾਇਲ ਆਰਕਾਈਵ ਨੂੰ ਇੱਕੋ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਕੱਢੋ।';
+$lang['system_export_filestore_note'] = 'ਸਿਖਰ-ਸਤਰ ਦਾ tmp ਫੋਲਡਰ ਬਾਹਰ ਰੱਖਿਆ ਗਿਆ ਹੈ। ਪ੍ਰਤੀਕ ਲਿੰਕਾਂ ਨੂੰ ਲਿੰਕਾਂ ਵਜੋਂ ਆਰਕਾਈਵ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।';
+$lang['system_export_snapshot_note'] = 'ਫਾਇਲਸਟੋਰ ਅਤੇ ਡੇਟਾਬੇਸ ਡਾਊਨਲੋਡ ਵੱਖ-ਵੱਖ ਹਨ। ਇੱਕ ਸਥਿਰ ਬੈਕਅੱਪ ਲਈ ਲਿਖਤਾਂ ਅਤੇ ਪਿਛੋਕੜ ਕੰਮ ਰੋਕੋ।';
+$lang['system_export_tar_unavailable'] = 'ਫਾਇਲਸਟੋਰ ਨਿਰਯਾਤ ਲਈ PHP ਪ੍ਰਕਿਰਿਆ ਚਲਾਉਣਾ, GNU tar ਜਾਂ bsdtar ਅਤੇ ਪੜ੍ਹਨ ਯੋਗ ਫਾਇਲਸਟੋਰ ਲੋੜੀਂਦੇ ਹਨ।';
+$lang['system_export_sql_unavailable'] = 'ਡੇਟਾਬੇਸ ਪ੍ਰੀਫਲਾਈਟ ਅਸਫਲ ਹੋਇਆ। PHP ਪ੍ਰਕਿਰਿਆ ਚਲਾਉਣਾ, ਸੰਰਚਿਤ MySQL ਯੂਟਿਲਿਟੀ ਡਾਇਰੈਕਟਰੀ ਅਤੇ ਡੇਟਾਬੇਸ ਕਨੈਕਸ਼ਨ ਅਤੇ ਡੰਪ ਅਧਿਕਾਰਾਂ ਦੀ ਜਾਂਚ ਕਰੋ।';
+$lang['system_export_failed'] = 'ਸਿਸਟਮ ਨਿਰਯਾਤ ਅਸਫਲ ਹੋ ਗਿਆ। ਸਰਗਰਮੀ ਲਾਗ ਅਤੇ ਸਰਵਰ ਦੇ ਨਿਰਯਾਤ ਯੂਟਿਲਿਟੀ ਅਤੇ ਅਧਿਕਾਰਾਂ ਦੀ ਜਾਂਚ ਕਰੋ।';
+$lang['system_export_incomplete'] = 'ਸਿਸਟਮ ਨਿਰਯਾਤ [filename] ਸ਼ੁਰੂ ਹੋਣ ਤੋਂ ਬਾਅਦ ਅਸਫਲ ਹੋ ਗਿਆ। ਇਸ ਡਾਊਨਲੋਡ ਨੂੰ ਰੱਦ ਕਰੋ ਅਤੇ ਨਿਰਯਾਤ ਨੂੰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। ਵੇਰਵੇ ਲਈ ਸਰਗਰਮੀ ਲਾਗ ਦੀ ਜਾਂਚ ਕਰੋ।';
+$lang['system_export_failure_notice'] = 'ਜੇ ਨਿਰਯਾਤ ਡਾਊਨਲੋਡ ਸ਼ੁਰੂ ਹੋਣ ਤੋਂ ਬਾਅਦ ਅਸਫਲ ਹੋ ਜਾਂਦਾ ਹੈ, ਤਾਂ ResourceSpace ਤੁਹਾਨੂੰ ਅਧੂਰੇ ਫਾਇਲ ਦੀ ਪਛਾਣ ਕਰਦਾ ਸੁਨੇਹਾ ਭੇਜੇਗਾ।';
+$lang['system_export_started'] = 'ਸਿਸਟਮ ਨਿਰਯਾਤ ਸ਼ੁਰੂ ਹੋ ਗਿਆ';
+$lang['plugin-system_export-title'] = 'ਸਿਸਟਮ ਨਿਰਯਾਤ';
+$lang['plugin-system_export-desc'] = 'ਫਾਇਲਸਟੋਰ ਨੂੰ TAR ਵਜੋਂ ਅਤੇ ਡੇਟਾਬੇਸ ਨੂੰ SQL ਵਜੋਂ ਬਿਨਾਂ ਫਾਇਲਾਂ ਨੂੰ ਮੱਧਵਰਤੀ ਬਣਾਏ ਸਟ੍ਰੀਮ ਕਰਦਾ ਹੈ।';

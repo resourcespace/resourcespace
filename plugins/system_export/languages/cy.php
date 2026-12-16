@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'Allforio System';
+$lang['system_export_intro'] = 'Allforio\'r storfa ffeiliau fel archif TAR a\'r gronfa ddata fel dump SQL ar wahân.';
+$lang['system_export_filestore'] = 'Storfa Ffeiliau';
+$lang['system_export_database'] = 'Cronfa Ddata';
+$lang['system_export_download_all'] = 'Lawrlwytho\'r storfa ffeiliau gyfan';
+$lang['system_export_download_sql'] = 'Lawrlwytho dump SQL';
+$lang['system_export_folder_downloads'] = 'Lawrlwytho fesul ffolder uchaf';
+$lang['system_export_root_files'] = 'Ffeiliau a chysylltiadau yn rhad ac am ddim yn y storfa ffeiliau';
+$lang['system_export_estimate_sizes'] = 'Amcangyfrif maint y storfa ffeiliau';
+$lang['system_export_estimate_starting'] = 'Yn amcangyfrif maint y storfa ffeiliau. Gall sganio\'r storfa ffeiliau gymryd peth amser.';
+$lang['system_export_estimate_progress'] = 'Yn sganio [folder]. Cyfrifwyd [count] o ffeiliau hyd yma ([size]).';
+$lang['system_export_size_note'] = 'Mae\'r meintiau\'n cynnwys cyfanswm cynnwys y ffeiliau cyn goruchafiaeth TAR. Mae eu cyfrifo yn sganio\'r storfa ffeiliau.';
+$lang['system_export_retry_note'] = 'Os bydd lawrlwythiad yn cael ei dorri, ail-droi\'r archif dan sylw. Dad-ddewiswch yr holl archifau ffolder a\'r archif ffeiliau gwreiddiol i\'r un cyfeiriadur.';
+$lang['system_export_filestore_note'] = 'Mae\'r ffolder tmp lefel uchaf wedi\'i eithrio. Mae dolenni symbolaidd yn cael eu harchifo fel dolenni.';
+$lang['system_export_snapshot_note'] = 'Mae\'r lawrlwythiadau storfa ffeiliau a\'r gronfa ddata yn ar wahân. Oedi ysgrifennu a swyddi cefndir ar gyfer copi wrth gefn cyson.';
+$lang['system_export_tar_unavailable'] = 'Mae allforio storfa ffeiliau yn gofyn am weithrediad proses PHP, GNU tar neu bsdtar, a storfa ffeiliau darllenadwy.';
+$lang['system_export_sql_unavailable'] = 'Methwyd cyn-lansio\'r gronfa ddata. Gwiriwch weithrediad proses PHP, cyfeiriadur utilit MySQL wedi\'i ffurfweddu, a chysylltiad a chaniatâd dump y gronfa ddata.';
+$lang['system_export_failed'] = 'Methwyd allforio\'r system. Gwiriwch y log gweithgaredd a chyfarpar allforio a chaniatâd y gweinydd.';
+$lang['system_export_incomplete'] = 'Methwyd allforio\'r system ar ôl dechrau [filename]. Gwaredwch y lawrlwythiad hwn a cheisiwch ail-allforio. Gwiriwch y log gweithgaredd am fanylion.';
+$lang['system_export_failure_notice'] = 'Os bydd allforio yn methu ar ôl i\'r lawrlwythiad ddechrau, bydd ResourceSpace yn anfon neges atoch yn nodi\'r ffeil anghyflawn.';
+$lang['system_export_started'] = 'Dechreuwyd allforio\'r system';
+$lang['plugin-system_export-title'] = 'Allforio System';
+$lang['plugin-system_export-desc'] = 'Yn llifo\'r storfa ffeiliau fel TAR a\'r gronfa ddata fel SQL heb ffeiliau stagio.';

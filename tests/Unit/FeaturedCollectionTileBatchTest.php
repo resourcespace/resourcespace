@@ -58,3 +58,13 @@ it('calculates a row-aware server batch limit', function (
     'large target extends to the next row boundary' => [100, 100, 3, false, 101],
     'zero target disables batching' => [0, 0, 4, false, 0],
 ]);
+
+it('fills mixed width rows without counting a double tile as two collections', function (): void {
+    $wide = ['tile_double' => 1];
+    $single = ['tile_double' => 0];
+    expect(get_featured_collection_row_aware_batch_limit(0, 1, 4, false, [$wide, $wide]))->toBe(2)
+        ->and(get_featured_collection_row_aware_batch_limit(1, 1, 4, true, [$single, $wide]))->toBe(2)
+        ->and(get_featured_collection_row_aware_batch_limit(0, 1, 3, false, [$wide, $wide]))->toBe(1)
+        ->and(get_featured_collection_row_aware_batch_limit(2, 1, 3, true, [$wide, $single]))->toBe(2)
+        ->and(get_featured_collection_row_aware_batch_limit(0, 1, 1, false, [$wide]))->toBe(1);
+});

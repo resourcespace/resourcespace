@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = 'Vimeo তে প্রকাশ �
 
 $lang['plugin-vimeo_publish-title'] = 'ভিমিও প্রকাশ';
 $lang['plugin-vimeo_publish-desc'] = 'রিসোর্সগুলি ভিমিওতে প্রকাশ করুন।';
+
+$lang['vimeo_publish_details_not_updated'] = 'রিসোর্সটি [vimeo_url] এ Vimeo-তে প্রকাশিত হয়েছে, তবে Vimeo শিরোনাম এবং বিবরণ সংরক্ষণ করেনি।';

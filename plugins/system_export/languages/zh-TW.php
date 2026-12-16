@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = '系統匯出';
+$lang['system_export_intro'] = '將檔案庫匯出為 TAR 壓縮檔，並將資料庫匯出為獨立的 SQL 備份。';
+$lang['system_export_filestore'] = '檔案庫';
+$lang['system_export_database'] = '資料庫';
+$lang['system_export_download_all'] = '下載整個檔案庫';
+$lang['system_export_download_sql'] = '下載 SQL 備份';
+$lang['system_export_folder_downloads'] = '依頂層資料夾下載';
+$lang['system_export_root_files'] = '檔案庫根目錄的檔案與連結';
+$lang['system_export_estimate_sizes'] = '估算檔案庫大小';
+$lang['system_export_estimate_starting'] = '正在估算檔案庫大小。掃描檔案庫可能需要一些時間。';
+$lang['system_export_estimate_progress'] = '正在掃描 [folder]。目前已計算 [count] 個檔案（[size]）。';
+$lang['system_export_size_note'] = '大小為檔案內容總和，不含 TAR 開銷。計算大小會掃描檔案庫。';
+$lang['system_export_retry_note'] = '若下載中斷，請重試受影響的壓縮檔。請將所有資料夾壓縮檔與根目錄壓縮檔解壓至同一資料夾。';
+$lang['system_export_filestore_note'] = '頂層 tmp 資料夾會被排除。符號連結會以連結形式存檔。';
+$lang['system_export_snapshot_note'] = '檔案庫與資料庫下載為分開檔案。請暫停寫入與背景工作，以確保備份一致性。';
+$lang['system_export_tar_unavailable'] = '檔案庫匯出需要 PHP 進程執行、GNU tar 或 bsdtar，以及可讀取的檔案庫。';
+$lang['system_export_sql_unavailable'] = '資料庫預檢失敗。請檢查 PHP 進程執行、設定的 MySQL 工具目錄，以及資料庫連線與匯出權限。';
+$lang['system_export_failed'] = '系統匯出失敗。請檢查活動日誌及伺服器的匯出工具與權限。';
+$lang['system_export_incomplete'] = '系統匯出在開始 [filename] 後失敗。請捨棄此下載並重試匯出。詳情請查看活動日誌。';
+$lang['system_export_failure_notice'] = '若匯出在下載開始後失敗，ResourceSpace 將發送訊息通知您不完整的檔案。';
+$lang['system_export_started'] = '系統匯出已啟動';
+$lang['plugin-system_export-title'] = '系統匯出';
+$lang['plugin-system_export-desc'] = '以 TAR 格式串流檔案庫，以 SQL 格式串流資料庫，無需暫存檔案。';

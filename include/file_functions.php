@@ -175,11 +175,12 @@ function is_valid_tus_upload_filename(string $filename): bool
  *
  * @param string $token Encrypted companion upload token.
  * @param string $session Upload session embedded in the token.
- * @return bool True only for a matching token issued within the last six hours.
+ * @param int $max_age Maximum token age in seconds. New uploads use six hours.
+ * @return bool True only for a matching token issued within the allowed age.
  */
-function is_valid_tus_upload_token(string $token, string $session): bool
+function is_valid_tus_upload_token(string $token, string $session, int $max_age = 6 * 3600): bool
 {
-    if ($token === '' || $session === '') {
+    if ($token === '' || $session === '' || $max_age <= 0) {
         return false;
     }
 
@@ -190,7 +191,69 @@ function is_valid_tus_upload_token(string $token, string $session): bool
         && ($data['form_id'] ?? null) === 'companion_upload'
         && is_int($data['timestamp'] ?? null)
         && $data['timestamp'] <= time()
-        && $data['timestamp'] >= time() - 6 * 3600;
+        && $data['timestamp'] >= time() - $max_age;
+}
+
+/**
+ * Permit a previously created TUS upload to continue after its creation token expires.
+ * The upload must still be present in the TUS cache for this session, and the token
+ * remains bounded to one day. This accommodates Companion transfers, which retain
+ * the header supplied when the remote transfer began.
+ *
+ * @param string $token Original TUS token.
+ * @param string $session Upload session embedded in the token.
+ * @param \TusPhp\Tus\Server $server TUS server with its cache and request initialised.
+ * @param string $target_dir Staging directory for this upload session.
+ * @return bool True when a matching incomplete upload may continue.
+ */
+function is_valid_tus_upload_continuation(
+    string $token,
+    string $session,
+    \TusPhp\Tus\Server $server,
+    string $target_dir
+): bool {
+    if (!is_valid_tus_upload_token($token, $session, 24 * 3600)) {
+        return false;
+    }
+
+    $request = $server->getRequest();
+    if (!in_array($request->method(), ['HEAD', 'PATCH'], true)) {
+        return false;
+    }
+
+    $key = $request->key();
+    if (preg_match('/\A' . TUS_UPLOAD_UUID_V4_PATTERN . '\z/', $key) !== 1) {
+        return false;
+    }
+
+    $metadata = $server->getCache()->get($key);
+    return is_array($metadata)
+        && is_string($metadata['file_path'] ?? null)
+        && dirname($metadata['file_path']) === $target_dir
+        && is_numeric($metadata['offset'] ?? null)
+        && is_numeric($metadata['size'] ?? null)
+        && (int) $metadata['offset'] < (int) $metadata['size'];
+}
+
+/**
+ * Split a TUS auth header without treating hyphens in the encrypted token as separators.
+ *
+ * @param string $header Companion authentication header.
+ * @return array{session: string, token: string}|false Parsed fields or false for invalid syntax.
+ */
+function parse_tus_upload_auth_header(string $header): array|false
+{
+    if (!str_starts_with($header, 'cs:')) {
+        return false;
+    }
+    $marker = strpos($header, '-ct:', 3);
+    if ($marker === false || $marker <= 3 || $marker + 4 >= strlen($header)) {
+        return false;
+    }
+    return [
+        'session' => substr($header, 3, $marker - 3),
+        'token' => substr($header, $marker + 4),
+    ];
 }
 
 /**
@@ -268,6 +331,22 @@ function get_checksum($path, $forcefull = false)
 }
 
 /**
+ * Should a configured dynamic download URL use the response filename?
+ *
+ * @param string $url Original remote URL
+ * @return bool Whether a configured prefix matches
+ */
+function is_dynamic_upload_source(string $url): bool
+{
+    foreach ($GLOBALS['valid_upload_remote_sources'] as $source) {
+        if (url_starts_with($source, $url)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
  * Download remote file to the temp filestore location.
  *
  * @param string $url Source URL
@@ -300,15 +379,7 @@ function temp_local_download_remote_file(string $url, string $key = "")
 
     // When the filename isn't valid, try and get from the HTTP header
     $check_in_header = strpos($filename, ".") === false && filter_var($url_original, FILTER_VALIDATE_URL);
-    foreach ($GLOBALS['valid_upload_remote_sources'] as $valid_upload_remote_src) {
-        // Support dynamic remote URL that may otherwise be mistaken with a file (e.g. pages/download.php)
-        if (url_starts_with($valid_upload_remote_src, $url_original)) {
-            $check_in_header = true;
-            break;
-        }
-    }
-
-    if ($check_in_header) {
+    if ($check_in_header || is_dynamic_upload_source($url_original)) {
         $urlinfo = parse_url($url);
         if (!isset($urlinfo["scheme"]) || !in_array($urlinfo["scheme"], ["http","https"])) {
             return false;
@@ -618,6 +689,41 @@ function is_safe_basename(string $val): bool
         && !is_banned_extension(parse_filename_extension($val));
 }
 
+/**
+ * Validate a client-supplied original filename without changing safe Unicode or punctuation.
+ * This is metadata, rather than a ResourceSpace-generated path component.
+ *
+ * @param string $filename Original filename supplied for an uploaded file.
+ * @return bool True for a plain filename with no path or executable extension.
+ */
+function is_safe_original_filename(string $filename): bool
+{
+    if (
+        $filename === ''
+        || strlen($filename) > 255
+        || $filename[0] === '.'
+        || str_ends_with($filename, '.')
+        || strpbrk($filename, '/\\:<>|?*"') !== false
+        || preg_match('/[\x00-\x1f\x7f]/', $filename) === 1
+    ) {
+        return false;
+    }
+
+    $parts = explode('.', $filename);
+    $final_extension = count($parts) > 1 ? array_pop($parts) : '';
+    if ($final_extension !== '' && is_banned_extension($final_extension)) {
+        return false;
+    }
+    $banned = array_map('mb_strtolower', $GLOBALS['banned_extensions']);
+    foreach (array_slice($parts, 1) as $component) {
+        if (in_array(mb_strtolower($component), $banned, true)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 // phpcs:disable
 enum ProcessFileUploadErrorCondition
 {
@@ -729,6 +835,14 @@ function process_file_upload(SplFileInfo|array $source, SplFileInfo $destination
     $mime_type_from_file = $mime_file_based_detection || $mime_type_by_ext === []
         ? get_mime_type($source_file_path, $source_file_ext, true)
         : [];
+
+    // SVG content must use an extension that triggers attachment-only delivery.
+    if (
+        in_array('image/svg+xml', $mime_type_from_file, true)
+        && !in_array(strtolower($source_file_ext), SVG_EXTENSIONS, true)
+    ) {
+        return $fail_due_to(ProcessFileUploadErrorCondition::MimeTypeMismatch);
+    }
 
     // Reject PHP content even when there is no MIME mapping for the extension.
     if (
@@ -852,8 +966,9 @@ function delete_temp_files(): void
     $folderstoscan = [];
     $folderstoscan[] = get_temp_dir();
     $tus_temp_dir = get_tus_temp_dir();
-    if ($tus_temp_dir !== false && $tus_temp_dir !== get_temp_dir()) {
-        $folderstoscan[] = $tus_temp_dir . DIRECTORY_SEPARATOR . 'tus';
+    $tus_staging_root = $tus_temp_dir === false ? false : $tus_temp_dir . DIRECTORY_SEPARATOR . 'tus';
+    if ($tus_staging_root !== false) {
+        $folderstoscan[] = $tus_staging_root;
     }
 
     $modified_folderstoscan = hook("add_folders_to_delete_from_temp", "", array($folderstoscan));
@@ -866,6 +981,10 @@ function delete_temp_files(): void
 
     $excludepaths[] = get_temp_dir() . "/offline_job_logs";
     $excludepaths[] = get_temp_dir() . "/querycache"; # purge_query_cache() is used instead
+    if ($tus_staging_root !== false) {
+        // Inspect each upload directory's age instead of removing the whole staging root.
+        $excludepaths[] = $tus_staging_root;
+    }
 
     if (isset($GLOBALS["geo_tile_cache_directory"])) {
         $excludepaths[] = $GLOBALS["geo_tile_cache_directory"];
@@ -901,6 +1020,12 @@ function delete_temp_files(): void
                 if ($object->isDot()) {
                     continue;
                 }
+                if (
+                    $foldertoscan === $tus_staging_root
+                    && ($object->isLink() || preg_match('/^upload_[a-f0-9]{64}$/', $tmpfilename) !== 1)
+                ) {
+                    continue;
+                }
 
                 foreach ($excludepaths as $excludepath) {
                     if (
@@ -920,8 +1045,13 @@ function delete_temp_files(): void
     }
 
     foreach ($folderstodelete as $foldertodelete) {
+        $is_tus_staging_dir = $tus_staging_root !== false
+            && dirname($foldertodelete) === $tus_staging_root
+            && preg_match('/^upload_[a-f0-9]{64}$/', basename($foldertodelete)) === 1;
         // Extra check that folder is in an expected path
         if (
+            !$is_tus_staging_dir
+            &&
             strpos($foldertodelete, $GLOBALS["storagedir"]) === false
             && strpos($foldertodelete, $GLOBALS["tempdir"]) === false
             && strpos($foldertodelete, 'filestore/tmp') === false
@@ -929,7 +1059,7 @@ function delete_temp_files(): void
             continue;
         }
 
-        $success = rcRmdir($foldertodelete);
+        $success = rcRmdir($foldertodelete, [], $is_tus_staging_dir ? $tus_staging_root : '');
         if ('cli' == PHP_SAPI) {
             echo " - deleting directory " . $foldertodelete . " - " . ($success ? "SUCCESS" : "FAILED")  . PHP_EOL;
         }
@@ -937,8 +1067,13 @@ function delete_temp_files(): void
     }
 
     foreach ($filestodelete as $filetodelete) {
+        $is_tus_staging_file = $tus_staging_root !== false
+            && dirname($filetodelete) === $tus_staging_root
+            && preg_match('/^upload_[a-f0-9]{64}$/', basename($filetodelete)) === 1;
         // Extra check that file is in an expected path
         if (
+            !$is_tus_staging_file
+            &&
             strpos($filetodelete, $GLOBALS["storagedir"]) === false
             && strpos($filetodelete, $GLOBALS["tempdir"]) === false
             && strpos($filetodelete, 'filestore/tmp') === false

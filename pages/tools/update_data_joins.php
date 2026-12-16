@@ -2,8 +2,8 @@
 
 #
 # Script to update the resource table with values from resource_data when data joins are added or removed.
-# Use "add=" to update a specific field or list of fields
-# Use "remove=" to drop the column of a specific field or list of fields
+# Use --add to update a specific field or list of fields
+# Use --remove to drop the column of a specific field or list of fields
 # If neither are set the script will use $data_joins to add AND remove fields
 #
 include "../../include/boot.php";
@@ -12,8 +12,8 @@ if ('cli' != PHP_SAPI) {
     if (!checkperm("a")) {
         exit("Permission denied");
     }
-    $add = getval("add", "");
-    $remove = getval("remove", "");
+    http_response_code(403);
+    exit(escape($lang['maintenance_cli_only']));
 } else {
     $shortopts = "ha:r:";
     $longopts = array("help","add:","remove:");
@@ -52,6 +52,7 @@ $fields = ps_array(
 echo "fields: " . json_encode($fields) . "<br/>";
 
 $resource_table_joins = get_resource_table_joins();
+$active_join_fields = array_map('intval', $resource_table_joins);
 echo "resource_table_joins: " . json_encode($resource_table_joins) . "<br/>";
 if ($remove !== '' || $all) {
     // drop tables first
@@ -68,7 +69,10 @@ if ($remove !== '' || $all) {
         $remove = explode(",", $remove);
         $r_count = count($remove);
         for ($r = 0; $r < $r_count; $r++) {
-            if (!in_array("field" . $remove[$r], $fields)) {
+            if (
+                !in_array("field" . $remove[$r], $fields)
+                || in_array((int) $remove[$r], $active_join_fields, true)
+            ) {
                 unset($remove[$r]);
             }
         }

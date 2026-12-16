@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'आर्काइव पुन�
 $lang["page-title_offline_archive_setup"] = 'सेटअप प्लगइन';
 $lang["page-title_offline_archive_view_archives"] = 'संसाधन अभिलेख देखें';
 $lang["page-title_offline_archive_view_pending"] = 'लंबित अभिलेख देखें';
+
+$lang['offline_archive_invalid_name'] = 'आर्काइव उपसर्ग के लिए अक्षर, संख्या, अंडरस्कोर या हाइफ़न का उपयोग करें (अधिकतम 42 वर्ण)।';

@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'सिस्टम निर्यात';
+$lang['system_export_intro'] = 'फाइलस्टोरला TAR संग्रह म्हणून आणि डेटाबेसला स्वतंत्र SQL डंप म्हणून निर्यात करा.';
+$lang['system_export_filestore'] = 'फाइलस्टोर';
+$lang['system_export_database'] = 'डेटाबेस';
+$lang['system_export_download_all'] = 'संपूर्ण फाइलस्टोर डाउनलोड करा';
+$lang['system_export_download_sql'] = 'SQL डंप डाउनलोड करा';
+$lang['system_export_folder_downloads'] = 'वरच्या स्तराच्या फोल्डरनुसार डाउनलोड करा';
+$lang['system_export_root_files'] = 'फाइलस्टोरच्या मूळमधील फाइल्स आणि दुवे';
+$lang['system_export_estimate_sizes'] = 'फाइलस्टोर आकाराचा अंदाज करा';
+$lang['system_export_estimate_starting'] = 'फाइलस्टोर आकारांचा अंदाज लावत आहे. फाइलस्टोर स्कॅन करणे काही वेळ घेऊ शकते.';
+$lang['system_export_estimate_progress'] = '[folder] स्कॅन करत आहे. आतापर्यंत [count] फाइल्स मोजल्या ([size]).';
+$lang['system_export_size_note'] = 'आकार TAR ओव्हरहेडपूर्वीच्या एकूण फाइल सामग्री आहेत. त्यांची गणना करण्यासाठी फाइलस्टोर स्कॅन केला जातो.';
+$lang['system_export_retry_note'] = 'जर डाउनलोड अडथळा आला, तर प्रभावित संग्रह पुन्हा प्रयत्न करा. सर्व फोल्डर संग्रह आणि मूळ फाइल संग्रह एकाच निर्देशिकेत काढा.';
+$lang['system_export_filestore_note'] = 'वरच्या स्तराचा tmp फोल्डर वगळलेला आहे. सिम्बॉलिक दुवे दुव्यांप्रमाणे संग्रहित केले जातात.';
+$lang['system_export_snapshot_note'] = 'फाइलस्टोर आणि डेटाबेस डाउनलोड स्वतंत्र आहेत. सुसंगत बॅकअपसाठी लेखन आणि पार्श्वभूमी कामे थांबवा.';
+$lang['system_export_tar_unavailable'] = 'फाइलस्टोर निर्यातीसाठी PHP प्रक्रिया अंमलबजावणी, GNU tar किंवा bsdtar, आणि वाचण्यायोग्य फाइलस्टोर आवश्यक आहे.';
+$lang['system_export_sql_unavailable'] = 'डेटाबेस पूर्वतपास अयशस्वी झाला. PHP प्रक्रिया अंमलबजावणी, कॉन्फिगर केलेल्या MySQL युटिलिटीज निर्देशिका, आणि डेटाबेस कनेक्शन व डंप परवानग्या तपासा.';
+$lang['system_export_failed'] = 'सिस्टम निर्यात अयशस्वी झाली. कृपया क्रियाकलाप लॉग आणि सर्व्हरच्या निर्यात युटिलिटीज व परवानग्या तपासा.';
+$lang['system_export_incomplete'] = 'सिस्टम निर्यात [filename] सुरू केल्यानंतर अयशस्वी झाली. हा डाउनलोड रद्द करा आणि निर्यात पुन्हा प्रयत्न करा. तपशीलांसाठी क्रियाकलाप लॉग तपासा.';
+$lang['system_export_failure_notice'] = 'जर निर्यात डाउनलोड सुरू झाल्यानंतर अयशस्वी झाली, तर ResourceSpace तुम्हाला अपूर्ण फाइल ओळखून संदेश पाठवेल.';
+$lang['system_export_started'] = 'सिस्टम निर्यात सुरू झाली';
+$lang['plugin-system_export-title'] = 'सिस्टम निर्यात';
+$lang['plugin-system_export-desc'] = 'फाइलस्टोरला TAR म्हणून आणि डेटाबेसला SQL म्हणून स्टेजिंगशिवाय प्रवाहित करते.';

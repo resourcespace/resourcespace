@@ -20,6 +20,58 @@ function consentmanager_can_edit_resources(array $resources): bool
 }
 
 /**
+ * Check authority over an existing consent before changing its details or associations.
+ * Unlinked records belong to their creator until a manager links them to resources.
+ *
+ * @param int $consent Consent reference.
+ * @return bool Whether the current user may manage the record.
+ */
+function consentmanager_can_manage_consent(int $consent): bool
+{
+    global $userref;
+
+    if ($consent <= 0 || !consentmanager_check_write()) {
+        return false;
+    }
+
+    $record = ps_query('SELECT created_by FROM consent WHERE ref = ?', ['i', $consent]);
+    if ($record === []) {
+        return false;
+    }
+    if (checkperm('a') || checkperm('cm')) {
+        return true;
+    }
+
+    $resources = ps_array(
+        'SELECT resource AS value FROM resource_consent WHERE consent = ?',
+        ['i', $consent]
+    );
+    if ($resources === []) {
+        return (int) $record[0]['created_by'] === (int) $userref;
+    }
+
+    return consentmanager_can_edit_resources($resources);
+}
+
+/**
+ * Insert an already authorised consent association and record the resource event.
+ *
+ * @param int $consent Consent reference.
+ * @param int $resource Resource reference.
+ * @return void
+ */
+function consentmanager_insert_link(int $consent, int $resource): void
+{
+    global $lang;
+
+    ps_query(
+        'INSERT INTO resource_consent (resource, consent) VALUES (?, ?)',
+        ['i', $resource, 'i', $consent]
+    );
+    resource_log($resource, '', '', $lang['new_consent'] . ' ' . $consent);
+}
+
+/**
  * Check existing consent associations in one batch before offering edit actions.
  *
  * @param int[] $ids Consent IDs on the current resource.
@@ -30,7 +82,7 @@ function consentmanager_edit_permissions(array $ids): array
     if (!$ids || !consentmanager_check_write()) {
         return [];
     }
-    if (checkperm('cm')) {
+    if (checkperm('a') || checkperm('cm')) {
         return array_fill_keys($ids, true);
     }
 
@@ -120,9 +172,7 @@ function consentmanager_save_record(int $ref, array $values, string $input): int
             }
         }
         foreach (array_diff($requested, $existing) as $resource) {
-            if (!consentmanager_link_consent($ref, $resource)) {
-                return false;
-            }
+            consentmanager_insert_link($ref, $resource);
         }
         $committed = db_end_transaction($transaction, true);
         return $committed ? $ref : false;
@@ -313,26 +363,57 @@ function consentmanager_create_consent(string $name,
  */
 function consentmanager_link_consent(int $consent, int $resource): bool
 {
-    global $lang;
-
     if (consentmanager_external_immutable($consent)) {
         return false;
     }
 
-    if (!consentmanager_check_write($resource)) {
+    if (!consentmanager_check_write($resource) || !consentmanager_can_manage_consent($consent)) {
         return false;
     }
 
-    // Check if consent exists
-    $consent_check = ps_query("select " . columns_in('consent', null, 'consentmanager') . " from consent where ref= ?", ['i', $consent]);
+    consentmanager_insert_link($consent, $resource);
 
-    if (empty($consent_check)) {
-        return false;
+    return true;
+}
+
+/**
+ * Prepare one locked upload-review consent for a single request's batch.
+ * Authorise the existing record once before any target is processed.
+ *
+ * @param int $source Resource whose consent is being copied.
+ * @return array{consentmanager: array{consent: int, authorised: bool}} Explicit batch context.
+ */
+function consentmanager_prepare_locked_consent(int $source): array
+{
+    $result = ['consentmanager' => ['consent' => 0, 'authorised' => true]];
+    $consents = consentmanager_get_consents($source);
+    if ($consents === []) {
+        return $result;
     }
 
-    ps_query("insert into resource_consent(resource,consent) values (?, ?)", ['i', $resource, 'i', $consent]);
-    resource_log($resource, "", "", $lang["new_consent"] . " " . $consent);
+    $consent = is_array($consents) ? (int) $consents[0]['ref'] : 0;
+    $result['consentmanager']['consent'] = $consent;
+    $result['consentmanager']['authorised'] = $consent > 0
+        && !consentmanager_external_immutable($consent)
+        && consentmanager_can_manage_consent($consent);
+    return $result;
+}
 
+/**
+ * Link a batch-authorised consent after the target's locked data has been saved.
+ * The caller must pass the consent authorised by consentmanager_prepare_locked_consent().
+ *
+ * @param int $consent Authorised consent reference.
+ * @param array $resource Current target resource data.
+ * @return bool Whether the resource accepted the consent link.
+ */
+function consentmanager_insert_locked_link(int $consent, array $resource): bool
+{
+    $target = (int) ($resource['ref'] ?? 0);
+    if ($consent <= 0 || $target <= 0 || !consentmanager_check_write($target)) {
+        return false;
+    }
+    consentmanager_insert_link($consent, $target);
     return true;
 }
 
@@ -383,6 +464,9 @@ function consentmanager_unlink_consent(int $consent, int $resource): bool
 function consentmanager_batch_link_unlink(int $consent, int $collection, bool $unlink): bool
 {
     if (consentmanager_external_immutable($consent)) {
+        return false;
+    }
+    if (!$unlink && !consentmanager_can_manage_consent($consent)) {
         return false;
     }
     $resources = get_collection_resources($collection);
@@ -477,7 +561,7 @@ function consentmanager_update_consent(int $consent,
     if (consentmanager_external_immutable($consent)) {
         return false;
     }
-    if (!consentmanager_check_write()) {
+    if (!consentmanager_can_manage_consent($consent)) {
         return false;
     }
 
@@ -610,6 +694,44 @@ function consentmanager_get_all_consents_grouped(): array|bool
 }
 
 /**
+ * Return consent records that the current user may link during upload review.
+ * Existing associations and completed external submissions are checked in batches.
+ *
+ * @return array Consent records grouped by status and permitted for linking.
+ */
+function consentmanager_get_linkable_consents_grouped(): array
+{
+    global $userref;
+
+    if (!consentmanager_check_write()) {
+        return [];
+    }
+    $consents = consentmanager_get_all_consents_grouped();
+    if (!is_array($consents) || $consents === []) {
+        return [];
+    }
+
+    $ids = array_map('intval', array_column($consents, 'ref'));
+    $editable = consentmanager_edit_permissions($ids);
+    $immutable = ps_array(
+        'SELECT DISTINCT consent AS value FROM consent_request'
+        . ' WHERE status = ? AND consent IN (' . ps_param_insert(count($ids)) . ')',
+        array_merge(['s', 'completed'], ps_param_fill($ids, 'i'))
+    );
+    $immutable = array_fill_keys(array_map('intval', $immutable), true);
+
+    return array_values(array_filter($consents, static function (array $consent) use (
+        $editable,
+        $immutable,
+        $userref
+    ): bool {
+        $ref = (int) $consent['ref'];
+        return !isset($immutable[$ref])
+            && ($editable[$ref] ?? ((int) $consent['created_by'] === (int) $userref));
+    }));
+}
+
+/**
  * Save a file associated with a consent record
  *
  * This function saves a file (typically a consent form or related document) to the file system
@@ -625,7 +747,7 @@ function consentmanager_get_all_consents_grouped(): array|bool
  */
 function consentmanager_save_file(int $consent, string $filename, string $filedata): bool
 {
-    if (!(checkperm("t") || checkperm("cm"))) {
+    if (!consentmanager_can_manage_consent($consent)) {
         return false;
     }
     if (is_banned_extension(parse_filename_extension($filename)) || consentmanager_external_immutable($consent)) {

@@ -54,8 +54,7 @@ $add_searched_nodes_function_call = '';
             continue;
         }
 
-        // Replace & " ' < > characters with &amp &quot &apos &lt &gt
-        $i18n_node_name = htmlentities(i18n_get_translated($node['name']), ENT_QUOTES);
+        $i18n_node_name = i18n_get_translated($node['name']);
 
         // Strip line breaks because there shouldn't be any within dynamic keywords
         $i18n_node_name = preg_replace('/[\r\n]+/', '', $i18n_node_name);
@@ -63,7 +62,8 @@ $add_searched_nodes_function_call = '';
         // Normally, when editing multiple resources, we don't want to preselect any fixed list values; the user must make the necessary selections
         // However, when using copyfrom and editing multiple resources, then preselection does occur
         if (!$multiple || ($multiple && $copyfrom != '')) {
-            $add_searched_nodes_function_call .= "addKeyword_{$js_keywords_suffix}('{$node['ref']}', '{$i18n_node_name}');";
+            $add_searched_nodes_function_call .= 'addKeyword_' . $js_keywords_suffix . '('
+                . (int) $node['ref'] . ', ' . encode_js_value($i18n_node_name) . ');';
         }
     }
     ?>
@@ -81,7 +81,7 @@ $add_searched_nodes_function_call = '';
     function updateSelectedKeywords_<?php echo $js_keywords_suffix; ?>(user_action) {
         let fct_name = 'updateSelectedKeywords_<?php echo $js_keywords_suffix; ?>';
         console.debug('%s(user_action = %o)', fct_name, user_action);
-        var html                  = '';
+        var selected_keywords     = document.createDocumentFragment();
         var hidden_input_elements = '';
         var keyword_count         = 0;
 
@@ -91,10 +91,22 @@ $add_searched_nodes_function_call = '';
             
             hidden_input_elements += '<input id="<?php echo $hidden_input_elements_name; ?>_' + keyword_index + '" type="hidden" name="<?php echo $hidden_input_elements_name; ?>[<?php echo $field["ref"]; ?>][]" value="' + keyword_index + '">';
 
-            html += '<div class="keywordselected" id="nodeselected' + keyword_index + '">' + keyword_value;
-            html += '<a href="#" class="RemoveKeyword"';
-            html += ' onClick="removeKeyword_<?php echo $js_keywords_suffix; ?>(\'' + keyword_index + '\', true); return false;"';
-            html += '>x</a></div>';
+            var selected_keyword = document.createElement('div');
+            selected_keyword.className = 'keywordselected';
+            selected_keyword.id = 'nodeselected' + keyword_index;
+            selected_keyword.appendChild(document.createTextNode(keyword_value));
+            var remove_link = document.createElement('a');
+            remove_link.href = '#';
+            remove_link.className = 'RemoveKeyword';
+            remove_link.textContent = 'x';
+            remove_link.addEventListener('click', (function(index) {
+                return function(event) {
+                    event.preventDefault();
+                    removeKeyword_<?php echo $js_keywords_suffix; ?>(index, true);
+                };
+            })(keyword_index));
+            selected_keyword.appendChild(remove_link);
+            selected_keywords.appendChild(selected_keyword);
             
             keyword_count ++;
         };
@@ -106,7 +118,7 @@ $add_searched_nodes_function_call = '';
         }
 
         document.getElementById('<?php echo $name; ?>_selected').insertAdjacentHTML('beforeBegin', hidden_input_elements);
-        document.getElementById('<?php echo $name; ?>_selected').innerHTML = html;
+        document.getElementById('<?php echo $name; ?>_selected').replaceChildren(selected_keywords);
         
         if ("<?php echo $field['field_constraint']; ?>"==1 && keyword_count>=1 && (pagename!='search_advanced')) {
             document.getElementById('<?php echo $name; ?>_selector').disabled = true;
@@ -189,7 +201,7 @@ $add_searched_nodes_function_call = '';
             // Add the word.
             args = {
                 field: '<?php echo $field["ref"]; ?>',
-                resource: <?php echo (int) ($ref ?? 0); ?>,
+                resource: <?php echo (int) ($field['keyword_resource'] ?? $ref ?? 0); ?>,
                 ajax: true,
                 keyword: keyword,
                 k: '<?php echo escape($k) ?>',

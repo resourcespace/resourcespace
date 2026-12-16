@@ -9,7 +9,7 @@ $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'userpermissions', 'annotate_fields', 'annotate_text_adds_comment', 'annotate_public_view',
-        'annotate_exclude_restypes', 'anonymous_login', 'k',
+        'annotate_exclude_restypes', 'anonymous_login', 'k', 'edit_only_own_contributions',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
@@ -123,6 +123,55 @@ it('persists annotation geometry, tag changes and their matching resource metada
         ->and(get_resource_nodes($resource, $field))->toBe([$tag_b['ref']])
         ->and(ps_value('SELECT COUNT(*) AS value FROM comment WHERE annotation = ?', ['i', $created_with_tag], -1))
         ->toBe(0);
+});
+
+it('does not update a protected annotation through a different editable resource', function () use (&$fixtures): void {
+    $field = $fixtures->field('Annotation update scope', 0, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST);
+    $GLOBALS['annotate_fields'] = [$field];
+    $group = $fixtures->group('Annotation editors ' . generateRandomTestID(10), 's,e0,f*');
+    $editor = $fixtures->user('annotationeditor' . generateRandomTestID(10), $group);
+    $protected_resource = $fixtures->resource(1, 0);
+    $editable_resource = $fixtures->resource(1, 0, $editor);
+    $geometry = ['x' => 0.1, 'y' => 0.2, 'width' => 0.3, 'height' => 0.4];
+    $protected_annotation = createAnnotation([
+        'resource' => $protected_resource,
+        'resource_type_field' => $field,
+        'tags' => [],
+        'shapes' => [['type' => 'rect', 'geometry' => $geometry]],
+    ], []);
+    expect($protected_annotation)->toBeInt()->toBeGreaterThan(0)
+        ->and(put_resource_data($protected_resource, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue();
+    $before = getAnnotation($protected_annotation);
+
+    $original_user = (int) $GLOBALS['userref'];
+    $fixtures->onCleanup(static function () use ($original_user): void {
+        setup_user(get_user($original_user));
+    });
+    setup_user(get_user($editor));
+    $GLOBALS['edit_only_own_contributions'] = true;
+    expect(get_edit_access($editable_resource))->toBeTrue()
+        ->and(get_edit_access($protected_resource))->toBeFalse();
+
+    $forged = [
+        'ref' => $protected_annotation,
+        'resource' => $editable_resource,
+        'resource_type_field' => $field,
+        'tags' => [],
+        'shapes' => [['type' => 'rect', 'geometry' => ['x' => 0.6] + $geometry]],
+    ];
+    expect(updateAnnotation($forged, []))->toBeFalse()
+        ->and(getAnnotation($protected_annotation))->toBe($before);
+
+    $own_annotation = createAnnotation([
+        'resource' => $editable_resource,
+        'resource_type_field' => $field,
+        'tags' => [],
+        'shapes' => [['type' => 'rect', 'geometry' => $geometry]],
+    ], []);
+    expect($own_annotation)->toBeInt()->toBeGreaterThan(0);
+    $forged['ref'] = $own_annotation;
+    expect(updateAnnotation($forged, []))->toBeTrue()
+        ->and((float) getAnnotation($own_annotation)['x'])->toBe(0.6);
 });
 
 it('shows and removes the linked comment for a text annotation and preserves its original text', function () use (&$fixtures): void {

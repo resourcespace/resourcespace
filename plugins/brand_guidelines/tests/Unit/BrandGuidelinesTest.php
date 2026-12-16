@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use function Montala\ResourceSpace\Plugins\BrandGuidelines\group_content_items;
+use function Montala\ResourceSpace\Plugins\BrandGuidelines\richtext_input_parser;
 
 require_once dirname(__DIR__, 2) . '/include/brand_guidelines_functions.php';
 
@@ -16,6 +17,16 @@ beforeAll(function (): void {
             'group' => 100,
         ]);
     }
+});
+
+test('Brand Guidelines rich text keeps encoded disallowed tags inert', function (): void {
+    $source = '<p>Approved text</p>&amp;lt;img id=rs-guideline-breakout src=x onerror=alert(1)&amp;gt;';
+    $sanitised = richtext_input_parser($source);
+    $document = new DOMDocument();
+    $document->loadHTML($sanitised, LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    expect($xpath->query('//p'))->toHaveCount(1)
+        ->and($xpath->query('//*[@id="rs-guideline-breakout"]'))->toHaveCount(0);
 });
 
 test('groups Brand Guidelines content in display order', function (array $content, array $expected): void {

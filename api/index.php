@@ -84,8 +84,8 @@ if ($function != "login") {
         }
 
         # Log user in (if permitted)
-        $user_data = get_user(get_user_by_username($user));
-        $validuser = $user_data !== false && is_approved_user($user_data) && setup_user($user_data);
+        $user_data = validate_user(new PreparedStatementQuery('u.username = ?', ['s', $user]));
+        $validuser = is_array($user_data) && isset($user_data[0]) && setup_user($user_data[0]);
         if (!$validuser) {
             ajax_send_response(
                 401,
@@ -95,6 +95,14 @@ if ($function != "login") {
                     'detail' => $GLOBALS['lang']['error-permissiondenied']
                 ]]
             );
+        }
+        if (!user_ip_allowed()) {
+            http_response_code(403);
+            exit('Access denied.');
+        }
+        if (hook('additionalauthenticationrequired', '', [(int) $userref])) {
+            http_response_code(401);
+            exit($lang['unauthorized']);
         }
         update_user_access(0, ["last_browser" => isset($_SERVER["HTTP_USER_AGENT"]) ? substr($_SERVER["HTTP_USER_AGENT"], 0, 250) : "API"]);
     }

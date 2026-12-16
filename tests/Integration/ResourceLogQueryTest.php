@@ -49,6 +49,41 @@ it('filters recent resource log entries by reference, time, field and event with
     expect(resource_log_last_rows($old, 3))->toBeEmpty();
 });
 
+it('keeps resource logs outside a filtered log viewer’s scope', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $field = $fixtures->field('Log audience ' . $id, 0, FIELD_TYPE_CHECK_BOX_LIST);
+    $node = set_node(null, $field, 'Visible to log viewer ' . $id, null, 1);
+    $visible = $fixtures->resource(1, 0);
+    $hidden = $fixtures->resource(1, 0);
+    add_resource_nodes($visible, [$node]);
+    $filter = save_filter(0, 'Log filter ' . $id, (string) RS_FILTER_ALL);
+    save_filter_rule(0, $filter, [[RS_FILTER_NODE_IN, [$node]]]);
+    $group = $fixtures->group('Filtered log viewers ' . $id, 's,g,f*,v');
+    expect(save_usergroup($group, ['search_filter_id' => $filter]))->toBeTrue();
+    $fixtures->onCleanup(static function () use ($group, $filter): void {
+        save_usergroup($group, ['search_filter_id' => 0]);
+        delete_filter($filter);
+    });
+    $viewer = $fixtures->user('filteredlog' . $id, $group);
+    foreach ([$visible, $hidden] as $ref) {
+        resource_log($ref, LOG_CODE_EDITED, 0, 'Log scope ' . $id);
+    }
+    $secret = 'share-key-' . $id;
+    ps_query('UPDATE resource_log SET access_key = ? WHERE resource = ? AND notes = ?', [
+        's', $secret, 'i', $visible, 's', 'Log scope ' . $id,
+    ]);
+    $original_user = (int) $GLOBALS['userref'];
+    $fixtures->onCleanup(static fn () => setup_user(get_user($original_user)));
+    expect(get_resource_log($hidden)['data'])->not->toBe([]);
+    setup_user(get_user($viewer));
+    expect(get_resource_log($hidden)['data'])->toBe([])
+        ->and(get_resource_log($visible)['data'])->not->toBe([]);
+    expect(array_column(get_resource_log($visible)['data'], 'access_key'))
+        ->toContain('[redacted]')->not->toContain($secret);
+    $recent = resource_log_last_rows(0, 1, 0, [], [LOG_CODE_EDITED]);
+    expect(array_column($recent, 'resource'))->toContain($visible)->not->toContain($hidden);
+});
+
 it('queries the combined activity log by user, table, notes and record reference', function () use (&$fixtures): void {
     $suffix = generateRandomTestID(12);
     $user = $fixtures->user('activity_' . $suffix, 3);
@@ -134,5 +169,54 @@ it('shows only matching system log notes across inclusive calendar boundaries', 
     foreach (['2023-02-29', '2024-03-02'] as $invalid_start) {
         $bad = $server->request($base . http_build_query(['from' => $invalid_start] + $filters), headers: $headers);
         expect($bad['status'])->toBe(400);
+    }
+});
+
+it('keeps scoped user managers out of foreign system logs and object titles', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $group = $fixtures->group('Scoped log managers ' . $id, 's,g,f*,u,U');
+    $manager = $fixtures->user('logmanager' . $id, $group);
+    $subordinate = $fixtures->user('logsubordinate' . $id, $group);
+    $administrator = $fixtures->user('logadministrator' . $id, 3);
+    $allowed_note = 'Allowed log ' . $id;
+    $secret_note = 'Secret log ' . $id;
+    $fixtures->onCleanup(static function () use ($subordinate, $administrator): void {
+        ps_query('DELETE FROM activity_log WHERE user IN (?, ?)', ['i', $subordinate, 'i', $administrator]);
+    });
+    log_activity($allowed_note, LOG_CODE_CREATED, null, 'user', 'ref', $subordinate, user: $subordinate);
+    log_activity($secret_note, LOG_CODE_CREATED, null, 'user', 'ref', $administrator, user: $administrator);
+
+    $resource = $fixtures->resource(1, 0);
+    $secret_title = 'Private title ' . $id;
+    expect(update_field($resource, (int) $GLOBALS['view_title_field'], $secret_title))->toBeTrue()
+        ->and(put_resource_data($resource, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue();
+    $private_collection = $fixtures->collection($administrator, 'Private collection ' . $id);
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($manager);
+    $base = '/pages/admin/admin_system_log.php?';
+    $allowed = $server->request($base . http_build_query([
+        'actasuser' => $subordinate, 'log_search' => $allowed_note,
+    ]), headers: $headers);
+    expect($allowed['body'])->toContain($allowed_note);
+
+    $denied = $server->request($base . http_build_query([
+        'actasuser' => $administrator, 'log_search' => $secret_note,
+    ]), headers: $headers);
+    expect($denied['body'])->not->toContain($secret_note);
+
+    foreach ([
+        ['resource', $resource, $secret_title],
+        ['collection', $private_collection, 'Private collection ' . $id],
+        ['user', $administrator, 'logadministrator' . $id],
+    ] as [$table, $reference, $secret]) {
+        $response = $server->request($base . http_build_query([
+            'actasuser' => $subordinate,
+            'table' => $table,
+            'table_reference' => $reference,
+        ]), headers: $headers);
+        expect($response['body'])->not->toContain($secret);
     }
 });

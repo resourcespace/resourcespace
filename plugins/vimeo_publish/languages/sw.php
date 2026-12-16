@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = 'Chapisha kwenye Vimeo';
 
 $lang['plugin-vimeo_publish-title'] = 'Chapisha Vimeo';
 $lang['plugin-vimeo_publish-desc'] = 'Chapisha rasilimali kwenye Vimeo.';
+
+$lang['vimeo_publish_details_not_updated'] = 'Rasilimali imetangazwa kwenye Vimeo kwenye [vimeo_url], lakini Vimeo haikuokoa kichwa na maelezo.';

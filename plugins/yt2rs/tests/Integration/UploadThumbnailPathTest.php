@@ -19,6 +19,7 @@ it('displays the thumbnail path for the YouTube video entered before upload', fu
         $headers = $server->signInFixtureUser($user);
         $edit = $server->request('/pages/edit.php?ref=' . $upload . '&uploader=batch&resource_type=1', headers: $headers);
         expect($edit['status'])->toBe(200);
+        setup_user(get_user($user));
         $errors = [];
         $cases = [
             'https://youtu.be/bird123' => 'bird123',

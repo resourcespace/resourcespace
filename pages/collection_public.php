@@ -31,9 +31,14 @@ if (array_key_exists("find", $_POST)) {
 } # reset page counter when posting
 # pager
 
-$add = getval("add", "");
+$add = (int) getval('add', 0, false, 'is_positive_int_loose');
 
-if ($add != "" && enforcePostRequest(false)) {
+if ($add !== 0 && enforcePostRequest(false)) {
+    if (!collection_readable($add, true)) {
+        http_response_code(403);
+        exit($lang['error-permissiondenied']);
+    }
+
     # Add someone else's collection to your My Collections
     add_collection($userref, $add);
     set_user_collection($userref, $add);

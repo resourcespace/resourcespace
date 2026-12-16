@@ -69,15 +69,16 @@ foreach ($foldercontents as $objectindex => $object) {
         if (count($valid_resources) == 1) {
             $valid_resource = $valid_resources[0];
             // A single resource has been found with the same filename
-            $rsfile = get_resource_path($valid_resource, true, '', true, $extension);
+            $rsfile = get_resource_path($valid_resource, true, '', true, $extension, for_write: true);
             try {
-                copy($full_path, $rsfile);
-                $success = filesize_unlimited($full_path) == filesize_unlimited($rsfile);
+                $copied = copy($full_path, $rsfile);
+                $success = $copied && filesize_unlimited($full_path) == filesize_unlimited($rsfile);
             } catch (Exception $e) {
                 $success = false;
                 $errors[] = "ERROR - Copy operation failed for {$full_path} : " . $e->getMessage();
             }
             if ($success) {
+                retire_legacy_svg($rsfile, $extension);
                 ps_query("update resource set file_extension = lower(?) where ref = ?", array("s", $extension, "i", $valid_resource));
                 resource_log($valid_resource, "u", 0);
                 if (!$no_exif) {
@@ -100,15 +101,16 @@ foreach ($foldercontents as $objectindex => $object) {
             if ($replace_batch_existing) {
                 $copy_error = false;
                 foreach ($valid_resources as $valid_resource) {
-                    $rsfile = get_resource_path($valid_resource, true, '', true, $extension);
+                    $rsfile = get_resource_path($valid_resource, true, '', true, $extension, for_write: true);
                     try {
-                        copy($full_path, $rsfile);
-                        $success = filesize_unlimited($full_path) == filesize_unlimited($rsfile);
+                        $copied = copy($full_path, $rsfile);
+                        $success = $copied && filesize_unlimited($full_path) == filesize_unlimited($rsfile);
                     } catch (Exception $e) {
                         $success = false;
                         $errors[] = "ERROR - Copy operation failed for {$full_path} : " . $e->getMessage();
                     }
                     if ($success) {
+                        retire_legacy_svg($rsfile, $extension);
                         ps_query("update resource set file_extension = lower(?) where ref = ?", array("s", $extension, "i", $valid_resource));
                         resource_log($valid_resource, "u", 0);
                         if (!$no_exif) {
@@ -138,15 +140,16 @@ foreach ($foldercontents as $objectindex => $object) {
         # Overwrite an existing resource using the number from the filename.
         $targetresource = $object->getBasename("." . $extension);
         if ((string)(int)($targetresource) == (string)$targetresource && in_array($targetresource, $replace_resources) && !resource_file_readonly($targetresource)) {
-            $rsfile = get_resource_path($targetresource, true, '', true, $extension);
+            $rsfile = get_resource_path($targetresource, true, '', true, $extension, for_write: true);
             try {
-                copy($full_path, $rsfile);
-                $success = filesize_unlimited($full_path) == filesize_unlimited($rsfile);
+                $copied = copy($full_path, $rsfile);
+                $success = $copied && filesize_unlimited($full_path) == filesize_unlimited($rsfile);
             } catch (Exception $e) {
                 $success = false;
                 $errors[] = "ERROR - Copy operation failed for {$full_path} : " . $e->getMessage();
             }
             if ($success) {
+                retire_legacy_svg($rsfile, $extension);
                 ps_query("update resource set file_extension = lower(?) where ref = ?", array("s", $extension, "i", $targetresource));
                 resource_log($targetresource, "u", 0);
                 if (!$no_exif) {

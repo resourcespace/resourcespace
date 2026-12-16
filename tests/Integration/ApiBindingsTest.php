@@ -167,8 +167,15 @@ it('keeps dynamic keyword edits inside the authorised field', function () use (&
 
     $created = api_set_node('NULL', $dynamic, 'Allowed ' . $id);
     expect($created)->toBeInt()->toBeGreaterThan(0);
+    expect(api_set_node($created, $dynamic, 'Renamed ' . $id))->toBeFalse();
+    $created_node = [];
+    expect(get_node($created, $created_node, false))->toBeTrue()
+        ->and($created_node['name'])->toBe('Allowed ' . $id);
     $GLOBALS['userpermissions'][] = 'bdk' . $dynamic;
     expect(api_set_node('NULL', $dynamic, 'Denied ' . $id))->toBeFalse();
+
+    setup_user(get_user($fixtures->user('node_admin_' . $id, 3)));
+    expect(api_set_node($created, $dynamic, 'Renamed ' . $id))->toBe($created);
 });
 
 it('limits keyword creation to editable dynamic fields on the target resource', function () use (&$fixtures): void {

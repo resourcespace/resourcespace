@@ -63,6 +63,28 @@ function licensemanager_validate_resources(string $input): array|false
 }
 
 /**
+ * Validate submitted licence usage against the configured checkbox choices.
+ *
+ * @param mixed $usage Posted usage choices, or an empty array when none were selected.
+ * @return string|false Comma-separated choices, or false for an invalid submission.
+ */
+function licensemanager_validate_usage(mixed $usage): string|false
+{
+    global $license_usage_mediums;
+
+    if (!is_array($usage)) {
+        return false;
+    }
+    foreach ($usage as $medium) {
+        if (!is_string($medium) || !in_array($medium, $license_usage_mediums, true)) {
+            return false;
+        }
+    }
+
+    return implode(', ', array_unique($usage));
+}
+
+/**
  * Check if the user should have read access to a license record
  *
  * Determines if the user has read access for a specific resource or general read permissions.
@@ -165,7 +187,7 @@ function licensemanager_delete_license(int $ref): bool
  */
 function licensemanager_link_license(int $license, int $resource): bool
 {
-    global $lang;
+    global $lang, $userref;
 
     if (!licensemanager_check_write($resource)) {
         return false;
@@ -176,6 +198,30 @@ function licensemanager_link_license(int $license, int $resource): bool
 
     if (empty($license_check)) {
         return false;
+    }
+
+    if (!checkperm('a') && !checkperm('lm')) {
+        $linked_resources = ps_array(
+            'SELECT DISTINCT resource AS value FROM resource_license WHERE license = ?',
+            ['i', $license]
+        );
+        if ($linked_resources === []) {
+            // Provider imports create the licence immediately before its first link.
+            if ((int) $license_check[0]['created_by'] !== (int) $userref) {
+                return false;
+            }
+        } else {
+            $accessible_link = false;
+            foreach ($linked_resources as $linked_resource) {
+                if (licensemanager_check_write((int) $linked_resource)) {
+                    $accessible_link = true;
+                    break;
+                }
+            }
+            if (!$accessible_link) {
+                return false;
+            }
+        }
     }
 
     ps_query("insert into resource_license(resource, license) values (?, ?)", ['i', $resource, 'i', $license]);

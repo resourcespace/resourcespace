@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = 'Xuất bản lên Vimeo';
 
 $lang['plugin-vimeo_publish-title'] = 'Xuất bản Vimeo';
 $lang['plugin-vimeo_publish-desc'] = 'Xuất bản tài nguyên lên Vimeo.';
+
+$lang['vimeo_publish_details_not_updated'] = 'Tài nguyên đã được xuất bản lên Vimeo tại [vimeo_url], nhưng Vimeo không lưu tiêu đề và mô tả.';

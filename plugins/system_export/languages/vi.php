@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'Xuất hệ thống';
+$lang['system_export_intro'] = 'Xuất kho lưu trữ tệp dưới dạng tệp TAR và cơ sở dữ liệu dưới dạng tệp SQL riêng biệt.';
+$lang['system_export_filestore'] = 'Kho lưu trữ tệp';
+$lang['system_export_database'] = 'Cơ sở dữ liệu';
+$lang['system_export_download_all'] = 'Tải xuống toàn bộ kho lưu trữ tệp';
+$lang['system_export_download_sql'] = 'Tải xuống tệp SQL';
+$lang['system_export_folder_downloads'] = 'Tải xuống theo thư mục cấp cao nhất';
+$lang['system_export_root_files'] = 'Tệp và liên kết ở thư mục gốc của kho lưu trữ tệp';
+$lang['system_export_estimate_sizes'] = 'Ước tính kích thước kho lưu trữ tệp';
+$lang['system_export_estimate_starting'] = 'Đang ước tính kích thước kho lưu trữ tệp. Quét kho lưu trữ tệp có thể mất một lúc.';
+$lang['system_export_estimate_progress'] = 'Đang quét [folder]. Đã đếm được [count] tệp cho đến nay ([size]).';
+$lang['system_export_size_note'] = 'Kích thước là tổng nội dung tệp trước khi tính thêm phần TAR. Việc tính toán sẽ quét kho lưu trữ tệp.';
+$lang['system_export_retry_note'] = 'Nếu việc tải xuống bị gián đoạn, hãy thử lại kho lưu trữ bị ảnh hưởng. Giải nén tất cả các kho lưu trữ thư mục và kho lưu trữ tệp gốc vào cùng một thư mục.';
+$lang['system_export_filestore_note'] = 'Thư mục tmp cấp cao nhất bị loại trừ. Các liên kết biểu tượng được lưu trữ dưới dạng liên kết.';
+$lang['system_export_snapshot_note'] = 'Việc tải xuống kho lưu trữ tệp và cơ sở dữ liệu là riêng biệt. Tạm dừng ghi và các công việc nền để sao lưu nhất quán.';
+$lang['system_export_tar_unavailable'] = 'Xuất kho lưu trữ tệp yêu cầu thực thi tiến trình PHP, GNU tar hoặc bsdtar, và kho lưu trữ tệp có thể đọc được.';
+$lang['system_export_sql_unavailable'] = 'Kiểm tra trước cơ sở dữ liệu thất bại. Kiểm tra thực thi tiến trình PHP, thư mục tiện ích MySQL đã cấu hình, và kết nối cơ sở dữ liệu cùng quyền dump.';
+$lang['system_export_failed'] = 'Xuất hệ thống thất bại. Kiểm tra nhật ký hoạt động và tiện ích xuất cùng quyền của máy chủ.';
+$lang['system_export_incomplete'] = 'Xuất hệ thống thất bại sau khi bắt đầu [filename]. Hủy tải xuống này và thử lại xuất. Kiểm tra nhật ký hoạt động để biết chi tiết.';
+$lang['system_export_failure_notice'] = 'Nếu xuất thất bại sau khi bắt đầu tải xuống, ResourceSpace sẽ gửi cho bạn thông báo xác định tệp chưa hoàn chỉnh.';
+$lang['system_export_started'] = 'Bắt đầu xuất hệ thống';
+$lang['plugin-system_export-title'] = 'Xuất hệ thống';
+$lang['plugin-system_export-desc'] = 'Truyền kho lưu trữ tệp dưới dạng TAR và cơ sở dữ liệu dưới dạng SQL mà không cần lưu trữ tạm thời.';

@@ -5,8 +5,8 @@ include '../include/authenticate.php';
 $share_user    = getval("share_user", 0, true);
 
 if ($share_user != $userref && !(checkperm('a') || checkperm('noex'))) {
-    // User does not have permission to see other user's shares
-    $share_user = $userref;
+    // The ex permission also permits management of shares that never expire.
+    $share_user = checkperm('ex') ? 0 : $userref;
 }
 
 $share_group        = getval("share_group", -1, true);
@@ -56,6 +56,10 @@ $sharefltr = array(
 );
 
 if (getval("purge_expired", '') != '' && enforcePostRequest(true)) {
+    if (!checkperm('a')) {
+        http_response_code(403);
+        exit;
+    }
     $deleted = purge_expired_shares($sharefltr);
     $messages[] = str_replace("[deleted_count]", $deleted, $lang["shares_purged_message"]);
 }
@@ -145,8 +149,10 @@ for ($n = 0; $n < $sharecount; $n++) {
         $tableshare = array();
         $tableshare["rowid"] = "access_key_" . $shares[$n]["access_key"];
 
-        if (checkperm('a') || $shares[$n]["user"] == $userref) {
-            // User is admin or this is the user's own share; allow deletion
+        $can_manage_never = checkperm('ex') && $shares[$n]['expires'] === null;
+        $can_revoke_share = checkperm('a') || $shares[$n]["user"] == $userref || $can_manage_never;
+        if ($can_revoke_share) {
+            // Administrators, owners and never-expiring share managers can revoke this share.
             $tableshare["deleteshare"] = '<input type="checkbox" class="deleteShareCheckBox" onclick="check_delete_boxes();">';
         } else {
             $tableshare["deleteshare"] = ''; // Deletion not permitted
@@ -182,7 +188,10 @@ for ($n = 0; $n < $sharecount; $n++) {
         $tableshare["upload"] = (bool)$shares[$n]["upload"] ? $lang["share_type_upload"] : $lang["share_type_view"];
         $tableshare["tools"] = array();
 
-        if (!$colshare || collection_writeable($shares[$n]["collection"])) {
+        if (
+            $can_revoke_share
+            && (!$colshare || collection_writeable($shares[$n]["collection"]) || $can_manage_never)
+        ) {
             $tableshare["tools"][] = array(
             "icon" => "icon-trash-2",
             "text" => $lang["action-delete"],

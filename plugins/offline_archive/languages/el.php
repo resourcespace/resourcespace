@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Ανάκτηση Αρχείου';
 $lang["page-title_offline_archive_setup"] = 'Ρύθμιση Πρόσθετου';
 $lang["page-title_offline_archive_view_archives"] = 'Δείτε τα Αρχεία Πόρων';
 $lang["page-title_offline_archive_view_pending"] = 'Δείτε τις Εκκρεμείς Αρχειοθετήσεις';
+
+$lang['offline_archive_invalid_name'] = 'Χρησιμοποιήστε γράμματα, αριθμούς, κάτω παύλες ή παύλες για το πρόθεμα του αρχείου (έως 42 χαρακτήρες).';

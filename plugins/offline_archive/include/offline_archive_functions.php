@@ -1,6 +1,114 @@
 <?php
 
 /**
+ * Check an archive directory name before it is stored or used by the worker.
+ *
+ * @param string $code Archive directory name.
+ * @return bool Whether the name is a single safe path component.
+ */
+function offline_archive_valid_code(string $code): bool
+{
+    return strlen($code) <= 50
+        && preg_match('/\A[A-Za-z0-9][A-Za-z0-9_-]*\z/D', $code) === 1;
+}
+
+/**
+ * Accept an existing archive name as one safe directory component.
+ * Older archive names may contain spaces and periods.
+ *
+ * @param string $code Stored archive directory name.
+ * @return bool Whether it can be resolved below the archive root.
+ */
+function offline_archive_safe_stored_code(string $code): bool
+{
+    return $code !== ''
+        && $code !== '.'
+        && $code !== '..'
+        && strlen($code) <= 50
+        && !str_contains($code, '/')
+        && !str_contains($code, '\\')
+        && preg_match('/[\x00-\x1F\x7F]/', $code) !== 1;
+}
+
+/**
+ * Resolve an archive directory below the configured root, rejecting symlinks.
+ *
+ * @param string $code Stored archive directory name.
+ * @return string|false Safe directory path, or false if the root or directory is unsafe.
+ */
+function offline_archive_directory(string $code): string|false
+{
+    if (!offline_archive_safe_stored_code($code)) {
+        return false;
+    }
+
+    $root = realpath($GLOBALS['offline_archive_archivepath']);
+    if ($root === false || !is_dir($root)) {
+        return false;
+    }
+
+    $directory = $root . DIRECTORY_SEPARATOR . $code;
+    if (is_link($directory)) {
+        return false;
+    }
+    if (file_exists($directory) && realpath($directory) !== $directory) {
+        return false;
+    }
+    return $directory;
+}
+
+/**
+ * Check a stored staticsync path before using it beneath the archive root.
+ *
+ * @param string $path Relative resource file path.
+ * @return bool Whether the path has only ordinary components.
+ */
+function offline_archive_valid_relative_path(string $path): bool
+{
+    if ($path === '' || str_contains($path, '\\') || str_starts_with($path, '/')) {
+        return false;
+    }
+    foreach (explode('/', $path) as $part) {
+        if ($part === '' || $part === '.' || $part === '..') {
+            return false;
+        }
+    }
+    return true;
+}
+
+/**
+ * Create a destination inside an archive without following directory symlinks.
+ *
+ * @param string $archive_directory Validated archive directory.
+ * @param string $relative_directory Relative staticsync directory, or a dot for the root.
+ * @return string|false Safe destination directory.
+ */
+function offline_archive_prepare_destination(string $archive_directory, string $relative_directory): string|false
+{
+    if (is_link($archive_directory) || !is_dir($archive_directory)) {
+        return false;
+    }
+    if ($relative_directory === '.') {
+        return $archive_directory;
+    }
+    if (!offline_archive_valid_relative_path($relative_directory)) {
+        return false;
+    }
+
+    $directory = $archive_directory;
+    foreach (explode('/', $relative_directory) as $part) {
+        $directory .= DIRECTORY_SEPARATOR . $part;
+        if (is_link($directory)) {
+            return false;
+        }
+        if (!is_dir($directory) && !mkdir($directory, 0755)) {
+            return false;
+        }
+    }
+    return $directory;
+}
+
+/**
  * Determine whether the request action is available for an archived resource.
  *
  * @param array $resource Resource data from get_resource_data().
@@ -66,6 +174,10 @@ function offline_archive_run_jobs($showoutput = false)
     else
         {
         $archivecode=$pendingarchivejob[0]["archive_code"];
+        $archive_directory = offline_archive_directory($archivecode);
+        if ($archive_directory === false) {
+            $archive_errors[] = "Invalid archive directory for pending job";
+        } else {
         if($showoutput)
             {
             echo " - Found pending archive job: " . $archivecode . "\n";
@@ -83,22 +195,29 @@ function offline_archive_run_jobs($showoutput = false)
             }
         else
             {
-            if (!is_dir($GLOBALS["offline_archive_archivepath"] . "/" . $archivecode)){mkdir($GLOBALS["offline_archive_archivepath"] . "/" . $archivecode, 0755, true);}
+            if (!is_dir($archive_directory) && !mkdir($archive_directory, 0755)) {
+                $archive_errors[] = "Failed to create archive directory";
+            } else {
             foreach ($resourcestoarchive as $resourcetoarchive)
                 {
                 $ref=$resourcetoarchive["ref"];
                 $extension=$resourcetoarchive["file_extension"];
-                if ($resourcetoarchive["file_path"]!="")
+                $relative_directory = '.';
+                if ($resourcetoarchive['file_path'] !== null && $resourcetoarchive['file_path'] !== '')
                     {
-                    $origdirname=dirname($resourcetoarchive["file_path"]);
+                    if (!offline_archive_valid_relative_path($resourcetoarchive['file_path'])) {
+                        $archive_errors[] = "Invalid file path for resource #" . $ref;
+                        continue;
+                    }
+                    $relative_directory=dirname($resourcetoarchive["file_path"]);
                     $origfilepath=$GLOBALS["syncdir"] . "/" . $resourcetoarchive["file_path"];
-                    $destinationdir=$GLOBALS["offline_archive_archivepath"] . "/" . $archivecode . "/" . $origdirname;
                     }
                 else
                     {
                     $origfilepath=get_resource_path($ref,true,"",false,$extension);
-                    $destinationdir=$GLOBALS["offline_archive_archivepath"] . "/" . $archivecode;
                     }
+                $destinationdir = $relative_directory === '.'
+                    ? $archive_directory : $archive_directory . '/' . $relative_directory;
 
                 if($showoutput)
                     {
@@ -117,7 +236,14 @@ function offline_archive_run_jobs($showoutput = false)
                     }
                 $filename=basename($origfilepath);
                 $destinationfile=$destinationdir . "/" . $filename;
-                if (!is_dir($destinationdir)){mkdir($destinationdir, 0755, true);}
+                $safe_destination = offline_archive_prepare_destination(
+                    $archive_directory,
+                    $relative_directory
+                );
+                if ($safe_destination === false || is_link($destinationfile)) {
+                    $archive_errors[] = "Unsafe archive destination for resource #" . $ref;
+                    continue;
+                }
                 if($GLOBALS["offline_archive_preservedate"])
                     {$modtime=filemtime($origfilepath);}
                 copy($origfilepath,$destinationfile);
@@ -149,8 +275,10 @@ function offline_archive_run_jobs($showoutput = false)
                     }
 
                 }
-            ps_query("UPDATE offline_archive SET archive_status=2 WHERE archive_code= ?", ['s', $archivecode]);
+                ps_query("UPDATE offline_archive SET archive_status=2 WHERE archive_code= ?", ['s', $archivecode]);
+            }
             } // Finish archive
+        }
         } // End of archive section
 
     //  Check for restore jobs
@@ -189,7 +317,11 @@ function offline_archive_run_jobs($showoutput = false)
                 continue;
                 }
 
-            $archivepath=$GLOBALS["offline_archive_archivepath"] . "/" . $archivecode;
+            $archivepath=offline_archive_directory((string) $archivecode);
+            if ($archivepath === false) {
+                $restore_errors[] = "Invalid archive directory for resource #" . $ref;
+                continue;
+            }
             if($showoutput)
                 {
                 echo " - Checking for archive folder at " . $archivepath . "\n";
@@ -203,6 +335,10 @@ function offline_archive_run_jobs($showoutput = false)
                 //Found archive folder - look for file
                 if ($pendingrestore["file_path"]!="")
                     {
+                    if (!offline_archive_valid_relative_path($pendingrestore['file_path'])) {
+                        $restore_errors[] = "Invalid file path for resource #" . $ref;
+                        continue;
+                    }
                     $origdirname=dirname($pendingrestore["file_path"]);
                     if($GLOBALS["offline_archive_restorepath"] != "")
                         {
@@ -225,15 +361,25 @@ function offline_archive_run_jobs($showoutput = false)
                     $restorefile=$GLOBALS["syncdir"] . "/" . $dirpath;
                     $restoredir=dirname($restorefile);
                     if (!is_dir($restoredir)){mkdir($restoredir, 0755, true);}
-                    $archivedir=$GLOBALS["offline_archive_archivepath"] . "/" . $archivecode . "/" . $origdirname;
+                    $archivedir=$archivepath . "/" . $origdirname;
                     }
                 else
                     {
-                    $restorefile=get_resource_path($ref,true,"",false,$extension);
-                    $archivedir=$GLOBALS["offline_archive_archivepath"] . "/" . $archivecode;
+                    $restorefile = get_resource_path($ref, true, '', false, $extension, for_write: true);
+                    $archivedir=$archivepath;
                     }
                 $filename=basename($restorefile);
                 $archivefile=$archivedir . "/" . $filename;
+                // Older managed SVGs were archived with their original extension.
+                $binary_suffix = '_' . strtolower($extension) . '.bin';
+                if (
+                    (string) $pendingrestore['file_path'] === ''
+                    && in_array(strtolower($extension), SVG_EXTENSIONS, true)
+                    && !file_exists($archivefile)
+                    && str_ends_with($filename, $binary_suffix)
+                ) {
+                    $archivefile = substr($archivefile, 0, -strlen($binary_suffix)) . '.' . $extension;
+                }
                 if($showoutput)
                     {
                     echo " - Checking for archive file at " . $archivefile . "\n";
@@ -247,9 +393,10 @@ function offline_archive_run_jobs($showoutput = false)
                         }
                     if($GLOBALS["offline_archive_preservedate"])
                         {$modtime=filemtime($archivefile);}
-                    copy($archivefile,$restorefile);
-                    if (file_exists($restorefile))
-                        {
+                    if (copy($archivefile, $restorefile)) {
+                        if ((string) $pendingrestore['file_path'] === '') {
+                            retire_legacy_svg($restorefile, $extension);
+                        }
                         if($GLOBALS["offline_archive_preservedate"])
                             {touch($restorefile,$modtime);}
                         if($showoutput)

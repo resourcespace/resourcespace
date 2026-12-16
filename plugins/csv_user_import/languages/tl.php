@@ -20,3 +20,5 @@ $lang['plugin-csv_user_import-title'] = 'Pag-import ng User mula sa CSV';
 $lang['plugin-csv_user_import-desc'] = 'Nagbibigay ng kakayahan na mag-import ng maramihang user gamit ang isang paunang naka-format na CSV na file';
 
 $lang['csv_user_import_repeated_identity'] = 'Ang linya [line] ay inuulit ang [column] mula sa linya [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Hindi suportadong haligi ng CSV "[column]".';

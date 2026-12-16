@@ -25,7 +25,7 @@ if (getval("execute", "") != "" && enforcePostRequest(false)) {
         # Table structure
         if ($createTableStructure && (in_array($table, $tableFor) || count($tableFor) === 0)) {
             $f = fopen("../../dbstruct/table_" . $table . ".txt", "w");
-            $describe = ps_query("describe `$table`");
+            $describe = dbstruct_table_columns($table);
             for ($m = 0; $m < count($describe); $m++) {
                 fputcsv($f, $describe[$m], escape: '\\');
             }

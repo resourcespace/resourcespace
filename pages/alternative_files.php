@@ -251,7 +251,7 @@ include "../include/header.php";
                         <td><?php echo formatfilesize($files[$n]["file_size"])?></td>   
                         <td><?php echo nicedate($files[$n]["creation_date"], true)?></td>
                         <?php if (count($alt_types) > 1) { ?>
-                            <td><?php echo $files[$n]["alt_type"]; ?></td>
+                            <td><?php echo escape($files[$n]["alt_type"]); ?></td>
                         <?php } ?>
                         <td>
                             <div class="ListTools">

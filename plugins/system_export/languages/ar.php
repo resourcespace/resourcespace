@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'تصدير النظام';
+$lang['system_export_intro'] = 'صدّر مخزن الملفات كأرشيف TAR وقاعدة البيانات كملف تفريغ SQL منفصل.';
+$lang['system_export_filestore'] = 'مخزن الملفات';
+$lang['system_export_database'] = 'قاعدة البيانات';
+$lang['system_export_download_all'] = 'تنزيل مخزن الملفات بالكامل';
+$lang['system_export_download_sql'] = 'تنزيل تفريغ SQL';
+$lang['system_export_folder_downloads'] = 'التنزيل حسب المجلد الأعلى مستوى';
+$lang['system_export_root_files'] = 'الملفات والروابط في جذر مخزن الملفات';
+$lang['system_export_estimate_sizes'] = 'تقدير أحجام مخزن الملفات';
+$lang['system_export_estimate_starting'] = 'يتم تقدير أحجام مخزن الملفات. قد يستغرق فحص مخزن الملفات بعض الوقت.';
+$lang['system_export_estimate_progress'] = 'جارٍ فحص [folder]. تم عد [count] ملف حتى الآن ([size]).';
+$lang['system_export_size_note'] = 'الأحجام هي إجمالي محتويات الملفات قبل إضافة TAR. حسابها يتطلب فحص مخزن الملفات.';
+$lang['system_export_retry_note'] = 'إذا تم مقاطعة التنزيل، أعد محاولة الأرشيف المتأثر. استخرج جميع أرشيفات المجلدات وأرشيف الملفات الجذرية في نفس الدليل.';
+$lang['system_export_filestore_note'] = 'يتم استبعاد مجلد tmp الأعلى مستوى. يتم أرشفة الروابط الرمزية كروابط.';
+$lang['system_export_snapshot_note'] = 'تنزيلات مخزن الملفات وقاعدة البيانات منفصلة. أوقف الكتابات والمهام الخلفية لنسخة احتياطية متسقة.';
+$lang['system_export_tar_unavailable'] = 'تصدير مخزن الملفات يتطلب تنفيذ عملية PHP، وGNU tar أو bsdtar، ومخزن ملفات قابل للقراءة.';
+$lang['system_export_sql_unavailable'] = 'فشل الفحص المسبق لقاعدة البيانات. تحقق من تنفيذ عملية PHP، ودليل أدوات MySQL المكوّن، واتصال قاعدة البيانات وأذونات التفريغ.';
+$lang['system_export_failed'] = 'فشل تصدير النظام. تحقق من سجل النشاط وأدوات التصدير وأذونات الخادم.';
+$lang['system_export_incomplete'] = 'فشل تصدير النظام بعد بدء [filename]. تجاهل هذا التنزيل وأعد محاولة التصدير. تحقق من سجل النشاط للتفاصيل.';
+$lang['system_export_failure_notice'] = 'إذا فشل التصدير بعد بدء التنزيل، سيرسل لك ResourceSpace رسالة تحدد الملف غير المكتمل.';
+$lang['system_export_started'] = 'بدأ تصدير النظام';
+$lang['plugin-system_export-title'] = 'تصدير النظام';
+$lang['plugin-system_export-desc'] = 'يبث مخزن الملفات كـ TAR وقاعدة البيانات كـ SQL بدون تخزين مؤقت للملفات.';

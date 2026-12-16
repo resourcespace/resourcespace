@@ -110,7 +110,7 @@ if ($section === 'SystemConfigUserInterfaceSection') {
     $page_def[] = config_add_single_select(
         'colour_theme',
         $lang['userpreference_colourtheme'],
-        ['blue' => $lang['blue'], 'green' => $lang['green'], 'red' => $lang['red'], 'purple' => $lang["purple"]],
+        config_colour_theme_options(),
         true,
         420,
         null,
@@ -435,6 +435,12 @@ if ($section === 'SystemConfigResourceViewSection') {
     $page_def[] = config_add_boolean_select('show_related_themes', $lang['systemconfig_show_related_themes'], autosave: true, checkbox: true);
     $page_def[] = config_add_boolean_select('metadata_download', $lang['systemconfig_metadata_download'], autosave: true, checkbox: true);
     $page_def[] = config_add_boolean_select('resource_view_modal', $lang['userpreference_resource_view_modal_label'], autosave: true, checkbox: true);
+    $page_def[] = config_add_boolean_select(
+        'restricted_document_page_previews',
+        $lang['restricted_document_page_previews'],
+        autosave: true,
+        checkbox: true
+    );
     $page_def[] = config_add_boolean_select(
         'view_resource_collections',
         $lang['systemconfig_view_resource_collections'],

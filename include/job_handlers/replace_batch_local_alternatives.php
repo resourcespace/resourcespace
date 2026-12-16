@@ -68,12 +68,12 @@ foreach ($foldercontents as $objectindex => $object) {
             $ref = $alternative['ref'];
             $resource = $alternative['resource'];
             $extension = $alternative['file_extension'];
-            $altfile = get_resource_path($resource, true, '', true, $extension, true, 1, false, "", $ref);
+            $altfile = get_resource_path($resource, true, '', true, $extension, alternative: $ref, for_write: true);
             $GLOBALS["use_error_exception"] = true;
             try {
-                copy($full_path, $altfile);
+                $copied = copy($full_path, $altfile);
                 $filesize = filesize_unlimited($altfile);
-                $success = filesize_unlimited($full_path) == $filesize;
+                $success = $copied && filesize_unlimited($full_path) == $filesize;
             } catch (Exception $e) {
                 $success = false;
                 $errors[] = "ERROR - Copy operation failed for {$full_path} : " . $e->getMessage();
@@ -81,6 +81,7 @@ foreach ($foldercontents as $objectindex => $object) {
             unset($GLOBALS["use_error_exception"]);
 
             if ($success) {
+                retire_legacy_svg($altfile, $extension);
                 ps_query(
                     "UPDATE resource_alt_files SET file_size = ? WHERE ref = ?",
                     ["i", $filesize, "i", $ref]

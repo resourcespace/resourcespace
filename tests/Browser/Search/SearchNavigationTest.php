@@ -552,3 +552,181 @@ test('a saved query in the collection bar opens the current matching resources',
     $page->assertNotPresent("#CentralSpace #ResourceShell{$old}")
         ->assertNotPresent("#CentralSpace #ResourceShell{$wrong_type}");
 });
+
+test('quick search autocomplete submits once and keeps the caret after the completion', function (bool $keyboard) use (
+    &$fixtures,
+): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    setTestConfiguration('$autocomplete_search = true;');
+    $prefix = 'thi' . strtr(generateRandomTestID(8), '0123456789', 'abcdefghij');
+    $errors = [];
+    $match = $fixtures->resource(1, 0);
+    $other = $fixtures->resource(1, 0);
+    $title = "town {$prefix}hill";
+    expect(update_field($match, $GLOBALS['view_title_field'], $title, $errors))->toBeTrue()
+        ->and(update_field($other, $GLOBALS['view_title_field'], "village {$prefix}road", $errors))->toBeTrue();
+    $page = $this->loginAsAdmin();
+    $menu = '.ui-autocomplete:visible';
+    $page->script(<<<'JS'
+        (() => {
+            window.searchSubmits = 0;
+            document.querySelector('#simple_search_form').addEventListener('submit', () => window.searchSubmits++);
+        })()
+        JS);
+    $page->fill('#ssearchbox', 'town th')
+        ->assertSeeIn($menu, $title)
+        ->assertDontSeeIn($menu, "{$prefix}road");
+    $height = $page->script(<<<'JS'
+        (() => {
+            const list = document.querySelector('.quick-search-suggestions');
+            return list.clientHeight - list.querySelector('.ui-menu-item-wrapper').offsetHeight;
+        })()
+        JS);
+    expect($height)->toBe(0);
+    $input = $page->page()->locator('#ssearchbox');
+    if ($keyboard) {
+        $input->press('ArrowDown');
+        $input->press('Enter');
+    } else {
+        $page->click($menu . ' .ui-menu-item');
+    }
+    (new BrowserPage($page))->waitForAjax();
+    $page->assertVisible("#CentralSpace #ResourceShell{$match}")->assertValue('#ssearchbox', $title);
+    expect($page->script('window.searchSubmits'))->toBe(1)
+        ->and($page->script('document.activeElement.id'))->toBe('ssearchbox')
+        ->and($page->script('document.activeElement.selectionStart'))->toBe(strlen($title));
+    $input->press('Space');
+    $input->press('a');
+    $page->assertValue('#ssearchbox', $title . ' a');
+})->with(['keyboard' => true, 'mouse' => false]);
+
+test('quick search keeps the caret in the middle of the query', function (bool $keyboard) use (&$fixtures): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    setTestConfiguration('$autocomplete_search = false;');
+    $title = 'park' . generateRandomTestID(8);
+    $match = $fixtures->resource(1, 0);
+    $errors = [];
+    expect(update_field($match, $GLOBALS['view_title_field'], $title, $errors))->toBeTrue();
+    $page = $this->loginAsAdmin();
+    $page->fill('#ssearchbox', $title);
+    $page->script('document.querySelector("#ssearchbox").setSelectionRange(3, 3)');
+    if ($keyboard) {
+        $page->page()->locator('#ssearchbox')->press('Enter');
+    } else {
+        $page->click('#simple_search_form .input-wrapper button[type="submit"]');
+    }
+    (new BrowserPage($page))->waitForAjax();
+    $page->assertVisible("#CentralSpace #ResourceShell{$match}");
+    expect($page->script('document.activeElement.id'))->toBe('ssearchbox')
+        ->and($page->script('document.activeElement.selectionStart'))->toBe(3)
+        ->and($page->script('document.activeElement.selectionEnd'))->toBe(3);
+})->with(['keyboard' => true, 'mouse' => false]);
+
+test('following a spelling correction updates the quick search and its results together', function () use (
+    &$fixtures,
+): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    $ref = $fixtures->resource(1, 0);
+    $errors = [];
+    expect(update_field($ref, $GLOBALS['view_title_field'], 'Apple banana', $errors))->toBeTrue();
+    $page = $this->loginAsAdmin();
+    $browser = new BrowserPage($page);
+    $page->fill('#ssearchbox', 'appel banana');
+    $page->page()->locator('#ssearchbox')->press('Enter');
+    $browser->waitForAjax();
+    $link = '#CentralSpace .NoFind a[href*="search.php"]';
+    $page->assertSeeIn($link, 'apple banana');
+    $browser->click($link)->waitForAjax();
+    $page->assertVisible("#CentralSpace #ResourceShell{$ref}")->assertValue('#ssearchbox', 'apple banana');
+    expect($page->script('document.activeElement.id'))->toBe('ssearchbox')
+        ->and($page->script('document.activeElement.selectionStart'))->toBe(strlen('apple banana'));
+});
+
+test('quick search highlights a rounded suggestion below the input and accepts Tab', function (
+    bool $dark,
+    int $width,
+) use (&$fixtures): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    setTestConfiguration(<<<'CONFIG'
+        $autocomplete_search = true;
+        $user_pref_appearance = 'device';
+        $colour_theme = 'green';
+        CONFIG);
+    $errors = [];
+    foreach (['land', 'landmass', 'landscape', 'landscape'] as $word) {
+        $ref = $fixtures->resource(1, 0);
+        expect(update_field($ref, $GLOBALS['view_title_field'], "coastal $word", $errors))->toBeTrue();
+    }
+    $login = visit($this->browserUrl('/login.php'));
+    $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login->inLightMode());
+    $page->resize($width, 800);
+    $input = $page->page()->locator('#ssearchbox');
+    $menu = '.quick-search-suggestions';
+    $page->fill('#ssearchbox', 'coastal land')
+        ->assertSeeIn("$menu li:first-child", 'coastal landscape')
+        ->assertVisible("$menu li:first-child kbd")
+        ->assertValue('#ssearchbox', 'coastal land');
+    $layout = $page->script(<<<'JS'
+        (() => {
+            const menu = document.querySelector('.quick-search-suggestions');
+            const box = document.querySelector('#ssearchbox').parentElement.getBoundingClientRect();
+            const bounds = menu.getBoundingClientRect();
+            const first = menu.querySelector('.ui-menu-item-wrapper');
+            const key = first.querySelector('kbd');
+            const style = getComputedStyle(menu);
+            const context = document.createElement('canvas').getContext('2d');
+            const luminance = colour => {
+                context.fillStyle = colour;
+                context.fillRect(0, 0, 1, 1);
+                const [r, g, b] = Array.from(context.getImageData(0, 0, 1, 1).data).map(value => {
+                    const c = value / 255;
+                    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+                });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const contrast = (label, surface) => {
+                const a = luminance(getComputedStyle(label).color);
+                const b = luminance(getComputedStyle(surface).backgroundColor);
+                return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            };
+            return {
+                aligned: Math.abs(bounds.left - box.left) < 1 && bounds.top > box.bottom && bounds.right <= innerWidth,
+                clipped: parseFloat(style.borderRadius) > 0 && style.overflowX === 'hidden',
+                fits: menu.scrollWidth <= menu.clientWidth,
+                highlight: getComputedStyle(first).backgroundColor,
+                iconLarger: parseFloat(getComputedStyle(key.firstElementChild).fontSize)
+                    > parseFloat(getComputedStyle(key).fontSize),
+                contrast: Math.min(contrast(first, first), contrast(key, key),
+                    contrast(menu.lastElementChild.firstElementChild, menu))
+            };
+        })()
+        JS);
+    expect($layout['aligned'])->toBeTrue()
+        ->and($layout['clipped'])->toBeTrue()
+        ->and($layout['fits'])->toBeTrue()
+        ->and($layout['iconLarger'])->toBeTrue()
+        ->and($layout['contrast'])->toBeGreaterThanOrEqual(4.5);
+    $input->press('Tab');
+    (new BrowserPage($page))->waitForAjax();
+    $page->assertValue('#ssearchbox', 'coastal landscape')->assertVisible("#CentralSpace #ResourceShell{$ref}");
+    expect($page->script('document.activeElement.id'))->toBe('ssearchbox');
+    $page->fill('#ssearchbox', 'coastal land')->assertVisible("$menu li:first-child kbd");
+    $page->hover("$menu li:first-child .ui-menu-item-wrapper")
+        ->hover("$menu li:last-child .ui-menu-item-wrapper")
+        ->assertVisible("$menu li:last-child kbd");
+    $active = "getComputedStyle(document.querySelector('.quick-search-suggestions .ui-state-active')).backgroundColor";
+    expect($page->script($active))->toBe($layout['highlight']);
+    $input->press('Escape');
+    $page->assertMissing($menu);
+    $page->fill('#ssearchbox', 'coastal lan')->assertVisible("$menu li:first-child kbd");
+    $input->press('ArrowDown');
+    $page->assertVisible("$menu li:nth-child(2) kbd");
+    $second = $page->script("document.querySelector('#ssearchbox').value");
+    expect($second)->toBeIn(['coastal land', 'coastal landmass']);
+    $input->press('Tab');
+    (new BrowserPage($page))->waitForAjax();
+    $page->assertValue('#ssearchbox', $second)->assertMissing($menu);
+    $input->press('Tab');
+    $button = 'document.querySelector("#simple_search_form button")';
+    expect($page->script("document.activeElement === $button"))->toBeTrue();
+})->with(['desktop light' => [false, 1440], 'phone dark' => [true, 360]]);

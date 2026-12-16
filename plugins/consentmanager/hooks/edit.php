@@ -15,7 +15,7 @@ function HookConsentmanagerEditEndofmetadataaddcustomfield()
             $resource['resource_consent'] = getval("resource_consent", 0, false, is_positive_int_loose(...));
         }
 
-        $consents = consentmanager_get_all_consents_grouped();
+        $consents = consentmanager_get_linkable_consents_grouped();
 
         if (empty($consents)) {
             return false;
@@ -97,7 +97,23 @@ function HookConsentmanagerEditAftersaveresourcedata(int|array $ref): bool|array
     return true;
 }
 
-function HookConsentmanagerEditCopy_locked_data_extra(array $resource, array $locked_fields, int $last_edited, bool $save = false): bool|array
+/**
+ * Copy locked consent display data and, outside a batch, its association.
+ *
+ * @param array $resource Target resource data.
+ * @param array $locked_fields Locked upload-review fields.
+ * @param int $last_edited Source resource reference.
+ * @param bool $save Whether to persist the association.
+ * @param array $batch_context Consent authority prepared for this upload batch.
+ * @return bool|array Target resource data, or false when the link fails.
+ */
+function HookConsentmanagerEditCopy_locked_data_extra(
+    array $resource,
+    array $locked_fields,
+    int $last_edited,
+    bool $save = false,
+    array $batch_context = []
+): bool|array
 {
     global $consent_attach_upload;
 
@@ -109,6 +125,11 @@ function HookConsentmanagerEditCopy_locked_data_extra(array $resource, array $lo
 
     if ($consent_attach_upload && in_array('resource_consent', $locked_fields)) {
 
+        if ($save && isset($batch_context['consentmanager'])) {
+            // The batch item hook inserts this link after locked resource data is saved.
+            return $resource;
+        }
+
         if (!consentmanager_check_read()) {
             return false;
         }
@@ -117,10 +138,11 @@ function HookConsentmanagerEditCopy_locked_data_extra(array $resource, array $lo
         $last_edited_consent = consentmanager_get_consents($last_edited);
 
         if (!empty($last_edited_consent)) {
-            $resource['resource_consent'] = $last_edited_consent[0]['ref'];
-            if ($save) {
-                consentmanager_link_consent($last_edited_consent[0]['ref'], $resource['ref']);
+            $consent = (int) $last_edited_consent[0]['ref'];
+            if ($save && !consentmanager_link_consent($consent, (int) $resource['ref'])) {
+                return false;
             }
+            $resource['resource_consent'] = $consent;
             return $resource;
         } else {
             return false;
@@ -129,4 +151,63 @@ function HookConsentmanagerEditCopy_locked_data_extra(array $resource, array $lo
         // Return original resource due to way hook is implemented ($last_hook_value_wins = true)
         return $resource;
     }
+}
+
+/**
+ * Authorise and insert locked consent links once for an upload-review batch.
+ *
+ * @param int $last_edited Source resource reference.
+ * @param array $locked_fields Locked upload-review fields.
+ * @param int[] $targets Remaining resource references in the batch.
+ * @return array Consent authority for the current upload-review request.
+ */
+function HookConsentmanagerEditCopy_locked_data_extra_batch(
+    int $last_edited,
+    array $locked_fields,
+    array $targets
+): array
+{
+    global $consent_attach_upload;
+
+    if (!$consent_attach_upload || !in_array('resource_consent', $locked_fields) || $targets === []) {
+        return [];
+    }
+    return consentmanager_prepare_locked_consent($last_edited);
+}
+
+/**
+ * Insert one prepared consent link and report a field error if it is denied.
+ *
+ * @param array $resource Target resource data after locked resource fields were copied.
+ * @param array $locked_fields Locked upload-review fields.
+ * @param array $batch_context Consent authority for this request.
+ * @return array Field errors for the current target resource.
+ */
+function HookConsentmanagerEditCopy_locked_data_extra_batch_item(
+    array $resource,
+    array $locked_fields,
+    array $batch_context
+): array
+{
+    global $consent_attach_upload, $lang;
+
+    if (
+        !$consent_attach_upload
+        || !in_array('resource_consent', $locked_fields)
+        || !isset($batch_context['consentmanager'])
+    ) {
+        return [];
+    }
+
+    $context = $batch_context['consentmanager'];
+    if ($context['consent'] === 0 && $context['authorised']) {
+        return [];
+    }
+    if (
+        !$context['authorised']
+        || !consentmanager_insert_locked_link((int) $context['consent'], $resource)
+    ) {
+        return ['resource_consent' => $lang['error-permissiondenied']];
+    }
+    return [];
 }

@@ -195,3 +195,33 @@ it('serves the configured IIIF version with public metadata and an image deliver
     expect($limited['status'])->toBe(200)->and(hash('sha256', $limited['body']))
         ->toBe(hash_file('sha256', get_resource_path($resource, true, 'pre', false, 'jpg')));
 })->with(['Presentation 2' => '2', 'Presentation 3' => '3.0']);
+
+it('does not publish a JPEG original denied to the IIIF service account', function (string $version) use (
+    &$fixtures
+): void {
+    $id = generateRandomTestID(10);
+    $group = $fixtures->group('IIIF preview only ' . $id, 's,g,f*,X1_');
+    $reader = $fixtures->user('iiif_preview_' . $id, $group);
+    $resource = $fixtures->resource(1, 0, file_extension: 'jpg');
+    ps_query('UPDATE resource SET has_image = 1, preview_extension = ? WHERE ref = ?', ['s', 'jpg', 'i', $resource]);
+    foreach (['' => 40, 'pre' => 30, 'thm' => 20] as $size => $width) {
+        $path = get_resource_path($resource, true, $size, true, 'jpg');
+        expect(imagejpeg(imagecreatetruecolor($width, 10), $path))->toBeTrue();
+    }
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url,
+        'iiif_enabled' => true,
+        'iiif_version' => $version,
+        'iiif_userid' => $reader,
+        'iiif_identifier_field' => 1,
+        'iiif_description_field' => 18,
+    ]);
+    $path = '/iiif/image/' . $resource . '/full/max/0/default.jpg';
+    $response = $server->request($path);
+    expect($response['status'])->toBe(200)
+        ->and(hash('sha256', $response['body']))
+        ->toBe(hash_file('sha256', get_resource_path($resource, true, 'pre', false, 'jpg')))
+        ->not->toBe(hash_file('sha256', get_resource_path($resource, true, '', false, 'jpg')));
+})->with(['Presentation 2' => '2', 'Presentation 3' => '3.0']);

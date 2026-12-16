@@ -932,6 +932,23 @@ final class IIIFRequest
                 }
 
                 if (!isset($this->errorcode)) {
+                    $requested_size = $this->request['getsize'];
+                    $authorised_size = iiif_authorised_image_size(
+                        (int) $resource['ref'],
+                        (int) $resource['resource_type'],
+                        $requested_size,
+                        $availsizes,
+                        !$tile_request && in_array($this->request['size'], ['full', 'max'], true)
+                    );
+                    if ($authorised_size === false) {
+                        $this->errors[] = 'Image size is not available to this viewer';
+                        $this->triggerError(403);
+                    }
+                    $this->request['getsize'] = $authorised_size;
+                    if ($authorised_size !== $requested_size) {
+                        $this->request['getext'] = 'jpg';
+                    }
+
                     // Request is supported, send the image
                     $imgpath = get_resource_path($this->request["id"], true, $this->request["getsize"], false, $this->request["getext"]);
                     if ($tile_request && !file_exists($imgpath)) {
@@ -1195,6 +1212,43 @@ final class IIIFRequest
     {
         return is_jpeg_extension($resource["file_extension"] ?? "") ? "" : "hpr";
     }
+}
+
+/**
+ * Select an IIIF image size permitted for the configured service user.
+ *
+ * @param int $resource Resource reference.
+ * @param int $resource_type Resource type reference.
+ * @param string $requested Requested size code.
+ * @param array $available Existing image sizes within the IIIF server limits.
+ * @param bool $fallback Whether a full/max request may use an allowed preview.
+ * @return string|false Permitted size code, or false when no size can be served.
+ */
+function iiif_authorised_image_size(
+    int $resource,
+    int $resource_type,
+    string $requested,
+    array $available,
+    bool $fallback
+): string|false {
+    $original_allowed = resource_download_allowed($resource, '', $resource_type);
+    $existing = array_column($available, 'id');
+    if (
+        resource_download_allowed($resource, $requested, $resource_type)
+        && ($original_allowed || in_array($requested, $existing, true))
+    ) {
+        return $requested;
+    }
+
+    if ($fallback) {
+        foreach ($existing as $size) {
+            if (resource_download_allowed($resource, $size, $resource_type)) {
+                return $size;
+            }
+        }
+    }
+
+    return false;
 }
 
 // Start of IIIF v2.1 functions. These should be replaced with new code or removed when no longer required

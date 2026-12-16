@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'Exportación del sistema';
+$lang['system_export_intro'] = 'Exporte el almacenamiento de archivos como un archivo TAR y la base de datos como un volcado SQL separado.';
+$lang['system_export_filestore'] = 'Almacenamiento de archivos';
+$lang['system_export_database'] = 'Base de datos';
+$lang['system_export_download_all'] = 'Descargar todo el almacenamiento de archivos';
+$lang['system_export_download_sql'] = 'Descargar volcado SQL';
+$lang['system_export_folder_downloads'] = 'Descargar por carpeta de nivel superior';
+$lang['system_export_root_files'] = 'Archivos y enlaces en la raíz del almacenamiento de archivos';
+$lang['system_export_estimate_sizes'] = 'Estimar tamaños del almacenamiento de archivos';
+$lang['system_export_estimate_starting'] = 'Estimando tamaños del almacenamiento de archivos. Escanear el almacenamiento puede llevar un tiempo.';
+$lang['system_export_estimate_progress'] = 'Escaneando [folder]. Contados [count] archivos hasta ahora ([size]).';
+$lang['system_export_size_note'] = 'Los tamaños son el contenido total de los archivos antes de la sobrecarga TAR. Calculándolos se escanea el almacenamiento de archivos.';
+$lang['system_export_retry_note'] = 'Si una descarga se interrumpe, reintente el archivo afectado. Extraiga todos los archivos de carpeta y el archivo raíz en el mismo directorio.';
+$lang['system_export_filestore_note'] = 'La carpeta tmp de nivel superior está excluida. Los enlaces simbólicos se archivan como enlaces.';
+$lang['system_export_snapshot_note'] = 'Las descargas del almacenamiento de archivos y la base de datos son separadas. Pausa las escrituras y trabajos en segundo plano para una copia de seguridad consistente.';
+$lang['system_export_tar_unavailable'] = 'La exportación del almacenamiento de archivos requiere ejecución de procesos PHP, GNU tar o bsdtar, y un almacenamiento de archivos legible.';
+$lang['system_export_sql_unavailable'] = 'La preinspección de la base de datos falló. Verifique la ejecución de procesos PHP, el directorio configurado de utilidades MySQL y la conexión y permisos de volcado de la base de datos.';
+$lang['system_export_failed'] = 'La exportación del sistema falló. Verifique el registro de actividad y las utilidades y permisos de exportación del servidor.';
+$lang['system_export_incomplete'] = 'La exportación del sistema falló después de iniciar [filename]. Deseche esta descarga y reintente la exportación. Verifique el registro de actividad para más detalles.';
+$lang['system_export_failure_notice'] = 'Si una exportación falla después de iniciar la descarga, ResourceSpace le enviará un mensaje identificando el archivo incompleto.';
+$lang['system_export_started'] = 'Exportación del sistema iniciada';
+$lang['plugin-system_export-title'] = 'Exportación del sistema';
+$lang['plugin-system_export-desc'] = 'Transmite el almacenamiento de archivos como TAR y la base de datos como SQL sin preparar archivos.';

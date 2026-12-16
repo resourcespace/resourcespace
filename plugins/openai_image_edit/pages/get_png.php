@@ -9,13 +9,16 @@ if (count(array_intersect((array('openai_gpt', 'openai_image_edit')), $plugins))
 
 // For the given resource return a PNG no larger than 1024x1024 pixels as required by OpenAI.
 
-$ref=getval("ref",0,true);
-$access=get_resource_access($ref);
-if ($access!=0)
-    {
-    // They shouldn't arrive here
-    exit("Access denied");
-    }
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
+if (
+    !$ref
+    || !resource_original_processing_allowed($ref)
+    || !get_edit_access($ref)
+    || resource_file_readonly($ref)
+) {
+    http_response_code(403);
+    exit;
+}
 
 set_processing_message($lang["openai_image_edit__preparing_image_for_editing"]);
 

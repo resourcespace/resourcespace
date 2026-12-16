@@ -11,33 +11,38 @@ include_once __DIR__ . '/../include/totp_functions.php';
  */
 function HookTotpAllPreheaderoutput()
 {
-    global $userref,$pagename, $anonymous_login, $username, $scramble_key;
-    $cookie = getval("totp", "");
-    $k = getval('k', '');
-
-    $impersonation_cookie = json_decode(
-        getval('user_impersonation', '{}', false, fn($val) => !empty(trim($val)) && is_string(trim($val)))
-    , true);
-    $impersonator = false;
-    if (is_array($impersonation_cookie) && count($impersonation_cookie) == 2) {
-        $impersonator = get_user($impersonation_cookie['ref']);
-        $derived_key = hash_hmac('sha256', $impersonator['password'], $scramble_key);
-        $sign = hash_hmac("sha256", $impersonation_cookie['ref'], $derived_key);
-        $impersonator = $sign === $impersonation_cookie['sign'];   
-    }
-
-    if (
-        !in_array($pagename, array('totp', 'user_change_password')) 
-        && is_numeric($userref) && $userref > 0 
-        && (!(isset($anonymous_login) 
-        && $username == $anonymous_login)) 
-        && $cookie != TOTP_cookie($userref) 
-        && !$impersonator
-        && !TOTP_saml_authenticate() 
-        && !($k != '' && !$username)
-    ) {
+    if (TOTP_verification_required((int) ($GLOBALS['userref'] ?? 0))) {
         redirect("plugins/totp/pages/totp.php");
     }
+}
+
+/**
+ * Enforce the second factor on authenticated requests that do not render a header.
+ *
+ * @param int $user_ref Authenticated user's reference.
+ * @return void
+ */
+function HookTotpAllHandleuserref(int $user_ref): void
+{
+    if (!TOTP_verification_required($user_ref)) {
+        return;
+    }
+    if (defined('API_CALL')) {
+        http_response_code(401);
+        exit($GLOBALS['lang']['unauthorized']);
+    }
+    redirect('plugins/totp/pages/totp.php');
+}
+
+/**
+ * Tell API login and signed API dispatch when a second factor is outstanding.
+ *
+ * @param int $user_ref Account whose primary credentials or signature were accepted.
+ * @return bool True when API access must be denied.
+ */
+function HookTotpAllAdditionalauthenticationrequired(int $user_ref): bool
+{
+    return TOTP_verification_required($user_ref);
 }
 
 /**

@@ -4,6 +4,25 @@
  */
 
 /**
+ * Get the colour themes available in system and user group configuration.
+ *
+ * @return array<string, string> Theme names mapped to translated labels.
+ */
+function config_colour_theme_options(): array
+{
+    global $lang;
+
+    return [
+        'blue' => $lang['blue'],
+        'green' => $lang['green'],
+        'red' => $lang['red'],
+        'purple' => $lang['purple'],
+        'orange' => $lang['orange'],
+        'navy' => $lang['navy'],
+    ];
+}
+
+/**
  * Renders a select element.
  *
  * Takes an array of options (as returned from sql_query and returns a valid

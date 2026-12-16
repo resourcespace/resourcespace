@@ -1,5 +1,6 @@
 <?php
 
+use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\can_save_new;
 use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\process_encoded_file;
 
 include "../../../include/boot.php";
@@ -10,11 +11,14 @@ include_once '../include/openai_image_edit_functions.php';
 
 header('Content-Type: application/json');
 
-$ref=getval("ref",0,true);
-$access=get_resource_access($ref);
-$edit_access=get_edit_access($ref);
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
+$target_type = 1;
+$target_status = get_default_archive_state();
 
-if ($access != RESOURCE_ACCESS_FULL || !$edit_access || !checkperm("c")) {
+if (!enforcePostRequest(true)) {
+    exit;
+}
+if (!can_save_new($ref, $target_type, $target_status)) {
     ajax_send_response(403, ajax_response_fail(ajax_build_message(text('error-permissiondenied'))));
 }
 
@@ -26,7 +30,7 @@ if ($process_encoded_file['status'] !== 'success') {
 $processed_tmp_file = new SplFileInfo($process_encoded_file['data']['file_path']);
 $extension = $processed_tmp_file->getExtension();
 
-$resource = create_resource(1, get_default_archive_state(), -1, "OpenAI", $extension);
+$resource = create_resource($target_type, $target_status, -1, "OpenAI", $extension);
 if ($resource === false) {
     ajax_send_response(200, ajax_response_fail(ajax_build_message(text('error_fail_save'))));
 }

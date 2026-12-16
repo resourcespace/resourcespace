@@ -3,8 +3,20 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
+use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+
+$fixtures = null;
+beforeEach(function () use (&$fixtures): void {
+    $fixtures = new IntegrationFixtures(['purge_temp_folder_age', 'tempdir']);
+});
+afterEach(function () use (&$fixtures): void {
+    $fixtures?->cleanUp();
+});
 
 it('rejects unsafe names selected by the TUS server', function (): void {
+    expect(parse_tus_upload_auth_header('cs:session-ct:part-one-two'))->toBe([
+        'session' => 'session', 'token' => 'part-one-two',
+    ])->and(parse_tus_upload_auth_header('cs:session-ct:'))->toBeFalse();
     $server = new LocalTestServer();
     $server->configure(['baseurl' => $server->url]);
     $upload_session = generateSecureKey(32);
@@ -89,4 +101,157 @@ it('rejects unsafe names selected by the TUS server', function (): void {
         }
         $server->close();
     }
+});
+
+it('renews an upload token for an active uploader and rejects the expired token', function () use (&$fixtures): void {
+    $group = $fixtures->group('TUS renewal uploader ' . generateRandomTestID(12), 's,g,c,f*');
+    $user = $fixtures->user('tus_renewal_' . generateRandomTestID(12), $group);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($user);
+    $upload_session = generateSecureKey(64);
+    $expired = rsEncrypt(json_encode([
+        'nonce' => generateSecureKey(128), 'session' => $upload_session,
+        'timestamp' => time() - 7 * 3600, 'form_id' => 'companion_upload',
+    ]), $upload_session);
+    $tus_headers = [
+        ...$server->sessionHeaders(''),
+        'Tus-Resumable: 1.0.0',
+        'Upload-Length: 8',
+        'Upload-Metadata: filename ' . base64_encode('renewed.jpg'),
+    ];
+    expect($server->request('/pages/upload_batch.php', [], $tus_headers)['status'])->toBe(401);
+    $expired_request = $server->request('/pages/upload_batch.php', [], [
+        ...$tus_headers,
+        'Uppy-Auth-Token: cs:' . $upload_session . '-ct:' . $expired,
+    ]);
+    expect($expired_request['status'])->toBe(401);
+
+    $renew_path = '/pages/upload_batch.php?renew_tus_token=1&upload_session=' . $upload_session;
+    $unauthorised = $server->request($renew_path, headers: $server->sessionHeaders(''));
+    expect($unauthorised['status'])->not->toBe(200);
+    $renewal = $server->request($renew_path, headers: $headers);
+    expect($renewal['status'])->toBe(200)
+        ->and($renewal['headers']['content-type'])->toContain('application/json')
+        ->and($renewal['cookies'])->not->toHaveKey('upload_session');
+    $token = json_decode($renewal['body'], true, flags: JSON_THROW_ON_ERROR)['token'];
+    expect(is_valid_tus_upload_token($token, $upload_session))->toBeTrue();
+    $allowed = $server->request('/pages/upload_batch.php', [], [
+        ...$tus_headers,
+        'Uppy-Auth-Token: cs:' . $upload_session . '-ct:' . $token,
+    ]);
+    expect($allowed['status'])->toBe(201);
+    expect($allowed['cookies'])->not->toHaveKey('upload_session');
+    $upload_url = $allowed['headers']['location'];
+    $head = static function (string $auth_token) use ($upload_url, $upload_session, $server): int {
+        $curl = curl_init($upload_url);
+        curl_setopt_array($curl, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_NOBODY => true,
+            CURLOPT_HTTPHEADER => [
+                ...$server->sessionHeaders(''),
+                'Tus-Resumable: 1.0.0',
+                'Uppy-Auth-Token: cs:' . $upload_session . '-ct:' . $auth_token,
+            ],
+        ]);
+        curl_exec($curl);
+        return (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+    };
+    expect($head($expired))->toBe(200);
+    $patch = curl_init($upload_url);
+    curl_setopt_array($patch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CUSTOMREQUEST => 'PATCH',
+        CURLOPT_POSTFIELDS => '1234',
+        CURLOPT_HTTPHEADER => [
+            ...$server->sessionHeaders(''),
+            'Tus-Resumable: 1.0.0',
+            'Uppy-Auth-Token: cs:' . $upload_session . '-ct:' . $expired,
+            'Upload-Offset: 0',
+            'Content-Type: application/offset+octet-stream',
+        ],
+    ]);
+    curl_exec($patch);
+    expect(curl_getinfo($patch, CURLINFO_RESPONSE_CODE))->toBe(204);
+    $overridden_patch = curl_init($upload_url);
+    curl_setopt_array($overridden_patch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => '56',
+        CURLOPT_HTTPHEADER => [
+            ...$server->sessionHeaders(''),
+            'Tus-Resumable: 1.0.0',
+            'Uppy-Auth-Token: cs:' . $upload_session . '-ct:' . $expired,
+            'X-HTTP-Method-Override: PATCH',
+            'Upload-Offset: 4',
+            'Content-Type: application/offset+octet-stream',
+        ],
+    ]);
+    curl_exec($overridden_patch);
+    expect(curl_getinfo($overridden_patch, CURLINFO_RESPONSE_CODE))->toBe(204);
+    $too_old = rsEncrypt(json_encode([
+        'nonce' => generateSecureKey(128), 'session' => $upload_session,
+        'timestamp' => time() - 25 * 3600, 'form_id' => 'companion_upload',
+    ]), $upload_session);
+    expect($head($too_old))->toBe(401);
+    $staging_root = get_tus_temp_dir() . '/tus';
+    $staging_dir = $staging_root . '/upload_' . hash('sha256', $upload_session . $GLOBALS['scramble_key']);
+    $fixtures->onCleanup(static fn () => rcRmdir($staging_dir, [], $staging_root));
+});
+
+it('deletes only old application-owned TUS staging directories', function () use (&$fixtures): void {
+    $root = get_tus_temp_dir() . '/tus';
+    expect(is_dir($root) || mkdir($root, 0700, true))->toBeTrue();
+    $old = $root . '/upload_' . hash('sha256', generateSecureKey(24));
+    $recent = $root . '/upload_' . hash('sha256', generateSecureKey(24));
+    expect(mkdir($old, 0700))->toBeTrue()
+        ->and(mkdir($recent, 0700))->toBeTrue();
+    $fixtures->onCleanup(static function () use ($old, $recent, $root): void {
+        if (is_dir($old)) {
+            rcRmdir($old, [], $root);
+        }
+        if (is_dir($recent)) {
+            rcRmdir($recent, [], $root);
+        }
+    });
+    expect(file_put_contents($old . '/part.bin', 'old'))->toBe(3)
+        ->and(file_put_contents($recent . '/part.bin', 'new'))->toBe(3);
+    if (!$GLOBALS['config_windows'] && function_exists('symlink')) {
+        $outside = tempnam(sys_get_temp_dir(), 'rs-tus-cleanup-');
+        expect($outside)->toBeString()
+            ->and(file_put_contents($outside, 'retain'))->toBe(6)
+            ->and(symlink($outside, $old . '/outside-link'))->toBeTrue();
+        $fixtures->onCleanup(static fn () => unlink($outside));
+    }
+    expect(touch($old, time() - 3 * 86400))->toBeTrue();
+    $GLOBALS['purge_temp_folder_age'] = 1;
+    delete_temp_files();
+    expect($old)->not->toBeDirectory()
+        ->and($recent)->toBeDirectory()
+        ->and($recent . '/part.bin')->toBeFile();
+    if (isset($outside)) {
+        expect(file_get_contents($outside))->toBe('retain');
+    }
+});
+
+it('cleans TUS staging when the configured temporary directory is external', function () use (&$fixtures): void {
+    $external = sys_get_temp_dir() . '/rs-tus-external-' . generateRandomTestID(16);
+    expect(mkdir($external, 0700))->toBeTrue();
+    $fixtures->onCleanup(static fn () => rcRmdir($external, [], sys_get_temp_dir()));
+    $GLOBALS['tempdir'] = $external;
+    expect(get_tus_temp_dir())->toBe(realpath($external));
+
+    $root = $external . '/tus';
+    $old = $root . '/upload_' . hash('sha256', generateSecureKey(24));
+    $recent = $root . '/upload_' . hash('sha256', generateSecureKey(24));
+    expect(mkdir($old, 0700, true))->toBeTrue()
+        ->and(mkdir($recent, 0700))->toBeTrue()
+        ->and(file_put_contents($old . '/part.bin', 'old'))->toBe(3)
+        ->and(file_put_contents($recent . '/part.bin', 'new'))->toBe(3)
+        ->and(touch($old, time() - 3 * 86400))->toBeTrue();
+    $GLOBALS['purge_temp_folder_age'] = 1;
+    delete_temp_files();
+    expect($old)->not->toBeDirectory()
+        ->and($recent . '/part.bin')->toBeFile();
 });

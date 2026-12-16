@@ -17,3 +17,5 @@ $lang['plugin-csv_user_import-title'] = 'CSV वापरकर्ता आय�
 $lang['plugin-csv_user_import-desc'] = 'पूर्व-स्वरूपित CSV फाइलवर आधारित वापरकर्त्यांचा बॅच आयात करण्याची क्षमता प्रदान करते';
 
 $lang['csv_user_import_repeated_identity'] = 'ओळ [line] मध्ये [column] ओळ [first] मधील पुनरावृत्ती आहे.';
+
+$lang['csv_user_import_unsupported_column'] = 'असमर्थित CSV स्तंभ "[column]".';

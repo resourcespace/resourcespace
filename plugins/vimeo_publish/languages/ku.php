@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = 'بڵاوکردنەوە بۆ Vimeo
 
 $lang['plugin-vimeo_publish-title'] = 'Weşandina Vimeo';
 $lang['plugin-vimeo_publish-desc'] = 'Çavkaniyan weşîne li Vimeo.';
+
+$lang['vimeo_publish_details_not_updated'] = 'سەرچاوەکە بڵاوکراوە بۆ Vimeo لە [vimeo_url]، بەڵام Vimeo ناوی و وەسفەکە نەخەزنە.';

@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = 'Ger möjlighet att importera en batch av
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Användarimport';
 
 $lang['csv_user_import_repeated_identity'] = 'Rad [line] upprepar [column] från rad [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'CSV-kolumnen "[column]" stöds inte.';

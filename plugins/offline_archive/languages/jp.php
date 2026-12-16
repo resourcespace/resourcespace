@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'アーカイブを復元';
 $lang["page-title_offline_archive_setup"] = 'プラグインの設定';
 $lang["page-title_offline_archive_view_archives"] = 'リソースアーカイブを表示';
 $lang["page-title_offline_archive_view_pending"] = '保留中のアーカイブを表示';
+
+$lang['offline_archive_invalid_name'] = 'アーカイブ接頭辞には、文字、数字、アンダースコア、ハイフンを使用してください（最大42文字まで）。';

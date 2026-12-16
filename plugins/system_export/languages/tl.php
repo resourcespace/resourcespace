@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'System Export';
+$lang['system_export_intro'] = 'I-export ang filestore bilang TAR archive at ang database bilang hiwalay na SQL dump.';
+$lang['system_export_filestore'] = 'Filestore';
+$lang['system_export_database'] = 'Database';
+$lang['system_export_download_all'] = 'I-download ang buong filestore';
+$lang['system_export_download_sql'] = 'I-download ang SQL dump';
+$lang['system_export_folder_downloads'] = 'I-download ayon sa top-level na folder';
+$lang['system_export_root_files'] = 'Mga file at link sa ugat ng filestore';
+$lang['system_export_estimate_sizes'] = 'Tantiyahin ang mga sukat ng filestore';
+$lang['system_export_estimate_starting'] = 'Tinatantya ang mga sukat ng filestore. Maaaring tumagal ng ilang sandali ang pag-scan ng filestore.';
+$lang['system_export_estimate_progress'] = 'Nag-scan ng [folder]. Nakabilang na ang [count] na mga file hanggang ngayon ([size]).';
+$lang['system_export_size_note'] = 'Ang mga sukat ay ang kabuuang nilalaman ng file bago ang overhead ng TAR. Ang pagkalkula nito ay nag-scan ng filestore.';
+$lang['system_export_retry_note'] = 'Kung ang pag-download ay naputol, subukang muli ang apektadong archive. I-extract ang lahat ng mga archive ng folder at ang archive ng root files sa parehong direktoryo.';
+$lang['system_export_filestore_note'] = 'Ang top-level na tmp folder ay hindi kasama. Ang mga symbolic link ay naka-archive bilang mga link.';
+$lang['system_export_snapshot_note'] = 'Ang mga pag-download ng filestore at database ay hiwalay. Ihinto ang mga pagsusulat at mga background job para sa isang consistent na backup.';
+$lang['system_export_tar_unavailable'] = 'Ang pag-export ng filestore ay nangangailangan ng PHP process execution, GNU tar o bsdtar, at isang nababasang filestore.';
+$lang['system_export_sql_unavailable'] = 'Nabigo ang database preflight. Suriin ang PHP process execution, ang naka-configure na direktoryo ng mga MySQL utilities, at ang koneksyon sa database at mga pahintulot sa dump.';
+$lang['system_export_failed'] = 'Nabigo ang system export. Suriin ang activity log at ang mga export utilities at pahintulot ng server.';
+$lang['system_export_incomplete'] = 'Nabigo ang system export pagkatapos magsimula ng [filename]. Itapon ang pag-download na ito at subukang muli ang export. Suriin ang activity log para sa mga detalye.';
+$lang['system_export_failure_notice'] = 'Kung nabigo ang export pagkatapos magsimula ang pag-download, magpapadala ang ResourceSpace ng mensahe na nagtatakda ng hindi kumpletong file.';
+$lang['system_export_started'] = 'Nagsimula ang system export';
+$lang['plugin-system_export-title'] = 'System Export';
+$lang['plugin-system_export-desc'] = 'Nag-stream ng filestore bilang TAR at database bilang SQL nang walang staging ng mga file.';

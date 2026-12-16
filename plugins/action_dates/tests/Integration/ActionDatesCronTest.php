@@ -205,6 +205,7 @@ it('sends one message per action and links only resources still due within the n
 });
 
 it('notifies the contributor when a scheduled state change triggers advanced workflow', function (bool $notify) use (&$fixtures): void {
+    $fixtures->coreFeature('rse_workflow');
     register_plugin('rse_workflow');
     if (!in_array('rse_workflow', $GLOBALS['plugins'], true)) {
         $GLOBALS['plugins'][] = 'rse_workflow';

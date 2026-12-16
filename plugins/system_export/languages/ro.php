@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'Export sistem';
+$lang['system_export_intro'] = 'Exporta depozitul de fișiere ca arhivă TAR și baza de date ca dump SQL separat.';
+$lang['system_export_filestore'] = 'Depozit de fișiere';
+$lang['system_export_database'] = 'Bază de date';
+$lang['system_export_download_all'] = 'Descarcă întreg depozitul de fișiere';
+$lang['system_export_download_sql'] = 'Descarcă dump SQL';
+$lang['system_export_folder_downloads'] = 'Descarcă după folderul de nivel superior';
+$lang['system_export_root_files'] = 'Fișiere și linkuri în rădăcina depozitului de fișiere';
+$lang['system_export_estimate_sizes'] = 'Estimare dimensiuni depozit de fișiere';
+$lang['system_export_estimate_starting'] = 'Estimarea dimensiunilor depozitului de fișiere. Scanarea depozitului poate dura ceva timp.';
+$lang['system_export_estimate_progress'] = 'Scanare [folder]. Numărate până acum [count] fișiere ([size]).';
+$lang['system_export_size_note'] = 'Dimensiunile sunt conținutul total al fișierelor înainte de suprasarcina TAR. Calcularea lor scanează depozitul de fișiere.';
+$lang['system_export_retry_note'] = 'Dacă un download este întrerupt, reîncearcă arhiva afectată. Extrage toate arhivele folderelor și arhiva fișierelor rădăcină în același director.';
+$lang['system_export_filestore_note'] = 'Folderul tmp de nivel superior este exclus. Legăturile simbolice sunt arhivate ca legături.';
+$lang['system_export_snapshot_note'] = 'Descărcările depozitului de fișiere și ale bazei de date sunt separate. Pune în pauză scrierile și joburile de fundal pentru un backup consistent.';
+$lang['system_export_tar_unavailable'] = 'Exportul depozitului de fișiere necesită execuția procesului PHP, GNU tar sau bsdtar și un depozit de fișiere accesibil.';
+$lang['system_export_sql_unavailable'] = 'Pre-verificarea bazei de date a eșuat. Verifică execuția procesului PHP, directorul utilitarelor MySQL configurat și conexiunea și permisiunile bazei de date pentru dump.';
+$lang['system_export_failed'] = 'Exportul sistemului a eșuat. Verifică jurnalul de activitate și utilitarele și permisiunile de export ale serverului.';
+$lang['system_export_incomplete'] = 'Exportul sistemului a eșuat după ce a început [filename]. Renunță la acest download și încearcă din nou exportul. Verifică jurnalul de activitate pentru detalii.';
+$lang['system_export_failure_notice'] = 'Dacă un export eșuează după ce downloadul începe, ResourceSpace îți va trimite un mesaj care identifică fișierul incomplet.';
+$lang['system_export_started'] = 'Exportul sistemului a început';
+$lang['plugin-system_export-title'] = 'Export sistem';
+$lang['plugin-system_export-desc'] = 'Transmite depozitul de fișiere ca TAR și baza de date ca SQL fără fișiere intermediare.';

@@ -3,6 +3,55 @@
 include_once dirname(__FILE__) . "/../lib/GoogleAuthenticator.php";
 
 /**
+ * Check whether an authenticated user still needs to complete the second factor.
+ * Apply the same exceptions to page, download and API requests.
+ *
+ * @param int $user_ref Authenticated user's reference.
+ * @return bool True when access must be held until TOTP is completed.
+ */
+function TOTP_verification_required(int $user_ref): bool
+{
+    global $pagename, $anonymous_login, $username, $scramble_key;
+
+    if (
+        $user_ref <= 0
+        || $pagename === 'totp'
+        || (
+            $pagename === 'user_change_password'
+            && (($GLOBALS['password_reset_mode'] ?? false) || ($GLOBALS['password_change_required'] ?? false))
+        )
+        || (isset($anonymous_login) && $username === $anonymous_login)
+        || getval('totp', '') === TOTP_cookie($user_ref)
+        || TOTP_saml_authenticate()
+        || (getval('k', '') !== '' && !$username)
+    ) {
+        return false;
+    }
+
+    $impersonation_value = getval(
+        'user_impersonation',
+        '{}',
+        false,
+        static fn ($value): bool => is_string($value) && trim($value) !== ''
+    );
+    $impersonation = json_decode($impersonation_value, true);
+    if (
+        !is_array($impersonation)
+        || !is_positive_int_loose($impersonation['ref'] ?? null)
+        || !is_string($impersonation['sign'] ?? null)
+    ) {
+        return true;
+    }
+    $impersonator = get_user($impersonation['ref']);
+    if (!is_array($impersonator)) {
+        return true;
+    }
+    $derived_key = hash_hmac('sha256', $impersonator['password'], $scramble_key);
+    $expected = hash_hmac('sha256', (string) $impersonation['ref'], $derived_key);
+    return !hash_equals($expected, $impersonation['sign']);
+}
+
+/**
  * Validates a TOTP code for the given user reference.
  *
  * @param string $code      The TOTP code to validate.

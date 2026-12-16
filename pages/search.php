@@ -1438,14 +1438,37 @@ if (!hook("replacesearchheader")) # Always show search header now.
             <?php
             if(!$collectionsearch) // Don't show hints if a collection search is empty 
                 {
-                if ($result!="" && !is_array($result))
-                    {
+                $suggestion = $search_includes_resources && $result_count == 0
+                    ? search_visible_suggestion($saved_search, $searchparams)
+                    : '';
+                if ($suggestion !== '') {
+                    $suggestion_url = generateURL(
+                        $baseurl_short . 'pages/search.php',
+                        $searchparams,
+                        ['search' => $suggestion, 'offset' => 0]
+                    );
                     ?>
-                    <p><?php echo escape($lang["try"]); ?>: <a onClick="return CentralSpaceLoad(this,true);" href="<?php echo $baseurl_short?>pages/search.php?search=<?php echo urlencode(strip_tags($result)); ?>"><?php echo strip_tags($result); ?></a></p>
-                    <?php $result=array();
-                    }
-                else
-                    {
+                    <p>
+                        <?php echo escape($lang['try']); ?>:
+                        <a
+                            href="<?php echo escape($suggestion_url); ?>"
+                            data-search="<?php echo escape($suggestion); ?>"
+                            onclick="
+                                const input = document.getElementById('ssearchbox');
+                                if (input) {
+                                    input.value = this.dataset.search;
+                                    input.focus({preventScroll: true});
+                                    input.setSelectionRange(input.value.length, input.value.length);
+                                }
+                                return CentralSpaceLoad(this, true);
+                            "
+                        >
+                            <?php echo escape($suggestion); ?>
+                        </a>
+                    </p>
+                    <?php
+                    $result = [];
+                } else {
                     ?>
                     <p><?php if (strpos($search,"country:")!==false) { ?><p><?php echo escape($lang["tryselectingallcountries"]); ?> <?php } 
                     elseif (strpos($search,"basicyear:")!==false) { ?><p><?php echo escape($lang["tryselectinganyyear"]); ?> <?php } 
@@ -1731,6 +1754,12 @@ if (!hook("replacesearchheader")) # Always show search header now.
             }
         }
      
+            $visible_results = array_slice($result, 0, min($resources_count, $resourcestoretrieve));
+            $GLOBALS['search_page_filter_lookup'] = search_page_filter_lookup($visible_results);
+            $search_preview_cache = in_array($display, ['thumbs', 'xlthumbs', 'list', 'strip'], true)
+                ? get_search_preview_cache($visible_results)
+                : null;
+
         # loop and display the results, unless map view
 
         if ($display == 'map')
@@ -1818,6 +1847,11 @@ if (!hook("replacesearchheader")) # Always show search header now.
 
                 hook('customdisplaymode');
                 }
+            }
+            unset($GLOBALS['search_page_filter_lookup'], $visible_results);
+            if ($search_preview_cache !== null) {
+                save_preview_size_cache($search_preview_cache['pending']);
+                unset($search_preview_cache);
             }
     }
         }

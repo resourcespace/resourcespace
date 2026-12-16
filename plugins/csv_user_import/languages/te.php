@@ -17,3 +17,5 @@ $lang['plugin-csv_user_import-title'] = 'CSV యూజర్ దిగుమత�
 $lang['plugin-csv_user_import-desc'] = 'ముందుగా ఫార్మాట్ చేసిన CSV ఫైల్ ఆధారంగా యూజర్లను బ్యాచ్‌గా దిగుమతి చేసుకునే సామర్థ్యాన్ని అందిస్తుంది';
 
 $lang['csv_user_import_repeated_identity'] = 'లైన్ [line] లైన్ [first] నుండి [column] ను పునరావృతం చేస్తుంది.';
+
+$lang['csv_user_import_unsupported_column'] = 'CSV కాలమ్ "[column]" మద్దతు ఇవ్వబడలేదు.';

@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Restaurar Arquivo';
 $lang["page-title_offline_archive_setup"] = 'Configurar Plugin';
 $lang["page-title_offline_archive_view_archives"] = 'Visualizar Arquivos de Recursos';
 $lang["page-title_offline_archive_view_pending"] = 'Ver Arquivos Pendentes';
+
+$lang['offline_archive_invalid_name'] = 'Use letras, números, sublinhados ou hífens para o prefixo do arquivo (até 42 caracteres).';

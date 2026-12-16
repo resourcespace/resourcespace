@@ -23,6 +23,61 @@ afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
+it('applies group and user IP restrictions to web sessions and signed API calls', function () use (
+    &$fixtures,
+    &$server,
+): void {
+    $id = generateRandomTestID(12);
+    $name = 'iprestricted' . $id;
+    $password = 'LocalPassword1';
+    $group = $fixtures->group('IP restricted ' . $id, 's,g,f*');
+    expect(save_usergroup($group, ['ip_restrict' => '198.51.100.1']))->toBeTrue();
+    $user = $fixtures->user($name, $group);
+    $fixtures->onCleanup(static function () use ($name): void {
+        ps_query('DELETE FROM api_log WHERE user = ?', ['s', $name]);
+    });
+    $session = generateSecureKey(32);
+    ps_query('UPDATE user SET password = ?, approved = 1, session = ?, last_active = NOW() WHERE ref = ?', [
+        's', rs_password_hash('RS' . $name . $password), 's', $session, 'i', $user,
+    ]);
+    unset($GLOBALS['udata_cache'][$user]);
+    $server->configure([
+        'baseurl' => $server->url, 'enable_remote_apis' => true,
+        'session_autologout' => false, 'terms_login' => false,
+    ]);
+    $query = http_build_query(['user' => $name, 'function' => 'do_search', 'search' => '!list0']);
+    $user_key = get_api_key($name);
+    $signed = static fn (): array => $server->request(
+        '/api/index.php?' . $query . '&sign=' . hash('sha256', $user_key . $query)
+    );
+    $session_key = get_session_api_key($user);
+    $session_signed = static fn (): array => $server->request(
+        '/api/index.php?' . $query . '&authmode=sessionkey&sign=' . hash('sha256', $session_key . $query)
+    );
+    $login = static fn (): array => $server->request('/api/index.php?' . http_build_query([
+        'function' => 'login', 'username' => $name, 'password' => $password,
+    ]));
+
+    expect($server->request('/pages/home.php', headers: $server->sessionHeaders($session))['status'])->toBe(403)
+        ->and($signed()['status'])->toBe(403)
+        ->and($session_signed()['status'])->toBe(403)
+        ->and(json_decode($login()['body'], true))->toBeFalse()
+        ->and(ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user], ''))->toBe($session);
+
+    expect(save_usergroup($group, ['ip_restrict' => '127.0.0.1']))->toBeTrue();
+    expect($server->request('/pages/home.php', headers: $server->sessionHeaders($session))['status'])->toBe(200)
+        ->and($signed()['status'])->toBe(200)
+        ->and($session_signed()['status'])->toBe(200)
+        ->and(json_decode($login()['body'], true))->toBeString();
+
+    ps_query('UPDATE user SET ip_restrict = ? WHERE ref = ?', ['s', '198.51.100.1', 'i', $user]);
+    expect($signed()['status'])->toBe(403)
+        ->and(json_decode($login()['body'], true))->toBeFalse();
+    expect(save_usergroup($group, ['ip_restrict' => '198.51.100.1']))->toBeTrue();
+    ps_query('UPDATE user SET ip_restrict = ? WHERE ref = ?', ['s', '127.0.0.1', 'i', $user]);
+    expect($signed()['status'])->toBe(200);
+});
+
 it('runs API test-tool requests and renders optional arguments, results and the matching documentation link', function () use (
     &$fixtures,
     &$server,
@@ -346,3 +401,32 @@ it('exposes only downloadable sizes and denies replacement by a non-editor', fun
             ->and(hash_file('sha256', $path))->toBe($before);
     }
 });
+
+it('writes legacy SVG replacements to binary paths through the signed multipart API', function (bool $alternative) use (
+    &$fixtures,
+    &$server,
+): void {
+    $name = 'api_svg_' . generateRandomTestID(12);
+    $user = $fixtures->user($name, 3);
+    ps_query('UPDATE user SET approved = 1 WHERE ref = ?', ['i', $user]);
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM api_log WHERE user = ?', ['s', $name]));
+    $resource = $fixtures->resource(1, 0, $user, file_extension: $alternative ? 'jpg' : 'svg');
+    $alt = $alternative ? add_alternative_file($resource, 'Drawing', '', 'drawing.svg', 'svg') : -1;
+    $binary = get_resource_path($resource, true, extension: 'svg', alternative: $alt);
+    $legacy = str_replace('_svg.bin', '.svg', $binary);
+    file_put_contents($legacy, 'legacy');
+    $source = tempnam(sys_get_temp_dir(), 'rs_svg_upload_');
+    $fixtures->onCleanup(static fn () => unlink($source));
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle r="4"/></svg>';
+    file_put_contents($source, $svg);
+    $query = http_build_query([
+        'user' => $name, 'function' => 'upload_multipart', 'ref' => $resource,
+        'no_exif' => 1, 'revert' => 0, 'alternative' => max(0, $alt),
+    ]);
+    $path = '/api/index.php?' . $query . '&sign=' . hash('sha256', get_api_key($name) . $query);
+    $response = $server->request($path, ['file' => new CURLFile($source, 'image/svg+xml', 'drawing.svg')]);
+    clearstatcache();
+    expect($response['status'])->toBe(204)
+        ->and(file_exists($legacy))->toBeFalse()
+        ->and(file_get_contents($binary))->toBe($svg);
+})->with(['original' => false, 'alternative' => true]);

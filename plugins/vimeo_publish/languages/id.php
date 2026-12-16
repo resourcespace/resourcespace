@@ -40,3 +40,5 @@ $lang["plugin-vimeo_publish-title"]='Publikasi Vimeo';
 $lang["plugin-vimeo_publish-desc"]='Publikasikan sumber daya ke Vimeo menggunakan OAuth 2.0';
 $lang["page-title_vimeo_publish_setup"] = 'Atur Plugin Publikasi Vimeo';
 $lang["page-title_vimeo_publish_vimeo_api"] = 'Terbitkan ke Vimeo';
+
+$lang['vimeo_publish_details_not_updated'] = 'Sumber daya telah dipublikasikan ke Vimeo di [vimeo_url], tetapi Vimeo tidak menyimpan judul dan deskripsi.';

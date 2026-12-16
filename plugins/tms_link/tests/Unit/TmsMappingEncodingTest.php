@@ -17,3 +17,11 @@ it('decodes each TMS column using its own mapping before displaying its value', 
         ->and(tms_convert_value("Artist\x92s oil", 'Material', $module))->toBe('Artist’s oil')
         ->and(tms_convert_value('東京', 'Credit', $module))->toBe('東京');
 });
+
+it('accepts only plain TMS query identifiers', function (): void {
+    expect(tms_link_valid_identifier('TMS.Object'))->toBeTrue()
+        ->and(tms_link_valid_identifier('Object_ID'))->toBeTrue()
+        ->and(tms_link_valid_identifier('Object; DROP TABLE users'))->toBeFalse()
+        ->and(tms_link_valid_identifier('Object ID'))->toBeFalse()
+        ->and(tms_link_valid_identifier('Object] OR 1=1'))->toBeFalse();
+});

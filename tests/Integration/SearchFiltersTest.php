@@ -454,3 +454,109 @@ it('keeps page order and totals for single and overlapping node matches', functi
         }
     }
 });
+
+it('keeps full relevance rows and scores when ranking a page of IDs', function () use (&$fixtures): void {
+    $GLOBALS['userpermissions'][] = 'v';
+    $field = $fixtures->field('Page score', 0, FIELD_TYPE_CHECK_BOX_LIST);
+    $node = set_node(null, $field, 'Page score', null, 10);
+    foreach ([2, 1, 2, 1, null] as $hits) {
+        $ref = $fixtures->resource(1, 0);
+        add_resource_nodes($ref, [$node]);
+        ps_query(
+            'UPDATE resource_node SET hit_count = ? WHERE resource = ? AND node = ?',
+            ['i', $hits, 'i', $ref, 'i', $node]
+        );
+    }
+
+    foreach (['', "@@{$node}"] as $term) {
+        foreach (['asc', 'desc'] as $sort) {
+            $all = do_search($term, '1', sort: $sort);
+            expect(count($all))->toBeGreaterThanOrEqual(5);
+            if ($term !== '') {
+                expect($all)->toHaveCount(5);
+            }
+            foreach ([0, 2, count($all) - 1, count($all)] as $offset) {
+                $page = do_search($term, '1', fetchrows: [$offset, 2], sort: $sort);
+                expect($page['total'])->toBe(count($all))
+                    ->and($page['data'])->toBe(array_slice($all, $offset, 2));
+            }
+        }
+    }
+});
+
+it('ranks visible access variants before paging without multiplying grants', function () use (&$fixtures): void {
+    $field = $fixtures->field('Access ranking', 0, FIELD_TYPE_CHECK_BOX_LIST);
+    $node = set_node(null, $field, 'Access ranking', null, 10);
+    $refs = [];
+    for ($i = 0; $i < 4; $i++) {
+        $ref = $fixtures->resource(1, 0);
+        $refs[] = $ref;
+        add_resource_nodes($ref, [$node]);
+        if ($i > 0) {
+            expect(put_resource_data($ref, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue();
+        }
+    }
+    [$ordinary, $granted, $expired, $denied] = $refs;
+    $fixtures->onCleanup(static function () use ($granted, $expired): void {
+        ps_query('DELETE FROM resource_custom_access WHERE resource IN (?, ?)', ['i', $granted, 'i', $expired]);
+    });
+    foreach ([RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED] as $level) {
+        ps_query(
+            'INSERT INTO resource_custom_access (resource, usergroup, access) VALUES (?, ?, ?)',
+            ['i', $granted, 'i', $GLOBALS['usergroup'], 'i', $level]
+        );
+    }
+    ps_query(
+        'INSERT INTO resource_custom_access (resource, user, access, user_expires)
+         VALUES (?, ?, ?, DATE_SUB(NOW(), INTERVAL 1 DAY))',
+        ['i', $expired, 'i', $GLOBALS['userref'], 'i', RESOURCE_ACCESS_FULL]
+    );
+
+    foreach ([['s', 'g', 'f*'], ['s', 'f*'], ['s', 'g', 'f*', 'X1']] as $permissions) {
+        $GLOBALS['userpermissions'] = $permissions;
+        $all = do_search("@@{$node}");
+        $page = do_search("@@{$node}", fetchrows: [0, 3]);
+        expect($page['total'])->toBe(3)
+            ->and(array_column($page['data'], 'ref'))->toEqualCanonicalizing([$ordinary, $granted, $granted])
+            ->and(array_column($page['data'], 'ref'))->not->toContain($expired, $denied)
+            ->and(array_map('serialize', $page['data']))->toEqualCanonicalizing(array_map('serialize', $all));
+        $browse = do_search('');
+        $visible = array_values(array_intersect(array_column($browse, 'ref'), $refs));
+        expect($visible)->toEqualCanonicalizing([$ordinary, $granted, $granted]);
+        $offset = array_search($granted, array_column($browse, 'ref'), true);
+        foreach ([$offset, $offset + 1, count($browse)] as $start) {
+            $page = do_search('', fetchrows: [$start, 1]);
+            expect($page['total'])->toBe(count($browse))
+                ->and($page['data'])->toBe(array_slice($browse, $start, 1));
+        }
+    }
+});
+
+it('keeps keyword relevance separate from resource hits across pages', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $field = $fixtures->field('Ranked keywords', 0, FIELD_TYPE_TEXT_BOX_SINGLE_LINE, 'rank' . $id, true);
+    $tag = $fixtures->field('Ranked tag', 0, FIELD_TYPE_CHECK_BOX_LIST);
+    $node = set_node(null, $tag, 'Test tag', null, 10);
+    $first = 'common' . $id;
+    $second = 'extra' . $id;
+    foreach ([21, 13, 8, 5, 3] as $hits) {
+        $resource = $fixtures->resource(1, 0);
+        expect(update_field($resource, $field, $hits === 8 ? $first : "$first $second"))->toBeTrue();
+        add_resource_nodes($resource, [$node]);
+        ps_query('UPDATE resource SET hit_count = ? WHERE ref = ?', ['i', $hits, 'i', $resource]);
+    }
+
+    foreach ([['s', 'g', 'f*'], ['s', 'g', 'f*', 'v']] as $permissions) {
+        $GLOBALS['userpermissions'] = $permissions;
+        foreach ([$first, "$first $second", "$first @@$node", "$first -$second"] as $term) {
+            $original = do_search($term, returnsql: true);
+            $all = ps_query($original->sql, $original->parameters);
+            expect($all)->not->toBeEmpty();
+            foreach ([0, 2, 4] as $offset) {
+                $page = do_search($term, fetchrows: [$offset, 2]);
+                expect($page['total'])->toBe(count($all))
+                    ->and($page['data'])->toBe(array_slice($all, $offset, 2));
+            }
+        }
+    }
+});

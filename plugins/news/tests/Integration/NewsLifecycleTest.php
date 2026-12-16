@@ -21,6 +21,31 @@ afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
+it('renders double-encoded disallowed tags as text in published news', function () use (&$fixtures): void {
+    $fixtures->plugin('news');
+    $id = generateRandomTestID(12);
+    $title = 'Encoded news ' . $id;
+    $body = '<p>Published text</p>&amp;lt;img id=rs-news-breakout src=x onerror=alert(1)&amp;gt;';
+    add_news('2099-03-01 00:00:00', $title, $body);
+    $news = get_news(findtext: $id);
+    expect($news)->toHaveCount(1);
+    $ref = (int) $news[0]['ref'];
+    $fixtures->onCleanup(static fn () => delete_news($ref));
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $viewer = $fixtures->user('newsviewer' . $id);
+    $headers = $server->signInFixtureUser($viewer);
+    $page = $server->request('/plugins/news/pages/news.php?ref=' . $ref, headers: $headers);
+    expect($page['status'])->toBe(200)
+        ->and($page['body'])->toContain('Published text', 'rs-news-breakout');
+    $document = new DOMDocument();
+    $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    expect($xpath->query('//*[@id="rs-news-breakout"]'))->toHaveCount(0);
+});
+
 it('lists a published headline on the Dashboard and reflects edits and deletion', function () use (&$fixtures): void {
     $title = 'News <update> ' . generateRandomTestID(14);
     $body = 'Original story';
@@ -68,4 +93,34 @@ it('lists a published headline on the Dashboard and reflects edits and deletion'
     expect($deleted['status'])->toBe(200);
     expect(get_news($ref))->toBeEmpty()
         ->and($render())->not->toContain('news.php?ref=' . $ref);
+});
+
+it('keeps stored headlines and invalid dates inside the news edit form', function () use (&$fixtures): void {
+    $fixtures->plugin('news');
+    $title = 'Headline " data-injected="marker ' . generateRandomTestID(8);
+    add_news('2099-03-01 00:00:00', $title, 'Story');
+    $ref = (int) ps_value('SELECT ref AS value FROM news WHERE title = ?', ['s', $title], 0);
+    expect($ref)->toBeGreaterThan(0);
+    $fixtures->onCleanup(static fn () => delete_news($ref));
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url]);
+    $headers = $server->signInFixtureUser($fixtures->user('news_editor_' . generateRandomTestID(10), 3));
+
+    $response = $server->request('/plugins/news/pages/news_content_edit.php?ref=' . $ref, headers: $headers);
+    expect($response['status'])->toBe(200);
+    $document = new DOMDocument();
+    $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $field = (new DOMXPath($document))->query('//input[@name="title"]')->item(0);
+    expect($field)->toBeInstanceOf(DOMElement::class)
+        ->and($field->getAttribute('value'))->toBe($title)
+        ->and($field->hasAttribute('data-injected'))->toBeFalse();
+
+    $invalid = $server->request(
+        '/plugins/news/pages/news_content_edit.php?ref=new&date=' . urlencode('<img data-injected="date">'),
+        headers: $headers
+    );
+    expect($invalid['status'])->toBe(200)
+        ->and($invalid['body'])->toContain('&lt;img data-injected=&quot;date&quot;&gt;')
+        ->not->toContain('<img data-injected="date">');
 });

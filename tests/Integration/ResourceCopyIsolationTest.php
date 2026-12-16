@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
@@ -10,6 +11,42 @@ beforeEach(function () use (&$fixtures): void {
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
+});
+
+it('keeps upload templates private and attributes their copies to the uploader', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $group = $fixtures->group('Template editors ' . $id, 's,g,c,e0,f*');
+    $attacker = $fixtures->user('templateattacker' . $id, $group);
+    $victim = $fixtures->user('templatevictim' . $id, $group);
+    $template = -$victim;
+    $original_user = (int) $GLOBALS['userref'];
+    $fixtures->onCleanup(static fn () => setup_user(get_user($original_user)));
+    $fixtures->onCleanup(static fn () => ps_query(
+        'DELETE FROM resource WHERE ref = ?', ['i', $template]
+    ));
+    expect((int) ps_value('SELECT COUNT(*) AS value FROM resource WHERE ref = ?', ['i', $template], 0))
+        ->toBe(0);
+
+    setup_user(get_user($attacker));
+    expect(get_resource_data($template))->toBeFalse()
+        ->and(get_edit_access($template))->toBeFalse()
+        ->and((int) ps_value('SELECT COUNT(*) AS value FROM resource WHERE ref = ?', ['i', $template], 0))
+        ->toBe(0);
+
+    setup_user(get_user($victim));
+    expect(get_resource_data($template))->toBeArray();
+    setup_user(get_user($attacker));
+    expect(get_resource_data($template))->toBeFalse()
+        ->and(get_edit_access($template))->toBeFalse();
+
+    // A legacy misattributed template must not pass its creator into a new upload.
+    ps_query('UPDATE resource SET created_by = ? WHERE ref = ?', ['i', $attacker, 'i', $template]);
+    clear_resource_data($template);
+    setup_user(get_user($victim));
+    $copy = copy_resource($template);
+    expect($copy)->toBeInt();
+    $fixtures->trackResource($copy);
+    expect((int) get_resource_data($copy)['created_by'])->toBe($victim);
 });
 
 it('copies metadata independently and rejects invalid or unavailable sources', function () use (&$fixtures): void {
@@ -85,4 +122,42 @@ it('stores copied locked options with the configured joined-field separator', fu
 
     expect(get_resource_nodes($destination, $field))->toEqualCanonicalizing([$a, $b]);
     expect(get_resource_data($destination, false)["field{$field}"])->toContain('|:|');
+});
+
+it('keeps Team Centre resource copies within source visibility', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $hidden_field = $fixtures->field('Hidden copied field ' . $id, 0, FIELD_TYPE_TEXT_BOX_SINGLE_LINE);
+    $group = $fixtures->group('Copy contributors ' . $id, 's,g,f*,f-' . $hidden_field . ',c,e0,z-1');
+    $contributor = $fixtures->user('copycontributor' . $id, $group);
+    $hidden = $fixtures->resource(1, -1);
+    $visible = $fixtures->resource(1, 0);
+    $title_field = (int) $GLOBALS['view_title_field'];
+    expect(update_field($hidden, $title_field, 'Hidden copy ' . $id))->toBeTrue()
+        ->and(update_field($visible, $title_field, 'Visible copy ' . $id))->toBeTrue()
+        ->and(update_field($visible, $hidden_field, 'Secret field ' . $id))->toBeTrue();
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($contributor);
+    $path = '/pages/team/team_copy.php';
+    $page = $server->request($path, headers: $headers);
+    expect($page['status'])->toBe(200);
+    $fields = LocalTestServer::hiddenFields($page['body'], '//form[contains(@action, "team_copy.php")]');
+    $copy = static fn (int $source): array => $server->request($path, ['from' => $source] + $fields, $headers);
+    $before = (int) ps_value('SELECT COUNT(*) AS value FROM resource', [], 0);
+    $denied = $copy($hidden);
+    expect($denied['status'])->toBe(200)
+        ->and((int) ps_value('SELECT COUNT(*) AS value FROM resource', [], 0))->toBe($before);
+
+    $allowed = $copy($visible);
+    expect($allowed['status'])->toBe(302);
+    parse_str((string) parse_url($allowed['headers']['location'] ?? '', PHP_URL_QUERY), $params);
+    $created = (int) ($params['ref'] ?? 0);
+    if ($created > 0) {
+        $fixtures->trackResource($created);
+    }
+    expect($created)->toBeGreaterThan(0)
+        ->and(get_data_by_field($created, $title_field))->toBe('Visible copy ' . $id)
+        ->and(get_data_by_field($created, $hidden_field))->toBe('');
 });

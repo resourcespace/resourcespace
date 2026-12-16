@@ -244,6 +244,28 @@ it('keeps native message access available when remote API credentials are disabl
         ->and($app->request($exchange, [])['status'])->toBe(403);
 });
 
+it('rejects signed API requests after the account expires', function () use (&$app, &$account): void {
+    $query = http_build_query(['user' => $account['name'], 'function' => 'get_user_collections']);
+    $keys = [
+        'userkey' => get_api_key($account['name']),
+        'sessionkey' => get_session_api_key($account['user']),
+    ];
+    foreach ($keys as $mode => $key) {
+        $path = '/api/index.php?' . $query . '&authmode=' . $mode;
+        $signature = hash('sha256', $key . $query);
+        expect($app->request($path . '&sign=' . $signature)['status'])->toBe(200);
+    }
+
+    ps_query('UPDATE user SET account_expires = DATE_SUB(NOW(), INTERVAL 1 DAY) WHERE ref = ?', [
+        'i', $account['user'],
+    ]);
+    foreach ($keys as $mode => $key) {
+        $path = '/api/index.php?' . $query . '&authmode=' . $mode;
+        $signature = hash('sha256', $key . $query);
+        expect($app->request($path . '&sign=' . $signature)['status'])->toBe(401);
+    }
+});
+
 it('rechecks destination, account and disclosure when redeeming a code', function () use (&$account, &$app, $exchange): void {
     $user = $account['user'];
     $callback = $app->url . '/callback';

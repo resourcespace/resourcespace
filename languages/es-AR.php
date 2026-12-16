@@ -2135,7 +2135,6 @@ $lang['userpreference_keyboard_navigation'] = 'Navegación por teclado';
 $lang['systemconfig'] = 'Configuración';
 $lang['systemconfig_customfont_label'] = 'Archivo de fuente personalizado';
 $lang['systemconfig_invalid_extension'] = 'Tipo de archivo no válido para esta selección. Por favor, elija entre: [extensions]';
-$lang['systemconfig_linkedheaderimgsrc_label'] = 'Logo de la aplicación';
 $lang['systemconfig_header_favicon_label'] = 'Favicon de la aplicación';
 $lang['systemconfig_description'] = 'Las opciones en esta página son de sistema y pueden cambiar algunas de las funcionalidades disponibles para los usuarios. Por favor, tenga en cuenta que cualquier opción específica del usuario tendrá prioridad si está configurada.';
 $lang['systemconfig_multilingual'] = 'Multilingüe';
@@ -2905,7 +2904,6 @@ $lang['error-processlock-aborting'] = 'Proceso ya en ejecución. Saliendo';
 $lang['action-title_remove_user_group_logo_dark'] = 'Marcar para eliminar el logo del grupo de usuarios - Oscuro';
 $lang['fieldtitle-group_logo_dark'] = 'Logo específico del grupo - Oscuro';
 $lang['fieldtitle-group_logo_dark_replace'] = 'Reemplazar logo específico del grupo - Oscuro';
-$lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Logo de la aplicación - Oscuro';
 $lang['user_pref_appearance'] = 'Apariencia';
 $lang['user_pref_appearance_light'] = 'Claro';
 $lang['user_pref_appearance_dark'] = 'Oscuro';
@@ -4006,3 +4004,10 @@ $lang['systemconfig_login_autocomplete_help'] = 'Los navegadores y gestores de c
 
 $lang['collection-bar-load-error'] = 'No se pudo cargar la barra de colección.';
 $lang['systemconfig_case_insensitive_username'] = 'Tratar los nombres de usuario sin distinguir mayúsculas y minúsculas al iniciar sesión';
+
+$lang['search_tab_key'] = 'Pestaña';
+$lang['systemconfig_linkedheaderimgsrc_label'] = 'Logo de la aplicación - modo claro';
+$lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Logo de la aplicación - modo oscuro';
+$lang['orange'] = 'Naranja';
+$lang['navy'] = 'Azul marino';
+$lang['maintenance_cli_only'] = 'Esta operación de mantenimiento está disponible solo desde la línea de comandos.';

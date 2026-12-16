@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = 'Giver mulighed for at importere en batch
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Brugerimport';
 
 $lang['csv_user_import_repeated_identity'] = 'Linje [line] gentager [column] fra linje [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'CSV-kolonne "[column]" understøttes ikke.';

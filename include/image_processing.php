@@ -210,7 +210,7 @@ function upload_file($ref, $no_exif = false, $revert = false, $autorotate = fals
             return false;
         }
 
-        $filepath = get_resource_path($ref, true, "", true, $extension);
+        $filepath = get_resource_path($ref, true, '', true, $extension, for_write: !$revert);
 
         if (!$revert) {
             $source = $file_path !== "" || !isset($processfile) ? new SplFileInfo($file_path) : $processfile;
@@ -225,7 +225,8 @@ function upload_file($ref, $no_exif = false, $revert = false, $autorotate = fals
             $old_extension = ps_value("select file_extension value from resource where ref=?", array("i",$ref), "");
             if ($old_extension != "") {
                 $old_path = get_resource_path($ref, true, "", true, $old_extension);
-                if (file_exists($old_path)) {
+                // Keep a legacy SVG until its replacement has been successfully stored.
+                if (file_exists($old_path) && !in_array(strtolower($old_extension), SVG_EXTENSIONS, true)) {
                     unlink($old_path);
                 }
             }
@@ -269,6 +270,12 @@ function upload_file($ref, $no_exif = false, $revert = false, $autorotate = fals
             if (!$result['success']) {
                 debug("File processing failure.");
                 return false;
+            }
+            if (
+                isset($old_path) && $old_path !== $filepath
+                && in_array(strtolower($old_extension), SVG_EXTENSIONS, true) && is_file($old_path)
+            ) {
+                try_unlink($old_path);
             }
         }
 

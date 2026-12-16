@@ -34,10 +34,24 @@ $watermarked        = getval('watermarked', 0, true);
 $override_temp_key  = getval("override_key", '');
 $noattach           = getval('noattach', '') != '';
 
+if ($size !== safe_file_name($size)) {
+    http_response_code(400);
+    exit($lang['error_invalid_input']);
+}
+$alternative = (int) $alternative;
+if ($alternative <= 0) {
+    $alternative = -1;
+}
+
 // Check for temporary download access using key (e.g. from API get_resource_path)
 $valid_key = false;
 if ($ref > 0 && ($download_temp_key !== '' || $override_temp_key !== '')) {
-    $valid_key = validate_temp_download_key($ref, trim($download_temp_key === '' ? $override_temp_key : $download_temp_key), $size);
+    $valid_key = validate_temp_download_key(
+        $ref,
+        trim($download_temp_key === '' ? $override_temp_key : $download_temp_key),
+        $size,
+        alternative: (int) $alternative
+    );
 }
 
 // External access support (authenticate only if no key provided, or if invalid access key provided)
@@ -71,7 +85,7 @@ if ($download_usage && $checktermsusage) {
     }
 }
 
-if (is_banned_extension($ext)) {
+if (is_banned_extension($ext) && !in_array(strtolower($ext), SVG_EXTENSIONS, true)) {
     $ext = 'jpg';
 }
 
@@ -79,7 +93,7 @@ $override_key = false;
 if ($ref > 0 && $override_temp_key !== '') {
     // Check if the download should be allowed. Permissions have already been considered elsewhere.
     // Used to display edit page resource preview image after upload where search filter has not yet been set.
-    $override_key = validate_temp_download_key($ref, trim($override_temp_key), $size, 2, false);
+    $override_key = validate_temp_download_key($ref, trim($override_temp_key), $size, 2, false, (int) $alternative);
 }
 
 // Is this a user specific download?
@@ -161,13 +175,29 @@ if ('' != $userfiledownload) {
 
     // Check permissions
     $allowed = $override_key ? true : resource_download_allowed($ref, $size, $resource_data['resource_type'], $alternative);
+    $videojs_original = $size === 'videojs'
+        && (
+            (strtolower($ext) === 'mp3' && strtolower($resource_data['file_extension']) === 'mp3')
+            || (
+                strtolower($ext) === 'mp4'
+                && $video_preview_original
+                && strtolower($resource_data['file_extension']) === 'mp4'
+            )
+        );
+    if ($videojs_original) {
+        $allowed = $allowed && resource_download_allowed($ref, '', $resource_data['resource_type'], $alternative);
+    }
     debug("PAGES/DOWNLOAD.PHP: \$allowed = " . ($allowed ? 'TRUE' : 'FALSE'));
 
     // additional access check, as the resource download may be allowed, but access restriction should force watermark.
     $access        = get_resource_access($ref);
     $use_watermark = check_use_watermark(getval("dl_key", ""), $ref) || $watermarked;
 
-    if (!$allowed || $ref <= 0 || ($access == RESOURCE_ACCESS_RESTRICTED && $page > 1)) {
+    if ($access == RESOURCE_ACCESS_RESTRICTED && $page > 1) {
+        $allowed = $allowed && can_preview_document_pages($access, $alternative, $size)
+            && $snapshot_frame == 0 && ($ext === '' || $ext === $resource_data['preview_extension']);
+    }
+    if (!$allowed || $ref <= 0) {
         $error = $lang['error-permissiondenied'];
         if (getval("ajax", "") != "") {
             error_alert($error, true, 200);
@@ -344,7 +374,14 @@ if (isset($mcp_result)) {
     $total_to_send = $log_download ? $file_size : 0;
 } else {
     // Set appropriate headers for attachment or streamed file
-    if (isset($filename)) {
+    $mime = get_mime_type($path)[0];
+    if (in_array(strtolower($ext), SVG_EXTENSIONS, true) || $mime === 'image/svg+xml') {
+        $mime = 'application/octet-stream';
+        $svg_filename = $filename ?? ('download.' . strtolower($ext));
+        header('Content-Disposition: attachment; filename="' . $svg_filename . '"');
+        header('Content-Security-Policy: sandbox');
+        debug('PAGES/DOWNLOAD.PHP: SVG forced to attachment');
+    } elseif (isset($filename)) {
         header("Content-Disposition: attachment; filename=\"{$filename}\"");
         debug("PAGES/DOWNLOAD.PHP: Set header for attachment file");
     } else {
@@ -354,7 +391,6 @@ if (isset($mcp_result)) {
     }
 
     // We declare the downloaded content mime type
-    $mime = get_mime_type($path)[0];
     header("Content-Type: {$mime}");
     header('X-Content-Type-Options: nosniff');
 

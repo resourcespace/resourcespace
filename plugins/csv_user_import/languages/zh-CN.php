@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = '[高级] 提供基于预格式化的CSV�
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV 用户导入';
 
 $lang['csv_user_import_repeated_identity'] = '第 [line] 行重复了第 [first] 行的 [column]。';
+
+$lang['csv_user_import_unsupported_column'] = '不支持的 CSV 列 "[column]"。';

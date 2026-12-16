@@ -62,7 +62,13 @@ if ($use_selection_collection && isset($selection_collection_resource_set[$ref])
         }
         
         $arrsizes = array_unique([$usesize,"pre","thm"]);
-        $thumbnail = get_resource_preview($result[$n], $arrsizes, $access, $watermark);
+        $thumbnail = get_resource_preview(
+            $result[$n],
+            $arrsizes,
+            $access,
+            $watermark,
+            preview_cache: $search_preview_cache
+        );
 
         if ($thumbnail !== false) {
             // Use standard preview image

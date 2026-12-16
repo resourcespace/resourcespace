@@ -5,6 +5,23 @@ declare(strict_types=1);
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
+it('sends the configured credential to the CLIP service', function (): void {
+    require_once dirname(__DIR__, 2) . '/include/clip_functions.php';
+    $previous = getenv('CLIP_SERVICE_TOKEN');
+    try {
+        putenv('CLIP_SERVICE_TOKEN=test-service-secret');
+        expect(clip_service_headers())->toContain('X-CLIP-Token: test-service-secret');
+        putenv("CLIP_SERVICE_TOKEN=test\ninvalid");
+        expect(clip_service_headers())->toContain('X-CLIP-Token: ');
+    } finally {
+        if ($previous === false) {
+            putenv('CLIP_SERVICE_TOKEN');
+        } else {
+            putenv('CLIP_SERVICE_TOKEN=' . $previous);
+        }
+    }
+});
+
 it('applies the current CLIP similarity threshold and result limit on each search', function (): void {
     require_once dirname(__DIR__, 2) . '/hooks/all.php';
     $fixtures = new IntegrationFixtures([

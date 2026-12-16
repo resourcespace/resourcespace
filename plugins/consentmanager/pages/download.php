@@ -21,6 +21,8 @@ $file_path = get_consent_file_path($ref);
 // Get the file extension (convert to lowercase for case-insensitive comparison)
 $file_extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
 
+header('X-Content-Type-Options: nosniff');
+
 if (array_key_exists($file_extension, INLINE_VIEWABLE_TYPES)) {
     // Set the Content-Type header for inline viewing
     header('Content-Type: ' . INLINE_VIEWABLE_TYPES[$file_extension]);

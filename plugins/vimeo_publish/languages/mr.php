@@ -39,3 +39,5 @@ $lang['plugin-vimeo_publish-title'] = 'Vimeo प्रकाशन';
 $lang['plugin-vimeo_publish-desc'] = 'संसाधने Vimeo वर प्रकाशित करा.';
 
 $lang['vimeo_api_instructions_condition_2'] = 'कोणत्याही वैध Vimeo खात्याने Vimeo वर लॉगिन करा (हे तुमच्या Vimeo खात्याशी संबंधित असणे आवश्यक नाही), नंतर <a href="https://developer.vimeo.com/" target="_blank">https://developer.vimeo.com/</a> वर जा.';
+
+$lang['vimeo_publish_details_not_updated'] = 'संसाधन [vimeo_url] येथे Vimeo वर प्रकाशित केले गेले आहे, परंतु Vimeo ने शीर्षक आणि वर्णन जतन केले नाही.';

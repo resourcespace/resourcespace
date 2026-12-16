@@ -40,3 +40,5 @@ $lang["plugin-vimeo_publish-title"]='Vimeo Yayınla';
 $lang["plugin-vimeo_publish-desc"]='OAuth 2.0 kullanarak kaynakları Vimeo\'ya yayınla';
 $lang["page-title_vimeo_publish_setup"] = 'Vimeo Yayın Eklentisini Kurun';
 $lang["page-title_vimeo_publish_vimeo_api"] = 'Vimeo\'ya Yayınla';
+
+$lang['vimeo_publish_details_not_updated'] = 'Kaynak [vimeo_url] adresinde Vimeo\'ya yayınlandı, ancak Vimeo başlık ve açıklamayı kaydetmedi.';

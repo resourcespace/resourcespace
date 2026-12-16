@@ -1,6 +1,43 @@
 <?php
 
 /**
+ * Find a JPEG that the current user may download for the face panel.
+ *
+ * @param int $ref Resource reference.
+ * @return array{path: string, url: string}|false Allowed image and guarded URL, or false.
+ */
+function faces_panel_image(int $ref): array|false
+{
+    $resource = get_resource_data($ref);
+    if (!is_array($resource)) {
+        return false;
+    }
+
+    $watermarked = check_use_watermark();
+    foreach ([['scr', 'jpg'], ['', 'jpg'], ['', 'jpeg']] as [$size, $extension]) {
+        if (
+            ($watermarked && $size === '')
+            || !resource_download_allowed($ref, $size, (int) $resource['resource_type'])
+        ) {
+            continue;
+        }
+        $path = get_resource_path($ref, true, $size, false, $extension, watermarked: $watermarked);
+        if (!file_exists($path)) {
+            continue;
+        }
+        return [
+            'path' => $path,
+            'url' => get_resource_path(
+                $ref, false, $size, false, $extension,
+                watermarked: $watermarked, guarded_url: true
+            ),
+        ];
+    }
+
+    return false;
+}
+
+/**
  * Detects faces in the image associated with a given resource.
  *
  * This function attempts to locate a suitable JPEG file for the specified resource.
@@ -246,8 +283,9 @@ function faces_tag(int $resource): bool
  * Typically triggered when selecting a name from a dropdown, this function assigns a metadata node
  * (e.g. representing a person) to a face record in the `resource_face` table by updating the `node` field.
  *
+ * @param int $resource Resource containing the face.
  * @param int $face  The unique reference ID of the face to update (from `resource_face.ref`).
- * @param int $node  The node ID to assign to the face (typically corresponds to a controlled vocabulary entry).
+ * @param int $node  Node in the configured face tag field, or zero to clear the face tag.
  *
  * @return bool  Returns true on successful update.
  *
@@ -256,19 +294,43 @@ function faces_tag(int $resource): bool
  */
 function api_faces_set_node(int $resource, int $face, int $node): bool
 {
-    debug("API: faces_tag(" . $face . ", " . $node);
+    global $faces_tag_field;
 
-    // Permission check
-    $edit_access = get_edit_access($resource);
-    if (!$edit_access) {
+    $assert_post = assert_post_request(defined('API_AUTHMODE_NATIVE'));
+    if ($assert_post !== []) {
         return false;
     }
 
-    // Set metadata
-    add_resource_nodes($resource, array($node));
+    $field = get_resource_type_field($faces_tag_field);
+    if (
+        $resource <= 0 || $face <= 0 || $node < 0
+        || !$field || (int) $field['type'] !== FIELD_TYPE_DYNAMIC_KEYWORDS_LIST
+        || !metadata_field_edit_access($faces_tag_field)
+        || !get_edit_access($resource)
+        || (int) ps_value(
+            'SELECT resource AS value FROM resource_face WHERE ref = ?',
+            ['i', $face],
+            0
+        ) !== $resource
+    ) {
+        return false;
+    }
 
-    // Assign to face
-    ps_query("update resource_face set node=? where ref=?", ["i",$node,"i",$face]);
+    if ($node > 0) {
+        $node_data = [];
+        if (
+            !get_node($node, $node_data)
+            || (int) $node_data['resource_type_field'] !== (int) $faces_tag_field
+            || !add_resource_nodes($resource, [$node])
+        ) {
+            return false;
+        }
+    }
+
+    ps_query(
+        'UPDATE resource_face SET node = ? WHERE ref = ? AND resource = ?',
+        ['i', $node, 'i', $face, 'i', $resource]
+    );
     return true;
 }
 

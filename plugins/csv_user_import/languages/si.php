@@ -17,3 +17,5 @@ $lang['plugin-csv_user_import-title'] = 'CSV පරිශීලක ආයාත�
 $lang['plugin-csv_user_import-desc'] = 'පූර්ව-ආකෘතිගත CSV ගොනුවක් මත පදනම්ව පරිශීලකයන්ගේ බැච් එකක් ආයාත කිරීමේ හැකියාව සපයයි';
 
 $lang['csv_user_import_repeated_identity'] = 'පේළිය [line] පේළියෙන් [first] ඇති [column] නැවත පෙන්වයි.';
+
+$lang['csv_user_import_unsupported_column'] = 'CSV තීරුව "[column]" සහාය නොදක්වයි.';

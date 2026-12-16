@@ -58,3 +58,5 @@ $lang["page-title_offline_archive_view_pending"] = 'Xem Lưu trữ Đang Chờ';
 
 $lang['plugin-offline_archive-title'] = 'Lưu trữ ngoại tuyến';
 $lang['plugin-offline_archive-desc'] = 'Cho phép di chuyển các tệp đã lưu trữ đến vị trí ngoại tuyến.';
+
+$lang['offline_archive_invalid_name'] = 'Sử dụng chữ cái, số, dấu gạch dưới hoặc dấu gạch nối cho tiền tố lưu trữ (tối đa 42 ký tự).';

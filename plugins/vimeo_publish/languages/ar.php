@@ -40,3 +40,5 @@ $lang["plugin-vimeo_publish-title"]='نشر Vimeo';
 $lang["plugin-vimeo_publish-desc"]='نشر الموارد على Vimeo باستخدام OAuth 2.0';
 $lang["page-title_vimeo_publish_setup"] = 'إعداد مكون نشر Vimeo';
 $lang["page-title_vimeo_publish_vimeo_api"] = 'نشر على فيميو';
+
+$lang['vimeo_publish_details_not_updated'] = 'تم نشر المورد على Vimeo على [vimeo_url]، لكن Vimeo لم يحفظ العنوان والوصف.';

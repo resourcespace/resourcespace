@@ -110,7 +110,7 @@ function api_search_get_previews($search, $restypes = "", $order_by = "relevance
     for ($n = 0; $n < $resultcount; $n++) {
         if (is_array($results[$n])) {
             $results[$n] = process_resource_data_joins_values($results[$n], $get_resource_table_joins);
-            if ($GLOBALS["hide_real_filepath"]) {
+            if (resource_path_requires_guard($previewext)) {
                 // Add a temporary key so the file can be accessed unauthenticated
                 foreach ($getsizes as $getsize) {
                     if (isset($results[$n]["url_" . $getsize])) {
@@ -365,6 +365,13 @@ function api_get_resource_path(
     if ($page == "") {
         $page = 1;
     }
+    if (!is_string($size) || $size !== safe_file_name($size) || !is_int_loose($alternative)) {
+        return '';
+    }
+    $alternative = (int) $alternative;
+    if ($alternative <= 0) {
+        $alternative = -1;
+    }
 
     $refs = json_decode($ref, true);
     if (!is_array($refs)) {
@@ -386,9 +393,9 @@ function api_get_resource_path(
         }
 
         $return[$ref] = get_resource_path($ref, false, $size, $generate, $extension, -1, $page, $watermarked, '', $alternative, false);
-        if ($GLOBALS["hide_real_filepath"]) {
+        if (resource_path_requires_guard((string) $extension)) {
             // Add a temporary key so the file can be accessed unauthenticated
-            $accesskey = generate_temp_download_key($GLOBALS["userref"], $ref, $size);
+            $accesskey = generate_temp_download_key($GLOBALS["userref"], $ref, $size, (int) $alternative);
             if ($accesskey !== "") {
                 $return[$ref] .= "&access_key={$accesskey}";
             }
@@ -474,16 +481,7 @@ function api_add_alternative_file($resource, $name, $description = '', $file_nam
         return false;
     }
 
-    if (
-        !is_string($file_name)
-        || ($file_name !== '' && (
-            $file_name === '.'
-            || $file_name === '..'
-            || str_contains($file_name, '/')
-            || str_contains($file_name, '\\')
-            || !is_safe_basename($file_name)
-        ))
-    ) {
+    if (!is_string($file_name) || ($file_name !== '' && !is_safe_original_filename($file_name))) {
         return false;
     }
 
@@ -516,12 +514,19 @@ function api_add_alternative_file($resource, $name, $description = '', $file_nam
     }
 
     $alternative_ref     = add_alternative_file($resource, $name, $description, $file_name, $file_extension, $file_size, $alt_type);
-    $rs_alternative_path = get_resource_path($resource, true, '', true, $file_extension, -1, 1, false, '', $alternative_ref);
+    $rs_alternative_path = get_resource_path(
+        $resource,
+        true,
+        extension: $file_extension,
+        alternative: $alternative_ref,
+        for_write: true
+    );
 
     if (!copy($file, $rs_alternative_path)) {
         return false;
     }
 
+    retire_legacy_svg($rs_alternative_path, $file_extension);
     chmod($rs_alternative_path, 0777);
     if ($deletesourcefile) {
         unlink($file);
@@ -852,7 +857,7 @@ function api_set_node($ref, $resource_type_field, $name, $parent = '', $order_by
         $ref = null;
     }
     if ($ref !== null) {
-        if (!is_positive_int_loose($ref)) {
+        if (!$can_manage_options || !is_positive_int_loose($ref)) {
             return false;
         }
         $current_node = [];
@@ -1497,8 +1502,9 @@ function api_upload_multipart(int $ref, bool $no_exif, bool $revert, bool $previ
             return ajax_response_fail(ajax_build_message($GLOBALS['lang']['error_upload_invalid_file']));
         }
 
-        $altpath = get_resource_path($ref, true, "", true, $extension, -1, 1, false, "", $alternative);
+        $altpath = get_resource_path($ref, true, '', true, $extension, alternative: $alternative, for_write: true);
         if (move_uploaded_file($processfile['tmp_name'], $altpath)) {
+            retire_legacy_svg($altpath, $extension);
             chmod($altpath, 0777);
             $file_size = filesize_unlimited($altpath);
             // Update alternative file data.
@@ -1760,6 +1766,11 @@ function api_save_user(int $ref, string $data): array
     $assert_post = assert_post_request(defined('API_AUTHMODE_NATIVE'));
     if ($assert_post !== []) {
         return $assert_post;
+    }
+
+    if (!checkPermission_manage_users()) {
+        http_response_code(403);
+        return ajax_response_fail(ajax_build_message($GLOBALS['lang']['error-permissiondenied']));
     }
 
     $save_status = save_user($ref, json_decode($data, true));

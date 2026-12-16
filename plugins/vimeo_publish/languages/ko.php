@@ -40,3 +40,5 @@ $lang["plugin-vimeo_publish-title"]='비메오 게시';
 $lang["plugin-vimeo_publish-desc"]='OAuth 2.0을 사용하여 Vimeo에 리소스 게시';
 $lang["page-title_vimeo_publish_setup"] = 'Vimeo 게시 플러그인 설정';
 $lang["page-title_vimeo_publish_vimeo_api"] = 'Vimeo에 게시하기';
+
+$lang['vimeo_publish_details_not_updated'] = '리소스가 [vimeo_url]의 Vimeo에 게시되었지만 Vimeo가 제목과 설명을 저장하지 않았습니다.';

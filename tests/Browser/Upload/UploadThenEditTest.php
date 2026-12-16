@@ -128,15 +128,14 @@ test('completes a new or resumed local TUS upload', function (string $upload): v
             const {endpoint, headers, onBeforeRequest} = tus.opts;
             window.tusUploadRequests = {creationKeys: [], resumeUrls: []};
             tus.setOptions({
-                onBeforeRequest(request, file) {
-                    const result = onBeforeRequest(request, file);
+                async onBeforeRequest(request, file) {
+                    await onBeforeRequest(request, file);
                     if (request.getMethod() === 'HEAD') {
                         window.tusUploadRequests.resumeUrls.push(request.getURL());
                     }
                     if (request.getMethod() === 'POST' && request.getURL() === endpoint) {
                         window.tusUploadRequests.creationKeys.push(request.getHeader('Upload-Key'));
                     }
-                    return result;
                 },
             });
 
@@ -150,11 +149,15 @@ test('completes a new or resumed local TUS upload', function (string $upload): v
             const uuid = '01234567-89ab-4def-a123-456789abcdef';
             const encodedName = btoa('image_1') + '.jpg';
             const metadata = {name: encodedName};
-            const creationHeaders = {
-                ...headers,
+            const creationHeaders = {...headers};
+            await onBeforeRequest({
+                getMethod: () => 'POST',
+                setHeader: (name, value) => { creationHeaders[name] = value; },
+            }, file);
+            Object.assign(creationHeaders, {
                 'Tus-Resumable': '1.0.0',
                 'Upload-Length': String(file.size),
-            };
+            });
             if (mode === 'uuid') {
                 metadata.uploadTempId = uuid;
                 metadata.name = uuid + '-' + encodedName;
@@ -479,4 +482,40 @@ test('queues uploads from the file input and from a drop onto the dashboard', fu
         JS);
     $page->assertVisible($dashboard . ' .uppy-Dashboard-Item-name:has-text("dropped-metadata.jpg")');
     expect($page->page()->locator($dashboard . ' .uppy-Dashboard-Item')->count())->toBe(2);
+});
+
+test('clears upload authorisation renewal when AJAX navigation replaces the uploader', function (): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    $page = new BrowserPage($this->loginAsAdmin());
+    $page->script(<<<'JS'
+        window.testTusTimers = [];
+        window.testClearedTimers = [];
+        const originalSetInterval = window.setInterval.bind(window);
+        const originalClearInterval = window.clearInterval.bind(window);
+        window.setInterval = (callback, delay) => {
+            const timer = originalSetInterval(callback, delay);
+            if (delay === 30 * 60 * 1000) {
+                window.testTusTimers.push(timer);
+            }
+            return timer;
+        };
+        window.clearInterval = timer => {
+            window.testClearedTimers.push(timer);
+            return originalClearInterval(timer);
+        };
+        JS);
+    $page->click(UiElementSelector::HeaderUploadButton->value)
+        ->waitForAjax()
+        ->assertPresent('#uploader');
+    expect($page->script('window.testTusTimers.length'))->toBe(1);
+
+    $search = encode_js_value($this->browserUrl('/pages/search.php?search=!recent'));
+    $page->script("CentralSpaceLoad({$search}, true)");
+    $page->waitForAjax()->assertNotPresent('#uploader');
+    expect($page->script('window.testClearedTimers.includes(window.testTusTimers[0])'))->toBeTrue();
+
+    $page->click(UiElementSelector::HeaderUploadButton->value)
+        ->waitForAjax()
+        ->assertPresent('#uploader');
+    expect($page->script('window.testTusTimers.length'))->toBe(2);
 });

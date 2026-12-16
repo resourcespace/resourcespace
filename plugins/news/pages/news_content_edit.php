@@ -68,7 +68,7 @@ render_admin_page_header($lang['news_edit'], [
     
     foreach ($error as $err)
         {
-        echo "<p>" . $err . "</p>";
+        echo "<p>" . escape($err) . "</p>";
         }
     ?>
     </span>
@@ -79,14 +79,14 @@ render_admin_page_header($lang['news_edit'], [
 
         <div class="Question">
             <label><?php echo escape($lang["date"]); ?></label>
-            <input name="date" class="stdwidth" type="text" value="<?php echo $createnews ? date("Y-m-d H:i:s") : $news[0]["date"]; ?>">
+            <input name="date" class="stdwidth" type="text" value="<?php echo escape($createnews ? date("Y-m-d H:i:s") : $news[0]["date"]); ?>">
         </div>
 
         <div class="clearerleft"> </div>
 
         <div class="Question">
             <label><?php echo escape($lang["news_headline"]);?></label>
-            <input name="title" class="stdwidth" type="text" value="<?php echo $createnews ? $lang["news_addtitle"] : $news[0]["title"]; ?>">
+            <input name="title" class="stdwidth" type="text" value="<?php echo escape($createnews ? $lang["news_addtitle"] : $news[0]["title"]); ?>">
         </div>
 
         <div class="clearerleft"> </div>

@@ -8,10 +8,117 @@ use Montala\ResourceSpace\Tests\ResourceSpaceBootTestCase;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures(['userpermissions', 'restricted_full_download', 'open_access_for_contributor', 'get_resource_data_cache', 'resource_access_cache', 'download_access_cache']);
+    $fixtures = new IntegrationFixtures([
+        'userpermissions', 'restricted_full_download', 'open_access_for_contributor',
+        'get_resource_data_cache', 'resource_access_cache', 'download_access_cache',
+        'download_alternative_membership_cache', 'querycount',
+    ]);
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
+});
+
+it('routes stored SVG resources through an attachment download', function () use (&$fixtures): void {
+    expect(is_banned_extension('svg'))->toBeFalse()
+        ->and(is_banned_extension('svgz'))->toBeFalse();
+    $resource = $fixtures->resource(1, 0, file_extension: 'svg');
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>void 0</script></svg>';
+    $original = get_resource_path($resource, true, '', true, 'svg');
+    expect($original)->toEndWith('.bin')
+        ->and(file_put_contents($original, $svg))->toBe(strlen($svg));
+    $url = get_resource_path($resource, false, '', true, 'svg');
+    expect(parse_url($url, PHP_URL_PATH))->toBe('/pages/download.php');
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'save_as' => false]);
+    $viewer = $fixtures->user('svgviewer' . generateRandomTestID(12), 3);
+    $headers = $server->signInFixtureUser($viewer);
+    $path = parse_url($url, PHP_URL_PATH) . '?' . parse_url($url, PHP_URL_QUERY);
+    $response = $server->request($path, headers: $headers);
+    expect($response['status'])->toBe(200)
+        ->and($response['headers']['content-type'])->toBe('application/octet-stream')
+        ->and($response['headers']['content-disposition'] ?? '')->toContain('attachment')
+        ->and($response['headers']['content-security-policy'] ?? '')->toBe('sandbox');
+
+    $original_hide_real_filepath = $GLOBALS['hide_real_filepath'];
+    try {
+        $GLOBALS['hide_real_filepath'] = false;
+        $api_url = api_get_resource_path((string) $resource, size: '', extension: 'svg');
+        expect($api_url)->toContain('access_key=');
+        $api_path = parse_url($api_url, PHP_URL_PATH) . '?' . parse_url($api_url, PHP_URL_QUERY);
+        $api_response = $server->request($api_path);
+        expect($api_response['status'])->toBe(200)
+            ->and($api_response['body'])->toBe($svg);
+
+        $compressed_resource = $fixtures->resource(1, 0, file_extension: 'svgz');
+        $compressed_svg = gzencode($svg);
+        expect(file_put_contents(
+            get_resource_path($compressed_resource, true, '', true, 'svgz'),
+            $compressed_svg
+        ))->toBe(strlen($compressed_svg));
+        $compressed_url = api_get_resource_path((string) $compressed_resource, size: '', extension: 'svgz');
+        expect($compressed_url)->toContain('access_key=');
+        $compressed_path = parse_url($compressed_url, PHP_URL_PATH) . '?'
+            . parse_url($compressed_url, PHP_URL_QUERY);
+        $compressed_response = $server->request($compressed_path);
+        expect($compressed_response['status'])->toBe(200)
+            ->and($compressed_response['headers']['content-disposition'])->toContain('attachment')
+            ->and($compressed_response['headers']['content-type'])->toBe('application/octet-stream')
+            ->and($compressed_response['body'])->toBe($compressed_svg);
+    } finally {
+        $GLOBALS['hide_real_filepath'] = $original_hide_real_filepath;
+    }
+});
+
+it('keeps download progress redirects inside the application and out of script source', function () use (&$fixtures): void {
+    $viewer = $fixtures->user('progressviewer' . generateRandomTestID(12));
+    $resource = $fixtures->resource(1, 0);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'save_as' => false, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($viewer);
+    $path = '/pages/download_progress.php?ref=' . $resource . '&url=';
+    $safe = $server->url . '/pages/download.php?ref=' . $resource;
+    $ordinary = $server->request($path . rawurlencode($safe), headers: $headers);
+    expect($ordinary['status'])->toBe(200)
+        ->and($ordinary['body'])->toContain('document.location = ', 'pages/download.php')
+        ->not->toContain('window.setTimeout("document.location=');
+
+    foreach ([
+        $server->url . '/\\x27);window.rsMarker=1;//',
+        $server->url . '/\\\\example.invalid/path',
+        'https://example.invalid/pages/download.php',
+    ] as $hostile) {
+        $response = $server->request($path . rawurlencode($hostile), headers: $headers);
+        expect($response['status'])->toBe(200)
+            ->and($response['body'])->toContain('document.location = "#";')
+            ->not->toContain('window.rsMarker');
+    }
+});
+
+it('reuses alternative ownership checks and invalidates them on deletion', function () use (&$fixtures): void {
+    $resource = $fixtures->resource(1, 0);
+    $other = $fixtures->resource(1, 0);
+    $alternative = add_alternative_file($resource, 'Download', '', 'download.txt', 'txt');
+    $foreign = add_alternative_file($other, 'Foreign', '', 'foreign.txt', 'txt');
+    unset($GLOBALS['download_alternative_membership_cache']);
+
+    expect(resource_download_allowed($resource, '', 1, $foreign))->toBeFalse();
+    $GLOBALS['querycount'] = 0;
+    expect(resource_download_allowed($resource, '', 1, $foreign))->toBeFalse()
+        ->and($GLOBALS['querycount'])->toBe(0);
+
+    expect(resource_download_allowed($resource, '', 1, $alternative, true))->toBeTrue();
+    $GLOBALS['querycount'] = 0;
+    expect(resource_download_allowed($resource, '', 1, $alternative, true))->toBeTrue()
+        ->and($GLOBALS['querycount'])->toBe(0);
+
+    unset($GLOBALS['download_alternative_membership_cache']);
+    expect(array_column(get_alternative_files($resource), 'ref'))->toContain($alternative);
+    expect($GLOBALS['download_alternative_membership_cache'][$resource][$alternative])->toBeTrue();
+
+    expect(delete_alternative_file($resource, $alternative))->toBeTrue();
+    expect(resource_download_allowed($resource, '', 1, $alternative, true))->toBeFalse();
 });
 
 it('enforces download size and access policy together with user grants', function () use (&$fixtures): void {
@@ -75,6 +182,139 @@ it('blocks the configured preview size for a specific resource type', function (
 
     expect(resource_download_allowed($ref, 'scr', 1, -1))->toBeFalse()
         ->and(resource_download_allowed($ref, 'thm', 1, -1))->toBeTrue();
+});
+
+it('does not resolve noncanonical download parameters to a denied original', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $resource = $fixtures->resource(1, 0, file_extension: 'txt');
+    $original = 'Restricted original ' . $id;
+    expect(file_put_contents(get_resource_path($resource, true, '', true, 'txt'), $original))
+        ->toBe(strlen($original));
+    $alternative = add_alternative_file($resource, 'Allowed alternative', '', 'alternative.txt', 'txt');
+    expect($alternative)->toBeInt()->toBeGreaterThan(0);
+    $alternative_bytes = 'Allowed alternative ' . $id;
+    expect(file_put_contents(
+        get_resource_path($resource, true, '', true, 'txt', alternative: $alternative),
+        $alternative_bytes
+    ))->toBe(strlen($alternative_bytes));
+    $preview_bytes = 'Blocked preview ' . $id;
+    expect(file_put_contents(get_resource_path($resource, true, 'pre', true, 'txt'), $preview_bytes))
+        ->toBe(strlen($preview_bytes));
+    $other_resource = $fixtures->resource(1, 0);
+    $foreign_alternative = add_alternative_file($other_resource, 'Foreign alternative', '', 'foreign.txt', 'txt');
+    expect($foreign_alternative)->toBeInt()->toBeGreaterThan(0);
+
+    $group = $fixtures->group('No original ' . $id, 's,g,f*,X1_,X1_pre');
+    $viewer = $fixtures->user('nooriginal' . $id, $group);
+    $original_user = (int) $GLOBALS['userref'];
+    $fixtures->onCleanup(static function () use ($original_user): void {
+        setup_user(get_user($original_user));
+    });
+    setup_user(get_user($viewer));
+    expect(resource_download_allowed($resource, '', 1, 0))->toBeFalse()
+        ->and(resource_download_allowed($resource, '', 1, -2))->toBeFalse()
+        ->and(resource_download_allowed($resource, '.', 1))->toBeFalse()
+        ->and(resource_download_allowed($resource, 'p.re', 1))->toBeFalse()
+        ->and(resource_download_allowed($resource, '', 1, $foreign_alternative))->toBeFalse()
+        ->and(resource_download_allowed($resource, '', 1, $alternative))->toBeTrue();
+    require_once RESOURCESPACE_BASE_PATH . '/include/api_bindings.php';
+    expect(api_get_resource_path((string) $resource, size: '.', extension: 'txt'))->toBe('')
+        ->and(api_get_resource_path((string) $resource, size: '', extension: 'txt', alternative: 0))->toBe('')
+        ->and(api_get_resource_path((string) $resource, size: '', extension: 'txt', alternative: $foreign_alternative))
+        ->toBe('');
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'session_autologout' => false,
+        'terms_download' => false, 'download_usage' => false, 'save_as' => false,
+    ]);
+    $headers = $server->signInFixtureUser($viewer);
+    $download = static function (array $params) use ($server, $headers, $resource): array {
+        return $server->request('/pages/download.php?' . http_build_query([
+            'ref' => $resource, 'ext' => 'txt',
+        ] + $params), headers: $headers);
+    };
+    foreach ([
+        ['size' => ''],
+        ['size' => '', 'alternative' => 0],
+        ['size' => '', 'alternative' => -2],
+        ['size' => '.'],
+        ['size' => 'p.re'],
+        ['size' => '', 'alternative' => $foreign_alternative],
+    ] as $params) {
+        expect($download($params)['body'])->not->toContain($original, $alternative_bytes, $preview_bytes);
+    }
+    expect($download(['size' => '', 'alternative' => $alternative])['body'])->toBe($alternative_bytes);
+});
+
+it('does not serve original audio or video through the videojs preview size', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $audio = $fixtures->resource(4, 0, file_extension: 'mp3');
+    $audio_bytes = file_get_contents(testFixture('Audio/simple_short.mp3'));
+    expect(file_put_contents(get_resource_path($audio, true, '', true, 'mp3'), $audio_bytes))
+        ->toBe(strlen($audio_bytes));
+    ps_query('UPDATE resource SET access = ? WHERE ref = ?', ['i', RESOURCE_ACCESS_RESTRICTED, 'i', $audio]);
+    $video = $fixtures->resource(3, 0, file_extension: 'mp4');
+    $video_bytes = file_get_contents(testFixture('Videos/short_5seconds.mp4'));
+    expect(file_put_contents(get_resource_path($video, true, '', true, 'mp4'), $video_bytes))
+        ->toBe(strlen($video_bytes));
+    expect(copy(testFixture('Videos/short_5seconds.mp4'), get_resource_path($video, true, 'pre', true, 'mp4')))
+        ->toBeTrue();
+
+    $restricted = $fixtures->user('restrictedmedia' . $id, $fixtures->group('Restricted media ' . $id, 's,g,f*'));
+    $no_original = $fixtures->user('nooriginalmedia' . $id, $fixtures->group('No media original ' . $id, 's,g,f*,X3_'));
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'session_autologout' => false,
+        'hide_real_filepath' => true, 'ffmpeg_preview_extension' => 'mp4',
+        'video_preview_original' => true, 'restricted_full_download' => false,
+        'terms_download' => false, 'download_usage' => false,
+    ]);
+    foreach ([
+        [$restricted, $audio, 'mp3', $audio_bytes],
+        [$no_original, $video, 'mp4', $video_bytes],
+    ] as [$user, $ref, $extension, $original_bytes]) {
+        $headers = $server->signInFixtureUser($user);
+        foreach (['', 'videojs'] as $size) {
+            $response = $server->request('/pages/download.php?' . http_build_query([
+                'ref' => $ref, 'size' => $size, 'ext' => $extension, 'noattach' => '1',
+            ]), headers: $headers);
+            expect($response['body'])->not->toBe($original_bytes)
+                ->and($response['headers']['content-disposition'] ?? '')->toBe('');
+        }
+    }
+
+    $audio_view = $server->request('/pages/view.php?ref=' . $audio, headers: $server->signInFixtureUser($restricted));
+    $document = new DOMDocument();
+    $document->loadHTML($audio_view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    expect((new DOMXPath($document))->query('//audio/source')->length)->toBe(0);
+    $video_view = $server->request('/pages/view.php?ref=' . $video, headers: $server->signInFixtureUser($no_original));
+    $document->loadHTML($video_view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $source = (new DOMXPath($document))->evaluate('string((//video/source)[1]/@src)');
+    expect($source)->not->toBe('')->toContain('pre');
+
+    $server->configure(['hide_real_filepath' => false]);
+    $direct_view = $server->request('/pages/view.php?ref=' . $video, headers: $server->signInFixtureUser($no_original));
+    $document->loadHTML($direct_view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $direct_source = (new DOMXPath($document))->evaluate('string((//video/source)[1]/@src)');
+    expect($direct_source)->not->toBe('')->toContain('pre');
+
+    $alternative = add_alternative_file($video, 'Large rendition', '', 'large.mp4', 'mp4');
+    expect($alternative)->toBeInt()->toBeGreaterThan(0);
+    expect(copy(
+        testFixture('Videos/short_5seconds.mp4'),
+        get_resource_path($video, true, '', true, 'mp4', alternative: $alternative)
+    ))->toBeTrue();
+    ps_query('UPDATE resource SET access = ? WHERE ref = ?', ['i', RESOURCE_ACCESS_RESTRICTED, 'i', $video]);
+    $server->configure(['videojs_resolution_selection' => [
+        ['label' => 'Main', 'name' => ''], ['label' => 'Large', 'name' => 'Large rendition'],
+    ]]);
+    $restricted_view = $server->request('/pages/view.php?ref=' . $video, headers: $server->signInFixtureUser($restricted));
+    $document->loadHTML($restricted_view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $sources = (new DOMXPath($document))->query('//video/source');
+    expect($sources->length)->toBe(1)
+        ->and($sources->item(0)->getAttribute('src'))->toContain('pre');
 });
 
 it('resolves the resource type and size permission independently', function (
@@ -438,9 +678,10 @@ it('uses terms and usage in the View download link according to signed overrides
     expect(parse_url($url, PHP_URL_PATH))->toBe('/pages/download_progress.php');
     $progress = $server->request($path_from($url), headers: $headers);
     expect($progress['status'])->toBe(200)
-        ->and(preg_match("~document\.location='([^']+)'~", $progress['body'], $match))->toBe(1);
-    expect(parse_url($match[1], PHP_URL_PATH))->toBe('/pages/download.php');
-    $file = $server->request($path_from($match[1]), headers: $headers);
+        ->and(preg_match('~document\.location\s*=\s*("[^"]+")~', $progress['body'], $match))->toBe(1);
+    $download_url = json_decode($match[1], true, flags: JSON_THROW_ON_ERROR);
+    expect(parse_url($download_url, PHP_URL_PATH))->toBe('/pages/download.php');
+    $file = $server->request($path_from($download_url), headers: $headers);
     expect($file['status'])->toBe(200)
         ->and($file['headers']['content-disposition'] ?? '')->toContain('attachment')
         ->and(hash('sha256', $file['body']))->toBe(hash_file('sha256', testFixture('Images/image_1.jpg')));

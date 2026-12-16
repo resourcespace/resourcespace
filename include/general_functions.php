@@ -4067,7 +4067,13 @@ function strip_tags_and_attributes($html, array $tags = array(), array $attribut
         $html = strip_tags($html);
     }
 
-    $html = html_entity_decode($html, ENT_NOQUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8');
+    // Decoding after sanitisation can turn encoded text into active markup.
+    // Preserve the existing plain-text entity result where decoding cannot add a tag.
+    if (!$is_html) {
+        $decoded_text = html_entity_decode($html, ENT_NOQUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8');
+        return strpbrk($decoded_text, '<>') === false ? $decoded_text : $html;
+    }
+
     return $html;
 }
 
@@ -4272,12 +4278,25 @@ function debug($text, $resource_log_resource_ref = null, $resource_log_code = LO
  *
  * @param string $path Directory path to remove.
  * @param array $ignore List of directories to ignore.
+ * @param string $allowed_root Additional resolved directory root for an explicit cleanup operation.
  *
  * @return boolean
  */
-function rcRmdir($path, $ignore = array())
+function rcRmdir($path, $ignore = array(), string $allowed_root = '')
 {
-    if (!is_valid_rs_path($path)) {
+    if ($allowed_root !== '') {
+        $root = realpath($allowed_root);
+        $resolved = realpath($path);
+        if (
+            $root === false
+            || $resolved === false
+            || is_link($path)
+            || !str_starts_with($resolved, rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)
+            || !is_valid_rs_path($path, [$root])
+        ) {
+            return false;
+        }
+    } elseif (!is_valid_rs_path($path)) {
         // Not a valid path to a ResourceSpace file source
         return false;
     }
@@ -4290,8 +4309,8 @@ function rcRmdir($path, $ignore = array())
             }
             $objectname = $object->getFilename();
 
-            if ($object->isDir() && $object->isWritable()) {
-                $success = rcRmdir($path . DIRECTORY_SEPARATOR . $objectname, $ignore);
+            if (!$object->isLink() && $object->isDir() && $object->isWritable()) {
+                $success = rcRmdir($path . DIRECTORY_SEPARATOR . $objectname, $ignore, $allowed_root);
             } else {
                 $success = try_unlink($path . DIRECTORY_SEPARATOR . $objectname);
             }

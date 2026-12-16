@@ -1,6 +1,8 @@
 <?php
 
 use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\decode_edit_mask;
+use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\can_save_alternative;
+use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\can_save_new;
 
 include "../../../include/boot.php";
 include "../../../include/authenticate.php";
@@ -206,8 +208,10 @@ include "../../../include/header.php";
                 <br>
                 <select id="downloadAction">
                     <option value="download"><?php echo escape($lang["openai_image_edit__download"]); ?></option>
+                    <?php if (can_save_alternative($ref)) { ?>
                     <option value="alternative"><?php echo escape($lang["openai_image_edit__alternative"]); ?></option>
-                    <?php if (checkperm("c")) { ?>
+                    <?php } ?>
+                    <?php if (can_save_new($ref, 1, get_default_archive_state())) { ?>
                         <option value="new"><?php echo escape($lang["openai_image_edit__new"]); ?></option>
                     <?php } ?>
                 </select>

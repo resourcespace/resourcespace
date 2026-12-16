@@ -40,3 +40,5 @@ $lang["plugin-vimeo_publish-title"]='Vimeo公開';
 $lang["plugin-vimeo_publish-desc"]='OAuth 2.0を使用してVimeoにリソースを公開';
 $lang["page-title_vimeo_publish_setup"] = 'Vimeo公開プラグインの設定';
 $lang["page-title_vimeo_publish_vimeo_api"] = 'Vimeoに公開';
+
+$lang['vimeo_publish_details_not_updated'] = 'リソースは[vimeo_url]のVimeoに公開されましたが、Vimeoはタイトルと説明を保存しませんでした。';

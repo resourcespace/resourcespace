@@ -196,11 +196,7 @@ function HookAdobe_linkViewDownloadbuttonreplace()
     echo $adobelink;
 
     if ($edit_access && in_array(strtolower($adb_ext), $adobe_link_document_extensions)) {
-        $extraparams["replace_resource"] =  $ref;
-        $extraparams["processupload"]    =  "true";
-        $extraparams["no_exif"]          =  "yes";
-        $extraparams[$CSRF_token_identifier] =  generateCSRFToken($usersession, "adobe_upload");
-        $uploadpath = generateURL($baseurl . "/pages/upload_batch.php", $urlparams, $extraparams);
+        $uploadpath = adobe_link_document_upload_url((int) $userref, (int) $ref, $extraparams);
         $adobesavelink = "</td><td class='DownloadButton'><a href='" . $uploadpath . "' ";
         $adobesavelink .= "data-attribute-path='" . escape($uploadpath) . "' ";
         $adobesavelink .= "onclick='AdobeLinkDocumentSave(this);return false;' ";
@@ -264,10 +260,7 @@ function HookAdobe_linkViewOrigdownloadlink()
     <?php echo $adobelink;
 
     if ($edit_access && in_array(strtolower($resource['file_extension']), $adobe_link_document_extensions)) {
-        $extraparams["replace_resource"] =  $ref;
-        $extraparams["processupload"]    =  "true";
-        $extraparams["no_exif"]          =  "yes";
-        $uploadpath = generateURL($baseurl . "/pages/upload_batch.php", $urlparams, $extraparams);
+        $uploadpath = adobe_link_document_upload_url((int) $userref, (int) $ref, $extraparams);
         $adobesavelink = "</td><td class='DownloadButton'><a href='" . $uploadpath . "'";
         $adobesavelink .= "data-attribute-path='" . escape($uploadpath) . "' ";
         $adobesavelink .= "onclick='AdobeLinkDocumentSave(this);return false;' ";

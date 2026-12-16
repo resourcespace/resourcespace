@@ -58,3 +58,5 @@ $lang["page-title_offline_archive_view_pending"] = 'Tingnan ang Mga Nakatagong A
 
 $lang['plugin-offline_archive-title'] = 'Archive Offline';
 $lang['plugin-offline_archive-desc'] = 'Pinapagana ang paglilipat ng mga na-archive na file sa isang offline na lokasyon.';
+
+$lang['offline_archive_invalid_name'] = 'Gumamit ng mga titik, numero, underscores o hyphens para sa prefix ng archive (hanggang 42 na mga karakter).';

@@ -68,6 +68,17 @@ function tms_convert_value($value, $key, array $module)
     return $value;
     }
 
+/**
+ * Allow only plain configured ODBC table and column identifiers.
+ *
+ * @param string $identifier Table or column name, optionally schema-qualified.
+ * @return bool Whether it can safely be inserted into a query.
+ */
+function tms_link_valid_identifier(string $identifier): bool
+{
+    return preg_match('/\A[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*\z/D', $identifier) === 1;
+}
+
 
 function tms_link_get_tms_data($resource, $tms_object_id = "", $resourcechecksum = "", $onlymodule="")
     {
@@ -97,6 +108,13 @@ function tms_link_get_tms_data($resource, $tms_object_id = "", $resourcechecksum
     $convertedtmsdata = array();
 
     foreach ($modules_mappings as $module) {
+        if (
+            !tms_link_valid_identifier((string) $module['module_name'])
+            || !tms_link_valid_identifier((string) $module['tms_uid_field'])
+        ) {
+            debug('tms_link: invalid configured module or UID column');
+            continue;
+        }
         if(trim($onlymodule) != "" && $onlymodule != $module['module_name'])
             {
             continue;
@@ -126,12 +144,20 @@ function tms_link_get_tms_data($resource, $tms_object_id = "", $resourcechecksum
             debug('tms_link: Invalid tms object id(s): ' . json_encode($tms_object_id) . ' for resource: ' . $resource);
             continue;
         }
-        $conditionsql = " WHERE {$module['tms_uid_field']} IN ('" . implode("','", $tms_object_id) . "')";
+        $tms_object_id = array_values(array_map('strval', $tms_object_id));
+        $conditionsql = ' WHERE ' . $module['tms_uid_field'] . ' IN ('
+            . implode(',', array_fill(0, count($tms_object_id), '?')) . ')';
 
         $tmscountsql = "SELECT Count(*) FROM {$module['module_name']} {$conditionsql};";
-        debug('tms_link: tms count query to odbc: ' . $tmscountsql);
-        $tmscountset = odbc_exec($conn, $tmscountsql);
+        $tmscountset = odbc_prepare($conn, $tmscountsql);
+        if ($tmscountset === false || !odbc_execute($tmscountset, $tms_object_id)) {
+            debug('tms_link: unable to execute count query');
+            continue;
+        }
         $tmscount_arr = odbc_fetch_array($tmscountset);
+        if (!is_array($tmscount_arr)) {
+            continue;
+        }
         $resultcount = end($tmscount_arr);
         if($resultcount == 0)
             {
@@ -143,6 +169,10 @@ function tms_link_get_tms_data($resource, $tms_object_id = "", $resourcechecksum
         $columnsql = $module['tms_uid_field'];
         foreach($module['tms_rs_mappings'] as $tms_rs_mapping)
             {
+            if (!tms_link_valid_identifier((string) $tms_rs_mapping['tms_column'])) {
+                debug('tms_link: invalid configured TMS column');
+                continue 2;
+            }
             if(trim($columnsql) != '')
                 {
                 $columnsql .= ", ";
@@ -157,8 +187,11 @@ function tms_link_get_tms_data($resource, $tms_object_id = "", $resourcechecksum
                 }  
             }
         $tmssql = "SELECT {$columnsql} FROM {$module['module_name']} {$conditionsql};";
-        debug('tms_link: tms column query to odbc: ' . $tmssql);
-        $tmsresultset = odbc_exec($conn, $tmssql);
+        $tmsresultset = odbc_prepare($conn, $tmssql);
+        if ($tmsresultset === false || !odbc_execute($tmsresultset, $tms_object_id)) {
+            debug('tms_link: unable to execute data query');
+            continue;
+        }
 
         for($r = 1; $r <= $resultcount; $r++) {
             $tmsdata = odbc_fetch_array($tmsresultset, $r);

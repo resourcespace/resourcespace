@@ -398,9 +398,9 @@ test('a visitor can download a resource from a shared featured collection catego
     // Read the attachment in the visitor's browser session since Pest does not expose the download event.
     $file = $page->script(<<<'JS'
         async () => {
-            const redirect = document.querySelector('#CentralSpace').innerHTML.match(/document\.location='([^']+)'/);
+            const redirect = document.querySelector('#CentralSpace').innerHTML.match(/document\.location\s*=\s*("[^"]+")/);
             if (!redirect) throw new Error('Download progress page did not provide a download URL');
-            const response = await fetch(redirect[1]);
+            const response = await fetch(JSON.parse(redirect[1]));
             const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
             return {
                 path: new URL(response.url).pathname,

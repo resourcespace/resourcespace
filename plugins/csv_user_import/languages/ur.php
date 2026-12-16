@@ -20,3 +20,5 @@ $lang['plugin-csv_user_import-title'] = 'CSV صارف درآمد';
 $lang['plugin-csv_user_import-desc'] = 'پہلے سے فارمیٹ شدہ CSV فائل کی بنیاد پر صارفین کے بیچ کو درآمد کرنے کی سہولت فراہم کرتا ہے';
 
 $lang['csv_user_import_repeated_identity'] = 'لائن [line] لائن [first] سے [column] کو دہرائی گئی ہے۔';
+
+$lang['csv_user_import_unsupported_column'] = 'غیر معاونت یافتہ CSV کالم "[column]"۔';

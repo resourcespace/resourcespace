@@ -55,7 +55,9 @@ if (getval("quicksave", false)) {
                     if ($search_string["tltype"] == "conf") {
                         $force = !checkTileConfig($tile, $search_string["tlstyle"]);
                     }
-                    delete_dash_tile($tile["ref"], true, $force);
+                    if (!delete_dash_tile($tile['ref'], true, $force)) {
+                        exit($lang['error-permissiondenied']);
+                    }
                     log_activity($lang['manage_all_dash'], LOG_CODE_DELETED, $tile["title"], 'dash_tile', null, $tile["ref"]);
                 }
                 reorder_default_dash();

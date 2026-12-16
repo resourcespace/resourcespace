@@ -283,6 +283,63 @@ it('paginates search previews and returns matching thumbnail URLs and totals', f
     expect($find('foo,5,'))->toBe('');
 });
 
+it('limits search-preview URLs to permitted sizes and watermarked files', function () use (&$fixtures): void {
+    $suffix = generateRandomTestID(12);
+    $resource = $fixtures->resource(1, 0, file_extension: 'jpg');
+    $title = 'previewaccess' . $suffix;
+    $errors = [];
+    expect(update_field($resource, $GLOBALS['view_title_field'], $title, $errors))->toBeTrue();
+    expect(put_resource_data($resource, ['access' => RESOURCE_ACCESS_RESTRICTED]))->toBeTrue();
+    $image = testFixture('Images/image_1.jpg');
+    foreach (['scr', 'thm'] as $size) {
+        expect(copy($image, get_resource_path($resource, true, $size, true, 'jpg')))->toBeTrue();
+    }
+    expect(copy($image, get_resource_path($resource, true, 'thm', true, 'jpg', true, 1, true)))->toBeTrue();
+
+    $previous_size = ps_value('SELECT allow_restricted AS value FROM preview_size WHERE id = ?', ['s', 'scr'], 0);
+    $previous_watermark = $GLOBALS['watermark'];
+    $previous_open = $GLOBALS['watermark_open_search'];
+    $previous_hide = $GLOBALS['hide_real_filepath'];
+    $previous_user = get_user($GLOBALS['userref']);
+    $fixtures->onCleanup(static function () use (
+        $previous_size, $previous_watermark, $previous_open, $previous_hide, $previous_user
+    ): void {
+        ps_query('UPDATE preview_size SET allow_restricted = ? WHERE id = ?', ['i', $previous_size, 's', 'scr']);
+        clear_query_cache('schema');
+        $GLOBALS['watermark'] = $previous_watermark;
+        $GLOBALS['watermark_open_search'] = $previous_open;
+        $GLOBALS['hide_real_filepath'] = $previous_hide;
+        setup_user($previous_user);
+    });
+    ps_query('UPDATE preview_size SET allow_restricted = 0 WHERE id = ?', ['s', 'scr']);
+    clear_query_cache('schema');
+    $GLOBALS['watermark'] = 'watermark.jpg';
+    $GLOBALS['watermark_open_search'] = true;
+    $group = $fixtures->group('Preview readers ' . $suffix, 's,g,f*,w');
+    $reader = $fixtures->user('previewreader' . $suffix, $group);
+    setup_user(get_user($reader));
+    $GLOBALS['get_resource_data_cache'] = [];
+    expect(get_resource_access($resource))->toBe(RESOURCE_ACCESS_RESTRICTED)
+        ->and(resource_download_allowed($resource, 'thm', 1))->toBeTrue()
+        ->and(file_exists(get_resource_path($resource, true, 'thm', false, 'jpg', true, 1, true)))->toBeTrue();
+
+    $results = search_get_previews($title, getsizes: ['scr', 'thm']);
+    $row = current(array_filter($results, static fn ($result) => is_array($result) && $result['ref'] === $resource));
+    expect($row)->toBeArray()
+        ->not->toHaveKey('url_scr')
+        ->toHaveKey('url_thm')
+        ->and($row['url_thm'])->toBe(get_resource_path($resource, false, 'thm', false, 'jpg', true, 1, true));
+    $api_results = api_search_get_previews($title, getsizes: 'scr,thm');
+    $api_row = current(array_filter($api_results, static fn ($result) => is_array($result) && $result['ref'] === $resource));
+    expect($api_row)->toBeArray()->not->toHaveKey('url_scr')
+        ->toHaveKey('url_thm');
+    $GLOBALS['hide_real_filepath'] = true;
+    $guarded = api_search_get_previews($title, getsizes: 'scr,thm');
+    $guarded_row = current(array_filter($guarded, static fn ($result) => is_array($result) && $result['ref'] === $resource));
+    expect($guarded_row)->toBeArray()->not->toHaveKey('url_scr')
+        ->and($guarded_row['url_thm'])->toContain('/pages/download.php');
+});
+
 it('links search card actions to the selected resource and honours user and collection context', function () use (
     &$fixtures,
 ): void {

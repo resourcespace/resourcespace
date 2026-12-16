@@ -14,7 +14,7 @@ $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'valid_upload_paths', 'offline_job_queue', 'upload_then_process', 'enable_thumbnail_creation_on_upload',
-        '_GET', '_POST', '_REQUEST', '_FILES', 'image_alternatives', 'get_required_fields',
+        '_GET', '_POST', '_REQUEST', '_FILES', 'image_alternatives', 'get_required_fields', 'pdf_pages',
     ]);
     $_GET = $_POST = $_REQUEST = $_FILES = [];
     $GLOBALS['image_alternatives'] = [];
@@ -631,4 +631,49 @@ test('copies metadata from the supplied resource ID and saves it on the edited r
     (new EditPage($page))->refineMetadataSaveAndNext()->waitForAjax();
     expect(get_data_by_field($target, $field))->toBe($title)
         ->and(get_data_by_field($source, $field))->toBe($title);
+});
+
+test('a restricted reader can turn document pages in both preview viewers', function () use (&$fixtures): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    if (!get_utility_path('im-convert') || !get_utility_path('ghostscript')) {
+        $this->markTestSkipped('Document previews require ImageMagick and Ghostscript.');
+    }
+    $directory = $fixtures->temporaryFilestore();
+    setTestConfiguration('$storagedir = ' . var_export($directory, true) . '; $hide_real_filepath = true; $lightbox_preview = true;');
+    $GLOBALS['pdf_pages'] = 2;
+    $id = generateRandomTestID(12);
+    $group = $fixtures->group("Document readers $id", 's,g,q,f*');
+    $name = "reader$id";
+    $password = "Reader!$id";
+    $user = $fixtures->user($name, $group);
+    expect(save_user($user, ['fullname' => 'Document reader', 'password' => $password, 'approved' => 1]))->toBeTrue();
+
+    $ref = $fixtures->resource(2, 0);
+    $source = $directory . '/document.pdf';
+    $pdf = new TCPDF();
+    foreach (['First', 'Second'] as $text) {
+        $pdf->AddPage();
+        $pdf->Write(10, $text);
+    }
+    $pdf->Output($source, 'F');
+    expect(upload_file($ref, no_exif: true, file_path: $source, deletesource: false))->toBeTrue()
+        ->and(put_resource_data($ref, ['access' => RESOURCE_ACCESS_RESTRICTED]))->toBeTrue();
+
+    expect(get_resource_path($ref, true, 'pre', false, page: 2))->toBeFile();
+    $page = $this->loginAs($name, $password, visit($this->browserUrl('/login.php')));
+    $browser = new BrowserPage($page);
+    $view = $this->browserUrl("/pages/view.php?ref=$ref");
+    $preview = $this->browserUrl("/pages/preview.php?ref=$ref");
+    $browser->openAndWaitFor($view, '#previewimagelink[data-lightbox]');
+    $page->click('#previewimage')->assertVisible('.lb-image')->assertMissing('.lb-next');
+    $browser->openAndWaitFor($preview, '#PreviewImageLarge');
+    $page->assertNotPresent('.pageNext');
+
+    expect(set_usergroup_config_option($group, 'restricted_document_page_previews', '1'))->toBeTrue();
+    $browser->openAndWaitFor($view, '#previewimagelink[data-lightbox]');
+    $page->click('#previewimage')->assertVisible('.lb-next')->click('.lb-next')
+        ->assertVisible('.lb-image[src*="page=2"]');
+    $browser->openAndWaitFor($preview, '#PreviewImageLarge');
+    $page->click('.pageNext')->assertVisible('#PreviewImageLarge[src*="page=2"]')
+        ->click('.pagePrev')->assertVisible('#PreviewImageLarge[src*="page=1"]');
 });

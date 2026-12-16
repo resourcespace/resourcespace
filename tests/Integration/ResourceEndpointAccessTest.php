@@ -62,6 +62,139 @@ it('checks location and media permissions for readers and anonymous sessions', f
         ->and($server->request($path . $pdf . '&k=' . urlencode($key), headers: $guest_headers)['status'])->toBe(403);
 });
 
+it('uses only permitted images for collection feedback lightbox links', function () use (
+    &$fixtures,
+    &$server,
+): void {
+    $id = generateRandomTestID(10);
+    $restricted = $fixtures->user(
+        'feedbackrestricted' . $id,
+        $fixtures->group('Feedback restricted ' . $id, 's,g,f*,X1_')
+    );
+    $allowed = $fixtures->user(
+        'feedbackallowed' . $id,
+        $fixtures->group('Feedback allowed ' . $id, 's,g,f*')
+    );
+    $without_images = $fixtures->user(
+        'feedbacknoimages' . $id,
+        $fixtures->group('Feedback no images ' . $id, 's,g,f*,X1_,X1_scr,X1_pre,X1_thm')
+    );
+    $collection = $fixtures->collection((int) $GLOBALS['userref'], 'Feedback ' . $id);
+    foreach ([$restricted, $allowed, $without_images] as $user) {
+        expect(add_collection($user, $collection))->toBeTrue();
+        ps_query('UPDATE user_collection SET request_feedback = 1 WHERE user = ? AND collection = ?', [
+            'i', $user, 'i', $collection,
+        ]);
+    }
+    $resource = $fixtures->resource(1, 0, file_extension: 'jpg');
+    expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+    ps_query('UPDATE resource SET has_image = 1, file_path = NULL WHERE ref = ?', ['i', $resource]);
+    unset($GLOBALS['get_resource_path_fpcache'][$resource]);
+    expect(copy(testFixture('Images/image_1.jpg'), get_resource_path($resource, true, '', true, 'jpg')))->toBeTrue()
+        ->and(copy(testFixture('Images/image_1.jpg'), get_resource_path($resource, true, 'thm', true, 'jpg')))
+        ->toBeTrue();
+    $server->configure([
+        'baseurl' => $server->url,
+        'feedback_resource_select' => true,
+        'hide_real_filepath' => false,
+    ]);
+    $path = '/pages/collection_feedback.php?collection=' . $collection;
+    $lightbox = static function (int $user) use ($server, $path): string {
+        $response = $server->request($path, headers: $server->signInFixtureUser($user));
+        expect($response['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        return (string) (new DOMXPath($document))->evaluate('string(//a[contains(@class,"lightbox-feedback")]/@href)');
+    };
+    $restricted_url = $lightbox($restricted);
+    $allowed_url = $lightbox($allowed);
+    parse_str((string) parse_url($restricted_url, PHP_URL_QUERY), $restricted_args);
+    parse_str((string) parse_url($allowed_url, PHP_URL_QUERY), $allowed_args);
+    expect($restricted_url)->not->toBeEmpty()
+        ->and(parse_url($restricted_url, PHP_URL_PATH))->toBe('/pages/download.php')
+        ->and($restricted_args)->toMatchArray(['ref' => (string) $resource, 'size' => 'thm'])
+        ->and(parse_url($allowed_url, PHP_URL_PATH))->toBe('/pages/download.php')
+        ->and($allowed_args)->toMatchArray(['ref' => (string) $resource, 'size' => ''])
+        ->and($lightbox($without_images))->toBe('');
+});
+
+it('limits metadata downloads to visible resources and valid shares', function () use (&$fixtures, &$server): void {
+    $id = generateRandomTestID(12);
+    $group = $fixtures->group('Metadata reader ' . $id, 's,g,f*');
+    $reader = $fixtures->user('metadata_reader_' . $id, $group);
+    $guest_name = 'metadata_guest_' . $id;
+    $fixtures->user($guest_name, $group);
+    $server->configure([
+        'baseurl' => $server->url,
+        'anonymous_login' => $guest_name,
+        'metadata_download' => true,
+    ]);
+    $private = $fixtures->resource(1, 0);
+    $public = $fixtures->resource(1, 0);
+    $private_title = 'Private metadata ' . $id;
+    $public_title = 'Public metadata ' . $id;
+    $errors = [];
+    expect(update_field($private, (int) $GLOBALS['view_title_field'], $private_title, $errors))->toBeTrue();
+    expect(update_field($public, (int) $GLOBALS['view_title_field'], $public_title, $errors))->toBeTrue();
+    ps_query('UPDATE resource SET access = ? WHERE ref = ?', ['i', RESOURCE_ACCESS_CONFIDENTIAL, 'i', $private]);
+
+    $download = static fn (int $ref, string $file_type = 'text'): string =>
+        '/pages/metadata_download.php?' . http_build_query([
+            'ref' => $ref,
+            'download' => '1',
+            'fileType_option' => $file_type,
+        ]);
+    foreach ([$server->signInFixtureUser($reader), $server->sessionHeaders('')] as $headers) {
+        foreach (['text', 'pdf'] as $file_type) {
+            $denied = $server->request($download($private, $file_type), headers: $headers);
+            expect($denied['status'])->toBe(403)->and($denied['body'])->not->toContain($private_title);
+        }
+        $allowed = $server->request($download($public), headers: $headers);
+        expect($allowed['status'])->toBe(200)->and($allowed['body'])->toContain($public_title);
+        expect($server->request($download(999999999), headers: $headers)['status'])->toBe(404);
+    }
+
+    $key = generate_resource_access_key($private, (int) $GLOBALS['userref'], RESOURCE_ACCESS_FULL, '', '');
+    expect($key)->toBeString()->not->toBeEmpty();
+    $fixtures->onCleanup(static fn () => delete_resource_access_key($private, $key));
+    $shared = $server->request($download($private) . '&k=' . urlencode($key), headers: $server->sessionHeaders(''));
+    expect($shared['status'])->toBe(200)->and($shared['body'])->toContain($private_title);
+});
+
+it('renders metadata PDF field values as text without loading local images', function () use (
+    &$fixtures,
+    &$server
+): void {
+    $field = $fixtures->field('PDF local image probe ' . generateRandomTestID(8));
+    $resource = $fixtures->resource(1, 0);
+    $image_path = tempnam(sys_get_temp_dir(), 'rs-pdf-image-');
+    $fixtures->onCleanup(static fn () => try_unlink($image_path));
+    $image = imagecreatetruecolor(8, 8);
+    imagepng($image, $image_path);
+    imagedestroy($image);
+    $value = '<img src="' . $image_path . '"> PDF marker';
+    $errors = [];
+    expect(update_field($resource, $field, $value, $errors))->toBeTrue();
+
+    $server->configure(['baseurl' => $server->url, 'metadata_download' => true]);
+    $headers = $server->signInFixtureUser($fixtures->user('pdfprobe' . generateRandomTestID(8), 3));
+    $pdf = $server->request(
+        '/pages/metadata_download.php?' . http_build_query([
+            'ref' => $resource, 'download' => '1', 'fileType_option' => 'pdf',
+        ]),
+        headers: $headers
+    );
+    expect($pdf['status'])->toBe(200)->and($pdf['body'])->toStartWith('%PDF-');
+    $images = new Symfony\Component\Process\Process(['pdfimages', '-list', '-']);
+    $images->setInput($pdf['body']);
+    $images->mustRun();
+    expect($images->getOutput())->not->toMatch('/\s8\s+8\s/');
+    $text = new Symfony\Component\Process\Process(['pdftotext', '-', '-']);
+    $text->setInput($pdf['body']);
+    $text->mustRun();
+    expect($text->getOutput())->toContain('PDF marker');
+});
+
 it('polls only the current user’s existing progress files without creating any', function () use (
     &$fixtures,
     &$server,
@@ -116,6 +249,88 @@ it('validates PNG masks before generation and applies editor permissions first',
         $mask = decode_edit_mask($prefix . base64_encode(ob_get_clean()));
         expect($mask instanceof GdImage)->toBe(max($width, $height) <= 1024);
     }
+});
+
+it('limits image edit save endpoints to authorised plugin users and target types', function () use (
+    &$fixtures,
+    &$server,
+): void {
+    $id = generateRandomTestID(12);
+    $source = $fixtures->resource(1, 0);
+    $data = 'data:image/jpeg;base64,' . base64_encode(file_get_contents(testFixture('Images/image_1.jpg')));
+    $alternative_path = '/plugins/openai_image_edit/pages/save_alternative.php?ref=' . $source;
+    $new_path = '/plugins/openai_image_edit/pages/save_new.php?ref=' . $source;
+    $server->configure(['baseurl' => $server->url]);
+    $admin = $fixtures->user('imageadmin' . $id, 3);
+    $admin_headers = $server->signInFixtureUser($admin);
+    $admin_session = (string) ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $admin], '');
+    $payload = [
+        'imageData' => $data, 'imageType' => 'image/jpeg',
+        $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($admin_session, 'openai_image_edit'),
+    ];
+    $alt_count = static fn (): int => (int) ps_value(
+        'SELECT COUNT(*) AS value FROM resource_alt_files WHERE resource = ?', ['i', $source], 0
+    );
+    $before = $alt_count();
+    expect($server->request($alternative_path, $payload, $admin_headers)['status'])->not->toBe(200)
+        ->and($alt_count())->toBe($before);
+
+    $fixtures->plugin('openai_gpt');
+    $fixtures->plugin('openai_image_edit');
+    $denied_group = $fixtures->group('Image alternative denied ' . $id, 's,g,f*,e0,c,A');
+    $denied = $fixtures->user('imagenoalt' . $id, $denied_group);
+    $denied_headers = $server->signInFixtureUser($denied);
+    $denied_payload = [
+        'imageData' => $data, 'imageType' => 'image/jpeg',
+        $GLOBALS['CSRF_token_identifier'] => generateCSRFToken(
+            (string) ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $denied], ''),
+            'openai_image_edit'
+        ),
+    ];
+    expect($server->request($alternative_path, $denied_payload, $denied_headers)['status'])->toBe(403)
+        ->and($alt_count())->toBe($before);
+
+    $type_group = $fixtures->group('Image type denied ' . $id, 's,g,f*,e0,c,XU1');
+    $type_denied = $fixtures->user('imagenotype' . $id, $type_group);
+    $type_headers = $server->signInFixtureUser($type_denied);
+    $type_payload = [
+        'imageData' => $data, 'imageType' => 'image/jpeg',
+        $GLOBALS['CSRF_token_identifier'] => generateCSRFToken(
+            (string) ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $type_denied], ''),
+            'openai_image_edit'
+        ),
+    ];
+    $type_before = (int) ps_value('SELECT COUNT(*) AS value FROM resource WHERE created_by = ?', ['i', $type_denied], 0);
+    expect($server->request($new_path, $type_payload, $type_headers)['status'])->toBe(403)
+        ->and((int) ps_value(
+            'SELECT COUNT(*) AS value FROM resource WHERE created_by = ?', ['i', $type_denied], 0
+        ))->toBe($type_before);
+
+    $tiny_image = imagecreatetruecolor(1, 1);
+    ob_start();
+    imagepng($tiny_image);
+    $tiny_data = 'data:image/png;base64,' . base64_encode(ob_get_clean());
+    imagedestroy($tiny_image);
+    expect($server->request(
+        $new_path . '&' . http_build_query(['imageData' => $tiny_data, 'imageType' => 'image/png']),
+        headers: $admin_headers
+    )['status'])->toBe(405);
+    expect($server->request($alternative_path, [
+        'imageData' => $data, 'imageType' => 'image/jpeg',
+    ], $admin_headers)['status'])->toBe(400);
+
+    $server->configure(['baseurl' => $server->url, 'fstemplate_alt_threshold' => $source + 1]);
+    expect($server->request($alternative_path, $payload, $admin_headers)['status'])->toBe(403)
+        ->and($alt_count())->toBe($before);
+
+    $server->configure(['baseurl' => $server->url, 'fstemplate_alt_threshold' => 0]);
+    $saved_alternative = $server->request($alternative_path, $payload, $admin_headers);
+    expect($saved_alternative['status'])->toBe(200)
+        ->and($alt_count())->toBe($before + 1);
+    $saved_new = $server->request($new_path, $payload, $admin_headers);
+    $new_ref = (int) (json_decode($saved_new['body'], true)['data']['resource'] ?? 0);
+    expect($saved_new['status'])->toBe(200)->and($new_ref)->toBeGreaterThan(0);
+    $fixtures->trackResource($new_ref);
 });
 
 it('reassigns resources only through a valid workflow deletion form with a real destination', function () use (
@@ -224,11 +439,20 @@ it('requires POST for edits and limits form resets to the uploader’s own templ
     $template = $fixtures->trackResource(-$editor);
     $path = '/pages/edit.php?uploader=batch&resource_type=1&ref=' . $template;
     $page = $server->request($path, headers: $headers);
+    expect($page['status'])->toBe(200)
+        ->and(ps_value('SELECT ref AS value FROM resource WHERE ref = ?', ['i', $template], 0))->toBe($template);
     $form = LocalTestServer::hiddenFields($page['body'], '//form[@id="mainform"]');
     $token = $GLOBALS['CSRF_token_identifier'];
     $other_page = $server->request('/pages/edit.php?ref=' . $ref, headers: $other_headers);
     $other_form = LocalTestServer::hiddenFields($other_page['body'], '//form[@id="mainform"]');
-    expect(update_field($template, $field, 'Keep template', $errors))->toBeTrue();
+    $previous_user = get_user($GLOBALS['userref']);
+    setup_user(get_user($editor));
+    try {
+        expect(update_field($template, $field, 'Keep template', $errors))->toBeTrue();
+    } finally {
+        setup_user($previous_user);
+    }
+    expect(get_data_by_field($template, $field))->toBe('Keep template');
     $reset = ['resetform' => 'true'];
     expect($server->request($path . '&resetform=true', headers: $headers)['status'])->toBe(405)
         ->and($server->request($path, $reset + [$token => 'invalid'], $headers)['status'])->toBe(400)

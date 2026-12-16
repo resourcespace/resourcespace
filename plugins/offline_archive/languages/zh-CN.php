@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = '恢复档案';
 $lang["page-title_offline_archive_setup"] = '设置 插件';
 $lang["page-title_offline_archive_view_archives"] = '查看资源档案';
 $lang["page-title_offline_archive_view_pending"] = '查看待处理档案';
+
+$lang['offline_archive_invalid_name'] = '归档前缀请使用字母、数字、下划线或连字符（最多42个字符）。';

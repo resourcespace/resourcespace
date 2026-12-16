@@ -43,11 +43,6 @@ $archive = getval("archive", 0, true);
 $video_status = getval("video_status", 'unlisted');
 $video_category = getval("video_category", ""); // This is the uploading video category. There are only certain categories that are accepted.
 
-$youtube_url = "";
-
-if ($youtube_publish_url_field > 0) {
-    $youtube_url = get_data_by_field($ref, $youtube_publish_url_field);
-}
 $youtube_error = false;
 
 $default_sort_direction = "DESC";
@@ -94,6 +89,21 @@ if ($go != "") {
     }
 }
 
+// Navigation can change the resource. Check the final target before reading its
+// metadata or passing its original to the publisher.
+if (
+    !is_positive_int_loose($ref)
+    || !resource_original_processing_allowed((int) $ref)
+    || !in_array(get_resource_data($ref)['resource_type'], $youtube_publish_restypes)
+) {
+    http_response_code(403);
+    exit;
+}
+$ref = (int) $ref;
+$youtube_url = $youtube_publish_url_field > 0
+    ? get_data_by_field($ref, $youtube_publish_url_field)
+    : '';
+
 global $client,$youtube;
 list ($youtube_object, $youtubemessage) = youtube_publish_initialize();
 
@@ -117,7 +127,7 @@ if ($youtube_object && isset($_POST['video_title']) && isset($_POST['video_descr
     $filename = get_data_by_field($ref, $filename_field);
     //Set values so that upload can be retried if for example the access token has expired and needed to be refreshed
 
-    list ($uploadsuccess, $youtube_new_url) = upload_video();
+    list ($uploadsuccess, $youtube_new_url) = upload_video($ref);
     if (!$uploadsuccess) {
             $youtube_error = $lang["youtube_publish_failedupload_error"] . ": " . $youtube_new_url;
     } else {
@@ -164,14 +174,14 @@ return false ;
 
 
     <div class="backtoresults">
-        <a class="prevLink" href="<?php echo $baseurl_short?>plugins/youtube_publish/pages/youtube_upload.php?ref=<?php echo escape($ref); ?>&search=<?php echo urlencode($search)?>&offset=<?php echo (int) $offset; ?>&order_by=<?php echo escape($order_by); ?>&sort=<?php echo escape($sort); ?>&archive=<?php echo (int) $archive; ?>&go=previous&<?php echo hook("nextpreviousextraurl") ?>" onClick="return CentralSpaceLoad(this);"><?php echo LINK_CARET_BACK ?><?php echo escape($lang["previousresult"]); ?></a>
+        <a class="prevLink" href="<?php echo $baseurl_short?>plugins/youtube_publish/pages/youtube_upload.php?resource=<?php echo (int) $ref; ?>&search=<?php echo urlencode($search)?>&offset=<?php echo (int) $offset; ?>&order_by=<?php echo escape($order_by); ?>&sort=<?php echo escape($sort); ?>&archive=<?php echo (int) $archive; ?>&go=previous&<?php echo hook("nextpreviousextraurl") ?>" onClick="return CentralSpaceLoad(this);"><?php echo LINK_CARET_BACK ?><?php echo escape($lang["previousresult"]); ?></a>
         <?php
         hook("viewallresults");
         ?>
         |
         <a href="<?php echo $baseurl_short?>pages/search.php?search=<?php echo urlencode($search)?>&offset=<?php echo (int) $offset; ?>&order_by=<?php echo escape($order_by); ?>&sort=<?php echo escape($sort); ?>&archive=<?php echo (int) $archive; ?>" onClick="return CentralSpaceLoad(this);"><?php echo escape($lang["viewallresults"]); ?></a>
         |
-        <a class="nextLink" href="<?php echo $baseurl_short?>plugins/youtube_publish/pages/youtube_upload.php?ref=<?php echo escape($ref); ?>&search=<?php echo urlencode($search)?>&offset=<?php echo (int) $offset; ?>&order_by=<?php echo escape($order_by); ?>&sort=<?php echo escape($sort); ?>&archive=<?php echo (int) $archive; ?>&go=next&<?php echo hook("nextpreviousextraurl") ?>" onClick="return CentralSpaceLoad(this);"><?php echo escape($lang["nextresult"]) . "&nbsp;" . LINK_CARET ?></a>
+        <a class="nextLink" href="<?php echo $baseurl_short?>plugins/youtube_publish/pages/youtube_upload.php?resource=<?php echo (int) $ref; ?>&search=<?php echo urlencode($search)?>&offset=<?php echo (int) $offset; ?>&order_by=<?php echo escape($order_by); ?>&sort=<?php echo escape($sort); ?>&archive=<?php echo (int) $archive; ?>&go=next&<?php echo hook("nextpreviousextraurl") ?>" onClick="return CentralSpaceLoad(this);"><?php echo escape($lang["nextresult"]) . "&nbsp;" . LINK_CARET ?></a>
     </div>
 </div>
 <div class="BasicsBox" >

@@ -68,6 +68,8 @@ if (!isset($joberror)) {
         $datarows = ps_query("SELECT * FROM " . $exporttable . " " . $exportcondition, array());
 
         if (count($datarows) > 0) {
+            // Generated columns are calculated by the destination database and cannot be inserted.
+            $datarows = db_rows_without_generated_columns($exporttable, $datarows);
             // Call function to scramble the data based on per table configuration
             array_walk($datarows, 'alter_data', (isset($exportoptions["scramble"]) && $obfuscate) ? $exportoptions["scramble"] : array());
 

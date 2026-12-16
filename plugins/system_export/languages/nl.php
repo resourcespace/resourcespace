@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'Systeemexport';
+$lang['system_export_intro'] = 'Exporteer de filestore als een TAR-archief en de database als een aparte SQL-dump.';
+$lang['system_export_filestore'] = 'Filestore';
+$lang['system_export_database'] = 'Database';
+$lang['system_export_download_all'] = 'Download de gehele filestore';
+$lang['system_export_download_sql'] = 'Download SQL-dump';
+$lang['system_export_folder_downloads'] = 'Download per hoofdmappen';
+$lang['system_export_root_files'] = 'Bestanden en koppelingen in de hoofdmap van de filestore';
+$lang['system_export_estimate_sizes'] = 'Schat filestore-groottes';
+$lang['system_export_estimate_starting'] = 'Filestore-groottes worden geschat. Het scannen van de filestore kan even duren.';
+$lang['system_export_estimate_progress'] = 'Bezig met scannen van [folder]. Tot nu toe [count] bestanden geteld ([size]).';
+$lang['system_export_size_note'] = 'Groottes zijn de totale inhoud van bestanden vóór TAR-overhead. Het berekenen hiervan scant de filestore.';
+$lang['system_export_retry_note'] = 'Als een download wordt onderbroken, probeer dan het betreffende archief opnieuw. Pak alle maparchieven en het root-bestandsarchief uit in dezelfde map.';
+$lang['system_export_filestore_note'] = 'De bovenste tmp-map is uitgesloten. Symbolische koppelingen worden als koppelingen gearchiveerd.';
+$lang['system_export_snapshot_note'] = 'De filestore- en database-downloads zijn gescheiden. Pauzeer schrijfbewerkingen en achtergrondtaken voor een consistente back-up.';
+$lang['system_export_tar_unavailable'] = 'Filestore-export vereist PHP-procesuitvoering, GNU tar of bsdtar, en een leesbare filestore.';
+$lang['system_export_sql_unavailable'] = 'Databasecontrole mislukt. Controleer PHP-procesuitvoering, de geconfigureerde MySQL-hulpprogrammabibliotheek en de databaseverbinding en dumprechten.';
+$lang['system_export_failed'] = 'De systeemexport is mislukt. Controleer het activiteitenlogboek en de exporthulpprogramma\'s en rechten van de server.';
+$lang['system_export_incomplete'] = 'Systeemexport mislukt na het starten van [filename]. Verwijder deze download en probeer de export opnieuw. Controleer het activiteitenlogboek voor details.';
+$lang['system_export_failure_notice'] = 'Als een export mislukt nadat de download is gestart, stuurt ResourceSpace een bericht met de naam van het onvolledige bestand.';
+$lang['system_export_started'] = 'Systeemexport gestart';
+$lang['plugin-system_export-title'] = 'Systeemexport';
+$lang['plugin-system_export-desc'] = 'Streamt de filestore als TAR en de database als SQL zonder bestanden tussen te slaan.';

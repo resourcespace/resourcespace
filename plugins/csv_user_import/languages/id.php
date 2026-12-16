@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = 'Menyediakan kemampuan untuk mengimpor se
 $lang["page-title_csv_user_import_csv_user_import"] = 'Impor Pengguna CSV';
 
 $lang['csv_user_import_repeated_identity'] = 'Baris [line] mengulangi [column] dari baris [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Kolom CSV "[column]" tidak didukung.';

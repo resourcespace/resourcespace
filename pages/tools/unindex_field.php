@@ -7,7 +7,6 @@
 #
 
 include "../../include/boot.php";
-include "../../include/image_processing.php";
 
 set_time_limit(0);
 

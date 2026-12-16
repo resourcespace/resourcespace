@@ -111,7 +111,7 @@ if (!checkperm("b")) {
                     <?php
                     $field = get_fields(array($view_title_field));
                     if (!empty($field[0]["title"])) {
-                        echo lang_or_i18n_get_translated($field[0]["title"], "fieldtitle-");
+                        echo escape(lang_or_i18n_get_translated($field[0]["title"], "fieldtitle-"));
                     }
                     ?>
                 </th>
@@ -151,7 +151,7 @@ if (!checkperm("b")) {
                     <td>
                         <?php if ($entry['resource'] != 0) { ?>
                             <a onClick="return CentralSpaceLoad(this,true);" href='<?php echo $baseurl_short?>pages/view.php?ref=<?php echo urlencode($entry["resource"]) ?>'>
-                                <?php echo i18n_get_translated($entry["title"])?>
+                                <?php echo escape(i18n_get_translated($entry["title"])); ?>
                             </a>
                         <?php } ?>
                     </td>

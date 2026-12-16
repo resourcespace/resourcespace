@@ -21,6 +21,197 @@ afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
+it('encodes collection search fragments in the action refresh script', function () use (&$fixtures): void {
+    $viewer = $fixtures->user('collectionscript' . generateRandomTestID(12));
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($viewer);
+    $fragment = "1';window.rsMarker=1;//";
+    $query = http_build_query([
+        'search' => '!collection' . $fragment,
+        'last_collection' => $fragment,
+    ]);
+
+    $response = $server->request('/pages/collections.php?' . $query, headers: $headers);
+    expect($response['status'])->toBe(200)
+        ->and($response['body'])->not->toContain('window.rsMarker=1');
+
+    $ordinary = $server->request(
+        '/pages/collections.php?search=%21collection1&last_collection=1',
+        headers: $headers
+    );
+    expect($ordinary['status'])->toBe(200)
+        ->and($ordinary['body'])->toContain('update_search_actions.php?', 'collection=1');
+});
+
+it('copies only readable collections and visible resources on an authorised POST', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $owner = $fixtures->user('privateowner' . $id);
+    $copier = $fixtures->user('collectioncopier' . $id);
+    $private_source = $fixtures->collection($owner, 'Private source ' . $id);
+    $readable_source = $fixtures->collection($copier, 'Readable source ' . $id);
+    $destination = $fixtures->collection($copier, 'Destination ' . $id);
+    $visible = $fixtures->resource(1, 0);
+    $hidden = $fixtures->resource(1, 0);
+    expect(put_resource_data($hidden, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue()
+        ->and(add_resource_to_collection($visible, $private_source))->toBeTrue()
+        ->and(add_resource_to_collection($visible, $readable_source))->toBeTrue()
+        ->and(add_resource_to_collection($hidden, $readable_source))->toBeTrue();
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($copier);
+    $path = '/pages/collection_edit.php?ref=' . $destination;
+    $form = $server->request($path, headers: $headers);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="collectionform"]');
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+
+    $server->request($path . '&copy=' . $private_source, headers: $headers);
+    expect(get_collection_resources($destination))->toBe([]);
+    $server->request($path, $fields + ['copy' => $private_source], $headers);
+    expect(get_collection_resources($destination))->toBe([]);
+    $server->request($path, $fields + ['copy' => $readable_source], $headers);
+    expect(get_collection_resources($destination))->toBe([$visible]);
+});
+
+it('does not let a collection editor purge a collection they cannot delete', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $group = $fixtures->group('Collection editors ' . $id, 's,g,f*,e0');
+    $owner = $fixtures->user('purgeowner' . $id, $group);
+    $editor = $fixtures->user('purgeeditor' . $id, $group);
+    $collection = $fixtures->collection($owner, 'Editable public collection ' . $id);
+    save_collection($collection, ['public' => 1, 'allow_changes' => 1]);
+    expect(get_collection($collection))->toMatchArray(['public' => 1, 'allow_changes' => 1]);
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url,
+        'session_autologout' => false,
+        'collection_purge' => false,
+        'CSRF_enabled' => true,
+    ]);
+    $headers = $server->signInFixtureUser($editor);
+    $page = $server->request('/pages/collection_manage.php', headers: $headers);
+    $fields = LocalTestServer::hiddenFields($page['body'], '//form[@id="collectionform"]');
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+
+    $server->request('/pages/collection_manage.php', $fields + ['purge' => $collection], $headers);
+    expect(get_collection($collection))->not->toBeFalse();
+
+    $server->configure(['collection_purge' => true]);
+    $server->request('/pages/collection_manage.php', $fields + ['purge' => $collection], $headers);
+    expect(get_collection($collection))->not->toBeFalse();
+
+    $owner_headers = $server->signInFixtureUser($owner);
+    $owner_page = $server->request('/pages/collection_manage.php', headers: $owner_headers);
+    $owner_fields = LocalTestServer::hiddenFields($owner_page['body'], '//form[@id="collectionform"]');
+    $server->request('/pages/collection_manage.php', $owner_fields + ['purge' => $collection], $owner_headers);
+    expect(get_collection($collection))->toBeFalse();
+});
+
+it('renders a collection resource title as text in the promoted image selector', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $manager_group = $fixtures->group('Collection managers ' . $id, 's,g,f*,h');
+    $manager = $fixtures->user('collectionmanager' . $id, $manager_group);
+    $collection = $fixtures->collection((int) $GLOBALS['userref'], 'Promoted collection ' . $id);
+    $resource = $fixtures->resource(1, 0);
+    $title = 'Title </option></select><span id="rs-option-breakout">marker</span>';
+    expect(update_field($resource, (int) $GLOBALS['view_title_field'], $title))->toBeTrue()
+        ->and(add_resource_to_collection($resource, $collection))->toBeTrue();
+    save_collection($collection, ['public' => 1, 'home_page_publish' => 1]);
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url,
+        'session_autologout' => false,
+        'home_dash' => false,
+    ]);
+    $headers = $server->signInFixtureUser($manager);
+    $response = $server->request('/pages/collection_edit.php?ref=' . $collection, headers: $headers);
+    expect($response['status'])->toBe(200);
+    $document = new DOMDocument();
+    $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    expect($xpath->query('//select[@id="home_page_image"]/option[@value="' . $resource . '"]'))->toHaveCount(1)
+        ->and($xpath->query('//*[@id="rs-option-breakout"]'))->toHaveCount(0)
+        ->and($xpath->evaluate('string(//select[@id="home_page_image"]/option[@value="' . $resource . '"])'))
+        ->toContain($title);
+});
+
+it('renders promoted collection text and fallback name as text on the legacy home page', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $viewer = $fixtures->user('homeviewer' . $id);
+    $collection = $fixtures->collection((int) $GLOBALS['userref'], 'Home collection ' . $id);
+    $marker = '<span id="rs-home-breakout">marker</span>';
+    save_collection($collection, [
+        'public' => 1,
+        'home_page_publish' => 1,
+        'home_page_text' => 'Description ' . $marker,
+    ]);
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url,
+        'session_autologout' => false,
+        'home_dash' => false,
+    ]);
+    $headers = $server->signInFixtureUser($viewer);
+    $xpath = static function (array $response): DOMXPath {
+        expect($response['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        return new DOMXPath($document);
+    };
+
+    $description = $xpath($server->request('/pages/home.php', headers: $headers));
+    expect($description->query('//*[@id="rs-home-breakout"]'))->toHaveCount(0)
+        ->and($description->evaluate('string(//div[@id="HomePanelPromoted' . $collection . '"]//p)'))
+        ->toContain($marker);
+
+    save_collection($collection, ['name' => 'Fallback ' . $marker, 'home_page_text' => '']);
+    $fallback = $xpath($server->request('/pages/home.php', headers: $headers));
+    expect($fallback->query('//*[@id="rs-home-breakout"]'))->toHaveCount(0)
+        ->and($fallback->evaluate('string(//div[@id="HomePanelPromoted' . $collection . '"]//h2)'))
+        ->toContain($marker);
+});
+
+it('renders a contributor title as text in the collection owner log', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $group = $fixtures->group('Log contributors ' . $id, 's,g,e0');
+    $contributor = $fixtures->user('logcontributor' . $id, $group);
+    $owner = $fixtures->user('logowner' . $id, 3);
+    $outsider = $fixtures->user('logoutsider' . $id, $group);
+    $collection = $fixtures->collection($owner, 'Private log ' . $id);
+    $resource = $fixtures->resource(1, 0, $contributor);
+    $title = 'Title </a><svg id="rs-log-breakout" onload="globalThis.rsLogProbe=true">';
+    expect(update_field($resource, (int) $GLOBALS['view_title_field'], $title))->toBeTrue()
+        ->and(add_resource_to_collection($resource, $collection))->toBeTrue();
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $owner_headers = $server->signInFixtureUser($owner);
+    $path = '/pages/collection_log.php?ref=' . $collection;
+    $response = $server->request($path, headers: $owner_headers);
+    expect($response['status'])->toBe(200);
+    $document = new DOMDocument();
+    $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $title_link = '//table[contains(@class,"ListviewStyle")]//tr['
+        . 'td[4]/a[contains(@href,"ref=' . $resource . '")]]/td[5]/a';
+    expect($xpath->query('//*[@id="rs-log-breakout"]'))->toHaveCount(0)
+        ->and(trim($xpath->evaluate('string(' . $title_link . ')')))->toBe($title);
+
+    $outsider_headers = $server->signInFixtureUser($outsider);
+    $denied = $server->request($path, headers: $outsider_headers);
+    expect($denied['body'])->not->toContain($title);
+});
+
 it('renders the collection log and offers sharing for an empty collection only when configured', function () use (
     &$fixtures,
 ): void {
@@ -637,6 +828,101 @@ it('requires a token-bearing POST to empty a collection and revoke its links', f
     expect($server->request($path, $params, $headers)['status'])->toBe(200)
         ->and(get_collection_resources($collection))->toBeEmpty()
         ->and($links())->toBeEmpty();
+});
+
+it('only clears collections the caller can edit through Collection Manager', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $owner = $fixtures->user('clearowner' . $id);
+    $actor = $fixtures->user('clearactor' . $id);
+    $private = $fixtures->collection($owner, 'Private collection ' . $id);
+    $readonly = $fixtures->collection($owner, 'Read only collection ' . $id);
+    $own = $fixtures->collection($actor, 'Own collection ' . $id);
+    $resources = [$fixtures->resource(1, 0), $fixtures->resource(1, 0), $fixtures->resource(1, 0)];
+    foreach ([$private, $readonly, $own] as $index => $collection) {
+        expect(add_resource_to_collection($resources[$index], $collection))->toBeTrue();
+    }
+    add_collection($actor, $readonly);
+    $key = generate_collection_access_key($private, 0, '', RESOURCE_ACCESS_FULL);
+    $share_exists = static fn (): bool => (int) ps_value(
+        'SELECT COUNT(*) AS value FROM external_access_keys WHERE access_key = ?',
+        ['s', $key],
+        0
+    ) > 0;
+    expect($share_exists())->toBeTrue();
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'CSRF_enabled' => true]);
+    $headers = $server->signInFixtureUser($actor);
+    $page = $server->request('/pages/collection_manage.php', headers: $headers);
+    $fields = LocalTestServer::hiddenFields($page['body'], '//form[@id="collectionform"]');
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+
+    foreach ([$private, $readonly] as $collection) {
+        $response = $server->request(
+            '/pages/collection_manage.php',
+            $fields + ['removeall' => $collection],
+            $headers
+        );
+        expect($response['status'])->toBe(403)
+            ->and(get_collection_resources($collection))->toBe([$resources[$collection === $private ? 0 : 1]]);
+    }
+    expect($share_exists())->toBeTrue();
+
+    $response = $server->request('/pages/collection_manage.php', $fields + ['removeall' => $own], $headers);
+    expect($response['status'])->toBe(200)
+        ->and(get_collection_resources($own))->toBeEmpty();
+});
+
+it('only attaches public or already shared collections through direct requests', function () use (&$fixtures): void {
+    $id = generateRandomTestID(12);
+    $owner = $fixtures->user('attachowner' . $id);
+    $actor_name = 'attachactor' . $id;
+    $actor = $fixtures->user($actor_name);
+    $private = $fixtures->collection($owner, 'Unshared collection ' . $id);
+    $public = $fixtures->collection($owner, 'Public collection ' . $id);
+    $shared = $fixtures->collection($owner, 'Shared collection ' . $id);
+    save_collection($public, ['public' => 1]);
+    save_collection($shared, ['users' => $actor_name]);
+    $external_key = generate_collection_access_key($private, 0, '', RESOURCE_ACCESS_FULL);
+    $is_attached = static fn (int $collection): bool => (int) ps_value(
+        'SELECT COUNT(*) AS value FROM user_collection WHERE user = ? AND collection = ?',
+        ['i', $actor, 'i', $collection],
+        0
+    ) > 0;
+    expect($is_attached($private))->toBeFalse()
+        ->and($is_attached($shared))->toBeTrue();
+
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'CSRF_enabled' => true]);
+    $headers = $server->signInFixtureUser($actor);
+    foreach ([
+        ['/pages/collection_public.php', '//form[@id="pc_searchform"]'],
+        ['/pages/collection_manage.php', '//form[@id="collectionform"]'],
+    ] as [$path, $form]) {
+        $page = $server->request($path, headers: $headers);
+        $fields = LocalTestServer::hiddenFields($page['body'], $form);
+        expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+
+        $response = $server->request($path, array_merge($fields, ['add' => $private]), $headers);
+        expect($response['status'])->toBe(403)
+            ->and($is_attached($private))->toBeFalse();
+
+        $response = $server->request(
+            $path . '?k=' . rawurlencode($external_key),
+            array_merge($fields, ['add' => $private]),
+            $headers
+        );
+        expect($response['status'])->toBe(403)
+            ->and($is_attached($private))->toBeFalse();
+
+        foreach ([$public, $shared] as $collection) {
+            $response = $server->request($path, array_merge($fields, ['add' => $collection]), $headers);
+            expect($response['status'])->toBe(200)
+                ->and($is_attached($collection))->toBeTrue();
+        }
+    }
 });
 
 it('checks selection overlap and visible edit rights', function () use (&$fixtures): void {

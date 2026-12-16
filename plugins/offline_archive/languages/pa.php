@@ -58,3 +58,5 @@ $lang["page-title_offline_archive_view_pending"] = 'ਲੰਬਿਤ ਆਰਕਾ
 
 $lang['plugin-offline_archive-title'] = 'ਆਫਲਾਈਨ ਆਰਕਾਈਵ';
 $lang['plugin-offline_archive-desc'] = 'ਆਰਕਾਈਵ ਕੀਤੀਆਂ ਫਾਈਲਾਂ ਨੂੰ ਆਫਲਾਈਨ ਸਥਾਨ \'ਤੇ ਸਥਾਨਾਂਤਰਿਤ ਕਰਨ ਦੀ ਸਹੂਲਤ ਦਿੰਦਾ ਹੈ।';
+
+$lang['offline_archive_invalid_name'] = 'ਆਰਕਾਈਵ ਪ੍ਰੀਫਿਕਸ ਲਈ ਅੱਖਰ, ਨੰਬਰ, ਅੰਡਰਸਕੋਰ ਜਾਂ ਹਾਈਫਨ ਵਰਤੋਂ (42 ਅੱਖਰਾਂ ਤੱਕ).';

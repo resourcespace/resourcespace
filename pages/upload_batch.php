@@ -6,20 +6,15 @@ include "../include/boot.php";
 $upload_session = "";
 $tusupload = false;
 $tus_validated = false;
-if(isset($_SERVER['HTTP_TUS_RESUMABLE']) && isset($_SERVER['HTTP_UPPY_AUTH_TOKEN']))
+$tus_auth = false;
+if(isset($_SERVER['HTTP_TUS_RESUMABLE']))
     {
     $tusupload = true;
-    // Validate TUS upload auth token - should be in form 'cs:xxxxxxxxxx-ct:xxxxxxxxxx'
-    $companion_sessinfo = explode("-",$_SERVER["HTTP_UPPY_AUTH_TOKEN"]);
-    if (
-        count($companion_sessinfo) === 2
-        && str_starts_with($companion_sessinfo[0], 'cs:')
-        && str_starts_with($companion_sessinfo[1], 'ct:')
-    )
+    $tus_auth = parse_tus_upload_auth_header($_SERVER['HTTP_UPPY_AUTH_TOKEN'] ?? '');
+    if ($tus_auth !== false)
         {
-        $upload_session = substr($companion_sessinfo[0],3);
-        $companiontoken = substr($companion_sessinfo[1],3);
-        if (is_valid_tus_upload_token($companiontoken, $upload_session))
+        $upload_session = $tus_auth['session'];
+        if (is_valid_tus_upload_token($tus_auth['token'], $upload_session))
             {
             $tus_validated = true;
             }
@@ -29,7 +24,9 @@ if(isset($_SERVER['HTTP_TUS_RESUMABLE']) && isset($_SERVER['HTTP_UPPY_AUTH_TOKEN
 // Calculate target directory path for current upload session
 $currentsession = $tusupload ? $upload_session : getval("upload_session", $upload_session);
 $upload_session = $currentsession != "" ? $currentsession : generateSecureKey(64);
-rs_setcookie("upload_session",$upload_session);
+if (!$tusupload && getval('renew_tus_token', '') !== '1') {
+    rs_setcookie('upload_session', $upload_session);
+}
 $tus_temp_dir = get_tus_temp_dir();
 if ($tus_temp_dir === false) {
     log_error('upload_batch', 'No temporary storage outside the web root is available.');
@@ -58,6 +55,25 @@ if($collection_add =='false' && $external_upload)
 // External share support
 $k = getval('k','');
 $valid_upload_share = $k !== '' && check_upload_share_access_key_collection($collection_add, $k);
+if (
+    $tusupload
+    && !$tus_validated
+    && $tus_auth !== false
+    && is_valid_tus_upload_token($tus_auth['token'], $upload_session, 24 * 3600)
+) {
+    \TusPhp\Config::set(__DIR__ . '/../include/tusconfig.php');
+    $server = new \TusPhp\Tus\Server($cachestore);
+    $tus_validated = is_valid_tus_upload_continuation(
+        $tus_auth['token'],
+        $upload_session,
+        $server,
+        $targetDir
+    );
+}
+if ($tusupload && !$tus_validated) {
+    http_response_code(401);
+    exit;
+}
 if (!$valid_upload_share && !($tusupload && $tus_validated))
     {
     include "../include/authenticate.php";
@@ -84,6 +100,17 @@ if ($k !== '' && $is_upload_share_active)
     $CSRF_enabled = false;
     }
 
+if (!$tusupload && getval('renew_tus_token', '') === '1') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+        http_response_code(405);
+        exit;
+    }
+    header('Content-Type: application/json');
+    header('Cache-Control: no-store');
+    echo json_encode(['token' => generateCSRFToken($upload_session, 'companion_upload')]);
+    exit;
+}
+
 if($tusupload && $tus_validated)
     {
     // Process file upload. This code handles the actual TUS file upload from Uppy/Companion.
@@ -92,8 +119,10 @@ if($tusupload && $tus_validated)
         exit($lang["overquota"]);
         }
 
-    \TusPhp\Config::set(__DIR__ . '/../include/tusconfig.php');
-    $server   = new \TusPhp\Tus\Server($cachestore);
+    if (!isset($server)) {
+        \TusPhp\Config::set(__DIR__ . '/../include/tusconfig.php');
+        $server = new \TusPhp\Tus\Server($cachestore);
+    }
     $request = $server->getRequest();
     if ($request->method() === 'POST') {
         $staging_name = $request->extractFileName();
@@ -709,6 +738,16 @@ if ($processupload)
             }
 
             # Upload an alternative file
+            if (
+                !is_positive_int_loose($alternative)
+                || !resource_alternative_write_allowed((int) $alternative)
+            ) {
+                $result["status"] = false;
+                $result["message"] = $lang['error-permissiondenied'];
+                $result["error"] = 111;
+                unlink($upfilepath);
+                die($encode_upload_result($result));
+            }
             $resource_data = get_resource_data($alternative);
             if($resource_data["lock_user"] > 0 && $resource_data["lock_user"] != $userref)
                 {
@@ -726,7 +765,13 @@ if ($processupload)
                 }
 
                 # Find the path for this resource.
-                $path=get_resource_path($alternative, true, "", true, $extension, -1, 1, false, "", $aref);
+                $path = get_resource_path(
+                    $alternative,
+                    true,
+                    extension: $extension,
+                    alternative: $aref,
+                    for_write: true
+                );
 
                 # Move the sent file to the alternative file location
                 $process_file_upload = process_file_upload(new SplFileInfo($upfilepath), new SplFileInfo($path), []);
@@ -740,6 +785,7 @@ if ($processupload)
                     }
                 else
                     {
+                    retire_legacy_svg($path, $extension);
                     chmod($path,0777);
                     $file_size = @filesize_unlimited($path);
 
@@ -1092,23 +1138,35 @@ if ($processupload)
                     $resourcelist=implode(",",$target_resource);
                     if ($replace_batch_existing)
                         {
-                        foreach ($target_resource as $replaced)
-                            {
-                            $success = replace_resource_file($replaced,$upfilepath,$no_exif,$autorotate,$keep_original);
-                            if (!$success)
-                                {
-                                $result["status"] = false;
-                                $result["message"] = $lang["error_upload_replace_file_fail"];
-                                $result["error"] = 109;
-                                $result["id"] = $replaced;
-                                }
-                            $success = upload_file($replaced, ('yes' == $no_exif && '' == getval('exif_override', '')), false, $autorotate, $upfilepath);
-                            }
-
                         $result["status"] = true;
                         $result["message"] = $lang["replacefile"];
                         $result["error"] = 0;
                         $result["id"] = escape($resourcelist);
+                        foreach ($target_resource as $replaced)
+                            {
+                            if (!resource_file_replace_allowed((int) $replaced))
+                                {
+                                $result["status"] = false;
+                                $result["message"] = $lang["error_upload_replace_file_fail"];
+                                $result["error"] = 109;
+                                unset($result["id"]);
+                                break;
+                                }
+                            }
+                        if ($result["status"])
+                            {
+                            foreach ($target_resource as $replaced)
+                                {
+                                if (!replace_resource_file($replaced,$upfilepath,$no_exif,$autorotate,$keep_original))
+                                    {
+                                    $result["status"] = false;
+                                    $result["message"] = $lang["error_upload_replace_file_fail"];
+                                    $result["error"] = 109;
+                                    $result["id"] = $replaced;
+                                    break;
+                                    }
+                                }
+                            }
                         }
                     else
                         {
@@ -1237,6 +1295,71 @@ jQuery(document).ready(function () {
     var Tus = Uppy.Tus;
 
     const resumedUploads = new Map();
+    <?php
+    $companion_new_token = generateCSRFToken($upload_session, 'companion_upload');
+    $tus_renewal_url = generateURL($baseurl . '/pages/upload_batch.php', [
+        'renew_tus_token' => 1,
+        'upload_session' => $upload_session,
+        'collection_add' => $collection_add,
+        'k' => $k,
+    ]);
+    ?>
+    let tusAuthHeader = <?php echo encode_js_value('cs:' . $upload_session . '-ct:' . $companion_new_token); ?>;
+    let tusAuthIssued = Date.now();
+    let tusAuthRenewal = null;
+    const tusRenewalUrl = <?php echo encode_js_value($tus_renewal_url); ?>;
+
+    async function refreshTusAuth()
+        {
+        const response = await fetch(tusRenewalUrl, {credentials: 'same-origin'});
+        if(!response.ok)
+            {
+            throw new Error('Upload authorisation expired. Reload the upload page to continue.');
+            }
+        const data = await response.json();
+        if(typeof data.token !== 'string' || data.token === '')
+            {
+            throw new Error('Upload authorisation could not be renewed.');
+            }
+        tusAuthHeader = 'cs:' + <?php echo encode_js_value($upload_session); ?> + '-ct:' + data.token;
+        tusAuthIssued = Date.now();
+        }
+
+    async function ensureTusAuthFresh()
+        {
+        if(Date.now() - tusAuthIssued < 4 * 60 * 60 * 1000)
+            {
+            return;
+            }
+        if(tusAuthRenewal === null)
+            {
+            tusAuthRenewal = refreshTusAuth().finally(() => { tusAuthRenewal = null; });
+            }
+        await tusAuthRenewal;
+        }
+
+    const uploadRoot = document.getElementById('uploader');
+    const uploadContainers = jQuery('#CentralSpace, #modal');
+    const tusAuthTimer = window.setInterval(() => {
+        if(!uploadRoot.isConnected || document.getElementById('uploader') !== uploadRoot)
+            {
+            stopTusAuthWhenInactive();
+            return;
+            }
+        ensureTusAuthFresh().catch(error => console.warn('Upload authorisation renewal failed', error));
+        }, 30 * 60 * 1000);
+
+    function stopTusAuthWhenInactive()
+        {
+        if(uploadRoot.isConnected && document.getElementById('uploader') === uploadRoot)
+            {
+            return;
+            }
+        window.clearInterval(tusAuthTimer);
+        uploadContainers.off('CentralSpaceLoaded ModalClosed', stopTusAuthWhenInactive);
+        }
+
+    uploadContainers.on('CentralSpaceLoaded ModalClosed', stopTusAuthWhenInactive);
 
     // Keep getRandomValues so UUID generation also works on HTTP.
     function generateUploadTempId()
@@ -1493,6 +1616,11 @@ jQuery(document).ready(function () {
         overridePatchMethod: true,
         removeFingerprintOnSuccess: true,
         onBeforeRequest: async (request, file) => {
+            await ensureTusAuthFresh();
+            if(!file?.isRemote)
+                {
+                request.setHeader('uppy-auth-token', tusAuthHeader);
+                }
             const uploadTempId = file?.meta?.uploadTempId;
             if(uploadTempId)
                 {
@@ -1531,12 +1659,8 @@ jQuery(document).ready(function () {
                 console.debug('Unable to read previous TUS upload metadata', error);
                 }
             },
+        headers: file => file?.isRemote ? {'uppy-auth-token': tusAuthHeader} : {},
         <?php
-        // Add custom header for companion authentication as won't have access to the user's session cookie
-        $companion_new_token = generateCSRFToken($upload_session,"companion_upload");
-        echo "\nheaders: {
-            'uppy-auth-token'   : 'cs:" . escape($upload_session) . "-ct:" . escape($companion_new_token) . "'
-            },\n";
         if(trim($upload_chunk_size) != "")
             {
             echo "chunkSize: " . escape(str_ireplace(array("kb","mb","gb"),array("000","000000","000000000"),$upload_chunk_size)) . ",\n";

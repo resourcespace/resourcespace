@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Restaurar Arxiu';
 $lang["page-title_offline_archive_setup"] = 'Configuració del complement';
 $lang["page-title_offline_archive_view_archives"] = 'Veure Arxius de Recursos';
 $lang["page-title_offline_archive_view_pending"] = 'Veure Arxius Pendents';
+
+$lang['offline_archive_invalid_name'] = 'Utilitzeu lletres, números, guions baixos o guions per al prefix de l\'arxiu (fins a 42 caràcters).';

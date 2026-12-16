@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Восстановить архи
 $lang["page-title_offline_archive_setup"] = 'Настройка плагина';
 $lang["page-title_offline_archive_view_archives"] = 'Просмотреть архивы ресурсов';
 $lang["page-title_offline_archive_view_pending"] = 'Просмотреть ожидающие архивы';
+
+$lang['offline_archive_invalid_name'] = 'Используйте буквы, цифры, подчёркивания или дефисы для префикса архива (до 42 символов).';

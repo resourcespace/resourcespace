@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = '[高度] 事前にフォーマットさ�
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSVユーザーインポート';
 
 $lang['csv_user_import_repeated_identity'] = '行[line]は行[first]の[column]を繰り返しています。';
+
+$lang['csv_user_import_unsupported_column'] = 'サポートされていないCSV列「[column]」です。';

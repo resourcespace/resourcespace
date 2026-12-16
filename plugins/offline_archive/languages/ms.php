@@ -58,3 +58,5 @@ $lang["page-title_offline_archive_view_pending"] = 'Lihat Arkib Menunggu';
 
 $lang['plugin-offline_archive-title'] = 'Arkib Luar Talian';
 $lang['plugin-offline_archive-desc'] = 'Membolehkan pemindahan fail yang diarkibkan ke lokasi luar talian.';
+
+$lang['offline_archive_invalid_name'] = 'Gunakan huruf, nombor, garis bawah atau tanda sempang untuk awalan arkib (sehingga 42 aksara).';

@@ -10,6 +10,7 @@ beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'userpermissions', 'usergroup', 'can_set_admin_usergroup_perms_array', 'usergroup_approval_mappings',
         'notification_users_cache', 'email_notify_usergroups', 'user_select_internal',
+        'user_purge', 'user_purge_disable',
     ]);
     unset($GLOBALS['can_set_admin_usergroup_perms_array']);
 });
@@ -116,13 +117,29 @@ it('prevents a delegated manager changing or deleting an administrator account',
     $id = generateRandomTestID(10);
     $manager_group = $fixtures->group('Unscoped manager ' . $id, 's,g,t,u');
     $manager = $fixtures->user('unscoped_' . $id, $manager_group);
+    $u_only_group = $fixtures->group('API user only ' . $id, 's,g,u');
+    $u_only = $fixtures->user('api_user_only_' . $id, $u_only_group);
+    $strong_group = $fixtures->group('Strong non-admin ' . $id, 's,g,c,d,e0,f*');
+    $strong = $fixtures->user('strong_nonadmin_' . $id, $strong_group);
     $administrator = $fixtures->user('protected_admin_' . $id, 3);
     $administrator_actor = $fixtures->user('admin_actor_' . $id, 3);
     $password_hash = ps_value('SELECT password AS value FROM user WHERE ref = ?', ['i', $administrator], '');
     $password = make_password();
     expect(check_password($password))->toBeTrue();
 
+    $strong_hash = ps_value('SELECT password AS value FROM user WHERE ref = ?', ['i', $strong], '');
+    setup_user(get_user($u_only));
+    expect(checkperm_user_edit($strong))->toBeTrue()
+        ->and(api_save_user($strong, json_encode([
+            'password' => $password,
+            'fullname' => 'Unauthorised reset',
+        ]))['status'])->toBe('fail')
+        ->and(save_user($strong, ['password' => $password]))->not->toBeTrue()
+        ->and(ps_value('SELECT password AS value FROM user WHERE ref = ?', ['i', $strong], ''))
+        ->toBe($strong_hash);
+
     setup_user(get_user($manager));
+    expect(api_save_user($strong, json_encode(['fullname' => 'Permitted edit']))['status'])->toBe('success');
     expect(checkperm_user_edit($administrator))->toBeTrue()
         ->and(api_save_user($administrator, json_encode([
             'password' => $password,
@@ -145,6 +162,8 @@ it('keeps administrator accounts out of delegated purge previews and deletion', 
     $id = generateRandomTestID(10);
     $manager_group = $fixtures->group('Purge manager ' . $id, 's,g,t,u');
     $manager = $fixtures->user('purge_manager_' . $id, $manager_group);
+    $u_only_group = $fixtures->group('Purge user only ' . $id, 's,g,u');
+    $u_only = $fixtures->user('purge_user_only_' . $id, $u_only_group);
     $administrator = $fixtures->user('purge_admin_' . $id, 3);
     $ordinary = $fixtures->user('purge_ordinary_' . $id, 2);
     $name = 'Preview <em data-probe="inert">account</em>';
@@ -164,8 +183,31 @@ it('keeps administrator accounts out of delegated purge previews and deletion', 
         'user_purge' => true,
         'user_purge_disable' => false,
     ]);
+    $u_only_headers = $server->signInFixtureUser($u_only);
+    expect($server->request('/pages/team/team_user_purge.php?months=120', headers: $u_only_headers)['status'])
+        ->toBe(403);
+    $GLOBALS['user_purge'] = true;
+    setup_user(get_user($u_only));
+    expect(get_user_purge_candidates(120))->toBe([])
+        ->and(purge_user_accounts(120))->toBe(0);
+
     $headers = $server->signInFixtureUser($manager);
     $path = '/pages/team/team_user_purge.php';
+    setup_user(get_user($manager));
+    expect(get_user_purge_candidates(0))->toBe([])
+        ->and(purge_user_accounts(0))->toBe(0)
+        ->and(purge_user_account_chunk([$ordinary], 0))->toBe(0);
+    $invalid = $server->request($path . '?months=0', headers: $headers);
+    expect($invalid['body'])->not->toContain('purge_ordinary_' . $id);
+    $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $manager], '');
+    $invalid_post = $server->request($path, [
+        'months' => '0',
+        'purge2' => '1',
+        $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'team_user_purge'),
+    ], $headers);
+    expect($invalid_post['status'])->toBe(200)
+        ->and((int) ps_value('SELECT COUNT(*) AS value FROM user WHERE ref = ?', ['i', $ordinary], 0))
+        ->toBe(1);
     $preview = $server->request($path . '?months=120', headers: $headers);
     expect($preview['status'])->toBe(200)
         ->and($preview['body'])->toContain('purge_ordinary_' . $id)
@@ -175,7 +217,6 @@ it('keeps administrator accounts out of delegated purge previews and deletion', 
     $document->loadHTML($preview['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
     expect((new DOMXPath($document))->query('//em[@data-probe="inert"]')->length)->toBe(0);
 
-    $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $manager], '');
     $result = $server->request($path, [
         'months' => '120',
         'purge2' => '1',
@@ -184,6 +225,49 @@ it('keeps administrator accounts out of delegated purge previews and deletion', 
     expect($result['status'])->toBe(302)
         ->and((int) ps_value('SELECT COUNT(*) AS value FROM user WHERE ref = ?', ['i', $administrator], 0))->toBe(1)
         ->and((int) ps_value('SELECT COUNT(*) AS value FROM user WHERE ref = ?', ['i', $ordinary], 0))->toBe(0);
+});
+
+it('rechecks purge age and group access when mutating a previewed batch', function () use (&$fixtures): void {
+    $id = generateRandomTestID(10);
+    $manager_group = $fixtures->group('Purge recheck manager ' . $id, 's,g,t,u');
+    $manager = $fixtures->user('purge_recheck_manager_' . $id, $manager_group);
+    $active = $fixtures->user('purge_recheck_active_' . $id, 2);
+    $moved = $fixtures->user('purge_recheck_moved_' . $id, 2);
+    $deleted = $fixtures->user('purge_recheck_deleted_' . $id, 2);
+    $disabled = $fixtures->user('purge_recheck_disabled_' . $id, 2);
+    foreach ([$active, $moved, $deleted, $disabled] as $ref) {
+        ps_query(
+            'UPDATE user SET created = ?, last_active = ?, approved = 1 WHERE ref = ?',
+            ['s', '2000-01-01 00:00:00', 's', '2000-01-01 00:00:00', 'i', $ref]
+        );
+    }
+    $GLOBALS['user_purge'] = true;
+    $GLOBALS['user_purge_disable'] = false;
+    setup_user(get_user($manager));
+    $candidates = array_column(get_user_purge_candidates(120), 'ref');
+    expect($candidates)->toContain($active, $moved, $deleted, $disabled);
+
+    ps_query('UPDATE user SET last_active = NOW() WHERE ref = ?', ['i', $active]);
+    ps_query('UPDATE user SET usergroup = ? WHERE ref = ?', ['i', 3, 'i', $moved]);
+    expect(purge_user_account_chunk([$active, $moved, $deleted], 120))->toBe(1)
+        ->and((int) ps_value('SELECT COUNT(*) AS value FROM user WHERE ref = ?', ['i', $active], 0))->toBe(1)
+        ->and((int) ps_value('SELECT COUNT(*) AS value FROM user WHERE ref = ?', ['i', $moved], 0))->toBe(1)
+        ->and((int) ps_value('SELECT COUNT(*) AS value FROM user WHERE ref = ?', ['i', $deleted], 0))->toBe(0);
+    foreach ([$active, $moved, $deleted] as $ref) {
+        $logged = (int) ps_value(
+            'SELECT COUNT(*) AS value FROM activity_log WHERE remote_table = ? AND remote_ref = ?
+             AND log_code = ?',
+            ['s', 'user', 's', (string) $ref, 's', LOG_CODE_DELETED],
+            0
+        );
+        expect($logged)->toBe($ref === $deleted ? 1 : 0);
+    }
+
+    $GLOBALS['user_purge_disable'] = true;
+    expect(purge_user_account_chunk([$active, $moved, $disabled], 120))->toBe(1)
+        ->and((int) ps_value('SELECT approved AS value FROM user WHERE ref = ?', ['i', $active], 0))->toBe(1)
+        ->and((int) ps_value('SELECT approved AS value FROM user WHERE ref = ?', ['i', $moved], 0))->toBe(1)
+        ->and((int) ps_value('SELECT approved AS value FROM user WHERE ref = ?', ['i', $disabled], 0))->toBe(2);
 });
 
 it('keeps groups with members and deletes empty groups', function () use (&$fixtures): void {

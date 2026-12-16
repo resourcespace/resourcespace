@@ -66,8 +66,11 @@ if (getval("submitted","")!="")
     }
 
     # Construct usage
-    $license_usage="";
-    if (isset($_POST["license_usage"])) {$license_usage=join(", ",$_POST["license_usage"]);}
+    $license_usage = licensemanager_validate_usage($_POST['license_usage'] ?? []);
+    if ($license_usage === false) {
+        http_response_code(400);
+        exit($lang['error-permissiondenied']);
+    }
     
     if ($ref=="new")
         {
@@ -239,7 +242,7 @@ foreach ($license_usage_mediums as $medium)
     <tr>
         <td>
             <label>
-                <input type="checkbox" class="license_usage" name="license_usage[]" value="<?php echo $medium ?>" <?php if (in_array($medium, $s)) { ?>checked<?php } else {$allchecked=false;} ?>>&nbsp;<?php echo lang_or_i18n_get_translated($medium, "license_usage-") ?>
+                <input type="checkbox" class="license_usage" name="license_usage[]" value="<?php echo escape($medium); ?>" <?php if (in_array($medium, $s)) { ?>checked<?php } else {$allchecked=false;} ?>>&nbsp;<?php echo escape(lang_or_i18n_get_translated($medium, "license_usage-")); ?>
             </label>
         </td>
     </tr>

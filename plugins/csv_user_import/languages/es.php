@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = 'Proporciona la capacidad de importar un 
 $lang["page-title_csv_user_import_csv_user_import"] = 'Importación de Usuarios CSV';
 
 $lang['csv_user_import_repeated_identity'] = 'La línea [line] repite el [column] de la línea [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Columna CSV no compatible "[column]".';

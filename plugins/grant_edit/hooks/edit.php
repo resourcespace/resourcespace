@@ -3,26 +3,58 @@
 function HookGrant_editEditeditbeforeheader()
     {
     global $ref, $usergroup, $grant_edit_groups, $collection, $lang, $items;
+    global $CSRF_enabled, $CSRF_token_identifier, $usersession;
 
     // Do we have access to do any of this, or is it a template
     if (!in_array($usergroup, $grant_edit_groups) || $ref<0) {
         return false;
     }
 
+    $grant_edit_request = array_key_exists('users', $_GET)
+        || array_key_exists('grant_edit_action', $_GET)
+        || array_key_exists('users', $_POST)
+        || array_key_exists('grant_edit_action', $_POST);
+    if ($grant_edit_request) {
+        if (!enforcePostRequest(false)) {
+            exit;
+        }
+        if (
+            $CSRF_enabled
+            && (
+                !is_string($_POST[$CSRF_token_identifier] ?? null)
+                || !isValidCSRFToken($_POST[$CSRF_token_identifier], $usersession ?? null)
+            )
+        ) {
+            http_response_code(400);
+            exit;
+        }
+    }
+
+    if ($grant_edit_request) {
+        $target_resources = array_unique(array_map('intval', $items ?: [$ref]));
+        foreach ($target_resources as $target_resource) {
+            if (!get_edit_access($target_resource)) {
+                http_response_code(403);
+                exit;
+            }
+        }
+    }
+
     // Check for Ajax POST to delete users
-    $grant_edit_action=getval("grant_edit_action","");
+    $grant_edit_action = $_POST['grant_edit_action'] ?? '';
     if ($grant_edit_action!="") {
         if ($grant_edit_action=="delete") {
-            $remove_user=getval("remove_user","",true);
-            $remove_group = getval("remove_group", "", true);
-            if ($remove_user != "") {
+            $positive_id = ['options' => ['min_range' => 1]];
+            $remove_user = filter_var($_POST['remove_user'] ?? null, FILTER_VALIDATE_INT, $positive_id);
+            $remove_group = filter_var($_POST['remove_group'] ?? null, FILTER_VALIDATE_INT, $positive_id);
+            if ($remove_user !== false && $remove_user !== null) {
                 ps_query(
                     "DELETE FROM grant_edit WHERE resource = ? AND user = ?",
                     ["i",$ref,"i",$remove_user]
                 );
                 exit ("SUCCESS");
             }
-            if ($remove_group != "") {
+            if ($remove_group !== false && $remove_group !== null) {
                 ps_query(
                     "DELETE FROM grant_edit WHERE resource = ? AND usergroup = ?",
                     ['i', $ref, 'i', $remove_group]
@@ -34,8 +66,12 @@ function HookGrant_editEditeditbeforeheader()
     }
 
     # If 'users' is specified (i.e. access is private) then rebuild users list
-    $users=getval("users",false);
+    $users = $_POST['users'] ?? false;
     if ($users!=false) {
+        if (!is_string($users)) {
+            http_response_code(400);
+            exit;
+        }
         # Build a new list and insert
         $smart_groups = resolve_userlist_groups_smart($users);
         $users = resolve_userlist_groups($users);
@@ -46,10 +82,10 @@ function HookGrant_editEditeditbeforeheader()
         );
         $resources_added = [];
 
-        $grant_edit_expiry=getval("grant_edit_expiry","");
+        $grant_edit_expiry = $_POST['grant_edit_expiry'] ?? '';
         if (count($urefs)>0) {
             if ((int)$collection > 0 || count($items??[])>1) {
-                foreach ($items as $collection_resource) {
+                foreach ($target_resources as $collection_resource) {
                     $parameters = array();
                     $insertvalue = array();
                     foreach ($urefs as $uref) {
@@ -93,7 +129,7 @@ function HookGrant_editEditeditbeforeheader()
         if ($smart_groups !== '') {
             $groups = explode(',', $smart_groups);
             if ((int)$collection > 0){
-                $resources = $items;
+                $resources = $target_resources;
             } else {
                 $resources = [$ref];
             }
@@ -180,12 +216,21 @@ function HookGrant_editEditAppendcustomfields()
             <?php
             foreach($grant_editusers as $grant_edituser)
                 {
-                echo "<tr id='grant_edit" . $grant_edituser['user'] . "'>
-						<td>" . (($grant_edituser['fullname']!="")?$grant_edituser['fullname']:$grant_edituser['username']) . "</td>
-						<td>" . (($grant_edituser['expiry']!="")?nicedate($grant_edituser['expiry']):$lang['never'])  . "</td>
-						<td><a href='#' onclick='if (confirm(\"" . $lang['grant_edit_delete_user'] . " " . (($grant_edituser['fullname']!="")?$grant_edituser['fullname']:$grant_edituser['username']) . "\")){remove_grant_edit(" . $grant_edituser['user'] . ");}'>&gt;&nbsp;" . $lang['action-delete']  . "</a></td>
-					  </tr>
-					";
+                $granted_name = !empty($grant_edituser['fullname'])
+                    ? $grant_edituser['fullname']
+                    : $grant_edituser['username'];
+                $expiry = !empty($grant_edituser['expiry'])
+                    ? nicedate($grant_edituser['expiry'])
+                    : $lang['never'];
+                $confirmation = $lang['grant_edit_delete_user'] . ' ' . $granted_name;
+                $confirm_action = 'if (confirm(' . encode_js_value($confirmation) . ')) {'
+                    . 'remove_grant_edit(' . (int) $grant_edituser['user'] . ');}'
+                    . 'return false;';
+                echo '<tr id="grant_edit' . (int) $grant_edituser['user'] . '">'
+                    . '<td>' . escape($granted_name) . '</td>'
+                    . '<td>' . escape($expiry) . '</td>'
+                    . '<td><a href="#" onclick="' . escape($confirm_action) . '">&gt;&nbsp;'
+                    . escape($lang['action-delete']) . '</a></td></tr>';
                 }
             ?>
             </table>

@@ -20,3 +20,5 @@ $lang['plugin-csv_user_import-title'] = 'Імпорт користувачів C
 $lang['plugin-csv_user_import-desc'] = 'Надає можливість імпортувати пакет користувачів на основі заздалегідь відформатованого CSV-файлу';
 
 $lang['csv_user_import_repeated_identity'] = 'Рядок [line] повторює [column] з рядка [first].';
+
+$lang['csv_user_import_unsupported_column'] = 'Непідтримуваний стовпець CSV "[column]".';

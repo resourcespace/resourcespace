@@ -40,3 +40,5 @@ $lang["plugin-vimeo_publish-title"]='Vimeo Julkaisu';
 $lang["plugin-vimeo_publish-desc"]='Julkaise resurssit Vimeoon käyttämällä OAuth 2.0:aa';
 $lang["page-title_vimeo_publish_setup"] = 'Aseta Vimeo Julkaisuliitännäinen';
 $lang["page-title_vimeo_publish_vimeo_api"] = 'Julkaise Vimeoon';
+
+$lang['vimeo_publish_details_not_updated'] = 'Resurssi on julkaistu Vimeossa osoitteessa [vimeo_url], mutta Vimeo ei tallentanut otsikkoa ja kuvausta.';

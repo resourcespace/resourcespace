@@ -58,3 +58,5 @@ $lang["page-title_offline_archive_view_pending"] = 'Праглядзець ча�
 
 $lang['plugin-offline_archive-title'] = 'Афлайн архіў';
 $lang['plugin-offline_archive-desc'] = 'Дазваляе перамяшчаць архіваваныя файлы ў афлайн размяшчэнне.';
+
+$lang['offline_archive_invalid_name'] = 'Выкарыстоўвайце літары, лічбы, падкрэсліванні або дэфісы для прэфікса архіва (да 42 сімвалаў).';

@@ -23,7 +23,12 @@ if (!in_array("resource", $rnkeys) || !in_array("node", $rnkeys)) {
     db_begin_transaction("check_resource_node");
     ps_query("CREATE TABLE resource_node_deduped like resource_node");
     ps_query("ALTER TABLE resource_node_deduped ADD PRIMARY KEY(resource,node)");
-    ps_query("INSERT INTO resource_node_deduped SELECT * FROM resource_node ON DUPLICATE KEY UPDATE resource_node_deduped.hit_count=resource_node.hit_count");
+    // Leave the generated pending flag to the database.
+    ps_query(
+        "INSERT INTO resource_node_deduped (resource, node, hit_count, new_hit_count)
+         SELECT resource, node, hit_count, new_hit_count FROM resource_node
+         ON DUPLICATE KEY UPDATE resource_node_deduped.hit_count = resource_node.hit_count"
+    );
     ps_query("RENAME TABLE resource_node TO resource_node_with_dupes");
     ps_query("RENAME TABLE resource_node_deduped TO resource_node");
     ps_query("DROP TABLE resource_node_with_dupes");

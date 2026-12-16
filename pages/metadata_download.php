@@ -15,6 +15,14 @@ use Spipu\Html2Pdf\Html2Pdf;
 ob_start();
 
 $resource = get_resource_data($ref);
+if (!is_array($resource)) {
+    http_response_code(404);
+    exit();
+}
+if (get_resource_access($resource) >= RESOURCE_ACCESS_CONFIDENTIAL) {
+    http_response_code(403);
+    exit();
+}
 
 // fetch the current search (for finding similar matches)
 $search   = getval('search', '');
@@ -88,9 +96,9 @@ if ($download && $download_file_type === 'pdf') {
         <page_header>
             <table cellspacing="0" style="width: 95%;margin-left:15px;">
                 <tr>
-                    <td style="width: 75%;"><h1><?php echo $applicationname; ?></h1></td>
+                    <td style="width: 75%;"><h1><?php echo escape($applicationname); ?></h1></td>
                     <td style="width: 25%;" align=right>
-                        <img style="height: 50px; max-width: 100%" src="<?php echo $logo_src_path; ?>" alt="Logo" >
+                        <img style="height: 50px; max-width: 100%" src="<?php echo escape($logo_src_path); ?>" alt="Logo" >
                     </td>
                 </tr>
             </table>
@@ -98,7 +106,7 @@ if ($download && $download_file_type === 'pdf') {
         <page_footer>
             <table style="width: 100%;">
                 <tr>
-                    <td style="text-align: left; width: 33%"><?php echo $PDF_filename; ?></td>
+                    <td style="text-align: left; width: 33%"><?php echo escape($PDF_filename); ?></td>
                     <td style="text-align: center; width: 34%">page [[page_cu]]/[[page_nb]]</td>
                     <td style="text-align: right; width: 33%"><?php echo date('d/m/Y'); ?></td>
                 </tr>
@@ -114,9 +122,9 @@ if ($download && $download_file_type === 'pdf') {
                     if (!empty($metadatavalue)) {
                         ?>
                         <tr>
-                            <td valign="top" style="text-align: left;"><b><?php echo $metadata_entry['title']; ?></b></td>
+                            <td valign="top" style="text-align: left;"><b><?php echo escape($metadata_entry['title']); ?></b></td>
                             <td style="width: 2%;"></td>
-                            <td style="width: 70%; text-align: left;"><?php echo $metadatavalue; ?></td>
+                            <td style="width: 70%; text-align: left;"><?php echo escape($metadatavalue); ?></td>
                         </tr>
                         <?php
                     }

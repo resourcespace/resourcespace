@@ -152,6 +152,7 @@ function logScript($message, $file = null)
 */
 function resource_log_last_rows($minref = 0, $days = 7, $maxrecords = 0, array $fields = [], array $log_codes = [])
 {
+    global $usersearchfilter;
     if (!checkperm('v')) {
         return array();
     }
@@ -180,11 +181,41 @@ function resource_log_last_rows($minref = 0, $days = 7, $maxrecords = 0, array $
         $parameters = array_merge($parameters, ps_param_fill($log_codes, 's'));
     }
 
-    if ($maxrecords > 0) {
-        $sql .= " LIMIT " . (int)$maxrecords;
+    if (trim((string) $usersearchfilter) === '') {
+        if ($maxrecords > 0) {
+            $sql .= " LIMIT " . (int)$maxrecords;
+        }
+        return ps_query($sql, $parameters);
     }
 
-    return ps_query($sql, $parameters);
+    $visible = [];
+    $last_ref = 0;
+    $batch_size = 200;
+    $previous_lookup = $GLOBALS['search_page_filter_lookup'] ?? null;
+    try {
+        do {
+            $rows = ps_query(
+                $sql . ' AND ref > ? ORDER BY ref LIMIT ' . $batch_size,
+                array_merge($parameters, ['i', $last_ref])
+            );
+            $resources = get_resource_data_batch(array_column($rows, 'resource'));
+            $GLOBALS['search_page_filter_lookup'] = search_page_filter_lookup(array_values($resources));
+            foreach ($rows as $row) {
+                $last_ref = (int) $row['ref'];
+                $ref = (int) $row['resource'];
+                if ($ref > 0 && get_resource_access($ref) < RESOURCE_ACCESS_CONFIDENTIAL) {
+                    $visible[] = $row;
+                    if ($maxrecords > 0 && count($visible) >= $maxrecords) {
+                        return $visible;
+                    }
+                }
+            }
+        } while (count($rows) === $batch_size);
+    } finally {
+        $GLOBALS['search_page_filter_lookup'] = $previous_lookup;
+    }
+
+    return $visible;
 }
 
 /**
@@ -715,4 +746,37 @@ function system_log_conditions(array $filters): array
         );
     }
     return $conditions;
+}
+
+/**
+ * Check whether the current user may see an object name in a system log heading.
+ *
+ * @param string $table Logged table name.
+ * @param int $reference Referenced object ID.
+ * @return bool Whether the object's name may be displayed.
+ */
+function system_log_target_title_allowed(string $table, int $reference): bool
+{
+    global $view_title_field;
+
+    if ($reference <= 0) {
+        return false;
+    }
+    if (checkperm('a')) {
+        return true;
+    }
+
+    switch ($table) {
+        case 'user':
+            $user = get_user($reference);
+            return $user !== false && checkperm_user_edit($user);
+        case 'resource':
+            return get_resource_access($reference) < RESOURCE_ACCESS_CONFIDENTIAL
+                && metadata_field_view_access($view_title_field);
+        case 'collection':
+            return collection_readable($reference);
+        case 'resource_type_field':
+            return metadata_field_view_access($reference);
+    }
+    return false;
 }

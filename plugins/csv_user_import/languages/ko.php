@@ -19,3 +19,5 @@ $lang["plugin-csv_user_import-desc"] = '[고급] 사전 형식화된 CSV 파일�
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV 사용자 가져오기';
 
 $lang['csv_user_import_repeated_identity'] = '[line]행이 [first]행의 [column]을(를) 반복합니다.';
+
+$lang['csv_user_import_unsupported_column'] = '지원되지 않는 CSV 열 "[column]"입니다.';

@@ -26,7 +26,10 @@ if (file_exists($video_preview)) {
     $video_preview_type = "video/{$GLOBALS['ffmpeg_preview_extension']}";
 }
 
-if ((!file_exists($video_preview) || $GLOBALS['video_preview_original']) && get_resource_access($ref) == 0) {
+if (
+    (!file_exists($video_preview) || $GLOBALS['video_preview_original'])
+    && resource_download_allowed($ref, '', (int) $resource['resource_type'], $alternative)
+) {
     # Attempt to play the source file direct (not a preview). For direct MP4 upload support - the file itself is an MP4. Or, with the preview functionality disabled, we simply allow playback of uploaded video files.
     $origvideofile = get_resource_path($ref, true, '', false, $resource['file_extension'], true, 1, false, '', $alternative);
     if (file_exists($origvideofile) && strtolower($resource['file_extension']) == "mp4") { # Check video js supported file type
@@ -58,6 +61,7 @@ if (isset($videojs_resolution_selection) && !$view_as_gif) {
     $s_count = is_array($videojs_resolution_selection) ? count($videojs_resolution_selection) : 0;
 
     for ($s = 0; $s < $s_count; $s++) {
+        unset($res_path, $res_ext);
         if ($videojs_resolution_selection[$s]['name'] == '' && isset($video_preview_path)) {
             // The default source was set earlier, just update the label
             $video_preview_sources[0]["label"] = isset($videojs_resolution_selection[$s]['label']) ? $videojs_resolution_selection[$s]['label'] : "";
@@ -67,7 +71,10 @@ if (isset($videojs_resolution_selection) && !$view_as_gif) {
                 array("i",$ref,"s",$videojs_resolution_selection[$s]['name'])
             );
 
-            if (!empty($alt_data)) {
+            if (
+                !empty($alt_data)
+                && resource_download_allowed($ref, '', (int) $resource['resource_type'], (int) $alt_data[0]['ref'])
+            ) {
                 $alt_data = $alt_data[0];
                 $res_path = get_resource_path($ref, false, '', false, $alt_data['file_extension'], true, 1, false, '', $alt_data['ref'], false);
                 $res_ext  = $alt_data['file_extension'];

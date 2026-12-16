@@ -106,8 +106,8 @@ it('delivers the cropped image to the selected destination', function (
             $progress = parse_url($match[1]);
             expect($progress['path'])->toBe('/pages/download_progress.php');
             $loading = $server->request($progress['path'] . '?' . $progress['query'], headers: $headers);
-            expect(preg_match("/document\.location='([^']+)'/", $loading['body'], $match))->toBe(1);
-            $download = $match[1];
+            expect(preg_match('~document\.location\s*=\s*("[^"]+")~', $loading['body'], $match))->toBe(1);
+            $download = json_decode($match[1], true, flags: JSON_THROW_ON_ERROR);
             break;
         case 'slideshow':
             $download = '/pages/download.php?slideshow=' . $slide;
@@ -152,6 +152,143 @@ it('delivers the cropped image to the selected destination', function (
     'replace preview' => ['preview', 'jpg', 'image/jpeg'],
     'slideshow image' => ['slideshow', 'jpg', 'image/jpeg'],
 ]);
+
+it('rejects original-derived downloads and writes beyond the caller\'s rights', function () use (&$fixtures): void {
+    require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
+    if (!get_utility_path('im-convert')) {
+        $this->markTestSkipped('Transform requires ImageMagick.');
+    }
+    $fixtures->coreFeature('transform');
+    expect(set_core_feature_options('transform', [
+        'cropper_enable_alternative_files' => true,
+        'cropper_formatarray' => ['JPG'],
+    ]))->toBeTrue();
+    $id = generateRandomTestID(10);
+    $original_denied = $fixtures->user(
+        'cropdenied' . $id,
+        $fixtures->group('Crop original denied ' . $id, 's,g,f*,X1_')
+    );
+    $viewer = $fixtures->user(
+        'cropviewer' . $id,
+        $fixtures->group('Crop viewer ' . $id, 's,g,f*')
+    );
+    $alternative_denied = $fixtures->user(
+        'cropalted' . $id,
+        $fixtures->group('Crop alternative denied ' . $id, 's,g,e0,f*,A')
+    );
+    $watermarked = $fixtures->user(
+        'cropmarked' . $id,
+        $fixtures->group('Crop watermark ' . $id, 's,g,f*,w')
+    );
+    $ref = $fixtures->resource(1, 0, file_extension: 'jpg');
+    expect(copy(testFixture('Images/image_1.jpg'), get_resource_path($ref, true, '', true, 'jpg')))->toBeTrue()
+        ->and(create_previews($ref, extension: 'jpg', ingested: true, checksum_required: false))->toBeTrue();
+    $preview = get_resource_path($ref, true, 'pre', false, 'jpg');
+    $preview_hash = hash_file('sha256', $preview);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'download_usage' => false, 'terms_download' => false]);
+    $path = '/pages/transform/crop.php?ref=' . $ref;
+    $save = static function (int $user, string $action) use ($server, $path, $ref): array {
+        $headers = $server->signInFixtureUser($user);
+        $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user], '');
+        return $server->request($path, [
+            'ref' => $ref,
+            'saveaction' => $action,
+            'new_ext' => 'jpg',
+            'filename' => 'Rejected crop',
+            $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'imagetools_form'),
+        ], $headers);
+    };
+
+    expect($save($original_denied, 'download')['status'])->toBe(403);
+    $original_denied_page = $server->request($path, headers: $server->signInFixtureUser($original_denied));
+    expect($original_denied_page['status'])->toBe(403);
+    expect($save($viewer, 'alternative')['status'])->toBe(403)
+        ->and(get_alternative_files($ref))->toBe([]);
+    expect($save($viewer, 'preview')['status'])->toBe(403)
+        ->and(hash_file('sha256', $preview))->toBe($preview_hash);
+    expect($save($alternative_denied, 'alternative')['status'])->toBe(403)
+        ->and(get_alternative_files($ref))->toBe([]);
+    $server->configure([
+        'watermark' => 'watermark.jpg', 'watermark_open' => true, 'terms_download' => true,
+    ]);
+    expect($save($watermarked, 'download')['status'])->toBe(403);
+    $watermarked_page = $server->request($path, headers: $server->signInFixtureUser($watermarked));
+    expect($watermarked_page['status'])->toBe(403);
+});
+
+it('initially hides Transform download controls when only edit actions are available', function () use (
+    &$fixtures
+): void {
+    require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
+    $fixtures->coreFeature('transform');
+    expect(set_core_feature_options('transform', [
+        'cropper_enable_alternative_files' => false,
+        'cropper_enable_replace_slideshow' => false,
+        'cropper_transform_original' => true,
+    ]))->toBeTrue();
+    $id = generateRandomTestID(10);
+    $group = $fixtures->group('Watermarked crop editor ' . $id, 's,g,e0,f*,w');
+    $editor = $fixtures->user('cropmarked' . $id, $group);
+    $ref = $fixtures->resource(1, 0, $editor, file_extension: 'jpg');
+    expect(copy(testFixture('Images/image_1.jpg'), get_resource_path($ref, true, '', true, 'jpg')))->toBeTrue();
+    expect(create_previews($ref, extension: 'jpg', ingested: true, checksum_required: false))->toBeTrue();
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url,
+        'watermark' => 'watermark.jpg',
+        'watermark_open' => true,
+        'terms_download' => true,
+    ]);
+    $headers = $server->signInFixtureUser($editor);
+    $response = $server->request(
+        '/pages/transform/crop.php?ref=' . $ref,
+        headers: $headers
+    );
+    expect($response['status'])->toBe(200);
+    expect($response['body'])->toContain('imagetools_form');
+    $document = new DOMDocument();
+    $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    expect($xpath->evaluate('string(//input[@name="saveaction" and @checked]/@value)'))
+        ->toBe('original')
+        ->and($xpath->evaluate('string(//*[@id="imagetools_download_actions"]/@style)'))
+        ->toContain('display: none')
+        ->and($xpath->evaluate('string(//input[@name="download"]/@onclick)'))
+        ->toContain("postCrop('download', true)")
+        ->and($xpath->evaluate('string(//input[@name="replace"]/@onclick)'))
+        ->toContain("postCrop('original')");
+
+    $session = (string) ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $editor], '');
+    $previous_session = $GLOBALS['usersession'] ?? null;
+    $previous_ip = $_SERVER['REMOTE_ADDR'] ?? null;
+    $GLOBALS['usersession'] = $session;
+    $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+    try {
+        $key = download_link_generate_key($editor, $ref);
+    } finally {
+        $GLOBALS['usersession'] = $previous_session;
+        if ($previous_ip === null) {
+            unset($_SERVER['REMOTE_ADDR']);
+        } else {
+            $_SERVER['REMOTE_ADDR'] = $previous_ip;
+        }
+    }
+    $path = '/pages/transform/crop.php?ref=' . $ref;
+    $authorised = $server->request($path . '&dl_key=' . urlencode($key), headers: $headers);
+    expect($authorised['status'])->toBe(200);
+    $form = LocalTestServer::hiddenFields($authorised['body'], '//form[@id="imagetools_form"]');
+    expect($form['dl_key'])->toBe($key);
+    $download = [
+        'saveaction' => 'download', 'new_ext' => 'jpg', 'width' => 120, 'height' => 80,
+        'new_width' => 60, 'new_height' => 40, 'filename' => 'Authorised crop',
+    ];
+    expect($server->request($path, array_replace($form, $download, ['dl_key' => 'invalid']), $headers)['status'])
+        ->toBe(403);
+    expect($server->request($path, array_replace($form, $download), $headers)['status'])->toBe(302);
+});
 
 it('creates, recrops and replaces a managed slideshow image at its original sequence', function () use (&$fixtures): void {
     require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';

@@ -20,3 +20,5 @@ $lang['plugin-csv_user_import-title'] = 'CSV ব্যবহারকারী �
 $lang['plugin-csv_user_import-desc'] = 'পূর্ব-ফরম্যাট করা CSV ফাইলের ভিত্তিতে ব্যবহারকারীদের একটি ব্যাচ আমদানি করার ক্ষমতা প্রদান করে';
 
 $lang['csv_user_import_repeated_identity'] = 'লাইন [line] লাইন [first] থেকে [column] পুনরাবৃত্তি করে।';
+
+$lang['csv_user_import_unsupported_column'] = 'CSV কলাম "[column]" সমর্থিত নয়।';

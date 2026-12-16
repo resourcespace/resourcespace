@@ -1,8 +1,269 @@
 # ResourceSpace performance review
 
-14 December 2026. The original review used SVN r30420. Implementation and comparisons use the local r30437 checkout.
+14 December 2026. The original review used SVN r30420. The first implementation used the local r30437 checkout. The follow-up compares against r30439.
 
-## Suggested SVN message
+## 15 December 2026 — keyword searches, metadata and daily hit counts
+
+Local comparison against the r30452–30453 working copy using PHP and a private
+MySQL 9.6 instance with a 96 MiB InnoDB buffer pool. These are individual
+operations on synthetic data. Elapsed times are medians of five runs after
+one warm-up, or three runs for permissions. They exclude browser rendering.
+
+| Operation | Before | After |
+| --- | ---: | ---: |
+| First 48 of 20,001 keyword matches, ordinary reader | 1,441 ms | 870 ms |
+| Same search with permission v | 1,078 ms | 545 ms |
+| Load one selected dynamic keyword from 20,001 options | 488 ms | 3.3 ms |
+| Check 48 resources against a user search filter | 293 ms | 12 ms |
+| Load 29 edit fields and selected IDs, including ten category trees | 10.3 ms | 5.1 ms |
+| Find 20 pending scores among 300,000 resource-node links | 145 ms | 0.21 ms |
+| Toggle pending status on 500 links in one update | 7.5 ms | 18.5 ms |
+
+- Paged relevance searches can rank the grouped keyword hits before fetching
+  display columns. The test used one shared indexed keyword, varying hit counts,
+  ratings and 100-character titles. Both permission sets returned identical rows
+  and totals to the original search. Keyword scores remain separate from resource
+  hits. Overlapping node joins retain the existing grouping.
+- Edit and advanced search load the selected dynamic options. Single-resource
+  saves also check existing selections so inactive tags survive. Dropdowns still
+  load all options. Autocomplete still checks translated names across the list,
+  with fewer columns and one comparison term per request.
+- The visible page checks user search filters on demand in batches of up to
+  500 IDs per resource type. Individual grants and workflow restrictions still
+  apply. External keys and custom search hooks can require individual checks.
+  The timing used one type, permission v and a matching node filter, with
+  resource data preloaded and the access cache cleared on each run.
+- View and edit reuse selected nodes from the metadata query, removing a query
+  per category tree and a second read of all selected IDs on edit. The viewer
+  keeps the complete tree for full translated paths. Adding ten trees with a
+  selected child in each and a selected parent in five reduced database reads
+  from 16 to 5. The field arrays and selected IDs matched exactly.
+- The schema updater builds an index on a generated flag and resource ID.
+  Existing links, including NULL scores, are covered immediately. This adds
+  index storage, upgrade time and work when a score first changes or is
+  published. The comparison used 20,000 resources with 15 links each. It measures
+  the ordered lookup and a separate write. The smaller resource table still
+  uses the original comparison. Timings for the full daily job, concurrent
+  writers, dense updates and MariaDB remain unmeasured.
+
+Verification used Composer in an isolated test copy. The unit suite passed
+594 tests. A targeted integration run passed 276 tests, followed by 17 focused
+checks after the final metadata and autocomplete edits. All 12 selected browser
+tests passed, covering paging, both search forms, dynamic keywords, category
+trees, upload, copy and sheet editing. PHP syntax passed and PHPCS reported
+no issues on added lines. PHPStan reported the same two DOM errors in
+`MetadataPersistenceTest.php` on the original and modified files.
+
+## 15 December 2026 — preview dimensions, broad searches and fixed-list keywords
+
+### Search preview dimensions
+
+Thumbnail, XL, strip and list views fetch cached dimensions for the visible page
+in batches of up to 500 resources. The renderer checks permissions, file existence,
+path hash, mtime and size before using a cached result. It batches writes on misses.
+Watermarks, later pages of a document, alternative files and pulled previews keep
+their existing inspection path. The original image and download authorisation are
+unchanged.
+
+In a CLI replay with 240 local JPEGs, a missing pre size and a thm fallback, the
+first render inspected 240 headers, with one read and one write at the simulated
+database boundary. Each of five warm runs used one read, no writes and zero
+header reads, down from 240. Serialised preview results matched. File existence
+and stat checks remain. These counts exclude URL generation, browser and database
+latency. As with the resource view, an external replacement preserving the path,
+byte size and modification time needs explicit cache invalidation.
+
+### Native relevance searches
+
+For broad pages, deduplicate the current reader's applicable user and group
+grants before joining them to resources. This avoids grouping all matching
+resources for the page and deduplicating them again for an uncached count.
+Break ties within a resource by user access then group access to keep paging
+stable. When no grant joins are needed, exact node joins can also calculate
+the score directly while preserving the decimal result and NULL handling.
+
+Median server times across three pairs of queries on a disposable MySQL 9.6
+instance with 100,000 synthetic resources and 48 results per page. The second
+pair reversed the order. Timings include writing the result to a local file.
+The fixture used four types, every tenth resource archived, a node on odd IDs,
+NULL node hits on multiples of 19, duplicate grants, multiple access levels,
+expired grants and confidential resources. The harness used the application's
+ranking and count SQL with a simplified archive and visibility filter. This
+measures SQL work on a shared host, excluding other requests and page rendering.
+
+| Query | Before | After |
+| --- | ---: | ---: |
+| Ordinary reader, broad page, 89,998 matches | 909 ms | 537 ms |
+| Ordinary reader, broad uncached total | 877 ms | 427 ms |
+| Single node, permission v, 50,000 matches | 621 ms | 335 ms |
+
+An earlier experiment also materialised grants for node searches. With 25,000
+extra group grants and only 10 visible hits it increased page time from 4 to
+311 ms. Node searches with grant joins therefore retain indexed grant lookups.
+
+### Native field keywords
+
+The legacy field-name search loop now builds one translated index per fixed
+field per search. Numeric labels retain loose comparison in field order.
+This is separate from the search page's OR-term preprocessing. A PHP replay
+with 10,000 bilingual options plus a duplicate and two numeric labels matched
+the previous node buckets. Median elapsed time for 50 alternatives in one term
+fell from 779 to 13 ms, and for 50 separate terms from 736 to 13 ms. Three
+runs each, with in-memory vocabulary reads. For separate terms get_nodes calls
+fell from 50 to one. Single terms still incur the cost of indexing the field.
+
+### Checks for these three changes
+
+The shared integration run encountered a collection failure and a provisioning
+lock. With a separate filestore and a private MySQL socket, the focused run
+passed all 74 tests (765 assertions), including both collection suites.
+The browser run passed 10 search navigation tests (214 assertions), including
+layout switching, permissions and pagination. PHP syntax and PHPStan passed
+for all 11 PHP files. PHPCS reported existing violations, none on added lines.
+
+```sh
+files=$(svn diff --summarize | awk '/\.php$/{print $2}')
+for file in $files; do php -l "$file"; done
+phpcs --standard=phpcs.xml.dist --report=csv $files
+vendor/bin/phpstan analyse -c phpstan.neon.dist --no-progress --error-format=raw --debug $files
+RS_BROWSER_PORT=8197 composer test:integration -- --filter='PreviewCacheLifecycleTest|SearchFiltersTest|SearchOptionNamesTest|CollectionRequestTest|CollectionSearchPermissionsTest|SearchResultsTest|SqlLimitWithTotalCountTest' --colors=never
+RS_BROWSER_PORT=8197 composer test:browser -- --filter='SearchNavigationTest' --colors=never
+```
+
+## 15 December 2026 — flat option lists
+
+The earlier tree traversal change did not cover `reorder_nodes()`. Automatic ordering
+now records each node's input key during translation and uses it after the natural
+sort. This also fixes incorrect row lookups when filtering inactive options leaves
+gaps in the keys. Dropdowns now check the current row with `node_is_active()` in
+both ordering modes, removing a second full-list scan per option.
+
+Median elapsed milliseconds for three PHP 8.5.4 CLI runs per case against the
+working copy before this change. Shared host, no database, plugins or browser.
+Each cell shows before → after. All 36 pairs of SHA-256 hashes matched for
+serialised helper results and buffered dropdown HTML.
+
+| Options | Sort list | Sort keyed by ref | Dropdown, manual | Dropdown, automatic |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 23.16 → 7.72 | 60.76 → 10.04 | 5.26 → 6.31 | 23.03 → 6.68 |
+| 5,000 | 573.47 → 57.72 | 2,113.29 → 59.41 | 59.29 → 9.51 | 971.50 → 28.49 |
+| 10,000 | 5,828.71 → 104.09 | 18,910.08 → 53.12 | 171.82 → 27.41 | 10,337.96 → 60.35 |
+
+To reproduce, load `tests/bootstrap.php`, use English with case-sensitive natural
+ordering and no diacritic removal. For i from 1 to N, set k to (7919 × i) mod N.
+For the sorter use ref 2i + 15, literal label `~enOption {k}~frAutre {i}` and
+active i mod 2. For `pages/edit_fields/3.php` use ref 2i + 10, translated label
+`~en:Option {k}~fr:Autre {i}`, every tenth row inactive and ref 30 selected.
+Reset the field before each render. Exclude fixture creation and hashing.
+Another 48 HTML comparisons covered single and multiple edits, copying,
+user-set values, inactive selections and both ordering modes.
+
+The sparse-key regression failed before the fix. The unit suite reported 592
+passes (1,097 assertions), then Pest's browser plugin failed during shutdown
+because the sandbox denied listening sockets. Integration provisioning could
+not connect to MySQL under the same socket restrictions. Browser checks remain
+unverified. Syntax and PHPStan passed. PHPCS reported only existing issues.
+
+```sh
+files="include/node_functions.php pages/edit_fields/3.php tests/Unit/ReorderNodesTest.php"
+for file in $files; do php -l "$file"; done
+phpcs --standard=phpcs.xml.dist --report=csv $files
+vendor/bin/phpstan analyse -c phpstan.neon.dist --no-progress --error-format=raw --debug $files
+composer test:unit -- --filter=ReorderNodesTest --colors=never
+composer test:unit -- --colors=never
+composer test:integration -- --filter='MetadataPersistenceTest|MetadataDisplayConditionsTest|SearchOptionNamesTest|CollectionSheetTest' --colors=never
+```
+
+## Follow-up after r30439
+
+Suggested SVN message
+
+```text
+Rank search pages before loading display fields and reduce CSV memory use.
+1M resources, median reader SQL down 56% for broad searches and 62% for a single node.
+900k CSV IDs in 1 query instead of 20, extra PHP memory 610 to 17 MB.
+```
+
+### Default search ranking
+
+For paged native relevance searches, rank IDs, scores and any access variants first,
+then fetch display columns for the limited page by primary key in the same statement.
+Apply permissions, grouping and scoring before LIMIT. Carry the computed access values
+through the sort so duplicate grants never trigger a second join. Reapply the page order
+outside and reuse the existing total and count cache logic. Overlapping node options,
+keyword unions, custom SELECT and order hooks, unbounded display results and returned SQL
+keep their existing paths.
+
+Compared with r30439 on a private MySQL 9.6.0 instance using the million-resource fixture
+described in entry 25 below, stock plugin hooks loaded and 48 hits on page one. Measured
+native prepared statement execution plus fetching associative rows, excluding preparation
+and separate totals. Three runs per query, reversing the order in run two. Whole PHP rows
+had identical serialised SHA-256 hashes, including field order and numeric types.
+
+| Search | r30439 seconds | Follow-up seconds | Median decrease |
+| --- | --- | --- | ---: |
+| With v, broad, 900k matches | 11.22, 8.70, 8.21 | 3.04, 3.68, 3.05 | 65% |
+| With v, single node, 500k matches | 27.16, 28.33, 36.55 | 12.37, 10.82, 17.58 | 56% |
+| Ordinary reader, broad, ~900k matches | 35.46, 34.32, 26.64 | 14.97, 12.42, 15.48 | 56% |
+| Ordinary reader, single node, 500k matches | 45.12, 39.31, 49.92 | 16.14, 17.05, 20.23 | 62% |
+
+The node matched odd IDs, with a NULL link score on multiples of 19 and otherwise ref modulo
+three. EXPLAIN showed 48 rows materialised before the primary-key display lookup. These are
+shared-host SQL timings and exclude the rest of the page request. Permission v bypasses
+the custom access joins. The ordinary reader has s, g and f* with both user and group
+joins. The fixture includes three confidential resources, duplicate grants, two distinct
+group access levels and an expired user grant. It models many resources with few grants.
+Some runs overlapped automated checks on a separate database on the same server.
+
+### CSV export
+
+The page and worker each probed one padded result to find the total and repeated the sorted
+search in 100k chunks. The direct response also read the complete output file into memory.
+Both paths now use one ordered flat read for native searches, retaining paging for special
+searches and providers. Uncached full-column reads consume the result without a second driver
+buffer. The PHP ID array still grows with the number of hits.
+
+One run per case on the same fixture, using the native pipeline and prepared queries with
+supporting lookups simulated and query cache off. The complete ordered ID hashes matched.
+The table covers selection only. MB are decimal peak PHP allocations above the starting
+usage. Cached totals may reduce the old SQL call counts.
+
+| Matches and order | SQL calls before / after | Seconds before / after | Extra MB before / after |
+| --- | ---: | ---: | ---: |
+| 100k archived, relevance | 4 / 1 | 16.68 / 4.71 | 335.6 / 2.2 |
+| 900k live, ID descending | 20 / 1 | 100.78 / 5.15 | 609.8 / 16.9 |
+
+For delivery, slice 2,000 IDs at a time and stream direct downloads after discovering the
+headers. Each export owns its temporary batches. Queued exports and ZIPs keep named files.
+A separate controlled 100k-row, 28-field fixture with full and restricted resources and
+simulated data reads produced 25,189,074 identical bytes (cmp). Extra peak PHP memory
+excluding input fell from 34.1 to 15.7 MB. This excludes web server output buffering.
+Remaining CSV items are deferred by request.
+
+### Follow-up verification
+
+Used a separate test copy with private MySQL socket and filestore for integration and
+browser checks. The two suites ran sequentially. Only the named suites were selected.
+The initial browser run passed 14 tests (265 assertions) before the extension to ordinary
+readers. All three browser cases rerun on the final code passed (27 assertions), covering
+editor restrictions and both category search forms. Final unit checks passed 589 tests (1,090 assertions). Focused integration passed
+103 tests (1,316 assertions), including ordinary reader page contents, duplicate access
+grants, expiry, confidential resources and totals. One database routing check was skipped
+because the instance has no separate read-only account. Syntax and PHPStan passed for
+all eight changed PHP files. PHPCS reported existing violations with none on added lines.
+
+```sh
+files=$(svn diff --summarize | awk '/\.php$/{print $2}')
+for file in $files; do php -l "$file"; done
+phpcs --standard=phpcs.xml.dist --report=csv $files
+vendor/bin/phpstan analyse -c phpstan.neon.dist --no-progress --error-format=raw --debug $files
+composer test:unit -- --colors=never
+RS_BROWSER_PORT=8097 composer test:browser -- --filter='SearchNavigationTest|MetadataSelectorsTest' --colors=never
+RS_BROWSER_PORT=8097 composer test:integration -- --filter='MetadataCsvExportTest|SearchFiltersTest|SearchResultsTest|SqlLimitWithTotalCountTest|DatabaseRoutingTest|OfflineJobDeliveryTest|BulkMetadataEditingTest|WatchedSearchActionsTest|CollectionDownloadTest' --colors=never
+RS_BROWSER_PORT=8097 composer test:browser -- --filter='selecting a category tree leaf|an editor whose group prohibits deletion' --colors=never
+```
+
+## SVN r30439
 
 ```text
 Reduce repeated work on large ResourceSpace installations with default settings

@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'استعادة الأرشيف';
 $lang["page-title_offline_archive_setup"] = 'إعداد المكون الإضافي';
 $lang["page-title_offline_archive_view_archives"] = 'عرض أرشيف الموارد';
 $lang["page-title_offline_archive_view_pending"] = 'عرض الأرشيفات المعلقة';
+
+$lang['offline_archive_invalid_name'] = 'استخدم الحروف أو الأرقام أو الشرطة السفلية أو الشرطة الواصلة لبادئة الأرشيف (حتى 42 حرفًا).';

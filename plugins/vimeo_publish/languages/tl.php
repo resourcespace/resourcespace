@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = 'I-publish sa Vimeo';
 
 $lang['plugin-vimeo_publish-title'] = 'I-publish sa Vimeo';
 $lang['plugin-vimeo_publish-desc'] = 'I-publish ang mga yaman sa Vimeo.';
+
+$lang['vimeo_publish_details_not_updated'] = 'Na-publish ang yaman sa Vimeo sa [vimeo_url], ngunit hindi na-save ng Vimeo ang pamagat at paglalarawan.';

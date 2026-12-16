@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\Browser\BrowserPage;
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 
 it('downloads the dimensions chosen from the resource view size and format selectors', function (): void {
+    ResourceSpaceTestEnvironment::setUpDefaultTestUser();
     if (!get_utility_path('im-convert')) {
         $this->markTestSkipped('Format Chooser requires ImageMagick.');
     }
@@ -63,9 +65,9 @@ it('downloads the dimensions chosen from the resource view size and format selec
             $response = $browser->script(<<<'JS'
                 async () => {
                     const progress = await fetch(document.querySelector('#dlIFrm').src);
-                    const link = (await progress.text()).match(/document\.location='([^']+)'/);
+                    const link = (await progress.text()).match(/document\.location\s*=\s*("[^"]+")/);
                     if (!progress.ok || !link) throw new Error('Missing the download progress redirect');
-                    const file = await fetch(new URL(link[1], progress.url));
+                    const file = await fetch(new URL(JSON.parse(link[1]), progress.url));
                     const bytes = await file.blob();
                     const image = await createImageBitmap(bytes);
                     const signature = Array.from(new Uint8Array(await bytes.slice(0, 8).arrayBuffer()));

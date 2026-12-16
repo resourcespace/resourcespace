@@ -200,13 +200,9 @@ it('accepts legacy completion and validates the size when either upload field is
 
     $user_param = ['i', $user];
     $fixtures->onCleanup(static fn () => ps_query('DELETE FROM `error_log` WHERE `user` = ?', $user_param));
-    $target_dir = get_temp_dir() . '/tus/upload_' . hash('sha256', $upload_session . $GLOBALS['scramble_key']);
-    expect(mkdir($target_dir, 0700, true))->toBeTrue();
-    $fixtures->onCleanup(static fn () => rcRmdir($target_dir));
     $filename = 'completed-upload.jpg';
     $legacy_key = 2;
-    $temp_name = get_tus_upload_filename($filename, $upload_fields['upload_temp_id'] ?? '', $legacy_key);
-    $staged = $target_dir . '/' . $temp_name;
+    $staged = $fixtures->tusUploadPath($upload_session, $filename, $legacy_key, $upload_fields['upload_temp_id'] ?? '');
     $image = testFixture('Images/image_1.jpg');
     expect(copy($image, $staged))->toBeTrue();
 

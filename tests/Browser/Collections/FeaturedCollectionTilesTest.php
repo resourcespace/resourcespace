@@ -23,7 +23,7 @@ it('keeps the optional hierarchy open and highlights the current collection acro
     bool $dark,
 ) use (&$fixtures): void {
     $user = (int) $GLOBALS['userref'];
-    setTestConfiguration('$featured_collection_tiles_per_batch_target = 1; $user_pref_appearance = "device";');
+    setTestConfiguration('$user_pref_appearance = "device"; $resource_view_modal = false;');
     $suffix = generateRandomTestID(10);
     $parent = $fixtures->collection($user, 'Hierarchy parent ' . $suffix);
     $leaf = $fixtures->collection($user, 'Hierarchy leaf ' . $suffix . ' with a name that wraps onto multiple lines');
@@ -35,7 +35,9 @@ it('keeps the optional hierarchy open and highlights the current collection acro
         ]]);
     }
     $resource = $fixtures->resource(1, 0);
-    expect(add_resource_to_collection($resource, $leaf))->toBeTrue();
+    $another = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($resource, $leaf))->toBeTrue()
+        ->and(add_resource_to_collection($another, $leaf))->toBeTrue();
     $previous = featured_collection_hierarchy_is_open();
     $fixtures->onCleanup(static fn () => set_featured_collection_hierarchy_open($previous));
     expect(set_featured_collection_hierarchy_open(false))->toBeTrue();
@@ -76,6 +78,22 @@ it('keeps the optional hierarchy open and highlights the current collection acro
                 && getComputedStyle(folder.parentElement).columnGap === '6px';
         })()
         JS);
+    if ($width > 1235) {
+        $positions = <<<'JS'
+            ['#fc-hierarchy-panel', '.fc-hierarchy-content'].map(selector => {
+                const {left, top, width} = document.querySelector(selector).getBoundingClientRect();
+                return [left, top, width];
+            })
+            JS;
+        $before = $page->script($positions);
+        $page->click('.BreadcrumbsBox .top-right-menu')
+            ->click('.BreadcrumbsBox .flyout-menu .icon-square-pen')
+            ->assertVisible('#modal #collectionform');
+        expect($page->script($positions))->toBe($before);
+        $page->script('ModalClose()');
+        $page->assertNotPresent('#modal #collectionform');
+        expect($page->script($positions))->toBe($before);
+    }
     $page->page()->locator($other_branch)->click();
     $page->assertVisible($other_link);
     $page->page()->locator($leaf_link)->click();
@@ -126,6 +144,16 @@ it('keeps the optional hierarchy open and highlights the current collection acro
         JS, $width <= 768 ? 'true' : 'false'));
     expect(featured_collection_hierarchy_is_open())->toBeTrue();
 
+    $first = $page->page()->locator('.resource-card-image')->first();
+    $first->click(['noWaitAfter' => true]);
+    $page->assertVisible('.backtoresults .nextLink');
+    $current = "new URL(document.querySelector('.backtoresults .upLink').href).searchParams.get('ref')";
+    $first_ref = $page->script($current);
+    $browser->click('.backtoresults .nextLink')->waitForAjax();
+    expect($page->script($current))->toBe($first_ref === (string) $resource ? (string) $another : (string) $resource);
+    $browser->click('.backtoresults .upLink')->waitForAjax();
+    $page->assertVisible($panel . ' a[aria-current="page"]:has-text("Hierarchy leaf ' . $suffix . '")');
+
     $standard = $this->browserUrl('/pages/search.php?search=%21collection' . $leaf);
     $browser->openAndWaitFor($standard, '#ResourceShell' . $resource);
     $page->assertNotPresent('#fc-hierarchy-layout')->assertVisible('#SearchResultFound');
@@ -162,7 +190,77 @@ it('keeps the optional hierarchy open and highlights the current collection acro
                 && (window.innerWidth <= 768 || Math.abs(upload.top + upload.height / 2 - count.top - count.height / 2) < 2);
         })()
         JS, $resource));
-})->with(['desktop light' => [1280, false], 'mobile dark' => [390, true]]);
+})->with(['desktop light' => [1280, false], 'desktop dark' => [1600, true], 'mobile dark' => [390, true]]);
+
+it('edits featured tiles and follows the description link', function (bool $dark, bool $leaf) use (&$fixtures): void {
+    setTestConfiguration('$user_pref_appearance = "device";');
+    $user = (int) $GLOBALS['userref'];
+    $suffix = generateRandomTestID(10);
+    $parent = $fixtures->collection($user, 'Parent ' . $suffix);
+    $collection = $fixtures->collection($user, 'Folder ' . $suffix);
+    $levels = [$parent => 0, $collection => $parent];
+    if (!$leaf) {
+        $levels[$fixtures->collection($user, 'Child ' . $suffix)] = $collection;
+    }
+    foreach ($levels as $ref => $category) {
+        save_collection($ref, ['featured_collections_changes' => [
+            'update_parent' => $category, 'force_featured_collection_type' => true,
+        ]]);
+    }
+
+    if ($leaf) {
+        $resource = $fixtures->resource(1, 0);
+        expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+    }
+    $login = visit($this->browserUrl('/login.php'));
+    $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
+    $page->page()->setViewportSize($dark ? 390 : 1440, 900);
+    $tile = '#FeaturedSimpleTile_' . md5('fc_' . $collection);
+    $url = $this->browserUrl('/pages/collections_featured.php?parent=' . $parent);
+    $browser = new BrowserPage($page);
+    $browser->openAndWaitFor($url, $tile);
+    $page->click($tile . ' .top-right-menu i')->click($tile . ' .icon-square-pen')
+        ->assertVisible('#DashTileSize')->assertValue('#DashTileSize', '')->assertChecked('#tile_style_image');
+    $page->assertScript(<<<'JS'
+        (() => {
+            const range = document.createRange();
+            range.selectNodeContents(document.querySelector('label[for="tile_style_ftxt"]'));
+            return range.getClientRects().length === 1;
+        })()
+        JS);
+    $description = 'Read <b>this</b> & explore ' . $suffix;
+    $page->page()->locator('#DashTileSize')->selectOption('double');
+    $page->page()->locator('#tile_style_ftxt')->check();
+    $page->page()->locator('#collectionform #description')->fill($description);
+    $page->click('#collectionform input[name=save]')->assertVisible($tile . '.fc-double-width .tile-freetext');
+    $page->assertSeeIn($tile, $description)->assertNotPresent($tile . ' b')
+        ->assertNotPresent($tile . ' .featured-tile-image-container')->assertNotPresent($tile . ' h2')
+        ->assertNotPresent($tile . ' .featured-collection-ajax-load');
+    $page->assertScript("getComputedStyle(document.querySelector('$tile')).gridColumnStart === 'span 2'");
+    $page->click($tile . ' .tile-freetext p');
+    if ($leaf) {
+        $page->assertVisible('#ResourceShell' . $resource);
+    } else {
+        $page->assertSee('Child ' . $suffix);
+    }
+    $browser->openAndWaitFor($url, $tile);
+    $page->click($tile . ' .top-right-menu i')->click($tile . ' .icon-square-pen')
+        ->assertValue('#DashTileSize', 'double')->assertChecked('#tile_style_ftxt');
+    $page->page()->locator('#tile_style_image')->check();
+    $page->click('#collectionform input[name=save]')->assertVisible($tile . '.fc-double-width h2');
+    $cover = "document.querySelector('$tile .featured-tile-image-container').getBoundingClientRect().height";
+    $height = $page->script($cover);
+    $page->click($tile . ' .top-right-menu i')->click($tile . ' .icon-square-pen');
+    $page->page()->locator('#DashTileSize')->selectOption('');
+    $page->click('#collectionform input[name=save]')->assertVisible($tile . ':not(.fc-double-width) h2')
+        ->assertNotPresent($tile . '.fc-double-width');
+    expect($height)->toBeGreaterThan(0)->and($page->script($cover))->toBe($height);
+})->with([
+    'desktop folder' => [false, false],
+    'mobile folder' => [true, false],
+    'desktop collection' => [false, true],
+    'mobile collection' => [true, true],
+]);
 
 test('keeps loaded featured collection tiles in complete rows after a responsive resize', function () use (
     &$fixtures,

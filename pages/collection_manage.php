@@ -124,9 +124,14 @@ foreach ($delete_collections as $delete) {
 }
 refresh_collection_frame($usercollection);
 
-$removeall = getval("removeall", "");
+$removeall = (int) getval('removeall', 0, false, 'is_positive_int_loose');
 
-if ($removeall != "" && enforcePostRequest(false)) {
+if ($removeall !== 0 && enforcePostRequest(false)) {
+    if (!collection_writeable($removeall)) {
+        http_response_code(403);
+        exit($lang['error-permissiondenied']);
+    }
+
     remove_all_resources_from_collection($removeall);
     refresh_collection_frame($usercollection);
 }
@@ -150,9 +155,14 @@ if ($remove != "" && enforcePostRequest(false)) {
     refresh_collection_frame();
 }
 
-$add = getval("add", "");
+$add = (int) getval('add', 0, false, 'is_positive_int_loose');
 
-if ($add != "" && enforcePostRequest(false)) {
+if ($add !== 0 && enforcePostRequest(false)) {
+    if (!collection_readable($add, true)) {
+        http_response_code(403);
+        exit($lang['error-permissiondenied']);
+    }
+
     # Add someone else's collection to your My Collections
     add_collection($userref, $add);
     set_user_collection($userref, $add);
@@ -173,6 +183,26 @@ $purge = getval("purge", "");
 $deleteall = getval("deleteall", "");
 
 if (($purge != "" || $deleteall != "") && enforcePostRequest(false)) {
+    if ($purge != "") {
+        $purge_collection = get_collection($purge);
+        if (!is_array($purge_collection) || !can_purge_collection($purge_collection, (int) $userref, $k)) {
+            http_response_code(403);
+            exit($lang['error-permissiondenied']);
+        }
+    }
+
+    if (
+        $deleteall != ""
+        && (
+            checkperm('D')
+            || !collection_writeable($deleteall)
+            || get_editable_collection_resources((int) $deleteall) === false
+        )
+    ) {
+        http_response_code(403);
+        exit($lang['error-permissiondenied']);
+    }
+
     if ($purge != "") {
         $deletecollection = $purge;
     }
@@ -248,13 +278,6 @@ if ($deleteempty != "" && enforcePostRequest(false)) {
         set_user_collection($userref, $usercollection);
     }
 
-    refresh_collection_frame($usercollection);
-}
-
-$removeall = getval("removeall", "");
-
-if ($removeall != "" && enforcePostRequest(false)) {
-    remove_all_resources_from_collection($removeall);
     refresh_collection_frame($usercollection);
 }
 

@@ -142,6 +142,23 @@ it('navigates an embedded slideshow and preserves image proportions when its hos
         expect($timing[0])->toBe(0)
             ->and($timing[1])->toBeBetween(850, 1850)
             ->and($timing[2])->toBeBetween(1850, 3200);
+
+        $server->configure(['baseurl' => $server->url . '/rs']);
+        foreach (['/pages/embedslideshow/viewer.php', '/plugins/embedslideshow/pages/viewer.php'] as $viewer) {
+            $frame = str_replace('/pages/embedslideshow/viewer.php', '/rs' . $viewer, $embed);
+            file_put_contents($directory . '/nested.html', '<!doctype html><main>' . $frame . '</main>');
+            $page->goto($url . '/nested.html');
+            $tab->assertScript(<<<'JS'
+                () => {
+                    const frame = document.querySelector('iframe');
+                    return typeof frame.contentWindow.jQuery === 'function'
+                        && [...frame.contentDocument.scripts].some(script => script.src.includes('/rs/lib/js/jquery-'));
+                }
+                JS);
+            $check_slide(1);
+            $navigate('next');
+            $check_slide(2);
+        }
     } finally {
         $fixtures->cleanUp();
     }

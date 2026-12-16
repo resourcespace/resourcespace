@@ -38,3 +38,5 @@ $lang['page-title_vimeo_publish_setup'] = 'Vimeo ప్రచురణ ప్ల
 $lang['page-title_vimeo_publish_vimeo_api'] = 'Vimeoకి ప్రచురించండి';
 $lang['plugin-vimeo_publish-title'] = 'Vimeo ప్రచురణ';
 $lang['plugin-vimeo_publish-desc'] = 'వనరులను Vimeoకి ప్రచురించండి.';
+
+$lang['vimeo_publish_details_not_updated'] = 'వనరు [vimeo_url] వద్ద Vimeo కు ప్రచురించబడింది, కానీ Vimeo శీర్షిక మరియు వివరణను సేవ్ చేయలేదు.';

@@ -1,6 +1,7 @@
 <?php
 include "../../include/boot.php";
 include "../../include/authenticate.php";
+include_once "../../include/log_export_functions.php";
 
 if (!checkperm_user_edit($userref)) {
     redirect($baseurl_short . "login.php?error=error-permissions-login&url={$baseurl_short}pages/admin/admin_system_log.php");
@@ -10,6 +11,10 @@ if (!checkperm_user_edit($userref)) {
 $log_search = getval("log_search", "");
 $backurl = getval("backurl", "");
 $requesteduser = getval('actasuser', 0, true);
+if (!log_export_allowed(['scope' => 'system', 'actasuser' => (int) $requesteduser])) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 
 // Filter by a particular table and its reference
 $table = getval('table', '');
@@ -91,7 +96,12 @@ include "../../include/header.php";
 
 <?php
 $title = $lang["systemlog"];
-if ($table != '' && $table_reference > 0 && array_key_exists($table, $tables_data)) {
+if (
+    $table != ''
+    && $table_reference > 0
+    && array_key_exists($table, $tables_data)
+    && system_log_target_title_allowed($table, (int) $table_reference)
+) {
     $table_data = $tables_data[$table];
     $table_reference_data = call_user_func_array($table_data['get_data_function'], $table_data['get_data_function_params']);
 

@@ -56,3 +56,5 @@ $lang['page-title_offline_archive_view_pending'] = 'प्रलंबित स
 
 $lang['plugin-offline_archive-title'] = 'ऑफलाइन संग्रह';
 $lang['plugin-offline_archive-desc'] = 'संग्रहित फाइल्सना ऑफलाइन ठिकाणी हलविण्याची सुविधा सक्षम करते.';
+
+$lang['offline_archive_invalid_name'] = 'संग्रह उपसर्गासाठी अक्षरे, संख्या, अंडरस्कोअर किंवा हायफन वापरा (४२ अक्षरांपर्यंत).';

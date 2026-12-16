@@ -56,3 +56,5 @@ $lang['page-title_offline_archive_administer_archive'] = 'காப்பகங�
 $lang['page-title_offline_archive_offline_archive_action'] = 'ஆஃப்லைன் காப்பகம்';
 $lang['page-title_offline_archive_pending_restore'] = 'காத்திருக்கும் வள மீட்டமைப்பு';
 $lang['page-title_offline_archive_restore_request'] = 'வள மீட்டமைப்பு கோரிக்கை';
+
+$lang['offline_archive_invalid_name'] = 'காப்பக முன்னொட்டிற்கு எழுத்துக்கள், எண்கள், அடிக்கோடுகள் அல்லது குறுக்கு கோடுகளை பயன்படுத்தவும் (அதிகபட்சம் 42 எழுத்துகள்).';

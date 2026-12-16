@@ -1,0 +1,24 @@
+<?php
+$lang['system_export_title'] = 'Systemexport';
+$lang['system_export_intro'] = 'Exportieren Sie den Dateispeicher als TAR-Archiv und die Datenbank als separate SQL-Dump-Datei.';
+$lang['system_export_filestore'] = 'Dateispeicher';
+$lang['system_export_database'] = 'Datenbank';
+$lang['system_export_download_all'] = 'Gesamten Dateispeicher herunterladen';
+$lang['system_export_download_sql'] = 'SQL-Dump herunterladen';
+$lang['system_export_folder_downloads'] = 'Download nach oberstem Ordner';
+$lang['system_export_root_files'] = 'Dateien und Links im Dateispeicher-Stammverzeichnis';
+$lang['system_export_estimate_sizes'] = 'Dateispeichergrößen schätzen';
+$lang['system_export_estimate_starting'] = 'Schätzung der Dateispeichergrößen wird gestartet. Das Scannen des Dateispeichers kann einige Zeit dauern.';
+$lang['system_export_estimate_progress'] = 'Scanne [folder]. Bisher [count] Dateien gezählt ([size]).';
+$lang['system_export_size_note'] = 'Größen beziehen sich auf den gesamten Dateiinhalt vor TAR-Overhead. Die Berechnung erfordert das Scannen des Dateispeichers.';
+$lang['system_export_retry_note'] = 'Wenn ein Download unterbrochen wird, versuchen Sie den betroffenen Archiv-Download erneut. Extrahieren Sie alle Ordnerarchive und das Stammdateiarchiv in dasselbe Verzeichnis.';
+$lang['system_export_filestore_note'] = 'Der oberste tmp-Ordner ist ausgeschlossen. Symbolische Links werden als Links archiviert.';
+$lang['system_export_snapshot_note'] = 'Die Downloads von Dateispeicher und Datenbank sind getrennt. Pausieren Sie Schreibvorgänge und Hintergrundjobs für eine konsistente Sicherung.';
+$lang['system_export_tar_unavailable'] = 'Für den Dateispeicherexport sind PHP-Prozessausführung, GNU tar oder bsdtar sowie ein lesbarer Dateispeicher erforderlich.';
+$lang['system_export_sql_unavailable'] = 'Datenbankvorbereitung fehlgeschlagen. Überprüfen Sie die PHP-Prozessausführung, das konfigurierte MySQL-Dienstprogrammverzeichnis sowie die Datenbankverbindung und Dump-Berechtigungen.';
+$lang['system_export_failed'] = 'Die Systemexportfunktion ist fehlgeschlagen. Überprüfen Sie das Aktivitätsprotokoll sowie die Exportdienstprogramme und Berechtigungen des Servers.';
+$lang['system_export_incomplete'] = 'Systemexport nach dem Start von [filename] fehlgeschlagen. Verwerfen Sie diesen Download und versuchen Sie den Export erneut. Überprüfen Sie das Aktivitätsprotokoll für Details.';
+$lang['system_export_failure_notice'] = 'Wenn ein Export nach dem Start des Downloads fehlschlägt, sendet ResourceSpace Ihnen eine Nachricht mit Informationen zur unvollständigen Datei.';
+$lang['system_export_started'] = 'Systemexport gestartet';
+$lang['plugin-system_export-title'] = 'Systemexport';
+$lang['plugin-system_export-desc'] = 'Streamt den Dateispeicher als TAR und die Datenbank als SQL ohne Zwischenspeicherung von Dateien.';

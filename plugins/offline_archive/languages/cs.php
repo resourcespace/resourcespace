@@ -57,3 +57,5 @@ $lang["page-title_offline_archive_restore"] = 'Obnovit archiv';
 $lang["page-title_offline_archive_setup"] = 'Nastavení pluginu';
 $lang["page-title_offline_archive_view_archives"] = 'Zobrazit archivy zdrojů';
 $lang["page-title_offline_archive_view_pending"] = 'Zobrazit čekající archivy';
+
+$lang['offline_archive_invalid_name'] = 'Použijte písmena, číslice, podtržítka nebo pomlčky pro předponu archivu (maximálně 42 znaků).';

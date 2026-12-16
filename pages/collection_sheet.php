@@ -60,7 +60,6 @@ if ($open_editor) {
     $lastglobal = false;
     $fields = [$field];
     $all_selected_nodes = get_resource_nodes($ref);
-    node_field_options_override($field);
     header('Content-Type: text/html; charset=UTF-8');
     ?>
     <form class="sheet-editor" method="post">

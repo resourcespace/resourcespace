@@ -3,7 +3,7 @@
 function HookAdobe_linkUpload_batchProvideusercredentials()
 {
     global $user_select_sql, $scramble_key, $ref, $session_hash, $usercredentialsprovided;
-    return adobe_link_check_credentials();
+    return adobe_link_check_credentials('upload');
 }
 
 // Added to bypass cookies_notification check

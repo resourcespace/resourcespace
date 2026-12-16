@@ -80,6 +80,21 @@ it('groups related resource links by extension or resource type on View', functi
     }
 });
 
+it('unrelates across a 32768 member snapshot while preserving outside links', function () use (&$fixtures): void {
+    $first = $fixtures->resource(1, 0);
+    $last = $fixtures->resource(2, 0);
+    $outside = $fixtures->resource(3, 0);
+    expect(update_related_resource($first, $last))->toBeTrue()
+        ->and(update_related_resource($first, $outside))->toBeTrue();
+
+    // Pad the authorised snapshot with unused IDs to put the real members in different batches.
+    $start = (int) ps_value('SELECT MAX(ref) AS value FROM resource', [], 0) + 1;
+    unrelate_resource_pairs(array_merge([$first], range($start, $start + 32765), [$last]));
+    expect(get_related_resources($first))->toBe([$outside])
+        ->and(get_related_resources($last))->toBeEmpty()
+        ->and(get_related_resources($outside))->toBe([$first]);
+});
+
 it('unrelates only collection members and denies changes to an uneditable collection', function () use (&$fixtures): void {
     $collection = $fixtures->collection((int) $GLOBALS['userref'], 'Related set ' . generateRandomTestID(16));
     $first = $fixtures->resource(1, 0);
@@ -225,4 +240,40 @@ it('uses a related preview only for a resource type configured to pull an availa
     $GLOBALS['resource_path_pull_cache'] = [];
     expect($url($document))->not->toBe($url($photo))
         ->and($url($document))->not->toBe($url($empty));
+});
+
+it('does not turn a shared related preview into an unshared original download', function () use (&$fixtures): void {
+    $type = 2;
+    $previous = ps_value('SELECT pull_images AS value FROM resource_type WHERE ref = ?', ['i', $type], 0);
+    $fixtures->onCleanup(static fn () => save_resource_type($type, ['pull_images' => $previous]));
+    expect(save_resource_type($type, ['pull_images' => true]))->toBeTrue();
+
+    $image = $fixtures->resource(1, 0, file_extension: 'jpg');
+    $document = $fixtures->resource($type, 0);
+    expect(update_related_resource($document, [$image]))->toBeTrue();
+    $original = get_resource_path($image, true, '', true, 'jpg');
+    $preview = get_resource_path($image, true, 'pre', true, 'jpg');
+    expect(copy(testFixture('Images/image_1.jpg'), $original))->toBeTrue()
+        ->and(file_put_contents($original, 'UNSHARED ORIGINAL', FILE_APPEND))->toBe(17)
+        ->and(copy(testFixture('Images/image_1.jpg'), $preview))->toBeTrue();
+    ps_query('UPDATE resource SET has_image = ? WHERE ref = ?', ['i', RESOURCE_PREVIEWS_ALL, 'i', $image]);
+
+    $key = generate_resource_access_key($document, (int) $GLOBALS['userref'], RESOURCE_ACCESS_FULL, '', '');
+    expect($key)->not->toBe('');
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'hide_real_filepath' => true]);
+    $download = static function (string $size) use ($server, $document, $key): array {
+        return $server->request('/pages/download.php?' . http_build_query([
+            'ref' => $document, 'k' => $key, 'size' => $size, 'ext' => 'jpg',
+        ]));
+    };
+
+    $related_preview = $download('pre');
+    expect($related_preview['status'])->toBe(200)
+        ->and(hash('sha256', $related_preview['body']))->toBe(hash_file('sha256', $preview));
+    foreach (['', '.', 'p.re'] as $size) {
+        $response = $download($size);
+        expect($response['body'])->not->toContain('UNSHARED ORIGINAL');
+    }
 });

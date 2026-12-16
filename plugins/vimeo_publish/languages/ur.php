@@ -41,3 +41,5 @@ $lang["page-title_vimeo_publish_vimeo_api"] = 'Vimeo پر شائع کریں';
 
 $lang['plugin-vimeo_publish-title'] = 'ویڈیو شیئرنگ پلیٹ فارم \'Vimeo\' پر شائع کریں';
 $lang['plugin-vimeo_publish-desc'] = 'وسائل کو Vimeo پر شائع کریں۔';
+
+$lang['vimeo_publish_details_not_updated'] = 'وسیلہ [vimeo_url] پر Vimeo پر شائع کیا گیا ہے، لیکن Vimeo نے عنوان اور وضاحت محفوظ نہیں کی۔';
