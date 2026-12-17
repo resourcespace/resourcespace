@@ -16,13 +16,10 @@ include_once "../../../include/image_processing.php";
 include_once "../../../include/video_functions.php";
 
 $ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
-if (
-    !$ref
-    || resource_file_readonly($ref)
-    || get_resource_access($ref) !== RESOURCE_ACCESS_FULL
-    || !($resource = get_resource_data($ref))
-    || !resource_download_allowed($ref, 'pre', $resource['resource_type'])
-) {
+require_once __DIR__ . '/../include/bookend_functions.php';
+$resource = $ref > 0 ? get_resource_data($ref) : false;
+$source_pre = $resource ? video_bookend_preview($resource) : false;
+if (!$source_pre) {
     http_response_code(403);
     exit;
 }
@@ -56,7 +53,6 @@ if(getval("submit", "") != "" && enforcePostRequest(false))
     # Join videos (this will stitch the 2 image => video files into one (variable $final)
 
     $final = "{$temp_dir}/video_bookend_temp_final_{$ref}.mp4";
-    $source_pre = get_resource_path($ref, true, "pre", false, $ffmpeg_preview_extension);
 
     $video_properties = get_video_resolution($source_pre);
 

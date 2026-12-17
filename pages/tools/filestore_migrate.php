@@ -27,10 +27,6 @@ if (isset($argv[1]) && $argv[1] == 'commit') {
     echo 'To run the script and apply the changes add "commit" to the command e.g. filestore_migrate.php commit' . PHP_EOL;
 }
 
-// Include superseded versions when enumerating alternative files for migration.
-$plugins = array_values(array_diff($plugins, ['rse_version']));
-$hook_cache = [];
-
 // Flag to set whether we are migrating to even out filestore distibution or because of scramble key change
 $redistribute_mode = $filestore_migrate;
 
@@ -159,7 +155,7 @@ for ($n = 0; $n < $totalresources; $n++) {
     $old_path_checked = migrate_files($ref, -1, $extension, $sizes, $redistribute_mode, $dry_run);
 
     // Migrate the alternatives
-    $alternatives = get_alternative_files($ref);
+    $alternatives = get_alternative_files($ref, include_versions: true);
     foreach ($alternatives as $alternative) {
         $sizes = get_image_sizes($ref, true, $alternative["file_extension"], false);
         $sizes[] = array("id" => "", "extension" => $alternative["file_extension"]);

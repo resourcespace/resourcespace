@@ -125,6 +125,9 @@ if (getval("logout", "") != "" && array_key_exists("user", $_COOKIE)) {
     }
 
     ps_query("UPDATE user SET logged_in = 0, session = NULL, csrf_token = NULL WHERE session = ?", array("s", $session));
+    if ($GLOBALS['cookies_notification']) {
+        clear_cookie_consent();
+    }
     hook("removeuseridcookie");
     #blank cookie
     rs_setcookie('user', '', 0);
@@ -144,6 +147,9 @@ if (getval("logout", "") != "" && array_key_exists("user", $_COOKIE)) {
 
     unset($username);
 
+    if ($GLOBALS['cookies_notification']) {
+        clear_cookie_consent_on_logout();
+    }
     hook("postlogout");
 
     if (isset($anonymous_login)) {

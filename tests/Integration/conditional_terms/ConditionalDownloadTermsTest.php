@@ -5,10 +5,13 @@ declare(strict_types=1);
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
-it('routes downloads through terms only when a resource has the configured metadata value', function (): void {
+it('routes downloads through terms only when a resource has the configured metadata value', function (
+    string $label,
+    string $other_label
+): void {
     $fixtures = new IntegrationFixtures();
     try {
-        $fixtures->coreFeature('conditional_terms');
+        $fixtures->systemSwitch('conditional_terms');
         $id = generateRandomTestID(10);
         $user = $fixtures->user('conditional_terms_' . $id, 3);
         $session = generateSecureKey(32);
@@ -16,8 +19,8 @@ it('routes downloads through terms only when a resource has the configured metad
             's', $session, 'i', $user,
         ]);
         $field = $fixtures->field('Custom download terms ' . $id, 1, FIELD_TYPE_CHECK_BOX_LIST);
-        $match = set_node(null, $field, 'Requires agreement', null, 10);
-        $other = set_node(null, $field, 'No agreement needed', null, 20);
+        $match = set_node(null, $field, $label, null, 10);
+        $other = set_node(null, $field, $other_label, null, 20);
         expect($match)->toBeInt()->and($other)->toBeInt();
         $resources = [];
         foreach ([$match, $other] as $node) {
@@ -40,9 +43,11 @@ it('routes downloads through terms only when a resource has the configured metad
         $form = $server->request($setup, headers: $headers);
         $hidden = LocalTestServer::hiddenFields($form['body'], '//form[@id="SearchSystemPages"]');
         expect($hidden)->toHaveKey($GLOBALS['CSRF_token_identifier']);
-        foreach (['conditional_terms_field' => (string) $field, 'conditional_terms_value' => 'Requires agreement'] as $key => $value) {
+        $settings = ['conditional_terms_field' => (string) $field, 'conditional_terms_value' => $label];
+        foreach ($settings as $key => $value) {
             $saved = $server->request($setup, $hidden + [
-                'ajax' => 'true', 'autosave' => 'true', 'autosave_option_name' => $key, 'autosave_option_value' => $value,
+                'ajax' => 'true', 'autosave' => 'true',
+                'autosave_option_name' => $key, 'autosave_option_value' => $value,
             ], $headers);
             expect(json_decode($saved['body'], true, flags: JSON_THROW_ON_ERROR)['success'])->toBeTrue();
         }
@@ -81,4 +86,8 @@ it('routes downloads through terms only when a resource has the configured metad
     } finally {
         $fixtures->cleanUp();
     }
-});
+})->with([
+    'text' => ['Requires agreement', 'No agreement needed'],
+    'decimal' => ['1.5', '1'],
+    'leading zero' => ['01', '1'],
+]);

@@ -1,6 +1,6 @@
 <?php
 
-use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\decode_edit_mask;
+use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\prepare_edit_images;
 use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\can_save_alternative;
 use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\can_save_new;
 
@@ -41,8 +41,8 @@ $curlprogress = static function ($resource, $download_size, $downloaded, $upload
 };
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $mask = decode_edit_mask(getval('mask', ''));
-    if (!$mask) {
+    $images = prepare_edit_images(getval('mask', ''));
+    if (!$images) {
         http_response_code(400);
         header('Content-Type: application/json');
         echo json_encode(['error' => $lang['openai_image_edit_error_invalid_image']]);
@@ -51,14 +51,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     set_processing_message($lang["openai_image_edit__preparing_images"]);
     $prompt = getval('prompt', '');
-    $tmp_dir = get_temp_dir(false, 'openai_image_edit');
-    $tmp_image = $tmp_dir . DIRECTORY_SEPARATOR . "{$userref}_{$ref}_edit.png";
-    imagesavealpha($mask, true);
-    if (!imagepng($mask, $tmp_image)) {
-        http_response_code(500);
-        exit;
-    }
-
     // Prepare the OpenAI API request using multipart/form-data
     $url = 'https://api.openai.com/v1/images/edits';
     $model = "gpt-image-2";
@@ -76,42 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         "Authorization: Bearer $openai_gpt_api_key"
     ]);
 
-    // Improve the mask by replacing non transparent areas with black. This significantly reduces the time to send the mask to OpenAI as the compression is much better.
-
-    // Set blending mode off to preserve transparency
-    imagealphablending($mask, false);
-    imagesavealpha($mask, true);
-
-    // Get image dimensions
-    $width = imagesx($mask);
-    $height = imagesy($mask);
-
-    // Loop through each pixel
-    for ($x = 0; $x < $width; $x++) {
-        for ($y = 0; $y < $height; $y++) {
-            // Get the color and alpha of the current pixel
-            $rgba = imagecolorat($mask, $x, $y);
-            $alpha = ($rgba & 0x7F000000) >> 24;
-
-            // Set the pixel to black with the same alpha
-            $black = imagecolorallocatealpha($mask, 0, 0, 0, $alpha);
-            imagesetpixel($mask, $x, $y, $black);
-        }
-    }
-
-    // Prepare the data array using CURLFile for both image and mask
-    $data = [
-        'model' => $model,  // Specify model (if applicable)
-        'n' => 1,
-        'size' => 'auto'
-    ];
-    $data['image'] = new CURLFile($tmp_image, 'image/png');
-    $data['prompt'] = $prompt;
-    $maskDataSimplified = $tmp_dir . DIRECTORY_SEPARATOR . "{$userref}_{$ref}_edit_maskDataSimplified.png";
-
-    if (imagepng($mask, $maskDataSimplified)) {
-        $data['mask'] = new CURLFile($maskDataSimplified, 'image/png');
-    }
+    $data = $images + ['model' => $model, 'n' => 1, 'size' => 'auto', 'prompt' => $prompt];
 
     // Attach the form data
     curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
@@ -151,8 +108,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Content-Type: application/json');
             echo $response;
         }
-        try_unlink($tmp_image);
-        try_unlink($maskDataSimplified);
     }
 
     unset($ch);

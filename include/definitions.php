@@ -5,24 +5,15 @@ define('RESOURCESPACE_BASE_PATH', dirname(__DIR__));
 // current upgrade level of ResourceSpace (used for migration scripts, will set sysvar using this if not already defined)
 define('SYSTEM_UPGRADE_LEVEL', 38);
 
-// Built-in, configurable features and their default hook execution priorities.
-const CORE_FEATURES = [
-    'conditional_terms' => 999,
-    'cookies_notification' => 100,
-    'csv_upload' => 999,
-    'embeddocument' => 999,
-    'embedslideshow' => 999,
-    'embedvideo' => 999,
-    'lightbox_preview' => 999,
-    'propose_changes' => 999,
-    'rse_search_notifications' => 100,
-    'rse_version' => 100,
-    'rse_workflow' => 100,
-    'track_field_history' => 999,
-    'transform' => 998,
-    'video_timestamp_links' => 999,
+// Ignore obsolete plugin directories left on disk when upgrading by replacing application files.
+const RETIRED_PLUGINS = [
+    'conditional_terms', 'cookies_notification', 'csv_upload', 'embeddocument', 'embedslideshow',
+    'embedvideo', 'lightbox_preview', 'propose_changes', 'rse_search_notifications', 'rse_version',
+    'rse_workflow', 'track_field_history', 'transform', 'video_timestamp_links',
 ];
-const CORE_FEATURE_SECTIONS = [
+
+// System Configuration shortcuts, grouped under the same categories as the settings they expose.
+const SYSTEM_CONFIG_SHORTCUTS = [
     'conditional_terms' => 'SystemConfigDownloadsSection',
     'cookies_notification' => 'SystemConfigUserInterfaceSection',
     'csv_upload' => 'SystemConfigUploadingSection',
@@ -38,8 +29,16 @@ const CORE_FEATURE_SECTIONS = [
     'transform' => 'SystemConfigResourceViewSection',
     'video_timestamp_links' => 'SystemConfigResourceViewSection',
 ];
-const CORE_FEATURES_ALL_GROUPS = ['cookies_notification', 'rse_version', 'rse_workflow'];
+// Boolean settings which allow explicit exceptions to inherited user group preferences.
+const GROUP_CONFIG_SWITCHES = [
+    'conditional_terms', 'csv_upload', 'embeddocument', 'embedslideshow', 'embedvideo',
+    'lightbox_preview', 'propose_changes', 'rse_search_notifications', 'track_field_history',
+    'transform', 'video_timestamp_links',
+];
 
+const CONFIG_LIST_SETTINGS = [
+    'cropper_formatarray', 'cropper_allowed_extensions', 'cropper_resolutions', 'propose_changes_notify_addresses',
+];
 const CONFIG_SEARCH_FIELD_LISTS = ['list_display_fields', 'thumbs_display_fields', 'sort_fields'];
 const SYSVAR_PREPARING_SEARCH_FIELDS = 'preparing_search_fields';
 

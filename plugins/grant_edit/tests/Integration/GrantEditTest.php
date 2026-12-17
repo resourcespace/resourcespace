@@ -154,3 +154,33 @@ it('requires an authorised POST and token to grant or revoke edit access', funct
         ->and($deleted['body'])->toBe('SUCCESS')
         ->and($grant_count())->toBe(0);
 });
+
+it('lists only the granted upload as editable in a blocked state', function () use (&$fixtures): void {
+    $fixtures = new IntegrationFixtures([
+        'plugins', 'hook_cache', 'grant_edit_custom_edit_access', 'userpermissions', 'hidden_fields_cache',
+        'uploader_view_override', 'edit_access_for_contributor', 'usereditfilter',
+    ]);
+    $fixtures->plugin('grant_edit');
+    register_plugin('grant_edit');
+    CheckDBStruct(RESOURCESPACE_BASE_PATH . '/plugins/grant_edit/dbstruct');
+
+    $user = $GLOBALS['userref'];
+    $granted = $fixtures->resource(1, -1, $user);
+    $other = $fixtures->resource(1, -1, $user);
+    ps_query('INSERT INTO grant_edit (resource, user) VALUES (?, ?)', ['i', $granted, 'i', $user]);
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM grant_edit WHERE resource = ?', ['i', $granted]));
+
+    $GLOBALS['plugins'] = ['grant_edit'];
+    $GLOBALS['hook_cache'] = [];
+    unset($GLOBALS['grant_edit_custom_edit_access']);
+    $GLOBALS['userpermissions'] = ['s', 'g', 'f*', 'e-1', 'z-1'];
+    $GLOBALS['uploader_view_override'] = true;
+    $GLOBALS['edit_access_for_contributor'] = false;
+    $GLOBALS['usereditfilter'] = '';
+
+    expect(get_edit_access($granted))->toBeTrue()
+        ->and(get_edit_access($other))->toBeFalse();
+    $page = do_search("!list{$granted}:{$other}", fetchrows: [0, 10], editable_only: true);
+    expect(array_column($page['data'], 'ref'))->toBe([$granted])
+        ->and((int) $page['total'])->toBe(1);
+});

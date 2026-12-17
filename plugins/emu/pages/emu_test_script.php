@@ -33,12 +33,12 @@ include '../../../include/header.php';
     <h1><?php echo escape($lang['emu_test_script_title'] . ' - ' . $SCRIPTS[$script]['name']); ?></h1>
     <?php
     if (isset($error)) {
-        echo "<div class=\"PageInformal\">{$error}</div>";
+        echo "<div class=\"PageInformal\">" . escape($error) . "</div>";
     }
     ?>
     <div class="Question">
         <label for="emu_test_script_log"><?php echo escape($lang["log"]); ?></label>
-        <textarea id="emu_test_script_log" disabled><?php echo implode(PHP_EOL, $output); ?></textarea>
+        <textarea id="emu_test_script_log" disabled><?php echo escape(implode(PHP_EOL, $output ?? [])); ?></textarea>
     </div>
     <div class="QuestionSubmit">
         <button type="button" class="RSButton" onclick="ModalClose();"><?php echo escape($lang['close']); ?></button>

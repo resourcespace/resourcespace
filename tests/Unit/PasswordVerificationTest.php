@@ -54,3 +54,12 @@ it('rejects a wrong password or supplied hash outside the impersonation context'
     expect(rs_password_verify($current, $current, $user))->toBeTrue()
         ->and(rs_password_verify($password, $password, $user))->toBeTrue();
 });
+
+it('accepts long passwords without allowing direct hash entry', function (int $length): void {
+    $user = ['username' => 'fixtureuser'];
+    $password = str_repeat('a', $length);
+    $hash = rs_password_hash('RSfixtureuser' . $password);
+    expect(rs_password_verify($password, $hash, $user))->toBeTrue()
+        ->and(rs_password_verify($password, $password, $user))->toBeFalse()
+        ->and(rs_password_verify($hash, $hash, $user))->toBeFalse();
+})->with([32, 64]);

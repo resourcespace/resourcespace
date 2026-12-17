@@ -1479,7 +1479,6 @@ $lang['writeaccesstoplugins'] = 'प्लगइन्ससाठी लेख�
 $lang['nowriteaccesstoplugins'] = 'प्लगइन्स फोल्डर लिहिता येत नाही';
 $lang['writeaccess_sql_log'] = 'SQL लॉगसाठी लेखन प्रवेश:';
 $lang['write_access_to'] = 'लेखन प्रवेश ';
-$lang['nowriteaccesstohomeanim'] = ' लिहिता येत नाही. ट्रान्सफॉर्म प्लगइनमधील होम अॅनिमेशन क्रॉपिंग वैशिष्ट्य सक्षम करण्यासाठी परवानग्या उघडा.';
 $lang['blockedbrowsingoffilestore'] = '\'फाइलस्टोर\' निर्देशिका ब्राउझिंग अवरोधित';
 $lang['noblockedbrowsingoffilestore'] = 'फाइलस्टोर फोल्डर ब्राउझ करण्यायोग्य दिसतो. कृपया Apache \'Options\' यादीमधून \'Indexes\' काढा किंवा Apache मधील \'autoindex\' मॉड्यूल अक्षम करा.';
 $lang['php_extension_not_enabled'] = 'PHP विस्तार [extension] सक्षम नाही';
@@ -2403,7 +2402,6 @@ $lang['userpreference_use_checkboxes_for_selection_label'] = 'संकलना
 $lang['userpreference_resource_view_modal_label'] = 'संसाधन दृश्य मोडल';
 $lang['userpreference_modal_default'] = 'सक्षम असलेल्या ठिकाणी मानक पृष्ठे मोडल (पॉपअप) विंडोमध्ये दाखवायची का?';
 $lang['userpreference_thumbs_default_label'] = 'मूलभूत संकलन पट्टी प्रदर्शन';
-$lang['userpreference_basic_simple_search_label'] = 'मूलभूत साधी शोध';
 $lang['userpreference_hide_search_resource_types'] = 'साध्या आणि प्रगत शोधावर संसाधन प्रकार लपवा';
 $lang['userpreference_cc_me_label'] = 'संसाधने आणि संकलने पाठवताना मला CC करा';
 $lang['userpreference_email_me_label'] = 'संभाव्य असल्यास प्रणाली सूचना ऐवजी मला ईमेल पाठवा';
@@ -2822,7 +2820,6 @@ $lang['systemconfig_user_account_auto_creation_usergroup'] = 'नवीन ख�
 $lang['systemconfig_portrait_landscape_field'] = 'प्रतिमा अभिमुखतेसाठी मेटाडेटा फील्ड';
 $lang['systemconfig_portrait_landscape_field_help'] = 'अभिमुखतेसाठी राखीव असलेले सक्रिय मजकूर फील्ड निवडा. संसाधन प्रक्रिया या फील्डमध्ये Portrait, Landscape किंवा Square लिहिते.';
 $lang['systemconfig_configured_choice_unavailable'] = 'सध्याचा निवड उपलब्ध नाही (%s)';
-$lang['systemconfig_simple_search_date'] = 'साध्या शोधात दिनांक फिल्टर्स दाखवा';
 $lang['systemconfig_list_view_status_column'] = 'यादी दृश्यात कार्यप्रवाह स्थिती दाखवा';
 $lang['systemconfig_public_collections_top_nav'] = 'मुख्य नेव्हिगेशनमध्ये सार्वजनिक संग्रह दाखवा';
 $lang['systemconfig_mycontributions_link'] = 'मुख्य नेव्हिगेशनमध्ये माझे योगदान दाखवा';
@@ -3514,7 +3511,7 @@ $lang['conditional_terms_description'] = 'हा प्लगइन डाउन
 $lang['conditional_terms_field'] = 'मेटाडेटा फील्ड';
 $lang['conditional_terms_value'] = 'मूल्य';
 $lang['conditional_terms_plugin_misconfigured'] = 'सशर्त अटी प्लगइन चुकीच्या प्रकारे संरचित आहे';
-$lang['core_feature_conditional_terms'] = 'सशर्त अटी';
+$lang['systemconfig_switch_conditional_terms'] = 'सशर्त अटी';
 
 $lang['cookies_notification_configuration'] = 'कुकीज सूचना संरचना';
 $lang['cookies_notification_use_cookies_message'] = 'ही वेब अॅप्लिकेशन सर्वोत्तम अनुभव सुनिश्चित करण्यासाठी कुकीज आणि इतर ट्रॅकिंग तंत्रज्ञान वापरते.';
@@ -3525,7 +3522,7 @@ $lang['cookies_notification_cookies_use_title'] = 'कुकीज वापर'
 $lang['cookies_notification_cookies_use_error_msg'] = 'आपण ResourceSpace कडून कुकीज वापरण्याची परवानगी दिलेली नाही. ResourceSpace योग्यरित्या कार्य करण्यासाठी कुकीज आवश्यक असल्यामुळे आपल्याला लॉगआउट केले गेले आहे.';
 $lang['cookies_notification_cookies_use_require_option_error_msg'] = 'सिस्टममध्ये प्रवेश करण्यापूर्वी कुकीज वापरण्याची परवानगी द्यावी लागेल.';
 $lang['page-title_cookies_notification_cookies_user_feedback'] = 'कुकी निवड';
-$lang['core_feature_cookies_notification'] = 'कुकी सूचना';
+$lang['systemconfig_switch_cookies_notification'] = 'कुकी सूचना';
 
 $lang['csv_upload_nav_link'] = 'CSV अपलोड';
 $lang['csv_upload_intro'] = 'हा प्लगइन CSV फाइल अपलोड करून संसाधने तयार करण्याची किंवा अद्ययावत करण्याची परवानगी देतो. CSV चा फॉरमॅट महत्त्वाचा आहे';
@@ -3612,7 +3609,7 @@ $lang['csv_upload_alternative_file_name_column'] = 'पर्यायी फा
 $lang['csv_upload_alternative_file_description_column'] = 'पर्यायी फाईल रेकॉर्डसाठी वर्णन असलेला स्तंभ निवडा (ऐच्छिक)';
 $lang['latitude'] = 'अक्षांश';
 $lang['longitude'] = 'रेखांश';
-$lang['core_feature_csv_upload'] = 'CSV अपलोड';
+$lang['systemconfig_switch_csv_upload'] = 'CSV अपलोड';
 $lang['csv_upload_condition6'] = '<a href="../../documentation/csv_upload_example.csv">csv-upload-example.csv</a> या दुव्यावर क्लिक करून तुम्ही CSV फाइलचे उदाहरण डाउनलोड करू शकता';
 
 $lang['embeddocument_embed'] = 'एम्बेड करा';
@@ -3627,7 +3624,7 @@ $lang['embeddocument_heading'] = 'दूरस्थ दस्तऐवज द�
 $lang['embeddocument_specify_resourcetype'] = 'कृपया \'एम्बेड\' कार्यक्षमता कोणत्या संसाधन प्रकारासाठी दिसावी ते निर्दिष्ट करा.';
 $lang['embeddocument_document_resourcetype'] = 'दूरस्थ दस्तऐवज दर्शक संसाधन प्रकार:';
 $lang['page-title_embeddocument_viewer'] = 'एम्बेड दस्तऐवज दर्शक';
-$lang['core_feature_embeddocument'] = 'दस्तऐवज एम्बेड करा';
+$lang['systemconfig_switch_embeddocument'] = 'दस्तऐवज एम्बेड करा';
 
 $lang['embed'] = 'एम्बेड करा';
 $lang['embedslideshow_minimise'] = '&minus; स्लाइडशो लहान करा';
@@ -3653,14 +3650,14 @@ $lang['embedslideshow_directlink'] = 'अम्बेड न केलेला 
 $lang['embedslideshow_directlinkopen'] = 'थेट लिंक उघडा (नवीन पृष्ठ)';
 $lang['embedslideshow_dynamic_size'] = 'प्लेअरच्या आकारावर आधारित पूर्वावलोकनाचा डायनॅमिक आकार बदल?';
 $lang['page-title_embedslideshow_viewer'] = 'स्लाइडशो एम्बेड करा';
-$lang['core_feature_embedslideshow'] = 'स्लाइडशो एम्बेड करा';
+$lang['systemconfig_switch_embedslideshow'] = 'स्लाइडशो एम्बेड करा';
 
 $lang['embedvideo_share'] = 'व्हिडिओ एम्बेड करा';
 $lang['embed_help'] = 'आपल्या साइटवर हा व्हिडिओ एम्बेड करण्यासाठी खालील HTML कॉपी करा आणि पेस्ट करा:';
 $lang['embed_video_configuration'] = 'व्हिडिओ एम्बेड कॉन्फिगरेशन';
 $lang['specify_resourcetype'] = 'कृपया \'एम्बेड\' फंक्शन कोणत्या संसाधन प्रकारासाठी दिसावे ते निर्दिष्ट करा.';
 $lang['video_resourcetype'] = 'व्हिडिओ संसाधन प्रकार';
-$lang['core_feature_embedvideo'] = 'व्हिडिओ एम्बेड करा';
+$lang['systemconfig_switch_embedvideo'] = 'व्हिडिओ एम्बेड करा';
 
 $lang['propose_changes_configuration'] = 'बदल सुचवा - प्लगइन संरचना - वापरकर्त्यांना मेटाडेटा बदल सुचवण्याची परवानगी द्या';
 $lang['propose_changes_notify_admin'] = 'सुचवलेले बदल सादर केल्यावर संसाधन प्रशासकांना सूचित करा';
@@ -3690,7 +3687,7 @@ $lang['propose_changes_allow_open'] = 'संसाधनावर खुले 
 $lang['actions_type_proposed_change'] = 'सुचवलेले संपादन';
 $lang['actions_propose_changes'] = 'माझ्या क्रियांच्या यादीत वापरकर्त्यांनी सुचवलेले बदल दाखवा';
 $lang['page-title_propose_changes_propose_changes'] = 'बदल सुचवा';
-$lang['core_feature_propose_changes'] = 'बदल सुचवा';
+$lang['systemconfig_switch_propose_changes'] = 'बदल सुचवा';
 $lang['propose_changes_no_changes_to_review'] = '<h1 style="text-align: center;">पुनरावलोकनासाठी कोणतेही प्रस्तावित बदल नाहीत.</h1>';
 $lang['propose_changes_emailreviewed'] = '[img_headerlogo]<br />आपल्या प्रस्तावित बदलांचे पुनरावलोकन केले गेले आहे.<br/>[changesummary]<br/>बदलांचे पुनरावलोकन करण्यासाठी खाली क्लिक करा<br/><a href=\'[url]\'>[url]</a>';
 $lang['propose_changes_emailproposedchanges'] = '[img_headerlogo]<br />प्रस्तावित बदल सादर केले गेले आहेत.<br/>[changesummary]<br/>बदलांचे पुनरावलोकन करण्यासाठी खाली क्लिक करा<br/><a href=\'[url]\'>[url]</a>';
@@ -3718,7 +3715,7 @@ $lang['columnheader-enabled'] = 'सक्षम';
 $lang['columnheader-last-found'] = 'शेवटचा सापडलेला';
 $lang['search_notifications_watched_searches-tooltip'] = 'आपल्या जतन केलेल्या शोधांचे नियंत्रण करा';
 $lang['page-title_watched_searches'] = 'पाहिलेले शोध';
-$lang['core_feature_rse_search_notifications'] = 'शोध सूचना';
+$lang['systemconfig_switch_rse_search_notifications'] = 'शोध सूचना';
 
 $lang['logconfirmrevert'] = 'आपल्याला हा बदल परत करायचा आहे का?';
 $lang['revertingwillapply'] = 'परत केल्याने हा बदल लागू होईल:';
@@ -3737,7 +3734,7 @@ $lang['rse_version_revert_state'] = 'स्थिती परत करा';
 $lang['rse_version_rstate_changes'] = 'निवडलेल्या नोंदीशिवाय, संग्रह #%COLLECTION साठी घटना पुन्हा चालवून स्थिती परत केली जात आहे.';
 $lang['rse_version_invalid_time'] = '[date] पूर्वीच्या वेळेला परत जाणे समर्थित नाही';
 $lang['page-title_rse_version_revert'] = 'संसाधन आवृत्ती परत करा';
-$lang['core_feature_rse_version'] = 'आवृत्ती नियंत्रण';
+$lang['systemconfig_switch_rse_version'] = 'आवृत्ती नियंत्रण';
 
 $lang['rse_workflow_configuration'] = 'कार्यप्रवाह संरचना';
 $lang['rse_workflow_introduction'] = 'कार्यप्रवाह स्थिती आणि क्रिया सुधारण्यासाठी, प्रशासकाकडून \'कार्यप्रवाह क्रिया व्यवस्थापित करा\' आणि \'कार्यप्रवाह स्थिती व्यवस्थापित करा\' वापरा. प्रशासकाकडे जाण्यासाठी [link_param] क्लिक करा';
@@ -3801,7 +3798,7 @@ $lang['page-title_rse_workflow_edit_workflow_actions'] = 'कार्यप्�
 $lang['page-title_rse_workflow_edit_workflow_states'] = 'कार्यप्रवाह स्थिती संपादित करा';
 $lang['page-title_rse_workflow_edit_workflow'] = 'कार्यप्रवाह संपादित करा';
 $lang['rse_workflow_state_change_failed_permissions'] = '%%ARCHIVE%% या संग्रह स्थितीत बदल करता येत नाही. आवश्यक रिक्त फील्डसाठी प्रवेश नाही.';
-$lang['core_feature_rse_workflow'] = 'प्रगत कार्यप्रवाह';
+$lang['systemconfig_switch_rse_workflow'] = 'प्रगत कार्यप्रवाह';
 $lang['rse_workflow_summary'] = '<div>हे प्लगइन तुम्हाला अतिरिक्त संग्रहण (कार्यप्रवाह) स्थिती तयार करण्याची तसेच स्थितींमधील बदल स्पष्ट करणाऱ्या कृती परिभाषित करण्याची सुविधा देते.   <br><br></div>';
 
 $lang['track_fields'] = 'ट्रॅक करण्यासाठी फील्ड्स';
@@ -3809,7 +3806,7 @@ $lang['track_field_history_field_history_page_title'] = '%fieldtitle% - इत�
 $lang['track_field_history_change'] = 'बदल';
 $lang['track_field_history_error_no_records'] = 'या फील्डसाठी कोणतीही संपादन इतिहास सापडला नाही.';
 $lang['page-title_track_field_history_field_history_log'] = 'फील्ड इतिहास';
-$lang['core_feature_track_field_history'] = 'ट्रॅक फील्ड इतिहास';
+$lang['systemconfig_switch_track_field_history'] = 'ट्रॅक फील्ड इतिहास';
 
 $lang['errors-2'] = '%qty त्रुटी.';
 $lang['transform_preview_gen_error'] = 'रूपांतरण पूर्वावलोकन तयार करताना त्रुटी.';
@@ -3843,7 +3840,7 @@ $lang['page-title_transform_crop'] = 'संसाधन कापणी';
 $lang['use_filename_as_title'] = 'शीर्षक म्हणून फाईल नाव वापरा';
 $lang['error-resolution-zero'] = 'त्रुटी: मूळ प्रतिमेची गणना केलेली रुंदी/उंची शून्य आहे.';
 $lang['error-preview-missing'] = 'त्रुटी: पूर्वावलोकन प्रतिमा सापडली नाही';
-$lang['core_feature_transform'] = 'प्रतिमा साधने (रूपांतरण)';
+$lang['systemconfig_switch_transform'] = 'प्रतिमा साधने (रूपांतरण)';
 $lang['transform'] = 'रूपांतरित करा';
 $lang['transformimage'] = 'प्रतिमा रूपांतरित करा';
 $lang['transformed'] = 'रूपांतरित';
@@ -3895,7 +3892,7 @@ $lang['resources_transformed_successfully-1'] = '1 संसाधन यशस�
 $lang['resources_transformed_successfully-2'] = '%qty संसाधने यशस्वीपणे रूपांतरित.';
 $lang['errors-1'] = '1 त्रुटी.';
 
-$lang['core_feature_video_timestamp_links'] = 'व्हिडिओ टाइमस्टँप दुवे';
+$lang['systemconfig_switch_video_timestamp_links'] = 'व्हिडिओ टाइमस्टँप दुवे';
 
 $lang['sheet_bulk_count_changed'] = 'जुळणाऱ्या संसाधनांची संख्या बदलली आहे. शीट पुन्हा लोड करा आणि नवीन एकूण पुष्टी करा.';
 $lang['sheet_back_collection'] = 'संग्रहाकडे परत जा';
@@ -3914,17 +3911,15 @@ $lang['sheet_clear_action'] = '[targets] वर साफ करा';
 $lang['sheet_add_existing'] = 'विद्यमानात जोडा';
 $lang['sheet_replace_existing'] = 'विद्यमान बदला';
 $lang['sheet_grid_help'] = 'सेलमधून दुसऱ्या सेलवर जाण्यासाठी अ‍ॅरो की वापरा आणि सेल उघडण्यासाठी Enter दाबा. संपादन रद्द करण्यासाठी Escape दाबा. मल्टीलाइन फील्डमध्ये, Control+Enter किंवा Command+Enter दाबल्यास जतन होते.';
-$lang['core_feature_use_system_default'] = 'सिस्टम डीफॉल्ट वापरा';
-$lang['core_feature_use_parent_default'] = 'पालक गटाचा डीफॉल्ट वापरा';
-$lang['core_feature_group_settings'] = 'वैशिष्ट्ये';
-$lang['group_config_inherit_except_features'] = 'हा गट त्याच्या पालकाकडून त्याची संरचना वारसाहक्काने घेतो. खाली वैयक्तिक वैशिष्ट्ये ओव्हरराइड केली जाऊ शकतात.';
+$lang['systemconfig_switch_use_system_default'] = 'सिस्टम डीफॉल्ट वापरा';
+$lang['systemconfig_switch_use_parent_default'] = 'पालक गटाचा डीफॉल्ट वापरा';
 $lang['systemconfig_configure_feature'] = '%feature साठी संरचना करा';
-$lang['core_feature_lightbox_preview'] = 'लाइटबॉक्स पूर्वावलोकन';
+$lang['systemconfig_switch_lightbox_preview'] = 'लाइटबॉक्स पूर्वावलोकन';
 $lang['resource_embed_code'] = 'एम्बेड कोड';
 $lang['embeddocument_embed_with_download'] = 'PDF डाउनलोडसह एम्बेड कोड';
-$lang['core_feature_document_type'] = 'प्रतिमा आणि दस्तऐवज एम्बेड करण्यासाठी संसाधन प्रकार';
-$lang['core_feature_media_type'] = 'ऑडिओ आणि व्हिडिओ एम्बेड करण्यासाठी संसाधन प्रकार';
-$lang['core_feature_all_supported_types'] = 'सर्व संसाधन प्रकार ज्यांचे फाइल फॉरमॅट समर्थित आहे';
+$lang['systemconfig_switch_document_type'] = 'प्रतिमा आणि दस्तऐवज एम्बेड करण्यासाठी संसाधन प्रकार';
+$lang['systemconfig_switch_media_type'] = 'ऑडिओ आणि व्हिडिओ एम्बेड करण्यासाठी संसाधन प्रकार';
+$lang['systemconfig_switch_all_supported_types'] = 'सर्व संसाधन प्रकार ज्यांचे फाइल फॉरमॅट समर्थित आहे';
 
 $lang['watermark_single_image_enabled'] = 'पुन्हा वापरण्याऐवजी एकच वॉटरमार्क वापरा';
 $lang['watermark_single_image_position'] = 'वॉटरमार्कची स्थिती';
@@ -4000,7 +3995,6 @@ $lang['featured-hierarchy-show'] = 'संग्रह रचना दाखव
 $lang['featured-hierarchy-hide'] = 'संग्रह रचना लपवा';
 $lang['featured-hierarchy-collapse'] = 'सर्व शाखा संक्षिप्त करा';
 $lang['featured-hierarchy-branch'] = '%name साठी शाखा टॉगल करा';
-$lang['featured-hierarchy-empty'] = 'दाखविण्यासाठी वैशिष्ट्यीकृत संग्रह नाहीत.';
 $lang['featured-hierarchy-error'] = 'संग्रह रचना अद्यतनित करू शकली नाही. कृपया पुन्हा प्रयत्न करा.';
 
 $lang['featured-hierarchy-expand'] = 'सर्व विस्तार करा';
@@ -4016,3 +4010,6 @@ $lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'अॅप्लिके�
 $lang['orange'] = 'नारिंगी';
 $lang['navy'] = 'नेव्ही';
 $lang['maintenance_cli_only'] = 'ही देखभाल क्रिया फक्त कमांड लाइनवर उपलब्ध आहे.';
+
+$lang['tile_style'] = 'टाइल शैली';
+$lang['restricted_document_page_previews'] = 'मर्यादित प्रवेश असलेल्या वापरकर्त्यांना सर्व दस्तऐवज पानांचे पूर्वावलोकन करण्याची परवानगी द्या (बाह्य सामायिकरण वगळता)';

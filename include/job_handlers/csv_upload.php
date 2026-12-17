@@ -1,7 +1,7 @@
 <?php
 
-include_once __DIR__ . "/../csv_upload/meta_functions.php";
-include_once __DIR__ . "/../csv_upload/csv_functions.php";
+include_once __DIR__ . "/../csv_metadata_functions.php";
+include_once __DIR__ . "/../csv_functions.php";
 
 global $userref,$username,$scramble_key,$baseurl,$csvfile,$meta,$resource_types, $messages, $csv_set_options;
 
@@ -16,7 +16,7 @@ $user_data = validate_user($user_select_sql, true);
 
 if (count($user_data) > 0) {
     setup_user($user_data[0]);
-    if (!core_feature_enabled('csv_upload')) {
+    if (!$GLOBALS['csv_upload']) {
         job_queue_update($jobref, $job_data, STATUS_ERROR);
         return;
     }

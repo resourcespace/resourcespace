@@ -48,7 +48,6 @@ $lang['simpleldap_extension_required'] = 'हा प्लगइन कार्
 $lang['simpleldap_usercomment'] = 'SimpleLDAP प्लगइनद्वारे तयार केलेले.';
 $lang['simpleldap_usermatchcomment'] = 'SimpleLDAP द्वारे LDAP वापरकर्त्याला अद्यतनित केलेले.';
 $lang['origin_simpleldap'] = 'SimpleLDAP प्लगइन';
-$lang['simpleldap_LDAPTLS_REQCERT_never_label'] = 'सर्व्हरच्या FQDN ची प्रमाणपत्राच्या CN शी तपासणी करू नका';
 
 $lang['page-title_simpleldap_ajax_test_auth'] = 'LDAP प्रमाणीकरण तपासा';
 $lang['page-title_simpleldap_setup'] = 'सिंपल LDAP प्लगइन सेटअप करा';

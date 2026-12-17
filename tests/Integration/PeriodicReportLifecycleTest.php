@@ -98,7 +98,18 @@ it('filters date ranges and maintains a unique email schedule', function () use 
     $rows = ps_query('SELECT * FROM report_periodic_emails WHERE report = ?', ['i', $report]);
     expect(count($rows) === 1 && $rows[0]['email_days'] == 7 && $rows[0]['user_groups'] === '1,2')->toBeTrue('Schedule replacement duplicated entry or lost recipients');
     $schedule = $rows[0]['ref'];
-    unsubscribe_user_from_periodic_report($GLOBALS['userref'], $schedule);
+    $owner = $GLOBALS['userref'];
+    $other = $fixtures->user('otherrecipient' . generateRandomTestID(10), 3);
+    expect(unsubscribe_user_from_periodic_report($other, $schedule))->toBeFalse()
+        ->and(unsubscribe_user_from_periodic_report($owner, $schedule))->toBeTrue()
+        ->and(unsubscribe_user_from_periodic_report($owner, $schedule))->toBeTrue();
+    try {
+        $GLOBALS['userref'] = $other;
+        expect(unsubscribe_user_from_periodic_report($other, $schedule))->toBeFalse()
+            ->and(delete_periodic_report($schedule))->toBeFalse();
+    } finally {
+        $GLOBALS['userref'] = $owner;
+    }
     expect(ps_value('SELECT COUNT(*) value FROM report_periodic_emails_unsubscribe WHERE user_id = ? AND periodic_email_id = ?', ['i', $GLOBALS['userref'], 'i', $schedule], 0) == 1)->toBeTrue('Unsubscribe not persisted');
     delete_periodic_report($schedule);
     expect(ps_value('SELECT COUNT(*) value FROM report_periodic_emails WHERE ref = ?', ['i', $schedule], -1) == 0

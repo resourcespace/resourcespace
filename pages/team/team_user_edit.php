@@ -26,8 +26,10 @@ if (!checkPermission_manage_users()) {
 $approval_state_text = array(0 => $lang["notapproved"],1 => $lang["approved"], 2 => $lang["disabled"]);
 
 if (getval("unlock", "") != "" && enforcePostRequest(getval("ajax", false))) {
-    # reset user lock
-    ps_query("update user set login_tries='0' where ref= ?", ['i', $ref]);
+    if (!unlock_user_account((int) $ref)) {
+        http_response_code(403);
+        exit(escape($lang['error-permissiondenied']));
+    }
 } elseif (getval("suggest", "") != "") {
     echo make_password();
     exit();

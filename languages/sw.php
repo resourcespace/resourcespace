@@ -1525,7 +1525,6 @@ $lang['writeaccesstoplugins'] = 'Ruhusa ya kuandika kwa /plugins';
 $lang['nowriteaccesstoplugins'] = 'folda ya /plugins haiwezi kuandikwa';
 $lang['writeaccess_sql_log'] = 'Andika ufikiaji kwenye logi ya SQL:';
 $lang['write_access_to'] = 'Ufikiaji wa kuandika kwa';
-$lang['nowriteaccesstohomeanim'] = 'haiwezi kuandikwa. Fungua ruhusa ili kuwezesha kipengele cha kukata uhuishaji wa nyumbani katika programu-jalizi ya kubadilisha.';
 $lang['blockedbrowsingoffilestore'] = 'Kuzuia kuvinjari saraka ya \'filestore\'';
 $lang['noblockedbrowsingoffilestore'] = 'folda ya filestore inaonekana kuwa inatafutika. Tafadhali ondoa \'Indexes\' kutoka kwenye orodha ya \'Options\' ya Apache au zima moduli ya \'autoindex\' kutoka Apache.';
 $lang['php_extension_not_enabled'] = 'Ugani wa PHP [extension] haujawezeshwa';
@@ -2203,7 +2202,6 @@ $lang['userpreference_use_checkboxes_for_selection_label'] = 'Tumia visanduku vy
 $lang['userpreference_resource_view_modal_label'] = 'Modal ya mtazamo wa rasilimali';
 $lang['userpreference_modal_default'] = 'Onyesha kurasa za kawaida katika dirisha la modal (popup) pale inapowezeshwa?';
 $lang['userpreference_thumbs_default_label'] = 'Onyesho la msingi la upau wa mkusanyiko';
-$lang['userpreference_basic_simple_search_label'] = 'Utafutaji rahisi wa msingi';
 $lang['userpreference_hide_search_resource_types'] = 'Ficha aina za rasilimali kwenye utafutaji rahisi na wa hali ya juu';
 $lang['userpreference_cc_me_label'] = 'Nitumie nakala wakati wa kutuma rasilimali na makusanyo';
 $lang['userpreference_email_me_label'] = 'Nitume barua pepe badala ya arifa za mfumo inapowezekana';
@@ -3265,7 +3263,6 @@ $lang["systemconfig_user_account_auto_creation_usergroup"] = 'Kikundi cha watumi
 $lang["systemconfig_portrait_landscape_field"] = 'Sehemu ya metadata kwa mwelekeo wa picha';
 $lang["systemconfig_portrait_landscape_field_help"] = 'Chagua sehemu ya maandishi inayotumika kwa mwelekeo. Usindikaji wa rasilimali utaandika Portrait, Landscape au Square kwenye sehemu hii.';
 $lang["systemconfig_configured_choice_unavailable"] = 'Chaguo la sasa halipatikani (%s)';
-$lang["systemconfig_simple_search_date"] = 'Onyesha vichujio vya tarehe katika utafutaji rahisi';
 $lang["systemconfig_list_view_status_column"] = 'Onyesha hali ya mtiririko wa kazi katika muonekano wa orodha';
 $lang["systemconfig_public_collections_top_nav"] = 'Onyesha Mkusanyiko wa Umma katika urambazaji mkuu';
 $lang["systemconfig_mycontributions_link"] = 'Onyesha Michango Yangu katika urambazaji mkuu';
@@ -3454,7 +3451,7 @@ $lang["conditional_terms_description"] = 'Programu-jalizi hii inakuruhusu kuweka
 $lang["conditional_terms_field"] = 'Sehemu ya metadata';
 $lang["conditional_terms_value"] = 'Thamani';
 $lang["conditional_terms_plugin_misconfigured"] = 'Programu-jalizi ya masharti ya masharti imekosewa usanidi';
-$lang['core_feature_conditional_terms'] = 'Masharti ya Masharti';
+$lang['systemconfig_switch_conditional_terms'] = 'Masharti ya Masharti';
 
 $lang["cookies_notification_configuration"] = 'Usanidi wa arifa za vidakuzi';
 $lang["cookies_notification_use_cookies_message"] = 'Programu hii ya wavuti hutumia vidakuzi na teknolojia nyingine za ufuatiliaji ili kuhakikisha unapata uzoefu bora zaidi.';
@@ -3465,7 +3462,7 @@ $lang["cookies_notification_cookies_use_title"] = 'Matumizi ya vidakuzi';
 $lang["cookies_notification_cookies_use_error_msg"] = 'Umeamua kutoruhusu Vidakuzi kutumiwa na ResourceSpace. Tulilazimika kukutoa nje kwa sababu ResourceSpace inahitaji vidakuzi ili kufanya kazi ipasavyo.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'Unahitajika kukubali matumizi ya vidakuzi kabla ya kufikia mfumo.';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'Chaguo la Keki';
-$lang['core_feature_cookies_notification'] = 'Taarifa za Vidakuzi';
+$lang['systemconfig_switch_cookies_notification'] = 'Taarifa za Vidakuzi';
 
 $lang["csv_upload_nav_link"] = 'Pakia CSV';
 $lang["csv_upload_intro"] = 'Programu-jalizi hii inakuruhusu kuunda au kusasisha rasilimali kwa kupakia faili ya CSV. Muundo wa CSV ni muhimu';
@@ -3553,7 +3550,7 @@ $lang["csv_upload_location"] = 'Chagua safu inayojumuisha mahali pa rasilimali, 
 $lang["csv_upload_longitude"] = 'Chagua safu ya Longitude ikiwa ni tofauti na ile iliyo juu';
 $lang["latitude"] = 'latitude';
 $lang["longitude"] = 'longitude';
-$lang['core_feature_csv_upload'] = 'Pakia CSV';
+$lang['systemconfig_switch_csv_upload'] = 'Pakia CSV';
 
 $lang["embeddocument_embed"] = 'Ingiza ndani';
 $lang["embeddocument_embed_share"] = 'Ingiza hati';
@@ -3567,7 +3564,7 @@ $lang["embeddocument_heading"] = 'Usanidi wa Kionyeshi cha Nyaraka za Mbali';
 $lang["embeddocument_specify_resourcetype"] = 'Tafadhali bainisha aina ya rasilimali ambayo kipengele cha \'embed\' kinapaswa kuonekana.';
 $lang["embeddocument_document_resourcetype"] = 'Aina ya Rasilimali ya Mtazamaji wa Nyaraka za Mbali:';
 $lang["page-title_embeddocument_viewer"] = 'Embed Mwangalizi wa Hati';
-$lang['core_feature_embeddocument'] = 'Ingiza Hati';
+$lang['systemconfig_switch_embeddocument'] = 'Ingiza Hati';
 
 $lang["embed"] = 'Ingiza ndani';
 $lang["embedslideshow_minimise"] = '&minus; punguza onyesho la slaidi';
@@ -3593,14 +3590,14 @@ $lang["embedslideshow_directlink"] = 'URL ya moja kwa moja isiyopachikwa';
 $lang["embedslideshow_directlinkopen"] = 'Fungua kiungo cha moja kwa moja (ukurasa mpya)';
 $lang["embedslideshow_dynamic_size"] = 'Kubadilisha ukubwa wa hakikisho kwa nguvu kulingana na ukubwa wa kichezaji?';
 $lang["page-title_embedslideshow_viewer"] = 'Weka Slideshow';
-$lang['core_feature_embedslideshow'] = 'Onyesha Slideshow';
+$lang['systemconfig_switch_embedslideshow'] = 'Onyesha Slideshow';
 
 $lang["embedvideo_share"] = 'Ingiza video';
 $lang["embed_help"] = 'Nakili na ubandike HTML iliyo hapa chini ili kupachika video hii kwenye tovuti yako:';
 $lang["embed_video_configuration"] = 'Usanidi wa Kuingiza Video';
 $lang["specify_resourcetype"] = 'Tafadhali bainisha aina ya rasilimali ambayo kipengele cha \'embed\' kinapaswa kuonekana.';
 $lang["video_resourcetype"] = 'Aina ya Rasilimali ya Video';
-$lang['core_feature_embedvideo'] = 'Ingiza Video';
+$lang['systemconfig_switch_embedvideo'] = 'Ingiza Video';
 
 $lang["propose_changes_configuration"]='Pendekeza mabadiliko - usanidi wa programu-jalizi - ruhusu watumiaji kupendekeza mabadiliko ya metadata';
 $lang["propose_changes_notify_admin"]='Arifu wasimamizi wa rasilimali wakati mabadiliko yaliyopendekezwa yanapowasilishwa';
@@ -3633,7 +3630,7 @@ $lang["actions_propose_changes"]='Nionyeshe mabadiliko yaliyopendekezwa na mtumi
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />Mabadiliko yako yaliyopendekezwa yamekaguliwa.<br/>[changesummary]<br/>Bonyeza hapa chini ili kukagua mabadiliko<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />Mabadiliko yaliyopendekezwa yamewasilishwa.<br/>[changesummary]<br/>Bonyeza hapa chini ili kukagua mabadiliko<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'Pendekeza Mabadiliko';
-$lang['core_feature_propose_changes'] = 'Pendekeza Mabadiliko';
+$lang['systemconfig_switch_propose_changes'] = 'Pendekeza Mabadiliko';
 
 $lang["search_notifications_watch_this_search"]='Angalia utafutaji huu';
 $lang["search_notifications_watched_searches"]='Utafutaji uliotazamwa';
@@ -3658,7 +3655,7 @@ $lang["columnheader-enabled"]='Imewezeshwa';
 $lang["columnheader-last-found"]='Iliyopatikana mwisho';
 $lang["search_notifications_watched_searches-tooltip"] = 'Dhibiti utafutaji wako uliohifadhiwa';
 $lang["page-title_watched_searches"] = 'Utafutaji ulioangaliwa';
-$lang['core_feature_rse_search_notifications'] = 'Arifa za Utafutaji';
+$lang['systemconfig_switch_rse_search_notifications'] = 'Arifa za Utafutaji';
 
 $lang["logconfirmrevert"]='Je, una uhakika unataka kurudisha mabadiliko haya?';
 $lang["revertingwillapply"]='Kurejesha kutatumia mabadiliko:';
@@ -3677,7 +3674,7 @@ $lang["rse_version_revert_state"]='Rejesha hali';
 $lang["rse_version_rstate_changes"]='Kurudisha hali ya mkusanyiko #%COLLECTION kwa kucheza tena matukio hadi, lakini bila kujumuisha rekodi iliyochaguliwa.';
 $lang["rse_version_invalid_time"]='Kurudi kwenye wakati kabla ya [date] hakuhimizwi';
 $lang["page-title_rse_version_revert"] = 'Rudisha Toleo la Rasilimali';
-$lang['core_feature_rse_version'] = 'Udhibiti wa Toleo';
+$lang['systemconfig_switch_rse_version'] = 'Udhibiti wa Toleo';
 
 $lang["rse_workflow_configuration"]='Usanidi wa mtiririko wa kazi';
 $lang["rse_workflow_summary"]='<div>Programu-jalizi hii inakuruhusu kuunda hali za ziada za kuhifadhi (mtiririko wa kazi), pamoja na kufafanua vitendo vya kuelezea harakati kati ya hali hizo.   <br><br></div>';
@@ -3742,14 +3739,14 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'Hariri Vitendo vya Mch
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'Hariri Hali za Mchakato';
 $lang["page-title_rse_workflow_edit_workflow"] = 'Hariri Mchakato';
 $lang["rse_workflow_state_change_failed_permissions"] = 'Haiwezekani kubadilisha hali ya kumbukumbu kuwa %%ARCHIVE%%. Ukosefu wa ruhusa ya kufuta sehemu muhimu.';
-$lang['core_feature_rse_workflow'] = 'Mtiririko wa Kazi wa Juu';
+$lang['systemconfig_switch_rse_workflow'] = 'Mtiririko wa Kazi wa Juu';
 
 $lang["track_fields"]='Sehemu za kufuatilia';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - Historia';
 $lang["track_field_history_change"]='Badilisha';
 $lang["track_field_history_error_no_records"]='Hakuna historia ya uhariri iliyopatikana kwa uwanja huu.';
 $lang["page-title_track_field_history_field_history_log"] = 'Historia ya Uwanja';
-$lang['core_feature_track_field_history'] = 'Fuatilia Historia ya Sehemu';
+$lang['systemconfig_switch_track_field_history'] = 'Fuatilia Historia ya Sehemu';
 
 $lang["transform"]='Badilisha';
 $lang["transformimage"]='Badilisha Picha';
@@ -3833,9 +3830,9 @@ $lang["page-title_transform_crop"] = 'Rasilimali ya Kukata';
 $lang["use_filename_as_title"] = 'Tumia jina la faili kama kichwa';
 $lang["error-resolution-zero"] = 'Hitilafu: Picha asili ina upana/wahusika wa hesabu wa sifuri.';
 $lang["error-preview-missing"] = 'Hitilafu: Haiwezi kupatikana picha ya awali';
-$lang['core_feature_transform'] = 'Zana za Picha (badiliko)';
+$lang['systemconfig_switch_transform'] = 'Zana za Picha (badiliko)';
 
-$lang['core_feature_video_timestamp_links'] = 'Viungo vya Muda wa Video';
+$lang['systemconfig_switch_video_timestamp_links'] = 'Viungo vya Muda wa Video';
 
 $lang['sheet_bulk_count_changed'] = 'Idadi ya rasilimali zinazolingana imebadilika. Pakia upya karatasi na thibitisha jumla mpya.';
 $lang['sheet_back_collection'] = 'Rudi kwenye mkusanyiko';
@@ -3853,17 +3850,15 @@ $lang['sheet_clear_action'] = 'Futa kwenye [targets]';
 $lang['sheet_add_existing'] = 'Ongeza kwenye zilizopo';
 $lang['sheet_replace_existing'] = 'Badilisha zilizopo';
 $lang['sheet_grid_help'] = 'Tumia funguo za mshale kuhamia kati ya seli na Enter kufungua seli. Escape hutupa uhariri. Katika sehemu za mistari mingi, Control+Enter au Command+Enter huhifadhi.';
-$lang['core_feature_use_system_default'] = 'Tumia chaguo-msingi cha mfumo';
-$lang['core_feature_use_parent_default'] = 'Tumia chaguo-msingi la kikundi cha mzazi';
-$lang['core_feature_group_settings'] = 'Vipengele';
-$lang['group_config_inherit_except_features'] = 'Kikundi hiki kinachukua usanidi wake kutoka kwa mzazi wake. Vipengele binafsi vinaweza kubadilishwa hapa chini.';
+$lang['systemconfig_switch_use_system_default'] = 'Tumia chaguo-msingi cha mfumo';
+$lang['systemconfig_switch_use_parent_default'] = 'Tumia chaguo-msingi la kikundi cha mzazi';
 $lang['systemconfig_configure_feature'] = 'Sanidi %feature';
-$lang['core_feature_lightbox_preview'] = 'Onyesho la lightbox';
+$lang['systemconfig_switch_lightbox_preview'] = 'Onyesho la lightbox';
 $lang['resource_embed_code'] = 'Msimbo wa kuingiza';
 $lang['embeddocument_embed_with_download'] = 'Msimbo wa kuingiza na kupakua PDF';
-$lang['core_feature_document_type'] = 'Aina ya rasilimali kwa kuingiza picha na nyaraka';
-$lang['core_feature_media_type'] = 'Aina ya rasilimali kwa kuingiza sauti na video';
-$lang['core_feature_all_supported_types'] = 'Aina zote za rasilimali zilizo na muundo wa faili unaoungwa mkono';
+$lang['systemconfig_switch_document_type'] = 'Aina ya rasilimali kwa kuingiza picha na nyaraka';
+$lang['systemconfig_switch_media_type'] = 'Aina ya rasilimali kwa kuingiza sauti na video';
+$lang['systemconfig_switch_all_supported_types'] = 'Aina zote za rasilimali zilizo na muundo wa faili unaoungwa mkono';
 
 $lang['watermark_single_image_enabled'] = 'Tumia alama moja ya maji badala ya kurudia';
 $lang['watermark_single_image_position'] = 'Nafasi ya alama ya maji';
@@ -3938,7 +3933,6 @@ $lang['featured-hierarchy-show'] = 'Onyesha hierarkia ya mkusanyiko';
 $lang['featured-hierarchy-hide'] = 'Ficha hierarkia ya mkusanyiko';
 $lang['featured-hierarchy-collapse'] = 'Fupisha yote';
 $lang['featured-hierarchy-branch'] = 'Badilisha tawi la %name';
-$lang['featured-hierarchy-empty'] = 'Hakuna mikusanyiko iliyochaguliwa ya kuonyesha.';
 $lang['featured-hierarchy-error'] = 'Haiwezi kusasisha hierarkia ya mkusanyiko. Tafadhali jaribu tena.';
 
 $lang['featured-hierarchy-expand'] = 'Panua yote';
@@ -3954,3 +3948,6 @@ $lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Nembo ya programu - hali 
 $lang['orange'] = 'Chungwa';
 $lang['navy'] = 'Navy';
 $lang['maintenance_cli_only'] = 'Operesheni hii ya matengenezo inapatikana tu kutoka kwa mstari wa amri.';
+
+$lang['tile_style'] = 'Mtindo wa tile';
+$lang['restricted_document_page_previews'] = 'Ruhusu watumiaji wenye upatikanaji mdogo kuangalia awali kurasa zote za hati (isipokuwa kwa kushiriki nje)';

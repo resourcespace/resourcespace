@@ -16,8 +16,8 @@ beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'lang', 'userpermissions', 'usergroup', 'get_resource_data_cache', 'querycount',
         'consent_expiry_notification_days', 'consent_attach_upload', 'upload_review_mode',
-        'multiple', 'hook_return_value', 'resource', 'locked_fields',
-        'config_show_performance_footer',
+        'multiple', 'hook_return_value', 'plugins', 'hook_cache', 'archive_standard',
+        'hidden_fields_cache', 'restype_cache', 'resource', 'locked_fields', 'config_show_performance_footer',
     ]);
     register_plugin_language('consentmanager');
     $GLOBALS['consent_expiry_notification_days'] = 30;
@@ -496,6 +496,38 @@ it('checks shared consent associations with a bounded number of resource queries
         $second => true,
     ]);
     expect($GLOBALS['querycount'])->toBeLessThan(12);
+});
+
+it('filters linked consent resources before paging across states', function () use (&$fixtures, $create): void {
+    $ref = $create($fixtures, 'Consent ' . generateRandomTestID(14), null);
+    $first = $fixtures->resource(1, 0);
+    $excluded = $fixtures->resource(1, 0);
+    $confidential = $fixtures->resource(1, 0);
+    $archived = $fixtures->resource(1, 2);
+    foreach ([$first, $excluded, $confidential, $archived] as $resource) {
+        expect(consentmanager_link_consent($ref, $resource))->toBeTrue();
+    }
+    expect(put_resource_data($confidential, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue();
+
+    $GLOBALS['plugins'] = ['consentmanager'];
+    $GLOBALS['userpermissions'] = ['s', 'g', 'f*', 'cm'];
+    $GLOBALS['archive_standard'] = false;
+    $page = $GLOBALS['pagename'] ?? '';
+    $GLOBALS['hook_cache'] = ["search_conditions|{$page}" => [
+        static function (ArrayObject $conditions) use ($excluded): void {
+            $conditions[] = search_condition('ref', 'not_equals', $excluded);
+        },
+    ]];
+
+    $search = '!consent' . $ref;
+    $states = implode(',', get_workflow_states());
+    foreach ([$first, $archived] as $offset => $expected) {
+        $result = do_search($search, archive: $states, fetchrows: [$offset, 1], stats_logging: false);
+        expect(array_column($result['data'], 'ref'))->toBe([$expected])
+            ->and((int) $result['total'])->toBe(2);
+    }
+    $GLOBALS['userpermissions'] = ['s', 'g', 'f*'];
+    expect(do_search($search, archive: $states, stats_logging: false))->toBe([]);
 });
 
 it('offers only consent records the upload reviewer may link', function () use (&$fixtures, $create): void {

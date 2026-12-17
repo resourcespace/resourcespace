@@ -14,7 +14,7 @@ use Montala\ResourceSpace\CommandPlaceholderArg;
  */
 function generate_video_trim(string $target, string $source_video_file, int $resource_ref, string $ffmpeg_start_time, string $ffmpeg_duration_time) : void
     {
-    global $config_windows, $userref;
+    global $config_windows;
 
     // establish FFMPEG location.
     $ffmpeg_fullpath = get_utility_path("ffmpeg");
@@ -23,30 +23,43 @@ function generate_video_trim(string $target, string $source_video_file, int $res
         $use_avconv = true;
     }
 
-    if ($config_windows)
-        {
-        // Windows systems have a hard time with the long paths used for video generation.
-        $target_ext = strrchr($target, '.');
-        $source_ext = strrchr($source_video_file, '.');
-        $temp_filename = $userref . '_' . md5(rand() . microtime());
-        $target_temp = get_temp_dir() . "/vs_t" . $temp_filename . '.' . $target_ext;
-        $target_temp = str_replace("/", "\\", $target_temp);
-        $source_temp = get_temp_dir() . "/vs_s" . $resource_ref . '.' . $source_ext;
-        $source_temp = str_replace("/", "\\", $source_temp);
-        copy($source_video_file, $source_temp);
-        $shell_exec_cmd = $ffmpeg_fullpath . " -y -ss %FFMPEG_START_TIME% -i %SOURCE_TEMP% -t %FFMPEG_DURATION_TIME%" . ($use_avconv ? '-strict experimental -acodec copy ' : ' -c copy ') . '%TARGET_TEMP%';
-        $shell_exec_params = array(
-            '%FFMPEG_START_TIME%' => $ffmpeg_start_time,
-            '%SOURCE_TEMP%' => new CommandPlaceholderArg($source_temp, 'is_safe_basename'),
-            '%FFMPEG_DURATION_TIME%' => $ffmpeg_duration_time,
-            '%TARGET_TEMP%' => new CommandPlaceholderArg($target_temp, 'is_safe_basename')
-            );
-        run_command($shell_exec_cmd, false, $shell_exec_params);
-        rename($target_temp, $target);
-        unlink($source_temp);
+    if ($config_windows) {
+        // Keep paths short for Windows without placing originals in the filestore.
+        $folder = create_private_temp_directory();
+        if ($folder === false) {
+            return;
         }
-    else
-        {
+        $previous = $GLOBALS['use_error_exception'] ?? false;
+        $GLOBALS['use_error_exception'] = true;
+        try {
+            $source_temp = $folder . DIRECTORY_SEPARATOR . 'input.' . pathinfo($source_video_file, PATHINFO_EXTENSION);
+            $target_temp = $folder . DIRECTORY_SEPARATOR . 'output.' . pathinfo($target, PATHINFO_EXTENSION);
+            if (!copy($source_video_file, $source_temp)) {
+                return;
+            }
+            $options = $use_avconv ? '-strict experimental -acodec copy' : '-c copy';
+            run_command(
+                "$ffmpeg_fullpath -y -ss %START% -i %SOURCE% -t %DURATION% $options %TARGET%",
+                false,
+                [
+                    '%START%' => $ffmpeg_start_time,
+                    '%SOURCE%' => new CommandPlaceholderArg($source_temp, 'is_safe_basename'),
+                    '%DURATION%' => $ffmpeg_duration_time,
+                    '%TARGET%' => new CommandPlaceholderArg($target_temp, 'is_safe_basename'),
+                ]
+            );
+            if (!is_file($target_temp) || !rename($target_temp, $target)) {
+                debug('Video trim did not produce an output file');
+            }
+        } catch (Throwable $error) {
+            debug('Video trim failed: ' . $error->getMessage());
+        } finally {
+            if (!rcRmdir($folder, [], dirname($folder))) {
+                debug('Video trim failed to remove its working directory');
+            }
+            $GLOBALS['use_error_exception'] = $previous;
+        }
+    } else {
         $ffprobe_array = get_video_info($source_video_file);
         if(isset($ffprobe_array['streams'][1]['codec_name']) && $ffprobe_array['streams'][1]['codec_name'] = "pcm_s24le")
             {

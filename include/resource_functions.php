@@ -416,14 +416,7 @@ function retire_legacy_svg(string $destination, string $extension): void
     }
     $legacy = substr($destination, 0, -strlen($suffix)) . '.' . $extension;
     if (is_file($legacy)) {
-        $previous = $GLOBALS['use_error_exception'] ?? false;
-        try {
-            if (try_unlink($legacy) !== true) {
-                log_activity('Failed to retire legacy SVG ' . basename($legacy), LOG_CODE_SYSTEM);
-            }
-        } finally {
-            $GLOBALS['use_error_exception'] = $previous;
-        }
+        remove_replaced_file($legacy);
     }
 }
 
@@ -1849,6 +1842,9 @@ function save_resource_data_multi($collection, $editsearch = array(), $postvals 
                 later (it could be re-activated) when reverting.
                 */
                 $hookval = hook('save_resource_data_multi_extra_modes', '', array($ref, $fields[$n],$current_field_nodes,$postvals,&$errors));
+                if ($hookval === false && $GLOBALS['rse_version']) {
+                    $hookval = revert_bulk_metadata($ref, $fields[$n], $current_field_nodes, $postvals, $errors);
+                }
                 if ($hookval !== false) {
                     if (!is_string($hookval)) {
                         continue;
@@ -2041,6 +2037,9 @@ function save_resource_data_multi($collection, $editsearch = array(), $postvals 
                 debug(' -  current_field_nodes nodes for resource #' . $ref . ': ' . implode(",", $current_field_nodes));
                 # Possibility to hook in and alter the value - additional mode support
                 $hookval = hook('save_resource_data_multi_extra_modes', '', array($ref, $fields[$n],$current_field_nodes,$postvals,&$errors));
+                if ($hookval === false && $GLOBALS['rse_version']) {
+                    $hookval = revert_bulk_metadata($ref, $fields[$n], $current_field_nodes, $postvals, $errors);
+                }
 
                 if ($hookval !== false) {
                     if (!is_string($hookval)) {
@@ -2220,6 +2219,9 @@ function save_resource_data_multi($collection, $editsearch = array(), $postvals 
 
                 # Possibility to hook in and alter the value - additional mode support
                 $hookval = hook('save_resource_data_multi_extra_modes', '', array($ref, $fields[$n],$existing,$postvals,&$errors));
+                if ($hookval === false && $GLOBALS['rse_version']) {
+                    $hookval = revert_bulk_metadata($ref, $fields[$n], $existing, $postvals, $errors);
+                }
 
                 if ($hookval !== false) {
                     if (!is_string($hookval)) {
@@ -2465,6 +2467,9 @@ function save_resource_data_multi($collection, $editsearch = array(), $postvals 
                 $successfully_edited_resources[] = $ref;
 
                 $set_archive_state_hook = hook("save_resource_data_multi_set_archive_state", "", array($ref, $oldarchive));
+                if ($set_archive_state_hook === false && ($GLOBALS['pagename'] ?? '') === 'edit' && $GLOBALS['rse_version']) {
+                    $set_archive_state_hook = get_prior_archive_state($ref, $oldarchive);
+                }
                 if ($set_archive_state_hook !== false && is_numeric($set_archive_state_hook)) {
                     $setarchivestate = $set_archive_state_hook;
                 }
@@ -2931,14 +2936,17 @@ function update_field($resource, $field, $value, array &$errors = array(), $log 
             }
 
             // Update resource_node table and log
-            db_begin_transaction("update_field_{$field}");
+            $own_transaction = empty($GLOBALS['sql_transaction_in_progress'])
+                && db_begin_transaction("update_field_{$field}");
             if (count($nodes_to_remove) > 0) {
                 delete_resource_nodes($resource, $nodes_to_remove, false);
             }
             if (count($added_nodes) > 0) {
                 add_resource_nodes($resource, $added_nodes, false, false);
             }
-            db_end_transaction("update_field_{$field}");
+            if ($own_transaction) {
+                db_end_transaction("update_field_{$field}");
+            }
 
             // Update log
             if ($log && (count($nodes_to_add) > 0 || count($nodes_to_remove) > 0)) {
@@ -3847,8 +3855,13 @@ function get_resource_field_data_batch($resources, $use_permissions = true, $ext
  */
 function get_resource_types($types = "", $translate = true, $ignore_access = false, $usecache = false)
 {
-    global $restype_cache;
-    $hash = md5(serialize([$types,$translate,$ignore_access]));
+    global $restype_cache, $userpermissions;
+    $hash = md5(serialize([
+        $types,
+        $translate,
+        $ignore_access,
+        $ignore_access ? null : ($userpermissions ?? []),
+    ]));
     if ($usecache && isset($restype_cache[$hash])) {
         return $restype_cache[$hash];
     }
@@ -3930,6 +3943,20 @@ function clear_resource_data($resource)
 }
 
 /**
+ * Check upload permissions for a specific destination type, including its visibility.
+ *
+ * @param int $type Destination resource type.
+ * @return bool Whether this user can create a resource of that type.
+ */
+function can_create_resource_of_type(int $type): bool
+{
+    return $type > 0
+        && (checkperm('c') || checkperm('d'))
+        && !checkperm("XU{$type}")
+        && get_resource_types($type, false) !== [];
+}
+
+/**
  * Check whether a user may duplicate a resource from an interactive request.
  *
  * @param int $from Source resource or the current user's upload template.
@@ -3950,10 +3977,7 @@ function can_copy_resource(int $from, int $type = -1): bool
 
     $source_type = (int) get_resource_data($from)['resource_type'];
     $target = $type === -1 ? $source_type : $type;
-    return $target > 0
-        && !checkperm("T{$source_type}")
-        && !checkperm("XU{$target}")
-        && get_resource_types($target, false) !== [];
+    return !checkperm("T{$source_type}") && can_create_resource_of_type($target);
 }
 
 /**
@@ -4342,6 +4366,14 @@ function resource_log_query(
         return new PreparedStatementQuery("SELECT r.ref FROM resource_log AS r {$sql_filter}", $params);
     }
     $extrafields = hook('get_resource_log_extra_fields');
+    if ($GLOBALS['rse_version']) {
+        $version_fields = version_log_fields();
+        if ($extrafields instanceof PreparedStatementQuery) {
+            $version_fields->sql .= $extrafields->sql;
+            array_push($version_fields->parameters, ...$extrafields->parameters);
+        }
+        $extrafields = $version_fields;
+    }
     $extrafields = $extrafields instanceof PreparedStatementQuery ? $extrafields : new PreparedStatementQuery();
 
     return new PreparedStatementQuery(
@@ -5153,9 +5185,10 @@ function import_resource($path, $type, $title, $ingest = false, $extension = '')
  * @param string $order_by The field to order the results by (optional).
  * @param string $sort The sorting direction (ASC or DESC) for the order_by field (optional).
  * @param string $type The type of alternative file to filter by (optional).
+ * @param bool $include_versions Include previous versions for file maintenance.
  * @return array|bool An array of alternative files if successful, false otherwise.
  */
-function get_alternative_files($resource, $order_by = "", $sort = "", $type = "")
+function get_alternative_files($resource, $order_by = "", $sort = "", $type = "", bool $include_versions = false)
 {
     global $download_alternative_membership_cache;
 
@@ -5173,6 +5206,14 @@ function get_alternative_files($resource, $order_by = "", $sort = "", $type = ""
 
     # The following hook now returns a query object
     $extrasql = hook("get_alternative_files_extra_sql", "", array($resource));
+    if (!$include_versions && $GLOBALS['rse_version']) {
+        $versions = exclude_prior_versions($resource);
+        if ($extrasql instanceof PreparedStatementQuery) {
+            $versions->sql .= ' ' . $extrasql->sql;
+            array_push($versions->parameters, ...$extrasql->parameters);
+        }
+        $extrasql = $versions;
+    }
 
     if (!$extrasql) {
         # Hook inactive, ensure we have an empty query object
@@ -5413,6 +5454,29 @@ function save_alternative_file(int $resource, int $ref, array $data = []): void
 }
 
 /**
+ * Apply a rating for the authenticated user only.
+ *
+ * @param int $ref Resource reference.
+ * @param string $rating One to five stars, or zero to remove a per-user rating.
+ * @return bool Whether the rating request was permitted.
+ */
+function save_current_user_rating(int $ref, string $rating): bool
+{
+    global $user_rating, $user_rating_only_once, $userref;
+
+    if (
+        !$user_rating || !is_positive_int_loose($userref) || $ref <= 0
+        || !preg_match('/^[0-5]$/D', $rating) || ($rating === '0' && !$user_rating_only_once)
+        || get_resource_access($ref) >= RESOURCE_ACCESS_CONFIDENTIAL
+    ) {
+        return false;
+    }
+
+    user_rating_save($userref, $ref, (int) $rating);
+    return true;
+}
+
+/**
  * Saves a user rating for a given resource.
  *
  * @param int $userref The reference ID of the user rating the resource.
@@ -5552,7 +5616,7 @@ function search_page_filter_lookup(array $rows): ?Closure
     // A plugin can treat !list differently from a single !resource search.
     $search_hooks = [
         'alternativeresults', 'modifyfetchrows', 'dosearchmodifykeywords', 'modifyuserpermissions',
-        'search_all_workflow_states_filter', 'search_pipeline_setup', 'modifysearchfilterrules',
+        'search_all_workflow_states_filter', 'search_pipeline_setup', 'search_conditions', 'modifysearchfilterrules',
         'modifyselect', 'modifyselect2', 'beforereturnresults',
     ];
     foreach ($search_hooks as $hook) {
@@ -5935,6 +5999,14 @@ function resource_download_allowed($resource, $size, $resource_type, $alternativ
         if (!$download_alternative_membership_cache[$resource_ref][$alternative]) {
             return false;
         }
+    }
+
+    // Snapshot frames have no watermarked variant, including individually named frames.
+    if (
+        ($size === 'snapshot' || str_starts_with($size, 'snapshot_'))
+        && resource_watermark_required((int) $resource, 'search')
+    ) {
+        return false;
     }
 
     $cacheid = $resource . "_" . $size . "_" . $alternative;
@@ -6321,6 +6393,24 @@ function get_resource_collections($ref)
 }
 
 /**
+ * Evaluate watermark policy for a particular resource without leaking access between results.
+ *
+ * @param int $ref Resource reference.
+ * @param string $context Page whose watermark rules apply.
+ * @return bool Whether this viewer requires a watermark.
+ */
+function resource_watermark_required(int $ref, string $context): bool
+{
+    $previous = $GLOBALS['access'] ?? null;
+    try {
+        $GLOBALS['access'] = get_resource_access($ref);
+        return check_use_watermark('', $ref, $context);
+    } finally {
+        $GLOBALS['access'] = $previous;
+    }
+}
+
+/**
  * Retrieves a summary of downloads for a given resource, categorized by usage type.
  *
  * This function queries the resource log to count the number of downloads
@@ -6501,16 +6591,24 @@ function autocomplete_blank_fields($resource, $force_run, $return_changes = fals
  * @param int $access Effective resource access.
  * @param int $alternative Alternative file reference, or -1 for the main document.
  * @param string|null $size Requested size, or null when checking navigation.
+ * @param string|null $extension Requested download extension, if checking a specific file.
+ * @param string|null $preview_extension Resource preview extension.
  * @return bool Whether pages after the first are permitted.
  */
-function can_preview_document_pages(int $access, int $alternative = -1, ?string $size = null): bool
-{
+function can_preview_document_pages(
+    int $access,
+    int $alternative = -1,
+    ?string $size = null,
+    ?string $extension = null,
+    ?string $preview_extension = null
+): bool {
     return $access === RESOURCE_ACCESS_FULL || (
         $access === RESOURCE_ACCESS_RESTRICTED
         && $GLOBALS['restricted_document_page_previews']
         && ($GLOBALS['k'] ?? '') === ''
         && $alternative === -1
         && ($size === null || in_array($size, ['scr', 'pre'], true))
+        && ($extension === null || $extension === '' || $extension === $preview_extension)
     );
 }
 
@@ -7157,9 +7255,25 @@ function update_archive_status($resource, $archive, $existingstates = array(), $
         }
     }
 
-    hook('after_update_archive_status', '', array($resource, $archive,$existingstates));
+    notify_archive_status_change($resource, $archive, $existingstates);
     // Send notifications
     debug("update_archive_status - resources=(" . implode(",", $resource) . "), archive: " . $archive . ", existingstates:(" . implode(",", $existingstates) . "), collection: " . $collection);
+}
+
+/**
+ * Notify contributors and extensions after a change of resource state.
+ *
+ * @param array $resource Changed resource references.
+ * @param int $archive Destination state.
+ * @param array|string $existingstates Prior states, or an empty string for scheduled changes.
+ * @return void
+ */
+function notify_archive_status_change(array $resource, int $archive, array|string $existingstates): void
+{
+    if ($GLOBALS['rse_workflow']) {
+        notify_workflow_contributors($resource, $archive, $existingstates);
+    }
+    hook('after_update_archive_status', '', array($resource, $archive,$existingstates));
 }
 
 function delete_resources_in_collection($collection)
@@ -7395,6 +7509,14 @@ function get_video_snapshots($resource_id, $file_path = false, $count_only = fal
 {
     global $get_resource_path_extra_download_query_string_params, $hide_real_filepath;
 
+    // Only unwatermarked frames exist. Local processing and cleanup still need the files.
+    if (!$file_path) {
+        $resource = get_resource_data($resource_id);
+        if (!$resource || !resource_download_allowed($resource_id, 'snapshot', $resource['resource_type'], -1, true)) {
+            return $count_only ? 0 : [];
+        }
+    }
+
     $snapshots_found = array();
 
     $template_path            = get_resource_path($resource_id, true, 'snapshot', false, 'jpg', -1, 1, false, '');
@@ -7434,9 +7556,34 @@ function resource_file_readonly($ref): bool
     return $fstemplate_alt_threshold > 0 && $ref < $fstemplate_alt_threshold;
 }
 
+/**
+ * @param int $resource Resource whose custom user grants are being managed.
+ * @return bool Whether the current user can revoke grants on this resource.
+ */
+function can_revoke_resource_custom_access(int $resource): bool
+{
+    return $resource > 0
+        && checkperm('v')
+        && get_resource_access($resource) === RESOURCE_ACCESS_FULL
+        && get_edit_access($resource);
+}
+
+/**
+ * Remove one custom user grant if the current user can manage the resource.
+ *
+ * @param int $resource Resource reference.
+ * @param int $user User whose grant should be removed.
+ * @return void Invalid or unauthorised requests leave grants unchanged.
+ */
 function delete_resource_custom_user_access($resource, $user)
 {
-    ps_query("delete from resource_custom_access where resource=? and user=?", array("i",$resource,"i",$user));
+    if (
+        is_positive_int_loose($resource)
+        && is_positive_int_loose($user)
+        && can_revoke_resource_custom_access((int) $resource)
+    ) {
+        ps_query('DELETE FROM resource_custom_access WHERE resource = ? AND user = ?', ['i', $resource, 'i', $user]);
+    }
 }
 
 function get_video_info($file)
@@ -8005,6 +8152,9 @@ function replace_resource_file($ref, $file_location, $no_exif = false, $autorota
         }
     }
 
+    if ($GLOBALS['transform']) {
+        remove_transform_backup($resource);
+    }
     hook('replace_resource_file_extra', '', array($resource));
     $log_ref = resource_log($ref, LOG_CODE_REPLACED, '', '', '');
     daily_stat('Resource upload', $ref);
@@ -9048,7 +9198,9 @@ function metadata_field_edit_access($field)
  */
 function get_download_filename(int $ref, string $size, int $alternative, string $ext): string
 {
-    resource_type_config_override(get_resource_data($ref)['resource_type']);
+    $resource = get_resource_data($ref);
+    resource_type_config_override($resource['resource_type']);
+    $access = get_resource_access($resource);
     [$size, $ext, $dff] = array_map('trim', [$size, $ext, $GLOBALS['download_filename_format']]);
     $fallback_filename = "RS{$ref}.{$ext}";
     $formatted_str = $dff ?: DEFAULT_DOWNLOAD_FILENAME_FORMAT;
@@ -9059,7 +9211,9 @@ function get_download_filename(int $ref, string $size, int $alternative, string 
     $bind['%alternative'] = $alternative > 0 ? "_$alternative" : '';
 
     // Get (original) filename value
-    $filename_val = get_data_by_field($ref, $GLOBALS['filename_field'], true);
+    $filename_val = resource_metadata_field_visible((int) $GLOBALS['filename_field'], $access)
+        ? get_data_by_field($ref, $GLOBALS['filename_field'], true)
+        : '';
     if ($alternative > 0) {
         $alt_file = get_alternative_file($ref, $alternative);
         $filename_val = $alt_file !== false ? $alt_file['name'] : '';
@@ -9076,7 +9230,7 @@ function get_download_filename(int $ref, string $size, int $alternative, string 
     $matching_fields = [];
     if (preg_match_all('/%field(\d+)/', $formatted_str, $matching_fields, PREG_SET_ORDER)) {
         foreach ($matching_fields as [$placeholder, $field_id]) {
-            if (!metadata_field_view_access($field_id)) {
+            if (!resource_metadata_field_visible((int) $field_id, $access)) {
                 $bind[$placeholder] = '';
                 continue;
             }
@@ -9285,6 +9439,23 @@ function metadata_field_view_access($field)
     return
         (PHP_SAPI == 'cli' && !defined("RS_TEST_MODE") && !$offline_job_in_progress)
         || ((checkperm("f*") || checkperm("f" . $field)) && !checkperm("f-" . $field));
+}
+
+/**
+ * Apply both field permissions and the resource's effective access level.
+ *
+ * @param int $field Metadata field reference.
+ * @param int $access Access returned by get_resource_access().
+ * @return bool Whether the current viewer may see this field on the resource.
+ */
+function resource_metadata_field_visible(int $field, int $access): bool
+{
+    if ($field <= 0 || !metadata_field_view_access($field)) {
+        return false;
+    }
+    return $access === RESOURCE_ACCESS_FULL
+        || ($access === RESOURCE_ACCESS_RESTRICTED
+            && !(get_resource_type_field($field)['hide_when_restricted'] ?? true));
 }
 
 /**
@@ -9877,6 +10048,9 @@ function allow_in_browser($path): bool
     $permitted_mime[] = "video/mp4";
     $permitted_mime[] = "text/plain";
     $permitted_mime[] = "text/csv";
+    if (($GLOBALS['pagename'] ?? '') === 'download' && $GLOBALS['embedvideo']) {
+        $permitted_mime = get_embed_browser_types($permitted_mime) ?? $permitted_mime;
+    }
     $allow = hook('allow_in_browser', "", [$permitted_mime]);
     if (is_array($allow)) {
         $permitted_mime = $allow;
@@ -9943,6 +10117,60 @@ function data_joins_field_value_translate_and_csv(?string $value): ?string
 }
 
 /**
+ * Remove hidden joined metadata before translating API results, including the title
+ * selected internally for search ordering. Preserve pagination placeholders.
+ *
+ * @param array $rows Resource records from search or individual retrieval.
+ * @return array Records with only visible joined field values.
+ */
+function prepare_api_resource_rows(array $rows): array
+{
+    if (!$rows) {
+        return [];
+    }
+
+    $joins = get_resource_table_joins();
+    $denied = [];
+    $restricted = [];
+    $hidden = array_flip(ps_array(
+        'SELECT ref AS value FROM resource_type_field WHERE hide_when_restricted = 1',
+        [],
+        'schema'
+    ));
+    foreach ($joins as $field) {
+        if (!metadata_field_view_access($field)) {
+            $denied['field' . $field] = true;
+        } elseif (isset($hidden[$field])) {
+            $restricted['field' . $field] = true;
+        }
+    }
+
+    $previous = $GLOBALS['search_page_filter_lookup'] ?? null;
+    try {
+        if ($restricted) {
+            $uncached = array_diff(array_column($rows, 'ref'), array_keys($GLOBALS['resource_access_cache'] ?? []));
+            if ($uncached) {
+                get_resource_data_batch($uncached);
+                $GLOBALS['search_page_filter_lookup'] = search_page_filter_lookup($rows);
+            }
+        }
+        foreach ($rows as $index => $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $row = array_diff_key($row, $denied);
+            if ($restricted && get_resource_access($row['ref']) !== RESOURCE_ACCESS_FULL) {
+                $row = array_diff_key($row, $restricted);
+            }
+            $rows[$index] = process_resource_data_joins_values($row, $joins);
+        }
+    } finally {
+        $GLOBALS['search_page_filter_lookup'] = $previous;
+    }
+    return $rows;
+}
+
+/**
  * Process resource data_joins (ie fieldX columns) values
  *
  * @param array $resource             A resource table record
@@ -9976,7 +10204,7 @@ function resource_has_access_denied_by_RT_size(int $resource_type, string $size)
  * Revert primary resource file based on log entry data
  *
  * @param int   $resource       Resource ID
- * @param array $logentry       Log data from get_resource_log(). Requires rse_version plugin to be enabled
+ * @param array $logentry       Log data from get_resource_log(). Requires version control to be enabled
  * @param bool $createpreviews  Create previews?
  *
  * @return bool
@@ -10024,7 +10252,7 @@ function revert_resource_file($resource, $logentry, $createpreviews = true)
         return false;
     }
 
-    if (!copy($revert_path, $current_path)) {
+    if (!store_resource_file($revert_path, $current_path)) {
         return false;
     }
     retire_legacy_svg($current_path, $revert_ext);
@@ -10127,6 +10355,7 @@ function related_resource_pull(array $resource)
  * @param int       $alt                    Int ref of alternative file
  * @param array|null $preview_cache         Optional page cache from get_search_preview_cache(). Flush pending
  *                                          rows with save_preview_size_cache() after rendering.
+ * @param bool $document_view Allow configured screen previews in the multipage viewer.
  *
  * @return array|bool Preview URL, dimensions, path and eligible thumbnail BlurHash, or false if no image is found.
  *
@@ -10139,7 +10368,8 @@ function get_resource_preview(
     int $page = 1,
     bool $try_pulled_resource = true,
     int $alt = -1,
-    ?array &$preview_cache = null
+    ?array &$preview_cache = null,
+    bool $document_view = false
 ) {
     global $userref, $open_access_for_contributor, $sizes_always_allowed;
     if (empty($sizes)) {
@@ -10160,7 +10390,11 @@ function get_resource_preview(
         // Work out image to use.
         // With restricted access not all sizes are available.
         if ($access !== RESOURCE_ACCESS_FULL) {
-            $sizes = array_intersect($sizes, $sizes_always_allowed);
+            $allowed = $sizes_always_allowed;
+            if ($document_view && can_preview_document_pages($access, $alt)) {
+                $allowed[] = 'scr';
+            }
+            $sizes = array_intersect($sizes, $allowed);
         }
 
         if ($watermark !== '') {
@@ -10170,7 +10404,7 @@ function get_resource_preview(
         }
         $validimage = false;
         foreach ($sizes as $size) {
-            if (!resource_download_allowed($resource['ref'], $size, $resource['resource_type'], $alt)) {
+            if (!resource_download_allowed($resource['ref'], $size, $resource['resource_type'], $alt, $document_view)) {
                 continue;
             }
 

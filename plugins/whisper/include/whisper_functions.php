@@ -134,9 +134,15 @@ function whisper_process(int $resource): bool
 
     // File exists, process to the required audio format.
     $ffmpeg_fullpath = get_utility_path("ffmpeg");
-    $folder = dirname($file_path);
-    $audio_file = $folder . "/whisper.wav";
-    $shell_exec_cmd = "$ffmpeg_fullpath -y -loglevel error -i %%FILE%% -ac 1 -ar 16000 -c:a pcm_s16le %%TARGETFILE%%";
+    $folder = create_private_temp_directory();
+    if ($folder === false) {
+        return false;
+    }
+    $previous = $GLOBALS['use_error_exception'] ?? false;
+    try {
+        $audio_file = $folder . "/whisper.wav";
+        $shell_exec_cmd = "$ffmpeg_fullpath -y -loglevel error -i %%FILE%%"
+            . " -ac 1 -ar 16000 -c:a pcm_s16le %%TARGETFILE%%";
         $shell_exec_params = [
             "%%FILE%%" => new CommandPlaceholderArg($file_path, 'is_safe_basename'),
             "%%TARGETFILE%%" => new CommandPlaceholderArg($audio_file, 'is_safe_basename'),
@@ -162,12 +168,15 @@ function whisper_process(int $resource): bool
         ];
         logScript("Whisper: Starting Whisper...");
         run_command($shell_exec_cmd, false, $shell_exec_params);
-        $text_file = dirname($file_path) . "/whisper.txt";
+        $text_file = $folder . "/whisper.txt";
         if (!file_exists($text_file)) {
             logScript("Whisper: Text file was not created.");
             return false;
         }
         $text = file_get_contents($text_file);
+        if ($text === false) {
+            return false;
+        }
         logScript("Whisper: Text file created at " . $text_file . ", " . strlen($text) . " characters.");
 
         update_field($resource, $whisper_field, $text);
@@ -178,7 +187,9 @@ function whisper_process(int $resource): bool
             logScript("Whisper: TXT alternative file added with ref " . $alt);
             $alt_path = get_resource_path($resource, true, '', true, "txt", true, 1, false, '', $alt);
             logScript("Whisper: TXT alternative file path is " . $alt_path);
-            copy($text_file, $alt_path);
+            if (!copy($text_file, $alt_path)) {
+                return false;
+            }
         }
 
         $subtitle_path = $folder . "/whisper.srt";
@@ -187,7 +198,9 @@ function whisper_process(int $resource): bool
             logScript("Whisper: SRT alternative file added with ref " . $alt);
             $alt_path = get_resource_path($resource, true, '', true, "srt", true, 1, false, '', $alt);
             logScript("Whisper: SRT alternative file path is " . $alt_path);
-            copy($subtitle_path, $alt_path);
+            if (!copy($subtitle_path, $alt_path)) {
+                return false;
+            }
         }
 
         $vtt_path = $folder . "/whisper.vtt";
@@ -196,13 +209,17 @@ function whisper_process(int $resource): bool
             logScript("Whisper: VTT alternative file added with ref " . $alt);
             $alt_path = get_resource_path($resource, true, '', true, "vtt", true, 1, false, '', $alt);
             logScript("Whisper: VTT alternative file path is " . $alt_path);
-            copy($vtt_path, $alt_path);
+            if (!copy($vtt_path, $alt_path)) {
+                return false;
+            }
         }
 
-    // Clean up audio proxy
-        unlink($audio_file);
-
-    // Set processed
-        ps_query("update resource set whisper_processed=1 where ref=?", ["i",$resource]);
+        ps_query('UPDATE resource SET whisper_processed = 1 WHERE ref = ?', ['i', $resource]);
         return true;
+    } finally {
+        if (!rcRmdir($folder, [], dirname($folder))) {
+            debug('Whisper failed to remove its working directory');
+        }
+        $GLOBALS['use_error_exception'] = $previous;
+    }
 }

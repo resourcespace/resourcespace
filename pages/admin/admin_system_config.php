@@ -52,7 +52,7 @@ if ($section === '' && !$global_search) {
 $requested_section = $section;
 $definitions = [];
 $save_urls = [];
-foreach ($global_search ? array_keys($sections) : [$section] as $section) {
+foreach ($global_search ? array_keys(system_config_sections(false)) : [$section] as $section) {
     $section_url = generateURL($config_url, ['section' => $section]);
     include '../../include/system_config_fields.php';
     foreach ($page_def as $definition) {
@@ -124,9 +124,7 @@ if ($autosave_request) {
         exit();
     }
 
-    if (isset($page_def[$page_def_option_index]['feature'])) {
-        $response['success'] = config_save_core_feature_option($page_def[$page_def_option_index], $autosave_option_value);
-    } elseif ($page_def[$page_def_option_index][0] === 'field_list') {
+    if ($page_def[$page_def_option_index][0] === 'field_list') {
         $response = config_save_search_field_list(
             $autosave_option_name,
             $autosave_option_value,

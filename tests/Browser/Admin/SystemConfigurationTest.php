@@ -151,9 +151,9 @@ it('adds, reorders and removes metadata fields using the search field pickers', 
 it('retains nested slideshow settings when either parent is switched off', function (): void {
     $fixtures = new IntegrationFixtures();
     try {
-        $fixtures->coreFeature('embedslideshow');
+        $fixtures->systemSwitch('embedslideshow');
         $field = $fixtures->field('Slide caption ' . generateRandomTestID(12));
-        expect(set_core_feature_options('embedslideshow', [
+        expect($fixtures->systemOptions([
             'embedslideshow_textfield' => true,
             'embedslideshow_resourcedatatextfield' => $field,
         ]))->toBeTrue();
@@ -168,7 +168,7 @@ it('retains nested slideshow settings when either parent is switched off', funct
         $caption = $browser_page->locator('#embedslideshow_resourcedatatextfield');
         $text = $browser_page->locator('#embedslideshow_textfield');
         $size = $browser_page->locator('#embedslideshow_dynamic_size');
-        $feature = $browser_page->locator('#embedslideshow');
+        $setting = $browser_page->locator('#embedslideshow');
         $page->script('window.originalSlideshowSettingsPage = true');
 
         $text->uncheck();
@@ -176,11 +176,11 @@ it('retains nested slideshow settings when either parent is switched off', funct
         $size->waitFor(['state' => 'visible']);
         $browser->waitForAjax();
 
-        $feature->uncheck();
+        $setting->uncheck();
         $text->waitFor(['state' => 'hidden']);
         $size->waitFor(['state' => 'hidden']);
         $browser->waitForAjax();
-        $feature->check();
+        $setting->check();
         $text->waitFor(['state' => 'visible']);
         $caption->waitFor(['state' => 'hidden']);
         $size->waitFor(['state' => 'visible']);
@@ -191,9 +191,10 @@ it('retains nested slideshow settings when either parent is switched off', funct
 
         expect($page->script("document.getElementById('embedslideshow_resourcedatatextfield').value"))->toBe((string) $field)
             ->and($page->script('window.originalSlideshowSettingsPage === true'))->toBeTrue();
-        $saved = get_core_feature_options('embedslideshow');
-        expect((int) $saved['embedslideshow_resourcedatatextfield'])->toBe($field)
-            ->and($saved['embedslideshow_textfield'])->toBeTrue();
+        expect(get_config_option([], 'embedslideshow_resourcedatatextfield', $value))->toBeTrue()
+            ->and((int) $value)->toBe($field)
+            ->and(get_config_option([], 'embedslideshow_textfield', $enabled))->toBeTrue()
+            ->and((bool) $enabled)->toBeTrue();
     } finally {
         $fixtures->cleanUp();
     }
@@ -287,7 +288,7 @@ it('links directly to both workflow editors below the workflow switch', function
     $fixtures = new IntegrationFixtures();
     $config = getTestConfiguration();
     try {
-        $fixtures->coreFeature('rse_workflow');
+        $fixtures->systemSwitch('rse_workflow');
         setTestConfiguration('$user_pref_appearance = "device";');
         $login = visit($this->browserUrl('/login.php'));
         $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
@@ -320,6 +321,44 @@ it('links directly to both workflow editors below the workflow switch', function
         $link->focus();
         $link->press('Enter');
         $page->assertVisible($dark ? '#rse_workflow_table' : '#filterstate');
+    } finally {
+        $fixtures->cleanUp();
+        setTestConfiguration($config, false);
+    }
+})->with(['light' => [false], 'dark' => [true]]);
+
+it('opens system settings without searching and shows group-only settings', function (bool $dark): void {
+    $fixtures = new IntegrationFixtures();
+    $config = getTestConfiguration();
+    try {
+        $fixtures->systemSwitch('transform', false);
+        $group = $fixtures->group('Image tools ' . generateRandomTestID(8), 's');
+        expect(set_usergroup_config_option($group, 'transform', '1'))->toBeTrue();
+        setTestConfiguration('$user_pref_appearance = "device";');
+        $login = visit($this->browserUrl('/login.php'));
+        $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
+        $browser = new BrowserPage($page);
+        $link = '#CentralSpace .admin-page-link-grid a[href*="section=Setting_transform"]';
+        $browser->openAndWaitFor($this->browserUrl('/pages/admin/admin_system_config.php'), $link);
+        foreach ([390, 1280] as $width) {
+            $page->page()->setViewportSize($width, 900);
+            foreach (array_keys(SYSTEM_CONFIG_SHORTCUTS) as $setting) {
+                $page->assertVisible('#CentralSpace .admin-page-link-grid a[href*="section=Setting_' . $setting . '"]');
+            }
+        }
+        $page->page()->locator($link)->focus();
+        $page->page()->locator($link)->press('Enter');
+        $page->assertVisible('#cropper_transform_original')->assertNotChecked('#transform');
+        $browser->openAndWaitFor(
+            $this->browserUrl('/pages/admin/admin_group_config_edit.php?ref=' . $group),
+            '#UsergroupSystemConfigSection'
+        );
+        foreach ([1280, 390] as $width) {
+            $page->page()->setViewportSize($width, 900);
+            foreach (GROUP_CONFIG_SWITCHES as $setting) {
+                $page->assertVisible('#UsergroupSystemConfigSection #' . $setting);
+            }
+        }
     } finally {
         $fixtures->cleanUp();
         setTestConfiguration($config, false);

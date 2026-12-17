@@ -7,4 +7,6 @@ include "../../include/authenticate.php";
 
 enforcePostRequest(true);
 
-user_rating_save(getval("userref", "", true), getval("ref", "", true), getval("rating", ""));
+if (!save_current_user_rating((int) getval('ref', 0, false, is_positive_int_loose(...)), getval('rating', ''))) {
+    http_response_code(403);
+}

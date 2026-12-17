@@ -22,6 +22,8 @@ function csv_export_resource_refs($search, $restypes, $order_by, $archive, $sort
     if (
         !str_contains($search, '!')
         && get_hook_functions('external_search') === []
+        && get_hook_functions('search_provider_select') === []
+        && get_hook_functions('search_provider') === []
         && get_hook_functions('alternativeresults') === []
         && get_hook_functions('modifyfetchrows') === []
     ) {

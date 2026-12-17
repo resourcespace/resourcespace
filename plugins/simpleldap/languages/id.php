@@ -47,7 +47,6 @@ $lang["simpleldap_extension_required"]='Modul PHP LDAP harus diaktifkan agar plu
 $lang["simpleldap_usercomment"]='Dibuat oleh plugin SimpleLDAP.';
 $lang["simpleldap_usermatchcomment"]='Diperbarui menjadi pengguna LDAP oleh SimpleLDAP.';
 $lang["origin_simpleldap"]='Plugin SimpleLDAP';
-$lang["simpleldap_LDAPTLS_REQCERT_never_label"]='Jangan periksa FQDN server dengan CN sertifikat';
 $lang["port"]='Port';
 $lang["simpleldap_domain"]='Domain';
 $lang["plugin-simpleldap-title"]='LDAP Sederhana';

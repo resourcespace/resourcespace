@@ -337,8 +337,8 @@ it('reassigns resources only through a valid workflow deletion form with a real 
     &$fixtures,
     &$server,
 ): void {
-    require_once RESOURCESPACE_BASE_PATH . '/include/rse_workflow/rse_workflow_functions.php';
-    $fixtures->coreFeature('rse_workflow');
+    require_once RESOURCESPACE_BASE_PATH . '/include/workflow_functions.php';
+    $fixtures->systemSwitch('rse_workflow');
     $server->configure(['baseurl' => $server->url, 'rse_workflow' => true]);
     $admin = $fixtures->user('workflow_' . generateRandomTestID(12), 3);
     $headers = $server->signInFixtureUser($admin);
@@ -460,4 +460,47 @@ it('requires POST for edits and limits form resets to the uploader’s own templ
         ->and(get_data_by_field($template, $field))->toBe('Keep template')
         ->and($server->request($path, $reset + $form, $headers)['status'])->toBe(200)
         ->and(get_data_by_field($template, $field))->toBeEmpty();
+});
+
+it('requires both edit and original access to prepare an image editing canvas', function () use (
+    &$fixtures,
+    &$server,
+): void {
+    $fixtures->plugin('openai_gpt');
+    $fixtures->plugin('openai_image_edit');
+    $server->configure(['baseurl' => $server->url]);
+    $ref = $fixtures->resource(1, 0, file_extension: 'jpg');
+    expect(copy(testFixture('Images/image_1.jpg'), get_resource_path($ref, true, '', true, 'jpg')))->toBeTrue();
+    $path = '/plugins/openai_image_edit/pages/get_png.php?ref=' . $ref;
+    foreach (['s,g,f*', 's,g,f*,e0,c,X1_', 's,g,f*,e0,c'] as $permissions) {
+        $id = generateRandomTestID(12);
+        $group = $fixtures->group('Canvas ' . $id, $permissions);
+        $user = $fixtures->user('canvas' . $id, $group);
+        $result = $server->request($path, headers: $server->signInFixtureUser($user));
+        if ($permissions === 's,g,f*,e0,c') {
+            expect($result['status'])->toBe(200)->and($result['body'])->toStartWith("\x89PNG");
+        } else {
+            expect($result['status'])->toBe(403)->and($result['body'])->toBeEmpty();
+        }
+    }
+});
+
+it('keeps image edit inputs in memory even if the multipart request fails', function () use (&$server): void {
+    $image = imagecreatetruecolor(2, 1);
+    imagealphablending($image, false);
+    imagesavealpha($image, true);
+    imagesetpixel($image, 0, 0, 0x00ff0000);
+    imagesetpixel($image, 1, 0, 0x7fffffff);
+    $canvas = 'data:image/png;base64,' . base64_encode(cast_echo_to_string(imagepng(...), [$image]));
+    $parts = Montala\ResourceSpace\Plugins\OpenAiImageEdit\prepare_edit_images($canvas);
+    expect($parts['image'])->toBeInstanceOf(CURLStringFile::class)
+        ->and($parts['mask'])->toBeInstanceOf(CURLStringFile::class);
+    $request = curl_init($server->url . '/missing-edit-service');
+    curl_setopt_array($request, [CURLOPT_POSTFIELDS => $parts, CURLOPT_RETURNTRANSFER => true]);
+    curl_exec($request);
+    expect(curl_getinfo($request, CURLINFO_HTTP_CODE))->toBeGreaterThanOrEqual(400);
+    $mask = imagecreatefromstring($parts['mask']->data);
+    expect(imagecolorat(imagecreatefromstring($parts['image']->data), 0, 0))->toBe(0x00ff0000)
+        ->and(imagecolorat($mask, 0, 0))->toBe(0)
+        ->and(imagecolorat($mask, 1, 0))->toBe(0x7f000000);
 });

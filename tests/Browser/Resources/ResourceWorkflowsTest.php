@@ -13,6 +13,7 @@ require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
+        '_SERVER', // TCPDF sets DOCUMENT_ROOT to '/' under CLI, making later TUS paths look web-accessible.
         'valid_upload_paths', 'offline_job_queue', 'upload_then_process', 'enable_thumbnail_creation_on_upload',
         '_GET', '_POST', '_REQUEST', '_FILES', 'image_alternatives', 'get_required_fields', 'pdf_pages',
     ]);
@@ -676,4 +677,6 @@ test('a restricted reader can turn document pages in both preview viewers', func
     $browser->openAndWaitFor($preview, '#PreviewImageLarge');
     $page->click('.pageNext')->assertVisible('#PreviewImageLarge[src*="page=2"]')
         ->click('.pagePrev')->assertVisible('#PreviewImageLarge[src*="page=1"]');
+    $page->page()->locator('select.ListDropdown[data-url]')->selectOption('2');
+    $page->assertVisible('#PreviewImageLarge[src*="page=2"]');
 });

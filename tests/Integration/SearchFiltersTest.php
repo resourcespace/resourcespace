@@ -7,6 +7,7 @@ use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
+        'checkbox_and',
         'date_field', 'userpermissions', 'search_all_workflow_states', 'hidden_fields_cache', 'wildcard_always_applied',
         'keywords_remove_diacritics', 'keyword_relationships_one_way', 'related_keywords_cache', 'daterange_search',
     ]);
@@ -436,6 +437,44 @@ it('matches orientation using original dimensions and handles missing height', f
         ->and($find('square'))->toBe([$square])
         ->and($find('landscape'))->toEqualCanonicalizing([$landscape, $missing]);
 });
+
+it('combines the Advanced Search words and selected options before counting and paging', function (
+    bool $checkbox_and,
+    bool $dropdown,
+    array $indexes,
+) use (&$fixtures): void {
+    $field = $fixtures->field('Form options', 0, $dropdown ? FIELD_TYPE_DROP_DOWN_LIST : FIELD_TYPE_CHECK_BOX_LIST);
+    $first = set_node(null, $field, 'First option', null, 10);
+    $second = set_node(null, $field, 'Second option', null, 20);
+    $word = 'catalogue' . generateRandomTestID(12);
+    $refs = [];
+    foreach ([[$first], [$second], $dropdown ? [$first] : [$first, $second], [], [$first]] as $i => $nodes) {
+        $ref = $fixtures->resource(1, 0);
+        $refs[] = $ref;
+        if ($nodes !== []) {
+            add_resource_nodes($ref, $nodes);
+        }
+        if ($i < 4) {
+            expect(update_field($ref, $GLOBALS['view_title_field'], $word))->toBeTrue();
+        }
+    }
+    $GLOBALS['checkbox_and'] = $checkbox_and;
+    $post = $_POST;
+    try {
+        $_POST = ['allfields' => $word, 'nodes_searched' => [$field => $dropdown ? $first : [$first, $second]]];
+        $query = search_form_to_search_query([]);
+    } finally {
+        $_POST = $post;
+    }
+    $expected = array_map(static fn (int $i): int => $refs[$i], $indexes);
+    $page = do_search($query, order_by: 'resourceid', sort: 'asc', fetchrows: [0, 2]);
+    expect((int) $page['total'])->toBe(count($expected))
+        ->and(array_column($page['data'], 'ref'))->toBe(array_slice($expected, 0, 2));
+})->with([
+    'J8 either checkbox' => [false, false, [0, 1, 2]],
+    'J9 both checkboxes' => [true, false, [2]],
+    'J10 dropdown sends one node' => [false, true, [0, 2]],
+]);
 
 it('keeps page order and totals for single and overlapping node matches', function () use (&$fixtures): void {
     $field = $fixtures->field('Count options', 0, FIELD_TYPE_CHECK_BOX_LIST);

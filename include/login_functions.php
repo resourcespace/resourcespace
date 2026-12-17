@@ -142,20 +142,30 @@ function perform_login($loginuser = "", #[\SensitiveParameter] $loginpass = "")
     // User logs in
     if (
         $found_user_record
-        && rs_password_verify($password, (string) $user_data['password'], ['username' => $username])
+        && rs_password_verify($password, (string) $user_data['password'], [
+            'username' => $user_data['username'],
+            'password_username' => $user_data['password_username'] ?? null,
+        ])
         && $password != ""
     ) {
         $password_hash_info = get_password_hash_info();
         $algo = $password_hash_info['algo'];
         $options = $password_hash_info['options'];
 
-        if (password_needs_rehash($user_data['password'], $algo, $options)) {
+        if (isset($user_data['password_username']) || password_needs_rehash($user_data['password'], $algo, $options)) {
+            $username = $user_data['username'];
             $password_hash = rs_password_hash("RS{$username}{$password}");
             if ($password_hash === false) {
                 trigger_error('Failed to rehash password!');
             }
 
-            ps_query("UPDATE user SET `password` = ? WHERE ref = ?", array("s",$password_hash,"i",$user_ref));
+            ps_query(
+                'UPDATE user SET password = ?, password_username = NULL
+                 WHERE ref = ? AND password = ? AND username = ?',
+                ['s', $password_hash, 'i', $user_ref, 's', $user_data['password'], 's', $username],
+                redact_parameters: true
+            );
+            unset($GLOBALS['udata_cache'][$user_ref]);
         } else {
             $password_hash = $user_data['password'];
         }
@@ -211,7 +221,19 @@ function perform_login($loginuser = "", #[\SensitiveParameter] $loginpass = "")
             return $result;
         }
 
-        $session_hash = generate_session_hash($password_hash);
+        // Shared logins may reuse a live session, but never recreate a revoked token.
+        $session_hash = '';
+        if (!$GLOBALS['randomised_session_hash']) {
+            $session_hash = ps_value(
+                'SELECT session AS value FROM user WHERE ref = ? AND session IS NOT NULL
+                 AND last_active >= CURRENT_DATE AND (? = 0 OR TIMESTAMPDIFF(SECOND, last_active, NOW()) <= ?)',
+                ['i', $userref, 'i', (int) $GLOBALS['session_autologout'], 'i', $GLOBALS['session_length'] * 60],
+                ''
+            );
+        }
+        if (trim($session_hash) === '') {
+            $session_hash = generate_session_hash($password_hash);
+        }
 
         $result['valid'] = true;
         $result['session_hash'] = $session_hash;
@@ -329,40 +351,14 @@ function perform_login($loginuser = "", #[\SensitiveParameter] $loginpass = "")
 }
 
 /**
- * Generates a unique session hash for user authentication.
+ * Generate an unpredictable token for a new login session.
  *
- * This function creates a session hash based on either a completely randomized method or a method
- * that combines a password hash with the current date. It ensures that the generated hash is unique
- * by checking against existing sessions in the database.
- *
- * @param string $password_hash The hashed password of the user, used for generating the session hash.
- * @return string Returns a unique session hash.
+ * @param string $password_hash Retained for compatibility with existing callers.
+ * @return string A random 32-character hexadecimal token.
  */
-
 function generate_session_hash($password_hash)
 {
-    # Generates a unique session hash
-    global $randomised_session_hash,$scramble_key;
-
-    if ($randomised_session_hash) {
-        # Completely randomised session hashes. May be more secure, but allows only one user at a time.
-        while (true) {
-            $session = md5(generateSecureKey(128));
-            if (ps_value("select count(*) value from user where session=?", array("s",$session), 0) == 0) {
-                return $session;
-            } # Return a unique hash only.
-        }
-    } else {
-        # Session hash is based on the password hash and the date, so there is one new session hash each day. Allows two users to use the same login.
-        $suffix = "";
-        while (true) {
-            $session = md5($scramble_key . $password_hash . date("Ymd") . $suffix);
-            if (ps_value("select count(*) value from user where session=? and password<>?", array("s",$session,"s",$password_hash), 0) == 0) {
-                return $session;
-            } # Return a unique hash only.
-            $suffix .= "."; # Extremely unlikely case that this was not a unique session (hash collision) - alter the string slightly and try again.
-        }
-    }
+    return bin2hex(random_bytes(16));
 }
 
 /**
@@ -433,28 +429,16 @@ function rs_password_hash(#[\SensitiveParameter] string $password)
 *
 * @param string $password Password
 * @param string $hash     Password hash
-* @param array  $data     Extra data required for matching hash expectations (e.g username, impersonate_user). Key is the variable name,
-*                         value is the actual value for that variable.
+* @param array  $data     Username and optional password_username from before a rename.
+*                         Only a verified impersonation request may set impersonate_user.
 *
 * @return boolean
 */
 function rs_password_verify(#[\SensitiveParameter] string $password, string $hash, array $data)
 {
-    // Prevent hashes being entered directly while still supporting direct entry of plain text passwords (for systems that
-    // were set up prior to MD5 password encryption was added). If a special key is sent, which is the MD5 hash of the
-    // username and the secret scramble key, then allow a login using the MD5 password hash as the password. This is for
-    // the 'log in as this user' feature.
-    $impersonate_user = $data['impersonate_user'] ?? false;
-    $hash_info = password_get_info($hash);
-    $pass_info = password_get_info($password);
-    $is_like_v1_hash = (mb_strlen($password) === 32);
-    $is_like_v2_hash = (mb_strlen($password) === 64);
-    $is_v3_hash = ($hash_info['algo'] === $pass_info['algo'] && $hash_info['algoName'] !== 'unknown');
-    if (!$impersonate_user && ($is_v3_hash || $is_like_v2_hash || $is_like_v1_hash)) {
-        return false;
-    }
-
-    $RS_madeup_pass = "RS{$data['username']}{$password}";
+    // A rename keeps the original hash input until the next successful login.
+    $hash_username = $data['password_username'] ?? $data['username'];
+    $RS_madeup_pass = "RS{$hash_username}{$password}";
     $hash_v1 = md5($RS_madeup_pass);
     $hash_v2 = hash('sha256', $hash_v1);
 
@@ -468,7 +452,11 @@ function rs_password_verify(#[\SensitiveParameter] string $password, string $has
     }
     // Legacy: Plain text password - when passwords were not hashed at all (very old code - should really not be the
     // case anymore) -or- when someone resets it manually in the database
-    elseif ($password === $hash) {
+    elseif (
+        $password === $hash
+        && (($data['impersonate_user'] ?? false)
+            || (password_get_info($hash)['algoName'] === 'unknown' && !in_array(mb_strlen($hash), [32, 64], true)))
+    ) {
         return true;
     } elseif (
         isset($GLOBALS["scramble_key_old"]) && $GLOBALS["migrating_scrambled"]

@@ -128,7 +128,7 @@ function sharepoint_publish_eligible(int $ref, array $config): ?array
         || checkperm('T' . $resource['resource_type']) || checkperm('noex')
         || (int) ($GLOBALS['user_dl_limit'] ?? 0) > 0 || !can_share_resource($ref, $access)
         || !resource_download_allowed($ref, $config['rendition'], $resource['resource_type'])
-        || !empty($GLOBALS['terms_download']) || core_feature_enabled('conditional_terms')
+        || !empty($GLOBALS['terms_download']) || $GLOBALS['conditional_terms']
         || (checkperm('w') && !empty($GLOBALS['watermark']) && !empty($GLOBALS['watermark_open']))
     ) {
         return null;

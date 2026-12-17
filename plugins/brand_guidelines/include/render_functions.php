@@ -269,45 +269,74 @@ function render_resource_item(array $item, array $ctx): void
     $ref = (int) $item['ref'];
     $layout = $item['content']['layout'];
     $caption = trim($item['content']['caption'] ?? '');
-    $resource_view_url = generateURL($GLOBALS['baseurl_short'], ['r' => $item['content']['resource_id']]);
+    $top_right_menu_class = $ctx['top_right_menu_class'] ?? [];
+    $resource_data = visible_guideline_resource($item['content']['resource_id'] ?? null);
+    if ($resource_data === false) {
+        ?>
+        <div id="page-content-item-<?php echo $ref; ?>" class="image-thumbnail grid-container">
+            <?php echo get_nopreview_html('default'); ?>
+            <?php render_item_top_right_menu($ref, ['grid-item', ...$top_right_menu_class]); ?>
+        </div>
+        <?php
+        return;
+    }
+
+    $resource_view_url = escape(generateURL($GLOBALS['baseurl_short'], ['r' => $resource_data['ref']]));
     $no_preview_link = sprintf(
         '<a class="grid-item" href="%s" onclick="return ModalLoad(this, true);">%s</a>',
         $resource_view_url,
         get_nopreview_html('default')
     );
-    $top_right_menu_class = $ctx['top_right_menu_class'] ?? [];
-
-    $resource_data = get_resource_data($item['content']['resource_id']);
-    if ($resource_data !== false) {
-        $image_sizes = array_column(
-            get_image_sizes($resource_data['ref'], true, $resource_data['file_extension'], true),
-            null,
-            'id'
-        );
-        $resource_title = i18n_get_translated(get_data_by_field($resource_data['ref'], $GLOBALS['view_title_field']));
-        $video_player_ctx = [
-            'context' => "item_{$ref}",
-            'resource_title' => $resource_title,
-        ];
+    $title_field = $GLOBALS['view_title_field'];
+    $access = $resource_data['access'];
+    $resource_title = metadata_field_view_access($title_field)
+        && (
+            $access === RESOURCE_ACCESS_FULL
+            || !(get_resource_type_field($title_field)['hide_when_restricted'] ?? true)
+        )
+        ? i18n_get_translated(get_data_by_field($resource_data['ref'], $title_field))
+        : '';
+    $sizes = match ($layout) {
+        'full-width' => ['scr', $GLOBALS['brand_guidelines_fallback_size_for_full_width']],
+        'half-width' => ['pre', $GLOBALS['brand_guidelines_fallback_size_for_half_width']],
+        default => ['thm', $GLOBALS['brand_guidelines_fallback_size_for_thumbnail']],
+    };
+    $resource_data['preview_extension'] = $resource_data['preview_extension'] ?: 'jpg';
+    // The preview resolver also reads the global access level when selecting a watermark.
+    $previous_access = $GLOBALS['access'] ?? null;
+    $GLOBALS['access'] = $access;
+    try {
+        $watermarked = check_use_watermark();
+        $preview = false;
+        foreach (array_unique(array_filter($sizes)) as $size) {
+            $preview = get_resource_preview($resource_data, [$size], $access, $watermarked, 1, false);
+            if ($preview !== false) {
+                break;
+            }
+        }
+    } finally {
+        $GLOBALS['access'] = $previous_access;
     }
 
+    $video_player_ctx = [
+        'context' => "item_{$ref}",
+        'resource_title' => $resource_title,
+        'watermarked' => $watermarked,
+    ];
+
     if ($layout === 'full-width') {
-        $video_player = $resource_data !== false ? render_video_player($resource_data, $video_player_ctx) : '';
-        $fallback = $GLOBALS['brand_guidelines_fallback_size_for_full_width'];
+        $video_player = render_video_player($resource_data, $video_player_ctx);
         ?>
         <div id="page-content-item-<?php echo $ref; ?>" class="resource-content-full-width grid-container">
         <?php
         if ($video_player !== '') {
             echo $video_player;
-        } elseif (
-            (isset($image_sizes['scr']) && ($preview = $image_sizes['scr']))
-            || (isset($image_sizes[$fallback]) && ($preview = $image_sizes[$fallback]))
-        ) {
+        } elseif ($preview !== false) {
             ?>
             <a class="grid-item" href="<?php echo $resource_view_url; ?>" onclick="return ModalLoad(this, true);">
                 <img
                     class="image-full-width"
-                    <?php echo render_resource_placeholder_attribute($resource_data, $preview['id']); ?>
+                    <?php echo render_resource_placeholder_attribute($resource_data, $size, $watermarked); ?>
                     src="<?php echo escape($preview['url']); ?>"
                     alt="<?php echo escape($resource_title); ?>"
                 >
@@ -321,32 +350,20 @@ function render_resource_item(array $item, array $ctx): void
         </div>
         <?php
     } elseif ($layout === 'half-width') {
-        $video_player = $resource_data !== false
-            ? render_video_player(
-                $resource_data,
-                array_merge(
-                    $video_player_ctx,
-                    [
-                        'max_width' => 466,
-                        'max_height' => 262,
-                        'caption' => $caption,
-                    ]
-                )
-            )
-            : '';
-        $fallback = $GLOBALS['brand_guidelines_fallback_size_for_half_width'];
+        $video_player = render_video_player($resource_data, $video_player_ctx + [
+            'max_width' => 466,
+            'max_height' => 262,
+            'caption' => $caption,
+        ]);
         ?>
         <div id="page-content-item-<?php echo $ref; ?>" class="image-half-width grid-container">
         <?php
         if ($video_player !== '') {
             echo $video_player;
-        } elseif (
-            (isset($image_sizes['pre']) && ($preview = $image_sizes['pre']))
-            || (isset($image_sizes[$fallback]) && ($preview = $image_sizes[$fallback]))
-        ) {
+        } elseif ($preview !== false) {
             ?>
             <a class="grid-item" href="<?php echo $resource_view_url; ?>" onclick="return ModalLoad(this, true);">
-                <img<?php echo render_resource_placeholder_attribute($resource_data, $preview['id']); ?>
+                <img<?php echo render_resource_placeholder_attribute($resource_data, $size, $watermarked); ?>
                     src="<?php echo escape($preview['url']); ?>" alt="<?php echo escape($resource_title); ?>">
                 <?php
                 if ($caption !== '') {
@@ -369,14 +386,10 @@ function render_resource_item(array $item, array $ctx): void
         ?>
         <div id="page-content-item-<?php echo $ref; ?>" class="image-thumbnail grid-container">
             <?php
-            $fallback = $GLOBALS['brand_guidelines_fallback_size_for_thumbnail'];
-            if (
-                (isset($image_sizes['thm']) && ($preview = $image_sizes['thm']))
-                || (isset($image_sizes[$fallback]) && ($preview = $image_sizes[$fallback]))
-            ) {
+            if ($preview !== false) {
                 ?>
                 <a class="grid-item" href="<?php echo $resource_view_url; ?>" onclick="return ModalLoad(this, true);">
-                    <img<?php echo render_resource_placeholder_attribute($resource_data, $preview['id']); ?>
+                    <img<?php echo render_resource_placeholder_attribute($resource_data, $size, $watermarked); ?>
                         src="<?php echo escape($preview['url']); ?>" alt="<?php echo escape($resource_title); ?>">
                 </a>
                 <?php
@@ -401,6 +414,8 @@ function render_video_player(array $resource, array $ctx = []): string
 {
     if (
         in_array((string) $resource['file_extension'], $GLOBALS['ffmpeg_supported_extensions'])
+        && empty($ctx['watermarked'])
+        && resource_download_allowed($resource['ref'], 'pre', $resource['resource_type'])
         && !(isset($resource['is_transcoding']) && $resource['is_transcoding'] !== 0)
     ) {
         $cache = [

@@ -1544,7 +1544,6 @@ $lang['writeaccesstoplugins'] = 'Akses tulis ke /plugins';
 $lang['nowriteaccesstoplugins'] = 'folder /plugins tidak boleh ditulis';
 $lang['writeaccess_sql_log'] = 'Akses tulis ke log SQL';
 $lang['write_access_to'] = 'Akses tulis kepada';
-$lang['nowriteaccesstohomeanim'] = 'tidak boleh ditulis. Buka kebenaran untuk mengaktifkan ciri pemangkasan animasi rumah dalam plugin transform.';
 $lang['blockedbrowsingoffilestore'] = 'Pelayaran \'filestore\' direktori disekat';
 $lang['noblockedbrowsingoffilestore'] = 'Folder filestore nampaknya boleh dilayari. Sila buang \'Indexes\' dari senarai \'Options\' Apache atau matikan modul \'autoindex\' dari Apache.';
 $lang['php_extension_not_enabled'] = 'Sambungan PHP [extension] tidak diaktifkan';
@@ -2228,7 +2227,6 @@ $lang['userpreference_use_checkboxes_for_selection_label'] = 'Gunakan kotak sema
 $lang['userpreference_resource_view_modal_label'] = 'Modal pandangan sumber';
 $lang['userpreference_modal_default'] = 'Tunjukkan halaman standard dalam tetingkap modal (popup) di mana diaktifkan?';
 $lang['userpreference_thumbs_default_label'] = 'Paparan bar koleksi lalai';
-$lang['userpreference_basic_simple_search_label'] = 'Carian asas yang mudah';
 $lang['userpreference_hide_search_resource_types'] = 'Sembunyikan jenis sumber pada carian mudah dan lanjutan';
 $lang['userpreference_cc_me_label'] = 'Sila CC saya semasa menghantar sumber dan koleksi';
 $lang['userpreference_email_me_label'] = 'Hantar saya emel daripada notifikasi sistem jika boleh';
@@ -3254,7 +3252,6 @@ $lang["systemconfig_user_account_auto_creation_usergroup"] = 'Kumpulan pengguna 
 $lang["systemconfig_portrait_landscape_field"] = 'Medan metadata untuk orientasi imej';
 $lang["systemconfig_portrait_landscape_field_help"] = 'Pilih medan teks aktif yang diperuntukkan untuk orientasi. Pemprosesan sumber akan menulis Potret, Landskap atau Segi Empat sama ke medan ini.';
 $lang["systemconfig_configured_choice_unavailable"] = 'Pilihan semasa tidak tersedia (%s)';
-$lang["systemconfig_simple_search_date"] = 'Tunjukkan penapis tarikh dalam carian mudah';
 $lang["systemconfig_list_view_status_column"] = 'Tunjukkan status aliran kerja dalam paparan senarai';
 $lang["systemconfig_public_collections_top_nav"] = 'Tunjukkan Koleksi Awam dalam navigasi utama';
 $lang["systemconfig_mycontributions_link"] = 'Tunjukkan Sumbangan Saya dalam navigasi utama';
@@ -3442,7 +3439,7 @@ $lang["conditional_terms_description"] = 'Plugin ini membolehkan anda menetapkan
 $lang["conditional_terms_field"] = 'Medan metadata';
 $lang["conditional_terms_value"] = 'Nilai';
 $lang["conditional_terms_plugin_misconfigured"] = 'Plugin syarat bersyarat tidak dikonfigurasi dengan betul';
-$lang['core_feature_conditional_terms'] = 'Terma Bersyarat';
+$lang['systemconfig_switch_conditional_terms'] = 'Terma Bersyarat';
 
 $lang["cookies_notification_configuration"] = 'Konfigurasi pemberitahuan kuki';
 $lang["cookies_notification_use_cookies_message"] = 'Aplikasi web ini menggunakan kuki dan teknologi penjejakan lain untuk memastikan anda mendapat pengalaman terbaik.';
@@ -3453,7 +3450,7 @@ $lang["cookies_notification_cookies_use_title"] = 'Penggunaan Cookies';
 $lang["cookies_notification_cookies_use_error_msg"] = 'Anda telah memutuskan untuk tidak membenarkan Cookies digunakan oleh ResourceSpace. Kami terpaksa log keluar anda kerana ResourceSpace memerlukan cookies untuk berfungsi dengan baik.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'Anda dikehendaki menerima penggunaan kuki sebelum mengakses sistem.';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'Pemilihan Kuki';
-$lang['core_feature_cookies_notification'] = 'Pemberitahuan Kuki';
+$lang['systemconfig_switch_cookies_notification'] = 'Pemberitahuan Kuki';
 
 $lang["csv_upload_nav_link"] = 'Muat naik CSV';
 $lang["csv_upload_intro"] = 'Plugin ini membolehkan anda untuk mencipta atau mengemas kini sumber dengan memuat naik fail CSV. Format CSV adalah penting';
@@ -3541,7 +3538,7 @@ $lang["csv_upload_location"] = 'Pilih lajur yang mengandungi lokasi untuk sumber
 $lang["csv_upload_longitude"] = 'Pilih lajur untuk Longitud jika berasingan daripada lajur di atas';
 $lang["latitude"] = 'latitud';
 $lang["longitude"] = 'longitud';
-$lang['core_feature_csv_upload'] = 'Muat Naik CSV';
+$lang['systemconfig_switch_csv_upload'] = 'Muat Naik CSV';
 
 $lang["embeddocument_embed"] = 'Sisipkan';
 $lang["embeddocument_embed_share"] = 'Sisipkan dokumen';
@@ -3555,7 +3552,7 @@ $lang["embeddocument_heading"] = 'Konfigurasi Pemandu Dokumen Jauh';
 $lang["embeddocument_specify_resourcetype"] = 'Sila nyatakan jenis sumber yang mana fungsi \'embed\' harus muncul.';
 $lang["embeddocument_document_resourcetype"] = 'Jenis Sumber Pemandu Dokumen Jauh';
 $lang["page-title_embeddocument_viewer"] = 'Sisipkan Penampil Dokumen';
-$lang['core_feature_embeddocument'] = 'Sisip Dokumen';
+$lang['systemconfig_switch_embeddocument'] = 'Sisip Dokumen';
 
 $lang["embed"] = 'Sisipkan';
 $lang["embedslideshow_minimise"] = '&minus; kecilkan tayangan slaid';
@@ -3581,14 +3578,14 @@ $lang["embedslideshow_directlink"] = 'URL langsung tidak terbenam';
 $lang["embedslideshow_directlinkopen"] = 'Buka pautan terus (halaman baru)';
 $lang["embedslideshow_dynamic_size"] = 'Saiz pratonton yang dinamik berdasarkan saiz pemain?';
 $lang["page-title_embedslideshow_viewer"] = 'Sisipkan Tayangan Slideshow';
-$lang['core_feature_embedslideshow'] = 'Sisipkan Tayangan Slide';
+$lang['systemconfig_switch_embedslideshow'] = 'Sisipkan Tayangan Slide';
 
 $lang["embedvideo_share"] = 'Sisipkan video';
 $lang["embed_help"] = 'Salin dan tampal HTML di bawah untuk menyematkan video ini di laman anda:';
 $lang["embed_video_configuration"] = 'Konfigurasi Video Terbenam';
 $lang["specify_resourcetype"] = 'Sila nyatakan jenis sumber yang mana fungsi \'embed\' harus muncul.';
 $lang["video_resourcetype"] = 'Jenis Sumber Video';
-$lang['core_feature_embedvideo'] = 'Sisip Video';
+$lang['systemconfig_switch_embedvideo'] = 'Sisip Video';
 
 $lang["propose_changes_configuration"] = 'Cadangkan perubahan - konfigurasi plugin - benarkan pengguna untuk mencadangkan perubahan metadata';
 $lang["propose_changes_notify_admin"] = 'Maklumkan pentadbir sumber apabila perubahan yang dicadangkan dihantar';
@@ -3621,7 +3618,7 @@ $lang["actions_propose_changes"] = 'Tunjukkan kepada saya perubahan yang dicadan
 $lang["propose_changes_emailreviewed"] = '[img_headerlogo]<br />Perubahan yang dicadangkan telah disemak.<br/>[changesummary]<br/>Klik di bawah untuk menyemak perubahan<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"] = '[img_headerlogo]<br />Perubahan yang dicadangkan telah dihantar.<br/>[changesummary]<br/>Klik di bawah untuk menyemak perubahan<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'Cadangkan Perubahan';
-$lang['core_feature_propose_changes'] = 'Cadangkan Perubahan';
+$lang['systemconfig_switch_propose_changes'] = 'Cadangkan Perubahan';
 
 $lang["search_notifications_watch_this_search"] = 'Tonton carian ini';
 $lang["search_notifications_watched_searches"] = 'Carian yang diperhatikan';
@@ -3646,7 +3643,7 @@ $lang["columnheader-enabled"] = 'Dihidupkan';
 $lang["columnheader-last-found"] = 'Ditemui terakhir';
 $lang["search_notifications_watched_searches-tooltip"] = 'Kawal carian yang disimpan anda';
 $lang["page-title_watched_searches"] = 'Carian yang Dipantau';
-$lang['core_feature_rse_search_notifications'] = 'Pemberitahuan Carian';
+$lang['systemconfig_switch_rse_search_notifications'] = 'Pemberitahuan Carian';
 
 $lang["logconfirmrevert"] = 'Adakah anda pasti ingin membatalkan perubahan ini?';
 $lang["revertingwillapply"] = 'Mengembalikan akan menerapkan perubahan:';
@@ -3665,7 +3662,7 @@ $lang["rse_version_revert_state"] = 'Kembalikan keadaan';
 $lang["rse_version_rstate_changes"] = 'Mengembalikan keadaan untuk koleksi #%COLLECTION dengan memainkan semula acara sehingga, tetapi tidak termasuk rekod yang dipilih.';
 $lang["rse_version_invalid_time"] = 'Kembali ke waktu sebelum [date] tidak disokong';
 $lang["page-title_rse_version_revert"] = 'Kembalikan Versi Sumber';
-$lang['core_feature_rse_version'] = 'Kawalan Versi';
+$lang['systemconfig_switch_rse_version'] = 'Kawalan Versi';
 
 $lang["rse_workflow_configuration"] = 'Konfigurasi aliran kerja';
 $lang["rse_workflow_summary"] = 'Plugin ini membolehkan anda untuk mencipta keadaan arkib (aliran kerja) tambahan, serta mendefinisikan tindakan untuk menerangkan pergerakan antara keadaan.';
@@ -3730,14 +3727,14 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'Edit Tindakan Aliran K
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'Edit Keadaan Aliran Kerja';
 $lang["page-title_rse_workflow_edit_workflow"] = 'Edit Aliran Kerja';
 $lang["rse_workflow_state_change_failed_permissions"] = 'Tidak dapat menukar keadaan arkib kepada %%ARCHIVE%%. Tiada akses untuk mengosongkan medan yang diperlukan.';
-$lang['core_feature_rse_workflow'] = 'Aliran Kerja Lanjutan';
+$lang['systemconfig_switch_rse_workflow'] = 'Aliran Kerja Lanjutan';
 
 $lang["track_fields"] = 'Medan untuk jejak';
 $lang["track_field_history_field_history_page_title"] = '%fieldtitle% - Sejarah';
 $lang["track_field_history_change"] = 'Tukar';
 $lang["track_field_history_error_no_records"] = 'Tiada sejarah pengeditan ditemui untuk medan ini.';
 $lang["page-title_track_field_history_field_history_log"] = 'Sejarah Medan';
-$lang['core_feature_track_field_history'] = 'Jejak Sejarah Medan';
+$lang['systemconfig_switch_track_field_history'] = 'Jejak Sejarah Medan';
 
 $lang["transform"] = 'Transformasi';
 $lang["transformimage"] = 'Tukar Imej';
@@ -3821,9 +3818,9 @@ $lang["page-title_transform_crop"] = 'Potong Sumber';
 $lang["use_filename_as_title"] = 'Gunakan nama fail sebagai tajuk';
 $lang["error-resolution-zero"] = 'Ralat: Lebar / tinggi asal mempunyai nilai kosong yang dikira.';
 $lang["error-preview-missing"] = 'Ralat: Tidak dapat mencari imej pratonton';
-$lang['core_feature_transform'] = 'Alat Imej (transformasi)';
+$lang['systemconfig_switch_transform'] = 'Alat Imej (transformasi)';
 
-$lang['core_feature_video_timestamp_links'] = 'Pautan Penanda Masa Video';
+$lang['systemconfig_switch_video_timestamp_links'] = 'Pautan Penanda Masa Video';
 
 $lang['sheet_bulk_count_changed'] = 'Bilangan sumber yang sepadan telah berubah. Muat semula helaian dan sahkan jumlah baru.';
 $lang['sheet_back_collection'] = 'Kembali ke koleksi';
@@ -3841,17 +3838,15 @@ $lang['sheet_clear_action'] = 'Kosongkan pada [targets]';
 $lang['sheet_add_existing'] = 'Tambah kepada sedia ada';
 $lang['sheet_replace_existing'] = 'Gantikan sedia ada';
 $lang['sheet_grid_help'] = 'Gunakan kekunci anak panah untuk bergerak antara sel dan Enter untuk membuka sel. Escape membatalkan suntingan. Dalam medan berbilang baris, Control+Enter atau Command+Enter menyimpan.';
-$lang['core_feature_use_system_default'] = 'Gunakan lalai sistem';
-$lang['core_feature_use_parent_default'] = 'Gunakan lalai kumpulan induk';
-$lang['core_feature_group_settings'] = 'Ciri-ciri';
-$lang['group_config_inherit_except_features'] = 'Kumpulan ini mewarisi konfigurasi daripada induknya. Ciri individu boleh ditindih di bawah.';
+$lang['systemconfig_switch_use_system_default'] = 'Gunakan lalai sistem';
+$lang['systemconfig_switch_use_parent_default'] = 'Gunakan lalai kumpulan induk';
 $lang['systemconfig_configure_feature'] = 'Konfigurasikan %feature';
-$lang['core_feature_lightbox_preview'] = 'Pratonton lightbox';
+$lang['systemconfig_switch_lightbox_preview'] = 'Pratonton lightbox';
 $lang['resource_embed_code'] = 'Kod sematan';
 $lang['embeddocument_embed_with_download'] = 'Kod sematan dengan muat turun PDF';
-$lang['core_feature_document_type'] = 'Jenis sumber untuk menyematkan imej dan dokumen';
-$lang['core_feature_media_type'] = 'Jenis sumber untuk menyematkan audio dan video';
-$lang['core_feature_all_supported_types'] = 'Semua jenis sumber dengan format fail yang disokong';
+$lang['systemconfig_switch_document_type'] = 'Jenis sumber untuk menyematkan imej dan dokumen';
+$lang['systemconfig_switch_media_type'] = 'Jenis sumber untuk menyematkan audio dan video';
+$lang['systemconfig_switch_all_supported_types'] = 'Semua jenis sumber dengan format fail yang disokong';
 
 $lang['watermark_single_image_enabled'] = 'Gunakan satu tanda air sahaja dan bukannya mengulanginya';
 $lang['watermark_single_image_position'] = 'Posisi tanda air';
@@ -3926,7 +3921,6 @@ $lang['featured-hierarchy-show'] = 'Tunjukkan hierarki koleksi';
 $lang['featured-hierarchy-hide'] = 'Sembunyikan hierarki koleksi';
 $lang['featured-hierarchy-collapse'] = 'Runtuhkan semua';
 $lang['featured-hierarchy-branch'] = 'Togol cabang untuk %name';
-$lang['featured-hierarchy-empty'] = 'Tiada koleksi pilihan untuk dipaparkan.';
 $lang['featured-hierarchy-error'] = 'Hierarki koleksi tidak dapat dikemas kini. Sila cuba lagi.';
 
 $lang['featured-hierarchy-expand'] = 'Kembangkan semua';
@@ -3942,3 +3936,6 @@ $lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Logo aplikasi - mod gelap
 $lang['orange'] = 'Oren';
 $lang['navy'] = 'Navy';
 $lang['maintenance_cli_only'] = 'Operasi penyelenggaraan ini hanya tersedia dari baris arahan.';
+
+$lang['tile_style'] = 'Gaya jubin';
+$lang['restricted_document_page_previews'] = 'Benarkan pengguna dengan akses terhad untuk pratonton semua halaman dokumen (tidak termasuk perkongsian luaran)';

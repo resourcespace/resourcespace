@@ -15,8 +15,8 @@ import threading
 import torch
 import clip
 import requests
-import hashlib, os, time
-import tempfile
+import os
+from clip_tag_database import UnapprovedTagDatabase, tag_database_path
 import secrets
 from fastapi import Depends, Header
 
@@ -358,32 +358,12 @@ async def tag_search(
     vector: Optional[str] = Form(None)
 ):
     check_database(db)
-    CACHE_DIR = os.path.join(tempfile.gettempdir(), "clip_tag_cache")
-    os.makedirs(CACHE_DIR, exist_ok=True)
-
-    def get_cache_filename(url):
-        hash = hashlib.sha256(url.encode()).hexdigest()
-        return os.path.join(CACHE_DIR, f"{hash}.tagdb")
-
-    cache_path = get_cache_filename(url)
-    cache_expiry_secs = 30 * 86400  # 30 days
-
-    use_disk_cache = (
-        os.path.exists(cache_path) and
-        (time.time() - os.path.getmtime(cache_path)) < cache_expiry_secs
-    )
-
-    if not use_disk_cache:
-        try:
-            start = time.time()
-            response = requests.get(url)
-            response.raise_for_status()
-            with open(cache_path, 'w', encoding='utf-8') as f:
-                f.write(response.text)
-            elapsed = int((time.time() - start) * 1000)
-            print(f"Downloaded tag database from URL in {elapsed}ms: {url}")
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Failed to download tag vectors: {e}")
+    try:
+        cache_path = tag_database_path(url)
+    except UnapprovedTagDatabase as error:
+        raise HTTPException(status_code=403, detail="Tag database is not configured") from error
+    except (requests.RequestException, OSError) as error:
+        raise HTTPException(status_code=502, detail="Tag database unavailable") from error
 
     if url not in tag_vector_cache:
         try:
@@ -415,7 +395,7 @@ async def tag_search(
             index.add(tag_vectors)
             tag_faiss_index_cache[url] = index
             elapsed = int((time.time() - start) * 1000)
-            print(f"Loaded tag database from disk cache in {elapsed}ms: {url}")
+            print(f"Loaded tag database from disk cache in {elapsed}ms")
 
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"Failed to load tag vectors from cache: {e}")

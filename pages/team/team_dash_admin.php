@@ -24,9 +24,15 @@ if ($selected_user_group == 0) {
     $show_usergroups_dash = false;
 }
 
-if (getval("quicksave", false)) {
-    $tile = getval("tile", "");
-    $revokeallusers = getval("revokeallusers", "false") != "false";
+if (isset($_POST['quicksave']) && enforcePostRequest(true)) {
+    $tile = $_POST['tile'] ?? null;
+    $revokeallusers = ($_POST['revokeallusers'] ?? '') === 'true';
+    $selected_user_group = $_POST['selected_user_group'] ?? key($user_groups);
+    if (!is_positive_or_zero_int_loose($selected_user_group) || !isset($user_groups[$selected_user_group])) {
+        http_response_code(403);
+        exit(escape($lang['error-permissiondenied']));
+    }
+    $show_usergroups_dash = $selected_user_group > 0 && ($_POST['show_usergroups_dash'] ?? '') === 'true';
 
     #If a valid tile value supplied
     if (!empty($tile) && is_numeric($tile)) {
@@ -182,6 +188,8 @@ render_admin_page_header($lang['manage_dash_tiles'], $links_trail, static functi
                 window.location, {
                     "tile": tile,
                     "quicksave": "true",
+                    "selected_user_group": <?php echo (int) $selected_user_group; ?>,
+                    "show_usergroups_dash": <?php echo encode_js_value($show_usergroups_dash); ?>,
                     "revokeallusers": revoke_all_users,
                     <?php echo generateAjaxToken("processTileChange"); ?>
                 },

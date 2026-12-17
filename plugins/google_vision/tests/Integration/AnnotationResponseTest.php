@@ -12,6 +12,7 @@ it('applies returned keyword and face annotations only to configured resource ty
     }
     require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
     $fixtures = new IntegrationFixtures([
+        'debug_log', 'debug_log_location', 'use_error_exception',
         'plugins', 'hook_cache', 'valid_upload_paths', 'offline_job_queue', 'upload_then_process',
         'enable_thumbnail_creation_on_upload', 'image_alternatives', 'google_vision_blocked_by_script',
         'google_vision_restypes', 'google_vision_api_key', 'google_vision_label_field', 'google_vision_face_detect_field',
@@ -44,6 +45,11 @@ it('applies returned keyword and face annotations only to configured resource ty
         $GLOBALS['enable_thumbnail_creation_on_upload'] = true;
         $GLOBALS['image_alternatives'] = [];
         $GLOBALS['google_vision_blocked_by_script'] = false;
+        $file = tmpfile();
+        expect($file)->toBeResource();
+        $fixtures->onCleanup(static fn () => fclose($file));
+        $GLOBALS['debug_log_location'] = stream_get_meta_data($file)['uri'];
+        $GLOBALS['debug_log'] = true;
         foreach ([2, 1] as $type) {
             $ref = $fixtures->resource($type, 0);
             expect(upload_file($ref, no_exif: true, file_path: $source, deletesource: false))->toBeTrue()
@@ -57,6 +63,10 @@ it('applies returned keyword and face annotations only to configured resource ty
                     ->and(get_data_by_field($ref, $faces))->toContain('{x:11,y:22}{x:33,y:44}');
             }
         }
+        $GLOBALS['debug_log'] = false;
+        $preview = file_get_contents(get_resource_path($ref, true, 'pre', false, 'jpg'));
+        expect(file_get_contents($GLOBALS['debug_log_location']))->not->toBeEmpty()
+            ->not->toContain(substr(base64_encode($preview), 0, 64));
         // The submitted collection explicitly includes this resource even though its type is excluded by default.
         $ref = $fixtures->resource(2, 0);
         expect(copy(testFixture('Images/image_1.jpg'), get_resource_path($ref, true, 'pre', true)))->toBeTrue();

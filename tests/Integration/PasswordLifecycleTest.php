@@ -39,6 +39,9 @@ it('validates password changes and consumes reset credentials', function () use 
         expect(ps_query('SELECT * FROM user WHERE ref = ?', ['i', $user]) === $before)->toBeTrue('Rejected password changed account');
     }
     expect(change_password('ReplacementPassword2!') === true)->toBeTrue('Valid password change rejected');
+    $before_reuse = ps_query("SELECT * FROM user WHERE ref = ?", ["i", $user]);
+    expect(change_password("ReplacementPassword2!"))->toBe($GLOBALS["lang"]["password_matches_existing"])
+        ->and(ps_query("SELECT * FROM user WHERE ref = ?", ["i", $user]))->toBe($before_reuse);
     $row = ps_query('SELECT * FROM user WHERE ref = ?', ['i', $user])[0];
     expect(rs_password_verify('ReplacementPassword2!', $row['password'], ['username' => $username]))->toBeTrue('New password not persisted');
     expect(!rs_password_verify('OriginalPassword1', $row['password'], ['username' => $username]))->toBeTrue('Old password still verifies');

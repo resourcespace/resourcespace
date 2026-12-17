@@ -4,7 +4,7 @@ include '../../include/boot.php';
 
 $k = getval('k', '');
 $upload_collection = getval('upload_share_active', '');
-if ($k == "" || (!check_access_key_collection($upload_collection, $k))) {
+if ($k == "" || (!check_upload_share_access_key_collection($upload_collection, $k))) {
     include "../../include/authenticate.php";
 }
 
@@ -19,6 +19,11 @@ $field          = (int) getval('field', '', true);
 $selected_nodes = getval('selected_nodes', [], false, 'is_array');
 $opened_nodes   = array();
 $js_tree_data   = array();
+
+if (!category_tree_load_allowed($field)) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 
 $nodes = array_filter(get_nodes($field, $node_ref), 'node_is_active');
 

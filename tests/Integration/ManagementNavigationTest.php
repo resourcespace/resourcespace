@@ -27,8 +27,8 @@ beforeEach(function (): void {
         'mysql_bin_path' => '/usr/bin',
         'enable_remote_apis' => true,
     ]);
-    $this->fixtures->coreFeature('rse_workflow');
-    $this->fixtures->coreFeature('rse_search_notifications');
+    $this->fixtures->systemSwitch('rse_workflow');
+    $this->fixtures->systemSwitch('rse_search_notifications');
     $id = generateRandomTestID(12);
     $group = $this->fixtures->group('Navigation ' . $id, 'a,t,c,o,i,R,r,s,g,u,h,e0');
     $this->headers = $this->server->signInFixtureUser($this->fixtures->user('nav' . $id, $group));

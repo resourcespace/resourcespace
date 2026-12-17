@@ -149,7 +149,13 @@ if (getval("submitted", "") != "" && enforcePostRequest(false)) {
     }
 
     if (!isset($error)) {
-        save_collection($ref, $coldata);
+        if (isset($_POST['proposal_option_present'])) {
+            $coldata['propose_changes'] = (int) isset($_POST['allow_proposals']);
+        }
+        if (save_collection($ref, $coldata) === false) {
+            error_alert($lang['error-permissiondenied'], true, 403);
+            exit();
+        }
 
         if ($redirect) {
             if ($redirection_endpoint == "") {
@@ -446,7 +452,11 @@ include "../include/header.php";
                 <?php
             }
 
+            render_collection_proposal_option($collection);
             hook('additionalfields2');
+            if ($GLOBALS['transform']) {
+                render_collection_transform_link();
+            }
             hook('colleditformbottom');
 
             if (file_exists("plugins/collection_edit.php")) {

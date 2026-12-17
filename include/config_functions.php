@@ -193,15 +193,44 @@ function set_config_option($user_id, $param_name, $param_value, ?string $activit
 }
 
 /**
- * Identify switches and related settings whose values are managed by administrators.
+ * Read explicit group switches once per request. Inherited values are resolved for each user.
  *
- * @param string $name Configuration parameter to check.
- * @return bool Whether the parameter belongs to one of the registered built-in features.
+ * @return array<string, array<int, bool>> Values keyed by setting and group.
  */
-function is_managed_feature_setting(string $name): bool
+function get_group_config_switches(): array
 {
-    $feature = preg_replace('/_(groups|options|priority)$/D', '', $name);
-    return isset(CORE_FEATURES[$feature]);
+    if (!isset($GLOBALS['group_config_switches'])) {
+        $values = [];
+        $rows = ps_query(
+            'SELECT usergroup, parameter, `value` FROM user_preferences
+              WHERE user IS NULL AND usergroup IS NOT NULL AND parameter IN ('
+                . ps_param_insert(count(GROUP_CONFIG_SWITCHES)) . ')',
+            ps_param_fill(GROUP_CONFIG_SWITCHES, 's'),
+            'preferences'
+        );
+        foreach ($rows as $row) {
+            $values[$row['parameter']][(int) $row['usergroup']] = $row['value'] === '1';
+        }
+        $GLOBALS['group_config_switches'] = $values;
+    }
+    return $GLOBALS['group_config_switches'];
+}
+
+/**
+ * Apply direct and inherited switches, resetting the previous user's settings in long-running jobs.
+ *
+ * @param int $group Effective group ID.
+ * @return void
+ */
+function apply_group_config_switches(int $group): void
+{
+    $values = get_group_config_switches();
+    foreach (GROUP_CONFIG_SWITCHES as $name) {
+        $default = $GLOBALS['system_wide_config_options'][$name] ?? $GLOBALS[$name] ?? false;
+        $GLOBALS[$name] = isset($values[$name]) && $group > 0
+            ? ($values[$name][$group] ?? $values[$name][get_usergroup_parent_for_inherit_flag($group, 'preferences')] ?? $default)
+            : $default;
+    }
 }
 
 /**
@@ -218,8 +247,8 @@ function set_usergroup_config_option(int $usergroup_id, string $param_name, ?str
         return false;
     }
 
-    if (is_managed_feature_setting($param_name)) {
-        if (!isset(CORE_FEATURES[$param_name]) || in_array($param_name, CORE_FEATURES_ALL_GROUPS, true)) {
+    if (isset(SYSTEM_CONFIG_SHORTCUTS[$param_name])) {
+        if (!in_array($param_name, GROUP_CONFIG_SWITCHES, true)) {
             return false;
         }
         if ($param_value === 'inherit') {
@@ -413,8 +442,7 @@ function get_config_option(array $config_type, $name, &$returned_value, $default
     }
 
     $query = "SELECT `value` FROM user_preferences WHERE parameter = ? AND " . $user_query;
-    $feature_options = str_ends_with($name, '_options') && isset(CORE_FEATURES[substr($name, 0, -8)]);
-    if ($feature_options || $name === 'download_usage_options' || in_array($name, CONFIG_SEARCH_FIELD_LISTS, true)) {
+    if ($name === 'download_usage_options' || in_array($name, CONFIG_SEARCH_FIELD_LISTS, true)) {
         // Read the current value on the same writable connection used by the autosave lock.
         db_set_connection_mode('read_write');
         $config_option = ps_query($query, $params, logthis: 0)[0]['value'] ?? null;
@@ -431,7 +459,7 @@ function get_config_option(array $config_type, $name, &$returned_value, $default
         return false;
     }
 
-    $json_option = $feature_options || $name === 'download_usage_options';
+    $json_option = $name === 'download_usage_options';
     $returned_value = $json_option ? $config_option : unescape($config_option);
     return true;
 }
@@ -564,8 +592,8 @@ function process_config_options(array $config_type): void
 
     if (get_config_options($config_type, $config_options)) {
         foreach ($config_options as $config_option) {
-            if ($config_type !== [] && is_managed_feature_setting($config_option['parameter'])) {
-                // Feature access is controlled by administrators. Resolve group exceptions below.
+            if ($config_type !== [] && isset(SYSTEM_CONFIG_SHORTCUTS[$config_option['parameter']])) {
+                // Resolve inherited switches below. Personal preferences cannot override them.
                 continue;
             }
             $param_value = $config_option['value'];
@@ -583,7 +611,9 @@ function process_config_options(array $config_type): void
 
             // Everything is stored as a string so try and cast to the expected type
             if ($global_type === 'array') {
-                if (trim($param_value) === '') {
+                if (in_array($config_option['parameter'], CONFIG_LIST_SETTINGS, true)) {
+                    $param_value = trim($param_value) === '' ? [] : array_map('trim', explode(',', $param_value));
+                } elseif (trim($param_value) === '') {
                     $param_value = [];
                 } elseif (validate_digit_csv($param_value)) {
                     $param_value = array_map(intval(...), explode(',', $param_value));
@@ -592,6 +622,9 @@ function process_config_options(array $config_type): void
                 }
             } elseif ($global_type === 'boolean') {
                 $param_value = (bool) $param_value;
+            } elseif ($config_option['parameter'] === 'conditional_terms_value') {
+                // Numeric metadata labels must retain decimals and leading zeroes.
+                $param_value = (string) $param_value;
             } elseif (is_numeric($param_value) && '' !== $param_value) {
                 $param_value = (int) $param_value;
             }
@@ -600,9 +633,7 @@ function process_config_options(array $config_type): void
         }
     }
     if (isset($config_type['usergroup'])) {
-        foreach (array_keys(CORE_FEATURES) as $feature) {
-            $GLOBALS[$feature] = core_feature_enabled($feature, (int) $config_type['usergroup']);
-        }
+        apply_group_config_switches((int) $config_type['usergroup']);
     }
 }
 
@@ -3480,57 +3511,68 @@ function config_save_search_field_list(string $name, string $value, string $vers
 }
 
 /**
- * Build the System Configuration controls available for the optional features on this installation.
+ * Build the System Configuration controls available for the settings on this installation.
  *
- * @param array $features Names of features belonging to this section.
+ * @param array $switches Names of switches belonging to this section.
  * @param array $enable_disable_options Localised disable and enable labels.
  * @param array|null $group User group being edited, or null for System Configuration.
  * @return array Page definitions shared by the renderer and autosave allowlist.
  */
-function config_core_feature_definitions(array $features, array $enable_disable_options, ?array $group = null): array
+function config_switch_definitions(array $switches, array $enable_disable_options, ?array $group = null): array
 {
-    global $lang, $system_config_hide, $disabled_plugins, $system_wide_config_options;
+    global $lang, $system_config_hide;
 
     $page_def = [];
     if ($group !== null) {
-        $features = array_diff($features, CORE_FEATURES_ALL_GROUPS);
         $direct = array_column(ps_query(
             'SELECT parameter, `value` FROM user_preferences WHERE usergroup = ? AND user IS NULL',
             ['i', $group['ref']],
             'preferences'
         ), 'value', 'parameter');
         $inherit_label = (int) $group['parent'] > 0 && in_array('preferences', $group['inherit'], true)
-            ? $lang['core_feature_use_parent_default']
-            : $lang['core_feature_use_system_default'];
+            ? $lang['systemconfig_switch_use_parent_default']
+            : $lang['systemconfig_switch_use_system_default'];
     }
-    foreach ($features as $feature) {
-        if (
-            in_array($feature, $system_config_hide, true)
-            || (in_array($feature, $disabled_plugins, true) && !$system_wide_config_options[$feature])
-        ) {
+    foreach ($switches as $switch) {
+        if (in_array($switch, $system_config_hide, true)) {
             continue;
         }
-        $label = $lang['core_feature_' . $feature];
+        $label = $lang['systemconfig_switch_' . $switch];
         if ($group !== null) {
+            if (!in_array($switch, GROUP_CONFIG_SWITCHES, true)) {
+                $page_def[] = config_add_fixed_input($label, $lang['systemconfig_switch_system_only']);
+                continue;
+            }
             $control = config_add_single_select(
-                $feature,
+                $switch,
                 $label,
                 ['inherit' => $inherit_label] + $enable_disable_options,
                 autosave: true
             );
-            $control['selected'] = $direct[$feature] ?? 'inherit';
+            $control['selected'] = $direct[$switch] ?? 'inherit';
             $page_def[] = $control;
             continue;
         }
-        $page_def[] = config_add_boolean_select($feature, $label, autosave: true, checkbox: true);
-        foreach (core_feature_setup_definitions($feature) as $definition) {
+        $overrides = get_group_config_switches()[$switch] ?? [];
+        $group_enabled = in_array(true, $overrides, true);
+        $page_def[] = config_add_boolean_select(
+            $switch,
+            $label,
+            autosave: true,
+            help: $group_enabled ? $lang['systemconfig_switch_group_override'] : '',
+            checkbox: true
+        );
+        foreach (config_switch_options($switch) as $definition) {
             $parent = match ($definition[1]) {
                 'embedslideshow_resourcedatatextfield' => 'embedslideshow_textfield',
                 'cropper_enable_batch' => 'cropper_transform_original',
                 'cropper_srgb_option' => 'cropper_jpeg_rgb',
-                default => $feature,
+                default => $switch,
             };
-            $page_def[] = config_with_parent($definition, $parent, $definition[1] !== 'cropper_srgb_option');
+            // Group overrides use the shared settings even with the system default switched off.
+            $page_def[] = $group_enabled && $parent === $switch
+                ? $definition
+                : config_with_parent($definition, $parent, $definition[1] !== 'cropper_srgb_option');
         }
     }
     return $page_def;
@@ -3539,11 +3581,14 @@ function config_core_feature_definitions(array $features, array $enable_disable_
 /**
  * Return the system configuration section IDs with their language keys and navigation icons.
  *
+ * @param bool $include_shortcuts Include shortcuts to settings already available within categories.
  * @return array<string, array{string, string}>
  */
-function system_config_sections(): array
+function system_config_sections(bool $include_shortcuts = true): array
 {
-    return [
+    global $system_config_hide;
+
+    $sections = [
         'SystemConfigGeneralSection' => ['systemconfig_general', 'icon-notebook-text'],
         'SystemConfigUserInterfaceSection' => ['userpreference_user_interface', 'icon-users-round'],
         'SystemConfigAnnotationsSection' => ['annotate_annotations_and_comments_label', 'icon-square-pen'],
@@ -3562,25 +3607,83 @@ function system_config_sections(): array
         'SystemConfigSecuritySection' => ['systemconfig_security', 'icon-key-round'],
         'SystemConfigDebugSection' => ['systemconfig_debug', 'icon-bug-off'],
     ];
+    if ($include_shortcuts) {
+        foreach (SYSTEM_CONFIG_SHORTCUTS as $switch => $category) {
+            if (!in_array($switch, $system_config_hide, true)) {
+                $sections['Setting_' . $switch] = ['systemconfig_switch_' . $switch, $sections[$category][1]];
+            }
+        }
+    }
+    return $sections;
 }
 
 /**
- * Build a feature's inline settings in its System Configuration category.
+ * Build a switch's dependent settings in its System Configuration category.
  *
- * @param string $feature Core feature name.
+ * @param string $switch Configuration switch name.
  * @return array Page definitions with display values and metadata for typed autosave.
  */
-function core_feature_setup_definitions(string $feature): array
+function config_switch_options(string $switch): array
 {
     global $lang, $system_wide_config_options;
 
-    if ($feature === 'rse_workflow') {
+    if ($switch === 'rse_workflow') {
         ob_start();
         render_workflow_admin_links();
         return [config_add_html(ob_get_clean())];
     }
+    $settings = config_option_fields($switch);
+    if ($settings === []) {
+        return [];
+    }
+
+    $definitions = [];
+    foreach ($settings as $setting) {
+        [$type, $name] = $setting;
+        $label = $lang[$setting[2] ?? $name];
+        $current = $system_wide_config_options[$name] ?? $GLOBALS[$name] ?? '';
+        switch ($type) {
+            case 'boolean':
+                $def = config_add_boolean_select($name, $label, autosave: true, checkbox: true);
+                break;
+            case 'groups':
+                $def = config_add_checkbox_select($name, $label, get_usergroups(false, '', true), autosave: true);
+                break;
+            case 'field':
+            case 'fields':
+                $choices = config_search_field_choices();
+                $def = $type === 'fields'
+                    ? config_add_checkbox_select($name, $label, $choices, autosave: true)
+                    : config_add_single_select($name, $label, ['' => $lang['select']] + $choices, autosave: true);
+                break;
+            case 'resource_type':
+                $choices = [0 => $lang['systemconfig_switch_all_supported_types']]
+                    + array_column(get_resource_types(), 'name', 'ref');
+                $def = config_add_single_select($name, $label, $choices, autosave: true);
+                break;
+            case 'thumbnails':
+                $def = config_add_single_select($name, $label, range(1, 9), usekeys: false, autosave: true);
+                break;
+            default:
+                $def = config_add_text_input($name, $label, autosave: true);
+        }
+        $def['current'] = is_array($current) ? implode(',', $current) : $current;
+        $definitions[] = $def;
+    }
+    return $definitions;
+}
+
+
+/**
+ * List dependent fields for configuration and upgrade validation.
+ *
+ * @param string $switch System setting name.
+ * @return array Each field contains its type, name and optional language key.
+ */
+function config_option_fields(string $switch): array
+{
     // The third item is a language key when it differs from the setting name.
-    $settings = match ($feature) {
+    return match ($switch) {
         'conditional_terms' => [
             ['field', 'conditional_terms_field'],
             ['text', 'conditional_terms_value'],
@@ -3591,8 +3694,8 @@ function core_feature_setup_definitions(string $feature): array
                 'cookies_notification_allow_using_site_on_no_feedback_label',
             ],
         ],
-        'embeddocument' => [['resource_type', 'embeddocument_resourcetype', 'core_feature_document_type']],
-        'embedvideo' => [['resource_type', 'embedvideo_resourcetype', 'core_feature_media_type']],
+        'embeddocument' => [['resource_type', 'embeddocument_resourcetype', 'systemconfig_switch_document_type']],
+        'embedvideo' => [['resource_type', 'embedvideo_resourcetype', 'systemconfig_switch_media_type']],
         'embedslideshow' => [
             ['boolean', 'embedslideshow_textfield'],
             ['field', 'embedslideshow_resourcedatatextfield'],
@@ -3620,6 +3723,7 @@ function core_feature_setup_definitions(string $feature): array
             ['boolean', 'cropper_enable_batch', 'enable_batch_transform'],
             ['boolean', 'cropper_use_repage', 'use_repage'],
             ['boolean', 'cropper_enable_alternative_files'],
+            ['boolean', 'cropper_enable_replace_slideshow', 'enable_replace_slideshow'],
             ['groups', 'cropper_restricteduse_groups'],
             ['list', 'cropper_resolutions'],
             ['boolean', 'cropper_quality_select'],
@@ -3630,83 +3734,4 @@ function core_feature_setup_definitions(string $feature): array
         ],
         default => [],
     };
-    if ($settings === []) {
-        return [];
-    }
-
-    $options = get_core_feature_options($feature) ?? [];
-    $definitions = [];
-    foreach ($settings as $setting) {
-        [$type, $name] = $setting;
-        $label = $lang[$setting[2] ?? $name];
-        $current = $options[$name] ?? $system_wide_config_options[$name] ?? $GLOBALS[$name] ?? '';
-        switch ($type) {
-            case 'boolean':
-                $def = config_add_boolean_select($name, $label, autosave: true, checkbox: true);
-                break;
-            case 'groups':
-                $def = config_add_checkbox_select($name, $label, get_usergroups(false, '', true), autosave: true);
-                break;
-            case 'field':
-            case 'fields':
-                $choices = config_search_field_choices();
-                $def = $type === 'fields'
-                    ? config_add_checkbox_select($name, $label, $choices, autosave: true)
-                    : config_add_single_select($name, $label, ['' => $lang['select']] + $choices, autosave: true);
-                break;
-            case 'resource_type':
-                $choices = [0 => $lang['core_feature_all_supported_types']]
-                    + array_column(get_resource_types(), 'name', 'ref');
-                $def = config_add_single_select($name, $label, $choices, autosave: true);
-                break;
-            case 'thumbnails':
-                $def = config_add_single_select($name, $label, range(1, 9), usekeys: false, autosave: true);
-                break;
-            default:
-                $def = config_add_text_input($name, $label, autosave: true);
-        }
-        $def['current'] = is_array($current) ? implode(',', $current) : $current;
-        $def['feature'] = $feature;
-        $def['feature_option_type'] = $type;
-        $def['modified'] = array_key_exists($name, $options);
-        $definitions[] = $def;
-    }
-    return $definitions;
-}
-
-/**
- * Update one setting in the feature's stored options, preserving settings saved by other requests.
- *
- * @param array $definition System Configuration option definition for this category.
- * @param string $value Submitted value from the autosave control.
- * @return bool Whether the option passed validation and was saved.
- */
-function config_save_core_feature_option(array $definition, string $value): bool
-{
-    if (!config_check_valid_option($definition, $value)) {
-        return false;
-    }
-    $feature = $definition['feature'];
-    $name = $definition[1];
-    $value = match ($definition['feature_option_type']) {
-        'boolean' => $value === '1',
-        'groups', 'fields', 'list' => trim($value) === '' ? [] : array_map('trim', explode(',', $value)),
-        'resource_type', 'thumbnails' => (int) $value,
-        default => $value,
-    };
-
-    $lock = 'rs_feature_' . sha1($GLOBALS['mysql_db'] . ':' . $feature);
-    db_set_connection_mode('read_write');
-    $result = ps_query('SELECT GET_LOCK(?, 3) AS acquired', ['s', $lock], logthis: 0);
-    if ((int) ($result[0]['acquired'] ?? 0) !== 1) {
-        return false;
-    }
-    try {
-        $options = get_core_feature_options($feature) ?? [];
-        $options[$name] = $value;
-        return set_core_feature_options($feature, $options);
-    } finally {
-        db_set_connection_mode('read_write');
-        ps_query('SELECT RELEASE_LOCK(?)', ['s', $lock], logthis: 0);
-    }
 }

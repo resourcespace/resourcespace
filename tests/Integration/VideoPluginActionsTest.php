@@ -13,6 +13,7 @@ require_once RESOURCESPACE_BASE_PATH . '/plugins/video_tracks/hooks/view.php';
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
+        'watermark_open', 'terms_download', 'watermark', 'ffmpeg_preview_extension',
         'resource', 'ref', 'access', 'lang', 'urlparams', 'userpermissions', 'videosplice_allowed_extensions',
         'video_tracks_allow_original_custom_formats', 'video_tracks_permitted_video_extensions', 'usercollection',
     ]);
@@ -51,12 +52,23 @@ it('detects a real video before offering the Bookend action', function () use (&
     $GLOBALS['resource']['has_image'] = RESOURCE_PREVIEWS_ALL;
     $GLOBALS['access'] = RESOURCE_ACCESS_FULL;
 
+    $GLOBALS['ffmpeg_preview_extension'] = 'mp4';
+    $preview = get_resource_path($resource, true, 'pre', true, 'mp4');
+    expect(copy(testFixture('Videos/short_5seconds.mp4'), $preview))->toBeTrue();
     $action = static fn (): string => trim(cast_echo_to_string(HookVideo_bookendViewAfterresourceactions(...)));
     expect($action())->toBeEmpty();
     expect(copy(testFixture('Images/image_1.jpg'), $original))->toBeTrue()
         ->and($action())->toBeEmpty();
     expect(copy(testFixture('Videos/short_5seconds.mp4'), $original))->toBeTrue()
         ->and($action())->toContain('plugins/video_bookend/pages/bookend.php?ref=' . $resource);
+    $GLOBALS['userpermissions'][] = 'w';
+    $GLOBALS['watermark_open'] = true;
+    $GLOBALS['terms_download'] = true;
+    $GLOBALS['watermark'] = 'fixture';
+    expect($action())->toBeEmpty();
+    $marked = get_resource_path($resource, true, 'pre', true, 'mp4', true, 1, true);
+    expect(copy($preview, $marked))->toBeTrue()
+        ->and(video_bookend_preview($GLOBALS['resource']))->toBe($marked);
     $GLOBALS['access'] = RESOURCE_ACCESS_RESTRICTED;
     expect($action())->toBeEmpty();
 });
@@ -213,6 +225,24 @@ it('uses the selected alternative images for the opening and closing frames of a
     expect($dominant_channel($download, 0.5))->toBe(0)
         ->and($dominant_channel($download, 1.5))->toBe(2)
         ->and($dominant_channel($download, 2.5))->toBe(1);
+
+    $server->configure(['watermark_open' => true, 'watermark' => 'fixture', 'terms_download' => true]);
+    $group = $fixtures->group('Marked video ' . generateRandomTestID(10), 's,g,f*,w,X3_');
+    $viewer = $fixtures->user('marked' . generateRandomTestID(10), $group);
+    $headers = $server->signInFixtureUser($viewer);
+    expect($server->request($path, headers: $headers)['status'])->toBe(403);
+    // A distinct colour makes the selected video variant observable in the downloaded frames.
+    $marked = get_resource_path($ref, true, 'pre', true, 'mp4', watermarked: true);
+    (new Symfony\Component\Process\Process([
+        'ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'color=red:s=128x96:r=25:d=1',
+        '-c:v', 'libx264', '-pix_fmt', 'yuv420p', $marked,
+    ]))->mustRun();
+    $form = $server->request($path, headers: $headers);
+    $fields = LocalTestServer::hiddenFields($form['body'], '//form[.//select[@name="image1"]]');
+    $video = $server->request($path, ['submit' => '1'] + $fields, $headers);
+    expect($video['status'])->toBe(200)->and($video['headers']['content-type'] ?? '')->toBe('video/mp4');
+    file_put_contents($download, $video['body']);
+    expect($dominant_channel($download, 0.5))->toBe(0);
 });
 
 it('trims the selected source interval into a new resource or downloadable alternative', function (
@@ -355,17 +385,20 @@ it('denies trim and merge processing when original video downloads are restricte
         ))->toBeFalse();
 });
 
-it('splices videos in the selected order with the requested resolution and frame rate', function (
+it('splices videos in order at the requested resolution and frame rate and respects the upload workflow', function (
     string $resolution,
     int $width,
     int $height,
     int $fps,
+    string $permissions,
+    int $archive,
 ) use (
     &$fixtures,
     $dominant_channel
 ): void {
     $fixtures->plugin('video_splice');
-    $user = $fixtures->user('spliced' . generateRandomTestID(12), 3);
+    $group = $fixtures->group('Splice ' . generateRandomTestID(12), $permissions);
+    $user = $fixtures->user('spliced' . generateRandomTestID(12), $group);
     $collection = $fixtures->collection($user, 'Source clips');
     set_user_collection($user, $collection);
     $refs = [];
@@ -388,12 +421,13 @@ it('splices videos in the selected order with the requested resolution and frame
     $path = '/plugins/video_splice/pages/splice.php?collection=' . $collection;
     $form = $server->request($path, headers: $headers);
     $fields = LocalTestServer::hiddenFields($form['body'], '//form[@id="spliceform"]');
-    $merged = $server->request($path, [
+    $payload = [
         'splice_submit' => '1', 'splice_order' => implode(',', array_reverse($refs)),
-        'video_splice_type' => 'video_splice_download', 'video_splice_resolution' => $resolution,
+        'video_splice_resolution' => $resolution,
         'video_splice_frame_rate' => $fps . '(fps)', 'video_splice_video' => 'MP4 700kbps',
         'video_splice_audio' => 'AAC 64 kbps 44.1 kHz Mono',
-    ] + $fields, $headers);
+    ] + $fields;
+    $merged = $server->request($path, ['video_splice_type' => 'video_splice_download'] + $payload, $headers);
     expect($merged['status'])->toBe(200)->and($merged['headers']['content-disposition'] ?? '')->toContain('.mp4');
     $download = $directory . '/download.mp4';
     file_put_contents($download, $merged['body']);
@@ -401,9 +435,20 @@ it('splices videos in the selected order with the requested resolution and frame
     expect((int) $stream['width'])->toBe($width)->and((int) $stream['height'])->toBe($height)
         ->and($stream['r_frame_rate'])->toBe($fps . '/1')
         ->and($dominant_channel($download, 0.3))->toBe(2)->and($dominant_channel($download, 1.5))->toBe(0);
+
+    $saved = $server->request($path, ['video_splice_type' => 'video_splice_save_new'] + $payload, $headers);
+    $outputs = ps_query(
+        'SELECT ref, archive FROM resource WHERE created_by = ? AND ref > ?',
+        ['i', $user, 'i', $ref]
+    );
+    foreach ($outputs as $output) {
+        $fixtures->trackResource((int) $output['ref']);
+    }
+    expect($saved['status'])->toBe(200)->and($outputs)->toHaveCount(1)
+        ->and((int) $outputs[0]['archive'])->toBe($archive);
 })->with([
-    'small at 30 fps' => ['426 x 240', 426, 240, 30],
-    'large at 60 fps' => ['640 x 360', 640, 360, 60],
+    'small at 30 fps' => ['426 x 240', 426, 240, 30, 's,g,f*,d,e-1', -1],
+    'large at 60 fps' => ['640 x 360', 640, 360, 60, 's,g,f*,c,e0', 0],
 ]);
 
 it('checks original download and alternative permissions before processing or queuing video', function () use (
@@ -485,6 +530,18 @@ it('renders a Vimeo title as one attribute value for a separate publisher', func
     expect($input)->toBeInstanceOf(DOMElement::class)
         ->and($input->getAttribute('value'))->toBe($title)
         ->and($input->hasAttribute('data-injected'))->toBeFalse();
+
+    $group = $fixtures->group('Vimeo limited ' . generateRandomTestID(10), 's,g,f*,f-' . $GLOBALS['view_title_field']);
+    $limited = $fixtures->user('limited_' . generateRandomTestID(10), $group);
+    $response = $server->request(
+        '/plugins/vimeo_publish/pages/vimeo_api.php?resource=' . $resource,
+        headers: $server->signInFixtureUser($limited)
+    );
+    expect($response['status'])->toBe(200);
+    $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $input = (new DOMXPath($document))->query('//input[@name="video_title"]')->item(0);
+    expect($input)->toBeInstanceOf(DOMElement::class)
+        ->and($input->getAttribute('value'))->toBe('');
 });
 
 it('rechecks permissions in the conversion worker after a change of user group', function () use (&$fixtures): void {
@@ -541,5 +598,72 @@ it('confirms and logs publications independently of permission to persist links'
             ['i', $ref, 's', $GLOBALS['lang']['youtube_publish_log_share']],
             ''
         ))->toContain('fixture' . $index);
+    }
+});
+
+it('checks the final YouTube navigation target before starting authorisation', function () use (&$fixtures): void {
+    $fixtures->plugin('youtube_publish');
+    expect(set_plugin_config('youtube_publish', [
+        'youtube_publish_client_id' => 'fixture',
+        'youtube_publish_client_secret' => 'fixture',
+        'youtube_publish_restypes' => [3],
+    ]))->toBeTrue();
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url]);
+    $group = $fixtures->group('Publisher ' . generateRandomTestID(10), 's,g,f*');
+    $user = $fixtures->user('publisher' . generateRandomTestID(10), $group);
+    $headers = $server->signInFixtureUser($user);
+    $before = $fixtures->resource(3, 0, file_extension: 'mp4');
+    $video = $fixtures->resource(3, 0, file_extension: 'mp4');
+    $after = $fixtures->resource(3, 0, file_extension: 'mp4');
+    foreach ([$before, $after] as $restricted) {
+        expect(put_resource_data($restricted, ['access' => RESOURCE_ACCESS_RESTRICTED]))->toBeTrue();
+    }
+    $search = "!list{$before}:{$video}:{$after}";
+    foreach (['next', 'previous'] as $go) {
+        $path = '/plugins/youtube_publish/pages/youtube_upload.php?' . http_build_query([
+            'resource' => $video, 'search' => $search, 'order_by' => 'resourceid', 'go' => $go,
+        ]);
+        expect($server->request($path, headers: $headers)['status'])->toBe(403);
+    }
+});
+
+it('keeps YouTube credentials out of SQL diagnostics and the performance footer', function () use (&$fixtures): void {
+    require_once RESOURCESPACE_BASE_PATH . '/plugins/youtube_publish/include/youtube_functions.php';
+    $fixtures->plugin('youtube_publish');
+    CheckDBStruct(RESOURCESPACE_BASE_PATH . '/plugins/youtube_publish/dbstruct');
+    $user = $fixtures->user('youtube' . generateRandomTestID(10), 3);
+    $file = tmpfile();
+    expect($file)->toBeResource();
+    $log = stream_get_meta_data($file)['uri'];
+    $access = 'access-' . generateRandomTestID(12);
+    $refresh = 'refresh-' . generateRandomTestID(12);
+    $settings = new IntegrationFixtures([
+        'debug_log_location', 'debug_log', 'config_show_performance_footer', 'querylog', 'querycount', 'querytime',
+        'use_error_exception',
+    ]);
+    try {
+        $GLOBALS['debug_log_location'] = $log;
+        $GLOBALS['debug_log'] = true;
+        $GLOBALS['config_show_performance_footer'] = true;
+        $GLOBALS['querylog'] = [];
+        youtube_store_tokens($user, $access, $refresh);
+        $query = 'SELECT youtube_access_token, youtube_refresh_token FROM user WHERE ref = ?';
+        $row = ps_query($query, ['i', $user])[0];
+        $write = array_key_first(array_filter(
+            $GLOBALS['querylog'],
+            static fn (string $sql): bool => str_starts_with($sql, 'UPDATE user SET youtube_access_token'),
+            ARRAY_FILTER_USE_KEY
+        ));
+        $formatted = format_query($write, $GLOBALS['querylog'][$write]['params']);
+        expect($formatted)->toContain('[redacted]')->not->toContain($access, $refresh)
+            ->and($row['youtube_access_token'])->toBe($access)
+            ->and($row['youtube_refresh_token'])->toBe($refresh)
+            ->and(file_get_contents($log))->toContain('[redacted]')->not->toContain($access, $refresh)
+            ->and(json_encode($GLOBALS['querylog']))->not->toContain($access, $refresh);
+    } finally {
+        $settings->cleanUp();
+        fclose($file);
     }
 });

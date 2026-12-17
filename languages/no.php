@@ -1558,7 +1558,6 @@ $lang['report-select-required'] = 'Vennligst velg en rapport';
 $lang['writeaccesstoplugins'] = 'Skrives tilgang til /plugins';
 $lang['nowriteaccesstoplugins'] = '/plugins-mappen kan ikke skrives til';
 $lang['writeaccess_sql_log'] = 'Skrives tilgang til SQL-logg:';
-$lang['nowriteaccesstohomeanim'] = 'Ikke skrivbar. Åpne tillatelser for å aktivere funksjonen for beskjæring av hjemmeanimasjon i transformtillegget.';
 $lang['php_extension_not_enabled'] = 'PHP-utvidelsen [extension] er ikke aktivert';
 $lang['execution_failed'] = 'Uventet utdata ved utførelse av kommandoen %command. Utdataen var \'%output\'.';
 $lang['exif_extension'] = 'EXIF-utvidelse';
@@ -2113,7 +2112,6 @@ $lang['userpreference_use_checkboxes_for_selection_label'] = 'Bruk avmerkingsbok
 $lang['userpreference_resource_view_modal_label'] = 'Visningsmodal for ressurs';
 $lang['userpreference_modal_default'] = 'Vis standard sider i et modalt (popup) vindu der det er aktivert?';
 $lang['userpreference_thumbs_default_label'] = 'Standard visning av samlingstjenestelinjen';
-$lang['userpreference_basic_simple_search_label'] = 'Enkel grunnleggende søk';
 $lang['userpreference_hide_search_resource_types'] = 'Skjul ressurstype på enkel og avansert søk';
 $lang['userpreference_cc_me_label'] = 'Vennligst send meg en kopi når du sender ressurser og samlinger';
 $lang['userpreference_email_me_label'] = 'Send meg e-post i stedet for systemvarsler der det er mulig';
@@ -3334,7 +3332,6 @@ $lang["systemconfig_user_account_auto_creation_usergroup"] = 'Standard brukergru
 $lang["systemconfig_portrait_landscape_field"] = 'Metadatafelt for bildeorientering';
 $lang["systemconfig_portrait_landscape_field_help"] = 'Velg et aktivt tekstfelt reservert for orientering. Ressursbehandling skriver Portrett, Landskap eller Kvadrat til dette feltet.';
 $lang["systemconfig_configured_choice_unavailable"] = 'Nåværende valg utilgjengelig (%s)';
-$lang["systemconfig_simple_search_date"] = 'Vis datofiltre i enkel søk';
 $lang["systemconfig_list_view_status_column"] = 'Vis arbeidsflytstatus i listevisning';
 $lang["systemconfig_public_collections_top_nav"] = 'Vis offentlige samlinger i hovednavigasjonen';
 $lang["systemconfig_mycontributions_link"] = 'Vis Mine bidrag i hovednavigasjonen';
@@ -3523,7 +3520,7 @@ $lang["conditional_terms_description"] = 'Denne tilleggsmodulen lar deg sette en
 $lang["conditional_terms_field"] = 'Metadatafelt';
 $lang["conditional_terms_value"] = 'Verdi';
 $lang["conditional_terms_plugin_misconfigured"] = 'Betingelsesvilkår-tillegget er konfigurert feil';
-$lang["core_feature_conditional_terms"] = 'Betingede vilkår';
+$lang["systemconfig_switch_conditional_terms"] = 'Betingede vilkår';
 
 $lang["cookies_notification_configuration"] = 'Konfigurasjon av informasjonskapselvarsler';
 $lang["cookies_notification_use_cookies_message"] = 'Denne nettapplikasjonen bruker informasjonskapsler og andre sporingsteknologier for å sikre at du får den beste opplevelsen.';
@@ -3533,7 +3530,7 @@ $lang["cookies_notification_allow_using_site_on_no_feedback_label"] = 'Tillat br
 $lang["cookies_notification_cookies_use_title"] = 'Bruk av informasjonskapsler (cookies)';
 $lang["cookies_notification_cookies_use_error_msg"] = 'Du har bestemt deg for å ikke tillate informasjonskapsler (cookies) å bli brukt av ResourceSpace. Vi måtte logge deg ut siden ResourceSpace krever informasjonskapsler for å fungere skikkelig.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'Du må godta bruken av informasjonskapsler før du får tilgang til systemet.';
-$lang["core_feature_cookies_notification"] = 'Informasjonskapselvarsel';
+$lang["systemconfig_switch_cookies_notification"] = 'Informasjonskapselvarsel';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'Valg av informasjonskapsler';
 
 $lang["csv_upload_nav_link"] = 'CSV-opplasting';
@@ -3600,7 +3597,7 @@ $lang["csv_upload_process_offline_quick"] = 'Hopp over validering og prosesser C
 $lang["csv_upload_force_offline"] = 'Denne store CSV-filen kan ta lang tid å behandle, så den vil bli kjørt offline. Du vil bli varslet via en ResourceSpace-melding når behandlingen er fullført';
 $lang["csv_upload_recommend_offline"] = 'Denne store CSV-filen kan ta veldig lang tid å behandle. Det anbefales å aktivere offline-jobber hvis du trenger å behandle store CSV-filer';
 $lang["csv_upload_createdfromcsvupload"] = 'Opprettet fra CSV-opplastingsprogramtillegget';
-$lang["core_feature_csv_upload"] = 'CSV-opplasting';
+$lang["systemconfig_switch_csv_upload"] = 'CSV-opplasting';
 $lang["csv_upload_check_file_error"] = 'CSV-filen kan ikke åpnes eller leses';
 $lang["csv_upload_check_utf_error"] = 'CSV-filen er ikke gyldig UTF-8. Ugyldig tegn på linje';
 $lang["csv_upload_condition1"] = 'Sørg for at CSV-filen er kodet med <b>UTF-8</b>.';
@@ -3635,7 +3632,7 @@ $lang["embeddocument_specify_resourcetype"] = 'Vennligst spesifiser hvilken ress
 $lang["embeddocument_document_resourcetype"] = 'Fjernstyrt dokumentvisning ressurstype:';
 $lang["embeddocument_allow_original_download"] = 'Tillat nedlasting av PDF-varianten av ressursfilen?';
 $lang["embeddocument_embed_share"] = 'Bygg inn dokument';
-$lang["core_feature_embeddocument"] = 'Bygg inn dokument';
+$lang["systemconfig_switch_embeddocument"] = 'Bygg inn dokument';
 $lang["page-title_embeddocument_viewer"] = 'Innebygg dokumentvisning';
 
 $lang["embed"] = 'Innebygg';
@@ -3661,7 +3658,7 @@ $lang["embedslideshow_notransition"] = 'Ingen automatisk overgang';
 $lang["embedslideshow_directlink"] = 'Ikke-innebygd direkte URL';
 $lang["embedslideshow_directlinkopen"] = 'Åpne direkte lenke (ny side)';
 $lang["embedslideshow_dynamic_size"] = 'Dynamisk endring av forhåndsvisning størrelse basert på spillerstørrelse?';
-$lang["core_feature_embedslideshow"] = 'Bygg inn lysbildefremvisning';
+$lang["systemconfig_switch_embedslideshow"] = 'Bygg inn lysbildefremvisning';
 $lang["page-title_embedslideshow_viewer"] = 'Innføre lysbildefremvisning';
 
 $lang["embed_help"] = 'Kopier og lim inn HTML-koden nedenfor for å bygge inn denne videoen på ditt nettsted:';
@@ -3669,7 +3666,7 @@ $lang["embed_video_configuration"] = 'Innebygd video konfigurasjon';
 $lang["specify_resourcetype"] = 'Vennligst spesifiser hvilken ressurstype \'innbyggings\'-funksjonaliteten skal vises for.';
 $lang["video_resourcetype"] = 'Videotype ressurs';
 $lang["embedvideo_share"] = 'Bygg inn video';
-$lang["core_feature_embedvideo"] = 'Bygg inn video';
+$lang["systemconfig_switch_embedvideo"] = 'Bygg inn video';
 
 $lang["propose_changes_configuration"]='Foreslå endringer - plugin-konfigurasjon - tillat brukere å foreslå metadataendringer';
 $lang["propose_changes_notify_admin"]='Varsle ressursadministratorer når foreslåtte endringer er sendt inn';
@@ -3701,7 +3698,7 @@ $lang["actions_type_proposed_change"]='Foreslått endring';
 $lang["actions_propose_changes"]='Vis meg brukerforeslåtte endringer i min handlingsoversikt';
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />Dine foreslåtte endringer har blitt gjennomgått.<br/>[changesummary]<br/>Klikk nedenfor for å gjennomgå endringene<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />Foreslåtte endringer er sendt inn.<br/>[changesummary]<br/>Klikk nedenfor for å gjennomgå endringene<br/><a href=\'[url]\'>[url]</a>';
-$lang["core_feature_propose_changes"]='Foreslå endringer';
+$lang["systemconfig_switch_propose_changes"]='Foreslå endringer';
 $lang["page-title_propose_changes_propose_changes"] = 'Foreslå endringer';
 
 $lang["search_notifications_watch_this_search"]='Se på denne søkningen';
@@ -3725,7 +3722,7 @@ $lang["enable"]='Aktiver';
 $lang["checknow"]='Sjekk nå';
 $lang["columnheader-enabled"]='Aktivert';
 $lang["columnheader-last-found"]='Siste funnet';
-$lang["core_feature_rse_search_notifications"]='Søkvarsler';
+$lang["systemconfig_switch_rse_search_notifications"]='Søkvarsler';
 $lang["search_notifications_watched_searches-tooltip"] = 'Kontroller dine lagrede søk';
 $lang["page-title_watched_searches"] = 'Overvåkede søk';
 
@@ -3745,7 +3742,7 @@ $lang["rse_version_log_not_found"]='Loggoppføring ikke funnet';
 $lang["rse_version_revert_state"]='Tilbakestill tilstand';
 $lang["rse_version_rstate_changes"]='Gjenoppretter tilstand for samling #%COLLECTION ved å spille av hendelser opp til, men ikke inkludert valgt post.';
 $lang["rse_version_invalid_time"]='Å gå tilbake til en tid før [date] støttes ikke';
-$lang["core_feature_rse_version"]='Versjonskontroll';
+$lang["systemconfig_switch_rse_version"]='Versjonskontroll';
 $lang["page-title_rse_version_revert"] = 'Tilbakestill ressursversjon';
 
 $lang["rse_workflow_configuration"]='Arbeidsflytkonfigurasjon';
@@ -3801,7 +3798,7 @@ $lang["rse_workflow_email_from"]='E-postadresse å sende varsler fra (vil bruke 
 $lang["rse_workflow_bcc_admin"]='Varsle systemadministratorer når bidragsyteren blir varslet';
 $lang["rse_workflow_state_notify_help"]='Brukere vil se ressurser i denne tilstanden som handlinger, i stedet for å motta enkle varsler';
 $lang["rse_workflow_introduction"]='For å endre arbeidsflyttilstander og handlinger, bruk \'Administrer arbeidsflythandlinger\' og \'Administrer arbeidsflyttilstander\' fra Admin. Klikk [link_param] for å gå til Admin';
-$lang["core_feature_rse_workflow"]='Avansert arbeidsflyt';
+$lang["systemconfig_switch_rse_workflow"]='Avansert arbeidsflyt';
 $lang["rse_workflow_manage_workflow-tooltip"] = 'Opprett og administrer arbeidsflytstatus';
 $lang["rse_workflow_skip_required_fields"] = 'Når du flytter ressurser til denne arbeidsflyttilstanden, ekskluder fra kontroller av påkrevde felt?';
 $lang["rse_workflow_state_change_failed_required_fields"] = 'Kan ikke endre arkivstatus til %%ARCHIVE%%. Manglende metadata i påkrevde felt: %%FIELDS%%.';
@@ -3817,7 +3814,7 @@ $lang["track_fields"]='Felter å spore';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - Historikk';
 $lang["track_field_history_change"]='Endring';
 $lang["track_field_history_error_no_records"]='Ingen redigeringshistorikk funnet for dette feltet.';
-$lang["core_feature_track_field_history"]='Spor feltets historie';
+$lang["systemconfig_switch_track_field_history"]='Spor feltets historie';
 $lang["page-title_track_field_history_field_history_log"] = 'Felt Historikk';
 
 $lang["transform"]='Transformere';
@@ -3895,7 +3892,7 @@ $lang["transform_preset_sizes"]='Velg fra forhåndsdefinert målstørrelse';
 $lang["error_crop_invalid"]='Vennligst velg en region av bildet';
 $lang["replaceslideshowimage"]='Erstatt lysbildefremvisningsbilde';
 $lang["px"]='px';
-$lang["core_feature_transform"]='Bildeverktøy (transformere)';
+$lang["systemconfig_switch_transform"]='Bildeverktøy (transformere)';
 $lang["use_system_icc_profile_config"]='Bruk systemkonfigurasjon for ICC-profilbehandling. Vil overstyre sRGB-alternativene ovenfor.';
 $lang["cropper_preset_sizes"] = 'Forhåndsdefinerte størrelser';
 $lang["page-title_transform_collection_transform"] = 'Transformere ressurs';
@@ -3904,7 +3901,7 @@ $lang["use_filename_as_title"] = 'Bruk filnavn som tittel';
 $lang["error-resolution-zero"] = 'Feil: Originalbildet har en beregnet bredde/høyde på null.';
 $lang["error-preview-missing"] = 'Feil: Kan ikke finne forhåndsvisningsbildet';
 
-$lang["core_feature_video_timestamp_links"]='Videotidsstemplingslenker';
+$lang["systemconfig_switch_video_timestamp_links"]='Videotidsstemplingslenker';
 
 $lang['sheet_bulk_count_changed'] = 'Antallet samsvarende ressurser har endret seg. Last inn arket på nytt og bekreft det nye totalantallet.';
 $lang['sheet_back_collection'] = 'Tilbake til lysbordet';
@@ -3922,17 +3919,15 @@ $lang['sheet_clear_action'] = 'Tøm på [targets]';
 $lang['sheet_add_existing'] = 'Legg til i eksisterende';
 $lang['sheet_replace_existing'] = 'Erstatt eksisterende';
 $lang['sheet_grid_help'] = 'Bruk piltastene for å flytte mellom celler og Enter for å åpne en celle. Escape avbryter en redigering. I flervalgfelt lagrer Control+Enter eller Command+Enter.';
-$lang['core_feature_use_system_default'] = 'Bruk systemstandard';
-$lang['core_feature_use_parent_default'] = 'Bruk standard for overordnet gruppe';
-$lang['core_feature_group_settings'] = 'Funksjoner';
-$lang['group_config_inherit_except_features'] = 'Denne gruppen arver konfigurasjonen fra sin overordnede. Enkelte funksjoner kan overstyres nedenfor.';
-$lang['core_feature_lightbox_preview'] = 'Lightbox-forhåndsvisning';
+$lang['systemconfig_switch_use_system_default'] = 'Bruk systemstandard';
+$lang['systemconfig_switch_use_parent_default'] = 'Bruk standard for overordnet gruppe';
+$lang['systemconfig_switch_lightbox_preview'] = 'Lightbox-forhåndsvisning';
 $lang['resource_embed_code'] = 'Innskodingskode';
 $lang['embeddocument_embed_with_download'] = 'Innskodingskode med PDF-nedlasting';
-$lang['core_feature_document_type'] = 'Ressurstype for innbygging av bilder og dokumenter';
+$lang['systemconfig_switch_document_type'] = 'Ressurstype for innbygging av bilder og dokumenter';
 
-$lang['core_feature_media_type'] = 'Filtype for innebygging av lyd og video';
-$lang['core_feature_all_supported_types'] = 'Alle filtyper med støttet filformat';
+$lang['systemconfig_switch_media_type'] = 'Filtype for innebygging av lyd og video';
+$lang['systemconfig_switch_all_supported_types'] = 'Alle filtyper med støttet filformat';
 
 $lang['systemconfig_configure_feature'] = 'Konfigurer %feature';
 
@@ -4009,7 +4004,6 @@ $lang['featured-hierarchy-show'] = 'Vis lysbordhierarki';
 $lang['featured-hierarchy-hide'] = 'Skjul lysbordhierarki';
 $lang['featured-hierarchy-collapse'] = 'Lukk alle';
 $lang['featured-hierarchy-branch'] = 'Bytt gren for %name';
-$lang['featured-hierarchy-empty'] = 'Det finnes ingen utvalgte lysbord å vise.';
 $lang['featured-hierarchy-error'] = 'Lysbordhierarkiet kunne ikke oppdateres. Vennligst prøv igjen.';
 
 $lang['featured-hierarchy-expand'] = 'Utvid alle';
@@ -4025,3 +4019,6 @@ $lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Applikasjonslogo – mør
 $lang['orange'] = 'Oransje';
 $lang['navy'] = 'Marineblå';
 $lang['maintenance_cli_only'] = 'Denne vedlikeholdsoperasjonen er kun tilgjengelig fra kommandolinjen.';
+
+$lang['tile_style'] = 'Flisstil';
+$lang['restricted_document_page_previews'] = 'Tillat brukere med begrenset tilgang å forhåndsvise alle dokumentsider (ekskludert eksterne delinger)';

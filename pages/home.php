@@ -193,20 +193,10 @@ hook("homebeforepanels");
                 ps_query("UPDATE collection SET home_page_publish = 0 WHERE ref = ?", array("i", $home_collection["ref"]));
             }
         } else {
-            $defaultpreview = false;
-            if (
-                isset($home_collection["home_page_image"])
-                && file_exists(get_resource_path($home_collection["home_page_image"], true, "pre", false))
-            ) {
-                $home_col_image = get_resource_path($home_collection["home_page_image"], false, "pre", false);
-            } else {
-                $defaultpreview = true;
-                $home_col_image = $baseurl_short . "gfx/interface/dash_placeholder.svg";
-            }
-
-            $tile_height = 180;
-            $tile_width = 250;
-            $resource_data = get_resource_data($home_collection["home_page_image"]);
+            $preview = promoted_collection_preview($home_collection);
+            $defaultpreview = $preview === null;
+            $home_col_image = $preview['url'] ?? $baseurl_short . 'gfx/interface/dash_placeholder.svg';
+            $resource_data = $preview['resource'] ?? false;
             ?>
 
             <a href="<?php echo $baseurl_short?>pages/search.php?search=!collection<?php echo $home_collection["ref"]; ?>" onclick="return CentralSpaceLoad(this,true);" class="HomePanel HomePanelPromoted">
@@ -220,8 +210,8 @@ hook("homebeforepanels");
                         <?php if (!$defaultpreview && $resource_data) {
                             echo render_resource_placeholder_attribute($resource_data, 'pre');
                         } ?>
-                        alt="<?php echo escape(i18n_get_translated($resource_data['field' . $view_title_field] ?? "")); ?>"
-                        src="<?php echo $home_col_image ?>" 
+                        alt="<?php echo escape(i18n_get_translated($preview['title'] ?? '')); ?>"
+                        src="<?php echo escape($home_col_image); ?>"
                         class="thmbs-tile-img"
                         loading="lazy"
                     />

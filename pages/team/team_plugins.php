@@ -81,7 +81,7 @@ function load_plugins($plugins_dir)
 
     $dirh = opendir($plugins_dir);
     while (false !== ($file = readdir($dirh))) {
-        if (is_dir($plugins_dir . $file) && $file[0] != '.' && !isset(CORE_FEATURES[$file])) {
+        if (is_dir($plugins_dir . $file) && $file[0] != '.' && !in_array($file, RETIRED_PLUGINS, true)) {
             #Check if the plugin is already activated.
             $status = ps_query('SELECT inst_version, config FROM plugins WHERE name=?', array("s",$file));
             if ((count($status) == 0) || ($status[0]['inst_version'] == null)) {

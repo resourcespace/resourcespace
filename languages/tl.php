@@ -1545,7 +1545,6 @@ $lang['writeaccesstoplugins'] = 'Pagsusulat na access sa /plugins';
 $lang['nowriteaccesstoplugins'] = '/hindi na ma-edit ang folder ng /plugins';
 $lang['writeaccess_sql_log'] = 'Pagsusulat ng access sa SQL log';
 $lang['write_access_to'] = 'Pagsusulat ng access sa';
-$lang['nowriteaccesstohomeanim'] = 'hindi maaaring isulat. Buksan ang mga pahintulot upang paganahin ang tampok na pag-crop ng home animation sa transform plugin.';
 $lang['blockedbrowsingoffilestore'] = 'Nakaharang na pag-browse ng direktoryo ng \'filestore\'';
 $lang['noblockedbrowsingoffilestore'] = 'Mukhang maaaring i-browse ang filestore folder. Mangyaring alisin ang \'Indexes\' mula sa listahan ng \'Options\' ng Apache o i-disable ang \'autoindex\' na module mula sa Apache.';
 $lang['php_extension_not_enabled'] = 'Hindi naka-enable ang PHP extension [extension]';
@@ -2228,7 +2227,6 @@ $lang['userpreference_use_checkboxes_for_selection_label'] = 'Gumamit ng mga che
 $lang['userpreference_resource_view_modal_label'] = 'Modal ng pagtingin sa yaman';
 $lang['userpreference_modal_default'] = 'Ipakita ang mga karaniwang pahina sa isang modal (popup) na bintana kung saan pinagana?';
 $lang['userpreference_thumbs_default_label'] = 'Default na pagpapakita ng koleksyon ng bar';
-$lang['userpreference_basic_simple_search_label'] = 'Pangunahing simpleng paghahanap';
 $lang['userpreference_hide_search_resource_types'] = 'Itago ang mga uri ng yaman sa simpleng at advanced na paghahanap';
 $lang['userpreference_cc_me_label'] = 'I-CC ako kapag nagpapadala ng mga resources at collections';
 $lang['userpreference_email_me_label'] = 'Ipadala sa akin ang mga email sa halip na mga abiso ng sistema kung saan posible';
@@ -3254,7 +3252,6 @@ $lang["systemconfig_user_account_auto_creation_usergroup"] = 'Default na grupo n
 $lang["systemconfig_portrait_landscape_field"] = 'Metadata na patlang para sa oryentasyon ng imahe';
 $lang["systemconfig_portrait_landscape_field_help"] = 'Pumili ng isang aktibong patlang ng teksto na nakalaan para sa oryentasyon. Isinusulat ng pagproseso ng Resource ang Portrait, Landscape o Square sa patlang na ito.';
 $lang["systemconfig_configured_choice_unavailable"] = 'Hindi magagamit ang kasalukuyang pagpili (%s)';
-$lang["systemconfig_simple_search_date"] = 'Ipakita ang mga filter ng petsa sa simpleng paghahanap';
 $lang["systemconfig_list_view_status_column"] = 'Ipakita ang status ng workflow sa listahan ng view';
 $lang["systemconfig_public_collections_top_nav"] = 'Ipakita ang Mga Pampublikong Koleksyon sa pangunahing nabigasyon';
 $lang["systemconfig_mycontributions_link"] = 'Ipakita ang Aking Mga Ambag sa pangunahing nabigasyon';
@@ -3443,7 +3440,7 @@ $lang["conditional_terms_description"] = 'Ang plugin na ito ay nagbibigay-daan s
 $lang["conditional_terms_field"] = 'Pangkalahatang impormasyon na larangan';
 $lang["conditional_terms_value"] = 'Halaga';
 $lang["conditional_terms_plugin_misconfigured"] = 'Maling pagkaka-configure ng plugin ng mga kondisyunal na termino';
-$lang['core_feature_conditional_terms'] = 'Mga Kundisyong Termino';
+$lang['systemconfig_switch_conditional_terms'] = 'Mga Kundisyong Termino';
 
 $lang["cookies_notification_configuration"] = 'Kongfigurasyon ng mga paabiso sa Cookies';
 $lang["cookies_notification_use_cookies_message"] = 'Ang web application na ito ay gumagamit ng cookies at iba pang teknolohiya sa pagsubaybay upang matiyak na makakakuha ka ng pinakamahusay na karanasan.';
@@ -3454,7 +3451,7 @@ $lang["cookies_notification_cookies_use_title"] = 'Paggamit ng Cookies';
 $lang["cookies_notification_cookies_use_error_msg"] = 'Nagpasya kang huwag payagan ang Cookies na magamit ng ResourceSpace. Kinailangan ka naming i-log out dahil ang ResourceSpace ay nangangailangan ng cookies upang gumana nang maayos.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'Kailangan mong tanggapin ang paggamit ng cookies bago ma-access ang sistema';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'Pagpili ng Cookie';
-$lang['core_feature_cookies_notification'] = 'Abiso sa Cookies';
+$lang['systemconfig_switch_cookies_notification'] = 'Abiso sa Cookies';
 
 $lang["csv_upload_nav_link"] = 'CSV na pag-upload';
 $lang["csv_upload_intro"] = 'Ang plugin na ito ay nagbibigay-daan sa iyo upang lumikha o mag-update ng mga resources sa pamamagitan ng pag-upload ng isang CSV file. Mahalaga ang format ng CSV.';
@@ -3542,7 +3539,7 @@ $lang["csv_upload_location"] = 'Piliin ang column na naglalaman ng lokasyon para
 $lang["csv_upload_longitude"] = 'Piliin ang column para sa Longitude kung hiwalay sa column sa itaas';
 $lang["latitude"] = 'latitude';
 $lang["longitude"] = 'longitude';
-$lang['core_feature_csv_upload'] = 'Pag-upload ng CSV';
+$lang['systemconfig_switch_csv_upload'] = 'Pag-upload ng CSV';
 
 $lang["embeddocument_embed"] = 'I-embed';
 $lang["embeddocument_embed_share"] = 'I-embed ang dokumento';
@@ -3556,7 +3553,7 @@ $lang["embeddocument_heading"] = 'Pagsasaayos ng Remote Document Viewer';
 $lang["embeddocument_specify_resourcetype"] = 'Mangyaring tukuyin kung aling uri ng mapagkukunan dapat lumitaw ang \'embed\' na kakayahan.';
 $lang["embeddocument_document_resourcetype"] = 'Malalayong Tagakita ng Dokumento Uri ng Yaman:';
 $lang["page-title_embeddocument_viewer"] = 'I-embed ang Tagapanood ng Dokumento';
-$lang['core_feature_embeddocument'] = 'I-embed ang Dokumento';
+$lang['systemconfig_switch_embeddocument'] = 'I-embed ang Dokumento';
 
 $lang["embed"] = 'I-embed';
 $lang["embedslideshow_minimise"] = '- bawasan ang slideshow';
@@ -3582,14 +3579,14 @@ $lang["embedslideshow_directlink"] = 'Hindi nakapaloob na direktang URL';
 $lang["embedslideshow_directlinkopen"] = 'Buksan ang direktang link (bagong pahina)';
 $lang["embedslideshow_dynamic_size"] = 'Dinamiko na pagbabago ng sukat ng preview batay sa laki ng manlalaro?';
 $lang["page-title_embedslideshow_viewer"] = 'I-embed ang Slideshow';
-$lang['core_feature_embedslideshow'] = 'I-embed ang Slideshow';
+$lang['systemconfig_switch_embedslideshow'] = 'I-embed ang Slideshow';
 
 $lang["embedvideo_share"] = 'I-embed ang video';
 $lang["embed_help"] = 'Kopyahin at i-paste ang HTML sa ibaba upang i-embed ang video na ito sa iyong site:';
 $lang["embed_video_configuration"] = 'I-embed ang Configuration ng Video';
 $lang["specify_resourcetype"] = 'Mangyaring tukuyin kung aling uri ng mapagkukunan dapat lumitaw ang \'embed\' na kakayahan.';
 $lang["video_resourcetype"] = 'Uri ng Video na Yaman';
-$lang['core_feature_embedvideo'] = 'I-embed ang Video';
+$lang['systemconfig_switch_embedvideo'] = 'I-embed ang Video';
 
 $lang["propose_changes_configuration"] = 'Magmungkahi ng mga pagbabago - pagsasaayos ng plugin - payagan ang mga gumagamit na magmungkahi ng mga pagbabago sa metadata';
 $lang["propose_changes_notify_admin"] = 'Ipaalam sa mga administrador ng mapagkukunan kapag ang mga iminungkahing pagbabago ay naisumite';
@@ -3622,7 +3619,7 @@ $lang["actions_propose_changes"] = 'Ipakita sa akin ang mga mungkahing pagbabago
 $lang["propose_changes_emailreviewed"] = '[img_headerlogo]<br />Ang iyong iminungkahing mga pagbabago ay nasuri na.<br/>[changesummary]<br/>I-click sa ibaba upang suriin ang mga pagbabago<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"] = '[img_headerlogo]<br />Inilagay na ang mga iminungkahing pagbabago.<br/>[changesummary]<br/>I-click ang ibaba upang suriin ang mga pagbabago<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'Magmungkahi ng mga Pagbabago';
-$lang['core_feature_propose_changes'] = 'Iminungkahi ang mga Pagbabago';
+$lang['systemconfig_switch_propose_changes'] = 'Iminungkahi ang mga Pagbabago';
 
 $lang["search_notifications_watch_this_search"] = 'Panoorin ang paghahanap na ito';
 $lang["search_notifications_watched_searches"] = 'Nanonood na mga paghahanap';
@@ -3647,7 +3644,7 @@ $lang["columnheader-enabled"] = 'Naka-enable';
 $lang["columnheader-last-found"] = 'Huling natagpuan';
 $lang["search_notifications_watched_searches-tooltip"] = 'Kontrolin ang iyong mga na-save na paghahanap';
 $lang["page-title_watched_searches"] = 'Napanood na Paghahanap';
-$lang['core_feature_rse_search_notifications'] = 'Mga Abiso sa Paghahanap';
+$lang['systemconfig_switch_rse_search_notifications'] = 'Mga Abiso sa Paghahanap';
 
 $lang["logconfirmrevert"] = 'Sigurado ka bang nais mong ibalik ang pagbabagong ito?';
 $lang["revertingwillapply"] = 'Ang pagbabalik ay mag-aaplay ng pagbabago:';
@@ -3666,7 +3663,7 @@ $lang["rse_version_revert_state"] = 'Ibalik ang estado';
 $lang["rse_version_rstate_changes"] = 'Pagbabalik ng estado para sa koleksyon #%COLLECTION sa pamamagitan ng pag-uulit ng mga kaganapan hanggang, ngunit hindi kasama ang napiling tala.';
 $lang["rse_version_invalid_time"] = 'Ang pagbabalik sa isang oras bago ang [date] ay hindi sinusuportahan';
 $lang["page-title_rse_version_revert"] = 'Ibalik ang Bersyon ng Yaman';
-$lang['core_feature_rse_version'] = 'Kontrol ng Bersyon';
+$lang['systemconfig_switch_rse_version'] = 'Kontrol ng Bersyon';
 
 $lang["rse_workflow_configuration"] = 'Konfigurasyon ng daloy ng trabaho';
 $lang["rse_workflow_summary"] = 'Ang plugin na ito ay nagbibigay-daan sa iyo upang lumikha ng karagdagang mga estado ng archive (workflow), pati na rin ang pagtukoy ng mga aksyon upang ilarawan ang paglipat sa pagitan ng mga estado.';
@@ -3731,14 +3728,14 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'I-edit ang mga Aksyon 
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'I-edit ang mga Estado ng Workflow';
 $lang["page-title_rse_workflow_edit_workflow"] = 'I-edit ang Workflow';
 $lang["rse_workflow_state_change_failed_permissions"] = 'Hindi mabago ang estado ng archive sa %%ARCHIVE%%. Kulang ang access upang punan ang mga kinakailangang patlang.';
-$lang['core_feature_rse_workflow'] = 'Dalubhasang Daloy ng Trabaho';
+$lang['systemconfig_switch_rse_workflow'] = 'Dalubhasang Daloy ng Trabaho';
 
 $lang["track_fields"] = 'Mga patlang upang subaybayan';
 $lang["track_field_history_field_history_page_title"] = '%fieldtitle% - Kasaysayan';
 $lang["track_field_history_change"] = 'Palitan';
 $lang["track_field_history_error_no_records"] = 'Walang natagpuang kasaysayan ng pag-edit para sa larangang ito.';
 $lang["page-title_track_field_history_field_history_log"] = 'Kasaysayan ng Patlang';
-$lang['core_feature_track_field_history'] = 'Subaybayan ang Kasaysayan ng Patlang';
+$lang['systemconfig_switch_track_field_history'] = 'Subaybayan ang Kasaysayan ng Patlang';
 
 $lang["transform"] = 'I-convert';
 $lang["transformimage"] = 'I-convert ang Imahe';
@@ -3823,17 +3820,17 @@ $lang["use_filename_as_title"] = 'Gamitin ang filename bilang pamagat';
 $lang["error-resolution-zero"] = 'Error: Ang orihinal na larawan ay may kalkuladong lapad/
 ltura na zero.';
 $lang["error-preview-missing"] = 'Error: Hindi mahanap ang preview na larawan';
-$lang['core_feature_transform'] = 'Mga Kasangkapan sa Imahe (transform)';
+$lang['systemconfig_switch_transform'] = 'Mga Kasangkapan sa Imahe (transform)';
 
-$lang['core_feature_video_timestamp_links'] = 'Mga Link ng Timestamp ng Video';
+$lang['systemconfig_switch_video_timestamp_links'] = 'Mga Link ng Timestamp ng Video';
 
 $lang['systemconfig_configure_feature'] = 'I-configure ang %feature';
-$lang['core_feature_lightbox_preview'] = 'Preview ng lightbox';
+$lang['systemconfig_switch_lightbox_preview'] = 'Preview ng lightbox';
 $lang['resource_embed_code'] = 'Code ng embed';
 $lang['embeddocument_embed_with_download'] = 'Code ng embed na may PDF na i-download';
-$lang['core_feature_document_type'] = 'Uri ng yaman para sa pag-embed ng mga larawan at dokumento';
-$lang['core_feature_media_type'] = 'Uri ng yaman para sa pag-embed ng audio at video';
-$lang['core_feature_all_supported_types'] = 'Lahat ng uri ng yaman na may suportadong format ng file';
+$lang['systemconfig_switch_document_type'] = 'Uri ng yaman para sa pag-embed ng mga larawan at dokumento';
+$lang['systemconfig_switch_media_type'] = 'Uri ng yaman para sa pag-embed ng audio at video';
+$lang['systemconfig_switch_all_supported_types'] = 'Lahat ng uri ng yaman na may suportadong format ng file';
 
 $lang['sheet_bulk_count_changed'] = 'Nagbago ang bilang ng mga tumutugmang yaman. I-reload ang sheet at kumpirmahin ang bagong kabuuan.';
 $lang['sheet_back_collection'] = 'Bumalik sa koleksyon';
@@ -3851,10 +3848,8 @@ $lang['sheet_clear_action'] = 'Linisin sa [targets]';
 $lang['sheet_add_existing'] = 'Idagdag sa umiiral';
 $lang['sheet_replace_existing'] = 'Palitan ang umiiral';
 $lang['sheet_grid_help'] = 'Gamitin ang mga arrow key upang lumipat sa pagitan ng mga cell at Enter upang buksan ang isang cell. Ang Escape ay nagtatanggal ng isang pag-edit. Sa mga multiline na field, Control+Enter o Command+Enter ang nagse-save.';
-$lang['core_feature_use_system_default'] = 'Gamitin ang default ng sistema';
-$lang['core_feature_use_parent_default'] = 'Gamitin ang default ng parent group';
-$lang['core_feature_group_settings'] = 'Mga Tampok';
-$lang['group_config_inherit_except_features'] = 'Ang grupong ito ay namamana ang configuration mula sa parent nito. Ang mga indibidwal na tampok ay maaaring i-override sa ibaba.';
+$lang['systemconfig_switch_use_system_default'] = 'Gamitin ang default ng sistema';
+$lang['systemconfig_switch_use_parent_default'] = 'Gamitin ang default ng parent group';
 
 $lang['watermark_single_image_enabled'] = 'Gumamit ng isang watermark sa halip na paulit-ulit';
 $lang['watermark_single_image_position'] = 'Posisyon ng watermark';
@@ -3930,7 +3925,6 @@ $lang['featured-hierarchy-show'] = 'Ipakita ang hierarkiya ng koleksyon';
 $lang['featured-hierarchy-hide'] = 'Itago ang hierarkiya ng koleksyon';
 $lang['featured-hierarchy-collapse'] = 'I-collapse lahat';
 $lang['featured-hierarchy-branch'] = 'I-toggle ang sangay para sa %name';
-$lang['featured-hierarchy-empty'] = 'Walang tampok na mga koleksyon na ipapakita.';
 $lang['featured-hierarchy-error'] = 'Hindi ma-update ang hierarkiya ng koleksyon. Pakisubukang muli.';
 
 $lang['featured-hierarchy-expand'] = 'Palawakin lahat';
@@ -3946,3 +3940,6 @@ $lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Logo ng aplikasyon - madi
 $lang['orange'] = 'Kahel';
 $lang['navy'] = 'Navy';
 $lang['maintenance_cli_only'] = 'Ang pagpapatakbo ng pagpapanatili na ito ay magagamit lamang mula sa command line.';
+
+$lang['tile_style'] = 'Estilo ng tile';
+$lang['restricted_document_page_previews'] = 'Pahintulutan ang mga gumagamit na may limitadong access na makita ang preview ng lahat ng pahina ng dokumento (maliban sa mga panlabas na pagbabahagi)';

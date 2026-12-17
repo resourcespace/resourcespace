@@ -154,7 +154,7 @@ $plugins = ['licensemanager', 'consentmanager'];
 
 // Optional list of plugins that cannot be enabled through the UI. Can be useful to lock down system for hosting
 // situations
-$disabled_plugins = array();
+$disabled_plugins = ['system_reset'];
 
 // The following can be set to show a custom message for disabled plugins. Default is the language string
 // 'plugins-disabled-plugin-message' but this will override it.
@@ -2760,7 +2760,7 @@ $keyboard_navigation_video_preview = false;
 // Alternative files and image quality presets
 // =============================================================================
 
-// Preset quality settings. Used by transform plugin to allow user to select desired from a range of preset quality
+// Preset quality settings. Image tools offers a choice of preset quality
 // setting. If adding extra quality settings, an accompanying $lang setting must be set e.g. in a plugin language file
 // or using site text (Manage content) e.g. $lang['image_quality_10'] = "";
 $image_quality_presets = array(100, 92, 80, 50, 40);

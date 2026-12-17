@@ -36,7 +36,19 @@ it('requires an administrator to configure or test SimpleLDAP', function (): voi
         $admin_headers = $server->signInFixtureUser($administrator);
         $admin_page = $server->request($setup, headers: $admin_headers);
         expect($admin_page['status'])->toBe(200)
-            ->and($admin_page['body'])->toContain('fallbackusergroup');
+            ->and($admin_page['body'])->toContain('fallbackusergroup', 'StartTLS')
+            ->not->toContain('LDAPTLS_REQCERT_never');
+        expect($server->request($test, headers: $admin_headers)['status'])->toBe(405);
+
+        $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $administrator], '');
+        $response = $server->request($test, [
+            'ldapserver' => 'invalid://directory.example.org',
+            'ldapuser' => 'fixture',
+            'ldappassword' => 'example',
+            $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'simpleldap_test'),
+        ], $admin_headers);
+        expect($response['status'])->toBe(200)
+            ->and(json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR)['success'])->toBeFalse();
     } finally {
         $fixtures->cleanUp();
     }

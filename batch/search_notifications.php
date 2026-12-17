@@ -1,9 +1,11 @@
 <?php
 
 include_once __DIR__ . "/../include/boot.php";
-include_once __DIR__ . "/../include/rse_search_notifications/search_notifications_functions.php";
 command_line_only();
-if (!isset(get_active_core_features()['rse_search_notifications'])) {
+if (
+    !$system_wide_config_options['rse_search_notifications']
+    && !in_array(true, get_group_config_switches()['rse_search_notifications'] ?? [], true)
+) {
     return;
 }
 
@@ -21,39 +23,30 @@ if (time() - strtotime($last_search_notifications_cron) < 24 * 60 * 60) {
 # Store time to update last run date/time after completion
 $this_run_start = date("Y-m-d H:i:s");
 
-define('THIS_PROCESS_LOCK','watchedsearchescron');
-
-if (is_process_lock(THIS_PROCESS_LOCK)) {
-    echo "Process lock in place\n";
+$watch_lock = 'watchedsearchescron';
+if (is_process_lock($watch_lock)) {
+    echo "Process lock in place" . PHP_EOL;
+    return;
+}
+if (!set_process_lock($watch_lock)) {
+    echo "Process lock unable to be set" . PHP_EOL;
     return;
 }
 
-if (!set_process_lock(THIS_PROCESS_LOCK)) {
-    echo "Process lock unable to be set\n";
-    return;
+try {
+    $owners = ps_array('SELECT DISTINCT owner AS value FROM search_saved WHERE enabled = 1 ORDER BY owner', []);
+    foreach ($owners as $owner) {
+        $userdetails = get_user($owner);
+        if (!$userdetails || !setup_user($userdetails) || !$GLOBALS['rse_search_notifications']) {
+            continue;
+        }
+        if ($userdetails['username'] === ($anonymous_login ?? '')) {
+            search_notification_delete_by_owner($owner);
+            continue;
+        }
+        search_notification_process($owner);
+    }
+    set_sysvar('last_search_notifications_cron', $this_run_start);
+} finally {
+    clear_process_lock($watch_lock);
 }
-
-$users = ps_query("SELECT DISTINCT owner FROM search_saved WHERE enabled = 1", array());
-
-foreach ($users as $user)
-    {
-    $user=$user['owner'];
-    $userdetails = get_user($user);
-
-    if (!$userdetails) {
-        continue;
-    }
-    setup_user($userdetails);
-    if (!core_feature_enabled('rse_search_notifications')) {
-        continue;
-    }
-    if ($userdetails['username'] === ($anonymous_login ?? '')) {
-        search_notification_delete_by_owner($user);
-        continue;
-    }
-    search_notification_process($user);
-    }
-
-# Update last run date/time.
-set_sysvar("last_search_notifications_cron", $this_run_start);
-clear_process_lock(THIS_PROCESS_LOCK);

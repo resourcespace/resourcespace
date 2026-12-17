@@ -6,6 +6,7 @@ use function Montala\ResourceSpace\Plugins\BrandGuidelines\colour_cmyk_input_val
 use function Montala\ResourceSpace\Plugins\BrandGuidelines\colour_hex_input_validator;
 use function Montala\ResourceSpace\Plugins\BrandGuidelines\colour_rgb_input_validator;
 use function Montala\ResourceSpace\Plugins\BrandGuidelines\richtext_input_parser;
+use function Montala\ResourceSpace\Plugins\BrandGuidelines\visible_guideline_resource;
 
 /**
  * Render decorator of custom fields used by Brand Guidelines
@@ -72,7 +73,7 @@ function HookBrand_guidelinesContentProcess_custom_fields_submission_validator(a
                 i18n_get_translated($field['title']),
                 str_replace('?', '1', $GLOBALS['lang']['shouldbeormore'])
             );
-        } elseif (get_resource_data($field_value) === false) {
+        } elseif (visible_guideline_resource($field_value) === false) {
             return $GLOBALS['lang']['brand_guidelines_err_invalid_input'];
         }
     } elseif ($field['type'] === FIELD_TYPE_TEXT_RICH) {

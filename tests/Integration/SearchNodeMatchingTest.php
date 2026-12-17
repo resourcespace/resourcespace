@@ -86,3 +86,27 @@ it('omits configured stop words from a fixed option index', function () use (&$f
         ps_array('SELECT keyword AS value FROM node_keyword WHERE node = ?', ['i', $node])
     )->toBeEmpty();
 });
+
+it('matches a whole option, its indexed words and its explicit node in the named field', function (
+    int $type,
+    bool $indexed,
+) use (&$fixtures): void {
+    $suffix = generateRandomTestID(8);
+    $name = 'catalogue/' . $suffix;
+    $field = $fixtures->field('Search catalogue options', 0, $type, $name, $indexed);
+    $word = 'silver' . $suffix;
+    $option = set_node(null, $field, "$word birch", null, 10);
+    $ref = $fixtures->resource(1, 0);
+    $decoy = $fixtures->resource(1, 0);
+    add_resource_nodes($ref, [$option]);
+    expect(update_field($decoy, $GLOBALS['view_title_field'], "$word birch"))->toBeTrue();
+
+    $find = static fn (string $query): array => array_column((array) do_search($query), 'ref');
+    expect($find('"' . $name . ':' . $word . ' birch"'))->toBe([$ref])
+        ->and($find("@@$option"))->toBe([$ref])
+        ->and($find("$name:$word"))->toBe($indexed ? [$ref] : []);
+})->with([
+    'indexed checkbox list' => [FIELD_TYPE_CHECK_BOX_LIST, true],
+    'unindexed dropdown list' => [FIELD_TYPE_DROP_DOWN_LIST, false],
+    'indexed dynamic keyword list' => [FIELD_TYPE_DYNAMIC_KEYWORDS_LIST, true],
+]);

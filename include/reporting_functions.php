@@ -376,6 +376,42 @@ function create_periodic_email($user, $report, $period, $email_days, array $user
 }
 
 /**
+ * Resolve the scheduled email audience, including the report creator, before opt-outs.
+ *
+ * @param array $report Periodic email schedule.
+ * @return array Recipient user records.
+ */
+function periodic_report_recipients(array $report): array
+{
+    global $email_notify_usergroups;
+
+    $users = [];
+    // Send e-mail reports to users belonging to the specific user groups
+    if (empty($report['user_groups'])) {
+        if ($report['send_all_users']) {
+            // Send to all users is deprecated. Send to $email_notify_usergroups or Super Admin if not set
+            if (!empty($email_notify_usergroups)) {
+                foreach ($email_notify_usergroups as $usergroup) {
+                    if (get_usergroup($usergroup) !== false) {
+                        $addusers = get_users($usergroup, "", "u.username", false, -1, 1);
+                        $users = array_merge($users, $addusers);
+                    }
+                }
+            } else {
+                $users = get_notification_users("SYSTEM_ADMIN");
+            }
+        }
+    } else {
+        $users = get_users($report['user_groups'], "", "u.username", false, -1, 1);
+    }
+
+    // Always add original report creator
+    $creator = get_user($report['user']);
+    $users[] = $creator;
+    return $users;
+}
+
+/**
  * Sends periodic report emails to users based on configured schedules.
  *
  * This function checks for any scheduled reports that need to be sent, either because they are
@@ -390,7 +426,7 @@ function create_periodic_email($user, $report, $period, $email_days, array $user
 function send_periodic_report_emails($echo_out = true, $toemail = true)
 {
     # For all configured periodic reports, send a mail if necessary.
-    global $lang,$baseurl, $report_rows_zip_limit, $email_notify_usergroups, $userref;
+    global $lang,$baseurl, $report_rows_zip_limit, $userref;
 
     if (is_process_lock("periodic_report_emails")) {
         echo " - periodic_report_emails process lock is in place. Skipping.\n";
@@ -427,7 +463,6 @@ function send_periodic_report_emails($echo_out = true, $toemail = true)
     $reports = ps_query($query);
 
     foreach ($reports as $report) {
-        $users = [];
         $start = time() - (60 * 60 * 24 * $report["period"]);
 
         $from_y = date("Y", $start);
@@ -438,28 +473,7 @@ function send_periodic_report_emails($echo_out = true, $toemail = true)
         $to_m = date("m");
         $to_d = date("d");
 
-        // Send e-mail reports to users belonging to the specific user groups
-        if (empty($report['user_groups'])) {
-            if ($report['send_all_users']) {
-                // Send to all users is deprecated. Send to $email_notify_usergroups or Super Admin if not set
-                if (!empty($email_notify_usergroups)) {
-                    foreach ($email_notify_usergroups as $usergroup) {
-                        if (get_usergroup($usergroup) !== false) {
-                            $addusers = get_users($usergroup, "", "u.username", false, -1, 1);
-                            $users = array_merge($users, $addusers);
-                        }
-                    }
-                } else {
-                    $users = get_notification_users("SYSTEM_ADMIN");
-                }
-            }
-        } else {
-            $users = get_users($report['user_groups'], "", "u.username", false, -1, 1);
-        }
-
-        // Always add original report creator
-        $creator = get_user($report['user']);
-        $users[] = $creator;
+        $users = periodic_report_recipients($report);
         $sentousers  = [];
         if (isset($userref)) {
             // Store current user before emulating each to get report
@@ -601,8 +615,17 @@ function send_periodic_report_emails($echo_out = true, $toemail = true)
 function delete_periodic_report($ref)
 {
     global $userref;
-    ps_query('DELETE FROM report_periodic_emails WHERE user = ? AND ref = ?', array("i",$userref, "i",$ref));
-    ps_query('DELETE FROM report_periodic_emails_unsubscribe WHERE periodic_email_id = ?', array("i", $ref));
+    $params = ['i', $userref, 'i', $ref];
+    if (!ps_value('SELECT 1 AS value FROM report_periodic_emails WHERE user = ? AND ref = ?', $params, false)) {
+        return false;
+    }
+
+    ps_query(
+        'DELETE pe, opt FROM report_periodic_emails pe
+         LEFT JOIN report_periodic_emails_unsubscribe opt ON opt.periodic_email_id = pe.ref
+         WHERE pe.user = ? AND pe.ref = ?',
+        $params
+    );
 
     return true;
 }
@@ -619,10 +642,27 @@ function delete_periodic_report($ref)
  */
 function unsubscribe_user_from_periodic_report($user_id, $periodic_email_id)
 {
-    $query = 'INSERT INTO report_periodic_emails_unsubscribe 
-                  (user_id, periodic_email_id)
-                 VALUES (?, ?)';
-    ps_query($query, array("i",$user_id, "i",$periodic_email_id));
+    global $userref;
+
+    if (!is_positive_int_loose($user_id) || (int) $user_id !== (int) $userref) {
+        return false;
+    }
+    $schedule = ps_query(
+        'SELECT user, user_groups, send_all_users FROM report_periodic_emails WHERE ref = ?',
+        ['i', $periodic_email_id]
+    )[0] ?? null;
+    if (!$schedule || !in_array($userref, array_column(periodic_report_recipients($schedule), 'ref'))) {
+        return false;
+    }
+
+    $params = ['i', $userref, 'i', $periodic_email_id];
+    ps_query(
+        'INSERT INTO report_periodic_emails_unsubscribe (user_id, periodic_email_id)
+         SELECT ?, ? FROM DUAL WHERE NOT EXISTS (
+             SELECT 1 FROM report_periodic_emails_unsubscribe WHERE user_id = ? AND periodic_email_id = ?
+         )',
+        array_merge($params, $params)
+    );
 
     return true;
 }

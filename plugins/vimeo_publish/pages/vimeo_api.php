@@ -31,17 +31,19 @@ $publish_params["resource"]     = $ref;
 $publish_params["systemtoken"]  = $systemtoken;
 $vimeo_publish_url = generateURL($vimeo_callback_url, $publish_params);
 
-if(getval('delete_token','') != '')
-    {
-    if($vimeo_publish_allow_user_accounts)
-        {
-        delete_vimeo_token($userref);
-        }
-    elseif($systemtoken)
-        {
+if (isset($_GET['delete_token']) && !enforcePostRequest(false)) {
+    exit;
+}
+if (($_POST['delete_token'] ?? '') === 'true' && enforcePostRequest(false)) {
+    if ($systemtoken && !$vimeo_publish_allow_user_accounts) {
         delete_vimeo_token();
-        }
+    } elseif ($vimeo_publish_allow_user_accounts && getval('systemtoken', '') === '' && $ref > 0) {
+        delete_vimeo_token($userref);
+    } else {
+        http_response_code(403);
+        exit;
     }
+}
 
 if(!$systemtoken && !$vimeo_publish_allow_user_accounts && trim($vimeo_publish_system_token)=="")
     {
@@ -108,15 +110,13 @@ if ($vimeo_url !== '') {
 
 $default_video_title = '';
 $default_video_description = '';
-if(0 < $vimeo_publish_video_title_field)
-    {
+if ($vimeo_publish_video_title_field > 0 && metadata_field_view_access($vimeo_publish_video_title_field)) {
     $default_video_title = get_data_by_field($ref, $vimeo_publish_video_title_field);
-    }
+}
 
-if(0 < $vimeo_publish_video_description_field)
-    {
+if ($vimeo_publish_video_description_field > 0 && metadata_field_view_access($vimeo_publish_video_description_field)) {
     $default_video_description = get_data_by_field($ref, $vimeo_publish_video_description_field);
-    }
+}
 
 include '../../../include/header.php';
 
@@ -152,15 +152,12 @@ if($vimeo_publish_allow_user_accounts && get_vimeo_user($vimeo_publish_client_id
     ?>
     <div class="Question">
         <p><?php echo escape($lang['vimeo_publish_publish_as_user']); ?><a href="<?php echo $vimeo_user_data['link']; ?>" target="_blank"><strong><?php echo $vimeo_user_data['name']; ?></strong> (<?php echo ucfirst($vimeo_user_data['account']); ?> account - <?php echo formatfilesize($vimeo_user_data['upload_quota_free']); ?> free)</a></p>
-        <?php
-        if($vimeo_publish_allow_user_accounts)
-            {
-            ?>
-            <p>
-                <a href="<?php echo $vimeo_callback_url; ?>?resource=<?php echo (int) $ref; ?>&delete_token=true">&gt;&nbsp;<?php echo escape($lang['vimeo_publish_delete_token']); ?></a>
-            </p>
-            <?php
-            }?>
+        <form method="post" action="<?php echo escape(generateURL($vimeo_callback_url, ['resource' => $ref])); ?>">
+            <?php generateFormToken('vimeo_disconnect'); ?>
+            <button type="submit" name="delete_token" value="true">
+                <?php echo escape($lang['vimeo_publish_delete_token']); ?>
+            </button>
+        </form>
     </div>
     <?php
     }

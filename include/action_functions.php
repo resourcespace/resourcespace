@@ -105,6 +105,9 @@ function get_user_actions($countonly = false, $type = "", $order_by = "date", $s
     }
 
     # Following hook now returns a query object
+    if ($GLOBALS['propose_changes'] && ($proposals = proposed_changes_query())) {
+        $actionsql = $actionsql->withUnionStatement($proposals);
+    }
     $hookactionsql = hook("addtoactions");
 
     if ($hookactionsql != false) {
@@ -215,6 +218,9 @@ function get_user_actions_recent(int $minutes, bool $allusers): array
     //      "parameters => 12345,
     //      "required => true,
     //     ]
+    if ($GLOBALS['propose_changes']) {
+        $newactions = get_recent_proposals($minutes, $newactions);
+    }
     $hookactions = hook("user_actions_recent", "", [$minutes,$newactions]);
     if ($hookactions != false) {
         $newactions = $hookactions;

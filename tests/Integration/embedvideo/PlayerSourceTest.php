@@ -14,7 +14,7 @@ it('embeds a supported resource through a revocable external share', function (
     $fixtures = new IntegrationFixtures();
     try {
         $feature = $element === 'img' ? 'embeddocument' : 'embedvideo';
-        $fixtures->coreFeature($feature);
+        $fixtures->systemSwitch($feature);
         $admin = $fixtures->user('embed' . generateRandomTestID(12), 3);
         $server = new LocalTestServer();
         $fixtures->onCleanup($server->close(...));
@@ -60,9 +60,9 @@ it('embeds a supported resource through a revocable external share', function (
         $expected = $element === 'img' ? get_resource_path($ref, true, $parameters['size'], false, $extension) : $file;
         expect($media['status'])->toBe(200)->and(hash('sha256', $media['body']))->toBe(hash_file('sha256', $expected));
 
-        expect(set_core_feature_options($feature, [$feature . '_resourcetype' => 99]))->toBeTrue()
+        expect($fixtures->systemOptions([$feature . '_resourcetype' => 99]))->toBeTrue()
             ->and($server->request($path, headers: $external)['status'])->toBe(403);
-        expect(set_core_feature_options($feature, []))->toBeTrue();
+        expect($fixtures->systemOptions([$feature . '_resourcetype' => 0]))->toBeTrue();
         delete_resource_access_key($ref, $parameters['k']);
         expect($server->request($path, headers: $external)['status'])->toBe(403);
     } finally {

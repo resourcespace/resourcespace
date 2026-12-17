@@ -131,6 +131,10 @@ if ($submitdashtile && enforcePostRequest(false)) {
             $buildurl .= "&tlsize={$tlsize}";
         }
 
+        if (!can_configure_dash_url($buildurl)) {
+            http_response_code(403);
+            exit(escape($lang['error-permissiondenied']));
+        }
         if (($tile["all_users"] || $all_users ) && checkPermission_dashadmin()) {
             log_activity($lang['manage_all_dash'], LOG_CODE_EDITED, $title . ($text == '' ? '' : " ({$text})"), 'dash_tile', null, $tile['ref']);
             $current_specific_user_groups = get_tile_user_groups($tile['ref']);
@@ -141,6 +145,10 @@ if ($submitdashtile && enforcePostRequest(false)) {
             cleanup_dash_tiles();
         }
     } else {
+        if (!can_configure_dash_url($buildurl)) {
+            http_response_code(403);
+            exit(escape($lang['error-permissiondenied']));
+        }
         #CREATE NEW
         # check for existing tile with same values
         $existing_tile_ref = existing_dash_tile($buildurl, $link, $title, $text, (int) $reload_interval, (int) $all_users, (int) $resource_count);

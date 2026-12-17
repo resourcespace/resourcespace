@@ -375,6 +375,9 @@ render_admin_page_header($lang["page-title_user_group_permissions_edit"] . " - "
                 DrawOption("noex", $lang["prevent_user_group_sharing_externally"]);
                 DrawOption("nolock", $lang["permission_nolock"]);
 
+                if ($GLOBALS['rse_workflow']) {
+                    render_workflow_permissions();
+                }
                 hook("additionalperms");
                 $custom_permissions = join(",", array_diff($permissions, $permissions_done));
                 ?>

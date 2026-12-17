@@ -71,7 +71,7 @@ function TOTP_validate(string $code, int $user_ref): bool
 }
 
 /**
- * Generates a daily cookie hash based on the user reference and scramble key.
+ * Bind factor verification to the current login and configured validity period.
  *
  * @param int $user_ref  The user reference.
  *
@@ -80,7 +80,8 @@ function TOTP_validate(string $code, int $user_ref): bool
 function TOTP_cookie(int $user_ref): string
 {
     global $scramble_key, $totp_date_binding;
-    return hash('sha256', date($totp_date_binding) . $user_ref . $scramble_key);
+    $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user_ref], '');
+    return hash_hmac('sha256', date($totp_date_binding) . ':' . $user_ref . ':' . $session, $scramble_key);
 }
 
 /**
@@ -105,7 +106,11 @@ function TOTP_is_user_set_up(int $user_ref): bool
 function TOTP_get_secret(int $user_ref): string
 {
     global $scramble_key;
-    $secret = substr(hash('sha256', $user_ref . "_TOTP_" . $scramble_key), 0, 10);
+    // Preserve existing enrolments until an administrator rotates the user's salt.
+    $salt = ps_value('SELECT totp_salt AS value FROM user WHERE ref = ?', ['i', $user_ref], '');
+    $secret = $salt
+        ? substr(hash_hmac('sha256', $user_ref . ':' . $salt, $scramble_key, true), 0, 20)
+        : substr(hash('sha256', $user_ref . "_TOTP_" . $scramble_key), 0, 10);
     $base32 = new FixedBitNotation(5, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', true, true);
     return $base32->encode($secret);
 }

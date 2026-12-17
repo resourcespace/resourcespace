@@ -86,6 +86,40 @@ function decode_edit_mask(string $input): \GdImage|false
 }
 
 /**
+ * Build both multipart PNGs in memory so even an aborted request leaves no public file.
+ *
+ * @param string $input Bounded PNG canvas submitted by the image editor.
+ * @return array{image: \CURLStringFile, mask: \CURLStringFile}|false Upload parts or false on invalid input.
+ */
+function prepare_edit_images(string $input): array|false
+{
+    $mask = decode_edit_mask($input);
+    if (!$mask || !imagepalettetotruecolor($mask)) {
+        return false;
+    }
+
+    imagesavealpha($mask, true);
+    $image = cast_echo_to_string(imagepng(...), [$mask]);
+    // Black pixels compress well and retain the selection in the alpha channel.
+    imagealphablending($mask, false);
+    $width = imagesx($mask);
+    $height = imagesy($mask);
+    for ($y = 0; $y < $height; $y++) {
+        for ($x = 0; $x < $width; $x++) {
+            imagesetpixel($mask, $x, $y, imagecolorat($mask, $x, $y) & 0x7f000000);
+        }
+    }
+    $selection = cast_echo_to_string(imagepng(...), [$mask]);
+    if ($image === '' || $selection === '') {
+        return false;
+    }
+    return [
+        'image' => new \CURLStringFile($image, 'image.png', 'image/png'),
+        'mask' => new \CURLStringFile($selection, 'mask.png', 'image/png'),
+    ];
+}
+
+/**
  * Process an untrusted submitted file that has been base64 encoded.
  *
  * @param string $image_data File data as submitted

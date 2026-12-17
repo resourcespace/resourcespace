@@ -14,6 +14,19 @@ if (!checkperm("a")) {
 }
 include "../../include/dash_functions.php";
 
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    ?>
+    <form method="post">
+        <?php generateFormToken('rebuild_all_user_tiles'); ?>
+        <button type="submit">Rebuild all user dashboards</button>
+    </form>
+    <?php
+    exit;
+}
+if (!enforcePostRequest(false)) {
+    exit;
+}
+
 set_time_limit(0);
 
 //get all of the all_user dash tiles in dash tile.

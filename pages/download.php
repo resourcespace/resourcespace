@@ -43,6 +43,21 @@ if ($alternative <= 0) {
     $alternative = -1;
 }
 
+// Resource credentials must never establish the identity for a separate file download.
+if (
+    ($userfiledownload !== '' || $tempfile !== '')
+    && (
+        $download_temp_key !== ''
+        || $override_temp_key !== ''
+        || (int) $slideshow !== 0
+        // Format Chooser can issue a user file for the same externally shared resource.
+        || ($k !== '' && ($ref <= 0 || !str_starts_with($userfiledownload, $ref . '_')))
+    )
+) {
+    http_response_code(403);
+    exit;
+}
+
 // Check for temporary download access using key (e.g. from API get_resource_path)
 $valid_key = false;
 if ($ref > 0 && ($download_temp_key !== '' || $override_temp_key !== '')) {
@@ -194,8 +209,11 @@ if ('' != $userfiledownload) {
     $use_watermark = check_use_watermark(getval("dl_key", ""), $ref) || $watermarked;
 
     if ($access == RESOURCE_ACCESS_RESTRICTED && $page > 1) {
-        $allowed = $allowed && can_preview_document_pages($access, $alternative, $size)
-            && $snapshot_frame == 0 && ($ext === '' || $ext === $resource_data['preview_extension']);
+        $allowed = $allowed && $snapshot_frame == 0
+            && can_preview_document_pages($access, $alternative, $size, $ext, $resource_data['preview_extension']);
+    }
+    if ($snapshot_frame > 0 && ($use_watermark || resource_watermark_required((int) $ref, 'search'))) {
+        $allowed = false;
     }
     if (!$allowed || $ref <= 0) {
         $error = $lang['error-permissiondenied'];

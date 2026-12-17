@@ -6,9 +6,12 @@
 
 include __DIR__ . "/../../include/boot.php";
 include __DIR__ . "/../../include/authenticate.php";
-require_core_feature('csv_upload');
-include_once __DIR__ . "/../../include/csv_upload/meta_functions.php";
-include_once __DIR__ . "/../../include/csv_upload/csv_functions.php";
+if (!$csv_upload) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
+include_once __DIR__ . "/../../include/csv_metadata_functions.php";
+include_once __DIR__ . "/../../include/csv_functions.php";
 
 $fd = "user_{$userref}_uploaded_meta";            // file descriptor for uploaded file
 $allfields              = get_resource_type_fields("", "title");

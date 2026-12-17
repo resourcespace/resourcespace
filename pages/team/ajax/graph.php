@@ -7,15 +7,27 @@ include '../../../include/authenticate.php';
 include '../../../include/reporting_functions.php';
 include '../../../include/dash_functions.php';
 
-$report = getval("report", "");
-$activity_type = getval("activity_type", "");
-$resource_type = getval("resource_type", "");
-$period = getval("period", $reporting_periods_default[1]);
+$tile = getval('tile', '', false, 'is_positive_int_loose');
+$user_tile = getval('user_tile', 0, true);
+$graph_filters = authorised_graph_parameters((int) $tile);
+if ($graph_filters === null) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
+
+$graph_value = static fn (string $key, $default) => $graph_filters === []
+    ? getval($key, $default)
+    : ($graph_filters[$key] ?? $default);
+
+$report = $graph_value("report", "");
+$activity_type = $graph_value("activity_type", "");
+$resource_type = $graph_value("resource_type", "");
+$period = $graph_value("period", $reporting_periods_default[1]);
 $period_init = $period;
 
 if ($period == 0) {
     # Specific number of days specified.
-    $period = getval("period_days", "");
+    $period = $graph_value("period_days", "");
     if (!is_numeric($period) || $period < 1) {
         $period = 1;
     } # Invalid period specified.
@@ -23,13 +35,13 @@ if ($period == 0) {
 
 if ($period == -1) {
     # Specific date range specified.
-    $from_y = getval("from-y", "");
-    $from_m = getval("from-m", "");
-    $from_d = getval("from-d", "");
+    $from_y = $graph_value("from-y", "");
+    $from_m = $graph_value("from-m", "");
+    $from_d = $graph_value("from-d", "");
 
-    $to_y = getval("to-y", "");
-    $to_m = getval("to-m", "");
-    $to_d = getval("to-d", "");
+    $to_y = $graph_value("to-y", "");
+    $to_m = $graph_value("to-m", "");
+    $to_d = $graph_value("to-d", "");
 } else {
     # Work out the from and to range based on the provided period in days.
     $start = time() - (60 * 60 * 24 * $period);
@@ -43,29 +55,13 @@ if ($period == -1) {
     $to_d = date("d");
 }
 
-$groups = getval("groups", "");
-$collection = getval("collection", "");
-$external = getval("external", "0");
-$n = getval("n", "");
-$type = getval("type", "");
-$from_dash = getval("from_dash", "") != "";
-$print = (bool) getval("print", false);
-
-# Rendering a tile? Set "n" or the graph sequence number to the tile number, so all graph IDs are unique on the dash page.
-$tile = getval("tile", "");
-$user_tile = getval("user_tile", 0, true);
-
-$available_tiles = get_user_available_tiles($userref);
-if (
-    !checkperm('t') 
-    && (
-        (count($available_tiles) > 0 
-        && !in_array($tile, array_column($available_tiles, 'ref'))) 
-        || count($available_tiles) == 0
-    )
-) {
-    exit(escape($lang['error-permissiondenied']));
-}
+$groups = $graph_value("groups", "");
+$collection = $graph_value("collection", "");
+$external = $graph_value("external", "0");
+$n = $graph_value("n", "");
+$type = $graph_value("type", "");
+$from_dash = $graph_value("from_dash", "") != "";
+$print = (bool) $graph_value("print", false);
 
 if ($tile != "") {
     $n = $tile;
@@ -166,9 +162,9 @@ if (!$from_dash) {
                 'from-y'        => $from_y,
                 'from-m'        => $from_m,
                 'from-d'        => $from_d,
-                'to_y'          => $to_y,
-                'to_m'          => $to_m,
-                'to_d'          => $to_d,
+                'to-y'          => $to_y,
+                'to-m'          => $to_m,
+                'to-d'          => $to_d,
             ];
             $graph_url       = generateURL('pages/team/ajax/graph.php', $graph_params);
             $add_to_dash_url = generateURL(

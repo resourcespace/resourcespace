@@ -12,6 +12,8 @@ include_once RESOURCESPACE_BASE_PATH . '/include/version.php';
 include_once RESOURCESPACE_BASE_PATH . '/include/general_functions.php';
 include_once RESOURCESPACE_BASE_PATH . '/include/database_functions.php';
 include_once RESOURCESPACE_BASE_PATH . '/include/search_functions.php';
+include_once RESOURCESPACE_BASE_PATH . '/include/search_conditions.php';
+include_once RESOURCESPACE_BASE_PATH . '/include/search_plan.php';
 include_once RESOURCESPACE_BASE_PATH . '/include/do_search.php';
 include_once RESOURCESPACE_BASE_PATH . '/include/resource_functions.php';
 include_once RESOURCESPACE_BASE_PATH . '/include/collections_functions.php';

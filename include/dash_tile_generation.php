@@ -85,33 +85,16 @@ function tile_graph(array $tile, string $tile_id): void
 {     
     global $baseurl_short, $lang;
 
-    $tile_query = parse_url($tile['url'], PHP_URL_QUERY);
-    if (!is_string($tile_query)) {
+    $graph_params = dash_graph_parameters($tile['url']);
+    if ($graph_params === null) {
         echo escape($lang['invaliddashtile']);
         return;
     }
-    parse_str($tile_query, $tile_params);
-    if (!is_string($tile_params['data'] ?? null)) {
-        echo escape($lang['invaliddashtile']);
-        return;
-    }
-
-    $graph_parts = parse_url($tile_params['data']);
-    if (
-        !is_array($graph_parts)
-        || ($graph_parts['path'] ?? null) !== 'pages/team/ajax/graph.php'
-        || !isset($graph_parts['query'])
-        || array_intersect(['scheme', 'host', 'port', 'user', 'pass', 'fragment'], array_keys($graph_parts))
-    ) {
-        echo escape($lang['invaliddashtile']);
-        return;
-    }
-    parse_str($graph_parts['query'], $graph_params);
-    if (!is_string($graph_params['type'] ?? null)) {
-        echo escape($lang['invaliddashtile']);
-        return;
-    }
-    $graph_url = generateURL($baseurl_short . $graph_parts['path'], $graph_params);
+    $graph_url = generateURL(
+        $baseurl_short . 'pages/team/ajax/graph.php',
+        $graph_params,
+        ['tile' => (int) $tile['ref'], 'from_dash' => 1]
+    );
 
     $graph_types = [
         'pie'               => 'doughnut',

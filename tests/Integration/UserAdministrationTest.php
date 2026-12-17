@@ -645,3 +645,31 @@ it('enforces delegated destination groups on creation and changes in the API and
     expect($created['status'])->toBe('success');
     $fixtures->trackUser($created['data']['ref']);
 });
+
+it('limits account unlocks and revokes reset links and sessions for suggested passwords', function () use (
+    &$fixtures
+): void {
+    require_once RESOURCESPACE_BASE_PATH . '/include/api_bindings.php';
+    $suffix = generateRandomTestID(10);
+    $manager = $fixtures->group('Unlock manager ' . $suffix, 't,u,U');
+    $allowed = $fixtures->user('unlock_' . $suffix, $manager);
+    $other = $fixtures->user('locked_' . $suffix);
+    ps_query(
+        'UPDATE user SET login_tries = 5, password_reset_hash = ?, session = ? WHERE ref IN (?, ?)',
+        ['s', generateSecureKey(32), 's', generateSecureKey(32), 'i', $allowed, 'i', $other]
+    );
+    unset($GLOBALS['udata_cache'][$allowed], $GLOBALS['udata_cache'][$other]);
+    $GLOBALS['userpermissions'] = ['t', 'u', 'U'];
+    $GLOBALS['usergroup'] = $manager;
+    expect(unlock_user_account($other))->toBeFalse()
+        ->and(unlock_user_account($allowed))->toBeTrue()
+        ->and((int) get_user($allowed)['login_tries'])->toBe(0)
+        ->and((int) ps_value('SELECT login_tries AS value FROM user WHERE ref = ?', ['i', $other], -1))->toBe(5);
+    expect(save_user($allowed, ['suggest' => 'yes', 'fullname' => 'Managed account']))->toBeTrue();
+    $saved = get_user($allowed);
+    $data = new ReflectionParameter('api_save_user', 'data');
+    expect(password_get_info($saved['password'])['algoName'])->not->toBe('unknown')
+        ->and($saved['session'] === null)->toBeTrue()
+        ->and($saved['password_reset_hash'] === null)->toBeTrue()
+        ->and($data->getAttributes(SensitiveParameter::class))->not->toBeEmpty();
+});

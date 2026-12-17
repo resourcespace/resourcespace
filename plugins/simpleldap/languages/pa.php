@@ -49,7 +49,6 @@ $lang["simpleldap_extension_required"]='ਇਸ ਪਲੱਗਇਨ ਨੂੰ ਕ�
 $lang["simpleldap_usercomment"]='SimpleLDAP ਪਲੱਗਇਨ ਦੁਆਰਾ ਬਣਾਇਆ ਗਿਆ।';
 $lang["simpleldap_usermatchcomment"]='ਸਧਾਰਨLDAP ਦੁਆਰਾ LDAP ਯੂਜ਼ਰ ਨੂੰ ਅਪਡੇਟ ਕੀਤਾ ਗਿਆ।';
 $lang["origin_simpleldap"]='SimpleLDAP ਪਲੱਗਇਨ';
-$lang["simpleldap_LDAPTLS_REQCERT_never_label"]='ਸਰਵਰ ਦੇ FQDN ਨੂੰ ਸਰਟੀਫਿਕੇਟ ਦੇ CN ਦੇ ਵਿਰੁੱਧ ਜਾਂਚ ਨਾ ਕਰੋ';
 $lang["page-title_simpleldap_ajax_test_auth"] = 'LDAP ਪ੍ਰਮਾਣਿਕਤਾ ਦੀ ਜਾਂਚ ਕਰੋ';
 $lang["page-title_simpleldap_setup"] = 'ਸਧਾਰਨ LDAP ਪਲੱਗਇਨ ਸੈਟਅਪ ਕਰੋ';
 $lang["simpleldap_userlimit_error"] = 'ਉਪਭੋਗਤਾ ਨਹੀਂ ਬਣਾਇਆ ਜਾ ਸਕਿਆ ਕਿਉਂਕਿ ਉਪਭੋਗਤਾ ਸੀਮਾ ਪਹੁੰਚ ਗਈ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੇ ਪ੍ਰਬੰਧਕ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।';

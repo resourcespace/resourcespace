@@ -7,7 +7,13 @@ $internal_share_access = false;
 
 if ($k == "" || !check_access_key($ref, $k)) {
     include_once "../include/authenticate.php";
+    $k = '';
     $internal_share_access = true;
+}
+
+if (!is_positive_int_loose($ref) || get_resource_access($ref) >= RESOURCE_ACCESS_CONFIDENTIAL) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
 }
 
 if (!checkperm('q')) {
@@ -77,7 +83,10 @@ if (isset($user_dl_limit) && intval($user_dl_limit) > 0) {
 // Get any metadata fields we may want to show to the user on this page
 // Currently only title is showing
 foreach ($resource_field_data as $resource_field) {
-    if ($view_title_field != $resource_field['ref']) {
+    if (
+        $view_title_field != $resource_field['ref']
+        || !resource_metadata_field_visible((int) $view_title_field, get_resource_access($ref))
+    ) {
         continue;
     }
 

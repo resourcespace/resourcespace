@@ -76,7 +76,7 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
 
     // Acknowledgement all messages then get out of here
     if (0 < $allseen && enforcePostRequest(true)) {
-        message_seen_all($allseen);
+        message_seen_all($userref);
         return;
     }
 

@@ -179,7 +179,8 @@ it('orders each page and its total for a reader across the available result sort
         $ref = $fixtures->resource($types[$type], 0);
         $refs[$name] = $ref;
         add_resource_nodes($ref, [$node]);
-        expect(update_field($ref, $GLOBALS['view_title_field'], $name, $errors))->toBeTrue()
+        // Keep the title sort order without indexing bare colour names used by other search fixtures.
+        expect(update_field($ref, $GLOBALS['view_title_field'], $name . $id, $errors))->toBeTrue()
             ->and(update_field($ref, $GLOBALS['date_field'], $date . '-06-15', $errors))->toBeTrue();
         $image = imagecreatetruecolor(20, 20);
         imagefill($image, 0, 0, imagecolorallocate($image, ...$rgb));
@@ -392,6 +393,53 @@ it('links search card actions to the selected resource and honours user and coll
 
     $server->configure(['allow_share' => false] + $settings);
     expect($card($search, $owner)->evaluate('count(' . $action('share') . ')'))->toBe(0.0);
+});
+
+it('applies the resource ID and property prefixes assembled by Advanced Search', function (
+    bool $with_extension,
+    array $expected_indexes,
+) use (&$fixtures): void {
+    $scope = 'catalogue' . generateRandomTestID(12);
+    $refs = [];
+    foreach (['jpg', 'png', 'jpg', 'jpg'] as $index => $extension) {
+        $ref = $fixtures->resource(1, 0, -1, '', $extension);
+        $refs[] = $ref;
+        if ($index < 3) {
+            expect(update_field($ref, $GLOBALS['view_title_field'], $scope))->toBeTrue();
+        }
+    }
+    $post = $_POST;
+    try {
+        $_POST = ['resourceids' => "$refs[0] $refs[1]", 'allfields' => $scope];
+        if ($with_extension) {
+            $_POST['media_fileextension'] = 'jpg';
+        }
+        $query = search_form_to_search_query([]);
+    } finally {
+        $_POST = $post;
+    }
+    $expected = array_map(static fn (int $i): int => $refs[$i], $expected_indexes);
+    foreach ([[0, 0], [0, 1], [1, 1], [2, 1]] as [$offset, $limit]) {
+        $page = do_search($query, order_by: 'resourceid', sort: 'asc', fetchrows: [$offset, $limit]);
+        expect((int) $page['total'])->toBe(count($expected))
+            ->and(array_column($page['data'], 'ref'))->toBe(array_slice($expected, $offset, $limit));
+    }
+})->with([
+    'J1 IDs with a qualifying word' => [false, [0, 1]],
+    'J2 property before IDs with a qualifying word' => [true, [0, 2]],
+]);
+
+it('recognises legacy date form inputs as search text', function (): void {
+    $post = $_POST;
+    try {
+        $_POST = ['startdate' => '2024-01-01', 'enddate' => '2024-12-31'];
+        $search = search_form_to_search_query([]);
+    } finally {
+        $_POST = $post;
+    }
+    // Suggestions depend on keywords left by other searches. The form does not emit a date-field range.
+    expect($search)->toBe('startdate:2024-01-01, enddate:2024-12-31')
+        ->and(do_search($search))->toBeString();
 });
 
 it('keeps map points in page order and skips missing coordinates within the cap', function () use (&$fixtures): void {

@@ -12,7 +12,7 @@ $temp = null;
 beforeEach(function () use (&$fixtures, &$temp): void {
     ResourceSpaceTestEnvironment::setUpDefaultTestUser();
     $fixtures = new IntegrationFixtures();
-    $fixtures->coreFeature('csv_upload');
+    $fixtures->systemSwitch('csv_upload');
     $temp = get_temp_dir(false, 'csv-wizard-' . generateRandomTestID(12));
     $fixtures->onCleanup(static fn () => rcRmdir($temp));
     setTestConfiguration('$offline_job_queue = true; $tempdir = ' . var_export($temp, true) . ';');

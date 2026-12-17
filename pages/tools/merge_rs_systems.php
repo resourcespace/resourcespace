@@ -317,7 +317,7 @@ This could take many days for a large system merge, potentially weeks!
     exit(0);
 }
 
-if (!core_feature_enabled('rse_workflow')) {
+if (!$GLOBALS['rse_workflow']) {
     logScript("ERROR: Missing requirement - 'Advanced workflow' is not enabled.");
     exit(1);
 }
@@ -500,7 +500,7 @@ if ($export && isset($folder_path)) {
                     AND (r.file_extension IS NOT NULL AND trim(r.file_extension) <> '')
                     AND (r.preview_extension IS NOT NULL AND trim(r.preview_extension) <> '')"
                     . (
-                        core_feature_enabled('rse_version')
+                        $GLOBALS['rse_version']
                             ? "\r\n AND raf.ref NOT IN (
                                 SELECT previous_file_alt_ref 
                                 FROM resource_log

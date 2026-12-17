@@ -53,4 +53,3 @@ $lang['simpleldap_extension_required'] = 'ఈ ప్లగిన్ పనిచ
 $lang['simpleldap_usercomment'] = 'SimpleLDAP ప్లగిన్ ద్వారా సృష్టించబడింది.';
 $lang['simpleldap_usermatchcomment'] = 'SimpleLDAP ద్వారా LDAP యూజర్‌గా నవీకరించబడింది.';
 $lang['origin_simpleldap'] = 'SimpleLDAP ప్లగిన్';
-$lang['simpleldap_LDAPTLS_REQCERT_never_label'] = 'సర్వర్ యొక్క FQDN ను సర్టిఫికేట్ యొక్క CN తో సరిపోల్చవద్దు';

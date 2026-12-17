@@ -50,7 +50,6 @@ $lang["simpleldap_extension_required"] = 'Модулът PHP LDAP трябва �
 $lang["simpleldap_usercomment"] = 'Създаден от плъгина SimpleLDAP.';
 $lang["simpleldap_usermatchcomment"] = 'Обновено към LDAP потребител чрез SimpleLDAP.';
 $lang["origin_simpleldap"] = 'Плъгинът SimpleLDAP';
-$lang["simpleldap_LDAPTLS_REQCERT_never_label"] = 'Не проверявайте FQDN на сървъра спрямо CN на сертификата';
 $lang["page-title_simpleldap_ajax_test_auth"] = 'Тест за LDAP удостоверяване';
 $lang["page-title_simpleldap_setup"] = 'Настройка на плъгина Simple LDAP';
 

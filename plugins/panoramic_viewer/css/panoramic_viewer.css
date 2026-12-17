@@ -3,6 +3,12 @@
     max-width: 100%;
 }
 
+.panoramic-viewer-wrapper > p[role="status"] {
+    margin: 0;
+    padding: var(--space-12) var(--space-16);
+    text-align: start;
+}
+
 .panoramic-viewer {
     width: 100%;
     height: min(600px, 70vh);

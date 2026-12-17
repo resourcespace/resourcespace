@@ -1,10 +1,12 @@
 <?php
 
+require_once __DIR__ . '/../include/bookend_functions.php';
+
 function HookVideo_bookendViewAfterresourceactions()
     {
     global $ref,$access,$lang,$resource,$baseurl_short;
 
-    if (resource_file_readonly($ref) || !resource_download_allowed($ref, 'pre', $resource['resource_type'])) {
+    if (!video_bookend_preview($resource)) {
         return false;
     }
 

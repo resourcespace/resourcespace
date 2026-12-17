@@ -7,19 +7,21 @@ $upload_session = "";
 $tusupload = false;
 $tus_validated = false;
 $tus_auth = false;
-if(isset($_SERVER['HTTP_TUS_RESUMABLE']))
-    {
+if (isset($_SERVER['HTTP_TUS_RESUMABLE'])) {
     $tusupload = true;
     $tus_auth = parse_tus_upload_auth_header($_SERVER['HTTP_UPPY_AUTH_TOKEN'] ?? '');
-    if ($tus_auth !== false)
-        {
+    if ($tus_auth !== false) {
         $upload_session = $tus_auth['session'];
-        if (is_valid_tus_upload_token($tus_auth['token'], $upload_session))
-            {
-            $tus_validated = true;
-            }
+        if (
+            !is_valid_tus_upload_token($tus_auth['token'], $upload_session, 24 * 3600, $claims)
+            || !authorise_tus_upload($claims)
+        ) {
+            http_response_code(401);
+            exit;
         }
+        $tus_validated = $claims['timestamp'] >= time() - 6 * 3600;
     }
+}
 
 // Calculate target directory path for current upload session
 $currentsession = $tusupload ? $upload_session : getval("upload_session", $upload_session);
@@ -54,12 +56,11 @@ if($collection_add =='false' && $external_upload)
     }
 // External share support
 $k = getval('k','');
-$valid_upload_share = $k !== '' && check_upload_share_access_key_collection($collection_add, $k);
+$valid_upload_share = !$tusupload && $k !== '' && check_upload_share_access_key_collection($collection_add, $k);
 if (
     $tusupload
     && !$tus_validated
     && $tus_auth !== false
-    && is_valid_tus_upload_token($tus_auth['token'], $upload_session, 24 * 3600)
 ) {
     \TusPhp\Config::set(__DIR__ . '/../include/tusconfig.php');
     $server = new \TusPhp\Tus\Server($cachestore);
@@ -100,6 +101,7 @@ if ($k !== '' && $is_upload_share_active)
     $CSRF_enabled = false;
     }
 
+$token_collection = $valid_upload_share ? (int) $collection_add : 0;
 if (!$tusupload && getval('renew_tus_token', '') === '1') {
     if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
         http_response_code(405);
@@ -107,17 +109,17 @@ if (!$tusupload && getval('renew_tus_token', '') === '1') {
     }
     header('Content-Type: application/json');
     header('Cache-Control: no-store');
-    echo json_encode(['token' => generateCSRFToken($upload_session, 'companion_upload')]);
+    echo json_encode(['token' => generate_tus_upload_token($upload_session, $token_collection, $k)]);
     exit;
 }
 
 if($tusupload && $tus_validated)
     {
     // Process file upload. This code handles the actual TUS file upload from Uppy/Companion.
-    if ($overquota)
-        {
-        exit($lang["overquota"]);
-        }
+    if ($overquota) {
+        http_response_code(413);
+        exit(escape($lang['overquota']));
+    }
 
     if (!isset($server)) {
         \TusPhp\Config::set(__DIR__ . '/../include/tusconfig.php');
@@ -165,7 +167,11 @@ if($tusupload && $tus_validated)
         }
         }
 
-    $response = $server->serve();
+    $response = serve_tus_upload($server, dirname($targetDir));
+    if ($response === false) {
+        http_response_code(413);
+        exit;
+    }
     if ($response->getStatusCode() >= 400) {
         $response->setContent('Upload failed.');
     }
@@ -683,9 +689,9 @@ if ($processupload)
     $duplicates=check_duplicate_checksum($upfilepath,$replace_resource);
     if(count(array_diff($duplicates, $target_resource))>0)
         {
-        debug("upload_batch ERROR- duplicate file matches resources" . implode(",",$duplicates));
+        debug("upload_batch ERROR- duplicate file");
         $result["status"] = false;
-        $result["message"] = str_replace("[resources]",implode(",",$duplicates),$lang["error_upload_duplicate_file"]);
+        $result["message"] = duplicate_upload_message($duplicates);
         $result["error"] = 108;
         unlink($upfilepath);
         die($encode_upload_result($result));
@@ -1296,7 +1302,7 @@ jQuery(document).ready(function () {
 
     const resumedUploads = new Map();
     <?php
-    $companion_new_token = generateCSRFToken($upload_session, 'companion_upload');
+    $companion_new_token = generate_tus_upload_token($upload_session, $token_collection, $k);
     $tus_renewal_url = generateURL($baseurl . '/pages/upload_batch.php', [
         'renew_tus_token' => 1,
         'upload_session' => $upload_session,

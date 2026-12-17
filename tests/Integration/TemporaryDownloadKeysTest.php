@@ -44,6 +44,11 @@ it('rejects temporary keys for another resource, size, or expired or deleted acc
     $expired = base64_encode(rsEncrypt("{$user}:{$ref}:pre:" . (time() - 7200), $secret, 32));
     expect(validate_temp_download_key($ref, $expired, 'pre', 3600, false))->toBeFalse();
 
+    ps_query('UPDATE user SET approved = 2 WHERE ref = ?', ['i', $user]);
+    expect(validate_temp_download_key($ref, $key, 'pre', 3600, false))->toBeFalse();
+    ps_query('UPDATE user SET approved = 1, account_expires = NOW() - INTERVAL 1 DAY WHERE ref = ?', ['i', $user]);
+    expect(validate_temp_download_key($ref, $key, 'pre', 3600, false))->toBeFalse();
+
     $_POST = ['deleteme' => 'yes'];
     expect(save_user($user))->toBeTrue();
     unset($GLOBALS['udata_cache'][$user]);
@@ -87,6 +92,9 @@ it('does not let an original media key select an alternative file', function () 
         'access_key' => $key,
     ]);
     $media = $server->request($download);
+    foreach (['userfile', 'tempfile'] as $mode) {
+        expect($server->request($download . '&' . $mode . '=1_fixture.txt')['status'])->toBe(403);
+    }
     $modified = $server->request($download . '&alternative=' . $alternative . '&ext=txt');
     $alternative_key = generate_temp_download_key($reader, $resource, '', $alternative);
     $previous_hide_real_filepath = $GLOBALS['hide_real_filepath'];

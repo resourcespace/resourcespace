@@ -173,11 +173,7 @@ it('logs only changed option selections when bulk appending and removing', funct
 it('restores the prior bulk metadata value and preserves required fields when the prior value was blank', function (
     bool $fixed_list,
 ) use (&$fixtures): void {
-    require_once RESOURCESPACE_BASE_PATH . '/include/rse_version/hooks/all.php';
-    if (!in_array('rse_version', $GLOBALS['plugins'], true)) {
-        $GLOBALS['plugins'][] = 'rse_version';
-    }
-    $GLOBALS['hook_cache'] = [];
+    $fixtures->systemSwitch('rse_version');
     $GLOBALS['user_local_timezone'] = 'UTC';
 
     $previous = get_sysvar('fixed_list_revert_enabled', null);
@@ -262,11 +258,7 @@ it('allows incomplete metadata in the submission or deletion state but validates
 });
 
 it('honours the workflow destination’s required-field exemption', function () use (&$fixtures): void {
-    require_once dirname(__DIR__, 2) . '/include/rse_workflow/hooks/all.php';
-    if (!in_array('rse_workflow', $GLOBALS['plugins'], true)) {
-        $GLOBALS['plugins'][] = 'rse_workflow';
-    }
-    $GLOBALS['hook_cache'] = [];
+    $fixtures->systemSwitch('rse_workflow');
 
     $state = (int) ps_value('SELECT COALESCE(MAX(code), 3) + 1 AS value FROM archive_states', [], 4);
     ps_query(

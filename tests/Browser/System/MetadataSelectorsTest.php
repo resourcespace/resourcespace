@@ -47,10 +47,28 @@ it('preserves selected filter nodes when adding and editing another condition', 
         $browser->openAndWaitFor($this->browserUrl("/pages/admin/admin_filter_edit.php?filter={$filter}"), 'input[name=ruleadd]')
             ->click('input[name=ruleadd]')
             ->select('#modal [name=filter_rule_field]', (string) $field)
-            ->waitForAjax()
-            ->click('#modal .select2-selection')
-            ->click('.select2-results__option:has-text("Filter choice")')
-            ->click('#modal a[onclick*=addFilterRuleItem]')
+            ->waitForAjax();
+
+        $page = $browser->getPage();
+        foreach ([1280, 390] as $width) {
+            $page->page()->setViewportSize($width, 900);
+            $page->assertScript(<<<'JS'
+                () => {
+                    const row = document.querySelector('#modal .filter_rule_question');
+                    const selection = row.querySelector('.select2-selection').getBoundingClientRect();
+                    return selection.height === row.querySelector('select').offsetHeight
+                        && selection.left >= 0 && selection.right <= window.innerWidth;
+                }
+                JS);
+        }
+
+        $browser->click('#modal .select2-selection')
+            ->click('.select2-results__option:has-text("Filter choice")');
+        $page->assertScript(
+            "document.querySelector('#modal .select2-selection').getBoundingClientRect().right <= window.innerWidth"
+        );
+        $page->page()->setViewportSize(1280, 900);
+        $browser->click('#modal a[onclick*=addFilterRuleItem]')
             ->select('.filter_rule_question + .filter_rule_question [name=filter_rule_field]', (string) $field);
         $browser->waitForAjax()->click('#modal input[name=ruleadd]')->waitForAjax();
         $rules = array_values(get_filter_rules($filter));

@@ -19,6 +19,9 @@ if ($actions_account_requests && checkperm("u")) {
 if ($actions_resource_requests && checkperm("R")) {
     $actiontypes[] = "resourcerequest";
 }
+if ($GLOBALS['propose_changes']) {
+    $actiontypes = add_proposal_action_type($actiontypes) ?: $actiontypes;
+}
 $updatedactiontypes = hook("updateactiontypes", '', array($actiontypes));
 if (is_array($updatedactiontypes)) {
     $actiontypes = $updatedactiontypes;
@@ -243,6 +246,9 @@ render_user_page_header($lang['actions_myactions'], $filter, $lang['actions_intr
             <?php
                 for ($n = $offset; (($n < $results) && ($n < ($offset + $per_page))); $n++) {
                     $actionlinks = hook("actioneditlink", '', array($all_actions[$n]));
+                if (!$actionlinks && $GLOBALS['propose_changes']) {
+                    $actionlinks = get_proposal_links($all_actions[$n]);
+                }
                     if ($actionlinks) {
                         $actioneditlink = $actionlinks["editlink"];
                         $actionviewlink = $actionlinks["viewlink"];

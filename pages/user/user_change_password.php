@@ -55,7 +55,7 @@ if (getval("save", "") != "" && enforcePostRequest(false)) {
         # The above hook may return true in order to prevent the password from being updated
     } elseif (
         !$password_reset_mode
-        && !rs_password_verify(getval('currentpassword', ''), $userpassword, ['username' => $username])
+        && !rs_password_verify(getval('currentpassword', ''), $userpassword, get_user($userref))
     ) {
         $error3 = $lang['wrongpassword'];
     } else {

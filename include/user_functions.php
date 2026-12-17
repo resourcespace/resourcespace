@@ -76,7 +76,8 @@ function validate_user($user_select_sql, $getuserdata = true)
              LEFT JOIN usergroup AS g on u.usergroup = g.ref
 			 LEFT JOIN usergroup AS pg ON g.parent=pg.ref
                  WHERE {$full_user_select_sql}",
-            $validateparams
+            $validateparams,
+            redact_parameters: true
         );
     } else {
         $validuser = ps_value(
@@ -217,7 +218,9 @@ function setup_user(array $userdata)
     $usereditfilter         = (isset($userdata["edit_filter_id"]) && is_numeric($userdata["edit_filter_id"]) && $userdata['edit_filter_id'] > 0) ? $userdata['edit_filter_id'] : $userdata["edit_filter"];
     $userderestrictfilter   = (isset($userdata["derestrict_filter_id"]) && is_numeric($userdata["derestrict_filter_id"]) && $userdata['derestrict_filter_id'] > 0) ? $userdata['derestrict_filter_id'] : $userdata["derestrict_filter"];
 
-    $hidden_collections = explode(",", (string) $userdata["hidden_collections"]);
+    // Anonymous visitors share an account but have separate browser sessions.
+    $hidden = is_anonymous_user() ? ($_COOKIE['rs_hidden_collections'] ?? '') : $userdata['hidden_collections'];
+    $hidden_collections = is_string($hidden) ? parse_csv_to_list_of_type($hidden, 'is_positive_int_loose') : [];
     $userresourcedefaults = $userdata["resource_defaults"];
     $userrequestmode = trim((string) $userdata["request_mode"]);
     $user_dl_limit = trim((string) $userdata["download_limit"]);
@@ -246,11 +249,15 @@ function setup_user(array $userdata)
         $GLOBALS['actions_notify_states'] = $user_actions_notify_states;
     }
 
+    apply_group_config_switches((int) $usergroup);
     $user_plugins = register_group_access_plugins($usergroup, $plugins);
     if ($plugins !== $user_plugins) {
         $GLOBALS['hook_cache'] = [];
     }
     $plugins = $user_plugins;
+    if ($GLOBALS['rse_workflow']) {
+        setup_workflow_user();
+    }
     hook('after_setup_user');
     return true;
 }
@@ -797,11 +804,9 @@ function save_user($ref, array $data=[])
         $sql_params = array();
         if ($password != $lang['hidden']) {
             # Save password.
-            if ($suggest == '') {
-                $password = rs_password_hash("RS{$username}{$password}");
-            }
-
-            $passsql = ", password = ?, password_last_change = now()";
+            $password = rs_password_hash("RS{$username}{$password}");
+            $passsql = ", password = ?, password_username = NULL, password_last_change = NOW(),
+                password_reset_hash = NULL, session = NULL, csrf_token = NULL, logged_in = 0";
             $sql_params = array("s", $password);
         }
 
@@ -818,10 +823,15 @@ function save_user($ref, array $data=[])
 
         $additional_sql = '';
         $additional_sql_params = array();
+        if ($passsql === '' && $username !== $current_user_data['username']) {
+            // Retain the first name used to hash the unchanged password across repeated renames.
+            $additional_sql = ', password_username = COALESCE(password_username, ?)';
+            $additional_sql_params = ['s', $current_user_data['username']];
+        }
         $sql_hook_return =  hook('additionaluserfieldssave');
         if (is_a($sql_hook_return, 'PreparedStatementQuery')) {
-            $additional_sql = $sql_hook_return->sql;
-            $additional_sql_params = $sql_hook_return->parameters;
+            $additional_sql .= $sql_hook_return->sql;
+            $additional_sql_params = array_merge($additional_sql_params, $sql_hook_return->parameters);
         }
 
         log_activity(null, LOG_CODE_EDITED, $username, 'user', 'username', $ref);
@@ -858,10 +868,16 @@ function save_user($ref, array $data=[])
             $additional_sql_params,
             array("i", $ref)
         );
-        ps_query("update user set username = ?" . $passsql . ", fullname = ?, email = ?, usergroup = ?, account_expires = ?, ip_restrict = ?,
-            search_filter_override = ?, search_filter_o_id = ?, comments = ?, approved = ? " . $additional_sql . " where ref = ?", $sql_params);
+        ps_query(
+            "UPDATE user SET username = ?" . $passsql . ", fullname = ?, email = ?, usergroup = ?, account_expires = ?,
+                ip_restrict = ?, search_filter_override = ?, search_filter_o_id = ?, comments = ?, approved = ? "
+                . $additional_sql . " WHERE ref = ?",
+            $sql_params,
+            redact_parameters: true
+        );
     }
 
+    unset($GLOBALS['udata_cache'][$ref]);
     if ($passsql !== '') {
         ps_query('INSERT INTO activity_log (logged, `user`, log_code, note) VALUES (NOW(), ?, ?, ?);', array('i', $GLOBALS['userref'], 's', LOG_CODE_EDITED, 's', "Set password for user: $username [$ref]"));
     }
@@ -1516,6 +1532,71 @@ function get_active_users()
 }
 
 /**
+ * Unlock an account within the current manager's permitted groups.
+ *
+ * @param int $ref Account to unlock.
+ * @return bool False for an unknown account or denied edit.
+ */
+function unlock_user_account(int $ref): bool
+{
+    $user = get_user($ref);
+    if (
+        !$user
+        || !checkPermission_manage_users()
+        || !checkperm_user_edit($user)
+        || !can_set_admin_usergroup((int) $user['usergroup'])
+    ) {
+        return false;
+    }
+    ps_query('UPDATE user SET login_tries = 0 WHERE ref = ?', ['i', $ref]);
+    unset($GLOBALS['udata_cache'][$ref]);
+    return true;
+}
+
+/**
+ * Revoke the stored session before another authentication method can refresh last_active.
+ *
+ * @param array $user Account returned by validate_user() after setup_user().
+ * @return bool Whether the session expired.
+ */
+function expire_idle_session(array $user): bool
+{
+    global $session_autologout, $session_length, $anonymous_login;
+
+    if (
+        !$session_autologout
+        || $user['username'] === ($anonymous_login ?? '')
+        || $user['idle_seconds'] <= $session_length * 60
+    ) {
+        return false;
+    }
+    ps_query(
+        'UPDATE user SET logged_in = 0, session = NULL, csrf_token = NULL WHERE ref = ? AND session = ?',
+        ['i', $user['ref'], 's', $user['session']],
+        redact_parameters: true
+    );
+    return true;
+}
+
+/**
+ * Check the local password lifetime after applying the user's permissions and configuration.
+ *
+ * @param array $user Account returned by validate_user().
+ * @return bool Whether the user must change their password before proceeding.
+ */
+function user_password_expired(array $user): bool
+{
+    global $password_expiry, $allow_password_change;
+
+    return $password_expiry > 0
+        && $allow_password_change
+        && !checkperm('p')
+        && trim((string) $user['origin']) === ''
+        && trim((string) $user['password_last_change']) !== ''
+        && strtotime($user['password_last_change']) < time() - $password_expiry * 86400;
+}
+
+/**
  * Sets a new password for the current user.
  *
  * @param  string $password
@@ -1523,7 +1604,7 @@ function get_active_users()
  */
 function change_password($password)
 {
-    global $userref,$username,$lang,$userpassword, $password_reset_mode;
+    global $userref, $lang;
 
     # Check password
     $message = check_password($password);
@@ -1531,15 +1612,23 @@ function change_password($password)
         return $message;
     }
 
-    # Generate new password hash
-    $password_hash = rs_password_hash("RS{$username}{$password}");
-
-    # Check password is not the same as the current
-    if ($userpassword == $password_hash) {
-        return $lang["password_matches_existing"];
+    $account = get_user($userref);
+    if (!$account) {
+        return $lang['accountdoesnotexist'];
+    }
+    if (rs_password_verify($password, (string) $account['password'], $account)) {
+        return $lang['password_matches_existing'];
     }
 
-    ps_query("update user set password = ?, password_reset_hash = NULL, login_tries = 0, password_last_change = now() where ref = ? limit 1", array("s", $password_hash, "i", $userref));
+    $password_hash = rs_password_hash("RS{$account['username']}{$password}");
+    ps_query(
+        'UPDATE user SET password = ?, password_username = NULL, password_reset_hash = NULL,
+             login_tries = 0, password_last_change = NOW(),
+             session = NULL, csrf_token = NULL, logged_in = 0 WHERE ref = ?',
+        ['s', $password_hash, 'i', $userref],
+        redact_parameters: true
+    );
+    unset($GLOBALS['udata_cache'][$userref]);
     return true;
 }
 
@@ -1921,6 +2010,26 @@ function resolve_users($users)
 }
 
 /**
+ * Exclude external access keys issued by the anonymous account for this site.
+ *
+ * @return PreparedStatementQuery Condition for the issuing user, aliased as u.
+ */
+function access_key_anonymous_user_filter(): PreparedStatementQuery
+{
+    global $anonymous_login, $baseurl;
+
+    $username = is_array($anonymous_login)
+        ? ($anonymous_login[$baseurl] ?? '')
+        : ($anonymous_login ?? '');
+
+    if (trim($username) === '') {
+        return new PreparedStatementQuery();
+    }
+
+    return new PreparedStatementQuery(' AND u.username <> ?', ['s', $username]);
+}
+
+/**
  * Verify a supplied external access key
  *
  * @param   array|integer   $resources         Resource ID | Array of resource IDs
@@ -1933,8 +2042,6 @@ function resolve_users($users)
  */
 function check_access_key($resources, $key, $checkcollection = true, $is_category = false)
 {
-    global $anonymous_login;
-
     if (trim($key) == '') {
         return false;
     }
@@ -1951,6 +2058,9 @@ function check_access_key($resources, $key, $checkcollection = true, $is_categor
             return true;
         }
     }
+    if ($GLOBALS['embedslideshow']) {
+        use_external_slideshow_access();
+    }
     hook("external_share_view_as_internal_override");
 
     global $external_share_view_as_internal, $baseurl, $baseurl_short;
@@ -1965,16 +2075,10 @@ function check_access_key($resources, $key, $checkcollection = true, $is_categor
         }
     }
 
-    $anon_sql = '';
-    $anon_params = [];
-    if (isset($anonymous_login) && trim($anonymous_login) !== '') {
-        $anon_sql    = ' AND u.username != ?';
-        $anon_params = ['s', $anonymous_login];
-    }
-
     if (empty($resources)) {
         $keys = [];
     } else {
+        $anonymous_filter = access_key_anonymous_user_filter();
         $keys = ps_query(
             "
                 SELECT k.user,
@@ -1989,9 +2093,9 @@ function check_access_key($resources, $key, $checkcollection = true, $is_categor
                    WHERE k.access_key = ?
                    AND k.resource IN (" . ps_param_insert(count($resources)) . ")
                    AND (k.expires IS NULL OR k.expires > now())
-                   AND u.approved = 1 {$anon_sql}
+                   AND u.approved = 1{$anonymous_filter->sql}
                    ORDER BY k.access",
-            array_merge(array("s", $key), ps_param_fill($resources, "i"), $anon_params)
+            array_merge(['s', $key], ps_param_fill($resources, 'i'), $anonymous_filter->parameters)
         );
     }
 
@@ -2149,10 +2253,11 @@ function check_access_key($resources, $key, $checkcollection = true, $is_categor
 */
 function check_access_key_collection($collection, $key, $checkresource = true)
 {
-    global $anonymous_login;
-
     if (!is_int_loose($collection)) {
         return false;
+    }
+    if ($GLOBALS['embedslideshow']) {
+        use_external_slideshow_access();
     }
     hook("external_share_view_as_internal_override");
     global $external_share_view_as_internal, $baseurl, $baseurl_short, $pagename;
@@ -2172,26 +2277,23 @@ function check_access_key_collection($collection, $key, $checkresource = true)
         return false;
     }
 
-    $anon_sql = '';
-    $anon_params = [];
-    if (isset($anonymous_login) && trim($anonymous_login) !== '') {
-        $anon_sql    = ' AND u.username != ?';
-        $anon_params = ['s', $anonymous_login];
-    }
-
     // Get key info
-    $keyinfo = ps_query("
-                    SELECT eak.user,
-                           u.username,
-                           eak.usergroup,
-                           eak.expires,
-                           eak.upload,
-                           eak.password_hash,
-                           eak.collection
-                      FROM external_access_keys eak
-                      LEFT JOIN user u ON eak.user = u.ref
-                     WHERE access_key = ? {$anon_sql}
-                       AND (expires IS NULL OR expires > now())", array_merge(array("s", $key), $anon_params));
+    $anonymous_filter = access_key_anonymous_user_filter();
+    $keyinfo = ps_query(
+        "SELECT eak.user,
+                u.username,
+                eak.usergroup,
+                eak.expires,
+                eak.upload,
+                eak.password_hash,
+                eak.resource,
+                eak.collection
+           FROM external_access_keys eak
+           JOIN user u ON eak.user = u.ref AND u.approved = 1
+          WHERE access_key = ?{$anonymous_filter->sql}
+            AND (expires IS NULL OR expires > NOW())",
+        array_merge(['s', $key], $anonymous_filter->parameters)
+    );
 
     if (count($keyinfo) == 0) {
         return false;
@@ -2199,6 +2301,23 @@ function check_access_key_collection($collection, $key, $checkresource = true)
     $collection_resources = get_collection_resources($collection["ref"]);
     $collection["has_resources"] = (is_array($collection_resources) && !empty($collection_resources) ? 1 : 0);
     $is_featured_collection_category = is_featured_collection_category($collection);
+
+    // Sharing an entire category creates a marker on its root and rows on its leaves.
+    // Intermediate categories inherit that marker, never a key for an unrelated set of resources.
+    $shared_collections = array_column($keyinfo, 'collection');
+    if (!in_array($collection['ref'], $shared_collections)) {
+        if (!$is_featured_collection_category || $keyinfo[0]['upload']) {
+            return false;
+        }
+        $markers = array_filter($keyinfo, static fn (array $row): bool => $row['resource'] === null);
+        if (!$markers) {
+            return false;
+        }
+        $branch = get_featured_collection_category_branch_by_leaf((int) $collection['ref'], []);
+        if (!array_intersect(array_column($branch, 'ref'), array_column($markers, 'collection'))) {
+            return false;
+        }
+    }
 
     if (!$is_featured_collection_category && (!$collection["has_resources"] && !(bool)$keyinfo[0]["upload"])) {
         return false;
@@ -2221,7 +2340,7 @@ function check_access_key_collection($collection, $key, $checkresource = true)
 
     $sql = "UPDATE external_access_keys SET lastused = NOW() WHERE collection = ? AND access_key = ?";
 
-    if (in_array($collection["ref"], array_column($keyinfo, "collection")) && (bool)$keyinfo[0]["upload"] === true) {
+    if ((bool) $keyinfo[0]["upload"]) {
         // External upload link -set session to use for creating temporary collection
         $shareopts = array(
             "collection"    => $collection["ref"],
@@ -2249,6 +2368,51 @@ function check_access_key_collection($collection, $key, $checkresource = true)
     }
 
     return true;
+}
+
+/**
+ * Check that an external access key gives read access to a collection, without acting on the key.
+ *
+ * check_access_key_collection() is the check a page makes as it loads. It also emulates the sharing user, redirects
+ * to the share password page, starts an upload share and records the key as used. This function only answers
+ * the question. It is for code that runs after the page check and must not rely on that check having been made.
+ *
+ * A key is accepted when it was issued for this collection, has not expired, is not an upload link and belongs to an
+ * approved user other than the configured anonymous account. If the share has a password the visitor must also
+ * hold the share access cookie.
+ *
+ * @param int    $collection Collection ID
+ * @param string $key        External access key
+ *
+ * @return bool True if the key gives read access to the collection
+ */
+function collection_access_key_valid(int $collection, string $key): bool
+{
+    if (trim($key) === "") {
+        return false;
+    }
+
+    $anonymous_filter = access_key_anonymous_user_filter();
+    $shares = ps_query(
+        "SELECT eak.password_hash
+           FROM external_access_keys eak
+           JOIN user u ON u.ref = eak.user
+          WHERE eak.access_key = ?
+            AND eak.collection = ?
+            AND eak.upload = 0
+            AND (eak.expires IS NULL OR eak.expires > NOW())
+            AND u.approved = 1{$anonymous_filter->sql}
+          LIMIT 1",
+        array_merge(['s', $key, 'i', $collection], $anonymous_filter->parameters)
+    );
+    if (count($shares) == 0) {
+        return false;
+    }
+
+    if ((string) $shares[0]["password_hash"] === "") {
+        return true;
+    }
+    return check_share_password($key, "", (string) ($_COOKIE["share_access"] ?? ""));
 }
 
 /**
@@ -3699,7 +3863,7 @@ function validate_temp_download_key(
             && $bound_alternative === $alternative
         ) {
             $ak_user = $download_key_parts[0];
-            $ak_userdata = get_user($ak_user);
+            $ak_userdata = validate_user(new PreparedStatementQuery('u.ref = ?', ['i', $ak_user]))[0] ?? false;
             $key_time = $download_key_parts[3];
             if (
                 $ak_userdata !== false
@@ -3804,7 +3968,7 @@ function update_user_access(int $user = 0, array $set_values = []): bool
     }
     $update_sql = "UPDATE user SET last_active = NOW(), " . implode(",", $col_sql) . " WHERE ref = ?";
     $update_params = array_merge($update_params, ["i",$user]);
-    ps_query($update_sql, $update_params, '', -1, true, 0);
+    ps_query($update_sql, $update_params, '', -1, true, 0, redact_parameters: isset($set_values['session']));
     return true;
 }
 

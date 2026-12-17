@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
+require_once RESOURCESPACE_BASE_PATH . '/include/dash_functions.php';
+
 beforeEach(function (): void {
     $this->fixtures = new IntegrationFixtures(['use_error_exception', 'disable_daily_stat']);
     $GLOBALS['use_error_exception'] = true;
@@ -67,6 +69,25 @@ it('totals analytics by activity, group, resource type, collection and date rang
             ->and($result)->toBeArray()
             ->and((int) $result['total'])->toBe($total);
     }
+    $viewer = $this->fixtures->user('graphviewer' . $this->id, $other);
+    $headers = $this->server->signInFixtureUser($viewer);
+    $url = generateURL('pages/ajax/dash_tile.php', [
+        'tltype' => 'conf', 'tlstyle' => 'analytics', 'data' => generateURL('pages/team/ajax/graph.php', $filters),
+    ]);
+    $tile = create_dash_tile($url, '', 'Analytics ' . $this->id, 0, true, 20, false);
+    $text_url = 'pages/ajax/dash_tile.php?tltype=ftxt';
+    $ordinary_tile = create_dash_tile($text_url, '', 'Text ' . $this->id, 0, true, 30, false);
+    foreach ([$tile, $ordinary_tile] as $ref) {
+        $this->fixtures->onCleanup(static fn () => delete_dash_tile($ref, true, true));
+    }
+    $path = generateURL('/pages/team/ajax/graph.php', ['groups' => $other, 'type' => 'pie'] + $filters);
+    foreach ([$path, $path . '&tile=' . $ordinary_tile] as $denied) {
+        expect($this->server->request($denied, headers: $headers)['status'])->toBe(403);
+    }
+    $response = $this->server->request($path . '&tile=' . $tile, headers: $headers);
+    expect($response['status'])->toBe(200)
+        ->and((int) json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR)['total'])->toBe(10);
+
     unset($filters['from_dash']);
     $ordinary = $this->server->request(generateURL('/pages/team/ajax/graph.php', $filters), headers: $this->headers);
     $document = new DOMDocument();
@@ -320,5 +341,24 @@ it('runs each shipped search report from the results action and preserves its re
         if ($report === 23) {
             expect($xpath->evaluate("string({$rows}/td[last()])"))->toBe('2');
         }
+    }
+});
+
+it('limits legacy graphs with arbitrary group filters to analytics users', function (): void {
+    $reader = $this->fixtures->user('reader' . $this->id, $this->fixtures->group('Basic ' . $this->id, 's,g'));
+    $this->fixtures->onCleanup(fn () => ps_query('DELETE FROM daily_stat WHERE usergroup = ?', ['i', $this->group]));
+    ps_query(
+        "INSERT INTO daily_stat (year, month, day, usergroup, activity_type, object_ref, count, `external`)
+         VALUES (2020, 3, 4, ?, 'Search', 0, 7, 0)",
+        ['i', $this->group]
+    );
+    $path = generateURL('/pages/graph.php', [
+        'year' => 2020, 'activity_type' => 'Search', 'groupselect' => 'select', 'groups' => $this->group,
+    ]);
+    $headers = $this->server->signInFixtureUser($reader);
+    expect($this->server->request($path, headers: $headers)['status'])->toBe(403);
+    if (function_exists('imagettftext')) {
+        $result = $this->server->request($path, headers: $this->headers);
+        expect($result['status'])->toBe(200)->and($result['body'])->toStartWith("\x89PNG");
     }
 });

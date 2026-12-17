@@ -806,11 +806,13 @@ foreach ($page_def as &$definition) {
 }
 unset($definition);
 
-$section_features = array_keys(CORE_FEATURE_SECTIONS, $section, true);
-if ($section_features !== []) {
+$section_switches = str_starts_with($section, 'Setting_')
+    ? [substr($section, strlen('Setting_'))]
+    : array_keys(SYSTEM_CONFIG_SHORTCUTS, $section, true);
+if ($section_switches !== []) {
     $page_def = array_merge(
         $page_def,
-        config_core_feature_definitions($section_features, $enable_disable_options)
+        config_switch_definitions($section_switches, $enable_disable_options)
     );
 }
 

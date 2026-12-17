@@ -393,7 +393,7 @@ function offline_archive_run_jobs($showoutput = false)
                         }
                     if($GLOBALS["offline_archive_preservedate"])
                         {$modtime=filemtime($archivefile);}
-                    if (copy($archivefile, $restorefile)) {
+                    if (store_resource_file($archivefile, $restorefile)) {
                         if ((string) $pendingrestore['file_path'] === '') {
                             retire_legacy_svg($restorefile, $extension);
                         }
@@ -440,3 +440,22 @@ function offline_archive_run_jobs($showoutput = false)
 
     return true;
     }
+
+/**
+ * Cancel a pending archive restore for an archive operator and record the change.
+ *
+ * @param int $ref Archived resource reference.
+ * @return bool Whether a pending restore was cancelled.
+ */
+function offline_archive_cancel_restore(int $ref): bool
+{
+    if ($ref < 1 || !checkperm('i')) {
+        return false;
+    }
+    ps_query('UPDATE resource SET pending_restore = 0 WHERE ref = ? AND pending_restore = 1', ['i', $ref]);
+    if (sql_affected_rows() < 1) {
+        return false;
+    }
+    resource_log($ref, '', 0, $GLOBALS['lang']['offline_archive_resource_log_restore_removed'], '', '');
+    return true;
+}

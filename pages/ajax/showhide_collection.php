@@ -1,18 +1,19 @@
 <?php
 
-# AJAX ratings save
-
 include "../../include/boot.php";
 include "../../include/authenticate.php";
 
-if (getval("action", "") == "showcollection") {
-    show_hide_collection(getval("collection", "", true), true, $userref);
-    exit("UNHIDDEN");
+enforcePostRequest(true);
+$action = getval('action', '');
+if (!in_array($action, ['showcollection', 'hidecollection'], true)) {
+    http_response_code(400);
+    exit(escape($lang['error_invalid_input']));
 }
 
-if (getval("action", "") == "hidecollection") {
-    show_hide_collection(getval("collection", "", true), false, $userref);
-    exit("HIDDEN");
+$show = $action === 'showcollection';
+if (!show_hide_collection(getval('collection', ''), $show)) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
 }
 
-exit("no action specified");
+exit($show ? 'UNHIDDEN' : 'HIDDEN');

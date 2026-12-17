@@ -5,8 +5,10 @@
 
 include '../../include/boot.php';
 include '../../include/authenticate.php'; if (!checkperm('a')) {exit ($lang['error-permissiondenied']);}
-require_core_feature('rse_workflow');
-include_once '../../include/rse_workflow/rse_workflow_functions.php';
+if (!$rse_workflow) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 
 $ref=getval("ref","");
 
@@ -26,71 +28,20 @@ else
     $workflowaction=$workflowaction[0];
     }
 
-if (getval("submitted","")!="" && enforcePostRequest(false))
-    {
-    $saveerror  = false;
-    $ref        = getval("ref","");
-    $tostate    = getval("actionto",999,true);
-    $name       = getval("actionname","");
-    $text       = getval("actiontext","");
-    $buttontext = getval("buttontext","");  
-    
-    # construct a list of from states from the ticked boxes
-    $fromstatesstring="";
-    for ($n=-2;$n<=3;$n++)
-        {
-        if (getval("from" . $n,"")=="yes")
-            {
-            if($n==$tostate){$saveerror=true;}
-            if ($fromstatesstring!="") {$fromstatesstring.=",";}
-            $fromstatesstring.=$n;
-            }
-        }
-    foreach ($additional_archive_states as $additional_archive_state)
-        {
-        if (getval("from" . $additional_archive_state,"")=="yes")
-            {
-            if($additional_archive_state==$tostate){$saveerror=true;}
-            if ($fromstatesstring!="") {$fromstatesstring.=",";}
-            $fromstatesstring.=$additional_archive_state;
-            }
-        }   
-            
-            
-    if(!$saveerror)
-        {
-        if($ref=="new")
-            {
-            ps_query("INSERT INTO workflow_actions (name,text,buttontext,statusfrom,statusto) VALUES (?,?,?,?,?)",
-                [
-                "s",$name,
-                "s",$text,
-                "s",$buttontext,
-                "s",$fromstatesstring,
-                "i",$tostate
-                ]);
-            }
-        else
-            {
-            ps_query("UPDATE workflow_actions SET name = ?, text = ?, buttontext = ?, statusfrom = ?, statusto = ? where ref = ?",
-                [
-                "s",$name,
-                "s",$text,
-                "s",$buttontext,
-                "s",$fromstatesstring,
-                "i",$tostate,
-                "i",$ref
-                ]
-                );
-            }
-        }
-    $workflowaction["statusfrom"]=$fromstatesstring;
-    $workflowaction["statusto"]=$tostate;
-    $workflowaction["text"]=$text;
-    $workflowaction["buttontext"]=$buttontext;
-    $workflowaction["name"]=$name;
-    }
-    
+if (getval('submitted', '') !== '' && enforcePostRequest(false)) {
+    $from_states = array_filter(
+        array_unique(array_merge(range(-2, 3), $additional_archive_states)),
+        static fn($state) => getval('from' . $state, '') === 'yes'
+    );
+    $workflowaction = [
+        'statusfrom' => implode(',', $from_states),
+        'statusto' => getval('actionto', 999, true),
+        'text' => getval('actiontext', ''),
+        'buttontext' => getval('buttontext', ''),
+        'name' => getval('actionname', ''),
+    ];
+    $saveerror = !rse_workflow_save_action($ref, $workflowaction);
+}
 
 include '../../include/header.php';
 

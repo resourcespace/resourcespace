@@ -71,6 +71,9 @@ foreach ($recentactions as $notifyuser => $user_actions) {
     foreach ($user_actions as $actiontype => $type_actions) {
         foreach ($type_actions as $user_action) {
             $actionlinks = hook("actioneditlink", '', array($user_action));
+            if (!$actionlinks && $GLOBALS['propose_changes']) {
+                $actionlinks = get_proposal_links($user_action);
+            }
             if ($actionlinks) {
                 $actioneditlink = $actionlinks["editlink"];
                 $actionviewlink = $actionlinks["viewlink"];

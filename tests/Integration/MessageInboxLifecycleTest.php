@@ -52,11 +52,11 @@ it('keeps read state and deletion isolated between message recipients', function
     expect(count($messages) === 1 && $messages[0]['message'] === 'Shared inbox fixture')->toBeTrue('Recipient inbox missing message');
     $message = $messages[0]['message_id'];
     $a_ref = $messages[0]['ref'];
-    message_seen($a_ref);
+    message_seen($a_ref, recipient: $a);
     expect(!message_get($messages, $a))->toBeTrue('Seen message remains unread');
     expect(message_get($messages, $b) && count($messages) === 1)->toBeTrue('Reading changed another recipient inbox');
     expect(message_get($messages, $a, false, true) && count($messages) === 1)->toBeTrue('Seen message disappeared from complete inbox');
-    message_unseen($a_ref);
+    message_unseen($a_ref, $a);
     expect(message_get($messages, $a))->toBeTrue('Unread transition failed');
     message_remove($message);
     expect(!message_get($messages, $a) && !message_get($messages, $b))->toBeTrue('Deleted message remains in inbox');

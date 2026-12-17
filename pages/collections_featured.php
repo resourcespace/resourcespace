@@ -431,7 +431,6 @@ if ($show_hierarchy_toggle) {
         let batchRequestSucceeded = false;
         let rowReconciliationPending = false;
         let resizeTimeout = null;
-        let currentColumnCount = null;
         let pageActive = true;
         let imageObserver = null;
         let batchObserver = null;
@@ -836,7 +835,8 @@ if ($show_hierarchy_toggle) {
 
         // Observe the grid itself because navigation/UI changes can alter its width without a window resize event.
         if (container.find('#featured-collection-batch-loading').length > 0) {
-            currentColumnCount = getFeaturedCollectionColumnCount();
+            let currentColumnCount = getFeaturedCollectionColumnCount();
+            let currentDoubleSpan = featuredCollectionDoubleSpan();
             rowResizeObserver = new ResizeObserver(function() {
                 if (!isFeaturedCollectionPageActive()) {
                     return;
@@ -849,10 +849,12 @@ if ($show_hierarchy_toggle) {
                     }
 
                     const newColumnCount = getFeaturedCollectionColumnCount();
-                    if (newColumnCount === currentColumnCount) {
+                    const newDoubleSpan = featuredCollectionDoubleSpan();
+                    if (newColumnCount === currentColumnCount && newDoubleSpan === currentDoubleSpan) {
                         return;
                     }
                     currentColumnCount = newColumnCount;
+                    currentDoubleSpan = newDoubleSpan;
                     reconcileFeaturedCollectionRows();
                 }, 150);
             });

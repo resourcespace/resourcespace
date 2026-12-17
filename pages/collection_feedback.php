@@ -104,12 +104,17 @@ if ($errors != "") {
                     $ref = $result[$n]["ref"];
                     $access = get_resource_access($ref);
                     $use_watermark = check_use_watermark();
-                    $title = $ref . " : " . escape(tidy_trim(i18n_get_translated($result[$n]["field" . $view_title_field]), 60));
-
-                    if (isset($collection_feedback_display_field)) {
-                        $displaytitle = escape(get_data_by_field($ref, $collection_feedback_display_field));
-                    } else {
-                        $displaytitle = $title;
+                    $title = resource_metadata_field_visible((int) $view_title_field, $access)
+                        ? i18n_get_translated($result[$n]['field' . $view_title_field] ?? '')
+                        : '';
+                    $displaytitle = (string) $ref;
+                    if (
+                        isset($collection_feedback_display_field)
+                        && resource_metadata_field_visible((int) $collection_feedback_display_field, $access)
+                    ) {
+                        $displaytitle = get_data_by_field($ref, $collection_feedback_display_field);
+                    } elseif ($title !== '') {
+                        $displaytitle .= ' : ' . tidy_trim($title, 60);
                     }
                     ?>
                     <!--Resource Panel-->
@@ -152,9 +157,7 @@ if ($errors != "") {
                                                 <?php
                                                 if ($thumbnail !== false) {
                                                     echo render_preview_image($thumbnail['url'], [
-                                                        'alt' => i18n_get_translated(
-                                                            $result[$n]['field' . $view_title_field] ?? ''
-                                                        ),
+                                                        'alt' => $title,
                                                         'width' => $thumbnail['width'],
                                                         'height' => $thumbnail['height'],
                                                         'class' => 'ImageBorder',

@@ -48,7 +48,6 @@ $lang["simpleldap_extension_required"]='Модуль PHP LDAP повинен б�
 $lang["simpleldap_usercomment"]='Створено за допомогою плагіна SimpleLDAP.';
 $lang["simpleldap_usermatchcomment"]='Оновлено до користувача LDAP за допомогою SimpleLDAP.';
 $lang["origin_simpleldap"]='Плагін SimpleLDAP';
-$lang["simpleldap_LDAPTLS_REQCERT_never_label"]='Не перевіряйте FQDN сервера з CN сертифіката';
 $lang["ldap_encoding"]='Кодування даних, отриманих від сервера LDAP (встановіть, якщо не UTF-8 і дані не відображаються належним чином - наприклад, відображуване ім\'я)';
 $lang["page-title_simpleldap_ajax_test_auth"] = 'Тестування LDAP автентифікації';
 $lang["page-title_simpleldap_setup"] = 'Налаштування простого плагіна LDAP';

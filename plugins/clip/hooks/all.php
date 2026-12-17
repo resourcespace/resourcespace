@@ -41,14 +41,14 @@ function HookClipAllAddspecialsearch($search, $select, $sql_join, $sql_filter)
     } elseif (substr($search, 0, 12) == '!clipsimilar') {
         $function = "search";
         $resource = substr($search, 12);
-        if (!is_numeric($resource)) {
+        if (!is_positive_int_loose($resource)) {
             return false;
         }
         $min_score = $clip_similar_cutoff;
     } elseif (substr($search, 0, 13) == '!clipspecific') {
         $function = "search";
         $ref = substr($search, 13);
-        if (!is_numeric($ref)) {
+        if (!is_positive_int_loose($ref)) {
             return false;
         }
         $min_score = $clip_similar_cutoff;
@@ -58,7 +58,7 @@ function HookClipAllAddspecialsearch($search, $select, $sql_join, $sql_filter)
     } elseif (substr($search, 0, 14) == '!clipduplicate') {
         $function = "search";
         $resource = substr($search, 14);
-        if (!is_numeric($resource)) {
+        if (!is_positive_int_loose($resource)) {
             return false;
         }
         $min_score = $clip_duplicate_cutoff;
@@ -72,7 +72,9 @@ function HookClipAllAddspecialsearch($search, $select, $sql_join, $sql_filter)
         return null;
     }
 
-    if (isset($resource)) {
+    if (isset($ref) && !clip_vector_visible((int) $ref)) {
+        $results = [];
+    } elseif (isset($resource)) {
         $start_time = microtime(true);
         $results = clip_stored_image_matches((int) $resource, (int) $clip_results_limit_similar) ?? [];
         $clip_query_time = round((microtime(true) - $start_time) * 1000);

@@ -44,11 +44,6 @@ if(!validFileSource($original_file_url, $provider))
 
 if($original_file_url !== "")
     {
-    $record_licenses = in_array('licensemanager', $plugins, true);
-    $import = $provider->prepareImport(getval('id', ''), $original_file_url, $record_licenses);
-    if ($import === null) {
-        ajax_send_response(400, ajax_response_fail(ajax_build_message($lang['error_generic'])));
-    }
     $file_info = $provider->getDownloadFileInfo($original_file_url);
     if (is_banned_extension($file_info->getExtension()))
         {
@@ -65,6 +60,16 @@ if($original_file_url !== "")
         $resource_type_extension_mapping,
         $resource_type_extension_mapping_default
     );
+
+    if (!can_create_resource_of_type((int) $resource_type_from_extension)) {
+        ajax_unauthorized();
+    }
+    $record_licenses = in_array('licensemanager', $plugins, true);
+    $import = $provider->prepareImport(getval('id', ''), $original_file_url, $record_licenses);
+    if ($import === null) {
+        ajax_send_response(400, ajax_response_fail(ajax_build_message($lang['error_generic'])));
+    }
+    resource_type_config_override($resource_type_from_extension);
 
     // Clear the user template and then copy resource from user template. This should deal with archive state permissions
     // and put the resource in active state if user has access to it

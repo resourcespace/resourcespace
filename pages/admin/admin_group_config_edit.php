@@ -47,7 +47,7 @@ $enable_disable_options = array($lang['userpreference_disable_option'], $lang['u
 
 # Rendering of user group preferences area.
 if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
-    $page_def[] = config_add_html('<p>' . $lang["group_config_inherit_except_features"] . '</p>');
+    $page_def[] = config_add_html('<p>' . $lang["group_config_inherit_overrides"] . '</p>');
 } else {
     $page_def[] = config_add_html('<p>' . $lang["action-title_usergroup_override_detail"] . '</p>');
 
@@ -191,7 +191,6 @@ if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
         $page_def[] = config_add_checkbox_select('actions_resource_types_hide', $lang['actions_resource_types_hide'], $actionrestypes, true, 300, 1, true, null);
         $page_def[] = config_add_boolean_select('actions_modal', $lang['actions_modal'], title: '', autosave: true, checkbox: true);
 
-        $page_def[] = "AFTER_ACTIONS_MARKER"; // Added so that hook add_user_preference_page_def can locate this position in array
         $page_def[] = config_add_html('</div>');
 
         // End of actions section
@@ -203,11 +202,10 @@ if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
     $page_def[] = config_add_html('</div>');
 }
 
-$feature_controls = config_core_feature_definitions(array_keys(CORE_FEATURES), $enable_disable_options, $group);
-if ($feature_controls !== []) {
-    $page_def[] = config_add_html('<h3 class="CollapsibleSectionHead collapsed">'
-        . escape($lang['core_feature_group_settings']) . '</h3><div id="UsergroupFeaturesSection" class="CollapsibleSection">');
-    array_push($page_def, ...$feature_controls);
+$switch_controls = config_switch_definitions(array_keys(SYSTEM_CONFIG_SHORTCUTS), $enable_disable_options, $group);
+if ($switch_controls !== []) {
+    $page_def[] = config_add_html('<h3>' . escape($lang['page-title_admin_system_config']) . '</h3><div id="UsergroupSystemConfigSection">');
+    array_push($page_def, ...$switch_controls);
     $page_def[] = config_add_html('</div>');
 }
 
@@ -225,7 +223,7 @@ if ('true' === getval('ajax', '') && 'true' === getval('autosave', '')) {
 
     // Search for the option name within our defined (allowed) options
     // if it is not there, error and don't allow saving it
-    $editable_controls = array_filter($page_def, static fn($control) => is_array($control) && $control[0] !== 'html');
+    $editable_controls = array_filter($page_def, static fn($control) => is_array($control) && !in_array($control[0], ['html', 'fixed_input'], true));
     if (!is_string($autosave_option_value) || !in_array($autosave_option_name, array_column($editable_controls, 1), true)) {
         $response['success'] = false;
         $response['message'] = $lang['systemconfig_option_not_allowed_error'];

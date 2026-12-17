@@ -14,9 +14,9 @@ test('user can log in', function (): void {
 test('accepting cookies on the mobile login page opens the dashboard and remembers the choice', function (): void {
     $fixtures = new IntegrationFixtures();
     try {
-        $fixtures->coreFeature('cookies_notification');
+        $fixtures->systemSwitch('cookies_notification');
         $option = 'cookies_notification_allow_using_site_on_no_feedback';
-        expect(set_core_feature_options('cookies_notification', [$option => false]))->toBeTrue();
+        expect($fixtures->systemOptions([$option => false]))->toBeTrue();
         $login = visit($this->browserUrl('/login.php'))->withTimezone('Europe/London')->withLocale('en');
         $login->page()->setViewportSize(360, 780);
         $login->assertVisible('#CookiesUseWrapper');
@@ -34,7 +34,7 @@ test('accepting cookies on the mobile login page opens the dashboard and remembe
             ->click('#loginform input[type="submit"]')
             ->assertVisible('#HomePanelContainer')->assertNotPresent('#CookiesUseWrapper');
 
-        expect(set_core_feature_options('cookies_notification', [$option => true]))->toBeTrue();
+        expect($fixtures->systemOptions([$option => true]))->toBeTrue();
         // A fresh browser context has no consent cookie and may sign in before choosing.
         $page = $this->loginAsAdmin();
         $page->page()->setViewportSize(360, 780);

@@ -237,7 +237,12 @@ function get_collection($ref, $usecache = false)
         }
         if ($k != "") {
             # If this is an external user (i.e. access key based) then fetch the 'request_feedback' value from the access keys table
-            $request_feedback = ps_value("SELECT request_feedback value FROM external_access_keys WHERE access_key = ? AND request_feedback = 1", array("s",$k), 0);
+            $request_feedback = ps_value(
+                'SELECT request_feedback AS value FROM external_access_keys
+                  WHERE access_key = ? AND collection = ? AND request_feedback = 1',
+                ['s', $k, 'i', $ref],
+                0
+            );
         }
 
         $return["request_feedback"] = $request_feedback;
@@ -491,7 +496,7 @@ function add_resource_to_collection(
         }
 
         if ($collection_data['type'] === COLLECTION_TYPE_FEATURED) {
-            clear_query_cache("featured_collections");
+            clear_featured_collection_cache();
         }
 
         // Clear theme image cache
@@ -525,6 +530,11 @@ function remove_resource_from_collection($resource, $collection, $smartadd = fal
         $delparams = ["i",$resource,"i",$collection];
         ps_query("DELETE FROM collection_resource WHERE resource = ? AND collection = ?", $delparams);
         ps_query("DELETE FROM external_access_keys WHERE resource = ? AND collection = ?", $delparams);
+
+        // collection_writeable() has already loaded this collection for normal removals.
+        if ($smartadd || get_collection($collection, true)['type'] === COLLECTION_TYPE_FEATURED) {
+            clear_featured_collection_cache();
+        }
 
         // log this
         collection_log($collection, LOG_CODE_COLLECTION_REMOVED_RESOURCE, $resource);
@@ -834,6 +844,26 @@ function collection_writeable($collection)
 }
 
 /**
+ * Remove a rejected key from the request after normal authentication. Signed-in users
+ * viewing a valid external share as internal users also follow that authentication path.
+ *
+ * @param mixed $collection Requested collection reference.
+ * @return void Clears both global and request key values on failure.
+ */
+function discard_invalid_collection_key($collection): void
+{
+    global $k;
+
+    if (
+        $k !== ''
+        && !(internal_share_access() && is_int_loose($collection) && collection_access_key_valid((int) $collection, $k))
+    ) {
+        $k = '';
+        unset($_POST['k'], $_GET['k'], $_COOKIE['k']);
+    }
+}
+
+/**
  * Returns true if the current user has read access to the given collection.
  *
  * @param  integer $collection
@@ -842,18 +872,17 @@ function collection_writeable($collection)
  */
 function collection_readable($collection, bool $persistent_access_only = false)
 {
-    global $userref, $usergroup, $ignore_collection_access, $collection_commenting;
+    global $userref, $usergroup, $ignore_collection_access;
 
-    $k = $persistent_access_only ? '' : getval('k', '');
-    if ($k != '') {
-        # Silent check on access key - not updating lastused in external_access_keys
+    $k = $persistent_access_only ? '' : (string) getval('k', '');
+    $valid_external_access_key = false;
+    if ($k != '' && is_int_loose($collection)) {
+        # Check that the access key was issued for this collection, without acting on it: the sharing user is not
+        # emulated and lastused in external_access_keys is not updated
         #  *** This check should not replace access checking on load of the page ***
-        if (!isset($GLOBALS['collection_readable_key_check_cache'][$collection . $k])) {
-            $GLOBALS['collection_readable_key_check_cache'][$collection . $k] = check_access_key_collection($collection, $k, false);
-        }
-        $valid_external_access_key = $GLOBALS['collection_readable_key_check_cache'][$collection . $k];
-    } else {
-        $valid_external_access_key = false;
+        $cache_key = $collection . ':' . $k;
+        $valid_external_access_key = $GLOBALS['collection_readable_key_check_cache'][$cache_key]
+            ??= collection_access_key_valid((int) $collection, $k);
     }
 
     # Fetch collection details.
@@ -869,12 +898,9 @@ function collection_readable($collection, bool $persistent_access_only = false)
     $attached = ps_array("SELECT user value FROM user_collection WHERE collection = ?", ["i",$collection]);
     $attached_groups = ps_array("SELECT usergroup value FROM usergroup_collection WHERE collection = ?", ["i",$collection]);
 
-    # Access if collection_commenting is enabled and request feedback checked
-    # Access if it's a public collection (or featured collection to which user has access to)
-    # Access if k is not empty or option to ignore collection access is enabled and k is empty
+    // Feedback requests do not grant access independently of attachments or a valid share.
     if (
-        (!$persistent_access_only && $collection_commenting && $collectiondata['request_feedback'] == 1)
-        || $collectiondata['type'] == COLLECTION_TYPE_PUBLIC
+        $collectiondata['type'] == COLLECTION_TYPE_PUBLIC
         || ($collectiondata['type'] == COLLECTION_TYPE_FEATURED && featured_collection_check_access_control($collection))
         || $valid_external_access_key
         || (!$persistent_access_only && $k == "" && $ignore_collection_access)
@@ -905,6 +931,26 @@ function collection_readable($collection, bool $persistent_access_only = false)
     }
 
     return false;
+}
+
+/**
+ * Check the collection bar selection, including a saved selection after permissions change.
+ * External keys never grant persistent access, and anonymous selections remain session-scoped.
+ *
+ * @param mixed $collection Requested or previously saved collection reference.
+ * @return bool Whether this user can select it.
+ */
+function collection_selectable($collection): bool
+{
+    if (!is_int_loose($collection)) {
+        return false;
+    }
+    if (is_anonymous_user() && $GLOBALS['anonymous_user_session_collection']) {
+        return search_special_collection_listed((int) $collection);
+    }
+    return collection_readable($collection, true)
+        || (checkperm('a') && get_collection($collection, true) !== false)
+        || search_special_collection_researched((int) $collection);
 }
 
 /**
@@ -1047,7 +1093,7 @@ function delete_collection($collection)
     collection_log($ref, LOG_CODE_COLLECTION_DELETED_COLLECTION, 0, $collection["name"] . " (" . $lang["owner"] . ":" . $collection["username"] . ")");
 
     if ($type === COLLECTION_TYPE_FEATURED) {
-        clear_query_cache("featured_collections");
+        clear_featured_collection_cache();
     }
     foreach ($affected_users as $user) {
         clear_query_cache('collection_access' . $user);
@@ -1074,6 +1120,24 @@ function refresh_collection_frame($collection = "")
         CollectionDivLoad(\"" . $baseurl . "/pages/collections.php" . ((getval("k", "") != "") ? "?collection=" . urlencode(getval("collection", $collection)) . "&k=" . urlencode(getval("k", "")) . "&" : "?") . "nc=" . time() . "\");
         </script>";
     }
+}
+
+/**
+ * The user groups whose public collections the current user sees when $public_collections_confine_group is set:
+ * the user's own group, its children, its parent and its siblings (the other groups with the same parent).
+ *
+ * @return array User group references. The parent comes as stored, so it can be 0 or null for a top level group
+ */
+function public_collections_confined_groups(): array
+{
+    global $usergroup;
+
+    $groups = array($usergroup); # Start with user's own group
+    $usergroupparams = ["i",$usergroup];
+    $groups = array_merge($groups, ps_array("SELECT ref value FROM usergroup WHERE parent=?", $usergroupparams, 'usergroup')); # Children
+    $groups = array_merge($groups, ps_array("SELECT parent value FROM usergroup WHERE ref=?", $usergroupparams, 'usergroup')); # Parent
+    $groups = array_merge($groups, ps_array("SELECT ref value FROM usergroup WHERE parent<>0 AND parent=(SELECT parent FROM usergroup WHERE ref=?)", $usergroupparams, 'usergroup')); # Siblings (same parent)
+    return $groups;
 }
 
 /**
@@ -1224,12 +1288,7 @@ function search_public_collections($search = "", $order_by = "name", $sort = "AS
 
     # Restrict to parent, child and sibling groups?
     if ($public_collections_confine_group && !$override_group_restrict) {
-        # Form a list of all applicable groups
-        $groups = array($usergroup); # Start with user's own group
-        $usergroupparams = ["i",$usergroup];
-        $groups = array_merge($groups, ps_array("SELECT ref value FROM usergroup WHERE parent=?", $usergroupparams, 'usergroup')); # Children
-        $groups = array_merge($groups, ps_array("SELECT parent value FROM usergroup WHERE ref=?", $usergroupparams, 'usergroup')); # Parent
-        $groups = array_merge($groups, ps_array("SELECT ref value FROM usergroup WHERE parent<>0 AND parent=(SELECT parent FROM usergroup WHERE ref=?)", $usergroupparams, 'usergroup')); # Siblings (same parent)
+        $groups = public_collections_confined_groups();
 
         $sql .= " AND u.usergroup IN (" . ps_param_insert(count($groups)) . ")";
         $sql_params = array_merge($sql_params, ps_param_fill($groups, "i"));
@@ -1430,6 +1489,54 @@ function index_collection($ref, $index_string = '')
 }
 
 /**
+ * Check a collection's effective publication changes after applying the editor and API options.
+ *
+ * @param array $collection Existing collection.
+ * @param array $changes Proposed database changes.
+ * @return bool Whether the caller may make these changes.
+ */
+function collection_publication_allowed(array $collection, array $changes): bool
+{
+    global $enable_public_collections, $enable_themes;
+
+    $old_type = (int) $collection['type'];
+    $type = (int) ($changes['type'] ?? $old_type);
+    $parent = (int) (array_key_exists('parent', $changes) ? $changes['parent'] : $collection['parent']);
+    $moving = $parent !== (int) $collection['parent'];
+    if ($old_type === COLLECTION_TYPE_FEATURED && !featured_collection_check_access_control((int) $collection['ref'])) {
+        return false;
+    }
+    if ($type === $old_type && !$moving) {
+        return true;
+    }
+    if (
+        !in_array($old_type, [COLLECTION_TYPE_STANDARD, COLLECTION_TYPE_PUBLIC, COLLECTION_TYPE_FEATURED], true)
+        || ($type !== COLLECTION_TYPE_STANDARD && $collection['cant_delete'])
+        || ($type === COLLECTION_TYPE_PUBLIC && !$enable_public_collections && !checkperm('h'))
+        || ($type !== COLLECTION_TYPE_FEATURED && $parent !== 0)
+    ) {
+        return false;
+    }
+    if ($type !== COLLECTION_TYPE_FEATURED && $old_type !== COLLECTION_TYPE_FEATURED) {
+        return true;
+    }
+    if (!checkperm('h') || !$enable_themes) {
+        return false;
+    }
+    if ($type !== COLLECTION_TYPE_FEATURED) {
+        return !is_featured_collection_category_by_children($collection['ref']);
+    }
+    if ($parent === 0) {
+        return true;
+    }
+    $branch = get_featured_collection_category_branch_by_leaf($parent, []);
+    return $branch !== []
+        && is_featured_collection_category(end($branch))
+        && !in_array($collection['ref'], array_column($branch, 'ref'))
+        && featured_collection_check_access_control($parent);
+}
+
+/**
  * Process the save action when saving a collection
  *
  * @param  integer $ref
@@ -1464,7 +1571,32 @@ function save_collection($ref, $coldata = array())
         }
     }
 
+    if (!$GLOBALS['propose_changes'] || $GLOBALS['propose_changes_always_allow']) {
+        unset($coldata['propose_changes']);
+    }
     $oldcoldata = get_collection($ref);
+    if (
+        !$oldcoldata
+        || (isset($coldata['home_page_image']) && (
+            !checkperm('h')
+            || !is_positive_or_zero_int_loose($coldata['home_page_image'])
+            || ($coldata['home_page_image'] > 0 && (
+                !get_collection_resources($ref, [$coldata['home_page_image']], true)
+                || get_resource_access($coldata['home_page_image']) >= RESOURCE_ACCESS_CONFIDENTIAL
+            ))
+        ))
+        || (array_key_exists('public', $coldata) && !in_array($coldata['public'], [0, 1, '0', '1', true, false], true))
+        || (isset($coldata['parent']) && !is_positive_or_zero_int_loose($coldata['parent']))
+    ) {
+        return false;
+    }
+    if (array_key_exists('type', $coldata)) {
+        $editable_types = [COLLECTION_TYPE_STANDARD, COLLECTION_TYPE_PUBLIC, COLLECTION_TYPE_FEATURED];
+        if (!is_int_loose($coldata['type']) || !in_array((int) $coldata['type'], $editable_types, true)) {
+            return false;
+        }
+        $coldata['type'] = (int) $coldata['type'];
+    }
     if (isset($coldata['name'])) {
         $coldata["name"] = collection_name_valid($coldata["name"], $oldcoldata['cant_delete']);
     }
@@ -1485,7 +1617,7 @@ function save_collection($ref, $coldata = array())
         }
 
         // Set type to public unless explicitly passed
-        if ($colopt == "public" && $colset == 1 && !isset($coldata["type"])) {
+        if ($colopt === 'public' && $colset == 1 && !$oldcoldata['public'] && !isset($coldata['type'])) {
             $sqlset["type"] = COLLECTION_TYPE_PUBLIC;
         }
 
@@ -1535,6 +1667,10 @@ function save_collection($ref, $coldata = array())
         $sqlset["parent"] = null;
         $sqlset["thumbnail_selection_method"] = null;
         $sqlset["bg_img_resource_ref"] = null;
+    }
+
+    if (!collection_publication_allowed($oldcoldata, $sqlset)) {
+        return false;
     }
 
     /*
@@ -1589,7 +1725,8 @@ function save_collection($ref, $coldata = array())
     // Update collection record
     if (count($sqlset) > 0) {
         $sqlupdate = "";
-        $clear_fc_query_cache = false;
+        $clear_fc_query_cache = $oldcoldata['type'] === COLLECTION_TYPE_FEATURED
+            && array_intersect(['name', 'order_by', 'savedsearch'], array_keys($sqlset)) !== [];
         $collection_columns = [
             'name',
             'user',
@@ -1610,6 +1747,7 @@ function save_collection($ref, $coldata = array())
             'bg_img_resource_ref',
             'tile_double',
             'tile_text_only',
+            'propose_changes',
             'order_by',
         ];
         $params = [];
@@ -1656,7 +1794,7 @@ function save_collection($ref, $coldata = array())
             ps_query($sql, array_merge($params, ['i', $ref]));
 
             if ($clear_fc_query_cache) {
-                clear_query_cache("featured_collections");
+                clear_featured_collection_cache();
             }
 
             // Log the changes
@@ -2272,6 +2410,22 @@ function email_collection($colrefs, $collectionname, $fromusername, $userlist, $
         send_user_notification($internal_user_ids, $notifymessage);
     }
 
+    if (
+        $GLOBALS['propose_changes']
+        && !$GLOBALS['propose_changes_always_allow']
+        && ($GLOBALS['pagename'] ?? '') === 'collection_email'
+        && isset($_POST['allow_proposals'])
+    ) {
+        $refs = array_filter(explode(',', $colrefs), 'is_int_loose');
+        $writable = array_filter($refs, 'collection_writeable');
+        if ($writable !== []) {
+            ps_query(
+                'UPDATE collection SET propose_changes = 1 WHERE ref IN (' . ps_param_insert(count($writable)) . ')',
+                ps_param_fill($writable, 'i')
+            );
+            clear_query_cache('collection');
+        }
+    }
     hook("additional_email_collection", "", array($colrefs,$collectionname,$fromusername,$userlist,$message,$feedback,$access,$expires,$useremail,$from_name,$cc,$themeshare,$themename,$themeurlsuffix,$template,$templatevars));
 
     # Identify user accounts which have been skipped
@@ -2776,6 +2930,9 @@ function add_saved_search_items(
         $position += count($batch);
     }
 
+    if ($accepted !== [] && ($collection_data['type'] ?? null) === COLLECTION_TYPE_FEATURED) {
+        clear_featured_collection_cache();
+    }
     // Clear theme image cache
     clear_query_cache('themeimage');
     clear_query_cache('col_total_ref_count_w_perm');
@@ -3439,6 +3596,47 @@ function get_collection_resource_comment($resource, $collection)
 }
 
 /**
+ * Check whether the current user can comment on this collection.
+ * A feedback invitation permits comments without general write access.
+ *
+ * @param int $collection Collection reference.
+ * @param int|null $resource Optional resource whose visibility must also be checked.
+ * @return bool Whether the current user may contribute feedback.
+ */
+function collection_comment_allowed(int $collection, ?int $resource = null): bool
+{
+    global $collection_commenting, $k;
+
+    if (
+        !$collection_commenting
+        || $collection <= 0
+        || !collection_readable($collection)
+        || ($resource !== null && ($resource <= 0 || get_resource_access($resource) >= RESOURCE_ACCESS_CONFIDENTIAL))
+    ) {
+        return false;
+    }
+    $data = get_collection($collection, true);
+    if (($k ?? '') !== '') {
+        return $data['request_feedback'] && collection_access_key_valid($collection, $k);
+    }
+    return $data['request_feedback'] || collection_writeable($collection);
+}
+
+/**
+ * Check whether the collection comment form may change its featured thumbnail.
+ *
+ * @param int $collection Collection reference.
+ * @return bool Whether the caller manages this featured branch outside a share.
+ */
+function collection_comment_thumbnail_allowed(int $collection): bool
+{
+    return ($GLOBALS['k'] ?? '') === ''
+        && checkperm('h')
+        && (get_collection($collection, true)['type'] ?? null) == COLLECTION_TYPE_FEATURED
+        && featured_collection_check_access_control($collection);
+}
+
+/**
  * Save a comment and/or rating for the instance of a resource in a collection.
  *
  * @param  integer $resource
@@ -3449,39 +3647,36 @@ function get_collection_resource_comment($resource, $collection)
  */
 function save_collection_resource_comment($resource, $collection, $comment, $rating)
 {
-    # get data before update so that changes can be logged.
-    $data = ps_query(
-        "select comment,rating from collection_resource where resource= ? and collection= ?",
-        [
-        'i', $resource,
-        'i', $collection
-        ]
-    );
-    $params = [];
-    if ($rating  != "") {
-        $sql = '?';
-        $params = ['i', $rating];
-    } else {
-        $sql = 'null';
+    if (
+        !is_positive_int_loose($resource)
+        || !is_positive_int_loose($collection)
+        || !collection_comment_allowed((int) $collection, (int) $resource)
+        || ($rating !== '' && (!is_positive_int_loose($rating) || $rating > 5))
+    ) {
+        return false;
+    }
+    $data = get_collection_resource_comment($resource, $collection);
+    if (!$data) {
+        return false;
+    }
+
+    $params = ['i', $rating === '' ? null : $rating, 's', $comment];
+    $thumbnail_sql = '';
+    if (collection_comment_thumbnail_allowed((int) $collection)) {
+        $thumbnail_sql = ', use_as_theme_thumbnail = ?';
+        $params = array_merge($params, ['i', (int) (getval('use_as_theme_thumbnail', '') === 'yes')]);
+        clear_query_cache('themeimage');
     }
     ps_query(
-        "update collection_resource set rating= {$sql},comment= ?,use_as_theme_thumbnail= ? where resource= ? and collection= ?",
-        array_merge(
-            $params,
-            [
-            's', $comment,
-            'i', (getval("use_as_theme_thumbnail", "") == "" ? 0 : 1),
-            'i', $resource,
-            'i', $collection
-            ]
-        )
+        "UPDATE collection_resource SET rating = ?, comment = ?{$thumbnail_sql} WHERE resource = ? AND collection = ?",
+        array_merge($params, ['i', $resource, 'i', $collection])
     );
 
     # log changes
-    if ($comment != $data[0]['comment']) {
+    if ($comment != $data['comment']) {
         collection_log($collection, LOG_CODE_COLLECTION_ADDED_RESOURCE_COMMENT, $resource);
     }
-    if ($rating != $data[0]['rating']) {
+    if ($rating != $data['rating']) {
         collection_log($collection, LOG_CODE_COLLECTION_ADDED_RESOURCE_RATING, $resource);
     }
     return true;
@@ -3570,6 +3765,10 @@ function send_collection_feedback($collection, $comment)
             $ref = $result[$n]["ref"];
             if (getval("select_" . $ref, "") != "") {
                 global $filename_field;
+                if (!resource_metadata_field_visible((int) $filename_field, get_resource_access($ref))) {
+                    $body .= "\n" . $ref;
+                    continue;
+                }
                 $filename = get_data_by_field($ref, $filename_field);
                 $body .= "\n" . $ref . " : " . $filename;
 
@@ -3842,6 +4041,9 @@ function collection_log_query(PreparedStatementQuery $restriction): PreparedStat
     global $view_title_field;
 
     $extra_fields = hook("collection_log_extra_fields");
+    if (($GLOBALS['pagename'] ?? '') === 'collection_log' && $GLOBALS['rse_version']) {
+        $extra_fields = collection_version_fields() . $extra_fields;
+    }
     if (!$extra_fields) {
         $extra_fields = "";
     }
@@ -3987,6 +4189,9 @@ function remove_all_resources_from_collection($ref)
 
     ps_query("DELETE FROM collection_resource WHERE collection = ?", array("i",$ref));
     ps_query("DELETE FROM external_access_keys WHERE collection = ? AND upload!=1", array("i",$ref));
+    if ($collection_type === COLLECTION_TYPE_FEATURED) {
+        clear_featured_collection_cache();
+    }
 }
 
 /**
@@ -4011,8 +4216,53 @@ function remove_all_resources_from_collection($ref)
 function get_home_page_promoted_collections()
 {
     global $COLLECTION_PUBLIC_TYPES;
-    $public_types = join(", ", $COLLECTION_PUBLIC_TYPES); // Note this is a constant and not user input - does not need to be a a parameter in the next line.
-    return ps_query("select collection.ref, collection.`type`,collection.name,collection.home_page_publish,collection.home_page_text,collection.home_page_image,resource.thumb_height,resource.thumb_width, resource.resource_type, resource.file_extension from collection left outer join resource on collection.home_page_image=resource.ref where collection.`type` IN ({$public_types}) and collection.home_page_publish=1 order by collection.ref desc");
+    $public_types = ps_param_insert(count($COLLECTION_PUBLIC_TYPES));
+    return ps_query(
+        "SELECT c.ref, c.type, c.name, c.home_page_publish, c.home_page_text,
+                r.ref AS home_page_image, r.thumb_height, r.thumb_width, r.resource_type, r.file_extension
+           FROM collection c
+      LEFT JOIN collection_resource cr ON cr.collection = c.ref AND cr.resource = c.home_page_image
+      LEFT JOIN resource r ON r.ref = cr.resource
+          WHERE c.type IN ({$public_types}) AND c.home_page_publish = 1
+       ORDER BY c.ref DESC",
+        ps_param_fill($COLLECTION_PUBLIC_TYPES, 'i')
+    );
+}
+
+/**
+ * Resolve the preview of a promoted collection member for the current home page viewer.
+ *
+ * @param array $collection Row returned by get_home_page_promoted_collections().
+ * @return array|null Preview URL, title and placeholder data, or null if unavailable.
+ */
+function promoted_collection_preview(array $collection): ?array
+{
+    global $view_title_field;
+
+    $ref = (int) $collection['home_page_image'];
+    if ($ref <= 0) {
+        return null;
+    }
+    $access = get_resource_access($ref);
+    if (
+        $access >= RESOURCE_ACCESS_CONFIDENTIAL
+        || !resource_download_allowed($ref, 'pre', $collection['resource_type'])
+    ) {
+        return null;
+    }
+    $watermarked = resource_watermark_required($ref, 'home');
+    if (!is_file(get_resource_path($ref, true, 'pre', false, 'jpg', true, 1, $watermarked))) {
+        return null;
+    }
+
+    $resource = get_resource_data($ref);
+    return [
+        'url' => get_resource_path($ref, false, 'pre', false, 'jpg', true, 1, $watermarked),
+        'title' => resource_metadata_field_visible((int) $view_title_field, $access)
+            ? ($resource['field' . $view_title_field] ?? '')
+            : '',
+        'resource' => $resource,
+    ];
 }
 
 /**
@@ -4062,7 +4312,20 @@ function edit_collection_external_access($key, $access = -1, $expires = "", $gro
 {
     global $usergroup, $scramble_key, $lang;
 
-    if ($key == "") {
+    // Reuse the manager's owner, administrator and non-expiring share permission rules.
+    $shares = $key === '' ? [] : get_external_shares([
+        'access_key' => $key,
+        'share_collection' => $shareopts['collection'] ?? null,
+        'share_type' => !empty($shareopts['upload']) ? 1 : -1,
+    ]);
+    if (
+        !$shares
+        || !is_positive_int_loose($shares[0]['collection'])
+        || (
+            $GLOBALS['share_password_required']
+            && (trim($sharepwd) === '' || ($sharepwd === '(unchanged)' && empty($shares[0]['password_hash'])))
+        )
+    ) {
         return false;
     }
 
@@ -4140,7 +4403,8 @@ function edit_collection_external_access($key, $access = -1, $expires = "", $gro
 }
 
 /**
- * Hide or show a collection from the My Collections area.
+ * Hide or show a selectable collection in My Collections. Anonymous choices
+ * last only for this browser session and never change the shared account.
  *
  * @param  integer $colref
  * @param  boolean $show    Show or hide?
@@ -4149,31 +4413,48 @@ function edit_collection_external_access($key, $access = -1, $expires = "", $gro
  */
 function show_hide_collection($colref, $show = true, $user = "")
 {
-    global $userref;
-    if ($user == "" || $user == $userref) {
-        // Working with logged on user, use global variable
-        $user = $userref;
-        global $hidden_collections;
+    global $userref, $hidden_collections, $anonymous_login;
+
+    if (!is_positive_int_loose($colref) || checkperm('b') || !collection_selectable($colref)) {
+        return false;
+    }
+
+    $colref = (int) $colref;
+    $current = $user == '' || $user == $userref;
+    if ($current) {
+        $hidden = $hidden_collections;
     } else {
-        if (!checkperm_user_edit($user)) {
+        if (is_anonymous_user() || !is_positive_int_loose($user) || !checkperm('u')) {
             return false;
         }
-        //Get hidden collections for user
-        $hidden_collections = explode(",", ps_value("SELECT hidden_collections FROM user WHERE ref=?", array("i",$user), ""));
+        $target = get_user($user);
+        if (!$target || $target['username'] === $anonymous_login || !checkperm_user_edit($target)) {
+            return false;
+        }
+        $hidden = parse_csv_to_list_of_type((string) $target['hidden_collections'], 'is_positive_int_loose');
     }
 
     if ($show) {
-        debug("Unhiding collection " . $colref . " from user " . $user);
-        if (($key = array_search($colref, $hidden_collections)) !== false) {
-            unset($hidden_collections[$key]);
-        }
-    } else {
-        debug("Hiding collection " . $colref . " from user " . $user);
-        if (array_search($colref, $hidden_collections) === false) {
-            $hidden_collections[] = $colref;
-        }
+        $hidden = array_diff($hidden, [$colref]);
+    } elseif (!in_array($colref, $hidden)) {
+        $hidden[] = $colref;
     }
-    ps_query("UPDATE user SET hidden_collections = ? WHERE ref= ?", ['s', implode(',', $hidden_collections), 'i', $user]);
+
+    $value = implode(',', $hidden);
+    if (is_anonymous_user()) {
+        // Keep the encoded session cookie below the browser's per-cookie size limit.
+        if (strlen(urlencode($value)) > 3800) {
+            return false;
+        }
+        rs_setcookie('rs_hidden_collections', $value);
+    } else {
+        $target_ref = $current ? $userref : (int) $user;
+        ps_query('UPDATE user SET hidden_collections = ? WHERE ref = ?', ['s', $value, 'i', $target_ref]);
+        unset($GLOBALS['udata_cache'][$target_ref]);
+    }
+    if ($current) {
+        $hidden_collections = $hidden;
+    }
     return true;
 }
 
@@ -4796,6 +5077,15 @@ function compile_collection_actions(array $collection_data, $top_actions, $resou
     }
 
     // Add extra collection actions and manipulate existing actions through plugins
+    if (!$top_actions && $GLOBALS['rse_search_notifications']) {
+        $options = add_watch_search_action($options) ?: $options;
+    }
+    if ($GLOBALS['rse_workflow']) {
+        $options = add_workflow_collection_actions($top_actions, $options, $collection_data, $urlparams) ?: $options;
+    }
+    if ($GLOBALS['transform']) {
+        $options = add_transform_action($top_actions, $options, $collection_data, $urlparams) ?? $options;
+    }
     $modified_options = hook('render_actions_add_collection_option', '', array($top_actions,$options,$collection_data, $urlparams));
     if (is_array($modified_options) && !empty($modified_options)) {
         $options = $modified_options;
@@ -5593,6 +5883,19 @@ function delete_old_collections($userref = 0, $days = 30)
 }
 
 /**
+ * Discard cached collection data and notify the initiating AJAX page of a changed hierarchy.
+ *
+ * @return void
+ */
+function clear_featured_collection_cache(): void
+{
+    clear_query_cache('featured_collections');
+    if (!headers_sent()) {
+        header('X-ResourceSpace-Featured-Collections-Changed: 1');
+    }
+}
+
+/**
 * Get all featured collections
 *
 * @return array
@@ -5983,29 +6286,23 @@ function get_featured_collection_row_aware_batch_limit(
 }
 
 /**
-* Build appropriate SQL (for WHERE clause) to filter out featured collections for the user. The function will use either an
-* IN or NOT IN depending which list is smaller to increase performance of the search
-*
-* @param string $prefix SQL WHERE clause element. Mostly should be either WHERE, AND -or- OR depending on the SQL statement
-*                       this is part of.
-* @param string $column SQL column on which to apply the filter for
-
-* @param bool $returnstring (temporary) Will return the legacy string version until do_search() and others are migrated to use prepared statements. This can be removed once all functions use prepared statements
-*
-* @return array|string Returns "" if user should see all featured collections or a SQL filter (e.g AND ref IN("32", "34") ) with the placholders as the first element and the collection IDs as params for the second - for use in e.g. ps_query(), ps_value()
-*/
+ * Build the SQL restriction for featured collections the current user may access.
+ *
+ * @param string $prefix       SQL keyword preceding the restriction, e.g. AND or WHERE.
+ * @param string $column       Collection reference column supplied by the caller.
+ * @param bool   $returnstring Use validated integer references in the SQL to avoid consuming statement
+ *                             parameters. A malformed list denies access.
+ *
+ * @return array|string Empty string for unrestricted access, otherwise SQL and parameters or just the SQL
+ *                      when $returnstring is true.
+ */
 function featured_collections_permissions_filter_sql(string $prefix, string $column, bool $returnstring = false)
 {
     global $CACHE_FC_PERMS_FILTER_SQL;
-    $CACHE_FC_PERMS_FILTER_SQL = (!is_null($CACHE_FC_PERMS_FILTER_SQL) && is_array($CACHE_FC_PERMS_FILTER_SQL) ? $CACHE_FC_PERMS_FILTER_SQL : array());
-    $cache_id = md5("{$prefix}-{$column}");
-    if (
-        (isset($CACHE_FC_PERMS_FILTER_SQL[$cache_id])
-            && is_string($CACHE_FC_PERMS_FILTER_SQL[$cache_id])
-            && $returnstring)
-        || (isset($CACHE_FC_PERMS_FILTER_SQL[$cache_id])
-            && is_array($CACHE_FC_PERMS_FILTER_SQL[$cache_id]))
-    ) {
+    // Resolve access first so a permission change also invalidates the cached SQL.
+    $computed_fcs = compute_featured_collections_access_control();
+    $cache_id = serialize([$prefix, $column, $returnstring]);
+    if (isset($CACHE_FC_PERMS_FILTER_SQL[$cache_id])) {
         return $CACHE_FC_PERMS_FILTER_SQL[$cache_id];
     }
 
@@ -6015,24 +6312,21 @@ function featured_collections_permissions_filter_sql(string $prefix, string $col
     $prefix = " " . trim($prefix);
     $column = trim($column);
 
-    $computed_fcs = compute_featured_collections_access_control();
-
     if ($computed_fcs === true) {
         $return = ""; # No access control needed! User should see all featured collections
-    } elseif (is_array($computed_fcs)) {
+    } elseif (
+        is_array($computed_fcs)
+        && $computed_fcs !== []
+        && (!$returnstring || is_array_of_pos_or_zero_ints($computed_fcs))
+    ) {
         if ($returnstring) {
-            $fcs_list = "'" . join("', '", $computed_fcs) . "'";
+            $fcs_list = "'" . implode("', '", array_map('intval', $computed_fcs)) . "'";
             $return = "{$prefix} {$column} IN ({$fcs_list})";
         } else {
             $return = array("{$prefix} {$column} IN (" . ps_param_insert(count($computed_fcs)) . ")",ps_param_fill($computed_fcs, "i"));
         }
     } else {
-        // User is not allowed to see any of the available FCs if($returnstring)
-        if ($returnstring) {
-            $return = "{$prefix} 1 = 0";
-        } else {
-            $return = [$prefix . " 1 = 0",[]];
-        }
+        $return = $returnstring ? "{$prefix} 1 = 0" : ["{$prefix} 1 = 0", []];
     }
 
     $CACHE_FC_PERMS_FILTER_SQL[$cache_id] = $return;
@@ -6151,12 +6445,11 @@ function order_featured_collections(array $a, array $b)
 {
     global $descthemesorder;
 
-    // Sort using the order_by property
-    if ($a['order_by'] != $b['order_by'] && !($a['order_by'] == 0 || $b['order_by'] == 0)) {
-        if ($descthemesorder) {
-            return $a['order_by'] > $b['order_by'] ? -1 : 1;
-        }
-        return $a['order_by'] < $b['order_by'] ? -1 : 1;
+    // Unpositioned siblings share position zero. Falling back to names only for mixed
+    // pairs makes the comparison non-transitive and dependent on the query order.
+    $position = (int) $a['order_by'] <=> (int) $b['order_by'];
+    if ($position !== 0) {
+        return $descthemesorder ? -$position : $position;
     }
 
     // Order by showing categories first
@@ -6164,11 +6457,8 @@ function order_featured_collections(array $a, array $b)
         return $a['has_resources'] < $b['has_resources'] ? -1 : 1;
     }
 
-    // Order by collection name
-    if ($descthemesorder) {
-        return strnatcasecmp($b['name'], $a['name']);
-    }
-    return strnatcasecmp($a['name'], $b['name']);
+    $name = strnatcasecmp($a['name'], $b['name']);
+    return ($descthemesorder ? -$name : $name) ?: (($a['ref'] ?? 0) <=> ($b['ref'] ?? 0));
 }
 
 /**
@@ -6649,19 +6939,48 @@ function allow_upload_to_collection(array $c)
 }
 
 /**
-* Compute the featured collections allowed based on current access control
-*
-* @return boolean|array Returns FALSE if user should not see any featured collections (usually means misconfiguration) -or-
-*                       TRUE if user has access to all featured collections. If some access control is in place, then the
-*                       return will be an array with all the allowed featured collections
-*/
+ * Resolve featured collection access for the current permissions. A worker may switch users between searches.
+ *
+ * @return bool|int[] True for all collections, false for none, or the allowed references.
+ */
 function compute_featured_collections_access_control()
 {
-    global $CACHE_FC_ACCESS_CONTROL, $userpermissions;
-    if (!is_null($CACHE_FC_ACCESS_CONTROL)) {
-        return $CACHE_FC_ACCESS_CONTROL;
+    global $CACHE_FC_ACCESS_CONTROL, $CACHE_FC_PERMS_FILTER_SQL, $userpermissions;
+    if (
+        isset($CACHE_FC_ACCESS_CONTROL['permissions'])
+        && $CACHE_FC_ACCESS_CONTROL['permissions'] === $userpermissions
+    ) {
+        return $CACHE_FC_ACCESS_CONTROL['allowed'];
     }
 
+    // Only explicit exceptions to j* or specific grants without j* need the collection hierarchy.
+    $all = checkperm('j*');
+    $prefix = $all ? '-j' : 'j';
+    $refs = [];
+    foreach ($userpermissions ?? [] as $permission) {
+        if (str_starts_with($permission, $prefix)) {
+            $ref = substr($permission, strlen($prefix));
+            if (is_int_loose($ref)) {
+                $refs[] = (int) $ref;
+            }
+        }
+    }
+
+    $allowed = $refs === [] ? $all : resolve_featured_collection_access($refs, $all);
+    $CACHE_FC_ACCESS_CONTROL = ['permissions' => $userpermissions, 'allowed' => $allowed];
+    $CACHE_FC_PERMS_FILTER_SQL = [];
+    return $allowed;
+}
+
+/**
+ * Expand explicit featured collection permissions through the hierarchy.
+ *
+ * @param int[] $refs Collection references specified by the permissions.
+ * @param bool $all Whether the references are exclusions from a wildcard grant.
+ * @return int[] Allowed featured collection references in hierarchy order.
+ */
+function resolve_featured_collection_access(array $refs, bool $all): array
+{
     $mysql_version = ps_query('SELECT LEFT(VERSION(), 3) AS ver');
     if (version_compare($mysql_version[0]['ver'], '8.0', '>=')) {
         $all_fcs = ps_query("
@@ -6683,70 +7002,35 @@ function compute_featured_collections_access_control()
     }
 
     $all_fcs_rp = reshape_array_by_value_keys($all_fcs, 'ref', 'parent');
-    // Set up arrays to store permitted/blocked featured collections
-    $includerefs = array();
-    $excluderefs = array();
-    if (checkperm("j*")) {
-        // Check for -jX permissions.
-        foreach ($userpermissions as $userpermission) {
-            if (substr($userpermission, 0, 2) == "-j") {
-                $fcid = substr($userpermission, 2);
-                if (is_int_loose($fcid)) {
-                    // Collection access has been explicitly denied
-                    $excluderefs[] = $fcid;
-                    // Also deny access to child collections.
-                    $excluderefs = array_merge($excluderefs, array_keys($all_fcs_rp, $fcid));
-                }
+    $selected = array_fill_keys($refs, true);
+    if ($all) {
+        // A wildcard exclusion also removes the immediate children of the excluded collection.
+        $excluded = $selected;
+        foreach ($all_fcs_rp as $ref => $parent) {
+            if ($parent !== null && isset($excluded[$parent])) {
+                $selected[$ref] = true;
             }
         }
-        if (count($excluderefs) == 0) {
-            return true;
-        }
-    } else {
-        // No access to all, check for j{field} permissions that open up access
-        foreach ($userpermissions as $userpermission) {
-            if (substr($userpermission, 0, 1) == "j") {
-                $fcid = substr($userpermission, 1);
-                if (is_int_loose($fcid)) {
-                    $includerefs[] = $fcid;
-                    // Add children of this collection unless a -j permission has been added below it
-                    $children = array_keys($all_fcs_rp, $fcid);
-                    $queue = new SplQueue();
-                    $queue->setIteratorMode(SplQueue::IT_MODE_DELETE);
-                    foreach ($children as $child_fc) {
-                        $queue->enqueue($child_fc);
-                    }
+        return array_keys(array_diff_key($all_fcs_rp, $selected));
+    }
 
-                    while (!$queue->isEmpty()) {
-                        $checkfc = $queue->dequeue();
-                        if (!checkperm("-j" . $checkfc)) {
-                            $includerefs[] = $checkfc;
-                            // Also add children of this collection to queue to check
-                            $fcs_sub = array_keys($all_fcs_rp, $checkfc);
-                            foreach ($fcs_sub as $fc_sub) {
-                                $queue->enqueue($fc_sub);
-                            }
-                        }
-                    }
-                }
+    // Explicit grants include descendants up to an explicit denial.
+    $children = [];
+    foreach ($all_fcs_rp as $ref => $parent) {
+        if ($parent !== null) {
+            $children[$parent][] = $ref;
+        }
+    }
+    while ($refs !== []) {
+        $parent = array_pop($refs);
+        foreach ($children[$parent] ?? [] as $ref) {
+            if (!isset($selected[$ref]) && !permission_negative_j($ref)) {
+                $selected[$ref] = true;
+                $refs[] = $ref;
             }
         }
-
-        if (count($includerefs) == 0) {
-            // Misconfiguration - user can only see specific FCs but none have been selected
-            return false;
-        }
     }
-
-    $return = array();
-    foreach ($all_fcs_rp as $fc => $fcp) {
-        if ((in_array($fc, $includerefs) || checkperm("j*")) && !in_array($fc, $excluderefs)) {
-            $return[] = $fc;
-        }
-    }
-
-    $CACHE_FC_ACCESS_CONTROL = $return;
-    return $return;
+    return array_keys(array_intersect_key($all_fcs_rp, $selected));
 }
 
 /**
@@ -6987,6 +7271,22 @@ function generate_share_key($string)
 }
 
 /**
+ * Check upload share type, validity and issuer approval without changing session state.
+ *
+ * @param int $collection Collection reference.
+ * @param string $key External share key.
+ * @return bool True for a current upload share issued by an approved account.
+ */
+function collection_upload_key_current(int $collection, string $key): bool
+{
+    return validate_user(new PreparedStatementQuery(
+        'EXISTS (SELECT 1 FROM external_access_keys e WHERE e.user = u.ref AND e.access_key = ?
+            AND e.collection = ? AND e.upload = 1 AND (e.expires IS NULL OR e.expires > NOW()))',
+        ['s', $key, 'i', $collection]
+    ), false);
+}
+
+/**
  * Authenticate an upload-enabled collection share before issuing a TUS token.
  * A normal read-only collection share does not confer upload permission.
  *
@@ -7000,15 +7300,7 @@ function check_upload_share_access_key_collection(int|string $collection, string
         return false;
     }
 
-    $is_upload_share = (int) ps_value(
-        'SELECT COUNT(*) AS value FROM external_access_keys
-         WHERE collection = ? AND access_key = ? AND upload = 1
-         AND (expires IS NULL OR expires > NOW())',
-        ['i', (int) $collection, 's', $key],
-        0
-    ) > 0;
-
-    return $is_upload_share && check_access_key_collection($collection, $key);
+    return collection_upload_key_current((int) $collection, $key) && check_access_key_collection($collection, $key);
 }
 
 /**
@@ -7024,13 +7316,9 @@ function upload_share_active()
     } elseif (isset($_COOKIE["upload_share_active"]) && getval("k", "") != "") {
         $collection = $_COOKIE['upload_share_active'];
         if (is_positive_int_loose($collection)) {
-            $upload_share_active = (int) ps_value(
-                'SELECT COUNT(*) AS value FROM external_access_keys
-                 WHERE collection = ? AND access_key = ? AND upload = 1
-                 AND (expires IS NULL OR expires > NOW())',
-                ['i', (int) $collection, 's', getval('k', '')],
-                0
-            ) > 0 ? (int) $collection : false;
+            $upload_share_active = collection_upload_key_current((int) $collection, getval('k', ''))
+                ? (int) $collection
+                : false;
             return $upload_share_active;
         }
     }
@@ -7325,6 +7613,66 @@ function get_default_user_collection($setactive = false)
 }
 
 /**
+ * Bring a smart collection up to date with its saved search, as a collection search does before listing it.
+ *
+ * Does nothing unless $allow_smart_collections is on and the collection has a saved search. With
+ * $smart_collections_async and a PHP binary at $php_path the update is started in the background, so the caller may
+ * still read the previous members. A smart featured collection is then updated at most once every two hours.
+ *
+ * @param int $collection Collection ID
+ *
+ * @return void
+ */
+function refresh_smart_collection(int $collection): void
+{
+    global $allow_smart_collections, $smart_collections_async, $smartsearch_ref_cache, $php_path, $remote_config, $host;
+
+    if (!$allow_smart_collections) {
+        return;
+    }
+
+    if (isset($smartsearch_ref_cache[$collection])) {
+        $smartsearch_ref = $smartsearch_ref_cache[$collection]; // this value is pretty much constant
+    } else {
+        $smartsearch_ref = ps_query('SELECT savedsearch, `type` FROM collection WHERE ref = ?', ['i', $collection], '');
+        $smartsearch_ref_cache[$collection] = $smartsearch_ref;
+    }
+    if (!isset($smartsearch_ref[0]) || $smartsearch_ref[0]['savedsearch'] == '') {
+        return;
+    }
+    $smartsearch_collection_type = $smartsearch_ref[0]['type'];
+    $smartsearch_ref = $smartsearch_ref[0]['savedsearch'];
+
+    if (!$smart_collections_async || !isset($php_path) || !file_exists($php_path . '/php')) {
+        update_smart_collection($smartsearch_ref);
+        return;
+    }
+
+    if (isset($remote_config, $host)) {
+        putenv("RESOURCESPACE_URL=" . $host); // To keep context if remote config is used
+    }
+    $command = $php_path . '/php ' . dirname(__FILE__) . '/../pages/ajax/update_smart_collection.php '
+        . escapeshellarg($smartsearch_ref) . ' ' . '> /dev/null 2>&1 &';
+
+    if ($smartsearch_collection_type !== COLLECTION_TYPE_FEATURED) {
+        exec($command);
+        return;
+    }
+
+    # Limit rate of updating smart collections async to avoid CPU / db connections becoming overwhelmed.
+    # This can occur if smart collections are used as featured collections or dash tiles.
+    # Smart collections should not be used as featured collections - use smart featured collections instead.
+    $last_updated = ps_value("SELECT last_updated `value` FROM collection_savedsearch WHERE ref = ?;", array('i', $smartsearch_ref), '') ?? '1970-01-01';
+    if (time() - strtotime($last_updated) < 2 * 60 * 60) {
+        debug("Async skipping update of smart search ref $smartsearch_ref - last updated at $last_updated. 2 hour update interval.");
+        return;
+    }
+    debug("Async updating smart search ref $smartsearch_ref - last updated at $last_updated.");
+    exec($command);
+    ps_query('UPDATE collection_savedsearch SET last_updated = NOW() WHERE ref = ?;', array('i', $smartsearch_ref));
+}
+
+/**
  * Update a smart collection with or without the $smart_collections_async option.
  *
  * @param  int   $smartsearch_ref   Id of 'savedsearch'.
@@ -7521,6 +7869,7 @@ function reorder_all_featured_collections_with_parent(?int $parent): array
     usort($fcs_at_depth, 'order_featured_collections');
     $new_fcs_order = array_column($fcs_at_depth, 'ref');
     sql_reorder_records('collection', $new_fcs_order);
+    clear_featured_collection_cache();
 
     return $new_fcs_order;
 }

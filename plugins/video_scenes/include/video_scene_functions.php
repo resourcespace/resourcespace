@@ -329,7 +329,7 @@ function video_scene_update_description_endpoint(): void
 function video_scene_can_view(array $resource): bool
 {
     return in_array(get_resource_access($resource), [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)
-        && !resource_has_access_denied_by_RT_size((int) $resource['resource_type'], 'pre');
+        && resource_download_allowed((int) $resource['ref'], 'pre', (int) $resource['resource_type']);
 }
 
 /**

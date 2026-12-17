@@ -391,10 +391,10 @@ function mcp_management_read(string $name, array $args): array
             }
             return mcp_list_page('rows', $pages, $args);
         case 'get_workflow_transitions':
-            if (!core_feature_enabled('rse_workflow')) {
+            if (!$GLOBALS['rse_workflow']) {
                 return mcp_error_result('Workflow actions unavailable.', 'feature_unavailable');
             }
-            require_once dirname(__DIR__) . '/include/rse_workflow/rse_workflow_functions.php';
+            require_once dirname(__DIR__) . '/include/workflow_functions.php';
             $resource = mcp_visible_resource($args['ref']);
             $actions = [];
             foreach (rse_workflow_get_actions() as $action) {

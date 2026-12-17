@@ -50,7 +50,7 @@ if ('get_resource_annotations' == $action) {
 if ('create' == $action && 0 < $resource && enforcePostRequest(true)) {
     debug('[annotations][annotations.php] Request to create new annotation...');
     debug('[annotations][annotations.php] annotation object is ' . json_encode($annotation));
-    if (0 === count($annotation)) {
+    if (!is_positive_int_loose($annotation['resource'] ?? null) || (int) $annotation['resource'] !== (int) $resource) {
         debug('[annotations][annotations.php][error] No annotation object');
         $return['error'] = array(
             'status' => 400,
@@ -110,9 +110,9 @@ if ('delete' == $action && 0 < $annotation_id && 0 !== count($annotation) && enf
             return;
         }
 
-        $_POST['ref'] = $linked_comment[0]['resource_ref'];
+        $_POST['resource_ref'] = $linked_comment[0]['resource_ref'];
         $_POST['comment_to_hide'] = $linked_comment[0]['ref'];
-        comments_submit();
+        comments_submit((int) $annotation['resource']);
         $delete_linked_comment = true;
     });
 

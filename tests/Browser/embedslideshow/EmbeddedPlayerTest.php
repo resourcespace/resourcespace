@@ -11,7 +11,7 @@ it('navigates an embedded slideshow and preserves image proportions when its hos
     ResourceSpaceTestEnvironment::setUpDefaultTestUser();
     $fixtures = new IntegrationFixtures();
     try {
-        $fixtures->coreFeature('embedslideshow');
+        $fixtures->systemSwitch('embedslideshow');
         $user = $fixtures->user('embedded' . generateRandomTestID(12), 3);
         $collection = $fixtures->collection($user, 'Embedded pictures');
         foreach ([[720, 480], [480, 720]] as [$width, $height]) {

@@ -47,23 +47,41 @@ $page_def[] = config_add_boolean_select("vimeo_publish_allow_user_accounts",$lan
 
 $page_def[]     = config_add_text_input('vimeo_publish_system_token', "",false,420,false,null,false,true);
 
-$vimeo_user_data = array();
-if($vimeo_publish_system_token != "" && get_vimeo_user($vimeo_publish_client_id, $vimeo_publish_client_secret, $vimeo_publish_system_token, $vimeo_user_data))
-    {
-    $usertext = $vimeo_user_data['name'] . " (" . ucfirst($vimeo_user_data['account']) . " account - " . formatfilesize($vimeo_user_data['upload_quota_free']) . " free)";
-    // Can't use CentralSpaceLoad() here or API call will fail
-    $usertext .= "<br/><a href='" . generateURL($baseurl_short . "plugins/vimeo_publish/pages/vimeo_api.php",array("delete_token" => "true", "systemtoken" => "true")) . "' >" . $lang['vimeo_publish_delete_token'] . "</a>"; 
+$account_form = '';
+if (!$vimeo_publish_allow_user_accounts) {
+    $vimeo_user_data = [];
+    $usertext = '';
+    $account_action = $lang['vimeo_publish_set_account'];
+    if (
+        $vimeo_publish_system_token !== ''
+        && get_vimeo_user(
+            $vimeo_publish_client_id,
+            $vimeo_publish_client_secret,
+            $vimeo_publish_system_token,
+            $vimeo_user_data
+        )
+    ) {
+        $usertext = $vimeo_user_data['name'] . ' (' . ucfirst($vimeo_user_data['account']) . ' account - '
+            . formatfilesize($vimeo_user_data['upload_quota_free']) . ' free)';
+        $account_action = $lang['vimeo_publish_delete_token'];
     }
-else
-    {
-    $usertext = "<a href='" . generateURL($baseurl_short . "plugins/vimeo_publish/pages/vimeo_api.php",array("delete_token" => "true", "systemtoken" => "true")) . "' >" . $lang['vimeo_publish_set_account'] . "</a>"; 
-    }
-$userquestion = "<div class='Question'>
-        <label>" . $lang['vimeo_publish_publish_as_user'] . "</label>
-        <div id='vimeo_user_details' class='Fixed'>" . $usertext . "</div>
-        <div class='clearerleft'></div>
-    </div>";
-$page_def[] = config_add_html($userquestion);
+
+    // Keep other setup fields out of the account callback.
+    $account_url = generateURL($baseurl_short . 'plugins/vimeo_publish/pages/vimeo_api.php', ['systemtoken' => 'true']);
+    $account_form = '<form id="vimeo-account" method="post" action="' . escape($account_url) . '">'
+        . cast_echo_to_string(generateFormToken(...), ['vimeo_system_account']) . '</form>';
+    $page_def[] = config_add_html(
+        '<div class="Question">
+            <label>' . escape($lang['vimeo_publish_publish_as_user']) . '</label>
+            <div id="vimeo_user_details" class="Fixed">' . escape($usertext) . '
+                <button type="submit" form="vimeo-account" name="delete_token" value="true">'
+                    . escape($account_action) . '
+                </button>
+            </div>
+            <div class="clearerleft"></div>
+        </div>'
+    );
+}
 
 // ResourceSpace - metadata mappings
 $page_def[] = config_add_section_header($lang['vimeo_publish_rs_field_mappings']);
@@ -76,5 +94,5 @@ $page_def[] = config_add_multi_rtype_select('vimeo_publish_restypes', $lang['vim
 // Do the page generation ritual -- don't change this section.
 config_gen_setup_post($page_def, $plugin_name);
 include '../../../include/header.php';
-config_gen_setup_html($page_def, $plugin_name, null, $plugin_page_heading);
+config_gen_setup_html($page_def, $plugin_name, null, $plugin_page_heading, $account_form);
 include '../../../include/footer.php';

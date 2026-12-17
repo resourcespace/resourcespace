@@ -780,3 +780,39 @@ function system_log_target_title_allowed(string $table, int $reference): bool
     }
     return false;
 }
+
+/**
+ * Check whether an administrator can review a tracked field in the current session.
+ *
+ * @param int $field Metadata field reference.
+ * @return bool Whether field history is available for this field.
+ */
+function can_view_field_history(int $field): bool
+{
+    global $track_field_history, $track_fields, $k;
+
+    return $track_field_history && empty($k) && checkperm('a')
+        && in_array($field, $track_fields) && metadata_field_view_access($field);
+}
+
+/**
+ * Read changes for one tracked field, most recent first.
+ *
+ * @param int $resource Resource reference.
+ * @param int $field Metadata field reference.
+ * @return array|null Log entries, or null when the request is denied.
+ */
+function get_field_history(int $resource, int $field): ?array
+{
+    if (!can_view_field_history($field) || $resource <= 0 || get_resource_access($resource) >= RESOURCE_ACCESS_CONFIDENTIAL) {
+        return null;
+    }
+    return ps_query(
+        "SELECT l.date, IFNULL(u.fullname, u.username) AS user, l.diff
+           FROM resource_log l
+      LEFT JOIN user u ON u.ref = l.user
+          WHERE l.type IN ('e', 'm') AND l.resource = ? AND l.resource_type_field = ?
+       ORDER BY l.date DESC, l.ref DESC",
+        ['i', $resource, 'i', $field]
+    );
+}

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 require_once dirname(__DIR__, 2) . '/include/offline_archive_functions.php';
 
@@ -125,3 +126,47 @@ it('restores a safe legacy archive while a queued archive name is invalid', func
         $fixtures->cleanUp();
     }
 })->with(['txt', 'svg']);
+
+it('requires a tokenised archive operator form to cancel a pending restore', function (): void {
+    $fixtures = new IntegrationFixtures();
+    try {
+        $fixtures->plugin('offline_archive');
+        CheckDBStruct(dirname(__DIR__, 2) . '/dbstruct');
+        $field = $fixtures->field('Archive identifier');
+        expect(set_plugin_config('offline_archive', ['offline_archive_archivefield' => $field]))->toBeTrue();
+        $resource = $fixtures->resource(1, 2);
+        ps_query('UPDATE resource SET pending_restore = 1 WHERE ref = ?', ['i', $resource]);
+        $pending = static fn () => (int) ps_value(
+            'SELECT pending_restore AS value FROM resource WHERE ref = ?',
+            ['i', $resource],
+            0
+        );
+        $server = new LocalTestServer();
+        $fixtures->onCleanup($server->close(...));
+        $server->configure(['baseurl' => $server->url]);
+        $id = generateRandomTestID(10);
+        $operator = $fixtures->user('operator' . $id, $fixtures->group('Archive ' . $id, 's,g,f*,i'));
+        $reader = $fixtures->user('reader' . $id, $fixtures->group('Reader ' . $id, 's,g,f*'));
+        $path = '/plugins/offline_archive/pages/pending_restore.php';
+        $headers = $server->signInFixtureUser($operator);
+        $page = $server->request($path, headers: $headers);
+        $form = LocalTestServer::hiddenFields($page['body'], '//form[@id="cancel_restore_form"]');
+        $post = ['remove' => $resource];
+        $csrf = $GLOBALS['CSRF_token_identifier'];
+        expect($server->request($path . '?remove=' . $resource, headers: $headers)['status'])->toBe(405)
+            ->and($server->request($path, $post, $headers)['status'])->toBe(400)
+            ->and($server->request($path, $post + [$csrf => 'invalid'], $headers)['status'])->toBe(400);
+        $reader_headers = $server->signInFixtureUser($reader);
+        $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $reader], '');
+        $denied = $server->request(
+            $path,
+            $post + [$csrf => generateCSRFToken($session, 'cancel_restore_form')],
+            $reader_headers
+        );
+        expect($denied['status'])->toBe(403)->and($pending())->toBe(1);
+        expect($server->request($path, $post + $form, $headers)['status'])->toBe(200)
+            ->and($pending())->toBe(0);
+    } finally {
+        $fixtures->cleanUp();
+    }
+});

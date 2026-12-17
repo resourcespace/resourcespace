@@ -17,7 +17,10 @@ $s = explode(" ", $s);
 $k = getval("k","");
 $resetlockedfields = getval("resetlockedfields","") != "";
 
-if (($k=="") || (!check_access_key_collection(str_replace("!collection","",$s[0]),$k))) {include "../include/authenticate.php";}
+if ($k === '' || !check_access_key_collection(str_replace("!collection", "", $s[0]), $k)) {
+    include "../include/authenticate.php";
+    discard_invalid_collection_key(str_replace("!collection", "", $s[0]));
+}
 
 // Set a flag for logged in users if $external_share_view_as_internal is set and logged on user is accessing an external share
 $internal_share_access = internal_share_access();
@@ -173,6 +176,10 @@ if($collectionsearch)
     $search_trimmed = substr($search,11); // The collection search must always be the first part of the search string
     $search_elements = split_keywords($search_trimmed, false, false, false, false, true);
     $collection = (int)array_shift($search_elements);
+    if ($collection > 0 && !collection_readable($collection)) {
+        http_response_code(403);
+        exit(escape($lang['error-permissiondenied']));
+    }
     if(count($search_elements) > 0)
         {
         $search = "!collection" . $collection . " " . implode(", ",$search_elements);
@@ -582,24 +589,16 @@ if ($collectionsearch)
         exit;
         } 
     # Check to see if this user can edit (and therefore reorder) this resource
-    if (($userref==$collectiondata["user"]) || ($collectiondata["allow_changes"]==1) || (checkperm("h")))
-        {
-        $allow_reorder=true;
-        }
+    $allow_reorder = $k === '' && collection_writeable($collection);
     }
 
-# Include function for reordering
-if ($allow_reorder && $display!="list")
-    {
-    # Also check for the parameter and reorder as necessary.
-    $reorder=getval("reorder",false);
-    if ($reorder)
-        {
-        $neworder=json_decode(getval("order",false));
-        update_collection_order($neworder,$collection,$offset);
-        exit("SUCCESS");
-        }
+if ($allow_reorder && $display !== 'list' && getval('reorder', false) && enforcePostRequest(true)) {
+    if (isset($_POST['order'])) {
+        $neworder = json_decode(getval('order', ''));
+        update_collection_order($neworder, $collection, $offset);
+        exit('SUCCESS');
     }
+}
 
 $show_featured_hierarchy = getval('featured_navigation', '') === '1' && $enable_themes && $k === '' && !$modal
     && $collectionsearch && (int) ($collectiondata['type'] ?? 0) === COLLECTION_TYPE_FEATURED
@@ -666,7 +665,9 @@ if($use_selection_collection) {
 
 $displayed_resource_refs = is_array($result) ? array_column($result, 'ref') : [];
 if (isset($usercollection_resources)) {
-    $usercollection_resources = get_collection_resources($usercollection, $displayed_resource_refs);
+    if ($displayed_resource_refs && (checkperm('a') || search_special_collection_listed((int) $usercollection))) {
+        $usercollection_resources = get_collection_resources($usercollection, $displayed_resource_refs);
+    }
     $usercollection_resource_set = is_array($usercollection_resources)
         ? array_fill_keys(array_map('intval', $usercollection_resources), true)
         : [];
@@ -678,6 +679,8 @@ $selection_collection_resource_set = array_fill_keys(
     array_map('intval', $selection_collection_resources ?? []),
     true
 );
+
+$can_comment_on_collection = $collectionsearch && collection_comment_allowed((int) $collection);
 
 // Allow Drag & Drop from collection bar to CentralSpace only when special search is "!collection"
 if($collectionsearch && collection_writeable(substr($search, 11)))
@@ -1477,6 +1480,9 @@ if (!hook("replacesearchheader")) # Always show search header now.
                     else        {?><?php echo escape($lang["trybeinglessspecific"]); ?><?php } ?> <?php echo escape($lang["enteringfewerkeywords"]); ?></p>
                     <?php
                     }
+                if ($GLOBALS['rse_search_notifications']) {
+                    render_watch_search_hint();
+                }
                 hook("afterresulthints");
                 }
           ?>

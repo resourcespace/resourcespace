@@ -220,6 +220,9 @@ function upload_file($ref, $no_exif = false, $revert = false, $autorotate = fals
             }
 
             # Remove existing file, if present
+            if ($GLOBALS['rse_version']) {
+                preserve_resource_version($ref);
+            }
             hook("beforeremoveexistingfile", "", array( "ref" => $ref ));
 
             $old_extension = ps_value("select file_extension value from resource where ref=?", array("i",$ref), "");
@@ -271,11 +274,12 @@ function upload_file($ref, $no_exif = false, $revert = false, $autorotate = fals
                 debug("File processing failure.");
                 return false;
             }
+            retire_legacy_svg($filepath, $extension);
             if (
-                isset($old_path) && $old_path !== $filepath
+                isset($old_path) && $old_path !== $filepath && $old_extension !== $extension
                 && in_array(strtolower($old_extension), SVG_EXTENSIONS, true) && is_file($old_path)
             ) {
-                try_unlink($old_path);
+                remove_replaced_file($old_path);
             }
         }
 
@@ -494,6 +498,9 @@ function upload_file($ref, $no_exif = false, $revert = false, $autorotate = fals
     if (!$after_upload_processing) {
         # Log this activity.
         $log_ref = resource_log($ref, "u", 0);
+        if ($GLOBALS['rse_version']) {
+            log_resource_version($ref, $log_ref);
+        }
         hook("upload_image_after_log_write", "", array($ref,$log_ref));
     }
 
@@ -1209,8 +1216,7 @@ function create_previews($ref, $thumbonly = false, $extension = "jpg", $previewo
     }
     # first reset preview tweaks to 0
     ps_query("UPDATE resource SET preview_tweaks = '0|1' WHERE ref = ?", ['i', $ref]);
-    // for compatibility with transform plugin, remove any
-    // transform previews for this resource when regenerating previews
+    // Invalidate the cached crop preview when regenerating previews.
     $tpdir = get_temp_dir() . "/transform_plugin";
     if (is_dir($tpdir) && file_exists("$tpdir/pre_$ref.jpg")) {
         unlink("$tpdir/pre_$ref.jpg");
@@ -2139,6 +2145,35 @@ function check_duplicate_checksum($filepath, $replace_resource)
 }
 
 /**
+ * Describe a blocked duplicate without exposing resources outside the uploader's search.
+ * An external upload link must never inherit the sharing user's search results.
+ *
+ * @param int[] $duplicates All matching resource references.
+ * @param bool $api Use the existing plain English API response format.
+ * @return string Duplicate error containing only visible IDs, or a generic message.
+ */
+function duplicate_upload_message(array $duplicates, bool $api = false): string
+{
+    global $lang;
+
+    $visible = [];
+    if ($duplicates && !upload_share_active()) {
+        $matches = do_search('!list' . implode(':', $duplicates), stats_logging: false, return_refs_only: true);
+        if (is_array($matches)) {
+            $visible = array_intersect($duplicates, array_column($matches, 'ref'));
+        }
+    }
+    if (!$visible) {
+        return $api ? 'A matching file already exists.' : $lang['error_upload_duplicate_hidden'];
+    }
+
+    $ids = implode(',', $visible);
+    return $api
+        ? "Resources {$ids} already have a matching file."
+        : str_replace('[resources]', $ids, $lang['error_upload_duplicate_file']);
+}
+
+/**
  * Upload and generate previews for a resource.
  *
  * This function uploads a user-provided preview image for a specified resource, ensuring
@@ -2958,34 +2993,43 @@ function convertSvgLengthToPx(string $length): ?int
 }
 
 /**
-* Replace preview image with preview image from another resource/alternaive file
-*
-* @param int $ref               Resource to replace preview image for
-* @param int $previewresource   Preview source resource ref
-* @param int $previewalt        Preview source resource alternative ref
-*
-* @return boolean
-*/
+ * Generate previews from a downloadable JPEG belonging to the specified source.
+ *
+ * @param int $ref Editable destination resource.
+ * @param int $previewresource Source resource.
+ * @param int $previewalt Source alternative reference, or -1 for the main file.
+ * @return bool Whether a permitted JPEG was copied and previews generated successfully.
+ */
 function replace_preview_from_resource($ref, $previewresource, $previewalt)
 {
-    # FStemplate support - do not allow samples from the template to be replaced
-    if (resource_file_readonly($ref)) {
+    if (
+        !is_positive_int_loose($previewresource) || !is_int_loose($previewalt)
+        || ((int) $previewalt !== -1 && $previewalt <= 0)
+        || resource_file_readonly($ref) || !get_edit_access($ref)
+        || get_resource_access($previewresource) !== RESOURCE_ACCESS_FULL
+        || resource_watermark_required((int) $previewresource, 'download')
+    ) {
         return false;
     }
-    $prepath = get_resource_path($ref, true, "tmp", true);
-    foreach (array("","hpr") as $usesize) {
-        $usepath = get_resource_path($ref, true, $usesize, true, 'jpg', true, 1, false, '', $previewalt);
-        if (file_exists($usepath)) {
-            break;
-        }
+    $source = get_resource_data($previewresource);
+    if (!$source) {
+        return false;
     }
-
-    debug("Copying " . $usepath . " to  " . $prepath);
-    if (file_exists($usepath)) {
-        $result = copy($usepath, $prepath);
-        if ($result === true) {
-            create_previews($ref, false, 'jpg', true);
-            return true;
+    $original = $previewalt > 0 ? get_alternative_file($previewresource, $previewalt) : $source;
+    if (!$original) {
+        return false;
+    }
+    foreach (['' => $original['file_extension'], 'hpr' => 'jpg'] as $size => $extension) {
+        if (
+            !in_array(strtolower((string) $extension), ['jpg', 'jpeg'], true)
+            || !resource_download_allowed($previewresource, $size, $source['resource_type'], $previewalt)
+        ) {
+            continue;
+        }
+        $path = get_resource_path($previewresource, true, $size, false, $extension, alternative: (int) $previewalt);
+        if (is_file($path)) {
+            $temporary = get_resource_path($ref, true, 'tmp', true, 'jpg');
+            return copy($path, $temporary) && create_previews($ref, false, 'jpg', true);
         }
     }
     return false;

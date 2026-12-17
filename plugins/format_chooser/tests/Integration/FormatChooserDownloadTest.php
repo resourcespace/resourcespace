@@ -201,3 +201,42 @@ it('converts mixed image originals to the selected format in a collection ZIP', 
         }
     }
 });
+
+it('converts only the watermarked rendition for restricted downloads', function () use (&$fixtures): void {
+    if (!get_utility_path('im-convert')) {
+        $this->markTestSkipped('Format conversion requires ImageMagick.');
+    }
+    $fixtures->plugin('format_chooser');
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'watermark' => 'watermark.jpg', 'terms_download' => false, 'exiftool_write' => false,
+    ]);
+    $group = $fixtures->group('Watermarked ' . generateRandomTestID(10), 's,g,f*,w');
+    $user = $fixtures->user('marked' . generateRandomTestID(10), $group);
+    $headers = $server->signInFixtureUser($user);
+    $ref = $fixtures->resource(1, 0, file_extension: 'jpg');
+    expect(put_resource_data($ref, ['access' => RESOURCE_ACCESS_RESTRICTED]))->toBeTrue();
+    $image = imagecreatetruecolor(512, 512);
+    expect(imagejpeg($image, get_resource_path($ref, true, '', true, 'jpg')))->toBeTrue();
+    $previous = ps_value('SELECT allow_restricted AS value FROM preview_size WHERE id = ?', ['s', 'scr'], 0);
+    $fixtures->onCleanup(static function () use ($previous): void {
+        ps_query('UPDATE preview_size SET allow_restricted = ? WHERE id = ?', ['i', $previous, 's', 'scr']);
+        clear_query_cache('schema');
+    });
+    ps_query('UPDATE preview_size SET allow_restricted = 1 WHERE id = ?', ['s', 'scr']);
+    clear_query_cache('schema');
+    $route = "/plugins/format_chooser/pages/convert.php?ref={$ref}&size=scr&ext=jpg&width=64&height=64";
+    expect($server->request($route, headers: $headers)['status'])->toBe(403);
+
+    // A white rendition makes it easy to distinguish the result from the black original.
+    imagefill($image, 0, 0, imagecolorallocate($image, 255, 255, 255));
+    expect(imagejpeg($image, get_resource_path($ref, true, 'scr', true, 'jpg', watermarked: true)))->toBeTrue();
+    $response = $server->request($route, headers: $headers);
+    expect($response['status'])->toBe(302);
+    $location = parse_url($response['headers']['location']);
+    $file = $server->request($location['path'] . '?' . $location['query'], headers: $headers);
+    expect($file['status'])->toBe(200);
+    $converted = imagecreatefromstring($file['body']);
+    expect(imagecolorat($converted, 32, 32))->toBe(0xffffff);
+});

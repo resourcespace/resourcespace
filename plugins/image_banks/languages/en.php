@@ -7,6 +7,7 @@ $lang["image_banks_image_bank_source"] = "Image Bank source";
 $lang["image_banks_create_new_resource"] = "Create new resource";
 $lang["image_banks_shutterstock_token"]="Shutterstock token (<a href='https://www.shutterstock.com/account/developers/apps' target='_blank'>generate</a>)";
 $lang["image_banks_shutterstock_result_limit"]="Result limit (max. 1000 for free accounts)";
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock requires a valid access token.';
 $lang["image_banks_shutterstock_id"]="Shutterstock image ID";
 $lang["image_banks_label_resourcespace_instances_cfg"] = "Instances access (format: i18n name|baseURL|username|key|config)";
 $lang["image_banks_resourcespace_file_information_description"] = "ResourceSpace %SIZE_CODE size";

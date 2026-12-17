@@ -48,7 +48,6 @@ $lang["simpleldap_extension_required"]='Mae\'n rhaid i\'r modiwl PHP LDAP fod we
 $lang["simpleldap_usercomment"]='Crewyd gan y plugin SimpleLDAP.';
 $lang["simpleldap_usermatchcomment"]='Diweddarwyd i ddefnyddiwr LDAP gan SimpleLDAP.';
 $lang["origin_simpleldap"]='SimpleLDAP plugin';
-$lang["simpleldap_LDAPTLS_REQCERT_never_label"]='Peidiwch â gwirio FQDN y gweinydd yn erbyn CN y tystysgrif';
 $lang["ldapserver"]='LDAP Server/URL e.e.ldaps://hostname:port';
 $lang["page-title_simpleldap_ajax_test_auth"] = 'Prawf Dilysu LDAP';
 $lang["page-title_simpleldap_setup"] = 'Gosod Plugin LDAP Symlig';

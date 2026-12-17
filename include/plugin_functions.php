@@ -3,8 +3,6 @@
  * Functions related to the management of plugins.
  */
 
-require_once __DIR__ . '/core_feature_functions.php';
-
 /**
  * Activate a named plugin.
  *
@@ -18,11 +16,8 @@ require_once __DIR__ . '/core_feature_functions.php';
  */
 function activate_plugin($name)
 {
-    if (isset(CORE_FEATURES[$name])) {
-        return false;
-    }
     $plugin_dir = get_plugin_path($name);
-    if (file_exists($plugin_dir)) {
+    if ($plugin_dir !== false && file_exists($plugin_dir)) {
         $plugin_yaml = get_plugin_yaml($name, false);
         # If no yaml, or yaml file but no description present, attempt to read an 'about.txt' file
         if ('' == $plugin_yaml['desc']) {
@@ -68,7 +63,7 @@ function activate_plugin($name)
  */
 function deactivate_plugin($name): void
 {
-    if (isset(CORE_FEATURES[$name])) {
+    if (in_array($name, RETIRED_PLUGINS, true)) {
         return;
     }
     $inst_version = ps_value("SELECT inst_version AS value FROM plugins WHERE name = ?", array("s", $name), '');
@@ -292,10 +287,6 @@ function get_plugin_config($name)
 {
     global $mysql_charset;
 
-    if (isset(CORE_FEATURES[$name]) && (int) get_sysvar('upgrade_system_level', 0) >= 35) {
-        return get_core_feature_options($name);
-    }
-
     # Need verbatim queries here
     $cache = ($GLOBALS['plugin_setup_autosave_writing'] ?? null) === $name ? '' : 'plugins';
     $configs = ps_query("SELECT config, config_json from plugins where name = ?", array("s", $name), $cache);
@@ -334,9 +325,6 @@ function set_plugin_config($plugin_name, $config)
 {
     global $db, $mysql_charset;
     $config = config_clean($config);
-    if (isset(CORE_FEATURES[$plugin_name])) {
-        return set_core_feature_options($plugin_name, $config);
-    }
     $config_ser_bin =  base64_encode(serialize($config));
     $config_ser_json = config_json_encode($config);
 
@@ -367,9 +355,6 @@ function set_plugin_config($plugin_name, $config)
  */
 function is_plugin_activated(string $name, bool $require_files = true): bool
 {
-    if ($require_files && isset(CORE_FEATURES[$name])) {
-        return core_feature_enabled($name);
-    }
     if ($require_files && get_plugin_path($name) === false) {
         return false;
     }
@@ -389,7 +374,7 @@ function filter_available_plugins(array $records): array
 {
     return array_values(array_filter(
         $records,
-        static fn(array $plugin): bool => !isset(CORE_FEATURES[$plugin['name']]) && get_plugin_path($plugin['name']) !== false
+        static fn(array $plugin): bool => get_plugin_path($plugin['name']) !== false
     ));
 }
 
@@ -1628,15 +1613,13 @@ function get_plugin_css()
         }
 
         $name = $plugins[$n];
-        if (!isset(CORE_FEATURES[$name])) {
-            $css_directory = get_plugin_path($name) . '/css';
-            $css_url = get_plugin_path($name, true) . '/css';
-            foreach (['style.css', 'style-dark.php', 'style-' . safe_file_name($language) . '.css'] as $file) {
-                if (is_file($css_directory . '/' . $file)) {
-                    $url = generateURL($css_url . '/' . $file, ['css_reload_key' => $css_reload_key]);
-                    $plugincss .= '<link href="' . escape($url) . '" rel="stylesheet" type="text/css" '
-                        . 'media="screen,projection,print" class="plugincss" />';
-                }
+        $css_directory = get_plugin_path($name) . '/css';
+        $css_url = get_plugin_path($name, true) . '/css';
+        foreach (['style.css', 'style-dark.php', 'style-' . safe_file_name($language) . '.css'] as $file) {
+            if (is_file($css_directory . '/' . $file)) {
+                $url = generateURL($css_url . '/' . $file, ['css_reload_key' => $css_reload_key]);
+                $plugincss .= '<link href="' . escape($url) . '" rel="stylesheet" type="text/css" '
+                    . 'media="screen,projection,print" class="plugincss" />';
             }
         }
         # additional plugin css functionality
@@ -1686,20 +1669,6 @@ function plugin_activate_for_setup($plugin_name)
 function include_plugin_config($plugin_name, $config = "", $config_json = "")
 {
     global $mysql_charset;
-
-    if (isset(CORE_FEATURES[$plugin_name])) {
-        // Preferences saved by earlier installations can contain nested options.
-        $options = $config_json !== null && $config_json !== ''
-            ? json_decode($config_json, true)
-            : ($config ? unserialize(base64_decode($config), ['allowed_classes' => false]) : []);
-        foreach ($options ?? [] as $name => $value) {
-            $GLOBALS[$name] = $value;
-        }
-        if ($plugin_name === 'conditional_terms') {
-            require_once __DIR__ . '/conditional_terms/conditional_terms_functions.php';
-        }
-        return;
-    }
 
     $pluginpath = get_plugin_path($plugin_name);
 
@@ -1751,9 +1720,6 @@ function register_plugin_language($plugin)
 {
     global $plugins,$language,$pagename,$lang,$applicationname,$customsitetext;
 
-    if (isset(CORE_FEATURES[$plugin])) {
-        return; // Built-in translations are already in the core language pack.
-    }
 
     # Include language file
     $langpath = get_plugin_path($plugin) . "/languages/";
@@ -1806,7 +1772,7 @@ function get_plugin_path($plugin, $url = false)
         return false;
     }
 
-    if (isset(CORE_FEATURES[$plugin])) {
+    if (in_array($plugin, RETIRED_PLUGINS, true)) {
         return false;
     }
 
@@ -1832,7 +1798,7 @@ function get_plugin_path($plugin, $url = false)
  * applicable across all pages. Additionally, it loads any API bindings that the plugin may have.
  *
  * @param string $plugin The short name of the plugin to register.
- * @return bool Always returns true after attempting to include the relevant files.
+ * @return bool False if the plugin directory is unavailable.
  */
 function register_plugin($plugin)
 {
@@ -1843,7 +1809,10 @@ function register_plugin($plugin)
         $pagename = "collections";
     }
 
-    $pluginpath = isset(CORE_FEATURES[$plugin]) ? __DIR__ . '/' . $plugin : get_plugin_path($plugin);
+    $pluginpath = get_plugin_path($plugin);
+    if ($pluginpath === false) {
+        return false;
+    }
 
     $hookpath = $pluginpath . "/hooks/" . $pagename . ".php";
     if (file_exists($hookpath)) {
@@ -1904,14 +1873,33 @@ function plugin_enabled_for_group(?string $groups, bool $global_only, ?int $grou
 }
 
 /**
+ * Resolve a plugin's group restriction using its manifest.
+ *
+ * @param array $plugin Active plugin record.
+ * @param int|null $group Current group, or null before login.
+ * @return bool Whether the plugin applies in this context.
+ */
+function plugin_available_to_group(array $plugin, ?int $group): bool
+{
+    if (($plugin['enabled_groups'] ?? '') === '') {
+        return true;
+    }
+    return plugin_enabled_for_group(
+        $plugin['enabled_groups'],
+        (bool) get_plugin_yaml($plugin['name'], false)['disable_group_select'],
+        $group
+    );
+}
+
+/**
  * Return the global plugins a fresh request starts with, before setting up a user.
  *
  * @return string[] Plugin names in bootstrap order.
  */
 function get_global_plugin_names(): array
 {
-    return array_column(array_filter(get_active_extensions(), static function (array $plugin): bool {
-        return extension_enabled_for_group($plugin, null);
+    return array_column(array_filter(get_active_plugins(), static function (array $plugin): bool {
+        return plugin_available_to_group($plugin, null);
     }), 'name');
 }
 
@@ -1925,16 +1913,13 @@ function get_global_plugin_names(): array
  */
 function register_group_access_plugins(?int $usergroup = -1, array $plugins = [], bool $register = true): array
 {
-    // Retain callback ordering while dropping features that belonged only to the previous user.
-    $unavailable_features = CORE_FEATURES;
-    $active_plugins = get_active_extensions();
+    $active_plugins = get_active_plugins();
 
     foreach ($active_plugins as $plugin) {
-        if (!extension_enabled_for_group($plugin, $usergroup)) {
+        if (!plugin_available_to_group($plugin, $usergroup)) {
             continue;
         }
-        unset($unavailable_features[$plugin['name']]);
-        if ($register && !extension_enabled_for_group($plugin, null)) {
+        if ($register && !plugin_available_to_group($plugin, null)) {
             include_plugin_config($plugin['name'], $plugin['config'], $plugin['config_json']);
             register_plugin($plugin['name']);
             register_plugin_language($plugin['name']);
@@ -1942,7 +1927,7 @@ function register_group_access_plugins(?int $usergroup = -1, array $plugins = []
         $plugins[] = $plugin['name'];
     }
 
-    $resolved = array_values(array_diff(array_unique($plugins), array_keys($unavailable_features)));
+    $resolved = array_values(array_unique($plugins));
     if ($register && $resolved !== ($GLOBALS['plugins'] ?? [])) {
         $GLOBALS['hook_cache'] = [];
     }
@@ -1959,11 +1944,11 @@ function register_group_access_plugins(?int $usergroup = -1, array $plugins = []
 function register_all_group_access_plugins(array $plugins): array
 {
     # Load group specific plugins and reorder plugins list
-    $active_plugins = get_active_extensions();
+    $active_plugins = get_active_plugins();
 
     foreach ($active_plugins as $plugin) {
         # Check group access and applicable for this user in the group, only if group access is permitted as otherwise will have been processed already
-        if (!extension_enabled_for_group($plugin, null)) {
+        if (!plugin_available_to_group($plugin, null)) {
             include_plugin_config($plugin['name'], $plugin['config'], $plugin['config_json']);
             register_plugin($plugin['name']);
             register_plugin_language($plugin['name']);

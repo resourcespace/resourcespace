@@ -48,7 +48,6 @@ $lang["simpleldap_extension_required"]='Moduł PHP LDAP musi być włączony, ab
 $lang["simpleldap_usercomment"]='Utworzone przez wtyczkę SimpleLDAP.';
 $lang["simpleldap_usermatchcomment"]='Zaktualizowano użytkownika LDAP przez SimpleLDAP.';
 $lang["origin_simpleldap"]='Wtyczka SimpleLDAP';
-$lang["simpleldap_LDAPTLS_REQCERT_never_label"]='Nie sprawdzaj FQDN serwera zgodnie z CN certyfikatu';
 $lang["port"]='Port';
 $lang["plugin-simpleldap-title"]='Prosty LDAP';
 $lang["plugin-simpleldap-desc"]='Prostsza implementacja uwierzytelniania ldap, skierowana na Active Directory, ale wspiera również katalog Oracle';

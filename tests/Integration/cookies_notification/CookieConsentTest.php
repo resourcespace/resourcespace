@@ -9,7 +9,7 @@ it('shows the cookie notice at sign-in and requires consent before opening the a
     $fixtures = new IntegrationFixtures();
     try {
         $feature = 'cookies_notification';
-        $fixtures->coreFeature($feature);
+        $fixtures->systemSwitch($feature);
         $user = $fixtures->user('cookienotice' . generateRandomTestID(12), 3);
         $session = generateSecureKey(32);
         ps_query('UPDATE user SET approved = 1, session = ?, last_active = NOW() WHERE ref = ?', [
@@ -20,7 +20,7 @@ it('shows the cookie notice at sign-in and requires consent before opening the a
         $fixtures->onCleanup($server->close(...));
         $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
         $settings = 'cookies_notification_allow_using_site_on_no_feedback';
-        set_core_feature_options($feature, [$settings => true]);
+        $fixtures->systemOptions([$settings => true]);
         $login = $server->request('/login.php', headers: $server->sessionHeaders(''));
         expect($login['status'])->toBe(200);
         $document = new DOMDocument();
@@ -38,7 +38,7 @@ it('shows the cookie notice at sign-in and requires consent before opening the a
         $xpath = new DOMXPath($document);
         expect($xpath->evaluate('count(' . $notice . '/following-sibling::div[@id="CentralSpaceContainer"])'))->toBe(1.0);
 
-        set_core_feature_options($feature, [$settings => false]);
+        $fixtures->systemOptions([$settings => false]);
         $required = $server->request($home_path, headers: $headers);
         expect($required['status'])->toBe(302);
         $location = parse_url($required['headers']['location']);

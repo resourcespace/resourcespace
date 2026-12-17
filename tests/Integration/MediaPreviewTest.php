@@ -13,6 +13,7 @@ require_once RESOURCESPACE_BASE_PATH . '/include/video_functions.php';
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
+        '_SERVER', // TCPDF sets DOCUMENT_ROOT to '/' under CLI, making later TUS paths look web-accessible.
         'valid_upload_paths', 'enable_thumbnail_creation_on_upload', 'offline_job_queue', 'upload_then_process',
         'ffmpeg_preview', 'ffmpeg_preview_seconds', 'ffmpeg_preview_extension', 'image_alternatives',
         'ffmpeg_preview_options', 'ffmpeg_snapshot_frames', 'ffmpeg_alternatives',
@@ -578,4 +579,77 @@ it('limits restricted document pages to permitted viewers and watermarked previe
     expect($key)->toBeString()->not->toBeEmpty();
     $fixtures->onCleanup(static fn() => delete_resource_access_key($ref, $key));
     $check($server->sessionHeaders(""), false, $key);
+    expect($server->request($download . '&k=' . $key, headers: $server->sessionHeaders(''))['body'])
+        ->not->toBe(file_get_contents($plain));
+    $alt = add_alternative_file($ref, 'Document', '', 'pages.pdf', 'pdf');
+    $alt_page = get_resource_path($ref, true, 'pre', true, page: 2, alternative: $alt);
+    expect(copy($plain, $alt_page))->toBeTrue()
+        ->and($server->request($download . '&alternative=' . $alt, headers: $second)['body'])
+        ->not->toBe(file_get_contents($plain));
+
+    $blocked = $fixtures->group("No preview $id", 's,g,q,f*,X2_pre,w');
+    $screen = $server->signInFixtureUser($fixtures->user("screen$id", $blocked));
+    $previous = ps_value('SELECT allow_restricted AS value FROM preview_size WHERE id = ?', ['s', 'scr'], 0);
+    $set_screen = static function (int $value): void {
+        ps_query('UPDATE preview_size SET allow_restricted = ? WHERE id = ?', ['i', $value, 's', 'scr']);
+        clear_query_cache('schema');
+    };
+    $fixtures->onCleanup(static fn () => $set_screen((int) $previous));
+    $set_screen(0);
+    $server->configure(['hide_real_filepath' => false]);
+    $check($screen, false);
+    expect($server->request($download, headers: $screen)['body'])->not->toBe(file_get_contents($marked));
+    $preview_url = "/pages/preview.php?ref=$ref";
+    $denied = $server->request($preview_url, headers: $screen)['body'];
+    expect($denied)->toContain('gfx/no_preview/default.png')->not->toContain('<option value="2"');
+
+    foreach ([1, 2] as $number) {
+        $path = get_resource_path($ref, true, 'scr', true, page: $number, watermarked: true);
+        if (!is_file($path)) {
+            expect(copy($marked, $path))->toBeTrue();
+        }
+    }
+    $set_screen(1);
+    $check($screen, true);
+    foreach ([1, 2] as $number) {
+        $image = get_resource_path($ref, true, 'scr', false, page: $number, watermarked: true);
+        $body = $server->request($preview_url . '&page=' . $number, headers: $screen)['body'];
+        expect($body)->toContain('<option value="2"', basename($image))->not->toContain('gfx/no_preview/default.png');
+    }
+});
+
+it('copies an authorised JPEG from the selected resource or its alternative', function () use (&$fixtures): void {
+    $fixtures->temporaryFilestore();
+    $destination = $fixtures->resource(1, 0, file_extension: 'jpg');
+    $source = $fixtures->resource(1, 0, file_extension: 'jpg');
+    $alt = add_alternative_file($source, 'Alternate', '', 'blue.jpg', 'jpg');
+    $image = imagecreatetruecolor(960, 640);
+    foreach ([[$destination, -1, 1], [$source, -1, 0], [$source, $alt, 2]] as [$ref, $alternative, $channel]) {
+        $path = get_resource_path($ref, true, '', true, 'jpg', alternative: $alternative);
+        $rgb = [0, 0, 0];
+        $rgb[$channel] = 255;
+        imagefill($image, 0, 0, imagecolorallocate($image, ...$rgb));
+        expect(imagejpeg($image, $path))->toBeTrue();
+    }
+
+    $preview = get_resource_path($destination, true, 'pre', false, 'jpg');
+    foreach ([-1 => 'red', $alt => 'blue'] as $alternative => $colour) {
+        expect(replace_preview_from_resource($destination, $source, $alternative))->toBeTrue();
+        $result = imagecreatefromjpeg($preview);
+        expect(imagecolorsforindex($result, imagecolorat($result, 10, 10))[$colour])->toBeGreaterThan(220);
+    }
+    $document = $fixtures->resource(2, 0, file_extension: 'pdf');
+    $hpr = get_resource_path($document, true, 'hpr', true, 'jpg');
+    expect(copy(get_resource_path($source, true, '', false, 'jpg'), $hpr))->toBeTrue()
+        ->and(replace_preview_from_resource($destination, $document, -1))->toBeTrue();
+    $result = imagecreatefromjpeg($preview);
+    expect(imagecolorsforindex($result, imagecolorat($result, 10, 10))['red'])->toBeGreaterThan(220);
+    $before = hash_file('sha256', $preview);
+    expect(replace_preview_from_resource($destination, $destination, $alt))->toBeFalse();
+    $id = generateRandomTestID(10);
+    $group = $fixtures->group('Preview editors ' . $id, 's,g,c,e0,f*,X1_,X1_hpr');
+    setup_user(get_user($fixtures->user('preview' . $id, $group)));
+    expect(get_edit_access($destination))->toBeTrue()
+        ->and(replace_preview_from_resource($destination, $source, -1))->toBeFalse()
+        ->and(hash_file('sha256', $preview))->toBe($before);
 });

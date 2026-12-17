@@ -1510,7 +1510,6 @@ $lang['writeaccesstoplugins'] = 'การเข้าถึงการเข�
 $lang['nowriteaccesstoplugins'] = 'โฟลเดอร์ /plugins ไม่สามารถเขียนได้';
 $lang['writeaccess_sql_log'] = 'การเข้าถึงการเขียนไปยังบันทึก SQL';
 $lang['write_access_to'] = 'การเข้าถึงการเขียนถึง';
-$lang['nowriteaccesstohomeanim'] = 'ไม่สามารถเขียนได้ เปิดสิทธิ์เพื่อเปิดใช้งานฟีเจอร์การตัดภาพอนิเมชันหน้าแรกในปลั๊กอินการแปลง';
 $lang['blockedbrowsingoffilestore'] = 'การบล็อกการเรียกดูไดเรกทอรี \'filestore\'';
 $lang['noblockedbrowsingoffilestore'] = 'โฟลเดอร์ filestore ดูเหมือนจะสามารถเรียกดูได้ กรุณาลบ \'Indexes\' ออกจากรายการ \'Options\' ของ Apache หรือปิดการใช้งานโมดูล \'autoindex\' ของ Apache';
 $lang['php_extension_not_enabled'] = 'ส่วนขยาย PHP [extension] ไม่ได้เปิดใช้งาน';
@@ -2155,7 +2154,6 @@ $lang['userpreference_use_checkboxes_for_selection_label'] = 'ใช้ช่อ
 $lang['userpreference_resource_view_modal_label'] = 'โมดัลการดูทรัพยากร';
 $lang['userpreference_modal_default'] = 'แสดงหน้ามาตรฐานในหน้าต่างโมดัล (ป๊อปอัพ) ที่เปิดใช้งานอยู่หรือไม่?';
 $lang['userpreference_thumbs_default_label'] = 'การแสดงแถบคอลเลกชันเริ่มต้น';
-$lang['userpreference_basic_simple_search_label'] = 'การค้นหาพื้นฐานแบบง่าย';
 $lang['userpreference_hide_search_resource_types'] = 'ซ่อนประเภททรัพยากรในการค้นหาง่ายและค้นหาขั้นสูง';
 $lang['userpreference_cc_me_label'] = 'กรุณา CC ฉันเมื่อส่งทรัพยากรและคอลเลกชัน';
 $lang['userpreference_email_me_label'] = 'ส่งอีเมลถึงฉันแทนการแจ้งเตือนระบบเมื่อเป็นไปได้';
@@ -3250,7 +3248,6 @@ $lang["systemconfig_user_account_auto_creation_usergroup"] = 'กลุ่มผ
 $lang["systemconfig_portrait_landscape_field"] = 'ฟิลด์เมตาดาต้าสำหรับการวางแนวภาพ';
 $lang["systemconfig_portrait_landscape_field_help"] = 'เลือกฟิลด์ข้อความที่ใช้งานได้ซึ่งสงวนไว้สำหรับการวางแนว การประมวลผลทรัพยากรจะเขียน Portrait, Landscape หรือ Square ลงในฟิลด์นี้';
 $lang["systemconfig_configured_choice_unavailable"] = 'การเลือกปัจจุบันไม่พร้อมใช้งาน (%s)';
-$lang["systemconfig_simple_search_date"] = 'แสดงตัวกรองวันที่ในการค้นหาแบบง่าย';
 $lang["systemconfig_list_view_status_column"] = 'แสดงสถานะเวิร์กโฟลว์ในมุมมองรายการ';
 $lang["systemconfig_public_collections_top_nav"] = 'แสดงคอลเลกชันสาธารณะในเมนูนำทางหลัก';
 $lang["systemconfig_mycontributions_link"] = 'แสดงผลงานของฉันในเมนูนำทางหลัก';
@@ -3440,7 +3437,7 @@ $lang["conditional_terms_description"] = 'ปลั๊กอินนี้ช�
 $lang["conditional_terms_field"] = 'ฟิลด์เมตาดาต้า';
 $lang["conditional_terms_value"] = 'ค่า';
 $lang["conditional_terms_plugin_misconfigured"] = 'ปลั๊กอินเงื่อนไขถูกกำหนดค่าผิดพลาด';
-$lang['core_feature_conditional_terms'] = 'ข้อกำหนดตามเงื่อนไข';
+$lang['systemconfig_switch_conditional_terms'] = 'ข้อกำหนดตามเงื่อนไข';
 
 $lang["cookies_notification_configuration"] = 'การตั้งค่าการแจ้งเตือนคุกกี้';
 $lang["cookies_notification_use_cookies_message"] = 'แอปพลิเคชันเว็บนี้ใช้คุกกี้และเทคโนโลยีการติดตามอื่น ๆ เพื่อให้แน่ใจว่าคุณได้รับประสบการณ์ที่ดีที่สุด';
@@ -3451,7 +3448,7 @@ $lang["cookies_notification_cookies_use_title"] = 'การใช้คุก�
 $lang["cookies_notification_cookies_use_error_msg"] = 'คุณได้ตัดสินใจไม่อนุญาตให้ใช้ Cookies โดย ResourceSpace เราจึงต้องออกจากระบบคุณเนื่องจาก ResourceSpace ต้องการ Cookies เพื่อทำงานอย่างถูกต้อง';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'คุณต้องยอมรับการใช้คุกกี้ก่อนเข้าถึงระบบ';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'การเลือกคุกกี้';
-$lang['core_feature_cookies_notification'] = 'การแจ้งเตือนคุกกี้';
+$lang['systemconfig_switch_cookies_notification'] = 'การแจ้งเตือนคุกกี้';
 
 $lang["csv_upload_nav_link"] = 'การอัปโหลด CSV';
 $lang["csv_upload_intro"] = 'ปลั๊กอินนี้ช่วยให้คุณสร้างหรืออัปเดตทรัพยากรโดยการอัปโหลดไฟล์ CSV รูปแบบของไฟล์ CSV มีความสำคัญ';
@@ -3539,7 +3536,7 @@ $lang["csv_upload_location"] = 'เลือกคอลัมน์ที่ม
 $lang["csv_upload_longitude"] = 'เลือกคอลัมน์สำหรับลองจิจูดหากแยกจากคอลัมน์ด้านบน';
 $lang["latitude"] = 'ละติจูด';
 $lang["longitude"] = 'ลองจิจูด';
-$lang['core_feature_csv_upload'] = 'อัปโหลด CSV';
+$lang['systemconfig_switch_csv_upload'] = 'อัปโหลด CSV';
 
 $lang["embeddocument_embed"] = 'ฝัง';
 $lang["embeddocument_embed_share"] = 'ฝังเอกสาร';
@@ -3553,7 +3550,7 @@ $lang["embeddocument_heading"] = 'การกำหนดค่าผู้ด�
 $lang["embeddocument_specify_resourcetype"] = 'กรุณาระบุประเภททรัพยากรที่ฟังก์ชัน \'embed\' ควรปรากฏสำหรับ';
 $lang["embeddocument_document_resourcetype"] = 'ประเภททรัพยากรผู้ดูเอกสารระยะไกล';
 $lang["page-title_embeddocument_viewer"] = 'ฝังตัวดูเอกสาร';
-$lang['core_feature_embeddocument'] = 'ฝังเอกสาร';
+$lang['systemconfig_switch_embeddocument'] = 'ฝังเอกสาร';
 
 $lang["embed"] = 'ฝัง';
 $lang["embedslideshow_minimise"] = 'ลดขนาดสไลด์โชว์';
@@ -3579,14 +3576,14 @@ $lang["embedslideshow_directlink"] = 'URL ตรงที่ไม่ฝัง';
 $lang["embedslideshow_directlinkopen"] = 'เปิดลิงก์ตรง (หน้าใหม่)';
 $lang["embedslideshow_dynamic_size"] = 'การปรับขนาดตัวอย่างแบบไดนามิกตามขนาดของผู้เล่นหรือไม่?';
 $lang["page-title_embedslideshow_viewer"] = 'ฝังสไลด์โชว์';
-$lang['core_feature_embedslideshow'] = 'ฝังสไลด์โชว์';
+$lang['systemconfig_switch_embedslideshow'] = 'ฝังสไลด์โชว์';
 
 $lang["embedvideo_share"] = 'ฝังวิดีโอ';
 $lang["embed_help"] = 'คัดลอกและวาง HTML ด้านล่างเพื่อฝังวิดีโอนี้ในเว็บไซต์ของคุณ:';
 $lang["embed_video_configuration"] = 'การตั้งค่าแทรกวิดีโอ';
 $lang["specify_resourcetype"] = 'กรุณาระบุประเภททรัพยากรที่ฟังก์ชัน \'embed\' ควรปรากฏ';
 $lang["video_resourcetype"] = 'ประเภททรัพยากรวิดีโอ';
-$lang['core_feature_embedvideo'] = 'ฝังวิดีโอ';
+$lang['systemconfig_switch_embedvideo'] = 'ฝังวิดีโอ';
 
 $lang["propose_changes_configuration"]='เสนอการเปลี่ยนแปลง - การกำหนดค่าปลั๊กอิน - อนุญาตให้ผู้ใช้เสนอการเปลี่ยนแปลงข้อมูลเมตา';
 $lang["propose_changes_notify_admin"]='แจ้งผู้ดูแลทรัพยากรเมื่อมีการส่งการเปลี่ยนแปลงที่เสนอ';
@@ -3619,7 +3616,7 @@ $lang["actions_propose_changes"]='แสดงการเปลี่ยนแ�
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />การเปลี่ยนแปลงที่คุณเสนอได้ถูกตรวจสอบแล้ว<br/>[changesummary]<br/>คลิกด้านล่างเพื่อตรวจสอบการเปลี่ยนแปลง<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />ได้มีการส่งข้อเสนอการเปลี่ยนแปลงแล้ว<br/>[changesummary]<br/>คลิกด้านล่างเพื่อตรวจสอบการเปลี่ยนแปลง<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'เสนอการเปลี่ยนแปลง';
-$lang['core_feature_propose_changes'] = 'เสนอการเปลี่ยนแปลง';
+$lang['systemconfig_switch_propose_changes'] = 'เสนอการเปลี่ยนแปลง';
 
 $lang["search_notifications_watch_this_search"]='ดูการค้นหานี้';
 $lang["search_notifications_watched_searches"]='การค้นหาที่ติดตาม';
@@ -3644,7 +3641,7 @@ $lang["columnheader-enabled"]='เปิดใช้งาน';
 $lang["columnheader-last-found"]='พบล่าสุด';
 $lang["search_notifications_watched_searches-tooltip"] = 'ควบคุมการค้นหาที่บันทึกไว้ของคุณ';
 $lang["page-title_watched_searches"] = 'การค้นหาที่ติดตาม';
-$lang['core_feature_rse_search_notifications'] = 'การแจ้งเตือนการค้นหา';
+$lang['systemconfig_switch_rse_search_notifications'] = 'การแจ้งเตือนการค้นหา';
 
 $lang["logconfirmrevert"]='คุณแน่ใจหรือว่าต้องการย้อนกลับการเปลี่ยนแปลงนี้?';
 $lang["revertingwillapply"]='การย้อนกลับจะนำการเปลี่ยนแปลงไปใช้';
@@ -3663,7 +3660,7 @@ $lang["rse_version_revert_state"]='ย้อนสถานะ';
 $lang["rse_version_rstate_changes"]='การคืนสถานะสำหรับคอลเลกชัน #%COLLECTION โดยการเล่นเหตุการณ์ซ้ำจนถึง แต่ไม่รวมถึงระเบียนที่เลือก';
 $lang["rse_version_invalid_time"]='การย้อนกลับไปยังเวลาที่ก่อนหน้า [date] ไม่ได้รับการสนับสนุน';
 $lang["page-title_rse_version_revert"] = 'ย้อนกลับเวอร์ชันทรัพยากร';
-$lang['core_feature_rse_version'] = 'การควบคุมเวอร์ชัน';
+$lang['systemconfig_switch_rse_version'] = 'การควบคุมเวอร์ชัน';
 
 $lang["rse_workflow_configuration"]='การกำหนดค่าการทำงาน';
 $lang["rse_workflow_summary"]='<div>ปลั๊กอินนี้ช่วยให้คุณสร้างสถานะการเก็บถาวร (workflow) เพิ่มเติม รวมถึงการกำหนดการกระทำเพื่ออธิบายการเคลื่อนที่ระหว่างสถานะต่างๆ <br><br></div>';
@@ -3728,14 +3725,14 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'แก้ไขกา�
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'แก้ไขสถานะการทำงาน';
 $lang["page-title_rse_workflow_edit_workflow"] = 'แก้ไขเวิร์กโฟลว์';
 $lang["rse_workflow_state_change_failed_permissions"] = 'ไม่สามารถเปลี่ยนสถานะคลังเก็บเป็น %%ARCHIVE%% ได้ เนื่องจากไม่มีสิทธิ์เข้าถึงฟิลด์ที่จำเป็นต้องว่าง';
-$lang['core_feature_rse_workflow'] = 'เวิร์กโฟลว์ขั้นสูง';
+$lang['systemconfig_switch_rse_workflow'] = 'เวิร์กโฟลว์ขั้นสูง';
 
 $lang["track_fields"]='ฟิลด์เพื่อติดตาม';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - ประวัติ';
 $lang["track_field_history_change"]='เปลี่ยน';
 $lang["track_field_history_error_no_records"]='ไม่พบประวัติการแก้ไขสำหรับฟิลด์นี้';
 $lang["page-title_track_field_history_field_history_log"] = 'ประวัติฟิลด์';
-$lang['core_feature_track_field_history'] = 'ติดตามประวัติฟิลด์';
+$lang['systemconfig_switch_track_field_history'] = 'ติดตามประวัติฟิลด์';
 
 $lang["transform"]='แปลง';
 $lang["transformimage"]='แปลงภาพ';
@@ -3819,9 +3816,9 @@ $lang["page-title_transform_crop"] = 'ตัดแต่งทรัพยาก
 $lang["use_filename_as_title"] = 'ใช้ชื่อไฟล์เป็นชื่อเรื่อง';
 $lang["error-resolution-zero"] = 'ข้อผิดพลาด: ความกว้าง/ความสูงของภาพต้นฉบับเป็นศูนย์';
 $lang["error-preview-missing"] = 'ข้อผิดพลาด: ไม่พบภาพตัวอย่าง';
-$lang['core_feature_transform'] = 'เครื่องมือรูปภาพ (แปลง)';
+$lang['systemconfig_switch_transform'] = 'เครื่องมือรูปภาพ (แปลง)';
 
-$lang['core_feature_video_timestamp_links'] = 'ลิงก์เวลาวิดีโอ';
+$lang['systemconfig_switch_video_timestamp_links'] = 'ลิงก์เวลาวิดีโอ';
 
 $lang['sheet_bulk_count_changed'] = 'จำนวนทรัพยากรที่ตรงกันเปลี่ยนแปลงแล้ว โหลดชีตใหม่และยืนยันจำนวนรวมใหม่';
 $lang['sheet_back_collection'] = 'กลับไปที่คอลเลกชัน';
@@ -3839,17 +3836,15 @@ $lang['sheet_clear_action'] = 'ล้างบน [targets]';
 $lang['sheet_add_existing'] = 'เพิ่มไปยังที่มีอยู่';
 $lang['sheet_replace_existing'] = 'แทนที่ที่มีอยู่';
 $lang['sheet_grid_help'] = 'ใช้ปุ่มลูกศรเพื่อเลื่อนระหว่างเซลล์และ Enter เพื่อเปิดเซลล์ Escape ยกเลิกการแก้ไข ในช่องหลายบรรทัด Control+Enter หรือ Command+Enter บันทึก';
-$lang['core_feature_use_system_default'] = 'ใช้ค่าเริ่มต้นของระบบ';
-$lang['core_feature_use_parent_default'] = 'ใช้ค่าเริ่มต้นของกลุ่มแม่';
-$lang['core_feature_group_settings'] = 'คุณสมบัติ';
-$lang['group_config_inherit_except_features'] = 'กลุ่มนี้สืบทอดการกำหนดค่าจากกลุ่มแม่ คุณสมบัติเฉพาะสามารถถูกแทนที่ด้านล่าง';
+$lang['systemconfig_switch_use_system_default'] = 'ใช้ค่าเริ่มต้นของระบบ';
+$lang['systemconfig_switch_use_parent_default'] = 'ใช้ค่าเริ่มต้นของกลุ่มแม่';
 $lang['systemconfig_configure_feature'] = 'กำหนดค่า %feature';
-$lang['core_feature_lightbox_preview'] = 'ดูตัวอย่าง Lightbox';
+$lang['systemconfig_switch_lightbox_preview'] = 'ดูตัวอย่าง Lightbox';
 $lang['resource_embed_code'] = 'รหัสฝัง';
 $lang['embeddocument_embed_with_download'] = 'รหัสฝังพร้อมดาวน์โหลด PDF';
-$lang['core_feature_document_type'] = 'ประเภททรัพยากรสำหรับฝังภาพและเอกสาร';
-$lang['core_feature_media_type'] = 'ประเภททรัพยากรสำหรับฝังเสียงและวิดีโอ';
-$lang['core_feature_all_supported_types'] = 'ประเภททรัพยากรทั้งหมดที่รองรับรูปแบบไฟล์';
+$lang['systemconfig_switch_document_type'] = 'ประเภททรัพยากรสำหรับฝังภาพและเอกสาร';
+$lang['systemconfig_switch_media_type'] = 'ประเภททรัพยากรสำหรับฝังเสียงและวิดีโอ';
+$lang['systemconfig_switch_all_supported_types'] = 'ประเภททรัพยากรทั้งหมดที่รองรับรูปแบบไฟล์';
 
 $lang['watermark_single_image_enabled'] = 'ใช้ลายน้ำเดียวแทนการทำซ้ำ';
 $lang['watermark_single_image_position'] = 'ตำแหน่งลายน้ำ';
@@ -3924,7 +3919,6 @@ $lang['featured-hierarchy-show'] = 'แสดงลำดับชั้นข�
 $lang['featured-hierarchy-hide'] = 'ซ่อนลำดับชั้นของคอลเลกชัน';
 $lang['featured-hierarchy-collapse'] = 'ย่อทั้งหมด';
 $lang['featured-hierarchy-branch'] = 'สลับสาขาสำหรับ %name';
-$lang['featured-hierarchy-empty'] = 'ไม่มีคอลเลกชันที่แนะนำให้แสดง';
 $lang['featured-hierarchy-error'] = 'ไม่สามารถอัปเดตลำดับชั้นของคอลเลกชันได้ กรุณาลองใหม่อีกครั้ง';
 
 $lang['featured-hierarchy-expand'] = 'ขยายทั้งหมด';
@@ -3940,3 +3934,6 @@ $lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'โลโก้แอป�
 $lang['orange'] = 'สีส้ม';
 $lang['navy'] = 'สีน้ำเงินกรมท่า';
 $lang['maintenance_cli_only'] = 'การดำเนินการบำรุงรักษานี้สามารถใช้ได้เฉพาะจากบรรทัดคำสั่งเท่านั้น';
+
+$lang['tile_style'] = 'สไตล์ไทล์';
+$lang['restricted_document_page_previews'] = 'อนุญาตให้ผู้ใช้ที่มีสิทธิ์เข้าถึงจำกัดดูตัวอย่างหน้าทุกหน้าของเอกสารได้ (ไม่รวมการแชร์ภายนอก)';

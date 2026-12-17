@@ -90,8 +90,8 @@ render_admin_page_header($lang['installationcheck'], [
         </tr>
 
         <?php
-        # Check write access to homeanim (if transform plugin is installed)
-        if (core_feature_enabled('transform')) {
+        # Check write access to homeanim (when Image tools is enabled)
+        if ($GLOBALS['transform']) {
             $success = is_writable(__DIR__ . "/../" . $homeanim_folder);
             if ($success === false) {
                 $result = $lang["status-fail"] . ": " . $homeanim_folder . $lang["nowriteaccesstohomeanim"];
@@ -434,6 +434,9 @@ render_admin_page_header($lang['installationcheck'], [
             <?php
         }
 
+        if ($GLOBALS['conditional_terms']) {
+            render_conditional_terms_check();
+        }
         hook("addinstallationcheck");
         ?>
     </table>

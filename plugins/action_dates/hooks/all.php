@@ -238,7 +238,7 @@ function HookAction_datesCronCron()
             }
         }
         if ($action_dates_workflow_actions == "1" && count($state_change_notify) > 0) {
-            hook('after_update_archive_status', '', array($state_change_notify, $resource_deletion_state,""));
+            notify_archive_status_change($state_change_notify, $resource_deletion_state, '');
         }
     }
 

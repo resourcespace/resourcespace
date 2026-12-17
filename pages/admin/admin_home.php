@@ -234,6 +234,9 @@ include "../../include/header.php";
             </li>
             <?php
         }
+        if ($GLOBALS['rse_workflow']) {
+            render_workflow_admin_link();
+        }
         hook("customadminfunction");
         ?>
     </ul>

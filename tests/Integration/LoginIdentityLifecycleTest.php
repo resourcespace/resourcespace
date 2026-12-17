@@ -184,3 +184,72 @@ it('rejects blank sessions and clears idle credentials without disabling anonymo
     $denied($home, $empty_cookie);
     expect($server->request($home, headers: $guest)['status'])->toBe(200);
 });
+
+it('shares only live logins and revokes credentials after a password change', function () use (&$fixtures): void {
+    require_once RESOURCESPACE_BASE_PATH . '/include/login_functions.php';
+    require_once RESOURCESPACE_BASE_PATH . '/include/api_functions.php';
+    $name = 'revocation_' . generateRandomTestID(10);
+    $user = $fixtures->user($name);
+    $password = 'Pass_' . generateRandomTestID(12) . '1a';
+    expect(save_user($user, ['password' => $password, 'fullname' => 'Session test']))->toBeTrue();
+    $GLOBALS['randomised_session_hash'] = false;
+    $first = perform_login($name, $password);
+    expect($first['valid'])->toBeTrue();
+    $second = perform_login($name, $password);
+    expect(hash_equals($first['session_hash'], $second['session_hash']))->toBeTrue();
+    ps_query('UPDATE user SET session = NULL WHERE ref = ?', ['i', $user]);
+    $third = perform_login($name, $password);
+    expect($third['valid'])->toBeTrue()
+        ->and(hash_equals($first['session_hash'], $third['session_hash']))->toBeFalse();
+    setup_user(get_user($user));
+    expect(change_password('New_' . $password))->toBeTrue()
+        ->and(get_session_api_key($user) === '')->toBeTrue();
+});
+
+it('rejects idle session API keys and enforces expired local passwords on direct requests', function () use (
+    &$fixtures
+): void {
+    require_once RESOURCESPACE_BASE_PATH . '/include/api_functions.php';
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'enable_remote_apis' => true, 'session_autologout' => true,
+        'session_length' => 10, 'password_expiry' => 1, 'allow_password_change' => true, 'terms_login' => false,
+    ]);
+    $name = 'idle_api_' . generateRandomTestID(10);
+    $user = $fixtures->user($name, $fixtures->group('Idle ' . generateRandomTestID(8), 's,g,f*'));
+    $server->signInFixtureUser($user);
+    $query = http_build_query(['user' => $name, 'function' => 'get_user_collections']);
+    $signed = static fn (string $mode, string $key): string =>
+        '/api/index.php?' . $query . '&authmode=' . $mode . '&sign=' . hash('sha256', $key . $query);
+    $url = $signed('sessionkey', get_session_api_key($user));
+    expect($server->request($url)['status'])->toBe(200);
+    ps_query('UPDATE user SET last_active = NOW() - INTERVAL 1 HOUR WHERE ref = ?', ['i', $user]);
+    expect($server->request($url)['status'])->toBe(401)
+        ->and(get_session_api_key($user) === '')->toBeTrue();
+    $headers = $server->signInFixtureUser($user);
+    ps_query('UPDATE user SET password_last_change = NOW() - INTERVAL 2 DAY WHERE ref = ?', ['i', $user]);
+    $direct = $server->request('/pages/download.php?ref=1&modal=true', headers: $headers);
+    expect($direct['status'])->toBe(302)
+        ->and($direct['headers']['location'])->toContain('/user_change_password.php')
+        ->and($server->request($signed('userkey', get_api_key($name)))['status'])->toBe(401)
+        ->and($server->request('/pages/user/user_change_password.php', headers: $headers)['status'])->toBe(200);
+});
+
+it('keeps the password through repeated renames until login or replacement', function () use (&$fixtures): void {
+    $name = 'rename_' . generateRandomTestID(8);
+    $user = $fixtures->user($name);
+    $email = $name . '@example.invalid';
+    $password = 'RenamePassword1!';
+    expect(save_user($user, [
+        'fullname' => 'Rename test', 'email' => $email, 'password' => $password, 'approved' => 1,
+    ]))->toBeTrue()
+        ->and(save_user($user, ['username' => $name . 'a']))->toBeTrue()
+        ->and(save_user($user, ['username' => $name . 'b']))->toBeTrue()
+        ->and(perform_login($name . 'b', $password)['valid'])->toBeTrue()
+        ->and(rs_password_verify($password, get_user($user)['password'], ['username' => $name . 'b']))->toBeTrue()
+        ->and(save_user($user, ['username' => $name . 'c']))->toBeTrue()
+        ->and(perform_login($email, $password)['valid'])->toBeTrue()
+        ->and(save_user($user, ['username' => $name . 'd', 'password' => 'NewPassword2!']))->toBeTrue()
+        ->and(perform_login($name . 'd', 'NewPassword2!')['valid'])->toBeTrue();
+});

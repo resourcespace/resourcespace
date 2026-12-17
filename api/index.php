@@ -86,7 +86,10 @@ if ($function != "login") {
         # Log user in (if permitted)
         $user_data = validate_user(new PreparedStatementQuery('u.username = ?', ['s', $user]));
         $validuser = is_array($user_data) && isset($user_data[0]) && setup_user($user_data[0]);
-        if (!$validuser) {
+        if ($validuser && expire_idle_session($user_data[0]) && $authmode === 'sessionkey') {
+            $validuser = false;
+        }
+        if (!$validuser || user_password_expired($user_data[0])) {
             ajax_send_response(
                 401,
                 ['error' => [

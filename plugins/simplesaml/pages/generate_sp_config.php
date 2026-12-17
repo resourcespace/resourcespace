@@ -63,7 +63,6 @@ $error_text = "";
 foreach ($saml_settings as $saml_setting => $configvalue) {
     $curvalue = isset($simplesamlconfig["config"][$saml_setting]) ? $simplesamlconfig["config"][$saml_setting] : "";
     $samlvalue = getval(str_replace(".", "_", $saml_setting), $curvalue); // PHP converts '.' to '_' in POST
-    debug("saml_generate_config " . $saml_setting . "="  .  print_r($samlvalue, true));
     if ($saml_setting == "auth.adminpassword" && trim($samlvalue) == "") {
         $samlvalue = generateSecureKey(12);
     }

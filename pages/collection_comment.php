@@ -8,13 +8,12 @@ if (($k == "") || (!check_access_key(getval("ref", "", true), $k))) {
     include "../include/authenticate.php";
 }
 
-$ref = getval("ref", "", true);
-$collection = getval("collection", "", true);
+$ref = getval('ref', 0, false, is_positive_int_loose(...));
+$collection = getval('collection', 0, false, is_positive_int_loose(...));
 
-# Fetch collection data
-$cinfo = get_collection($collection);
-if ($cinfo === false) {
-    exit($lang['error-collectionnotfound']);
+if (!collection_comment_allowed((int) $collection, (int) $ref)) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
 }
 
 $commentdata = get_collection_resource_comment($ref, $collection);
@@ -25,18 +24,14 @@ if ($commentdata === false) {
 $comment = $commentdata["comment"];
 $rating = $commentdata["rating"];
 
-# Check access
-if (!collection_readable($collection)) {
-    exit("Access denied.");
-}
-
 if (getval("submitted", "") != "" && enforcePostRequest(false)) {
     # Save comment
     $comment = trim(getval("comment", ""));
     $rating = trim(getval("rating", ""));
-    # Clear cache for immediate display of thumbnail change.
-    clear_query_cache("themeimage");
-    save_collection_resource_comment($ref, $collection, $comment, $rating);
+    if (!save_collection_resource_comment($ref, $collection, $comment, $rating)) {
+        http_response_code(403);
+        exit(escape($lang['error-permissiondenied']));
+    }
     if ($k == "") {
         redirect($baseurl_short . "pages/search.php?refreshcollectionframe=true&search=!collection" . $collection);
     } else {
@@ -96,7 +91,7 @@ include "../include/header.php";
             <div class="clearerleft"></div>
         </div>
 
-        <?php if ($cinfo["type"] == COLLECTION_TYPE_FEATURED && checkperm("h")) { ?>
+        <?php if (collection_comment_thumbnail_allowed((int) $collection)) { ?>
             <div class="Question">
                 <label for="use_as_theme_thumbnail"><?php echo escape($lang["useasthemethumbnail"]); ?></label>
                 <input

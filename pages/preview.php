@@ -36,7 +36,6 @@ $sort=getval("sort",$default_sort_direction);
 if($sort != 'ASC' && $sort != 'DESC') {$sort = $default_sort_direction;}
 
 const PAGE_VIEW_RESTRICTED = -1;
-const PAGE_COUNT_RESTRICTED = -2;
 
 # Get alternative files and configure next and previous buttons relative to the current file
 if($alternative != "-1")
@@ -146,41 +145,45 @@ if (!$allow_pages) {
     $page = 1;
 }
 
-// Full screen preview should always use screen size in preference to preview size if possible
-$previewsizes = ["scr", "pre"];
-
-$imagepre = get_resource_preview($resource,$previewsizes, $access, $use_watermark, $page, true, $alternative);
-if($imagepre)
-    {
-    $url = $imagepre["url"] . "&iaccept=on";
+// Resolve the displayed image and page controls using the same permitted, watermarked sizes.
+$page_preview = static fn(int $number) => get_resource_preview(
+    $resource,
+    ['scr', 'pre'],
+    $access,
+    $use_watermark,
+    $number,
+    false,
+    $alternative,
+    document_view: true
+);
+$imagepre = $page_preview($page);
+$url = $imagepre ? $imagepre['url'] . '&iaccept=on' : $GLOBALS['baseurl_short'] . 'gfx/no_preview/default.png';
+$previouspage = PAGE_VIEW_RESTRICTED;
+$nextpage = PAGE_VIEW_RESTRICTED;
+if ($allow_pages && $imagepre) {
+    if ($page > 1 && $page_preview($page - 1)) {
+        $previouspage = $page - 1;
     }
-else
-    {
-    $url = $GLOBALS["baseurl_short"] . 'gfx/no_preview/default.png';
+    if ($page_preview($page + 1)) {
+        $nextpage = $page + 1;
     }
-
-// Here we check for the presence or otherwise of the relevant multi-page preview files (for PDFs and potentially others) 
-// The resulting values control the presence or otherwise of the navigation chevrons used for Next and Previous page browsing
-// Multi-page preview files for the second page onwards will either be "scr" or "pre" size. 
-// The size to look for here is governed by $resource_view_use_pre. If false then "scr" else true means "pre" 
-
-//Previous page check
-$previouspage = $page - 1;
-
-if (!file_exists(get_resource_path($ref,true,$previewsizes[0],false,$ext,-1,$previouspage,$use_watermark,"",$alternative))
-    && !file_exists(get_resource_path($ref,true,"",false,$ext,-1,$previouspage,$use_watermark,"",$alternative))
-    && !file_exists(get_resource_path($ref,true,$previewsizes[1],false,$ext,-1,$previouspage,$use_watermark,"",$alternative))) {        
-    
-    $previouspage = PAGE_VIEW_RESTRICTED;        
+}
+$urlparams = array(
+    "ref"           => $ref,
+    "alternative"   => $alternative,
+    "ext"           => $ext,
+    "k"             => $k,
+    "search"        => $search,
+    "offset"        => $offset,
+    "order_by"      => $order_by,
+    "sort"          => $sort,
+    "archive"       => $archive
+);
+if ($saved_thumbs_state === "show") {
+    $urlparams["thumbs"] = "show";
 }
 
-//Next page check
-$nextpage = $page + 1;
-if (!file_exists(get_resource_path($ref,true,$previewsizes[0],false,$ext,-1,$nextpage,$use_watermark,"",$alternative))
-    && !file_exists(get_resource_path($ref,true,$previewsizes[1],false,$ext,-1,$nextpage,$use_watermark,"",$alternative))) {
-    
-    $nextpage = PAGE_VIEW_RESTRICTED;    
-}
+$show_page_links = $nextpage !== PAGE_VIEW_RESTRICTED || $previouspage !== PAGE_VIEW_RESTRICTED;
 
 // get mp3 paths if necessary and set $use_mp3_player switch
 if (!(isset($resource['is_transcoding']) && $resource['is_transcoding']==1) && (in_array($resource["file_extension"],$ffmpeg_audio_extensions) || $resource["file_extension"]=="mp3") && $mp3_player){
@@ -285,49 +288,33 @@ else
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 <?php
 
-if (
-    !hook("replacepreviewpager")
-    && ($nextpage != PAGE_VIEW_RESTRICTED || $previouspage != PAGE_VIEW_RESTRICTED) 
-    && $nextpage != -0
-    ) {
-        $pagecount = $allow_pages ? get_page_count($resource, $alternative) : PAGE_COUNT_RESTRICTED;
-        if ($pagecount != null && $pagecount != PAGE_COUNT_RESTRICTED){
-        ?>&nbsp;&nbsp;&nbsp;&nbsp;<?php echo escape($lang['page']);?>: <select class="ListDropdown" style="width:auto" onChange="CentralSpaceLoad('<?php echo $baseurl_short?>pages/preview.php?ref=<?php echo urlencode($ref) ?>&alternative=<?php echo urlencode($alternative)?>&ext=<?php echo urlencode($ext)?>&k=<?php echo urlencode($k)?>&search=<?php echo urlencode($search)?>&offset=<?php echo urlencode($offset)?>&order_by=<?php echo urlencode($order_by)?>&sort=<?php echo urlencode($sort)?><?php if($saved_thumbs_state=="show"){?>&thumbs=show<?php } ?>&archive=<?php echo urlencode($archive)?>&page='+this.value);"><?php 
-        for ($n=1;$n<$pagecount+1;$n++)
-            {
-            if ($n<=$pdf_pages)
-                {
-                ?><option value="<?php echo $n?>" <?php if ($page==$n){?>selected<?php } ?>><?php echo $n?><?php
-                }
-            }
-        if ($pagecount>$pdf_pages){?><option value="1">...<?php } ?>
-        </select><?php
+    if (!hook("replacepreviewpager") && $show_page_links) {
+        $pagecount = get_page_count($resource, $alternative);
+        if ($pagecount > 1) {
+            $preview_url = generateURL($baseurl_short . 'pages/preview.php', $urlparams);
+            ?>
+            <label>
+                <?php echo escape($lang['page']); ?>:
+                <select class="ListDropdown" style="width:auto" data-url="<?php echo escape($preview_url); ?>"
+                    onchange="CentralSpaceLoad(ReplaceUrlParameter(this.dataset.url, 'page', this.value));">
+                    <?php for ($n = 1; $n <= min($pagecount, $pdf_pages); $n++) {
+                        if (in_array($n, [$page, $previouspage, $nextpage]) || $page_preview($n)) { ?>
+                            <option value="<?php echo $n; ?>"<?php echo $page == $n ? ' selected' : ''; ?>>
+                                <?php echo $n; ?>
+                            </option>
+                        <?php }
+                    }
+                    if ($pagecount > $pdf_pages) { ?>
+                        <option disabled>...</option>
+                    <?php } ?>
+                </select>
+            </label>
+            <?php
         }
-}
+    }
 ?>
-
-
 </p>
 <?php } 
-
-$urlparams = array(
-    "ref"           => $ref,
-    "alternative"   => $alternative,
-    "ext"           => $ext,
-    "k"             => $k,
-    "search"        => $search,
-    "offset"        => $offset,
-    "order_by"      => $order_by,
-    "sort"          => $sort,
-    "archive"       => $archive
-);
-if($saved_thumbs_state=="show") {
-    $urlparams["thumbs"] = "show";
-}
-
-$show_page_links = $allow_pages && ($nextpage != PAGE_VIEW_RESTRICTED || $previouspage != PAGE_VIEW_RESTRICTED)
-    && ($use_watermark || resource_download_allowed($ref, "scr", $resource["resource_type"])
-        || ($access == RESOURCE_ACCESS_RESTRICTED && resource_download_allowed($ref, "pre", $resource["resource_type"])));
 
 if (!hook("previewimage")) { 
     if (!hook("previewimage2")) { 

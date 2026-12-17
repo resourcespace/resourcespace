@@ -1534,7 +1534,6 @@ $lang['writeaccesstoplugins'] = '/plugins এ লেখার অ্যাক্
 $lang['nowriteaccesstoplugins'] = '/plugins ফোল্ডার লেখার যোগ্য নয়';
 $lang['writeaccess_sql_log'] = 'এসকিউএল লগে লেখার অ্যাক্সেস:';
 $lang['write_access_to'] = 'লেখার অ্যাক্সেস ';
-$lang['nowriteaccesstohomeanim'] = 'লেখার অনুমতি নেই। ট্রান্সফর্ম প্লাগইনে হোম অ্যানিমেশন ক্রপিং ফিচার সক্রিয় করতে অনুমতিগুলি খুলুন।';
 $lang['blockedbrowsingoffilestore'] = '\'ফাইলস্টোর\' ডিরেক্টরির ব্রাউজিং ব্লক করা হয়েছে';
 $lang['noblockedbrowsingoffilestore'] = 'ফাইলস্টোর ফোল্ডারটি ব্রাউজযোগ্য বলে মনে হচ্ছে। অনুগ্রহ করে Apache \'Options\' তালিকা থেকে \'Indexes\' সরান অথবা Apache থেকে \'autoindex\' মডিউল নিষ্ক্রিয় করুন।';
 $lang['php_extension_not_enabled'] = 'PHP এক্সটেনশন [extension] সক্রিয় নয়';
@@ -2204,7 +2203,6 @@ $lang['userpreference_use_checkboxes_for_selection_label'] = 'সংগ্রহ
 $lang['userpreference_resource_view_modal_label'] = 'রিসোর্স ভিউ মডাল';
 $lang['userpreference_modal_default'] = 'সক্ষম থাকলে স্ট্যান্ডার্ড পৃষ্ঠাগুলি একটি মডাল (পপআপ) উইন্ডোতে প্রদর্শন করবেন?';
 $lang['userpreference_thumbs_default_label'] = 'ডিফল্ট সংগ্রহ বার প্রদর্শন';
-$lang['userpreference_basic_simple_search_label'] = 'মৌলিক সহজ অনুসন্ধান';
 $lang['userpreference_hide_search_resource_types'] = 'সহজ এবং উন্নত অনুসন্ধানে রিসোর্স প্রকারগুলি লুকান';
 $lang['userpreference_cc_me_label'] = 'আমাকে সিসি করুন যখন সম্পদ এবং সংগ্রহ পাঠানো হয়';
 $lang['userpreference_email_me_label'] = 'যেখানে সম্ভব, সিস্টেম বিজ্ঞপ্তির পরিবর্তে আমাকে ইমেইল পাঠান';
@@ -3257,7 +3255,6 @@ $lang["systemconfig_user_account_auto_creation_usergroup"] = 'নতুন অ�
 $lang["systemconfig_portrait_landscape_field"] = 'ছবির অভিমুখের জন্য মেটাডেটা ক্ষেত্র';
 $lang["systemconfig_portrait_landscape_field_help"] = 'অভিমুখের জন্য একটি সক্রিয় টেক্সট ক্ষেত্র নির্বাচন করুন। রিসোর্স প্রক্রিয়াকরণ এই ক্ষেত্রে Portrait, Landscape বা Square লিখবে।';
 $lang["systemconfig_configured_choice_unavailable"] = 'বর্তমান নির্বাচন উপলব্ধ নয় (%s)';
-$lang["systemconfig_simple_search_date"] = 'সহজ অনুসন্ধানে তারিখ ফিল্টার দেখান';
 $lang["systemconfig_list_view_status_column"] = 'তালিকা ভিউতে ওয়ার্কফ্লো স্ট্যাটাস দেখান';
 $lang["systemconfig_public_collections_top_nav"] = 'প্রধান নেভিগেশনে পাবলিক কালেকশন দেখান';
 $lang["systemconfig_mycontributions_link"] = 'প্রধান নেভিগেশনে আমার অবদান দেখান';
@@ -3445,7 +3442,7 @@ $lang["conditional_terms_description"] = 'এই প্লাগইনটি আ
 $lang["conditional_terms_field"] = 'মেটাডেটা ক্ষেত্র';
 $lang["conditional_terms_value"] = 'মান';
 $lang["conditional_terms_plugin_misconfigured"] = 'শর্তাধীন শর্তাবলী প্লাগইনটি ভুলভাবে কনফিগার করা হয়েছে';
-$lang['core_feature_conditional_terms'] = 'শর্তসাপেক্ষ শর্তাবলী';
+$lang['systemconfig_switch_conditional_terms'] = 'শর্তসাপেক্ষ শর্তাবলী';
 
 $lang["cookies_notification_configuration"] = 'কুকিজ বিজ্ঞপ্তি কনফিগারেশন';
 $lang["cookies_notification_use_cookies_message"] = 'এই ওয়েব অ্যাপ্লিকেশনটি কুকিজ এবং অন্যান্য ট্র্যাকিং প্রযুক্তি ব্যবহার করে যাতে আপনি সর্বোত্তম অভিজ্ঞতা পান।';
@@ -3456,7 +3453,7 @@ $lang["cookies_notification_cookies_use_title"] = 'কুকিজ ব্যব�
 $lang["cookies_notification_cookies_use_error_msg"] = 'আপনি ResourceSpace-এ কুকিজ ব্যবহার না করার সিদ্ধান্ত নিয়েছেন। আপনাকে লগ আউট করতে হয়েছে কারণ ResourceSpace সঠিকভাবে কাজ করার জন্য কুকিজ প্রয়োজন।';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'সিস্টেমে প্রবেশের আগে কুকিজ ব্যবহারের শর্তটি আপনাকে গ্রহণ করতে হবে।';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'কুকি নির্বাচন';
-$lang['core_feature_cookies_notification'] = 'কুকিজ বিজ্ঞপ্তি';
+$lang['systemconfig_switch_cookies_notification'] = 'কুকিজ বিজ্ঞপ্তি';
 
 $lang["csv_upload_nav_link"] = 'CSV আপলোড';
 $lang["csv_upload_intro"] = 'এই প্লাগইনটি আপনাকে একটি CSV ফাইল আপলোড করে রিসোর্স তৈরি বা আপডেট করতে দেয়। CSV এর ফরম্যাট গুরুত্বপূর্ণ।';
@@ -3544,7 +3541,7 @@ $lang["csv_upload_location"] = 'সম্পদটির জন্য অবস�
 $lang["csv_upload_longitude"] = 'অক্ষাংশের জন্য কলামটি নির্বাচন করুন যদি আলাদা হয় উপরের কলামের থেকে';
 $lang["latitude"] = 'অক্ষাংশ';
 $lang["longitude"] = 'দ্রাঘিমাংশ';
-$lang['core_feature_csv_upload'] = 'CSV আপলোড';
+$lang['systemconfig_switch_csv_upload'] = 'CSV আপলোড';
 
 $lang["embeddocument_embed"] = 'এম্বেড';
 $lang["embeddocument_embed_share"] = 'নথি এম্বেড করুন';
@@ -3558,7 +3555,7 @@ $lang["embeddocument_heading"] = 'রিমোট ডকুমেন্ট ভ�
 $lang["embeddocument_specify_resourcetype"] = 'অনুগ্রহ করে নির্দিষ্ট করুন কোন রিসোর্স টাইপের জন্য \'এম্বেড\' ফাংশনালিটি প্রদর্শিত হবে।';
 $lang["embeddocument_document_resourcetype"] = 'দূরবর্তী ডকুমেন্ট ভিউয়ার রিসোর্স প্রকার:';
 $lang["page-title_embeddocument_viewer"] = 'ডকুমেন্ট ভিউয়ার এম্বেড করুন';
-$lang['core_feature_embeddocument'] = 'ডকুমেন্ট এম্বেড করুন';
+$lang['systemconfig_switch_embeddocument'] = 'ডকুমেন্ট এম্বেড করুন';
 
 $lang["embed"] = 'এম্বেড';
 $lang["embedslideshow_minimise"] = '&minus; স্লাইডশো ছোট করুন';
@@ -3584,14 +3581,14 @@ $lang["embedslideshow_directlink"] = 'অসংযুক্ত সরাসর�
 $lang["embedslideshow_directlinkopen"] = 'সরাসরি লিঙ্ক খুলুন (নতুন পৃষ্ঠা)';
 $lang["embedslideshow_dynamic_size"] = 'প্লেয়ারের আকারের উপর ভিত্তি করে প্রিভিউর গতিশীল পুনরায় আকার পরিবর্তন?';
 $lang["page-title_embedslideshow_viewer"] = 'স্লাইডশো এম্বেড করুন';
-$lang['core_feature_embedslideshow'] = 'স্লাইডশো এম্বেড করুন';
+$lang['systemconfig_switch_embedslideshow'] = 'স্লাইডশো এম্বেড করুন';
 
 $lang["embedvideo_share"] = 'ভিডিও এম্বেড করুন';
 $lang["embed_help"] = 'এই ভিডিওটি আপনার সাইটে এম্বেড করতে নিচের HTML কপি এবং পেস্ট করুন:';
 $lang["embed_video_configuration"] = 'ভিডিও এম্বেড কনফিগারেশন';
 $lang["specify_resourcetype"] = 'অনুগ্রহ করে নির্দিষ্ট করুন কোন রিসোর্স টাইপের জন্য \'এম্বেড\' ফাংশনালিটি প্রদর্শিত হবে।';
 $lang["video_resourcetype"] = 'ভিডিও রিসোর্স প্রকার';
-$lang['core_feature_embedvideo'] = 'ভিডিও এম্বেড করুন';
+$lang['systemconfig_switch_embedvideo'] = 'ভিডিও এম্বেড করুন';
 
 $lang["propose_changes_configuration"]='পরিবর্তন প্রস্তাব করুন - প্লাগইন কনফিগারেশন - ব্যবহারকারীদের মেটাডেটা পরিবর্তনের প্রস্তাব দেওয়ার অনুমতি দিন';
 $lang["propose_changes_notify_admin"]='প্রস্তাবিত পরিবর্তন জমা দেওয়া হলে রিসোর্স প্রশাসকদের অবহিত করুন';
@@ -3624,7 +3621,7 @@ $lang["actions_propose_changes"]='আমার কার্যকলাপ ত�
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />আপনার প্রস্তাবিত পরিবর্তনগুলি পর্যালোচনা করা হয়েছে।<br/>[changesummary]<br/>পরিবর্তনগুলি পর্যালোচনা করতে নিচে ক্লিক করুন<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />প্রস্তাবিত পরিবর্তনগুলি জমা দেওয়া হয়েছে।<br/>[changesummary]<br/>পরিবর্তনগুলি পর্যালোচনা করতে নিচে ক্লিক করুন<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'পরিবর্তন প্রস্তাব করুন';
-$lang['core_feature_propose_changes'] = 'পরিবর্তনের প্রস্তাব দিন';
+$lang['systemconfig_switch_propose_changes'] = 'পরিবর্তনের প্রস্তাব দিন';
 
 $lang["search_notifications_watch_this_search"]='এই অনুসন্ধানটি দেখুন';
 $lang["search_notifications_watched_searches"]='পর্যবেক্ষণ করা অনুসন্ধানসমূহ';
@@ -3649,7 +3646,7 @@ $lang["columnheader-enabled"]='সক্রিয়';
 $lang["columnheader-last-found"]='সর্বশেষ পাওয়া গেছে';
 $lang["search_notifications_watched_searches-tooltip"] = 'আপনার সংরক্ষিত অনুসন্ধানগুলি নিয়ন্ত্রণ করুন';
 $lang["page-title_watched_searches"] = 'দেখা অনুসন্ধানসমূহ';
-$lang['core_feature_rse_search_notifications'] = 'অনুসন্ধান বিজ্ঞপ্তি';
+$lang['systemconfig_switch_rse_search_notifications'] = 'অনুসন্ধান বিজ্ঞপ্তি';
 
 $lang["logconfirmrevert"]='আপনি কি নিশ্চিত যে আপনি এই পরিবর্তনটি পূর্বাবস্থায় ফিরিয়ে আনতে চান?';
 $lang["revertingwillapply"]='পুনরুদ্ধার করলে পরিবর্তনটি প্রয়োগ করা হবে:';
@@ -3668,7 +3665,7 @@ $lang["rse_version_revert_state"]='অবস্থা পূর্বাবস�
 $lang["rse_version_rstate_changes"]='নির্বাচিত রেকর্ড পর্যন্ত, কিন্তু তা অন্তর্ভুক্ত না করে, ইভেন্টগুলি পুনরায় চালিয়ে সংগ্রহ #%COLLECTION এর অবস্থা পুনরুদ্ধার করা হচ্ছে।';
 $lang["rse_version_invalid_time"]='[date] এর পূর্ববর্তী সময়ে ফিরে যাওয়া সমর্থিত নয়';
 $lang["page-title_rse_version_revert"] = 'সম্পদ সংস্করণ ফিরিয়ে আনুন';
-$lang['core_feature_rse_version'] = 'ভার্সন নিয়ন্ত্রণ';
+$lang['systemconfig_switch_rse_version'] = 'ভার্সন নিয়ন্ত্রণ';
 
 $lang["rse_workflow_configuration"]='ওয়ার্কফ্লো কনফিগারেশন';
 $lang["rse_workflow_summary"]='<div>এই প্লাগইনটি আপনাকে অতিরিক্ত আর্কাইভ (ওয়ার্কফ্লো) অবস্থা তৈরি করতে দেয়, পাশাপাশি অবস্থার মধ্যে চলাচল বর্ণনা করার জন্য ক্রিয়াগুলি সংজ্ঞায়িত করতে দেয়।   <br><br></div>';
@@ -3733,14 +3730,14 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'কর্মপ্র�
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'কর্মপ্রবাহের অবস্থাসমূহ সম্পাদনা করুন';
 $lang["page-title_rse_workflow_edit_workflow"] = 'কর্মপ্রবাহ সম্পাদনা';
 $lang["rse_workflow_state_change_failed_permissions"] = 'আর্কাইভ অবস্থা %%ARCHIVE%% এ পরিবর্তন করতে অক্ষম। প্রয়োজনীয় ফাঁকা ক্ষেত্রগুলিতে প্রবেশাধিকার নেই।';
-$lang['core_feature_rse_workflow'] = 'উন্নত কর্মপ্রবাহ';
+$lang['systemconfig_switch_rse_workflow'] = 'উন্নত কর্মপ্রবাহ';
 
 $lang["track_fields"]='ট্র্যাক করার জন্য ক্ষেত্রসমূহ';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - ইতিহাস';
 $lang["track_field_history_change"]='পরিবর্তন করুন';
 $lang["track_field_history_error_no_records"]='এই ক্ষেত্রের জন্য কোনো সম্পাদনার ইতিহাস পাওয়া যায়নি।';
 $lang["page-title_track_field_history_field_history_log"] = 'ফিল্ড ইতিহাস';
-$lang['core_feature_track_field_history'] = 'ক্ষেত্র ইতিহাস ট্র্যাক করুন';
+$lang['systemconfig_switch_track_field_history'] = 'ক্ষেত্র ইতিহাস ট্র্যাক করুন';
 
 $lang["transform"]='রূপান্তরিত করুন';
 $lang["transformimage"]='চিত্র রূপান্তর করুন';
@@ -3824,9 +3821,9 @@ $lang["page-title_transform_crop"] = 'কৃষি সম্পদ';
 $lang["use_filename_as_title"] = 'শিরোনাম হিসেবে ফাইলের নাম ব্যবহার করুন';
 $lang["error-resolution-zero"] = 'ত্রুটি: মূল চিত্রের গণনা করা প্রস্থ/উচ্চতা শূন্য।';
 $lang["error-preview-missing"] = 'ত্রুটি: প্রিভিউ চিত্র খুঁজে পাওয়া যায়নি';
-$lang['core_feature_transform'] = 'ছবি সরঞ্জাম (রূপান্তর)';
+$lang['systemconfig_switch_transform'] = 'ছবি সরঞ্জাম (রূপান্তর)';
 
-$lang['core_feature_video_timestamp_links'] = 'ভিডিও টাইমস্ট্যাম্প লিঙ্কসমূহ';
+$lang['systemconfig_switch_video_timestamp_links'] = 'ভিডিও টাইমস্ট্যাম্প লিঙ্কসমূহ';
 
 $lang['sheet_bulk_count_changed'] = 'মিল থাকা সম্পদের সংখ্যা পরিবর্তিত হয়েছে। শীটটি পুনরায় লোড করুন এবং নতুন মোট নিশ্চিত করুন।';
 $lang['sheet_back_collection'] = 'সংগ্রহে ফিরে যান';
@@ -3844,17 +3841,15 @@ $lang['sheet_clear_action'] = '[targets]-এ মুছে ফেলুন';
 $lang['sheet_add_existing'] = 'বিদ্যমানের সাথে যোগ করুন';
 $lang['sheet_replace_existing'] = 'বিদ্যমান প্রতিস্থাপন করুন';
 $lang['sheet_grid_help'] = 'সেলগুলোর মধ্যে যেতে তীর চিহ্ন ব্যবহার করুন এবং একটি সেল খুলতে Enter চাপুন। Escape একটি সম্পাদনা বাতিল করে। বহু-লাইন ক্ষেত্রগুলিতে, Control+Enter বা Command+Enter সংরক্ষণ করে।';
-$lang['core_feature_use_system_default'] = 'সিস্টেম ডিফল্ট ব্যবহার করুন';
-$lang['core_feature_use_parent_default'] = 'প্যারেন্ট গ্রুপ ডিফল্ট ব্যবহার করুন';
-$lang['core_feature_group_settings'] = 'ফিচারসমূহ';
-$lang['group_config_inherit_except_features'] = 'এই গ্রুপটি তার প্যারেন্ট থেকে কনফিগারেশন উত্তরাধিকারসূত্রে পায়। নিচে পৃথক ফিচারগুলো ওভাররাইট করা যেতে পারে।';
+$lang['systemconfig_switch_use_system_default'] = 'সিস্টেম ডিফল্ট ব্যবহার করুন';
+$lang['systemconfig_switch_use_parent_default'] = 'প্যারেন্ট গ্রুপ ডিফল্ট ব্যবহার করুন';
 $lang['systemconfig_configure_feature'] = '%feature কনফিগার করুন';
-$lang['core_feature_lightbox_preview'] = 'লাইটবক্স প্রিভিউ';
+$lang['systemconfig_switch_lightbox_preview'] = 'লাইটবক্স প্রিভিউ';
 $lang['resource_embed_code'] = 'এম্বেড কোড';
 $lang['embeddocument_embed_with_download'] = 'PDF ডাউনলোড সহ এম্বেড কোড';
-$lang['core_feature_document_type'] = 'ছবি ও ডকুমেন্ট এম্বেড করার জন্য রিসোর্স টাইপ';
-$lang['core_feature_media_type'] = 'অডিও ও ভিডিও এম্বেড করার জন্য রিসোর্স টাইপ';
-$lang['core_feature_all_supported_types'] = 'সমর্থিত ফাইল ফরম্যাটসহ সব রিসোর্স টাইপ';
+$lang['systemconfig_switch_document_type'] = 'ছবি ও ডকুমেন্ট এম্বেড করার জন্য রিসোর্স টাইপ';
+$lang['systemconfig_switch_media_type'] = 'অডিও ও ভিডিও এম্বেড করার জন্য রিসোর্স টাইপ';
+$lang['systemconfig_switch_all_supported_types'] = 'সমর্থিত ফাইল ফরম্যাটসহ সব রিসোর্স টাইপ';
 
 $lang['watermark_single_image_enabled'] = 'একক ওয়াটারমার্ক ব্যবহার করুন পুনরাবৃত্তির পরিবর্তে';
 $lang['watermark_single_image_position'] = 'ওয়াটারমার্কের অবস্থান';
@@ -3930,7 +3925,6 @@ $lang['featured-hierarchy-show'] = 'সংগ্রহের শ্রেণি�
 $lang['featured-hierarchy-hide'] = 'সংগ্রহের শ্রেণিবিন্যাস লুকান';
 $lang['featured-hierarchy-collapse'] = 'সব সংকুচিত করুন';
 $lang['featured-hierarchy-branch'] = '%name এর শাখা টগল করুন';
-$lang['featured-hierarchy-empty'] = 'প্রদর্শনের জন্য কোনো বৈশিষ্ট্যযুক্ত সংগ্রহ নেই।';
 $lang['featured-hierarchy-error'] = 'সংগ্রহের শ্রেণিবিন্যাস আপডেট করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
 
 $lang['featured-hierarchy-expand'] = 'সব সম্প্রসারিত করুন';
@@ -3946,3 +3940,6 @@ $lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'অ্যাপ্লি�
 $lang['orange'] = 'কমলা';
 $lang['navy'] = 'নেভি';
 $lang['maintenance_cli_only'] = 'এই রক্ষণাবেক্ষণ অপারেশনটি শুধুমাত্র কমান্ড লাইন থেকে উপলব্ধ।';
+
+$lang['tile_style'] = 'টাইল স্টাইল';
+$lang['restricted_document_page_previews'] = 'সীমিত প্রবেশাধিকার সম্পন্ন ব্যবহারকারীদের সমস্ত ডকুমেন্ট পৃষ্ঠা প্রিভিউ করার অনুমতি দিন (বাহ্যিক শেয়ার বাদে)';

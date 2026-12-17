@@ -125,6 +125,9 @@ $render_link = static function (
                     ]
                 );
             }
+            if ($GLOBALS['rse_search_notifications']) {
+                render_watched_searches_link();
+            }
             hook('user_home_additional_links');
         }
 

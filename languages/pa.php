@@ -1524,7 +1524,6 @@ $lang['writeaccesstoplugins'] = '/plugins ਲਈ ਲਿਖਣ ਦੀ ਪਹੁ�
 $lang['nowriteaccesstoplugins'] = '/plugins ਫੋਲਡਰ ਲਿਖਣਯੋਗ ਨਹੀਂ ਹੈ';
 $lang['writeaccess_sql_log'] = 'ਐਸਕਿਊਐਲ ਲੌਗ ਲਈ ਲਿਖਣ ਦੀ ਪਹੁੰਚ:';
 $lang['write_access_to'] = 'ਲਿਖਣ ਦੀ ਪਹੁੰਚ ';
-$lang['nowriteaccesstohomeanim'] = 'ਲਿਖਣਯੋਗ ਨਹੀਂ। ਟ੍ਰਾਂਸਫਾਰਮ ਪਲੱਗਇਨ ਵਿੱਚ ਘਰ ਐਨੀਮੇਸ਼ਨ ਕ੍ਰਾਪਿੰਗ ਫੀਚਰ ਨੂੰ ਯੋਗ ਕਰਨ ਲਈ ਅਧਿਕਾਰ ਖੋਲ੍ਹੋ।';
 $lang['blockedbrowsingoffilestore'] = '\'filestore\' ਡਾਇਰੈਕਟਰੀ ਦੀ ਬ੍ਰਾਊਜ਼ਿੰਗ ਰੋਕੀ ਗਈ';
 $lang['noblockedbrowsingoffilestore'] = 'ਫਾਇਲਸਟੋਰ ਫੋਲਡਰ ਬਰਾਊਜ਼ ਕਰਨ ਯੋਗ ਲੱਗਦਾ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ Apache \'Options\' ਸੂਚੀ ਤੋਂ \'Indexes\' ਨੂੰ ਹਟਾਓ ਜਾਂ Apache ਤੋਂ \'autoindex\' ਮੋਡੀਊਲ ਨੂੰ ਅਯੋਗ ਕਰੋ।';
 $lang['php_extension_not_enabled'] = 'PHP ਐਕਸਟੈਂਸ਼ਨ [extension] ਚਾਲੂ ਨਹੀਂ ਹੈ';
@@ -2200,7 +2199,6 @@ $lang['userpreference_use_checkboxes_for_selection_label'] = 'ਕਲੈਕਸ਼
 $lang['userpreference_resource_view_modal_label'] = 'ਸਰੋਤ ਦ੍ਰਿਸ਼ਟੀ ਮੋਡਲ';
 $lang['userpreference_modal_default'] = 'ਯਥਾਸਥਿਤ ਪੰਨਿਆਂ ਨੂੰ ਮੋਡਲ (ਪੌਪਅੱਪ) ਵਿੰਡੋ ਵਿੱਚ ਦਿਖਾਓ ਜਿੱਥੇ ਯੋਗ ਹੈ?';
 $lang['userpreference_thumbs_default_label'] = 'ਡਿਫਾਲਟ ਕਲੇਕਸ਼ਨ ਬਾਰ ਪ੍ਰਦਰਸ਼ਨ';
-$lang['userpreference_basic_simple_search_label'] = 'ਮੂਲ ਸਧਾਰਣ ਖੋਜ';
 $lang['userpreference_hide_search_resource_types'] = 'ਸਧਾਰਨ ਅਤੇ ਉੱਚ-ਸਤ੍ਹਾ ਖੋਜ \'ਤੇ ਸਰੋਤ ਕਿਸਮਾਂ ਨੂੰ ਲੁਕਾਓ';
 $lang['userpreference_cc_me_label'] = 'ਮੈਨੂੰ CC ਕਰੋ ਜਦੋਂ ਸਰੋਤ ਅਤੇ ਕਲੈਕਸ਼ਨ ਭੇਜੇ ਜਾਂਦੇ ਹਨ।';
 $lang['userpreference_email_me_label'] = 'ਜਿੱਥੇ ਸੰਭਵ ਹੋਵੇ, ਮੈਨੂੰ ਸਿਸਟਮ ਸੂਚਨਾਵਾਂ ਦੀ ਥਾਂ ਈਮੇਲ ਭੇਜੋ';
@@ -3266,7 +3264,6 @@ $lang["systemconfig_user_account_auto_creation_usergroup"] = 'ਨਵੇਂ ਖ�
 $lang["systemconfig_portrait_landscape_field"] = 'ਚਿੱਤਰ ਦਿਸ਼ਾ ਲਈ ਮੈਟਾਡੇਟਾ ਫੀਲਡ';
 $lang["systemconfig_portrait_landscape_field_help"] = 'ਦਿਸ਼ਾ ਲਈ ਇੱਕ ਸਰਗਰਮ ਟੈਕਸਟ ਫੀਲਡ ਚੁਣੋ। ਰਿਸੋਰਸ ਪ੍ਰੋਸੈਸਿੰਗ ਇਸ ਫੀਲਡ ਵਿੱਚ ਪੋਰਟਰੇਟ, ਲੈਂਡਸਕੇਪ ਜਾਂ ਸਕੁਏਰ ਲਿਖਦੀ ਹੈ।';
 $lang["systemconfig_configured_choice_unavailable"] = 'ਮੌਜੂਦਾ ਚੋਣ ਉਪਲਬਧ ਨਹੀਂ (%s)';
-$lang["systemconfig_simple_search_date"] = 'ਸਧਾਰਨ ਖੋਜ ਵਿੱਚ ਤਾਰੀਖ ਫਿਲਟਰ ਦਿਖਾਓ';
 $lang["systemconfig_list_view_status_column"] = 'ਲਿਸਟ ਵਿਊ ਵਿੱਚ ਵਰਕਫਲੋ ਸਥਿਤੀ ਦਿਖਾਓ';
 $lang["systemconfig_public_collections_top_nav"] = 'ਮੁੱਖ ਨੈਵੀਗੇਸ਼ਨ ਵਿੱਚ ਪਬਲਿਕ ਕਲੇਕਸ਼ਨ ਦਿਖਾਓ';
 $lang["systemconfig_mycontributions_link"] = 'ਮੁੱਖ ਨੈਵੀਗੇਸ਼ਨ ਵਿੱਚ ਮੇਰੇ ਯੋਗਦਾਨ ਦਿਖਾਓ';
@@ -3455,7 +3452,7 @@ $lang["conditional_terms_description"] = 'ਇਹ ਪਲੱਗਇਨ ਤੁਹਾ
 $lang["conditional_terms_field"] = 'ਮੈਟਾਡੇਟਾ ਫੀਲਡ';
 $lang["conditional_terms_value"] = 'ਮੁੱਲ';
 $lang["conditional_terms_plugin_misconfigured"] = 'ਸ਼ਰਤੀ ਸ਼ਰਤਾਂ ਪਲੱਗਇਨ ਗਲਤ ਕਨਫਿਗਰ ਕੀਤਾ ਗਿਆ ਹੈ';
-$lang['core_feature_conditional_terms'] = 'ਸ਼ਰਤੀ ਸ਼ਰਤਾਂ';
+$lang['systemconfig_switch_conditional_terms'] = 'ਸ਼ਰਤੀ ਸ਼ਰਤਾਂ';
 
 $lang["cookies_notification_configuration"] = 'ਕੁਕੀਜ਼ ਸੂਚਨਾਵਾਂ ਸੰਰਚਨਾ';
 $lang["cookies_notification_use_cookies_message"] = 'ਇਹ ਵੈੱਬ ਐਪਲੀਕੇਸ਼ਨ ਤੁਹਾਨੂੰ ਸਭ ਤੋਂ ਵਧੀਆ ਅਨੁਭਵ ਦੇਣ ਲਈ ਕੁਕੀਜ਼ ਅਤੇ ਹੋਰ ਟ੍ਰੈਕਿੰਗ ਤਕਨਾਲੋਜੀਆਂ ਦੀ ਵਰਤੋਂ ਕਰਦੀ ਹੈ।';
@@ -3466,7 +3463,7 @@ $lang["cookies_notification_cookies_use_title"] = 'ਕੁਕੀਜ਼ ਦੀ ਵ
 $lang["cookies_notification_cookies_use_error_msg"] = 'ਤੁਸੀਂ ResourceSpace ਦੁਆਰਾ ਕੁਕੀਜ਼ ਦੀ ਵਰਤੋਂ ਦੀ ਆਗਿਆ ਨਾ ਦੇਣ ਦਾ ਫੈਸਲਾ ਕੀਤਾ ਹੈ। ਸਾਨੂੰ ਤੁਹਾਨੂੰ ਲੌਗ ਆਉਟ ਕਰਨਾ ਪਿਆ ਕਿਉਂਕਿ ResourceSpace ਨੂੰ ਠੀਕ ਤਰੀਕੇ ਨਾਲ ਕੰਮ ਕਰਨ ਲਈ ਕੁਕੀਜ਼ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ।';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'ਤੁਹਾਨੂੰ ਸਿਸਟਮ ਤੱਕ ਪਹੁੰਚ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਕੁਕੀਜ਼ ਦੇ ਉਪਯੋਗ ਨੂੰ ਸਵੀਕਾਰਨਾ ਲਾਜ਼ਮੀ ਹੈ।';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'ਕੁਕੀ ਚੋਣ';
-$lang['core_feature_cookies_notification'] = 'ਕੁਕੀਜ਼ ਸੂਚਨਾ';
+$lang['systemconfig_switch_cookies_notification'] = 'ਕੁਕੀਜ਼ ਸੂਚਨਾ';
 
 $lang["csv_upload_nav_link"] = 'CSV ਅਪਲੋਡ';
 $lang["csv_upload_intro"] = 'ਇਹ ਪਲੱਗਇਨ ਤੁਹਾਨੂੰ CSV ਫਾਈਲ ਅਪਲੋਡ ਕਰਕੇ ਸਰੋਤ ਬਣਾਉਣ ਜਾਂ ਅਪਡੇਟ ਕਰਨ ਦੀ ਆਗਿਆ ਦਿੰਦਾ ਹੈ। CSV ਦਾ ਫਾਰਮੈਟ ਮਹੱਤਵਪੂਰਨ ਹੈ।';
@@ -3554,7 +3551,7 @@ $lang["csv_upload_location"] = 'ਉਹ ਕਾਲਮ ਚੁਣੋ ਜਿਸ ਵ�
 $lang["csv_upload_longitude"] = 'ਜੇ ਵੱਖਰੇ ਹੋਣ ਤਾਂ ਲੰਬਾਈ ਲਈ ਕਾਲਮ ਚੁਣੋ, ਜੋ ਉਪਰਲੇ ਕਾਲਮ ਤੋਂ ਵੱਖਰਾ ਹੈ';
 $lang["latitude"] = 'ਅੱਖਾਂ';
 $lang["longitude"] = 'ਲੰਬਾਈ';
-$lang['core_feature_csv_upload'] = 'CSV ਅਪਲੋਡ';
+$lang['systemconfig_switch_csv_upload'] = 'CSV ਅਪਲੋਡ';
 
 $lang["embeddocument_embed"] = 'ਐਂਬੈਡ';
 $lang["embeddocument_embed_share"] = 'ਦਸਤਾਵੇਜ਼ ਸੰਮਿਲਿਤ ਕਰੋ';
@@ -3568,7 +3565,7 @@ $lang["embeddocument_heading"] = 'ਰਿਮੋਟ ਦਸਤਾਵੇਜ਼ ਦ�
 $lang["embeddocument_specify_resourcetype"] = 'ਕਿਰਪਾ ਕਰਕੇ ਦਰਸਾਓ ਕਿ ਕਿਹੜੇ ਸਰੋਤ ਕਿਸਮ ਲਈ \'embed\' ਫੰਕਸ਼ਨਲਿਟੀ ਦਿਖਾਈ ਦੇਣੀ ਚਾਹੀਦੀ ਹੈ।';
 $lang["embeddocument_document_resourcetype"] = 'ਦੂਰਦਰਾਜ ਦਸਤਾਵੇਜ਼ ਦਰਸ਼ਕ ਸਰੋਤ ਕਿਸਮ:';
 $lang["page-title_embeddocument_viewer"] = 'ਦਸਤਾਵੇਜ਼ ਦਰਸ਼ਕ ਨੂੰ ਐਂਬੈਡ ਕਰੋ';
-$lang['core_feature_embeddocument'] = 'ਦਸਤਾਵੇਜ਼ ਐਂਬੈੱਡ ਕਰੋ';
+$lang['systemconfig_switch_embeddocument'] = 'ਦਸਤਾਵੇਜ਼ ਐਂਬੈੱਡ ਕਰੋ';
 
 $lang["embed"] = 'ਐਂਬੈਡ';
 $lang["embedslideshow_minimise"] = '&minus; ਸਲਾਈਡਸ਼ੋ ਘਟਾਓ';
@@ -3594,14 +3591,14 @@ $lang["embedslideshow_directlink"] = 'ਗੈਰ-ਐਂਬੈਡਿਡ ਸਿੱ�
 $lang["embedslideshow_directlinkopen"] = 'ਸਿੱਧਾ ਲਿੰਕ ਖੋਲ੍ਹੋ (ਨਵੀਂ ਪੇਜ)';
 $lang["embedslideshow_dynamic_size"] = 'ਪਲੇਅਰ ਦੇ ਆਕਾਰ ਦੇ ਆਧਾਰ \'ਤੇ ਪੂਰਵ ਦਰਸ਼ਨ ਦਾ ਗਤੀਸ਼ੀਲ ਰੀਸਾਈਜ਼?';
 $lang["page-title_embedslideshow_viewer"] = 'ਸਲਾਈਡਸ਼ੋ ਨੂੰ ਐਮਬੈਡ ਕਰੋ';
-$lang['core_feature_embedslideshow'] = 'ਸਲਾਈਡਸ਼ੋ ਐਂਬੈੱਡ ਕਰੋ';
+$lang['systemconfig_switch_embedslideshow'] = 'ਸਲਾਈਡਸ਼ੋ ਐਂਬੈੱਡ ਕਰੋ';
 
 $lang["embedvideo_share"] = 'ਵੀਡੀਓ ਸੰਮਿਲਿਤ ਕਰੋ';
 $lang["embed_help"] = 'ਹੇਠਾਂ ਦਿੱਤੇ HTML ਨੂੰ ਕਾਪੀ ਅਤੇ ਪੇਸਟ ਕਰੋ ਤਾਂ ਜੋ ਇਸ ਵੀਡੀਓ ਨੂੰ ਤੁਹਾਡੇ ਸਾਈਟ \'ਤੇ ਐਮਬੈਡ ਕੀਤਾ ਜਾ ਸਕੇ:';
 $lang["embed_video_configuration"] = 'ਵੀਡੀਓ ਸੰਯੋਜਨ ਸੰਰਚਨਾ';
 $lang["specify_resourcetype"] = 'ਕਿਰਪਾ ਕਰਕੇ ਦਰਸਾਓ ਕਿ ਕਿਹੜੇ ਸਰੋਤ ਕਿਸਮ ਲਈ \'embed\' ਫੰਕਸ਼ਨਲਿਟੀ ਦਿਖਾਈ ਦੇਣੀ ਚਾਹੀਦੀ ਹੈ।';
 $lang["video_resourcetype"] = 'ਵੀਡੀਓ ਸਰੋਤ ਕਿਸਮ';
-$lang['core_feature_embedvideo'] = 'ਵੀਡੀਓ ਐਂਬੈੱਡ ਕਰੋ';
+$lang['systemconfig_switch_embedvideo'] = 'ਵੀਡੀਓ ਐਂਬੈੱਡ ਕਰੋ';
 
 $lang["propose_changes_configuration"]='ਬਦਲਾਅਵਾਂ ਦਾ ਸੁਝਾਅ - ਪਲੱਗਇਨ ਸੰਰਚਨਾ - ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ ਮੈਟਾਡੇਟਾ ਬਦਲਾਅਵਾਂ ਦਾ ਸੁਝਾਅ ਦੇਣ ਦੀ ਆਗਿਆ ਦਿਓ';
 $lang["propose_changes_notify_admin"]='ਜਦੋਂ ਸੁਝਾਏ ਗਏ ਬਦਲਾਅ ਜਮ੍ਹਾਂ ਕੀਤੇ ਜਾਂਦੇ ਹਨ ਤਾਂ ਸਰੋਤ ਪ੍ਰਬੰਧਕਾਂ ਨੂੰ ਸੂਚਿਤ ਕਰੋ';
@@ -3634,7 +3631,7 @@ $lang["actions_propose_changes"]='ਮੇਰੇ ਕਾਰਵਾਈਆਂ ਸੂ�
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />ਤੁਹਾਡੇ ਸੁਝਾਏ ਗਏ ਬਦਲਾਅ ਦੀ ਸਮੀਖਿਆ ਕੀਤੀ ਗਈ ਹੈ।<br/>[changesummary]<br/>ਬਦਲਾਅ ਦੀ ਸਮੀਖਿਆ ਕਰਨ ਲਈ ਹੇਠਾਂ ਕਲਿੱਕ ਕਰੋ<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />ਪ੍ਰਸਤਾਵਿਤ ਬਦਲਾਅ ਜਮ੍ਹਾਂ ਕਰ ਦਿੱਤੇ ਗਏ ਹਨ।<br/>[changesummary]<br/>ਬਦਲਾਅ ਦੀ ਸਮੀਖਿਆ ਕਰਨ ਲਈ ਹੇਠਾਂ ਕਲਿੱਕ ਕਰੋ<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'ਬਦਲਾਅ ਦੀ ਸੁਝਾਅ ਦਿਓ';
-$lang['core_feature_propose_changes'] = 'ਤਬਦੀਲੀਆਂ ਦਾ ਪ੍ਰਸਤਾਵ ਕਰੋ';
+$lang['systemconfig_switch_propose_changes'] = 'ਤਬਦੀਲੀਆਂ ਦਾ ਪ੍ਰਸਤਾਵ ਕਰੋ';
 
 $lang["search_notifications_watch_this_search"]='ਇਸ ਖੋਜ ਨੂੰ ਦੇਖੋ';
 $lang["search_notifications_watched_searches"]='ਦੇਖੀਆਂ ਗਈਆਂ ਖੋਜਾਂ';
@@ -3659,7 +3656,7 @@ $lang["columnheader-enabled"]='ਸਮਰਥਿਤ';
 $lang["columnheader-last-found"]='ਆਖਰੀ ਵਾਰ ਲੱਭਿਆ';
 $lang["search_notifications_watched_searches-tooltip"] = 'ਆਪਣੀਆਂ ਸੁਰੱਖਿਅਤ ਖੋਜਾਂ ਨੂੰ ਨਿਯੰਤਰਿਤ ਕਰੋ';
 $lang["page-title_watched_searches"] = 'ਨਿਗਰਾਨੀ ਕੀਤੀਆਂ ਖੋਜਾਂ';
-$lang['core_feature_rse_search_notifications'] = 'ਖੋਜ ਸੂਚਨਾਵਾਂ';
+$lang['systemconfig_switch_rse_search_notifications'] = 'ਖੋਜ ਸੂਚਨਾਵਾਂ';
 
 $lang["logconfirmrevert"]='ਕੀ ਤੁਸੀਂ ਯਕੀਨਨ ਇਸ ਤਬਦੀਲੀ ਨੂੰ ਵਾਪਸ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?';
 $lang["revertingwillapply"]='ਰਿਵਰਟ ਕਰਨ ਨਾਲ ਤਬਦੀਲੀ ਲਾਗੂ ਹੋ ਜਾਵੇਗੀ:';
@@ -3678,7 +3675,7 @@ $lang["rse_version_revert_state"]='ਰਾਜ ਨੂੰ ਵਾਪਸ ਕਰੋ';
 $lang["rse_version_rstate_changes"]='ਕਲੈਕਸ਼ਨ #%COLLECTION ਲਈ ਸਥਿਤੀ ਨੂੰ ਵਾਪਸ ਕਰਨਾ, ਚੁਣੇ ਗਏ ਰਿਕਾਰਡ ਨੂੰ ਛੱਡ ਕੇ, ਘਟਨਾਵਾਂ ਨੂੰ ਦੁਬਾਰਾ ਚਲਾਉਣ ਦੁਆਰਾ।';
 $lang["rse_version_invalid_time"]='[date] ਤੋਂ ਪਹਿਲਾਂ ਦੇ ਸਮੇਂ \'ਤੇ ਵਾਪਸ ਜਾਣਾ ਸਮਰਥਿਤ ਨਹੀਂ ਹੈ';
 $lang["page-title_rse_version_revert"] = 'ਸੰਸਾਧਨ ਸੰਸਕਰਣ ਨੂੰ ਵਾਪਸ ਲਿਆਓ';
-$lang['core_feature_rse_version'] = 'ਵਰਜਨ ਕੰਟਰੋਲ';
+$lang['systemconfig_switch_rse_version'] = 'ਵਰਜਨ ਕੰਟਰੋਲ';
 
 $lang["rse_workflow_configuration"]='ਵਰਕਫਲੋ ਸੰਰਚਨਾ';
 $lang["rse_workflow_summary"]='<div>ਇਹ ਪਲੱਗਇਨ ਤੁਹਾਨੂੰ ਵਾਧੂ ਆਰਕਾਈਵ (ਵਰਕਫਲੋ) ਸਥਿਤੀਆਂ ਬਣਾਉਣ ਦੀ ਆਗਿਆ ਦਿੰਦਾ ਹੈ, ਜਿਵੇਂ ਕਿ ਸਥਿਤੀਆਂ ਦੇ ਵਿਚਕਾਰ ਗਤੀਵਿਧੀ ਦਾ ਵਰਣਨ ਕਰਨ ਲਈ ਕਾਰਵਾਈਆਂ ਪਰਿਭਾਸ਼ਿਤ ਕਰਨਾ।   <br><br></div>';
@@ -3743,14 +3740,14 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'ਵਰਕਫਲੋ ਕ
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'ਵਰਕਫਲੋ ਸਟੇਟਸ ਸੰਪਾਦਿਤ ਕਰੋ';
 $lang["page-title_rse_workflow_edit_workflow"] = 'ਵਰਕਫਲੋ ਸੰਪਾਦਿਤ ਕਰੋ';
 $lang["rse_workflow_state_change_failed_permissions"] = '%%ARCHIVE%% ਵਿੱਚ ਆਰਕਾਈਵ ਸਥਿਤੀ ਬਦਲਣ ਵਿੱਚ ਅਸਮਰੱਥ। ਲੋੜੀਂਦੇ ਖਾਲੀ ਖੇਤਰਾਂ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਹੈ।';
-$lang['core_feature_rse_workflow'] = 'ਉੱਨਤ ਵਰਕਫਲੋ';
+$lang['systemconfig_switch_rse_workflow'] = 'ਉੱਨਤ ਵਰਕਫਲੋ';
 
 $lang["track_fields"]='ਟ੍ਰੈਕ ਕਰਨ ਲਈ ਫੀਲਡਸ';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - ਇਤਿਹਾਸ';
 $lang["track_field_history_change"]='ਬਦਲੋ';
 $lang["track_field_history_error_no_records"]='ਇਸ ਫੀਲਡ ਲਈ ਕੋਈ ਸੰਪਾਦਨ ਇਤਿਹਾਸ ਨਹੀਂ ਮਿਲਿਆ।';
 $lang["page-title_track_field_history_field_history_log"] = 'ਫੀਲਡ ਇਤਿਹਾਸ';
-$lang['core_feature_track_field_history'] = 'ਫੀਲਡ ਇਤਿਹਾਸ ਟਰੈਕ ਕਰੋ';
+$lang['systemconfig_switch_track_field_history'] = 'ਫੀਲਡ ਇਤਿਹਾਸ ਟਰੈਕ ਕਰੋ';
 
 $lang["transform"]='ਰੂਪਾਂਤਰਿਤ ਕਰੋ';
 $lang["transformimage"]='ਚਿੱਤਰ ਰੂਪਾਂਤਰਿਤ ਕਰੋ';
@@ -3834,16 +3831,16 @@ $lang["page-title_transform_crop"] = 'ਕ੍ਰਾਪ ਰਿਸੋਰਸ';
 $lang["use_filename_as_title"] = 'ਫਾਇਲ ਨਾਮ ਨੂੰ ਸਿਰਲੇਖ ਵਜੋਂ ਵਰਤੋ';
 $lang["error-resolution-zero"] = 'ਗਲਤੀ: ਮੂਲ ਚਿੱਤਰ ਦੀ ਲੰਬਾਈ/ਉਚਾਈ ਦੀ ਗਣਨਾ ਸਿਫਰ ਹੈ।';
 $lang["error-preview-missing"] = 'ਗਲਤੀ: ਪ੍ਰੀਵਿਊ ਚਿੱਤਰ ਨਹੀਂ ਲੱਭ ਸਕਿਆ';
-$lang['core_feature_transform'] = 'ਚਿੱਤਰ ਸੰਦ (ਬਦਲਾਅ)';
+$lang['systemconfig_switch_transform'] = 'ਚਿੱਤਰ ਸੰਦ (ਬਦਲਾਅ)';
 
-$lang['core_feature_video_timestamp_links'] = 'ਵੀਡੀਓ ਟਾਈਮਸਟੈਂਪ ਲਿੰਕ';
+$lang['systemconfig_switch_video_timestamp_links'] = 'ਵੀਡੀਓ ਟਾਈਮਸਟੈਂਪ ਲਿੰਕ';
 
-$lang['core_feature_lightbox_preview'] = 'ਲਾਈਟਬਾਕਸ ਪ੍ਰੀਵਿਊ';
+$lang['systemconfig_switch_lightbox_preview'] = 'ਲਾਈਟਬਾਕਸ ਪ੍ਰੀਵਿਊ';
 $lang['resource_embed_code'] = 'ਐਂਬੈੱਡ ਕੋਡ';
 $lang['embeddocument_embed_with_download'] = 'ਪੀਡੀਐਫ ਡਾਊਨਲੋਡ ਨਾਲ ਐਂਬੈੱਡ ਕੋਡ';
-$lang['core_feature_document_type'] = 'ਚਿੱਤਰਾਂ ਅਤੇ ਦਸਤਾਵੇਜ਼ਾਂ ਨੂੰ ਐਂਬੈੱਡ ਕਰਨ ਲਈ ਸਰੋਤ ਕਿਸਮ';
-$lang['core_feature_media_type'] = 'ਆਡੀਓ ਅਤੇ ਵੀਡੀਓ ਨੂੰ ਐਂਬੈੱਡ ਕਰਨ ਲਈ ਸਰੋਤ ਕਿਸਮ';
-$lang['core_feature_all_supported_types'] = 'ਸਾਰੇ ਸਰੋਤ ਕਿਸਮਾਂ ਜਿਨ੍ਹਾਂ ਦਾ ਫਾਈਲ ਫਾਰਮੈਟ ਸਮਰਥਿਤ ਹੈ';
+$lang['systemconfig_switch_document_type'] = 'ਚਿੱਤਰਾਂ ਅਤੇ ਦਸਤਾਵੇਜ਼ਾਂ ਨੂੰ ਐਂਬੈੱਡ ਕਰਨ ਲਈ ਸਰੋਤ ਕਿਸਮ';
+$lang['systemconfig_switch_media_type'] = 'ਆਡੀਓ ਅਤੇ ਵੀਡੀਓ ਨੂੰ ਐਂਬੈੱਡ ਕਰਨ ਲਈ ਸਰੋਤ ਕਿਸਮ';
+$lang['systemconfig_switch_all_supported_types'] = 'ਸਾਰੇ ਸਰੋਤ ਕਿਸਮਾਂ ਜਿਨ੍ਹਾਂ ਦਾ ਫਾਈਲ ਫਾਰਮੈਟ ਸਮਰਥਿਤ ਹੈ';
 
 $lang['sheet_bulk_count_changed'] = 'ਮੈਚ ਕਰਨ ਵਾਲੇ ਸਰੋਤਾਂ ਦੀ ਗਿਣਤੀ ਬਦਲ ਗਈ ਹੈ। ਸ਼ੀਟ ਨੂੰ ਦੁਬਾਰਾ ਲੋਡ ਕਰੋ ਅਤੇ ਨਵਾਂ ਕੁੱਲ ਪੁਸ਼ਟੀ ਕਰੋ।';
 $lang['sheet_back_collection'] = 'ਸੰਗ੍ਰਹਿ ਵਾਪਸ';
@@ -3861,10 +3858,8 @@ $lang['sheet_clear_action'] = '[targets] \'ਤੇ ਸਾਫ਼ ਕਰੋ';
 $lang['sheet_add_existing'] = 'ਮੌਜੂਦਾ ਵਿੱਚ ਜੋੜੋ';
 $lang['sheet_replace_existing'] = 'ਮੌਜੂਦਾ ਨੂੰ ਬਦਲੋ';
 $lang['sheet_grid_help'] = 'ਸੈੱਲਾਂ ਵਿਚਕਾਰ ਜਾਣ ਲਈ ਤੀਰ ਕੁੰਜੀਆਂ ਦੀ ਵਰਤੋਂ ਕਰੋ ਅਤੇ ਸੈੱਲ ਖੋਲ੍ਹਣ ਲਈ Enter ਦਬਾਓ। Escape ਸੰਪਾਦਨ ਨੂੰ ਰੱਦ ਕਰਦਾ ਹੈ। ਬਹੁ-ਪੰਗਤੀ ਖੇਤਰਾਂ ਵਿੱਚ, Control+Enter ਜਾਂ Command+Enter ਸੇਵ ਕਰਦਾ ਹੈ।';
-$lang['core_feature_use_system_default'] = 'ਸਿਸਟਮ ਡਿਫਾਲਟ ਵਰਤੋ';
-$lang['core_feature_use_parent_default'] = 'ਮਾਪੇ ਸਮੂਹ ਡਿਫਾਲਟ ਵਰਤੋ';
-$lang['core_feature_group_settings'] = 'ਫੀਚਰ';
-$lang['group_config_inherit_except_features'] = 'ਇਹ ਸਮੂਹ ਆਪਣੀ ਸੰਰਚਨਾ ਆਪਣੇ ਮਾਪੇ ਤੋਂ ਵਾਰਸਾ ਵਿੱਚ ਲੈਂਦਾ ਹੈ। ਨਿੱਜੀ ਫੀਚਰ ਹੇਠਾਂ ਓਵਰਰਾਈਡ ਕੀਤੇ ਜਾ ਸਕਦੇ ਹਨ।';
+$lang['systemconfig_switch_use_system_default'] = 'ਸਿਸਟਮ ਡਿਫਾਲਟ ਵਰਤੋ';
+$lang['systemconfig_switch_use_parent_default'] = 'ਮਾਪੇ ਸਮੂਹ ਡਿਫਾਲਟ ਵਰਤੋ';
 $lang['systemconfig_configure_feature'] = '%feature ਨੂੰ ਸੰਰਚਿਤ ਕਰੋ';
 
 $lang['watermark_single_image_enabled'] = 'ਇੱਕ ਹੀ ਵਾਟਰਮਾਰਕ ਵਰਤੋਂ, ਦੁਹਰਾਉਣ ਦੀ ਥਾਂ';
@@ -3940,7 +3935,6 @@ $lang['featured-hierarchy-show'] = 'ਸੰਗ੍ਰਹਿ ਹਾਇਰਾਰਕ�
 $lang['featured-hierarchy-hide'] = 'ਸੰਗ੍ਰਹਿ ਹਾਇਰਾਰਕੀ ਲੁਕਾਓ';
 $lang['featured-hierarchy-collapse'] = 'ਸਭ ਨੂੰ ਸੰਗ੍ਰਹਿਤ ਕਰੋ';
 $lang['featured-hierarchy-branch'] = '%name ਲਈ ਸ਼ਾਖਾ ਟੌਗਲ ਕਰੋ';
-$lang['featured-hierarchy-empty'] = 'ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਵਿਸ਼ੇਸ਼ ਸੰਗ੍ਰਹਿ ਨਹੀਂ ਹਨ।';
 $lang['featured-hierarchy-error'] = 'ਸੰਗ੍ਰਹਿ ਹਾਇਰਾਰਕੀ ਨੂੰ ਅਪਡੇਟ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
 
 $lang['featured-hierarchy-expand'] = 'ਸਭ ਨੂੰ ਵਧਾਓ';
@@ -3956,3 +3950,6 @@ $lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'ਐਪਲੀਕੇਸ਼�
 $lang['orange'] = 'ਸੰਤਰੀ';
 $lang['navy'] = 'ਨੇਵੀ';
 $lang['maintenance_cli_only'] = 'ਇਹ ਰਖ-ਰਖਾਅ ਕਾਰਵਾਈ ਸਿਰਫ ਕਮਾਂਡ ਲਾਈਨ ਤੋਂ ਉਪਲਬਧ ਹੈ।';
+
+$lang['tile_style'] = 'ਟਾਈਲ ਸਟਾਈਲ';
+$lang['restricted_document_page_previews'] = 'ਸੀਮਿਤ ਪਹੁੰਚ ਵਾਲੇ ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ ਸਾਰੇ ਦਸਤਾਵੇਜ਼ ਪੰਨੇ ਦੇ ਪ੍ਰੀਵਿਊ ਦੀ ਆਗਿਆ ਦਿਓ (ਬਾਹਰੀ ਸਾਂਝਿਆਂ ਨੂੰ ਛੱਡ ਕੇ)';

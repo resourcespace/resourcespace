@@ -1660,7 +1660,6 @@ $lang['phpinivalue'] = 'Valor de PHP.INI para \'?\'';
 $lang['writeaccesstoplugins'] = 'Acceso de escritura a /plugins';
 $lang['nowriteaccesstoplugins'] = 'La carpeta /plugins no tiene permisos de escritura';
 $lang['writeaccess_sql_log'] = 'Acceso de escritura al registro SQL:';
-$lang['nowriteaccesstohomeanim'] = 'No se puede escribir. Abra los permisos para habilitar la función de recorte de animación de inicio en el complemento de transformación.';
 $lang['noblockedbrowsingoffilestore'] = 'La carpeta de almacenamiento de archivos parece ser navegable. Por favor, elimine \'Indexes\' de la lista de \'Options\' de Apache o desactive el módulo \'autoindex\' de Apache.';
 $lang['php_extension_not_enabled'] = 'La extensión de PHP [extension] no está habilitada';
 $lang['execution_failed'] = 'Salida inesperada al ejecutar el comando %command. La salida fue \'%output\'.';
@@ -2121,7 +2120,6 @@ $lang['userpreference_use_checkboxes_for_selection_label'] = 'Usar casillas de v
 $lang['userpreference_resource_view_modal_label'] = 'Modal de vista de recurso';
 $lang['userpreference_modal_default'] = 'Mostrar páginas estándar en una ventana modal (popup) donde esté habilitado';
 $lang['userpreference_thumbs_default_label'] = 'Visualización predeterminada de la barra de colecciones';
-$lang['userpreference_basic_simple_search_label'] = 'Búsqueda simple básica';
 $lang['userpreference_hide_search_resource_types'] = 'Ocultar tipos de recurso en la búsqueda simple y avanzada';
 $lang['userpreference_cc_me_label'] = 'Por favor, inclúyeme en copia cuando envíes recursos y colecciones';
 $lang['userpreference_email_me_label'] = 'Por favor, envíeme correos electrónicos en lugar de notificaciones del sistema cuando sea posible';
@@ -3314,7 +3312,6 @@ $lang["systemconfig_user_account_auto_creation_usergroup"] = 'Grupo de usuarios 
 $lang["systemconfig_portrait_landscape_field"] = 'Campo de metadatos para orientación de imagen';
 $lang["systemconfig_portrait_landscape_field_help"] = 'Seleccione un campo de texto activo reservado para la orientación. El procesamiento de recursos escribe Retrato, Paisaje o Cuadrado en este campo.';
 $lang["systemconfig_configured_choice_unavailable"] = 'Selección actual no disponible (%s)';
-$lang["systemconfig_simple_search_date"] = 'Mostrar filtros de fecha en búsqueda simple';
 $lang["systemconfig_list_view_status_column"] = 'Mostrar estado del flujo de trabajo en vista de lista';
 $lang["systemconfig_public_collections_top_nav"] = 'Mostrar Colecciones Públicas en la navegación principal';
 $lang["systemconfig_mycontributions_link"] = 'Mostrar Mis Contribuciones en la navegación principal';
@@ -3504,7 +3501,7 @@ $lang["conditional_terms_description"] = 'Este plugin te permite establecer una 
 $lang["conditional_terms_field"] = 'Campo de metadatos';
 $lang["conditional_terms_value"] = 'Valor';
 $lang["conditional_terms_plugin_misconfigured"] = 'El plugin de términos condicionales está mal configurado';
-$lang["core_feature_conditional_terms"] = 'Términos Condicionales';
+$lang["systemconfig_switch_conditional_terms"] = 'Términos Condicionales';
 
 $lang["cookies_notification_configuration"] = 'Configuración de notificaciones de cookies';
 $lang["cookies_notification_use_cookies_message"] = 'Esta aplicación web utiliza cookies y otras tecnologías de seguimiento para garantizar que obtenga la mejor experiencia.';
@@ -3514,7 +3511,7 @@ $lang["cookies_notification_allow_using_site_on_no_feedback_label"] = '¿Permiti
 $lang["cookies_notification_cookies_use_title"] = 'Uso de cookies';
 $lang["cookies_notification_cookies_use_error_msg"] = 'Usted ha decidido no permitir que se utilicen cookies en ResourceSpace. Tuvimos que cerrar su sesión ya que ResourceSpace requiere cookies para funcionar correctamente.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'Es necesario que aceptes el uso de cookies antes de acceder al sistema.';
-$lang["core_feature_cookies_notification"] = 'Notificación de Cookies';
+$lang["systemconfig_switch_cookies_notification"] = 'Notificación de Cookies';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'Selección de Cookies';
 
 $lang["csv_upload_nav_link"] = 'Carga de CSV';
@@ -3581,7 +3578,7 @@ $lang["csv_upload_process_offline_quick"] = '¿Omitir la validación y procesar 
 $lang["csv_upload_force_offline"] = 'Este archivo CSV grande puede tardar mucho tiempo en procesarse, por lo que se ejecutará sin conexión. Se le notificará a través de un mensaje de ResourceSpace una vez que se haya completado el procesamiento';
 $lang["csv_upload_recommend_offline"] = 'Este archivo CSV grande puede tardar mucho tiempo en procesarse. Se recomienda habilitar trabajos sin conexión si necesita procesar archivos CSV grandes';
 $lang["csv_upload_createdfromcsvupload"] = 'Creado desde el plugin de carga CSV';
-$lang["core_feature_csv_upload"] = 'Carga de CSV';
+$lang["systemconfig_switch_csv_upload"] = 'Carga de CSV';
 $lang["csv_upload_check_file_error"] = 'No se puede abrir o leer el archivo CSV';
 $lang["csv_upload_check_utf_error"] = 'El archivo CSV no es un UTF-8 válido. Carácter inválido en la línea';
 $lang["csv_upload_condition1"] = 'Asegúrate de que el archivo CSV esté codificado usando <b>UTF-8</b>.';
@@ -3616,7 +3613,7 @@ $lang["embeddocument_heading"] = 'Configuración del visor de documentos remoto'
 $lang["embeddocument_specify_resourcetype"] = 'Por favor, especifique para qué tipo de recurso debe aparecer la funcionalidad de "incrustar".';
 $lang["embeddocument_document_resourcetype"] = 'Tipo de recurso de visor de documentos remoto:';
 $lang["embeddocument_embed_share"] = 'Incrustar documento';
-$lang["core_feature_embeddocument"] = 'Incrustar Documento';
+$lang["systemconfig_switch_embeddocument"] = 'Incrustar Documento';
 $lang["page-title_embeddocument_viewer"] = 'Incrustar Visor de Documentos';
 
 $lang["embed"] = 'Incrustar';
@@ -3642,7 +3639,7 @@ $lang["embedslideshow_notransition"] = 'Sin transición automática';
 $lang["embedslideshow_directlink"] = 'URL directo no incrustado';
 $lang["embedslideshow_directlinkopen"] = 'Abrir enlace directo (nueva página)';
 $lang["embedslideshow_dynamic_size"] = '¿Redimensionamiento dinámico de la vista previa en función del tamaño del reproductor?';
-$lang["core_feature_embedslideshow"] = 'Incrustar Presentación Diapositivas';
+$lang["systemconfig_switch_embedslideshow"] = 'Incrustar Presentación Diapositivas';
 $lang["page-title_embedslideshow_viewer"] = 'Incrustar presentación de diapositivas';
 
 $lang["embed_help"] = 'Copie y pegue el HTML a continuación para incrustar este video en su sitio:';
@@ -3650,7 +3647,7 @@ $lang["embed_video_configuration"] = 'Configuración de incrustación de video';
 $lang["specify_resourcetype"] = 'Por favor, especifique para qué tipo de recurso debe aparecer la funcionalidad de "incrustar".';
 $lang["video_resourcetype"] = 'Tipo de recurso de video';
 $lang["embedvideo_share"] = 'Incrustar video';
-$lang["core_feature_embedvideo"] = 'Incrustar Video';
+$lang["systemconfig_switch_embedvideo"] = 'Incrustar Video';
 
 $lang["propose_changes_configuration"]='Proponer cambios - configuración del plugin - permitir a los usuarios proponer cambios en los metadatos';
 $lang["propose_changes_notify_admin"]='Notificar a los administradores de recursos cuando se envían cambios propuestos';
@@ -3682,7 +3679,7 @@ $lang["actions_type_proposed_change"]='Edición propuesta';
 $lang["actions_propose_changes"]='Mostrarme los cambios propuestos por el usuario en mi lista de acciones';
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />Tus cambios propuestos han sido revisados.<br/>[changesummary]<br/>Haz clic a continuación para revisar los cambios<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />Se han enviado cambios propuestos.<br/>[changesummary]<br/>Haga clic a continuación para revisar los cambios<br/><a href=\'[url]\'>[url]</a>';
-$lang["core_feature_propose_changes"]='Proponer Cambios';
+$lang["systemconfig_switch_propose_changes"]='Proponer Cambios';
 $lang["page-title_propose_changes_propose_changes"] = 'Proponer Cambios';
 
 $lang["search_notifications_watch_this_search"]='Observar esta búsqueda';
@@ -3706,7 +3703,7 @@ $lang["enable"]='Habilitar';
 $lang["checknow"]='Verificar ahora';
 $lang["columnheader-enabled"]='Habilitado';
 $lang["columnheader-last-found"]='Último encontrado';
-$lang["core_feature_rse_search_notifications"]='Notificaciones de Búsqueda';
+$lang["systemconfig_switch_rse_search_notifications"]='Notificaciones de Búsqueda';
 $lang["search_notifications_watched_searches-tooltip"] = 'Controla tus búsquedas guardadas';
 $lang["page-title_watched_searches"] = 'Búsquedas Vigiladas';
 
@@ -3726,7 +3723,7 @@ $lang["rse_version_log_not_found"]='Entrada de registro no encontrada';
 $lang["rse_version_revert_state"]='Revertir estado';
 $lang["rse_version_rstate_changes"]='Revirtiendo el estado de la colección #%COLLECTION mediante la reproducción de eventos hasta, pero sin incluir el registro seleccionado.';
 $lang["rse_version_invalid_time"]='Revertir a un momento anterior a [date] no es compatible';
-$lang["core_feature_rse_version"]='Control de Versiones';
+$lang["systemconfig_switch_rse_version"]='Control de Versiones';
 $lang["page-title_rse_version_revert"] = 'Revertir versión de recurso';
 
 $lang["rse_workflow_configuration"]='Configuración de flujo de trabajo';
@@ -3782,7 +3779,7 @@ $lang["rse_workflow_email_from"]='Dirección de correo electrónico para enviar 
 $lang["rse_workflow_bcc_admin"]='Notificar a los administradores del sistema cuando se notifique al contribuyente';
 $lang["rse_workflow_state_notify_help"]='Los usuarios verán los recursos en este estado apareciendo como acciones, en lugar de recibir notificaciones simples';
 $lang["rse_workflow_introduction"]='Para modificar los estados y acciones del flujo de trabajo, utiliza \'Gestionar acciones del flujo de trabajo\' y \'Gestionar estados del flujo de trabajo\' desde Admin. Haz clic [aquí] para ir a Admin';
-$lang["core_feature_rse_workflow"]='Flujo de Trabajo Avanzado';
+$lang["systemconfig_switch_rse_workflow"]='Flujo de Trabajo Avanzado';
 $lang["rse_workflow_manage_workflow-tooltip"] = 'Crear y gestionar estados de flujo de trabajo';
 $lang["rse_workflow_skip_required_fields"] = 'Al mover recursos a este estado del flujo de trabajo, ¿excluir de las verificaciones de campos obligatorios?';
 $lang["rse_workflow_state_change_failed_required_fields"] = 'No se puede cambiar el estado de archivo a %%ARCHIVE%%. Falta metadata en los campos requeridos: %%FIELDS%%.';
@@ -3798,7 +3795,7 @@ $lang["track_fields"]='Campos a rastrear';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - Historial';
 $lang["track_field_history_change"]='Cambiar';
 $lang["track_field_history_error_no_records"]='No se encontró historial de edición para este campo.';
-$lang["core_feature_track_field_history"]='Rastrear Historial de Campo';
+$lang["systemconfig_switch_track_field_history"]='Rastrear Historial de Campo';
 $lang["page-title_track_field_history_field_history_log"] = 'Historial de Campo';
 
 $lang["transform"]='Transformar';
@@ -3876,7 +3873,7 @@ $lang["error_crop_invalid"]='Por favor, seleccione una región de la imagen';
 $lang["imagetoolstransform"]='Herramientas de imagen - Transformar';
 $lang["resources_transformed_successfully-0"]='0 recursos transformados exitosamente.';
 $lang["px"]='px';
-$lang["core_feature_transform"]='Herramientas de Imagen (transformar)';
+$lang["systemconfig_switch_transform"]='Herramientas de Imagen (transformar)';
 $lang["use_system_icc_profile_config"]='Usar configuración del sistema para el procesamiento de perfiles ICC. Anulará las opciones sRGB anteriores.';
 $lang["cropper_preset_sizes"] = 'Tamaños predefinidos';
 $lang["page-title_transform_collection_transform"] = 'Transformar Recurso';
@@ -3885,7 +3882,7 @@ $lang["use_filename_as_title"] = 'Usar el nombre del archivo como título';
 $lang["error-resolution-zero"] = 'Error: La imagen original tiene un ancho/alto calculado de cero.';
 $lang["error-preview-missing"] = 'Error: No se puede encontrar la vista previa de la imagen';
 
-$lang["core_feature_video_timestamp_links"]='Enlaces de Marca de Tiempo de Video';
+$lang["systemconfig_switch_video_timestamp_links"]='Enlaces de Marca de Tiempo de Video';
 
 $lang['sheet_bulk_count_changed'] = 'La cantidad de recursos coincidentes ha cambiado. Recargue la hoja y confirme el nuevo total.';
 $lang['sheet_back_collection'] = 'Volver a la colección';
@@ -3902,17 +3899,15 @@ $lang['sheet_clear_action'] = 'Borrar en [targets]';
 $lang['sheet_add_existing'] = 'Agregar a los existentes';
 $lang['sheet_replace_existing'] = 'Reemplazar existentes';
 $lang['sheet_grid_help'] = 'Use las teclas de flecha para moverse entre celdas y Enter para abrir una celda. Escape descarta una edición. En campos multilínea, Control+Enter o Command+Enter guarda.';
-$lang['core_feature_use_system_default'] = 'Usar predeterminado del sistema';
-$lang['core_feature_use_parent_default'] = 'Usar predeterminado del grupo padre';
-$lang['core_feature_group_settings'] = 'Funciones';
-$lang['group_config_inherit_except_features'] = 'Este grupo hereda su configuración de su padre. Las funciones individuales pueden ser anuladas abajo.';
-$lang['core_feature_lightbox_preview'] = 'Vista previa en lightbox';
+$lang['systemconfig_switch_use_system_default'] = 'Usar predeterminado del sistema';
+$lang['systemconfig_switch_use_parent_default'] = 'Usar predeterminado del grupo padre';
+$lang['systemconfig_switch_lightbox_preview'] = 'Vista previa en lightbox';
 $lang['resource_embed_code'] = 'Código para insertar';
 $lang['embeddocument_embed_with_download'] = 'Código para insertar con descarga de PDF';
-$lang['core_feature_document_type'] = 'Tipo de recurso para insertar imágenes y documentos';
-$lang['core_feature_media_type'] = 'Tipo de recurso para insertar audio y vídeo';
+$lang['systemconfig_switch_document_type'] = 'Tipo de recurso para insertar imágenes y documentos';
+$lang['systemconfig_switch_media_type'] = 'Tipo de recurso para insertar audio y vídeo';
 
-$lang['core_feature_all_supported_types'] = 'Todos los tipos de recurso con un formato de archivo compatible';
+$lang['systemconfig_switch_all_supported_types'] = 'Todos los tipos de recurso con un formato de archivo compatible';
 
 $lang['systemconfig_configure_feature'] = 'Configurar %feature';
 
@@ -3994,7 +3989,6 @@ $lang['featured-hierarchy-show'] = 'Mostrar jerarquía de colecciones';
 $lang['featured-hierarchy-hide'] = 'Ocultar jerarquía de colecciones';
 $lang['featured-hierarchy-collapse'] = 'Colapsar todo';
 $lang['featured-hierarchy-branch'] = 'Alternar rama para %name';
-$lang['featured-hierarchy-empty'] = 'No hay colecciones destacadas para mostrar.';
 $lang['featured-hierarchy-error'] = 'No se pudo actualizar la jerarquía de colecciones. Por favor, inténtelo de nuevo.';
 
 $lang['featured-hierarchy-expand'] = 'Expandir todo';
@@ -4011,3 +4005,6 @@ $lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Logo de la aplicación - 
 $lang['orange'] = 'Naranja';
 $lang['navy'] = 'Azul marino';
 $lang['maintenance_cli_only'] = 'Esta operación de mantenimiento está disponible solo desde la línea de comandos.';
+
+$lang['tile_style'] = 'Estilo de mosaico';
+$lang['restricted_document_page_previews'] = 'Permitir a usuarios con acceso restringido previsualizar todas las páginas del documento (excluyendo compartidos externos)';

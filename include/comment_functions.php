@@ -3,13 +3,56 @@
 include_once __DIR__ . '/annotation_functions.php';
 
 /**
+ * Check access to the requested comment thread using the correct object type.
+ *
+ * @param int $ref Resource or collection reference.
+ * @param bool $collection_mode Whether the reference is a collection.
+ * @return bool Whether this user may read the thread.
+ */
+function comment_target_readable(int $ref, bool $collection_mode): bool
+{
+    return $ref > 0 && ($collection_mode
+        ? collection_readable($ref)
+        : get_resource_access($ref) < RESOURCE_ACCESS_CONFIDENTIAL);
+}
+
+/**
  * Write comments to the database, also deals with hiding and flagging comments
  *
+ * @param int|null $ref Expected reference, defaulting to the submitted resource for internal callers.
+ * @param bool $collection_mode Whether this is a collection thread.
  * @return void
  */
-function comments_submit()
+function comments_submit(?int $ref = null, bool $collection_mode = false)
 {
     global $username, $anonymous_login, $userref, $regex_email, $comments_max_characters, $lang, $email_notify, $comments_email_notification_address;
+
+    $resource_ref = (int) getval('resource_ref', 0, true);
+    $collection_ref = (int) getval('collection_ref', 0, true);
+    $ref ??= $resource_ref;
+    if (
+        $resource_ref !== ($collection_mode ? 0 : $ref)
+        || $collection_ref !== ($collection_mode ? $ref : 0)
+        || !comment_target_readable($ref, $collection_mode)
+    ) {
+        return;
+    }
+
+    $parent_ref = (int) getval('ref_parent', 0, true);
+    $comment_to_hide = (int) getval('comment_to_hide', 0, true);
+    $comment_flag_ref = (int) getval('comment_flag_ref', 0, true);
+    foreach ([$parent_ref, $comment_to_hide, $comment_flag_ref] as $related) {
+        if (
+            $related !== 0
+            && !ps_value(
+                'SELECT ref AS value FROM comment WHERE ref = ? AND resource_ref <=> ? AND collection_ref <=> ?',
+                ['i', $related, 'i', $resource_ref ?: null, 'i', $collection_ref ?: null],
+                false
+            )
+        ) {
+            return;
+        }
+    }
 
     if (
         $username == $anonymous_login
@@ -19,14 +62,10 @@ function comments_submit()
         return;
     }
 
-    $comment_to_hide = getval("comment_to_hide", 0, true);
-
     if ($comment_to_hide != 0) {
         hide_delete_comment($comment_to_hide);
         return;
     }
-
-    $comment_flag_ref = getval("comment_flag_ref", 0, true);
 
     // --- process flag request
 
@@ -78,15 +117,7 @@ function comments_submit()
 
     // --- process comment submission
 
-    // we don't want to insert an empty comment or an orphan
-    if (
-        (getval("body", "") == "")
-        || (
-            (getval("collection_ref", "") == "")
-            && (getval("resource_ref", "", false, is_positive_int_loose(...)) == "")
-            && (getval("ref_parent", "") == "")
-        )
-    ) {
+    if (getval('body', '') === '' || ($collection_mode && !collection_comment_allowed($ref))) {
         return;
     }
 
@@ -108,6 +139,9 @@ function comments_submit()
         && ($annotation_ref = getval('annotation_ref', 0, false, is_positive_int_loose(...)))
         && $annotation_ref > 0
     ) {
+        if ($collection_mode || (int) (getAnnotation($annotation_ref)['resource'] ?? 0) !== $resource_ref) {
+            return;
+        }
         $sql_fields .= ', annotation';
         $sql_values[] = 'i';
         $sql_values[] = $annotation_ref;
@@ -117,10 +151,6 @@ function comments_submit()
     if (strlen($body) > $comments_max_characters) {
         $body = substr($body, 0, $comments_max_characters); // just in case not caught in submit form
     }
-
-    $parent_ref =  getval("ref_parent", 0, true);
-    $collection_ref =  getval("collection_ref", 0, true);
-    $resource_ref =  getval("resource_ref", 0, true);
 
     $sql_values_prepend = array(
         "i", ($parent_ref == 0 ? null : (int)$parent_ref),
@@ -228,7 +258,7 @@ function comments_show($ref, $bcollection_mode = false)
     $collection_ref = ($bcollection_mode) ? $ref : "";
     $resource_ref = ($bcollection_mode) ? "" : $ref;
 
-    $collection_mode = $bcollection_mode ? "collection_mode=true" : "";
+    $collection_mode = $bcollection_mode ? "true" : "";
 
         // pass this JS function the "this" from the submit button in a form to post it via AJAX call, then refresh the "comments_container"
 
@@ -392,6 +422,8 @@ EOT;
 
                     <div id="CommentFlagContainer{$thisRef}" style="display: none;">
                         <form class="comment_form" action="javascript:void(0);" method="">
+                            <input type="hidden" name="resource_ref" value="{$resource_ref}">
+                            <input type="hidden" name="collection_ref" value="{$collection_ref}">
                             <input type="hidden" name="comment_flag_ref" value="{$thisRef}"></input>
                             <input type="hidden" name="comment_flag_url" value=""></input>
 
@@ -455,7 +487,8 @@ EOT;
                     <form class="comment_removal_form">
                     <?php generateFormToken("comment_removal_form"); ?>
                         <input type="hidden" name="comment_to_hide" value="<?php echo escape($thisRef); ?>"></input>
-                        <input type="hidden" name="resource_ref" value="<?php echo escape($ref); ?>"></input>
+                        <input type="hidden" name="resource_ref" value="<?php echo escape($resource_ref); ?>">
+                        <input type="hidden" name="collection_ref" value="<?php echo escape($collection_ref); ?>">
                         <a href="javascript:void(0)" onclick="if (confirm ('<?php echo escape($lang['comments_hide-comment-text-confirm']); ?>')) submitForm(this.parentNode);"><?php echo '<i aria-hidden="true" class="icon-trash-2"></i>&nbsp;' . $lang['comments_hide-comment-text-link']; ?></a>
                     </form>
                     <?php
@@ -529,7 +562,7 @@ function comments_notify_tagged($comment, $from_user, $resource = null, $collect
  */
 function get_comments_by_ref(int $ref, bool $collection_mode = false, ?int $limit = null, int $offset = 0, bool $omit_hidden = false): array
 {
-    if (get_resource_access($ref) === RESOURCE_ACCESS_CONFIDENTIAL) {
+    if (!comment_target_readable($ref, $collection_mode)) {
         return array();
     }
 
@@ -539,10 +572,14 @@ function get_comments_by_ref(int $ref, bool $collection_mode = false, ?int $limi
     $sql_columns .= " IFNULL(IFNULL(c.fullname, u.fullname), ?) AS 'name', IFNULL(IFNULL(parent.fullname, uparent.fullname), ?) AS 'responseToName'";
     $sql_columns_values = array('s', $lang['comments_anonymous-user'], 's', $lang['comments_anonymous-user']);
 
-    $sql_from = "comment c LEFT JOIN (user u) ON (c.user_ref = u.ref) LEFT JOIN (comment parent) ON (c.ref_parent = parent.ref) LEFT JOIN (user uparent) ON (parent.user_ref = uparent.ref)";
+    $sql_from = "comment c LEFT JOIN (user u) ON (c.user_ref = u.ref) LEFT JOIN (comment parent)
+        ON c.ref_parent = parent.ref AND c.collection_ref <=> parent.collection_ref
+        AND c.resource_ref <=> parent.resource_ref LEFT JOIN (user uparent) ON (parent.user_ref = uparent.ref)";
 
     // first level will look for either collection or resource comments
-    $sql_where = $collection_mode ? "c.collection_ref = ?" : "c.resource_ref = ?";
+    $sql_where = $collection_mode
+        ? 'c.collection_ref = ? AND c.resource_ref IS NULL'
+        : 'c.resource_ref = ? AND c.collection_ref IS NULL';
     $sql_values_where = array("i", $ref);
 
     $page_sql = $limit === null ? '' : ' LIMIT ?, ?';
@@ -566,13 +603,20 @@ function get_comments_by_ref(int $ref, bool $collection_mode = false, ?int $limi
             CONCAT(tree.path, '/', LPAD(9999999999 - UNIX_TIMESTAMP(c.created), 10, 0), '', LPAD(c.ref, 10, 0))
         FROM {$sql_from}
         JOIN tree ON c.ref_parent = tree.ref
-        WHERE tree.`level` + 1 < ?
+        WHERE {$sql_where} AND tree.`level` + 1 < ?
     )
 
     SELECT ref, ref_parent, annotation, hide, created, body, website_url, email, username, user_ref, profile_image, responseToDateTime, `name`, responseToName, `level`
     FROM tree " . ($omit_hidden ? "WHERE COALESCE(hide, 0) = 0 " : "") . "ORDER BY `path` ASC, ref ASC{$page_sql}";
 
-    return ps_query($comments_cte, array_merge($sql_columns_values, $sql_values_where, $sql_columns_values, array('i', $comments_responses_max_level), $page_params));
+    return ps_query($comments_cte, array_merge(
+        $sql_columns_values,
+        $sql_values_where,
+        $sql_columns_values,
+        $sql_values_where,
+        ['i', $comments_responses_max_level],
+        $page_params
+    ));
 }
 
 

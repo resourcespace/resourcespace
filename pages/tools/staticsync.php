@@ -766,7 +766,7 @@ function ProcessFolder($folder)
                                     alternative: $aref,
                                     for_write: true
                                 );
-                                $result = copy($altpath . "/" . $altfile, $path); // Copy alternative file instead of rename so that permissions of filestore will be used
+                                $result = store_resource_file($altpath . "/" . $altfile, $path);
                                 if ($result === false) {
                                     # The copy failed.
                                     debug(" - ERROR: Staticsync failed to copy alternative file from: " .  $altpath . "/" . $altfile);
@@ -1097,7 +1097,7 @@ function staticsync_process_alt($alternativefile, $ref = "", $alternative = "")
 
             if ($staticsync_ingest) {
                 echo " - Moving file to " . $alt["path"] . PHP_EOL;
-                $result = copy($alternativefile, $alt["path"]); // Copy alternative file instead of rename so that permissions of filestore will be used
+                $result = store_resource_file($alternativefile, $alt["path"]);
 
                 if ($result === false) {
                     debug(" - ERROR: Staticsync failed to copy alternative file from: {$alternativefile}");

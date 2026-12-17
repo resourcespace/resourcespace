@@ -594,26 +594,39 @@ it('uploads a site branding asset and renders the configured file', function (st
     'heading font' => ['custom_heading_font', 'ttf'],
 ]);
 
-it('stores typed inline feature settings and preserves other saved options', function () use (&$fixtures): void {
+it('validates dependent settings and loads saved lists and switches', function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures();
-    $fixtures->coreFeature('embedvideo');
-    $fixtures->coreFeature('transform');
-    $types = get_resource_types();
-    $type = (int) $types[0]['ref'];
-    set_core_feature_options('embedvideo', ['embedvideo_resourcetype' => $type, 'other' => ['Café', 'A < B']]);
-    $definition = core_feature_setup_definitions('embedvideo')[0];
-    expect($definition['current'])->toBe($type)
-        ->and($definition[3])->toHaveKeys([0, $type])
-        ->and(config_save_core_feature_option($definition, '-60000'))->toBeFalse()
-        ->and(config_save_core_feature_option($definition, '0'))->toBeTrue()
-        ->and(get_core_feature_options('embedvideo'))
-        ->toBe(['embedvideo_resourcetype' => 0, 'other' => ['Café', 'A < B']]);
+    $fixtures->systemSwitch('embedvideo');
+    $fixtures->systemSwitch('transform');
+    $definition = config_switch_options('embedvideo')[0];
+    expect(config_check_valid_option($definition, '-60000'))->toBeFalse()
+        ->and(config_check_valid_option($definition, '0'))->toBeTrue();
+    $controls = array_column(config_switch_options('transform'), null, 1);
+    expect(config_check_valid_option($controls['cropper_rotation'], 'yes'))->toBeFalse()
+        ->and(set_config_option(null, 'cropper_allowed_extensions', 'PNG, TIFF'))->toBeTrue()
+        ->and(set_config_option(null, 'cropper_rotation', '0'))->toBeTrue();
+    process_config_options([]);
+    expect($GLOBALS['cropper_allowed_extensions'])->toBe(['PNG', 'TIFF'])
+        ->and($GLOBALS['cropper_rotation'])->toBeFalse();
+});
 
-    $controls = array_column(core_feature_setup_definitions('transform'), null, 1);
-    expect(config_save_core_feature_option($controls['cropper_allowed_extensions'], 'PNG, TIFF'))->toBeTrue()
-        ->and(config_save_core_feature_option($controls['cropper_rotation'], '0'))->toBeTrue()
-        ->and(config_save_core_feature_option($controls['cropper_rotation'], 'yes'))->toBeFalse();
-    $options = get_core_feature_options('transform');
-    expect($options['cropper_allowed_extensions'])->toBe(['PNG', 'TIFF'])
-        ->and($options['cropper_rotation'])->toBeFalse();
+it('applies group exceptions without changing the shared Image tools settings', function () use (&$fixtures): void {
+    $fixtures = new IntegrationFixtures(['system_wide_config_options', ...GROUP_CONFIG_SWITCHES]);
+    $fixtures->systemSwitch('transform', false);
+    $GLOBALS['system_wide_config_options']['transform'] = false;
+    expect($fixtures->systemOptions(['cropper_transform_original' => true]))->toBeTrue();
+    $group = $fixtures->group('Image editors ' . generateRandomTestID(8), 's');
+    $other = $fixtures->group('Other users ' . generateRandomTestID(8), 's');
+    expect(set_usergroup_config_option($group, 'transform', '1'))->toBeTrue()
+        ->and(set_usergroup_config_option($group, 'rse_workflow', '1'))->toBeFalse()
+        ->and(set_usergroup_config_option($group, 'transform', 'invalid'))->toBeFalse();
+    process_config_options(['usergroup' => $group]);
+    expect($GLOBALS['transform'])->toBeTrue()
+        ->and($GLOBALS['cropper_transform_original'])->toBeTrue()
+        ->and($GLOBALS['plugins'])->not->toContain('transform');
+    process_config_options(['usergroup' => $other]);
+    expect($GLOBALS['transform'])->toBeFalse();
+    expect(set_usergroup_config_option($group, 'transform', 'inherit'))->toBeTrue();
+    process_config_options(['usergroup' => $group]);
+    expect($GLOBALS['transform'])->toBeFalse();
 });

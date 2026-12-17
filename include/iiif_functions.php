@@ -449,7 +449,7 @@ final class IIIFRequest
         // Label property
         foreach ($this->searchresults as $iiif_result) {
             // Keep on until we find a label
-            $iiif_label = get_data_by_field($iiif_result["ref"], $this->title_field);
+            $iiif_label = iiif_read_field($iiif_result["ref"], $this->title_field);
             if (trim($iiif_label) != "") {
                 $i18n_values = i18n_get_translations($iiif_label);
                 foreach ($i18n_values as $langcode => $langstring) {
@@ -463,7 +463,7 @@ final class IIIFRequest
         }
 
         foreach ($this->searchresults as $iiif_result) {
-            $description = get_data_by_field($iiif_result["ref"], $this->description_field);
+            $description = iiif_read_field($iiif_result["ref"], $this->description_field);
             if (trim($description) != "") {
                 $i18n_values = i18n_get_translations($description);
                 foreach ($i18n_values as $langcode => $langstring) {
@@ -475,7 +475,7 @@ final class IIIFRequest
         // Construct metadata array from resource field data
         $this->generateMetadata();
         if ($this->license_field != 0) {
-            $licensevals = get_data_by_field($dataresource["ref"], $this->license_field, false);
+            $licensevals = iiif_read_field($dataresource["ref"], $this->license_field, false);
             if (count($licensevals) > 0) {
                 // Get all field title translations
                 $licensefield = get_resource_type_field($this->license_field);
@@ -644,6 +644,9 @@ final class IIIFRequest
         $metadata = [];
         $n = 0;
         foreach ($this->data as $iiif_data_row) {
+            if (!iiif_field_visible(reset($this->searchresults)['ref'], $iiif_data_row['resource_type_field'])) {
+                continue;
+            }
             if (in_array($iiif_data_row["type"], $GLOBALS["FIXED_LIST_FIELD_TYPES"])) {
                 // Don't use the data as this has already concatenated the translations, add an entry for each node translation by building up a new array
                 $resnodes = get_resource_nodes(reset($this->searchresults)["ref"], $iiif_data_row["resource_type_field"], true);
@@ -1042,10 +1045,12 @@ final class IIIFRequest
         $iiif_results_without_position = [];
         for ($n = 0; $n < $resultcount; $n++) {
             if ($this->sequence_field != 0) {
-                if (isset($this->searchresults[$n]["field" . $this->sequence_field])) {
+                if (!iiif_field_visible($this->searchresults[$n]["ref"], $this->sequence_field)) {
+                    $sequenceid = "";
+                } elseif (isset($this->searchresults[$n]["field" . $this->sequence_field])) {
                     $sequenceid = $this->searchresults[$n]["field" . $this->sequence_field];
                 } else {
-                    $sequenceid = get_data_by_field($this->searchresults[$n]["ref"], $this->sequence_field);
+                    $sequenceid = iiif_read_field($this->searchresults[$n]["ref"], $this->sequence_field);
                 }
 
                 if (!isset($sequenceid) || trim($sequenceid) == "") {
@@ -1485,4 +1490,30 @@ function iiif_error($errorcode = 404, $errors = array())
 function is_power_of_two(int $x): bool
 {
     return $x > 0 && (($x & ($x - 1)) === 0);
+}
+
+
+/**
+ * Check the current IIIF audience's permission for a presentation field.
+ *
+ * @param int $ref Resource reference.
+ * @param int $field Field reference.
+ * @return bool Whether this field can appear in the manifest.
+ */
+function iiif_field_visible(int $ref, int $field): bool
+{
+    return $field > 0 && resource_metadata_field_visible($field, get_resource_access($ref));
+}
+
+/**
+ * Read a presentation value only when visible to the service account.
+ *
+ * @param int $ref Resource reference.
+ * @param int $field Metadata field.
+ * @param bool $flatten Return joined values instead of individual entries.
+ * @return string|array Visible values, or empty text/list for denied fields.
+ */
+function iiif_read_field(int $ref, int $field, bool $flatten = true): string|array
+{
+    return iiif_field_visible($ref, $field) ? get_data_by_field($ref, $field, $flatten) : ($flatten ? '' : []);
 }

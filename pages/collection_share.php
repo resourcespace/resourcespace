@@ -11,16 +11,33 @@ $ref            = getval('ref', '', true);
 $restypes       = getval('restypes', '', true);
 $search         = getval('search', '', true);
 $sort           = getval('sort', '', true);
-$user_group     = getval('usergroup', '', true);
+$user_group     = isset($_POST['usergroup']) ? getval('usergroup', '', true) : '';
 $backurl        = getval('backurl', '');
 
 // Check if editing existing external share
 $editaccess     = trim(getval("editaccess", ""));
 $editing        = ($editaccess != "");
 
-$editexternalurl    = (getval("editexternalurl", "") != "");
-$deleteaccess       = getval("deleteaccess", "");
-$generateurl        = (getval("generateurl", "") != "");
+$editexternalurl = isset($_POST['editexternalurl']) && getval('editexternalurl', '') !== '';
+$deleteaccess = isset($_POST['deleteaccess']) ? getval('deleteaccess', '') : '';
+// GET opens the options form. Only a submitted form may copy a selection or change a share.
+$generateurl = getval('generateurl', '') !== '';
+$keyless_url = !$editing && $generateurl && is_anonymous_user();
+$create_share = !$editing && !$keyless_url && $generateurl && isset($_POST['generateurl'], $_POST['access']);
+if ($create_share || $editexternalurl || $deleteaccess !== '') {
+    if (!enforcePostRequest(getval('ajax', false))) {
+        exit;
+    }
+    if (
+        !isset($_POST['ref'])
+        || ($editexternalurl && (!$editing || !isset($_POST['editaccess'])))
+        || (isset($_POST['sharepassword']) && !is_string($_POST['sharepassword']))
+        || ($create_share && ($_POST['sharepassword'] ?? '') === '(unchanged)')
+    ) {
+        http_response_code(400);
+        exit;
+    }
+}
 
 // Share options
 if ($editing) {
@@ -31,16 +48,13 @@ if ($editing) {
         error_alert($lang["error_invalid_key"], true);
         exit();
     }
-    $expires        = getval("expires", $shareinfo["expires"]);
-    $access         = getval("access", $shareinfo["access"], true);
-    $group          = getval("usergroup", $shareinfo["usergroup"], true);
-    $sharepwd       = getval('sharepassword', ($shareinfo["password_hash"] != "" ? "true" : ""));
-} else {
-    $expires        = getval("expires", "");
-    $access         = getval("access", -1, true);
-    $group          = getval("usergroup", 0, true);
-    $sharepwd       = getval('sharepassword', '');
 }
+$expires = isset($_POST['expires']) ? getval('expires', '') : ($shareinfo['expires'] ?? '');
+$access = isset($_POST['access']) ? getval('access', -1, true) : ($shareinfo['access'] ?? -1);
+$group = $user_group !== '' ? $user_group : ($shareinfo['usergroup'] ?? 0);
+$sharepwd = isset($_POST['sharepassword'])
+    ? getval('sharepassword', '')
+    : (!empty($shareinfo['password_hash']) ? '(unchanged)' : '');
 
 $collection = get_collection($ref);
 
@@ -54,6 +68,10 @@ if ($collection === false) {
         include "../include/footer.php";
     }
     exit();
+}
+
+if ($create_share) {
+    enforceSharePassword($sharepwd);
 }
 
 if ($collection["type"] == COLLECTION_TYPE_FEATURED) {
@@ -96,7 +114,7 @@ if ($collection["type"] == COLLECTION_TYPE_SELECTION) {
     $home_dash = false;
 
     // Prevent users from sharing the real collection. Copy it instead
-    if (($generateurl && !$editing) || $editexternalurl || $deleteaccess) {
+    if ($create_share) {
         $ref = create_collection($userref, $collection["name"]);
         copy_collection($collection["ref"], $ref);
         $collection = get_collection($ref);
@@ -180,7 +198,7 @@ if (!$allow_custom_access_share && isset($customgroupaccess) && isset($customuse
 }
 
 # Process deletion of access keys
-if ($deleteaccess && !isset($show_error) && enforcePostRequest(getval("ajax", false))) {
+if ($deleteaccess && !isset($show_error)) {
     revoke_external_shares([$deleteaccess], ['-'], [$ref]);
 }
 
@@ -310,6 +328,9 @@ render_page_header($page_header, $breadcrumbs);
                         <?php
                     }
 
+                    if ($GLOBALS['embedslideshow']) {
+                        render_slideshow_share_options();
+                    }
                     hook("extra_share_options");
                 }
 
@@ -387,35 +408,31 @@ render_page_header($page_header, $breadcrumbs);
                         </div>
 
                         <?php
-                    } elseif ($editaccess == "" && !($editing && $editexternalurl)) {
-                        // Access has been selected. Generate a new URL.
+                    } elseif ($create_share || $keyless_url) {
                         $generated_access_key = '';
-
-                        enforceSharePassword($sharepwd);
-
-                        if (empty($allowed_external_share_groups) || (!empty($allowed_external_share_groups) && in_array($user_group, $allowed_external_share_groups))) {
+                        if ($keyless_url) {
+                            // Anonymous visitors only get a link to the existing collection.
+                            $generated_access_key = false;
+                        } elseif (
+                            empty($allowed_external_share_groups)
+                            || in_array($user_group, $allowed_external_share_groups)
+                        ) {
                             $generated_access_key = generate_collection_access_key($collection, 0, 'URL', $access, $expires, $user_group, $sharepwd);
                         } elseif (!empty($allowed_external_share_groups) && !in_array($usergroup, $allowed_external_share_groups)) {
                             // Not allowed to select usergroup but this usergroup can not be used, default to the first entry in allowed_external_share_groups
                             $generated_access_key = generate_collection_access_key($collection, 0, 'URL', $access, $expires, $allowed_external_share_groups[0], $sharepwd);
                         }
 
-                        if (
-                            '' != $generated_access_key 
-                            || (
-                                isset($anonymous_login) 
-                                && $generated_access_key === false 
-                                && $username === $anonymous_login
-                            )
-                        ) {
+                        if ($keyless_url || !empty($generated_access_key)) {
                             $url_params = ['c' => $ref];
-                            if ($generated_access_key != false) {
+                            if (!$keyless_url) {
                                 $url_params['k'] = $generated_access_key;
                             }
                             ?>  
                             <p><?php echo escape($lang['generateurlexternal']); ?></p>
                             <p>
-                                <input class="URLDisplay" type="text" value="<?php echo generateURL($baseurl, $url_params); ?>">
+                                <input class="URLDisplay" type="text"
+                                       value="<?php echo escape(generateURL($baseurl, $url_params)); ?>">
                             </p>
                             <?php
                         } else {
@@ -428,8 +445,7 @@ render_page_header($page_header, $breadcrumbs);
                     # Process editing of external share
                     if ($editexternalurl) {
                         enforceSharePassword($sharepwd);
-                        $editsuccess = edit_collection_external_access($editaccess, $access, $expires, getval("usergroup", ""), $sharepwd);
-                        if ($editsuccess) {
+                        if (edit_collection_external_access($editaccess, $access, $expires, $group, $sharepwd)) {
                             echo "<div class='PageInformal'>"
                                 . escape($lang['changessaved'])
                                 . " - <em>" . escape($editaccess) . "</em></div>";

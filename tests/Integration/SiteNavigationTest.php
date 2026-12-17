@@ -641,3 +641,78 @@ it('submits the simple search resource type and calendar selectors and returns o
         expect($found)->toEqualCanonicalizing($by_day ? [$refs[0]] : [$refs[0], $refs[1]]);
     }
 });
+
+it('requires a signed POST and selectable collection to change bar visibility', function () use (
+    &$fixtures,
+    &$server,
+): void {
+    $id = generateRandomTestID(12);
+    $group = $fixtures->group('Readers ' . $id, 's,g,f*');
+    $reader = $fixtures->user('reader' . $id, $group);
+    $other = $fixtures->user('other' . $id, $group);
+    $own = $fixtures->collection($reader, 'Own ' . $id);
+    $private = $fixtures->collection($other, 'Private ' . $id);
+    $headers = $server->signInFixtureUser($reader);
+    $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $reader], '');
+    $token = [$GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'colactions')];
+    $path = '/pages/ajax/showhide_collection.php';
+    $fields = ['action' => 'hidecollection', 'collection' => $own];
+    $hidden = static fn (int $user): string => (string) ps_value(
+        'SELECT hidden_collections AS value FROM user WHERE ref = ?',
+        ['i', $user],
+        ''
+    );
+    $hide = generateURL($path, $fields);
+    $invalid = [$GLOBALS['CSRF_token_identifier'] => 'invalid'];
+    expect($server->request($hide, headers: $headers)['status'])->toBe(405)
+        ->and($server->request($hide, [], $headers)['status'])->toBe(400)
+        ->and($server->request($hide, $invalid, $headers)['status'])->toBe(400)
+        ->and($server->request($path, ['collection' => $private] + $fields + $token, $headers)['status'])->toBe(403)
+        ->and($hidden($reader))->toBe('')
+        ->and($server->request($hide, $token, $headers)['body'])->toBe('HIDDEN')
+        ->and($hidden($reader))->toBe((string) $own)
+        ->and($hidden($other))->toBe('');
+    $fields['action'] = 'showcollection';
+    expect($server->request($path, $fields + $token, $headers)['body'])->toBe('UNHIDDEN')
+        ->and($hidden($reader))->toBe('');
+});
+
+it('isolates hidden collections between anonymous browser sessions', function () use (&$fixtures, &$server): void {
+    $id = generateRandomTestID(12);
+    $name = 'visitor' . $id;
+    $visitor = $fixtures->user($name, $fixtures->group('Visitors ' . $id, 's,g,f*'));
+    ps_query('UPDATE user SET approved = 1 WHERE ref = ?', ['i', $visitor]);
+    $shared = $fixtures->collection($GLOBALS['userref'], 'Shared ' . $id, public: true);
+    ps_query('INSERT INTO user_collection (collection, user) VALUES (?, ?)', ['i', $shared, 'i', $visitor]);
+    $server->configure([
+        'baseurl' => $server->url,
+        'anonymous_login' => $name,
+        'anonymous_user_session_collection' => true,
+    ]);
+    $sessions = [];
+    foreach ([1, 2] as $index) {
+        $session = (string) random_int(100000000, 999999999);
+        $fixtures->collection($visitor, 'Visitor ' . $session, extraparams: ['session_id' => $session]);
+        $sessions[$index] = $server->sessionHeaders('');
+        $sessions[$index][1] .= '; rs_session=' . $session;
+    }
+    $visible = static function (array $headers) use ($server, $shared): bool {
+        $response = $server->request('/pages/collections.php', headers: $headers);
+        expect($response['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        return (new DOMXPath($document))->query("//select[@id='collection']/option[@value='{$shared}']")->length > 0;
+    };
+    expect($visible($sessions[1]))->toBeTrue();
+    $result = $server->request(
+        '/pages/ajax/showhide_collection.php',
+        ['action' => 'hidecollection', 'collection' => $shared],
+        $sessions[1]
+    );
+    expect($result['body'])->toBe('HIDDEN');
+    $sessions[1][1] .= '; rs_hidden_collections=' . $result['cookies']['rs_hidden_collections'];
+    expect($visible($sessions[1]))->toBeFalse()
+        ->and($visible($sessions[2]))->toBeTrue()
+        ->and((string) ps_value('SELECT hidden_collections AS value FROM user WHERE ref = ?', ['i', $visitor], ''))
+        ->toBe('');
+});

@@ -122,6 +122,9 @@ render_admin_page_header($lang['manageresources'], [
                 );
             }
         }
+        if ($GLOBALS['csv_upload']) {
+            render_csv_upload_link();
+        }
         hook('menuitem');
         ?>
     </ul>

@@ -2,7 +2,6 @@
 $lang['simpleldap_usercomment'] = 'SimpleLDAP ප්ලගිනයෙන් නිර්මාණය කරන ලදි.';
 $lang['simpleldap_usermatchcomment'] = 'SimpleLDAP මඟින් LDAP පරිශීලකයා ලෙස යාවත්කාලීන කරන ලදි.';
 $lang['origin_simpleldap'] = 'SimpleLDAP ප්ලගිනය';
-$lang['simpleldap_LDAPTLS_REQCERT_never_label'] = 'සර්වරයේ FQDN එක සහ සහතිකයේ CN එක සසඳන්න එපා';
 $lang['page-title_simpleldap_ajax_test_auth'] = 'LDAP සත්‍යාපනය පරීක්ෂා කරන්න';
 $lang['page-title_simpleldap_setup'] = 'Simple LDAP ප්ලගිනය සැකසීම';
 $lang['plugin-simpleldap-title'] = 'LDAP';

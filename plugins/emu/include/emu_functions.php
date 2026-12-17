@@ -455,3 +455,38 @@ function emu_convert_to_atomic($values)
 
     return substr($return, 1);
 }
+
+/**
+ * Return the mapped EMu object number for a resource whose details the current administrator may see.
+ *
+ * @param int $ref Resource reference.
+ * @return int|null Positive IRN or null if unavailable or denied.
+ */
+function emu_visible_irn(int $ref): ?int
+{
+    global $emu_irn_field, $emu_resource_types, $plugins;
+
+    if (
+        $ref < 1 || !in_array('emu', $plugins, true) || !checkperm('a')
+        || !is_positive_int_loose($emu_irn_field) || !metadata_field_view_access($emu_irn_field)
+    ) {
+        return null;
+    }
+
+    $resource = get_resource_data($ref);
+    if (!$resource || !in_array($resource['resource_type'], $emu_resource_types)) {
+        return null;
+    }
+    $access = get_resource_access($resource);
+    if (
+        $access >= RESOURCE_ACCESS_CONFIDENTIAL
+        || (
+            $access === RESOURCE_ACCESS_RESTRICTED
+            && (get_resource_type_field($emu_irn_field)['hide_when_restricted'] ?? true)
+        )
+    ) {
+        return null;
+    }
+    $irn = get_data_by_field($ref, $emu_irn_field);
+    return is_positive_int_loose($irn) ? (int) $irn : null;
+}

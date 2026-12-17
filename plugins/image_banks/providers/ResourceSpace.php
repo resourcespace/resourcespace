@@ -192,12 +192,13 @@ class ResourceSpace extends Provider implements MultipleInstanceProviderInterfac
     /** @inheritdoc */
     public function getDownloadFileInfo(string $file): SplFileInfo
         {
-        $file_url_path = parse_url($file, PHP_URL_PATH);
+        $ref = $ext = '';
+        $file_url_path = (string) parse_url($file, PHP_URL_PATH);
         if (basename($file_url_path) === 'download.php')
             {
-            parse_str(parse_url($file, PHP_URL_QUERY), $qs_params);
-            $ref = $qs_params['ref'] ?? '';
-            $ext = $qs_params['ext'] ?? '';
+            parse_str((string) parse_url($file, PHP_URL_QUERY), $qs_params);
+            $ref = is_string($qs_params['ref'] ?? null) ? $qs_params['ref'] : '';
+            $ext = is_string($qs_params['ext'] ?? null) ? $qs_params['ext'] : '';
             }
         elseif (preg_match('/\/filestore(?:\/\d+)*\w+\/(\d+)\w+\.([a-zA-Z0-9]{1,10})/', $file_url_path, $matches))
             {
@@ -209,21 +210,31 @@ class ResourceSpace extends Provider implements MultipleInstanceProviderInterfac
     /** @inheritdoc */
     public function prepareImport(string $id, string $file, bool $record_licenses): ?array
     {
-        if (!$record_licenses) {
-            return [];
-        }
         // Older clients did not pass a record reference. Use the existing filename parser as a fallback.
         if ($id === '') {
             $id = pathinfo($this->getDownloadFileInfo($file)->getFilename(), PATHINFO_FILENAME);
         }
-        if (!ctype_digit($id) || (int) $id < 1) {
-            return [];
+        if (!ctype_digit($id) || (int) $id < 1 || !validFileSource($file, $this)) {
+            return null;
         }
         try {
             $files = $this->callApi('get_resource_all_image_sizes', ['resource' => $id]);
-            if (!is_array($files) || !in_array($file, array_column($files, 'url'), true)) {
-                return [];
-            }
+        } catch (\Throwable $error) {
+            debug('Unable to verify ResourceSpace image bank file.');
+            return null;
+        }
+
+        // Guarded downloads receive a new temporary key on each API call. The remote
+        // download endpoint still validates the key supplied with the selected file.
+        $media_url = static fn (string $url): string => preg_replace('/&access_key=[a-zA-Z0-9%._~-]+$/D', '', $url);
+        $published = is_array($files) ? array_filter(array_column($files, 'url'), 'is_string') : [];
+        if (!in_array($media_url($file), array_map($media_url, $published), true)) {
+            return null;
+        }
+        if (!$record_licenses) {
+            return [];
+        }
+        try {
             $licenses = $this->callApi('licensemanager_get_licenses', ['ref' => $id]);
         } catch (\Throwable $error) {
             // The remote instance may not have License Manager active.

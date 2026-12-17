@@ -50,7 +50,6 @@ $lang["simpleldap_extension_required"] = 'پێویستە مۆدولەی PHP LDAP
 $lang["simpleldap_usercomment"] = 'دروستکراوە لەلایەن پلاگینە SimpleLDAP.';
 $lang["simpleldap_usermatchcomment"] = 'بەکارهێنانی LDAP بۆ بەکارهێنەر لەلایەن SimpleLDAP نوێکرایەوە.';
 $lang["origin_simpleldap"] = 'پلاگینە SimpleLDAP';
-$lang["simpleldap_LDAPTLS_REQCERT_never_label"] = 'نەچکە FQDN ی سێرڤەرەکە لەسەر CN ی شەهادەتیەکە';
 $lang["page-title_simpleldap_ajax_test_auth"] = 'تاقیکردنەوەی ناسنامەی LDAP';
 $lang["page-title_simpleldap_setup"] = 'ڕێکخستنی پلاگینە Simple LDAP';
 

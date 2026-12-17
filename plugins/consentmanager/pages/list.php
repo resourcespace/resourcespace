@@ -153,7 +153,11 @@ render_admin_page_header(
                         </td>
                         <td>
                             <div class="ListTools">
-                                <a href="<?php echo generateURL($baseurl_short . "pages/search.php", ['search' => '!consent' . $consent['ref']]); ?>" onClick="return CentralSpaceLoad(this,true);">
+                                <a href="<?php echo escape(generateURL($baseurl_short . 'pages/search.php', [
+                                    'search' => '!consent' . $consent['ref'],
+                                    'archive' => implode(',', get_workflow_states()),
+                                    'restypes' => '',
+                                ])); ?>" onClick="return CentralSpaceLoad(this,true);">
                                     <i class="icon-search"></i>&nbsp;<?php echo escape($lang['consent_view_linked_resources_short']); ?>
                                 </a>
                                 <a href="<?php echo generateURL($baseurl_short . "plugins/consentmanager/pages/edit.php", $url_params); ?>" onClick="return CentralSpaceLoad(this,true);">

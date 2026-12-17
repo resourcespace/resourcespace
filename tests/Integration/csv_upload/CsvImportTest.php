@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 
-require_once dirname(__DIR__, 3) . '/include/csv_upload/csv_functions.php';
-require_once dirname(__DIR__, 3) . '/include/csv_upload/meta_functions.php';
+require_once dirname(__DIR__, 3) . '/include/csv_functions.php';
+require_once dirname(__DIR__, 3) . '/include/csv_metadata_functions.php';
 
 $fixtures = null;
 $directory = null;

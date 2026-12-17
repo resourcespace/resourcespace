@@ -9,7 +9,8 @@ It allows you to:
 - Store and retrieve vectors using MySQL
 - Run a Python-based API service to perform image search and vector generation
 
-All processing is done locally — no cloud or third-party services are used.
+Images and search queries are processed locally. Automatic tagging downloads
+the configured keyword and title databases and caches them on the service host.
 
 
 REQUIREMENTS
@@ -20,7 +21,7 @@ You will need:
 - Python 3.8 or later
 - pip (Python package manager)
 - ResourceSpace with image resources
-- A working MySQL login that has access to all relevant ResourceSpace databases
+- A working MySQL login that has access to the configured ResourceSpace database
 
 
 INSTALLATION
@@ -33,7 +34,7 @@ INSTALLATION
 
 Install required Python packages:
 
-pip install fastapi uvicorn torch torchvision ftfy regex tqdm
+pip install fastapi uvicorn requests torch torchvision ftfy regex tqdm
 pip install git+https://github.com/openai/CLIP.git
 pip install mysql-connector-python
 pip install python-multipart
@@ -49,8 +50,17 @@ python clip_service.py --dbuser [mysql_user] --dbpass [mysql_password]
 
 Set the same CLIP_SERVICE_TOKEN in the PHP web server and background worker
 environment. Set CLIP_DB_NAME to the database configured for ResourceSpace.
-The service listens on 127.0.0.1 by default. Keep it private if using --host
-to listen on another interface.
+The service listens on 127.0.0.1 by default. If using --host to listen on
+another interface, restrict the port to the ResourceSpace servers in your
+firewall and use TLS when forwarding requests through a reverse proxy.
+
+Deploy clip_tag_database.py alongside clip_service.py. The service accepts
+only the two default ResourceSpace tag database URLs unless you configure
+alternatives. For a custom keyword or title database, set CLIP_KEYWORD_URL
+or CLIP_TITLE_URL in the Python service environment to the exact URL saved
+in the plugin settings. Use a trusted HTTPS URL that returns the database
+directly. Redirects are refused. Restart the service after changing settings.
+
 You should see:
 
 🔌 Loading CLIP model...

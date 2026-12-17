@@ -151,7 +151,7 @@ it('serves the configured IIIF version with public metadata and an image deliver
     $fixtures->onCleanup($server->close(...));
     $server->configure([
         'baseurl' => $server->url, 'iiif_enabled' => true, 'iiif_version' => $version,
-        'iiif_userid' => $reader, 'iiif_identifier_field' => $identifier, 'iiif_description_field' => 18,
+        'iiif_userid' => $reader, 'iiif_identifier_field' => $identifier, 'iiif_description_field' => $private,
     ]);
     $path = '/iiif/' . $id . '/manifest';
     $manifest = $server->request($path);
@@ -194,6 +194,10 @@ it('serves the configured IIIF version with public metadata and an image deliver
     $limited = $server->request($image_path);
     expect($limited['status'])->toBe(200)->and(hash('sha256', $limited['body']))
         ->toBe(hash_file('sha256', get_resource_path($resource, true, 'pre', false, 'jpg')));
+    ps_query('UPDATE user SET approved = 0 WHERE ref = ?', ['i', $reader]);
+    expect($server->request($path)['status'])->toBe(403);
+    ps_query('UPDATE user SET approved = 1, account_expires = NOW() WHERE ref = ?', ['i', $reader]);
+    expect($server->request($image_path)['status'])->toBe(403);
 })->with(['Presentation 2' => '2', 'Presentation 3' => '3.0']);
 
 it('does not publish a JPEG original denied to the IIIF service account', function (string $version) use (

@@ -1176,7 +1176,7 @@ if (get_post_bool('ajax')) {
                     $plugins_avail = array();
 
                     while (false !== ($file = readdir($dirh))) {
-                        if (is_dir($plugins_dir . $file) && $file[0] != '.' && !isset(CORE_FEATURES[$file])) {
+                        if (is_dir($plugins_dir . $file) && $file[0] != '.' && !in_array($file, RETIRED_PLUGINS, true)) {
                             # Look for a <pluginname>.yaml file.
                             $plugin_yaml = get_plugin_yaml($file, false);
 

@@ -345,24 +345,31 @@ function message_remove($message)
 /**
  * Mark a message as seen
  *
- * @param  int $message Message ID
- * @param  int $seen_type    - see definitons.php
+ * @param int $message Recipient message reference.
+ * @param int $seen_type Notification type.
+ * @param int|null $recipient Authorised recipient, defaults to the current user.
  * @return void
  */
-function message_seen($message, $seen_type = MESSAGE_ENUM_NOTIFICATION_TYPE_SCREEN)
+function message_seen($message, $seen_type = MESSAGE_ENUM_NOTIFICATION_TYPE_SCREEN, ?int $recipient = null)
 {
-    ps_query("UPDATE `user_message` SET seen = seen | ? WHERE `ref` = ?", array("i",$seen_type,"i",$message));
+    ps_query(
+        'UPDATE user_message SET seen = seen | ? WHERE ref = ? AND user = ?',
+        ['i', $seen_type, 'i', $message, 'i', $recipient ?? $GLOBALS['userref']]
+    );
 }
 
 /**
- * Mark a message as unseen
+ * Mark a message as unseen.
  *
- * @param  int $message Message ID
+ * @param int $message Recipient message reference.
+ * @param int|null $recipient Authorised recipient, defaults to the current user.
  * @return void
  */
-function message_unseen($message)
+function message_unseen($message, ?int $recipient = null)
 {
-    ps_query("UPDATE `user_message` SET seen = '0' WHERE `ref` = ?", array("i",$message));
+    ps_query('UPDATE user_message SET seen = 0 WHERE ref = ? AND user = ?', [
+        'i', $message, 'i', $recipient ?? $GLOBALS['userref'],
+    ]);
 }
 
 /**
@@ -377,7 +384,7 @@ function message_seen_all($user, $seen_type = MESSAGE_ENUM_NOTIFICATION_TYPE_SCR
     $messages = array();
     if (message_get($messages, $user, true, true)) {
         foreach ($messages as $message) {
-            message_seen($message['ref']);
+            message_seen($message['ref'], $seen_type, (int) $user);
         }
     }
 }
@@ -667,6 +674,9 @@ function message_send_unread_emails()
 
                 foreach ($user_actions as $user_action) {
                     $actionlinks = hook("actioneditlink", '', array($user_action));
+                    if (!$actionlinks && $GLOBALS['propose_changes']) {
+                        $actionlinks = get_proposal_links($user_action);
+                    }
                     if ($actionlinks) {
                         $actioneditlink = $actionlinks["editlink"];
                         $actionviewlink = $actionlinks["viewlink"];

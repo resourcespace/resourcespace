@@ -2,18 +2,15 @@
 $museumplus_rs_root = dirname(__FILE__, 4);
 include "$museumplus_rs_root/include/boot.php";
 include "$museumplus_rs_root/include/authenticate.php";
-if(!checkperm('t'))
-    {
-    http_response_code(401);
-    exit('Access denied!');
-    }
-include_once "../include/museumplus_functions.php";
-
+require_once __DIR__ . '/../include/museumplus_functions.php';
 
 $errors = [];
-$ref = getval('ref', 0, true);
-
-$ramc = mplus_get_associated_module_conf([$ref], true);
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
+$ramc = mplus_visible_association($ref);
+if (!$ramc) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 $valid_association = mplus_validate_association($ramc, false, true);
 if (isset($valid_association['errors']) && !empty($valid_association['errors']))
     {

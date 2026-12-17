@@ -142,7 +142,18 @@ div.autocomplete ul li {color: #000;}
 .RecordDownloadSpace .HorizontalWhiteNav a:active, .RecordPanel .RecordDownloadSpace .HorizontalWhiteNav a:hover {color:#FFFFFF;} 
 .NoFind {border: none;background: #FFFFFF;}
 .NoFind .highlight {color:#000000;font-weight: bold;}
-.NoFind a:link, .NoFind a:visited, .NoFind a:hover, .NoFind a:active {color: var(--colour-brand-primary-default);text-decoration:underline;}
+.NoFind a:any-link {
+    color: var(--colour-link-primary-default);
+    text-decoration: underline;
+}
+.NoFind a:hover, .NoFind a:active {
+    color: var(--colour-link-primary-hover);
+    opacity: 1;
+}
+.NoFind a:focus-visible {
+    outline: var(--space-2) solid currentColor;
+    outline-offset: var(--space-2);
+}
 .ViewPanelTitles .Title { border-bottom: 0; }
 .RecordDownloadSpace {  background: #fff;}
 .RecordPanel .RecordDownload .DownloadDBlend td {border-top: 1px solid #ddd;color: #333;}

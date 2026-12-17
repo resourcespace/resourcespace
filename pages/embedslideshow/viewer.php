@@ -25,7 +25,10 @@ if (!check_access_key_collection($ref, $k)) {
     exit(escape($lang["embedslideshow_notavailable"]));
 }
 
-require_core_feature('embedslideshow');
+if (!$embedslideshow) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 if ($size === '' || !in_array($size, array_column(get_all_image_sizes(true), 'id'), true)) {
     http_response_code(400);
     exit(escape($lang['embedslideshow_notavailable']));

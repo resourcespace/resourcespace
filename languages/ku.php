@@ -1593,7 +1593,6 @@ $lang["writeaccesstoplugins"] = 'نووسین بۆ /plugins';
 $lang["nowriteaccesstoplugins"] = 'پەڕگەی /plugins نەنووسراوە';
 $lang["writeaccess_sql_log"] = 'نووسین بۆ تۆمارکردنی SQL:';
 $lang["write_access_to"] = 'دەستگەیشتن بە نووسین بۆ ';
-$lang["nowriteaccesstohomeanim"] = ' ناتوانرێت نووسین بکرێت. ڕێگەپێدان بە ڕێگەپێدانەکانی دەستگەیشتن بۆ چاکسازی وێنەی سەرەکی لە پێکەوەکردنی گۆڕانکاریەکان لە پلاگینەکە.';
 $lang["blockedbrowsingoffilestore"] = 'گەڕان لە فۆڵدەرەکانی \'filestore\' ڕاگیراوە';
 $lang["noblockedbrowsingoffilestore"] = 'فۆڵدەرەکانی \'filestore\' وەک گەڕاوە دەردەکەوێت. تکایە \'Indexes\' لە لیستی \'Options\'ی ئاپاچیەکە بسڕەوە یان \'autoindex\' لە موودیولەکانی ئاپاچیەکە ناچالاک بکە.';
 $lang["php_extension_not_enabled"] = 'پێکەوەکردنی PHP [extension] چالاک نەکراوە';
@@ -2449,7 +2448,6 @@ $lang["userpreference_use_checkboxes_for_selection_label"] = 'بەکارهێنا
 $lang["userpreference_resource_view_modal_label"] = 'مۆدالی بینینی سەرچاوە';
 $lang["userpreference_modal_default"] = 'پیشاندانی پەڕەکانی ستاندارد لە پەنجەرەی مۆدال (پاپۆپ) کە چالاککراوە؟';
 $lang["userpreference_thumbs_default_label"] = 'پیشاندانی بنەڕەتی بەشەکانی کۆلەکشن';
-$lang["userpreference_basic_simple_search_label"] = 'گەڕانی سادەی بنەڕەت';
 $lang["userpreference_hide_search_resource_types"] = 'شاردنەوەی جۆرە سەرچاوەکان لەگەڵگەڕانی سادە و پێشکەشکراو';
 $lang["userpreference_cc_me_label"] = 'CC من کاتێک ئەو سەرچاوە و کۆلەکشنەکان بۆ من ناردن';
 $lang["userpreference_email_me_label"] = 'ئیمەیلەکان بۆ من نێرە بەجێی ئاگادارییە سیستەمیەکان ئەگەر بتوانرێت';
@@ -3251,7 +3249,6 @@ $lang["systemconfig_user_account_auto_creation_usergroup"] = 'گروپی بەک�
 $lang["systemconfig_portrait_landscape_field"] = 'خانەی مێتاداتا بۆ ڕێکخستنی وێنە';
 $lang["systemconfig_portrait_landscape_field_help"] = 'خانەی دەقی چالاک هەڵبژێرە کە بۆ ڕێکخستنی وێنەیە. پرۆسەکردنی سەرچاوە دەنووسێت Portrait, Landscape یان Square بۆ ئەم خانەیە.';
 $lang["systemconfig_configured_choice_unavailable"] = 'هەڵبژاردنی ئێستا نەدۆزرایەوە (%s)';
-$lang["systemconfig_simple_search_date"] = 'فلتەرەکانی بەروار نیشان بدە لە گەڕانێکی سادەدا';
 $lang["systemconfig_list_view_status_column"] = 'دۆخی کارپێکردن نیشان بدە لە بینینی لیست';
 $lang["systemconfig_public_collections_top_nav"] = 'کۆمەڵە گشتیەکان نیشان بدە لە ناوبری سەرەکی';
 $lang["systemconfig_mycontributions_link"] = 'بەشداریکردنی من نیشان بدە لە ناوبری سەرەکی';
@@ -3439,7 +3436,7 @@ $lang["conditional_terms_description"] = 'ئەم پلاگینە ڕێگە دەد�
 $lang["conditional_terms_field"] = 'خانەی داتاکان';
 $lang["conditional_terms_value"] = 'نرخ';
 $lang["conditional_terms_plugin_misconfigured"] = 'پلاگینەکانی مەرجەکانی بەشەرت هەڵەیە';
-$lang['core_feature_conditional_terms'] = 'مەرجەکانی مەشروط';
+$lang['systemconfig_switch_conditional_terms'] = 'مەرجەکانی مەشروط';
 
 $lang["cookies_notification_configuration"] = 'پێوستەکانی ئاگاداری کوکیەکان';
 $lang["cookies_notification_use_cookies_message"] = 'ئەم بەرنامەی وێبە بەکارهێنانی کوکی و تیکنەلۆژیاکانی تر بۆ دڵنیا کردنەوە لەوەی کە باشترین تاقیکردنەوە بەدەست بهێنیت.';
@@ -3450,7 +3447,7 @@ $lang["cookies_notification_cookies_use_title"] = 'بەکارهێنانی کوک
 $lang["cookies_notification_cookies_use_error_msg"] = 'تۆ بەرزەوە لە بەکارهێنانی کوکی لەلایەن ResourceSpace. پێویست بوو تۆ لە کارەکەت دەرچوویت چونکە ResourceSpace پێویست بە کوکیەکانە بۆ کارکردنی باش.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'پێویستە لە پێش دەستپێکردن بە بەکارهێنانی کوکی، ڕەزامەندی بدەیت بۆ بەکارهێنانی کوکی.';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'هەلبژاردنی کوکی';
-$lang['core_feature_cookies_notification'] = 'ئاگاداری کوکیەکان';
+$lang['systemconfig_switch_cookies_notification'] = 'ئاگاداری کوکیەکان';
 
 $lang["csv_upload_nav_link"] = 'بارکردنی CSV';
 $lang["csv_upload_intro"] = 'ئەم پلاگینە ڕێگە دەدات بەکارهێنەرەوە بۆ دروست کردن یان نوێکردنەوەی سەرچاوەکان بە بارکردنی فایلێکی CSV. فۆرماتەکانی CSV گرنگن';
@@ -3538,7 +3535,7 @@ $lang["csv_upload_alternative_file_name_column"] = 'هەڵبژاردنی ستو�
 $lang["csv_upload_alternative_file_description_column"] = 'هەڵبژاردنی ستوونی کە وەسفەکەی فایلەکە داخڵ دەکات (اختیاری)';
 $lang["latitude"] = 'درەختی ناوەڕاست';
 $lang["longitude"] = 'درەختی چەپ';
-$lang['core_feature_csv_upload'] = 'بارکردنی CSV';
+$lang['systemconfig_switch_csv_upload'] = 'بارکردنی CSV';
 
 $lang["embeddocument_embed"] = 'نێوەندە کردن';
 $lang["embeddocument_embed_share"] = 'نێوەندە کردن بەڵگەنامە';
@@ -3552,7 +3549,7 @@ $lang["embeddocument_heading"] = 'کۆنفیگورەیشنەکانی نێوەن�
 $lang["embeddocument_specify_resourcetype"] = 'تکایە جۆری سەرچاوەی کە فەرمی \'نێوەندە\' دەبێت لەسەر ئەوە دیاری بکە.';
 $lang["embeddocument_document_resourcetype"] = 'جۆری سەرچاوەی نێوەندە کردن لەسەر بەڵگەنامە:';
 $lang["page-title_embeddocument_viewer"] = 'نێوەندە کردن لە بەڵگەنامەی نێوەندە';
-$lang['core_feature_embeddocument'] = 'بەستەری بەڵگەنامە';
+$lang['systemconfig_switch_embeddocument'] = 'بەستەری بەڵگەنامە';
 
 $lang["embed"] = 'نیشاندانی داخڵکردن';
 $lang["embedslideshow_minimise"] = '&minus; کەمکردنەوەی نیشاندانی ڕووکاری';
@@ -3578,14 +3575,14 @@ $lang["embedslideshow_directlink"] = 'رەسەنی ڕاستەوخۆی نەکرا
 $lang["embedslideshow_directlinkopen"] = 'کراوەی ڕاستەوخۆ بکەوە (لاپەڕەی نوێ)';
 $lang["embedslideshow_dynamic_size"] = 'گۆڕینی قەبارەی پیشاندانی لەسەر بنەمای قەبارەی یاریگەر؟';
 $lang["page-title_embedslideshow_viewer"] = 'پیشاندانی Slideshow';
-$lang['core_feature_embedslideshow'] = 'پێشاندانی کۆلەکشن بە شێوەی سلایدشو';
+$lang['systemconfig_switch_embedslideshow'] = 'پێشاندانی کۆلەکشن بە شێوەی سلایدشو';
 
 $lang["embedvideo_share"] = 'هاکەردنی ڤیدیۆ';
 $lang["embed_help"] = 'کۆپی و بچێنە خوارەوە HTML کە لە خوارەوەیە بۆ هاکەردنی ئەم ڤیدیۆیە لەسەر ماڵپەڕەکەت:';
 $lang["embed_video_configuration"] = 'ڕێکخستنەکانی هاکەردنی ڤیدیۆ';
 $lang["specify_resourcetype"] = 'تکایە جۆری سەرچاوەی کە دەبێت لەسەر ئەوەی \'هاکەردن\' پەیدا بێت دیاری بکە.';
 $lang["video_resourcetype"] = 'جۆری سەرچاوەی ڤیدیۆ';
-$lang['core_feature_embedvideo'] = 'ڤیدیۆی لە ناوەڕاستدا بنێرە';
+$lang['systemconfig_switch_embedvideo'] = 'ڤیدیۆی لە ناوەڕاستدا بنێرە';
 
 $lang["propose_changes_configuration"] = 'پیشنهادی گۆڕانکاریەکان - ڕێکخستنەوەی پلاگین - ڕێگەدان بە بەکارهێنەرانی لێپرسینەوەی دەربارەی گۆڕانکارییەکانی مەتا دادەنرێت';
 $lang["propose_changes_notify_admin"] = 'ئاگادارکردنەوەی بەڕێوەبەرانی سەرچاوەکە کاتێک لێپرسینەوەی گۆڕانکاریەکان پێشکەش دەکرێت';
@@ -3618,7 +3615,7 @@ $lang["actions_propose_changes"] = 'پیشاندانی گۆڕانکاریەکا�
 $lang["propose_changes_emailreviewed"] = '[img_headerlogo]<br \\/>گۆڕانکاریە پێشنیارکراوەکەت پێداچونەوە کراوە.<br\\/>[changesummary]<br\\/>ەرەوە کرتە بکە بۆ پێداچونەوەی گۆڕانکاریەکان<br\\/><a href=\'[url]\'>[url]<\\/a>';
 $lang["propose_changes_emailproposedchanges"] = '[img_headerlogo]<br \\/>گۆڕانکاریە پێشنیارکراوەکان ناردراون.<br\\/>[changesummary]<br\\/>ەرەوە کرتە بکە بۆ پێداچونەوەی گۆڕانکاریەکان<br\\/><a href=\'[url]\'>[url]<\\/a>';
 $lang["page-title_propose_changes_propose_changes"] = 'پیشنهادی بۆ گۆڕانکاریەکان';
-$lang['core_feature_propose_changes'] = 'پێشنیازی گۆڕانکارییەکان بکە';
+$lang['systemconfig_switch_propose_changes'] = 'پێشنیازی گۆڕانکارییەکان بکە';
 
 $lang["search_notifications_watch_this_search"] = 'ببینە ئەم گەڕانە';
 $lang["search_notifications_watched_searches"] = 'گەڕانەوەکانی چاودێری کراو';
@@ -3643,7 +3640,7 @@ $lang["columnheader-enabled"] = 'چالاککراو';
 $lang["columnheader-last-found"] = 'دوایین کەوتنەوە';
 $lang["search_notifications_watched_searches-tooltip"] = 'کۆنترۆلکردنی گەڕانەوەکانی پاشەکەوتکراوەکەت';
 $lang["page-title_watched_searches"] = 'گەڕانەوەکانی سەردانی کراو';
-$lang['core_feature_rse_search_notifications'] = 'ئاگادارییەکانی گەڕان';
+$lang['systemconfig_switch_rse_search_notifications'] = 'ئاگادارییەکانی گەڕان';
 
 $lang["logconfirmrevert"] = 'ئایا دڵنیای کە دەتەوێت ئەم گۆڕانکارییە بگەڕێنیتەوە؟';
 $lang["revertingwillapply"] = 'گەڕاندنەوە ئەم گۆڕانکارییە بەکار دەهێنێت:';
@@ -3662,7 +3659,7 @@ $lang["rse_version_revert_state"] = 'گەڕاندنەوەی دۆخ';
 $lang["rse_version_rstate_changes"] = 'گۆڕینی دۆخ بۆ کۆلەکشن #٪COLLECTION بە پێچەوانەی ڕووداوەکان بۆ، بەڵام نەگاتەوە بۆ تۆمارە دیاری کراوەکان';
 $lang["rse_version_invalid_time"] = 'گەڕاندنەوە بۆ کاتی پێش [date] پشتیوانی نەکراوە';
 $lang["page-title_rse_version_revert"] = 'گەڕاندنەوەی وەشانەکانی سەرچاوە';
-$lang['core_feature_rse_version'] = 'کۆنترۆڵی وەشانی';
+$lang['systemconfig_switch_rse_version'] = 'کۆنترۆڵی وەشانی';
 
 $lang["rse_workflow_configuration"] = 'کۆنفیگورەیشن کارگە';
 $lang["rse_workflow_summary"] = '<div>ئەم پلاگینە ڕێگە دەدات بۆ دروستکردنی دۆخەکانی زیاتر لە کۆنفیگورەیشن (کارگە)، وەک هەروەها دیاریکردنی کردارەکان بۆ وەسفکردنی هەڵبژاردنەکان لە نێوان دۆخەکان.   <br><br><\\/div>';
@@ -3727,14 +3724,14 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'دەسکاریکردن
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'دەسەڵاتەکانی کارگەڕێک دەسەڵات بکە';
 $lang["page-title_rse_workflow_edit_workflow"] = 'دەسەڵاتەکانی کارگەڕێک دەسەڵات بکە';
 $lang["rse_workflow_state_change_failed_permissions"] = 'ناتوانی لە گۆڕینی دۆخی ئەڕشیڤ بۆ %%ARCHIVE%%. دەستپێکردن بە خانە پڕکراوەکان کەمە.';
-$lang['core_feature_rse_workflow'] = 'ڕێکخستنی کارپێکردنی پێشکەوتوو';
+$lang['systemconfig_switch_rse_workflow'] = 'ڕێکخستنی کارپێکردنی پێشکەوتوو';
 
 $lang["track_fields"] = 'مەیدانەکان بۆ پێشبردن';
 $lang["track_field_history_field_history_page_title"] = '%fieldtitle% - مێژوو';
 $lang["track_field_history_change"] = 'گۆڕانکاری';
 $lang["track_field_history_error_no_records"] = 'مێژووی دەسکاری نەدۆزرایەوە بۆ ئەم مەیدانە.';
 $lang["page-title_track_field_history_field_history_log"] = 'مێژوی مەیدان';
-$lang['core_feature_track_field_history'] = 'پێگەیشتن بە مێژووی خانەکان';
+$lang['systemconfig_switch_track_field_history'] = 'پێگەیشتن بە مێژووی خانەکان';
 
 $lang["transform"] = 'گۆڕانکاری';
 $lang["transformimage"] = 'گۆڕانکاری وێنە';
@@ -3818,9 +3815,9 @@ $lang["replaced"] = 'جێگیرکرا';
 $lang["replaceslideshowimage"] = 'وێنەی پێشکەشکردنی وێنە جێگیر بکە';
 $lang["error-resolution-zero"] = 'هەڵە: وێنەی سەرەکی قەبارەی دروستکراوەی پێویست نیە.';
 $lang["error-preview-missing"] = 'هەڵە: ناتوانرێت وێنەی پیشاندانی بدۆزیتەوە';
-$lang['core_feature_transform'] = 'ئامرازەکانی وێنە (گۆڕانکاری)';
+$lang['systemconfig_switch_transform'] = 'ئامرازەکانی وێنە (گۆڕانکاری)';
 
-$lang['core_feature_video_timestamp_links'] = 'لینکەکانی کاتی ڤیدیۆ';
+$lang['systemconfig_switch_video_timestamp_links'] = 'لینکەکانی کاتی ڤیدیۆ';
 
 $lang['sheet_bulk_count_changed'] = 'ژمارەی سەرچاوەی گەڕاوە گۆڕاوە. پەڕگەکە دووبارە باربکە و کۆی نوێ پەسەند بکە.';
 $lang['sheet_back_collection'] = 'گەڕانەوە بۆ کۆلەکشن';
@@ -3838,17 +3835,15 @@ $lang['sheet_clear_action'] = 'سڕینەوە لەسەر [targets]';
 $lang['sheet_add_existing'] = 'زیادکردن بۆ هەنووکە';
 $lang['sheet_replace_existing'] = 'جێبەجێکردنی هەنووکە';
 $lang['sheet_grid_help'] = 'کلیلەکانی تیرەکە بەکاربهێنە بۆ گواستنەوە نێوان خانەکان و Enter بۆ کردنەوەی خانە. Escape دەستکاریەکە دەردەکەوێت. لە خانەکانی چەند هێڵەدا، Control+Enter یان Command+Enter پاشەکەوت دەکات.';
-$lang['core_feature_use_system_default'] = 'بەکارهێنانی بنەڕەتی سیستەم';
-$lang['core_feature_use_parent_default'] = 'بەکارهێنانی بنەڕەتی گروپی دایک';
-$lang['core_feature_group_settings'] = 'تایبەتمەندیەکان';
-$lang['group_config_inherit_except_features'] = 'ئەم گروپە ڕێکخستنەکەی لە دایکەوە وەرگرتووە. تایبەتمەندیەکان دەتوانرێن لە خوارەوە گۆڕدرێن.';
+$lang['systemconfig_switch_use_system_default'] = 'بەکارهێنانی بنەڕەتی سیستەم';
+$lang['systemconfig_switch_use_parent_default'] = 'بەکارهێنانی بنەڕەتی گروپی دایک';
 $lang['systemconfig_configure_feature'] = 'ڕێکخستنی %feature';
-$lang['core_feature_lightbox_preview'] = 'پیشاندانی لایتبۆکس';
+$lang['systemconfig_switch_lightbox_preview'] = 'پیشاندانی لایتبۆکس';
 $lang['resource_embed_code'] = 'کۆدی تێکەڵکردن';
 $lang['embeddocument_embed_with_download'] = 'کۆدی تێکەڵکردن بە داگرتنی PDF';
-$lang['core_feature_document_type'] = 'جۆری سەرچاوە بۆ تێکەڵکردنی وێنە و بەڵگەنامەکان';
-$lang['core_feature_media_type'] = 'جۆری سەرچاوە بۆ تێکەڵکردنی دەنگ و ڤیدیۆ';
-$lang['core_feature_all_supported_types'] = 'هەموو جۆری سەرچاوەکان بە فۆرماتی پەیوەندیدار';
+$lang['systemconfig_switch_document_type'] = 'جۆری سەرچاوە بۆ تێکەڵکردنی وێنە و بەڵگەنامەکان';
+$lang['systemconfig_switch_media_type'] = 'جۆری سەرچاوە بۆ تێکەڵکردنی دەنگ و ڤیدیۆ';
+$lang['systemconfig_switch_all_supported_types'] = 'هەموو جۆری سەرچاوەکان بە فۆرماتی پەیوەندیدار';
 
 $lang['watermark_single_image_enabled'] = 'بەکارهێنانی واتەرمارکی تاکە بەجای دووبارەکردن';
 $lang['watermark_single_image_position'] = 'شوێنی واتەرمارک';
@@ -3925,7 +3920,6 @@ $lang['featured-hierarchy-hide'] = 'پێکهاتەی کۆلەکشن پەنهان
 
 $lang['featured-hierarchy-collapse'] = 'هەموو بڕگەکان داخەنەوە';
 $lang['featured-hierarchy-branch'] = 'بڕگەی %name بگۆڕە';
-$lang['featured-hierarchy-empty'] = 'کۆلەکشنە تایبەت نەدۆزرایەوە بۆ پیشاندان.';
 $lang['featured-hierarchy-error'] = 'پێکهاتەی کۆلەکشن نەتوانراوە نوێکرابێت. تکایە دووبارە هەوڵ بدە.';
 
 $lang['featured-hierarchy-expand'] = 'هەموو فڕۆکەکان بگشێنە';
@@ -3941,3 +3935,6 @@ $lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'لوگوی بەرنامە
 $lang['orange'] = 'پۆڕتەقالی';
 $lang['navy'] = 'نێڤی';
 $lang['maintenance_cli_only'] = 'ئەم کارەی پاراستنە تەنها لە هێڵی فرمانەوە بەردەستە.';
+
+$lang['tile_style'] = 'شێوازی تاڵ';
+$lang['restricted_document_page_previews'] = 'بەکارهێنەرانی بە دەستگەیشتنی سنوردار ڕێگە بدە بۆ پێشبینی هەموو لاپەڕەکانی بەڵگەنامە (بەجگە لە بەشداریکردنی دەرەکی)';

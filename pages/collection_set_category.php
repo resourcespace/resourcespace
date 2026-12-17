@@ -57,7 +57,10 @@ if (getval("submitted", "") != "" && enforcePostRequest(false)) {
     }
 
     if (!empty($coldata) && !isset($error)) {
-        save_collection($collection["ref"], $coldata);
+        if (save_collection($collection["ref"], $coldata) === false) {
+            error_alert($lang['error-permissiondenied'], true, 403);
+            exit();
+        }
         $collection = get_collection($collection["ref"]);
     }
 }

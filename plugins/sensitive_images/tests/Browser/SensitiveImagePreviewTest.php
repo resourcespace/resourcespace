@@ -18,7 +18,7 @@ it('blurs flagged thumbnails and reveals an unblurred preview in the lightbox', 
     try {
         $plugin = 'sensitive_images';
         $fixtures->plugin($plugin);
-        $fixtures->plugin('lightbox_preview');
+        $fixtures->systemSwitch('lightbox_preview');
         $field = $fixtures->field('Sensitive image reason', 1);
         $GLOBALS['data_joins'][] = $field;
         check_db_structs();

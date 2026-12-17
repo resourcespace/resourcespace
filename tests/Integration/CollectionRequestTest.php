@@ -120,7 +120,10 @@ it('fulfils a managed collection request and serves the approved originals from 
     );
     expect($link)->toContain(urlencode('!collection' . $snapshot));
     $results = $server->request($link, headers: $headers);
-    $doc->loadHTML($results['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    expect($results['status'])->toBe(200);
+    // DOMDocument can interpret closing tags in inline JavaScript as the end of CentralSpace.
+    $markup = preg_replace('~<script\b[^>]*>.*?</script\s*>~is', '', $results['body']);
+    $doc->loadHTML($markup, LIBXML_NOERROR | LIBXML_NOWARNING);
     $cards = (new DOMXPath($doc))->query('//*[@id="CentralSpace"]//*[starts-with(@id, "ResourceShell")]');
     $found = [];
     foreach ($cards as $card) {

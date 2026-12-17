@@ -22,7 +22,7 @@ beforeEach(function () use ($case): void {
     CheckDBStruct(dirname(__DIR__, 2) . '/dbstruct');
     $case->fixtures = new IntegrationFixtures([
         'plugins', 'hook_cache', 'lang', 'userdata', 'allow_share', 'sharepoint_service_user',
-        'offline_job_in_progress', 'resource_type_config_override_last', ...array_keys(CORE_FEATURES),
+        'offline_job_in_progress', 'resource_type_config_override_last', ...GROUP_CONFIG_SWITCHES,
     ]);
     $collection = $case->fixtures->collection((int) $GLOBALS['userref'], 'SharePoint fixture');
     $case->definition = [

@@ -5,6 +5,7 @@ include_once __DIR__ . "/../include/boot.php";
 $k = getval("k", "");
 if (($k == "") || (!check_access_key_collection(getval("collection", "", true), $k))) {
     include_once __DIR__ . "/../include/authenticate.php";
+    discard_invalid_collection_key(getval('collection', 0, true));
 }
 
 if (checkperm("b")) {
@@ -96,8 +97,10 @@ if ($collection != "" && $collection != "undefined") {
 
         # Log this
         daily_stat("New collection", $userref);
+    } elseif ($collection != 'false' && !collection_selectable($collection)) {
+        http_response_code(403);
+        exit(escape($lang['error-permissiondenied']));
     } elseif ((!isset($usercollection) || $collection != $usercollection) && $collection != 'false') {
-        $validcollection = ps_value("select ref value from collection where ref=?", array("i",$collection), 0);
         # Switch the existing collection
         if ($k == "" || $internal_share_access) {
             set_user_collection($userref, $collection);
@@ -111,12 +114,27 @@ if ($collection != "" && $collection != "undefined") {
 // Load collection info.
 // get_user_collections moved before output as function may set cookies
 $cinfo = get_collection($usercollection);
-if (!is_array($cinfo)) {
+if (
+    !$cinfo
+    || ($cinfo['user'] != $userref && $usercollection != $collection && !collection_selectable($usercollection))
+) {
     $cinfo = get_collection(get_default_user_collection(true));
 }
 
 if ('' == $k || $internal_share_access) {
     $list = get_user_collections($userref);
+}
+
+$research = getval('research', 0, false, 'is_positive_int_loose');
+if ($research && isset($_POST['research']) && enforcePostRequest(true)) {
+    if ($k !== '' || !($cinfo = open_research_collection((int) $research))) {
+        http_response_code(403);
+        exit(escape($lang['error-permissiondenied']));
+    }
+    set_user_collection($userref, $cinfo['ref']);
+    if (!in_array($cinfo['ref'], array_column($list, 'ref'))) {
+        $list[] = $cinfo;
+    }
 }
 
 # if the old collection or new collection is being displayed as search results, we'll need to update the search actions so "save results to this collection" is properly displayed
@@ -144,17 +162,14 @@ if (substr($search, 0, 11) == '!collection' && ($k == '' || $internal_share_acce
 }
 
 # Check to see if the user can edit this collection.
-$allow_reorder = false;
-if (($k == "" || $internal_share_access) && (($userref == $cinfo["user"]) || ($cinfo["allow_changes"] == 1) || (checkperm("h")))) {
-    $allow_reorder = true;
-}
+$allow_reorder = $k === '' && collection_writeable($usercollection);
 
 # Reordering capability
 if ($allow_reorder) {
     # Also check for the parameter and reorder as necessary.
     $reorder = getval("reorder", false);
-    if ($reorder) {
-        $neworder = json_decode(getval("order", false));
+    if ($reorder && enforcePostRequest(true) && isset($_POST['order'])) {
+        $neworder = json_decode(getval('order', ''));
         update_collection_order($neworder, $usercollection);
         exit("SUCCESS");
     }
@@ -289,7 +304,7 @@ if ($allow_reorder) {
     registerResourceSelectDeselectHandlers();
 </script>
 <!-- End of Drag and Drop -->
- <?php
+<?php
 
 $addarray = array();
 $add = getval("add", "");
@@ -476,8 +491,8 @@ if ($addsearch != -1) {
     }
 }
 
-$removesearch = getval("removesearch", "");
-if ($removesearch != "") {
+$removesearch = getval('removesearch', 0, false, 'is_positive_int_loose');
+if ($k === '' && $removesearch && isset($_POST['removesearch']) && enforcePostRequest(true)) {
     if (!collection_writeable($usercollection)) {
         ?>
         <script language="Javascript">styledalert("<?php echo escape($lang['error'])?>", "<?php echo escape($lang["cantmodifycollection"])?>");</script>
@@ -496,32 +511,6 @@ if ($addsmartcollection != -1) {
     # Log this
     daily_stat("Added smart collection", 0);
 }
-
-$research = getval("research", "");
-if ($research != "") {
-    $col = get_research_request_collection($research);
-
-    if (!$col) {
-        $rr = get_research_request($research);
-        $name = "Research: " . $rr["name"];  # Do not translate this string, the collection name is translated when displayed!
-        $new = create_collection($rr["user"], $name, 1);
-        set_user_collection($userref, $new);
-        set_research_collection($research, $new);
-        refresh_collection_frame($new);
-    } else {
-        set_user_collection($userref, $col);
-        # Add research request collection for collection bar actions and name fields.
-        $cinfo = get_collection($col);
-        $collection_refs = array();
-        foreach ($list as $col_ref) {
-            $collection_refs[] = $col_ref["ref"];
-        }
-        if (!in_array($col, $collection_refs)) {
-            $list[] = $cinfo;
-        }
-    }
-}
-
 
 $searches = get_saved_searches($usercollection);
 
@@ -876,6 +865,7 @@ jQuery(function () {
             <?php
             # Loop through saved searches
             if (is_null($cinfo['savedsearch']) && ($k == '' || $internal_share_access)) {
+                $bar_url = generateURL($baseurl_short . 'pages/collections.php', ['collection' => $usercollection]);
                 for ($n = 0; $n < count($searches); $n++) {
                     $ref = $searches[$n]["ref"];
                     $url = $baseurl_short . "pages/search.php?search=" . urlencode($searches[$n]["search"]) . "&restypes=" . urlencode($searches[$n]["restypes"]) . "&archive=" . urlencode($searches[$n]["archive"]);
@@ -894,8 +884,11 @@ jQuery(function () {
                         <div class="collection-bar-resource-card-remove">
                             <a
                                 class="removeFromCollection icon-circle-minus"
-                                onclick="return CollectionDivLoad(this);"
-                                href="<?php echo $baseurl_short?>pages/collections.php?removesearch=<?php echo urlencode($ref) ?>&nc=<?php echo time()?>"
+                                onclick="return CollectionDivLoad(this, false, false, {
+                                    removesearch: <?php echo (int) $ref; ?>,
+                                    <?php echo escape(generateAjaxToken('remove_saved_search')); ?>
+                                });"
+                                href="<?php echo escape($bar_url); ?>"
                             >
                             </a>
                         </div>

@@ -10,7 +10,7 @@ it('validates and processes a CSV through the wizard without changing resources 
 ): void {
     $fixtures = new IntegrationFixtures();
     try {
-        $fixtures->coreFeature('csv_upload');
+        $fixtures->systemSwitch('csv_upload');
         $id = generateRandomTestID(12);
         $owner = $fixtures->user('csvcataloguer' . $id, 3);
         $title_field = (int) $GLOBALS['view_title_field'];

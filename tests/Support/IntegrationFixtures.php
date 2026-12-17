@@ -182,17 +182,17 @@ final class IntegrationFixtures
     }
 
     /**
-     * Set a built-in feature's availability for this process and subsequent HTTP requests.
+     * Set a system default for this process and subsequent HTTP requests.
      * Restore its saved settings (including edits made through its settings page) on cleanup.
      *
      * @param string $name Core feature identifier.
      * @param bool $enabled Whether to enable the feature for all groups.
      * @return void
      */
-    public function coreFeature(string $name, bool $enabled = true): void
+    public function systemSwitch(string $name, bool $enabled = true): void
     {
-        if (!isset(CORE_FEATURES[$name])) {
-            throw new RuntimeException('Unknown core feature ' . $name . '.');
+        if (!isset(SYSTEM_CONFIG_SHORTCUTS[$name])) {
+            throw new RuntimeException('Unknown system switch ' . $name . '.');
         }
 
         $overrides = ps_query(
@@ -211,7 +211,11 @@ final class IntegrationFixtures
             );
             clear_query_cache('preferences');
         }
-        foreach ([$name, $name . '_options'] as $setting) {
+        $extra = match ($name) {
+            'embedslideshow' => ['embedslideshow_max_size'],
+            default => [],
+        };
+        foreach ([$name, ...array_column(config_option_fields($name), 1), ...$extra] as $setting) {
             $stored = get_config_option([], $setting, $previous);
             $had_global = array_key_exists($setting, $GLOBALS);
             $runtime_value = $GLOBALS[$setting] ?? null;
@@ -234,9 +238,27 @@ final class IntegrationFixtures
         }
 
         if (!set_config_option(null, $name, (int) $enabled)) {
-            throw new RuntimeException('Could not configure test feature ' . $name . '.');
+            throw new RuntimeException('Could not configure test setting ' . $name . '.');
         }
         $GLOBALS[$name] = $enabled;
+    }
+
+    /**
+     * Set dependent options covered by the corresponding systemSwitch fixture.
+     *
+     * @param array $options Setting names and runtime values.
+     * @return bool Whether all settings were saved.
+     */
+    public function systemOptions(array $options): bool
+    {
+        foreach ($options as $key => $value) {
+            $stored = is_array($value) ? implode(',', $value) : (is_bool($value) ? (int) $value : $value);
+            if (!set_config_option(null, $key, $stored)) {
+                return false;
+            }
+            $GLOBALS[$key] = $value;
+        }
+        return true;
     }
 
     /**

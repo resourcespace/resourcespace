@@ -74,7 +74,7 @@ include "../include/header.php";
         <?php
         generateFormToken("research_request");
 
-        if (getval("assign", "") != "") { ?>
+        if (can_manage_research_requests() && getval("assign", "") != "") { ?>
             <div class="Question">
                 <label><?php echo escape($lang["requestasuser"]); ?></label>
                 <select name="as_user" class="stdwidth">
@@ -82,7 +82,14 @@ include "../include/header.php";
                     $users = get_users(0, "", "u.username", true);
                     for ($n = 0; $n < count($users); $n++) { ?>
                         <option value="<?php echo $users[$n]["ref"]; ?>">
-                            <?php echo $users[$n]["username"] . " - " . $users[$n]["fullname"] . " ("  . $users[$n]["email"] . ")"?>
+                            <?php
+                            echo escape(sprintf(
+                                '%s - %s (%s)',
+                                $users[$n]['username'],
+                                $users[$n]['fullname'],
+                                $users[$n]['email']
+                            ));
+                            ?>
                         </option>
                         <?php
                     }

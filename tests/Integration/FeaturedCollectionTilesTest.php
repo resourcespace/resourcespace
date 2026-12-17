@@ -7,7 +7,7 @@ use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures();
+    $fixtures = new IntegrationFixtures(['tempdir', 'query_cache_enabled', 'query_cache_already_completed_this_time']);
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
@@ -31,6 +31,8 @@ it('limits hierarchy data to navigable featured collections and saves only a CSR
         ]]);
     }
     expect(add_resource_to_collection($fixtures->resource(1, 0), $leaf))->toBeTrue();
+    save_collection($leaf, ['tile_text_only' => 1, 'description' => '']);
+    save_collection($category, ['tile_text_only' => 1, 'description' => '   ']);
     sql_reorder_records('collection', [$leaf, $denied, $category]);
     $group = $fixtures->group('Hierarchy readers ' . $suffix, "s,f*,j{$root},-j{$denied}");
     $reader = $fixtures->user('hierarchy_reader_' . $suffix, $group);
@@ -54,6 +56,8 @@ it('limits hierarchy data to navigable featured collections and saves only a CSR
     expect($server->request($endpoint, ['open' => '1'], $headers)['status'])->toBe(400);
     expect(get_config_option($preference, $name, $value, false))->toBeFalse();
     $page = $server->request('/pages/collections_featured.php?parent=' . $root, headers: $headers);
+    expect($page['body'])->toContain('<p>Hierarchy collection ' . $suffix . '</p>')
+        ->toContain('<p>Hierarchy category ' . $suffix . '</p>');
     $token_name = $GLOBALS['CSRF_token_identifier'];
     expect(preg_match('/token: \{' . preg_quote($token_name, '/') . ': "([^"]+)"\}/', $page['body'], $token))
         ->toBe(1);
@@ -262,4 +266,40 @@ it('shows the selected featured collection cover and keeps the most popular imag
             expect($actual)->toBe($expected, $mode);
         }
     }
+});
+
+it('refreshes a cached hierarchy after a rename, reorder or membership change', function () use (&$fixtures): void {
+    require_once RESOURCESPACE_BASE_PATH . '/include/api_functions.php';
+    require_once RESOURCESPACE_BASE_PATH . '/include/api_bindings.php';
+
+    $owner = (int) $GLOBALS['userref'];
+    $parent = $fixtures->collection($owner, 'Cached parent');
+    $first = $fixtures->collection($owner, 'First');
+    $second = $fixtures->collection($owner, 'Second');
+    foreach ([$parent => 0, $first => $parent, $second => $parent] as $ref => $category) {
+        save_collection($ref, ['featured_collections_changes' => [
+            'update_parent' => $category, 'force_featured_collection_type' => true,
+        ]]);
+    }
+    $resource = $fixtures->resource(1, 0);
+    $cache = get_temp_dir(false, 'hierarchy-' . generateRandomTestID(10));
+    $fixtures->onCleanup(static fn () => rcRmdir($cache));
+    $GLOBALS['tempdir'] = $cache;
+    $GLOBALS['query_cache_enabled'] = true;
+    $read = static function () use ($parent): array {
+        // Each page request can read and populate the shared query cache again.
+        $GLOBALS['query_cache_already_completed_this_time'] = [];
+        return featured_collection_hierarchy_links()[$parent];
+    };
+    expect(api_reorder_featured_collections([$first, $second]))->toBeTrue()
+        ->and(array_column($read(), 0))->toBe([$first, $second])
+        ->and(glob($cache . '/querycache/featured_collections_*.json'))->not->toBeEmpty();
+    save_collection($first, ['name' => 'Renamed']);
+    expect($read()[0][1])->toBe('Renamed');
+    expect(api_reorder_featured_collections([$second, $first]))->toBeTrue()
+        ->and(array_column($read(), 0))->toBe([$second, $first]);
+    expect(add_resource_to_collection($resource, $first))->toBeTrue()
+        ->and($read()[1][2])->toContain('search=%21collection' . $first);
+    expect(remove_resource_from_collection($resource, $first))->toBeTrue()
+        ->and($read()[1][2])->toContain('parent=' . $first);
 });

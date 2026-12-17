@@ -50,7 +50,6 @@ $lang["simpleldap_extension_required"] = '必須啟用 PHP LDAP 模組以使此�
 $lang["simpleldap_usercomment"] = '由 SimpleLDAP 插件建立。';
 $lang["simpleldap_usermatchcomment"] = '由 SimpleLDAP 更新為 LDAP 使用者。';
 $lang["origin_simpleldap"] = 'SimpleLDAP 插件';
-$lang["simpleldap_LDAPTLS_REQCERT_never_label"] = '不要根據證書的 CN 檢查伺服器的 FQDN';
 $lang["page-title_simpleldap_ajax_test_auth"] = '測試 LDAP 驗證';
 $lang["page-title_simpleldap_setup"] = '設定 Simple LDAP 插件';
 

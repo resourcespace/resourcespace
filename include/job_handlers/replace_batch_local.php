@@ -71,8 +71,8 @@ foreach ($foldercontents as $objectindex => $object) {
             // A single resource has been found with the same filename
             $rsfile = get_resource_path($valid_resource, true, '', true, $extension, for_write: true);
             try {
-                $copied = copy($full_path, $rsfile);
-                $success = $copied && filesize_unlimited($full_path) == filesize_unlimited($rsfile);
+                $filesize = filesize_unlimited($full_path);
+                $success = $filesize !== false && store_resource_file($full_path, $rsfile, expected_size: $filesize);
             } catch (Exception $e) {
                 $success = false;
                 $errors[] = "ERROR - Copy operation failed for {$full_path} : " . $e->getMessage();
@@ -103,8 +103,9 @@ foreach ($foldercontents as $objectindex => $object) {
                 foreach ($valid_resources as $valid_resource) {
                     $rsfile = get_resource_path($valid_resource, true, '', true, $extension, for_write: true);
                     try {
-                        $copied = copy($full_path, $rsfile);
-                        $success = $copied && filesize_unlimited($full_path) == filesize_unlimited($rsfile);
+                        $filesize = filesize_unlimited($full_path);
+                        $success = $filesize !== false
+                            && store_resource_file($full_path, $rsfile, expected_size: $filesize);
                     } catch (Exception $e) {
                         $success = false;
                         $errors[] = "ERROR - Copy operation failed for {$full_path} : " . $e->getMessage();
@@ -142,8 +143,8 @@ foreach ($foldercontents as $objectindex => $object) {
         if ((string)(int)($targetresource) == (string)$targetresource && in_array($targetresource, $replace_resources) && !resource_file_readonly($targetresource)) {
             $rsfile = get_resource_path($targetresource, true, '', true, $extension, for_write: true);
             try {
-                $copied = copy($full_path, $rsfile);
-                $success = $copied && filesize_unlimited($full_path) == filesize_unlimited($rsfile);
+                $filesize = filesize_unlimited($full_path);
+                $success = $filesize !== false && store_resource_file($full_path, $rsfile, expected_size: $filesize);
             } catch (Exception $e) {
                 $success = false;
                 $errors[] = "ERROR - Copy operation failed for {$full_path} : " . $e->getMessage();

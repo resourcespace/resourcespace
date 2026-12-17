@@ -1536,7 +1536,6 @@ $lang['writeaccesstoplugins'] = 'Quyền truy cập ghi vào /plugins';
 $lang['nowriteaccesstoplugins'] = 'Thư mục /plugins không thể ghi được';
 $lang['writeaccess_sql_log'] = 'Quyền ghi vào nhật ký SQL';
 $lang['write_access_to'] = 'Quyền truy cập ghi vào';
-$lang['nowriteaccesstohomeanim'] = 'không thể ghi. Mở quyền để kích hoạt tính năng cắt ảnh động trang chủ trong plugin chuyển đổi.';
 $lang['blockedbrowsingoffilestore'] = 'Chặn duyệt thư mục \'filestore\'';
 $lang['noblockedbrowsingoffilestore'] = 'Thư mục filestore dường như có thể duyệt. Vui lòng xóa \'Indexes\' khỏi danh sách \'Options\' của Apache hoặc vô hiệu hóa mô-đun \'autoindex\' từ Apache.';
 $lang['php_extension_not_enabled'] = 'Tiện ích mở rộng PHP [extension] không được kích hoạt';
@@ -2210,7 +2209,6 @@ $lang['userpreference_use_checkboxes_for_selection_label'] = 'Sử dụng hộp 
 $lang['userpreference_resource_view_modal_label'] = 'Cửa sổ xem tài nguyên';
 $lang['userpreference_modal_default'] = 'Hiển thị các trang tiêu chuẩn trong cửa sổ modal (popup) khi được kích hoạt?';
 $lang['userpreference_thumbs_default_label'] = 'Hiển thị thanh bộ sưu tập mặc định';
-$lang['userpreference_basic_simple_search_label'] = 'Tìm kiếm đơn giản cơ bản';
 $lang['userpreference_hide_search_resource_types'] = 'Ẩn loại tài nguyên trong tìm kiếm đơn giản và nâng cao';
 $lang['userpreference_cc_me_label'] = 'CC tôi khi gửi tài nguyên và bộ sưu tập';
 $lang['userpreference_email_me_label'] = 'Gửi cho tôi email thay vì thông báo hệ thống khi có thể';
@@ -3257,7 +3255,6 @@ $lang["systemconfig_user_account_auto_creation_usergroup"] = 'Nhóm người dù
 $lang["systemconfig_portrait_landscape_field"] = 'Trường siêu dữ liệu cho hướng ảnh';
 $lang["systemconfig_portrait_landscape_field_help"] = 'Chọn một trường văn bản đang hoạt động dành riêng cho hướng. Quá trình xử lý tài nguyên sẽ ghi Portrait, Landscape hoặc Square vào trường này.';
 $lang["systemconfig_configured_choice_unavailable"] = 'Lựa chọn hiện tại không khả dụng (%s)';
-$lang["systemconfig_simple_search_date"] = 'Hiển thị bộ lọc ngày trong tìm kiếm đơn giản';
 $lang["systemconfig_list_view_status_column"] = 'Hiển thị trạng thái quy trình làm việc trong chế độ xem danh sách';
 $lang["systemconfig_public_collections_top_nav"] = 'Hiển thị Bộ sưu tập Công khai trong điều hướng chính';
 $lang["systemconfig_mycontributions_link"] = 'Hiển thị Đóng góp của tôi trong điều hướng chính';
@@ -3447,7 +3444,7 @@ $lang["conditional_terms_description"] = 'Plugin này cho phép bạn thiết l�
 $lang["conditional_terms_field"] = 'Trường siêu dữ liệu';
 $lang["conditional_terms_value"] = 'Giá trị';
 $lang["conditional_terms_plugin_misconfigured"] = 'Plugin điều khoản điều kiện bị cấu hình sai';
-$lang['core_feature_conditional_terms'] = 'Điều khoản có điều kiện';
+$lang['systemconfig_switch_conditional_terms'] = 'Điều khoản có điều kiện';
 
 $lang["cookies_notification_configuration"] = 'Cấu hình thông báo cookie';
 $lang["cookies_notification_use_cookies_message"] = 'Ứng dụng web này sử dụng cookie và các công nghệ theo dõi khác để đảm bảo bạn có trải nghiệm tốt nhất.';
@@ -3458,7 +3455,7 @@ $lang["cookies_notification_cookies_use_title"] = 'Sử dụng cookie';
 $lang["cookies_notification_cookies_use_error_msg"] = 'Bạn đã quyết định không cho phép Cookies được sử dụng bởi ResourceSpace. Chúng tôi đã phải đăng xuất bạn vì ResourceSpace yêu cầu cookies để hoạt động đúng cách.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'Bạn cần chấp nhận việc sử dụng cookie trước khi truy cập vào hệ thống.';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'Lựa chọn Cookie';
-$lang['core_feature_cookies_notification'] = 'Thông báo Cookie';
+$lang['systemconfig_switch_cookies_notification'] = 'Thông báo Cookie';
 
 $lang["csv_upload_nav_link"] = 'Tải lên CSV';
 $lang["csv_upload_intro"] = 'Plugin này cho phép bạn tạo hoặc cập nhật tài nguyên bằng cách tải lên một tệp CSV. Định dạng của tệp CSV là rất quan trọng';
@@ -3546,7 +3543,7 @@ $lang["csv_upload_location"] = 'Chọn cột chứa vị trí của tài nguyên
 $lang["csv_upload_longitude"] = 'Chọn cột cho Kinh độ nếu riêng biệt với cột trên';
 $lang["latitude"] = 'vĩ độ';
 $lang["longitude"] = 'kinh độ';
-$lang['core_feature_csv_upload'] = 'Tải lên CSV';
+$lang['systemconfig_switch_csv_upload'] = 'Tải lên CSV';
 
 $lang["embeddocument_embed"] = 'Nhúng';
 $lang["embeddocument_embed_share"] = 'Nhúng tài liệu';
@@ -3560,7 +3557,7 @@ $lang["embeddocument_heading"] = 'Cấu hình Trình xem Tài liệu từ xa';
 $lang["embeddocument_specify_resourcetype"] = 'Vui lòng chỉ định loại tài nguyên nào mà chức năng \'nhúng\' nên xuất hiện.';
 $lang["embeddocument_document_resourcetype"] = 'Loại Tài liệu Xem Từ Xa';
 $lang["page-title_embeddocument_viewer"] = 'Nhúng Trình xem Tài liệu';
-$lang['core_feature_embeddocument'] = 'Nhúng Tài liệu';
+$lang['systemconfig_switch_embeddocument'] = 'Nhúng Tài liệu';
 
 $lang["embed"] = 'Nhúng';
 $lang["embedslideshow_minimise"] = '- thu nhỏ trình chiếu';
@@ -3586,14 +3583,14 @@ $lang["embedslideshow_directlink"] = 'URL trực tiếp không nhúng';
 $lang["embedslideshow_directlinkopen"] = 'Mở liên kết trực tiếp (trang mới)';
 $lang["embedslideshow_dynamic_size"] = 'Thay đổi kích thước động của bản xem trước dựa trên kích thước của trình phát?';
 $lang["page-title_embedslideshow_viewer"] = 'Nhúng trình chiếu';
-$lang['core_feature_embedslideshow'] = 'Nhúng Trình Chiếu';
+$lang['systemconfig_switch_embedslideshow'] = 'Nhúng Trình Chiếu';
 
 $lang["embedvideo_share"] = 'Nhúng video';
 $lang["embed_help"] = 'Sao chép và dán HTML bên dưới để nhúng video này vào trang của bạn:';
 $lang["embed_video_configuration"] = 'Cấu hình nhúng video';
 $lang["specify_resourcetype"] = 'Vui lòng chỉ định loại tài nguyên nào mà chức năng \'nhúng\' nên xuất hiện.';
 $lang["video_resourcetype"] = 'Loại Tài Nguyên Video';
-$lang['core_feature_embedvideo'] = 'Nhúng Video';
+$lang['systemconfig_switch_embedvideo'] = 'Nhúng Video';
 
 $lang["propose_changes_configuration"] = 'Đề xuất thay đổi - cấu hình plugin - cho phép người dùng đề xuất thay đổi metadata';
 $lang["propose_changes_notify_admin"] = 'Thông báo cho quản trị viên tài nguyên khi có thay đổi đề xuất được gửi đi';
@@ -3626,7 +3623,7 @@ $lang["actions_propose_changes"] = 'Hiển thị cho tôi các thay đổi do ng
 $lang["propose_changes_emailreviewed"] = '[img_headerlogo]<br />Các thay đổi bạn đề xuất đã được xem xét.<br/>[changesummary]<br/>Nhấp vào bên dưới để xem lại các thay đổi<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"] = '[img_headerlogo]<br />Các thay đổi được đề xuất đã được gửi.<br/>[changesummary]<br/>Nhấp vào bên dưới để xem xét các thay đổi<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'Đề xuất thay đổi';
-$lang['core_feature_propose_changes'] = 'Đề xuất Thay đổi';
+$lang['systemconfig_switch_propose_changes'] = 'Đề xuất Thay đổi';
 
 $lang["search_notifications_watch_this_search"] = 'Theo dõi tìm kiếm này';
 $lang["search_notifications_watched_searches"] = 'Tìm kiếm đã theo dõi';
@@ -3651,7 +3648,7 @@ $lang["columnheader-enabled"] = 'Đã kích hoạt';
 $lang["columnheader-last-found"] = 'Cuối cùng tìm thấy';
 $lang["search_notifications_watched_searches-tooltip"] = 'Kiểm soát các tìm kiếm đã lưu của bạn';
 $lang["page-title_watched_searches"] = 'Tìm kiếm đã theo dõi';
-$lang['core_feature_rse_search_notifications'] = 'Thông báo Tìm kiếm';
+$lang['systemconfig_switch_rse_search_notifications'] = 'Thông báo Tìm kiếm';
 
 $lang["logconfirmrevert"] = 'Bạn có chắc chắn muốn hoàn tác thay đổi này không?';
 $lang["revertingwillapply"] = 'Khôi phục sẽ áp dụng thay đổi:';
@@ -3670,7 +3667,7 @@ $lang["rse_version_revert_state"] = 'Khôi phục trạng thái';
 $lang["rse_version_rstate_changes"] = 'Khôi phục trạng thái cho bộ sưu tập #%COLLECTION bằng cách phát lại các sự kiện cho đến, nhưng không bao gồm bản ghi đã chọn.';
 $lang["rse_version_invalid_time"] = 'Việc quay lại thời gian trước [date] không được hỗ trợ';
 $lang["page-title_rse_version_revert"] = 'Khôi phục Phiên bản Tài nguyên';
-$lang['core_feature_rse_version'] = 'Kiểm soát Phiên bản';
+$lang['systemconfig_switch_rse_version'] = 'Kiểm soát Phiên bản';
 
 $lang["rse_workflow_configuration"] = 'Cấu hình quy trình làm việc';
 $lang["rse_workflow_summary"] = '<div>Plugin này cho phép bạn tạo các trạng thái lưu trữ (workflow) bổ sung, cũng như định nghĩa các hành động để mô tả sự di chuyển giữa các trạng thái. <br><br></div>';
@@ -3735,14 +3732,14 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'Chỉnh sửa Hành đ
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'Chỉnh sửa Trạng thái Quy trình làm việc';
 $lang["page-title_rse_workflow_edit_workflow"] = 'Chỉnh sửa Quy trình làm việc';
 $lang["rse_workflow_state_change_failed_permissions"] = 'Không thể thay đổi trạng thái lưu trữ thành %%ARCHIVE%%. Thiếu quyền truy cập để xóa các trường bắt buộc.';
-$lang['core_feature_rse_workflow'] = 'Quy trình làm việc nâng cao';
+$lang['systemconfig_switch_rse_workflow'] = 'Quy trình làm việc nâng cao';
 
 $lang["track_fields"] = 'Các trường để theo dõi';
 $lang["track_field_history_field_history_page_title"] = '%fieldtitle% - Lịch sử';
 $lang["track_field_history_change"] = 'Thay đổi';
 $lang["track_field_history_error_no_records"] = 'Không tìm thấy lịch sử chỉnh sửa cho trường này.';
 $lang["page-title_track_field_history_field_history_log"] = 'Lịch sử trường';
-$lang['core_feature_track_field_history'] = 'Theo dõi Lịch sử Trường';
+$lang['systemconfig_switch_track_field_history'] = 'Theo dõi Lịch sử Trường';
 
 $lang["transform"] = 'Chuyển đổi';
 $lang["transformimage"] = 'Chuyển đổi Hình ảnh';
@@ -3826,9 +3823,9 @@ $lang["page-title_transform_crop"] = 'Cắt tài nguyên';
 $lang["use_filename_as_title"] = 'Sử dụng tên tệp làm tiêu đề';
 $lang["error-resolution-zero"] = 'Lỗi: Hình ảnh gốc có chiều rộng / chiều cao tính toán bằng không.';
 $lang["error-preview-missing"] = 'Lỗi: Không thể tìm thấy hình xem trước';
-$lang['core_feature_transform'] = 'Công cụ hình ảnh (biến đổi)';
+$lang['systemconfig_switch_transform'] = 'Công cụ hình ảnh (biến đổi)';
 
-$lang['core_feature_video_timestamp_links'] = 'Liên kết dấu thời gian video';
+$lang['systemconfig_switch_video_timestamp_links'] = 'Liên kết dấu thời gian video';
 
 $lang['sheet_bulk_count_changed'] = 'Số lượng tài nguyên phù hợp đã thay đổi. Tải lại bảng và xác nhận tổng số mới.';
 $lang['sheet_back_collection'] = 'Quay lại bộ sưu tập';
@@ -3847,17 +3844,15 @@ $lang['sheet_clear_action'] = 'Xóa trên [targets]';
 $lang['sheet_add_existing'] = 'Thêm vào mục hiện có';
 $lang['sheet_replace_existing'] = 'Thay thế mục hiện có';
 $lang['sheet_grid_help'] = 'Sử dụng phím mũi tên để di chuyển giữa các ô và Enter để mở ô. Escape hủy chỉnh sửa. Trong trường nhiều dòng, Control+Enter hoặc Command+Enter để lưu.';
-$lang['core_feature_use_system_default'] = 'Sử dụng mặc định hệ thống';
-$lang['core_feature_use_parent_default'] = 'Sử dụng mặc định nhóm cha';
-$lang['core_feature_group_settings'] = 'Tính năng';
-$lang['group_config_inherit_except_features'] = 'Nhóm này kế thừa cấu hình từ nhóm cha. Các tính năng riêng lẻ có thể được ghi đè bên dưới.';
+$lang['systemconfig_switch_use_system_default'] = 'Sử dụng mặc định hệ thống';
+$lang['systemconfig_switch_use_parent_default'] = 'Sử dụng mặc định nhóm cha';
 $lang['systemconfig_configure_feature'] = 'Cấu hình %feature';
-$lang['core_feature_lightbox_preview'] = 'Xem trước Lightbox';
+$lang['systemconfig_switch_lightbox_preview'] = 'Xem trước Lightbox';
 $lang['resource_embed_code'] = 'Mã nhúng';
 $lang['embeddocument_embed_with_download'] = 'Mã nhúng kèm tải PDF';
-$lang['core_feature_document_type'] = 'Loại tài nguyên để nhúng hình ảnh và tài liệu';
-$lang['core_feature_media_type'] = 'Loại tài nguyên để nhúng âm thanh và video';
-$lang['core_feature_all_supported_types'] = 'Tất cả loại tài nguyên có định dạng tệp được hỗ trợ';
+$lang['systemconfig_switch_document_type'] = 'Loại tài nguyên để nhúng hình ảnh và tài liệu';
+$lang['systemconfig_switch_media_type'] = 'Loại tài nguyên để nhúng âm thanh và video';
+$lang['systemconfig_switch_all_supported_types'] = 'Tất cả loại tài nguyên có định dạng tệp được hỗ trợ';
 
 $lang['watermark_single_image_enabled'] = 'Sử dụng một hình mờ duy nhất thay vì lặp lại';
 $lang['watermark_single_image_position'] = 'Vị trí hình mờ';
@@ -3932,7 +3927,6 @@ $lang['featured-hierarchy-show'] = 'Hiển thị cấu trúc bộ sưu tập';
 $lang['featured-hierarchy-hide'] = 'Ẩn cấu trúc bộ sưu tập';
 $lang['featured-hierarchy-collapse'] = 'Thu gọn tất cả';
 $lang['featured-hierarchy-branch'] = 'Chuyển đổi nhánh cho %name';
-$lang['featured-hierarchy-empty'] = 'Không có bộ sưu tập nổi bật để hiển thị.';
 $lang['featured-hierarchy-error'] = 'Không thể cập nhật cấu trúc bộ sưu tập. Vui lòng thử lại.';
 
 $lang['featured-hierarchy-expand'] = 'Mở rộng tất cả';
@@ -3948,3 +3942,6 @@ $lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Logo ứng dụng - chế
 $lang['orange'] = 'Màu cam';
 $lang['navy'] = 'Màu xanh hải quân';
 $lang['maintenance_cli_only'] = 'Hoạt động bảo trì này chỉ có thể thực hiện từ dòng lệnh.';
+
+$lang['tile_style'] = 'Kiểu ô';
+$lang['restricted_document_page_previews'] = 'Cho phép người dùng có quyền truy cập hạn chế xem trước tất cả các trang tài liệu (ngoại trừ chia sẻ bên ngoài)';

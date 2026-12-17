@@ -8,7 +8,7 @@ use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 it('keeps proposed metadata separate until the reviewer accepts or deletes the change', function (): void {
     $fixtures = new IntegrationFixtures();
     try {
-        $fixtures->coreFeature('propose_changes');
+        $fixtures->systemSwitch('propose_changes');
         $id = generateRandomTestID(12);
         $group = $fixtures->group('Reviewers ' . $id, 's,g,t,e0,f*,f-2');
         $reviewer = $fixtures->user('reviewer' . $id, $group);

@@ -2,19 +2,25 @@
 
 include '../../../include/boot.php';
 include '../../../include/authenticate.php';
-if (!checkperm('i'))
-    {
-    exit (escape($lang['error-permissiondenied']));
-    }
+require_once __DIR__ . '/../include/offline_archive_functions.php';
 
-// Handle removed resources
-$removeref=getval("remove",0,true);
-if($removeref > 0 && is_numeric($removeref))
-    {
-    ps_query("UPDATE resource SET pending_restore=0 WHERE ref = ?", ['i', $removeref]);
-    resource_log($removeref,"",0,$lang['offline_archive_resource_log_restore_removed'],"","");
-    $resulttext=$lang["offline_archive_resources_restore_cancel_confirmed"];
+if (!checkperm('i')) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
+
+if (isset($_GET['remove']) && !enforcePostRequest(false)) {
+    exit;
+}
+if (isset($_POST['remove']) && enforcePostRequest(false)) {
+    if (!is_positive_int_loose($_POST['remove'])) {
+        http_response_code(400);
+        exit;
     }
+    if (offline_archive_cancel_restore((int) $_POST['remove'])) {
+        $resulttext = $lang['offline_archive_resources_restore_cancel_confirmed'];
+    }
+}
 
 $title_field = "field".$view_title_field;
 $pendingrestores=ps_query("SELECT ref, $title_field, file_size FROM resource WHERE pending_restore='1'");
@@ -37,7 +43,9 @@ if (isset($resulttext))
     }
 ?>
 
-<form id="cancel_restore_form" name="form1" method="post" action="<?php echo $baseurl ?>/plugins/offline_archive/pages/pending_restore.php">
+<form id="cancel_restore_form" name="form1" method="post"
+      action="<?php echo escape($baseurl); ?>/plugins/offline_archive/pages/pending_restore.php">
+<?php generateFormToken('cancel_restore_form'); ?>
 <input type="hidden" name="remove" id="remove" value="">
 <?php if ($pendingrestores === []) { ?>
     <p><?php echo escape($lang['noresourcesfound']); ?></p>
@@ -61,7 +69,17 @@ if (isset($resulttext))
                 <td><?php echo str_replace("%%TEXT%%", (int)$ref,$tdlink);?></td>
                 <td><?php echo str_replace("%%TEXT%%",escape($pendingrestore[$title_field]),$tdlink);?></td>
                 <td><?php echo escape($archivecode);?></td>
-                <td><a href="#" onClick="if(confirm('<?php escape($lang["offline_archive_cancel_confirm"]); ?>')){CentralSpacePost(document.getElementById('cancel_restore_form'),true);};jQuery('#remove').val('<?php echo (int)$ref ?>');return false;"><?php echo LINK_CARET . escape($lang["offline_archive_cancel_restore"]); ?></a></td>
+                <td>
+                    <a href="#" onclick="
+                        if (confirm(<?php echo escape(encode_js_value($lang['offline_archive_cancel_confirm'])); ?>)) {
+                            const form = document.getElementById('cancel_restore_form');
+                            form.elements.namedItem('remove').value = <?php echo (int) $ref; ?>;
+                            CentralSpacePost(form, true);
+                        }
+                        return false;">
+                        <?php echo LINK_CARET . escape($lang['offline_archive_cancel_restore']); ?>
+                    </a>
+                </td>
             </tr>
             <?php
             }

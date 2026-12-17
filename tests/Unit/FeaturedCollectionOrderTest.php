@@ -18,6 +18,9 @@ it('orders featured collections from explicit positions, category precedence and
         );
         usort($records, 'order_featured_collections');
         expect(array_column($records, 'name'))->toBe($expected);
+        $records = array_reverse($records);
+        usort($records, 'order_featured_collections');
+        expect(array_column($records, 'name'))->toBe($expected);
     } finally {
         if ($previous === null) {
             unset($GLOBALS['descthemesorder']);
@@ -36,8 +39,8 @@ it('orders featured collections from explicit positions, category precedence and
         [['Category', 0, 0], ['*Category', 0, 0], ['Collection', 0, 1], ['*Collection', 0, 1]],
         ['*Category', 'Category', '*Collection', 'Collection'],
     ],
-    'default positions fall back to category and name' => [
+    'unpositioned siblings precede manual positions' => [
         [['B', 40, 0], ['A', 30, 0], ['C', 50, 0], ['D', 0, 0], ['Axis', 0, 0], ['X', 10, 1]],
-        ['A', 'Axis', 'B', 'C', 'D', 'X'],
+        ['Axis', 'D', 'X', 'A', 'B', 'C'],
     ],
 ]);

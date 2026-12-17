@@ -3309,3 +3309,80 @@ function suggest_dynamic_keyword_nodes(int $field, string $keyword, bool $readon
     }
     return $results;
 }
+
+/**
+ * Check visibility of a category tree before loading its node names.
+ *
+ * @param int $field Category field.
+ * @return bool Whether the tree is available in this request.
+ */
+function category_tree_load_allowed(int $field): bool
+{
+    if ($field <= 0 || !metadata_field_view_access($field)) {
+        return false;
+    }
+    $data = get_resource_type_field($field);
+    if (!$data || !$data['active'] || (int) $data['type'] !== FIELD_TYPE_CATEGORY_TREE) {
+        return false;
+    }
+    if (!upload_share_active()) {
+        return true;
+    }
+    if ($data['hide_when_uploading'] || !metadata_field_edit_access($field)) {
+        return false;
+    }
+    foreach (get_resource_types('', false) as $type) {
+        if (
+            ($data['global'] || in_array($type['ref'], explode(',', (string) $data['resource_types'])))
+            && can_create_resource_of_type((int) $type['ref'])
+        ) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Select only editable resources with visible fixed-list values for the multi-edit preview.
+ *
+ * @param int $field Requested metadata field.
+ * @param string $search Current search.
+ * @param string $restypes Resource type filter.
+ * @param int|string $archive Workflow filter.
+ * @return list<int> Accessible resource IDs.
+ */
+function editable_node_preview_resources(int $field, string $search, string $restypes, int|string $archive): array
+{
+    global $FIXED_LIST_FIELD_TYPES;
+
+    if ($field <= 0 || !metadata_field_view_access($field) || !metadata_field_edit_access($field)) {
+        return [];
+    }
+    $data = get_resource_type_field($field);
+    if (!$data || !$data['active'] || !in_array($data['type'], $FIXED_LIST_FIELD_TYPES)) {
+        return [];
+    }
+    $rows = do_search(
+        $search,
+        $restypes,
+        'resourceid',
+        $archive,
+        sort: 'ASC',
+        stats_logging: false,
+        return_refs_only: true,
+        editable_only: true
+    );
+    $refs = is_array($rows) ? array_column($rows, 'ref') : [];
+    if (!$data['hide_when_restricted'] || !$refs) {
+        return $refs;
+    }
+
+    $previous = $GLOBALS['search_page_filter_lookup'] ?? null;
+    try {
+        $GLOBALS['search_page_filter_lookup'] = search_page_filter_lookup(get_resource_data_batch($refs));
+        $full_access = static fn ($ref): bool => get_resource_access($ref) === RESOURCE_ACCESS_FULL;
+        return array_values(array_filter($refs, $full_access));
+    } finally {
+        $GLOBALS['search_page_filter_lookup'] = $previous;
+    }
+}

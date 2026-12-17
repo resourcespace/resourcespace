@@ -49,7 +49,6 @@ $lang["simpleldap_extension_required"]='इस प्लगइन के का�
 $lang["simpleldap_usercomment"]='SimpleLDAP प्लगइन द्वारा निर्मित।';
 $lang["simpleldap_usermatchcomment"]='SimpleLDAP द्वारा LDAP उपयोगकर्ता को अद्यतन किया गया।';
 $lang["origin_simpleldap"]='सिंपलLDAP प्लगइन';
-$lang["simpleldap_LDAPTLS_REQCERT_never_label"]='सर्वर के FQDN को प्रमाणपत्र के CN के साथ मिलान न करें';
 $lang["plugin-simpleldap-title"]='सरल LDAP';
 $lang["plugin-simpleldap-desc"]='[उन्नत] Active Directory को लक्षित करते हुए ldap प्रमाणीकरण का सरल कार्यान्वयन, लेकिन Oracle निर्देशिका का भी समर्थन करता है';
 $lang["page-title_simpleldap_ajax_test_auth"] = 'LDAP प्रमाणीकरण का परीक्षण करें';

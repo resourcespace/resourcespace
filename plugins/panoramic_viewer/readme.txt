@@ -41,8 +41,8 @@ with a visible notice. They do not retain stereoscopic depth. Side-by-side and
 VR180 files are not supported. Use unmodified original sources where previews
 have altered the top/bottom layout.
 yaw_only_field (0), yaw_only_value (''): exact metadata condition restricting
-movement to the horizontal axis. Sensor/stereo buttons are omitted for these
-resources because they conflict with preventing pitch and roll.
+movement to the horizontal axis. Only left and right movement buttons are shown.
+Sensor and stereo controls are omitted because they allow pitch and roll.
 
 Device orientation and VR limitations
 ------------------------------------
@@ -112,8 +112,8 @@ aligned when updating. No externally hosted fonts, images or scripts are needed.
 Verification and samples
 ------------------------
 Samples and their independent content licences are in samples/README.txt.
-Browser regression: node plugins/panoramic_viewer/tests/browser/run.cjs
-The browser harness uses Chromium/SwiftShader and a temporary localhost server;
-it exercises the built assets without changing any installed site data.
+Run the Pest browser tests from the repository root with
+composer test:browser -- --filter=PanoramicViewerTest
+These tests exercise the built viewer in the ResourceSpace test installation.
 Physical touch devices, iOS sensor permission, Android sensors, mobile split-screen
 view and a complete installed-site AJAX/share workflow should also be checked.

@@ -108,7 +108,8 @@ function delete_vimeo_token($user_ref=0)
         {
         // Not user specific, clear system config
         $vimeo_publish_config = get_plugin_config("vimeo_publish");
-        $vimeo_publish_config["vimeo_publish_system_token"] = '';            
+        $vimeo_publish_config['vimeo_publish_system_token'] = '';
+        $GLOBALS['vimeo_publish_system_token'] = '';
         set_plugin_config("vimeo_publish",$vimeo_publish_config);
         }
     }

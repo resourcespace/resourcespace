@@ -34,7 +34,6 @@ if (($saving || getval('testConnflag', '') !== '') && enforcePostRequest(false))
     $simpleldap['allow_duplicate_email'] = getval('allow_duplicate_email','');
     $simpleldap['notification_email'] = getval('notification_email','');
     $simpleldap['ldaptype'] = getval('ldaptype','');
-    $simpleldap['LDAPTLS_REQCERT_never'] = getval('LDAPTLS_REQCERT_never', false);
     
     
     
@@ -81,7 +80,6 @@ foreach(
         'allow_duplicate_email',
         'notification_email',
         'ldaptype',
-        'LDAPTLS_REQCERT_never',
         'ldap_encoding',
     ) as $thefield
 )
@@ -105,13 +103,9 @@ if(getval("testConnflag","")!="" && getval("submit","")=="" && getval("save","")
         ?>
         <div class="main-content BasicsBox plugin-setup-content">
         <?php
-        debug("LDAP - Connecting to LDAP server: " . $simpleldap['ldapserver'] . " on port " . $simpleldap['port']);
-        $dstestconn=  @fsockopen($simpleldap['ldapserver'], $simpleldap['port'], $errno, $errstr, 5);
-        
-        if($dstestconn)
-            {
-            fclose($dstestconn);
-            debug("LDAP - Connected to LDAP server ");
+        $dstestconn = simpleldap_connect_secure($simpleldap);
+        if ($dstestconn) {
+            ldap_unbind($dstestconn);
             ?>
             <div class="Question">
             <label for="ldapuser"><?php echo escape($lang["simpleldap_username"]); ?></label><input id='ldapuser' type="text" name='ldapuser'>
@@ -168,7 +162,6 @@ if(getval("testConnflag","")!="" && getval("submit","")=="" && getval("save","")
                 email_attribute: '<?php echo escape($simpleldap['email_attribute']) ?>',
                 phone_attribute: '<?php echo escape($simpleldap['phone_attribute']) ?>',  
                 emailsuffix: '<?php echo escape($simpleldap['emailsuffix']) ?>',  
-                LDAPTLS_REQCERT_never: '<?php echo escape($simpleldap['LDAPTLS_REQCERT_never']) ?>',      
                 ldapuser: user,
                 ldappassword: password,
                 userdomain: userdomain,
@@ -241,10 +234,9 @@ render_plugin_setup_header($lang['page-title_simpleldap_setup']);
 <?php
 generateFormToken("simpleldap_setup");
 config_single_select("ldaptype", $lang['simpleldap_ldaptype'], $simpleldap['ldaptype'], array(1=>"Active Directory",2=>"Oracle Directory"));
-config_boolean_field(
-    'LDAPTLS_REQCERT_never',
-    $lang['simpleldap_LDAPTLS_REQCERT_never_label'],
-    $simpleldap['LDAPTLS_REQCERT_never']);
+?>
+<div class="PageInformal"><?php echo escape($lang['simpleldap_tls_required']); ?></div>
+<?php
 config_text_field("ldapserver",$lang['ldapserver'],$simpleldap['ldapserver'],60);
 config_text_field("port",$lang['port'],$simpleldap['port'],5);
 config_text_field("ldap_encoding", $lang['ldap_encoding'], $simpleldap['ldap_encoding'], 60);

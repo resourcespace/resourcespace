@@ -199,3 +199,77 @@ it('requires both wildcard terms while searching across text and fixed-list meta
     add_resource_nodes($third, [$first_option]);
     expect($find("{$first_prefix}* {$second_prefix}*"))->toEqualCanonicalizing([$first, $second, $third]);
 });
+
+it('distinguishes keyword indexing from searches that read the node value', function () use (&$fixtures): void {
+    $suffix = generateRandomTestID(8);
+    $name = 'catalogue' . $suffix;
+    $word = 'meadow' . $suffix;
+    $field = $fixtures->field('Unindexed catalogue text', 0, FIELD_TYPE_TEXT_BOX_SINGLE_LINE, $name);
+    $ref = $fixtures->resource(1, 0);
+    $decoy = $fixtures->resource(1, 0);
+    expect(update_field($ref, $field, "$word island"))->toBeTrue()
+        ->and(update_field($decoy, $field, 'island'))->toBeTrue();
+
+    $find = static fn (string $query): array => array_column((array) do_search($query), 'ref');
+    expect($find($word))->toBeEmpty()
+        ->and($find("$name:$word"))->toBeEmpty()
+        ->and($find('"' . $word . ' island"'))->toBeEmpty()
+        ->and($find("$word*"))->toBe([$ref])
+        ->and($find("$name:$word*"))->toBe([$ref])
+        ->and($find('"@FULL_TEXT:' . $word . '"'))->toBe([$ref])
+        ->and($find('"@FULL_TEXT:[QUOTES]' . $word . ' island[QUOTES]"'))->toBe([$ref]);
+});
+
+it('uses the configured keyword indexing mode when matching text', function (
+    string $mode,
+    string $query,
+    bool $matches,
+) use (&$fixtures): void {
+    $field = $fixtures->field('Catalogue indexing mode', 0, FIELD_TYPE_TEXT_BOX_SINGLE_LINE, '', true);
+    $columns = array_intersect_key(get_resource_type_field_columns(), [$mode => true]);
+    expect(save_resource_type_field($field, $columns, [$mode => 1]))->toBeTrue()
+        ->and((int) get_field($field)[$mode])->toBe(1);
+    $ref = $fixtures->resource(1, 0);
+    expect(update_field($ref, $field, 'kilnworkshop pottery'))->toBeTrue();
+    $found = array_column((array) do_search($query), 'ref');
+    expect(in_array($ref, $found, true))->toBe($matches);
+})->with([
+    'partial index includes fragments' => ['partial_index', 'workshop', true],
+    'complete index keeps the value together' => ['complete_index', 'kilnworkshop', false],
+    'complete index still allows full text' => ['complete_index', '"@FULL_TEXT:kilnworkshop"', true],
+]);
+
+it('finds a word beyond the keyword indexing limit through full text', function () use (&$fixtures): void {
+    $field = $fixtures->field('Catalogue long value', 0, FIELD_TYPE_TEXT_BOX_MULTI_LINE, '', true);
+    $ref = $fixtures->resource(1, 0);
+    $suffix = generateRandomTestID(8);
+    $start = 'start' . $suffix;
+    $end = 'finish' . $suffix;
+    $value = str_pad($start . ' ', (int) $GLOBALS['node_keyword_index_chars'] + 1, ' ') . $end;
+    expect(update_field($ref, $field, $value))->toBeTrue();
+    $find = static fn (string $query): array => array_column((array) do_search($query), 'ref');
+    expect($find($start))->toBe([$ref])
+        ->and($find($end))->toBeEmpty()
+        ->and($find($end . '*'))->toBe([$ref]);
+});
+
+it('applies numeric bounds to an unindexed field together with a word', function () use (&$fixtures): void {
+    $name = 'number' . generateRandomTestID(8);
+    $word = 'vessel' . generateRandomTestID(8);
+    $field = $fixtures->field('Unindexed catalogue number', 0, FIELD_TYPE_TEXT_BOX_SINGLE_LINE, $name);
+    $refs = [];
+    foreach (['-4', '3.14', '10', '3.14'] as $index => $value) {
+        $ref = $fixtures->resource(1, 0);
+        $refs[] = $ref;
+        expect(update_field($ref, $field, $value))->toBeTrue();
+        if ($index < 3) {
+            expect(update_field($ref, $GLOBALS['view_title_field'], $word))->toBeTrue();
+        }
+    }
+    foreach (['neg4|3.14' => [0, 1], '3.14|' => [1], '|10' => [2]] as $bounds => $indexes) {
+        $expected = array_map(static fn (int $i): int => $refs[$i], $indexes);
+        $page = do_search("$word $name:numrange$bounds", order_by: 'resourceid', sort: 'asc', fetchrows: [0, 1]);
+        expect((int) $page['total'])->toBe(count($expected))
+            ->and(array_column($page['data'], 'ref'))->toBe(array_slice($expected, 0, 1));
+    }
+});

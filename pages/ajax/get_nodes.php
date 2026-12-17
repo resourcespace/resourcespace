@@ -40,7 +40,14 @@ $found_node_by_ref    = array();
 $current_node_pointer = 0;
 
 
-if ($node > 0 && get_node($node, $found_node_by_ref)) {
+if ($node > 0) {
+    if (
+        !get_node($node, $found_node_by_ref)
+        || (int) $found_node_by_ref['resource_type_field'] !== (int) $resource_type_field
+    ) {
+        echo json_encode(['data' => []]);
+        exit;
+    }
     $found_node_by_ref['name'] = i18n_get_translated($found_node_by_ref['name']);
 
     $return['data'] = $found_node_by_ref;

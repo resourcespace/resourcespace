@@ -253,12 +253,13 @@ if (isset($_SERVER['HTTP_USER_AGENT']))
 # Show the header/sidebar
 include "../include/header.php";
 
-if ($metadata_report && isset($exiftool_path))
-    {
+$show_metadata_report = $metadata_report && isset($exiftool_path)
+    && ($k === '' || $internal_share_access) && resource_original_processing_allowed((int) $ref);
+if ($show_metadata_report) {
     ?>
     <script src="<?php echo $baseurl ?>/js/metadata_report.js?css_reload_key=<?php echo $css_reload_key; ?>" type="text/javascript"></script>
     <?php
-    }
+}
 
 if(!$save_as)
     {
@@ -301,6 +302,9 @@ if($resource_contact_link && ($k=="" || $internal_share_access))
         <?php
         }
 
+if ($GLOBALS['rse_workflow']) {
+    process_workflow_action();
+}
 hook("pageevaluation");
 
 # Load resource field data
@@ -557,8 +561,11 @@ if ($k!="" && !$internal_share_access) {$edit_access=0;}
                 <h1><?php
                     hook("beforeviewtitle");
                     # Display title prefix based on workflow state.
-                    if (!hook("replacetitleprefix","",array($resource["archive"]))) { switch ($resource["archive"])
-                        {
+                if (
+                    !($GLOBALS['rse_workflow'] && render_workflow_state_prefix($resource['archive']))
+                    && !hook('replacetitleprefix', '', [$resource['archive']])
+                ) {
+                    switch ($resource['archive']) {
                         case -2:
                         ?><span class="ResourcePendingSubmissionTitle"><?php echo escape($lang["status-2"]); ?>:</span>&nbsp;<?php
                         break;
@@ -739,6 +746,9 @@ if ($k!="" && !$internal_share_access) {$edit_access=0;}
                     } /* End of replacerenderinnerresourcepreview hook and end of renderinnerresourcepreview hook */
 
                 $disable_flag = hook('disable_flag_for_renderbeforerecorddownload');
+                if ($GLOBALS['lightbox_preview']) {
+                    render_lightbox_preview($disable_flag);
+                }
                 hook("renderbeforerecorddownload", '', array($disable_flag));
 
                 if (!hook("renderresourcedownloadspace"))
@@ -761,6 +771,9 @@ if ($k!="" && !$internal_share_access) {$edit_access=0;}
                                 </div>
                                 <?php
                                 }
+                            if ($GLOBALS['rse_workflow']) {
+                                render_workflow_buttons();
+                            }
                             hook("additionaldownloadtabbuttons"); ?>
                         </div>
                         <div class="RecordDownloadSpace" id="DownloadsTab">
@@ -1378,6 +1391,12 @@ if ($k!="" && !$internal_share_access) {$edit_access=0;}
 
                                             } /* End replaceresourceactions */ 
 
+                                        if ($GLOBALS['transform']) {
+                                            render_image_tools_link();
+                                        }
+                                        if ($GLOBALS['propose_changes']) {
+                                            render_proposal_actions();
+                                        }
                                         hook("afterresourceactions", "", array($ref));
                                         hook("afterresourceactions2");
 
@@ -1395,6 +1414,9 @@ if ($k!="" && !$internal_share_access) {$edit_access=0;}
                             include "../include/download_summary.php";
                             }
 
+                        if ($GLOBALS['rse_workflow']) {
+                            render_workflow_tabs();
+                        }
                         hook("additionaldownloadtabs"); ?>
 
                         <div class="clearerleft"> </div>
@@ -1580,8 +1602,7 @@ if ($view_resource_collections && !checkperm('b')){ ?>
     ?>); 
     </script>
     <?php }
-if ($metadata_report && isset($exiftool_path) && ($k=="" || $internal_share_access))
-    {
+if ($show_metadata_report) {
     ?>
     <div class="RecordBox">
         <div class="RecordPanel">  
@@ -1610,7 +1631,7 @@ if ($metadata_report && isset($exiftool_path) && ($k=="" || $internal_share_acce
         </div>
     </div>
     <?php
-    }
+}
 
 hook("customrelations"); //For future template/spawned relations in Web to Print plugin
 

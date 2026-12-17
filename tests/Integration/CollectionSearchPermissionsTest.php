@@ -13,10 +13,125 @@ $cache_settings = [
 beforeEach(function () use (&$fixtures, $cache_settings): void {
     $fixtures = new IntegrationFixtures([
         ...$cache_settings, 'userpermissions', 'public_collections_confine_group',
+        'keysearch', 'restype_cache', 'hidden_fields_cache',
+        'config_show_performance_footer', 'query_cache_enabled', 'querycount', 'querylog', 'querytime',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
+});
+
+it('avoids hierarchy queries for all or no featured collection access', function (): void {
+    unset($GLOBALS['CACHE_FC_ACCESS_CONTROL'], $GLOBALS['CACHE_FC_PERMS_FILTER_SQL']);
+    $GLOBALS['config_show_performance_footer'] = true;
+    $GLOBALS['query_cache_enabled'] = false;
+    $GLOBALS['querycount'] = 0;
+    foreach ([[['J', 'j*'], true], [['J'], false], [['J', 'j*'], true]] as [$permissions, $allowed]) {
+        $GLOBALS['userpermissions'] = $permissions;
+        for ($i = 0; $i < 5; $i++) {
+            expect(compute_featured_collections_access_control())->toBe($allowed);
+        }
+        $filter = featured_collections_permissions_filter_sql('AND', 'c.ref');
+        expect($filter)->toBe($allowed ? '' : [' AND 1 = 0', []]);
+        expect(featured_collections_permissions_filter_sql('AND', 'c.ref', true))->toBe($allowed ? '' : ' AND 1 = 0');
+        expect($GLOBALS['querycount'])->toBe(0);
+    }
+});
+
+it('refreshes cached grants and their SQL when the featured hierarchy changes', function () use (&$fixtures): void {
+    $category = $fixtures->collection((int) $GLOBALS['userref'], 'Parent ' . generateRandomTestID(12));
+    $child = $fixtures->collection((int) $GLOBALS['userref'], 'Child ' . generateRandomTestID(12));
+    save_collection($category, ['featured_collections_changes' => [
+        'update_parent' => 0, 'force_featured_collection_type' => true,
+    ]]);
+    $GLOBALS['userpermissions'][] = "j{$category}";
+    $GLOBALS['userpermissions'] = array_values(array_diff($GLOBALS['userpermissions'], ['j*']));
+    $GLOBALS['query_cache_enabled'] = false;
+    $GLOBALS['config_show_performance_footer'] = true;
+    $before = featured_collections_permissions_filter_sql('AND', 'c.ref');
+    $queries = $GLOBALS['querycount'];
+    expect(compute_featured_collections_access_control())->toContain($category)->not->toContain($child)
+        ->and($GLOBALS['querycount'])->toBe($queries);
+
+    save_collection($child, ['featured_collections_changes' => [
+        'update_parent' => $category, 'force_featured_collection_type' => true,
+    ]]);
+    expect(featured_collections_permissions_filter_sql('AND', 'c.ref'))->not->toBe($before)
+        ->and(compute_featured_collections_access_control())->toContain($child);
+
+    $GLOBALS['userpermissions'] = ['J', 'j0'];
+    expect(featured_collections_permissions_filter_sql('AND', 'c.ref'))->toBe([' AND 1 = 0', []]);
+});
+
+it('denies malformed references in the featured collection SQL string', function (): void {
+    $GLOBALS['CACHE_FC_ACCESS_CONTROL'] = [
+        'permissions' => $GLOBALS['userpermissions'],
+        'allowed' => [12, '13invalid'],
+    ];
+    unset($GLOBALS['CACHE_FC_PERMS_FILTER_SQL']);
+
+    expect(featured_collections_permissions_filter_sql('AND', 'jc.ref', true))->toBe(' AND 1 = 0');
+});
+
+it('keeps large featured collection grants within the parameter limit for related searches', function () use (
+    &$fixtures,
+): void {
+    $collection = $fixtures->collection((int) $GLOBALS['userref'], 'Large grant ' . generateRandomTestID(8));
+    $source = $fixtures->resource(1, 0);
+    $first = $fixtures->resource(1, 0);
+    $outside = $fixtures->resource(1, 0);
+    $second = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($first, $collection))->toBeTrue()
+        ->and(add_resource_to_collection($second, $collection))->toBeTrue()
+        ->and(update_related_resource($source, [$first, $outside, $second]))->toBeTrue();
+
+    // Both directions of the relation repeat the join. Pad the grant with unused collection references.
+    $GLOBALS['userpermissions'] = ['s', 'f*', 'J', "j{$collection}"];
+    $GLOBALS['CACHE_FC_ACCESS_CONTROL'] = [
+        'permissions' => $GLOBALS['userpermissions'],
+        'allowed' => range($collection + 32999, $collection),
+    ];
+    unset($GLOBALS['CACHE_FC_PERMS_FILTER_SQL']);
+    foreach (['!related', '!relatedpushed'] as $command) {
+        $statement = do_search($command . $source, returnsql: true);
+        expect(count($statement->parameters) / 2)->toBeLessThanOrEqual(65535);
+    }
+
+    $page = do_search("!related{$source}", order_by: 'resourceid', sort: 'asc', fetchrows: [1, 1]);
+    expect($page['total'])->toBe(2)
+        ->and(array_column($page['data'], 'ref'))->toBe([$second]);
+});
+
+it('keeps large featured collection grants within the parameter limit for a full provider page', function () use (
+    &$fixtures,
+): void {
+    $owner = (int) $GLOBALS['userref'];
+    $other = $fixtures->collection($owner, 'Excluded ' . generateRandomTestID(8));
+    $collection = $fixtures->collection($owner, 'Allowed ' . generateRandomTestID(8));
+    $first = $fixtures->resource(1, 0);
+    $outside = $fixtures->resource(1, 0);
+    $second = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($first, $collection))->toBeTrue()
+        ->and(add_resource_to_collection($second, $collection))->toBeTrue()
+        ->and(add_resource_to_collection($outside, $other))->toBeTrue();
+
+    $allowed = range($collection, $collection + 5999);
+    $GLOBALS['userpermissions'] = ['s', 'f*', 'J', "j{$collection}"];
+    $GLOBALS['CACHE_FC_ACCESS_CONTROL'] = [
+        'permissions' => $GLOBALS['userpermissions'],
+        'allowed' => $allowed,
+    ];
+    unset($GLOBALS['CACHE_FC_PERMS_FILTER_SQL']);
+
+    $query = search_query_base(search_parse('landscape'), search_context_create([]));
+    // Each provider reference is bound twice. Check the order and permissions at both ends of the page.
+    $refs = [$second, $outside, ...range($second + 1, $second + SEARCH_PROVIDER_MAX_REFS - 3), $first];
+    $statement = search_provider_statement($query, $refs);
+    expect($query->conditions)->toContain(search_condition('collections', 'in', $allowed))
+        ->and(count($statement->parameters) / 2)->toBeLessThanOrEqual(65535);
+
+    $rows = ps_query($statement->sql, $statement->parameters);
+    expect(array_column($rows, 'ref'))->toBe([$second, $first]);
 });
 
 it('searches only resources in the featured collection categories available to a restricted user', function () use (
@@ -56,16 +171,19 @@ it('searches only resources in the featured collection categories available to a
     }
 
     setup_user(get_user($reader));
+    foreach ($cache_settings as $setting) {
+        $GLOBALS[$setting] = null;
+    }
+    clear_query_cache('featured_collections');
     foreach ([
         [['j*'], $resources],
         [['j*', 'J'], array_slice($resources, 0, 3)],
         [["j{$category}", 'J'], array_slice($resources, 0, 2)],
         [["j{$category}", "-j{$subcategory}", 'J'], [$resources[0]]],
+        [['j*', "-j{$subcategory}", 'J'], [$resources[0], $resources[2]]],
+        [['J'], []],
+        [['j*', 'J'], array_slice($resources, 0, 3)],
     ] as [$permissions, $expected]) {
-        foreach ($cache_settings as $setting) {
-            $GLOBALS[$setting] = null;
-        }
-        clear_query_cache('featured_collections');
         $GLOBALS['userpermissions'] = ['s', 'f*', ...$permissions];
         $results = do_search(NODE_TOKEN_PREFIX . $node);
         expect(array_column((array) $results, 'ref'))->toEqualCanonicalizing($expected);

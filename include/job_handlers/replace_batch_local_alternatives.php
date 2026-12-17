@@ -69,16 +69,17 @@ foreach ($foldercontents as $objectindex => $object) {
             $resource = $alternative['resource'];
             $extension = $alternative['file_extension'];
             $altfile = get_resource_path($resource, true, '', true, $extension, alternative: $ref, for_write: true);
-            $GLOBALS["use_error_exception"] = true;
+            $previous = $GLOBALS['use_error_exception'] ?? false;
+            $GLOBALS['use_error_exception'] = true;
             try {
-                $copied = copy($full_path, $altfile);
-                $filesize = filesize_unlimited($altfile);
-                $success = $copied && filesize_unlimited($full_path) == $filesize;
+                $filesize = filesize_unlimited($full_path);
+                $success = $filesize !== false && store_resource_file($full_path, $altfile, expected_size: $filesize);
             } catch (Exception $e) {
                 $success = false;
                 $errors[] = "ERROR - Copy operation failed for {$full_path} : " . $e->getMessage();
+            } finally {
+                $GLOBALS['use_error_exception'] = $previous;
             }
-            unset($GLOBALS["use_error_exception"]);
 
             if ($success) {
                 retire_legacy_svg($altfile, $extension);

@@ -13,6 +13,7 @@ it('updates dependent text and image metadata and records the usage returned by 
     // Plugin configuration loads once per process. Capture its defaults before changing them.
     include_plugin_config('openai_gpt');
     $fixtures = new IntegrationFixtures([
+        'debug_log', 'debug_log_location', 'use_error_exception',
         'plugins', 'hook_cache', 'lang', 'openai_gpt_api_key', 'openai_gpt_provider_override',
         'openai_gpt_endpoint', 'openai_gpt_model_override', 'openai_response_cache', 'openai_gpt_processed',
         'gpt_fields_processed', 'gpt_processing_ref', 'disable_daily_stat', 'offline_job_queue',
@@ -71,7 +72,15 @@ it('updates dependent text and image metadata and records the usage returned by 
             ->and(openai_gpt_get_tokens_used(30))->toBe($before + 11);
         $original = get_resource_path($resource, true, '', true, 'jpg');
         expect(copy(testFixture('Images/image_1.jpg'), $original))->toBeTrue();
+        $file = tmpfile();
+        expect($file)->toBeResource();
+        $fixtures->onCleanup(static fn () => fclose($file));
+        $GLOBALS['debug_log_location'] = stream_get_meta_data($file)['uri'];
+        $GLOBALS['debug_log'] = true;
         expect(create_previews($resource, extension: 'jpg', ingested: true, checksum_required: false))->toBeTrue();
+        $GLOBALS['debug_log'] = false;
+        expect(file_get_contents($GLOBALS['debug_log_location']))->toContain('openai_gpt')
+            ->not->toContain('jpeg;base64,');
         expect(get_data_by_field($resource, $image_output))->toBe('A photograph in the archive.')
             ->and(openai_gpt_get_tokens_used(30))->toBe($before + 28);
         $tokens_used = $before + 28;

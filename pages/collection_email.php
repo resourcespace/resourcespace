@@ -365,6 +365,7 @@ include "../include/header.php";
             <?php
         }
 
+        render_collection_proposal_option($collection);
         hook("additionalemailfield");
         ?>
 

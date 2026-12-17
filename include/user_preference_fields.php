@@ -401,6 +401,14 @@ if (isset($sections['UserPreferenceActionSection'])) {
         checkbox: true
     );
 
+    if ($propose_changes) {
+        $page_def[] = config_add_boolean_select(
+            'actions_propose_changes',
+            $lang['actions_propose_changes'],
+            autosave: true,
+            checkbox: true
+        );
+    }
     $page_def[] = "AFTER_ACTIONS_MARKER";
 }
 

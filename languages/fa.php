@@ -1530,7 +1530,6 @@ $lang['writeaccesstoplugins'] = 'دسترسی نوشتن به /plugins';
 $lang['nowriteaccesstoplugins'] = 'پوشه /plugins قابل نوشتن نیست';
 $lang['writeaccess_sql_log'] = 'دسترسی نوشتن به گزارش SQL:';
 $lang['write_access_to'] = 'دسترسی نوشتن به';
-$lang['nowriteaccesstohomeanim'] = 'قابل نوشتن نیست. مجوزها را باز کنید تا ویژگی برش انیمیشن خانه در افزونه تبدیل فعال شود.';
 $lang['blockedbrowsingoffilestore'] = 'مسدود کردن مرور دایرکتوری \'filestore\'';
 $lang['noblockedbrowsingoffilestore'] = 'پوشه filestore به نظر می‌رسد قابل مرور است. لطفاً \'Indexes\' را از لیست \'Options\' آپاچی حذف کنید یا ماژول \'autoindex\' را از آپاچی غیرفعال کنید.';
 $lang['php_extension_not_enabled'] = 'افزونه PHP [extension] فعال نیست';
@@ -2210,7 +2209,6 @@ $lang['userpreference_use_checkboxes_for_selection_label'] = 'از چک‌باک
 $lang['userpreference_resource_view_modal_label'] = 'نمای مدال منبع';
 $lang['userpreference_modal_default'] = 'نمایش صفحات استاندارد در یک پنجره مودال (پاپ‌آپ) در صورت فعال بودن؟';
 $lang['userpreference_thumbs_default_label'] = 'نمایش پیش‌فرض نوار مجموعه';
-$lang['userpreference_basic_simple_search_label'] = 'جستجوی ساده پایه‌ای';
 $lang['userpreference_hide_search_resource_types'] = 'پنهان کردن انواع منابع در جستجوی ساده و پیشرفته';
 $lang['userpreference_cc_me_label'] = 'هنگام ارسال منابع و مجموعه‌ها، یک نسخه به من ارسال کنید';
 $lang['userpreference_email_me_label'] = 'در صورت امکان، به جای اعلان‌های سیستم، ایمیل‌ها را برای من ارسال کنید';
@@ -3269,7 +3267,6 @@ $lang["systemconfig_user_account_auto_creation_usergroup"] = 'گروه کارب�
 $lang["systemconfig_portrait_landscape_field"] = 'فیلد متادیتا برای جهت تصویر';
 $lang["systemconfig_portrait_landscape_field_help"] = 'یک فیلد متنی فعال را که برای جهت رزرو شده است انتخاب کنید. پردازش منابع مقدار پرتره، منظره یا مربع را در این فیلد می‌نویسد.';
 $lang["systemconfig_configured_choice_unavailable"] = 'انتخاب فعلی در دسترس نیست (%s)';
-$lang["systemconfig_simple_search_date"] = 'نمایش فیلترهای تاریخ در جستجوی ساده';
 $lang["systemconfig_list_view_status_column"] = 'نمایش وضعیت گردش کار در نمای لیست';
 $lang["systemconfig_public_collections_top_nav"] = 'نمایش مجموعه‌های عمومی در ناوبری اصلی';
 $lang["systemconfig_mycontributions_link"] = 'نمایش مشارکت‌های من در ناوبری اصلی';
@@ -3457,7 +3454,7 @@ $lang["conditional_terms_description"] = 'این افزونه به شما اجا
 $lang["conditional_terms_field"] = 'فیلد فراداده';
 $lang["conditional_terms_value"] = 'مقدار';
 $lang["conditional_terms_plugin_misconfigured"] = 'پلاگین شرایط مشروط به اشتباه پیکربندی شده است';
-$lang['core_feature_conditional_terms'] = 'شرایط مشروط';
+$lang['systemconfig_switch_conditional_terms'] = 'شرایط مشروط';
 
 $lang["cookies_notification_configuration"] = 'پیکربندی اعلان‌های کوکی‌ها';
 $lang["cookies_notification_use_cookies_message"] = 'این برنامه وب از کوکی‌ها و دیگر فناوری‌های ردیابی استفاده می‌کند تا اطمینان حاصل کند که بهترین تجربه را دریافت می‌کنید.';
@@ -3468,7 +3465,7 @@ $lang["cookies_notification_cookies_use_title"] = 'استفاده از کوکی�
 $lang["cookies_notification_cookies_use_error_msg"] = 'شما تصمیم گرفته‌اید که اجازه ندهید کوکی‌ها توسط ResourceSpace استفاده شوند. ما مجبور شدیم شما را خارج کنیم زیرا ResourceSpace برای عملکرد صحیح به کوکی‌ها نیاز دارد.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'شما باید استفاده از کوکی‌ها را قبل از دسترسی به سیستم بپذیرید.';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'انتخاب کوکی';
-$lang['core_feature_cookies_notification'] = 'اطلاعیه کوکی‌ها';
+$lang['systemconfig_switch_cookies_notification'] = 'اطلاعیه کوکی‌ها';
 
 $lang["csv_upload_nav_link"] = 'بارگذاری CSV';
 $lang["csv_upload_intro"] = 'این افزونه به شما اجازه می‌دهد تا با بارگذاری یک فایل CSV، منابع را ایجاد یا به‌روزرسانی کنید. فرمت فایل CSV مهم است';
@@ -3556,7 +3553,7 @@ $lang["csv_upload_location"] = 'ستونی را که حاوی مکان منبع 
 $lang["csv_upload_longitude"] = 'ستونی را برای طول جغرافیایی انتخاب کنید اگر جدا از ستون بالا است';
 $lang["latitude"] = 'عرض جغرافیایی';
 $lang["longitude"] = 'طول جغرافیایی';
-$lang['core_feature_csv_upload'] = 'بارگذاری CSV';
+$lang['systemconfig_switch_csv_upload'] = 'بارگذاری CSV';
 
 $lang["embeddocument_embed"] = 'جاسازی';
 $lang["embeddocument_embed_share"] = 'جاسازی سند';
@@ -3570,7 +3567,7 @@ $lang["embeddocument_heading"] = 'پیکربندی نمایشگر سند از ر
 $lang["embeddocument_specify_resourcetype"] = 'لطفاً مشخص کنید که قابلیت \'جاسازی\' باید برای کدام نوع منبع ظاهر شود.';
 $lang["embeddocument_document_resourcetype"] = 'نوع منبع نمایشگر سند از راه دور:';
 $lang["page-title_embeddocument_viewer"] = 'نمایشگر سند را جاسازی کنید';
-$lang['core_feature_embeddocument'] = 'درج سند';
+$lang['systemconfig_switch_embeddocument'] = 'درج سند';
 
 $lang["embed"] = 'جاسازی';
 $lang["embedslideshow_minimise"] = '&minus; کوچک کردن نمایش اسلاید';
@@ -3596,14 +3593,14 @@ $lang["embedslideshow_directlink"] = 'آدرس مستقیم غیر جاسازی 
 $lang["embedslideshow_directlinkopen"] = 'باز کردن لینک مستقیم (صفحه جدید)';
 $lang["embedslideshow_dynamic_size"] = 'تغییر اندازه پویا پیش‌نمایش بر اساس اندازه پخش‌کننده؟';
 $lang["page-title_embedslideshow_viewer"] = 'گنجاندن اسلایدشو';
-$lang['core_feature_embedslideshow'] = 'نمایش اسلاید جاسازی‌شده';
+$lang['systemconfig_switch_embedslideshow'] = 'نمایش اسلاید جاسازی‌شده';
 
 $lang["embedvideo_share"] = 'جاسازی ویدئو';
 $lang["embed_help"] = 'کد HTML زیر را کپی و در سایت خود برای جاسازی این ویدیو جای‌گذاری کنید:';
 $lang["embed_video_configuration"] = 'پیکربندی جاسازی ویدئو';
 $lang["specify_resourcetype"] = 'لطفاً مشخص کنید که قابلیت \'جاسازی\' باید برای کدام نوع منبع ظاهر شود.';
 $lang["video_resourcetype"] = 'نوع منبع ویدئو';
-$lang['core_feature_embedvideo'] = 'ویدیو جاسازی‌شده';
+$lang['systemconfig_switch_embedvideo'] = 'ویدیو جاسازی‌شده';
 
 $lang["propose_changes_configuration"]='پیشنهاد تغییرات - پیکربندی افزونه - اجازه به کاربران برای پیشنهاد تغییرات در متادیتا';
 $lang["propose_changes_notify_admin"]='اطلاع رسانی به مدیران منابع هنگام ارسال تغییرات پیشنهادی';
@@ -3636,7 +3633,7 @@ $lang["actions_propose_changes"]='نمایش تغییرات پیشنهادی ک�
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />تغییرات پیشنهادی شما بررسی شده‌اند.<br/>[changesummary]<br/>برای بررسی تغییرات، روی لینک زیر کلیک کنید<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />تغییرات پیشنهادی ارسال شده‌اند.<br/>[changesummary]<br/>برای بررسی تغییرات، روی لینک زیر کلیک کنید<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'تغییرات را پیشنهاد دهید';
-$lang['core_feature_propose_changes'] = 'پیشنهاد تغییرات';
+$lang['systemconfig_switch_propose_changes'] = 'پیشنهاد تغییرات';
 
 $lang["search_notifications_watch_this_search"]='مشاهده این جستجو';
 $lang["search_notifications_watched_searches"]='جستجوهای مشاهده شده';
@@ -3661,7 +3658,7 @@ $lang["columnheader-enabled"]='فعال شد';
 $lang["columnheader-last-found"]='آخرین یافت شده';
 $lang["search_notifications_watched_searches-tooltip"] = 'جستجوهای ذخیره شده خود را کنترل کنید';
 $lang["page-title_watched_searches"] = 'جستجوهای مشاهده شده';
-$lang['core_feature_rse_search_notifications'] = 'اطلاعیه‌های جستجو';
+$lang['systemconfig_switch_rse_search_notifications'] = 'اطلاعیه‌های جستجو';
 
 $lang["logconfirmrevert"]='آیا مطمئن هستید که می‌خواهید این تغییر را بازگردانید؟';
 $lang["revertingwillapply"]='بازگرداندن تغییر را اعمال خواهد کرد:';
@@ -3680,7 +3677,7 @@ $lang["rse_version_revert_state"]='بازگرداندن وضعیت';
 $lang["rse_version_rstate_changes"]='بازگرداندن وضعیت برای مجموعه #%COLLECTION با بازپخش رویدادها تا، اما نه شامل رکورد انتخاب شده.';
 $lang["rse_version_invalid_time"]='بازگشت به زمانی قبل از [date] پشتیبانی نمی‌شود';
 $lang["page-title_rse_version_revert"] = 'بازگرداندن نسخه منبع';
-$lang['core_feature_rse_version'] = 'کنترل نسخه';
+$lang['systemconfig_switch_rse_version'] = 'کنترل نسخه';
 
 $lang["rse_workflow_configuration"]='پیکربندی جریان کار';
 $lang["rse_workflow_summary"]='<div>این افزونه به شما اجازه می‌دهد تا حالت‌های بایگانی اضافی (گردش کار) ایجاد کنید و همچنین اقداماتی را برای توصیف حرکت بین حالت‌ها تعریف کنید.   <br><br></div>';
@@ -3745,14 +3742,14 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'ویرایش اقدا�
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'ویرایش وضعیت‌های گردش کار';
 $lang["page-title_rse_workflow_edit_workflow"] = 'ویرایش جریان کار';
 $lang["rse_workflow_state_change_failed_permissions"] = 'امکان تغییر وضعیت بایگانی به %%ARCHIVE%% وجود ندارد. دسترسی به فیلدهای الزامی خالی وجود ندارد.';
-$lang['core_feature_rse_workflow'] = 'گردش کار پیشرفته';
+$lang['systemconfig_switch_rse_workflow'] = 'گردش کار پیشرفته';
 
 $lang["track_fields"]='فیلدهای قابل پیگیری';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - تاریخچه';
 $lang["track_field_history_change"]='تغییر';
 $lang["track_field_history_error_no_records"]='هیچ سابقه ویرایشی برای این فیلد یافت نشد.';
 $lang["page-title_track_field_history_field_history_log"] = 'تاریخچه فیلد';
-$lang['core_feature_track_field_history'] = 'ردیابی تاریخچه فیلدها';
+$lang['systemconfig_switch_track_field_history'] = 'ردیابی تاریخچه فیلدها';
 
 $lang["transform"]='تبدیل';
 $lang["transformimage"]='تبدیل تصویر';
@@ -3836,9 +3833,9 @@ $lang["page-title_transform_crop"] = 'برش منبع';
 $lang["use_filename_as_title"] = 'استفاده از نام فایل به عنوان عنوان';
 $lang["error-resolution-zero"] = 'خطا: عرض/ارتفاع تصویر اصلی برابر با صفر محاسبه شده است.';
 $lang["error-preview-missing"] = 'خطا: تصویر پیش‌نمایش یافت نشد';
-$lang['core_feature_transform'] = 'ابزارهای تصویر (تبدیل)';
+$lang['systemconfig_switch_transform'] = 'ابزارهای تصویر (تبدیل)';
 
-$lang['core_feature_video_timestamp_links'] = 'پیوندهای زمان‌گذاری ویدئو';
+$lang['systemconfig_switch_video_timestamp_links'] = 'پیوندهای زمان‌گذاری ویدئو';
 
 $lang['sheet_bulk_count_changed'] = 'تعداد منابع مطابق تغییر کرده است. برگه را بارگذاری مجدد کرده و مجموع جدید را تأیید کنید.';
 $lang['sheet_back_collection'] = 'بازگشت به مجموعه';
@@ -3856,17 +3853,15 @@ $lang['sheet_clear_action'] = 'پاک کردن در [targets]';
 $lang['sheet_add_existing'] = 'افزودن به موجود';
 $lang['sheet_replace_existing'] = 'جایگزینی موجود';
 $lang['sheet_grid_help'] = 'از کلیدهای جهت‌نما برای حرکت بین سلول‌ها و Enter برای باز کردن سلول استفاده کنید. Escape ویرایش را لغو می‌کند. در فیلدهای چندخطی، Control+Enter یا Command+Enter ذخیره می‌کند.';
-$lang['core_feature_use_system_default'] = 'استفاده از پیش‌فرض سیستم';
-$lang['core_feature_use_parent_default'] = 'استفاده از پیش‌فرض گروه والد';
-$lang['core_feature_group_settings'] = 'ویژگی‌ها';
-$lang['group_config_inherit_except_features'] = 'این گروه پیکربندی خود را از والد خود به ارث می‌برد. ویژگی‌های فردی را می‌توان در زیر بازنویسی کرد.';
+$lang['systemconfig_switch_use_system_default'] = 'استفاده از پیش‌فرض سیستم';
+$lang['systemconfig_switch_use_parent_default'] = 'استفاده از پیش‌فرض گروه والد';
 $lang['systemconfig_configure_feature'] = 'پیکربندی %feature';
-$lang['core_feature_lightbox_preview'] = 'پیش‌نمایش لایت‌باکس';
+$lang['systemconfig_switch_lightbox_preview'] = 'پیش‌نمایش لایت‌باکس';
 $lang['resource_embed_code'] = 'کد جاسازی';
 $lang['embeddocument_embed_with_download'] = 'کد جاسازی با دانلود PDF';
-$lang['core_feature_document_type'] = 'نوع منبع برای جاسازی تصاویر و اسناد';
-$lang['core_feature_media_type'] = 'نوع منبع برای جاسازی صوت و ویدئو';
-$lang['core_feature_all_supported_types'] = 'تمام انواع منابع با فرمت فایل پشتیبانی شده';
+$lang['systemconfig_switch_document_type'] = 'نوع منبع برای جاسازی تصاویر و اسناد';
+$lang['systemconfig_switch_media_type'] = 'نوع منبع برای جاسازی صوت و ویدئو';
+$lang['systemconfig_switch_all_supported_types'] = 'تمام انواع منابع با فرمت فایل پشتیبانی شده';
 
 $lang['watermark_single_image_enabled'] = 'استفاده از یک نشان‌واره واحد به جای تکرار آن';
 $lang['watermark_single_image_position'] = 'موقعیت نشان‌واره';
@@ -3942,7 +3937,6 @@ $lang['featured-hierarchy-show'] = 'نمایش ساختار مجموعه';
 $lang['featured-hierarchy-hide'] = 'پنهان کردن ساختار مجموعه';
 $lang['featured-hierarchy-collapse'] = 'جمع کردن همه';
 $lang['featured-hierarchy-branch'] = 'تغییر شاخه برای %name';
-$lang['featured-hierarchy-empty'] = 'هیچ مجموعه ویژه‌ای برای نمایش وجود ندارد.';
 $lang['featured-hierarchy-error'] = 'ساختار مجموعه قابل به‌روزرسانی نیست. لطفاً دوباره تلاش کنید.';
 
 $lang['featured-hierarchy-expand'] = 'بازکردن همه';
@@ -3958,3 +3952,6 @@ $lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'لوگوی برنامه -
 $lang['orange'] = 'نارنجی';
 $lang['navy'] = 'سرمه‌ای';
 $lang['maintenance_cli_only'] = 'این عملیات نگهداری فقط از خط فرمان در دسترس است.';
+
+$lang['tile_style'] = 'سبک کاشی';
+$lang['restricted_document_page_previews'] = 'اجازه دهید کاربران با دسترسی محدود پیش‌نمایش تمام صفحات سند را مشاهده کنند (به استثنای اشتراک‌گذاری‌های خارجی)';

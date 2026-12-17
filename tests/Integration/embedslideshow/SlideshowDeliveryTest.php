@@ -9,8 +9,8 @@ it('serves the generated slideshow preview and direct link with the selected siz
     require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
     $fixtures = new IntegrationFixtures();
     try {
-        $fixtures->coreFeature('embedslideshow');
-        expect(set_core_feature_options('embedslideshow', ['embedslideshow_max_size' => 1400]))->toBeTrue();
+        $fixtures->systemSwitch('embedslideshow');
+        expect($fixtures->systemOptions(['embedslideshow_max_size' => 1400]))->toBeTrue();
         $admin = $fixtures->user('slides' . generateRandomTestID(12), 3);
         $collection = $fixtures->collection($admin, 'Slideshow');
         $refs = [];

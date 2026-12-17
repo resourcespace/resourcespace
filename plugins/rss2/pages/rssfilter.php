@@ -36,7 +36,11 @@ if (!$user || $sign === '' || !check_api_key($user, $query, $sign)) {
 $xmlentities = static fn($text) => htmlentities($text, ENT_XML1);
 
 # Log them in.
-setup_user(get_user(get_user_by_username($user)));
+$userdata = validate_user(new PreparedStatementQuery('u.ref = ?', ['i', get_user_by_username($user)]));
+if (empty($userdata[0]) || !setup_user($userdata[0])) {
+    http_response_code(403);
+    exit;
+}
 
 $search = ($params['search'] ?? '');
 
@@ -112,7 +116,7 @@ foreach ($rss_fields as $display_field) {
         }
     }
 }
-$n = 0;
+$visible_fields = array_column($df, 'ref');
 
 # loop and display the results
 if (is_array($result)) {
@@ -123,7 +127,10 @@ if (is_array($result)) {
         }
 
         $ref = $result[$n]["ref"];
-        $title = $xmlentities(i18n_get_translated($result[$n]["field" . $view_title_field]));
+        $access = get_resource_access($result[$n]);
+        $title = resource_metadata_field_visible($view_title_field, $access)
+            ? $xmlentities(i18n_get_translated($result[$n]['field' . $view_title_field] ?? ''))
+            : '';
         $creation_date = $result[$n]["creation_date"];
 
         $year = (int)substr($creation_date, 0, 4);
@@ -144,7 +151,10 @@ if (is_array($result)) {
             $imgurl = get_resource_path($result[$n]['ref'], false, "col", false);
         }
         $add_desc = "";
-        foreach ($rss_fields as $rssfield) {
+        foreach ($visible_fields as $rssfield) {
+            if (!resource_metadata_field_visible($rssfield, $access)) {
+                continue;
+            }
             if (is_array($result[$n])) {
                 if (isset($result[$n]['field' . $rssfield])) {
                     $value = i18n_get_translated($result[$n]['field' . $rssfield]);

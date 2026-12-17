@@ -8,7 +8,7 @@ use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 it('shows changes only for the selected history fields and the viewed resource', function (): void {
     $fixtures = new IntegrationFixtures();
     try {
-        $fixtures->coreFeature('track_field_history');
+        $fixtures->systemSwitch('track_field_history');
         $id = generateRandomTestID(10);
         $user = $fixtures->user('fieldhistory_' . $id, 3);
         $session = generateSecureKey(32);
@@ -35,7 +35,8 @@ it('shows changes only for the selected history fields and the viewed resource',
             'autosave_option_value' => $first . ',' . $second,
         ], $headers);
         expect(json_decode($saved['body'], true, flags: JSON_THROW_ON_ERROR)['success'])->toBeTrue();
-        expect(array_map('intval', get_plugin_config('track_field_history')['track_fields']))->toBe([$first, $second]);
+        expect(get_config_option([], 'track_fields', $saved))->toBeTrue()
+            ->and($saved)->toBe($first . ',' . $second);
 
         $errors = [];
         expect(update_field($resource, $first, 'Early catalogue description', $errors))->toBeTrue();
@@ -61,6 +62,8 @@ it('shows changes only for the selected history fields and the viewed resource',
             $history[(int) $parameters['field']] = $url['path'] . '?' . $url['query'];
         }
         expect(array_keys($history))->toEqualCanonicalizing([$first, $second]);
+        $untracked = '/pages/track_field_history/field_history_log.php?ref=' . $resource . '&field=' . $ignored;
+        expect($server->request($untracked, headers: $headers)['status'])->toBe(403);
         $log = $server->request($history[$first], headers: $headers);
         expect($log['status'])->toBe(200);
         $document->loadHTML($log['body'], LIBXML_NOERROR | LIBXML_NOWARNING);

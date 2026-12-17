@@ -12,6 +12,8 @@ beforeEach(function () use (&$fixtures): void {
         'userpermissions', 'restricted_full_download', 'open_access_for_contributor',
         'get_resource_data_cache', 'resource_access_cache', 'download_access_cache',
         'download_alternative_membership_cache', 'querycount',
+        'watermark', 'watermark_open', 'watermark_open_search', 'ffmpeg_snapshot_frames', 'terms_download',
+        'hide_real_filepath', 'access',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
@@ -730,4 +732,36 @@ it('serves restricted originals and opens confidential records only to the group
         ->and($server->request($view, headers: $reader)['body'])->not->toContain($marker)
         ->and($server->request($download, headers: $elevated)['body'])->toBe($bytes)
         ->and($server->request($view, headers: $elevated)['body'])->toContain($marker);
+});
+
+it('withholds raw video frames when search previews require watermarks', function () use (&$fixtures): void {
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $ref = $fixtures->resource(3, 0, file_extension: 'mp4');
+    $frame = str_replace('snapshot', 'snapshot_1', get_resource_path($ref, true, 'snapshot', true));
+    expect(copy(testFixture('Images/image_1.jpg'), $frame))->toBeTrue();
+    $settings = [
+        'watermark' => 'gfx/watermark.png', 'watermark_open' => true, 'watermark_open_search' => true,
+        'ffmpeg_snapshot_frames' => 2, 'terms_download' => false,
+    ];
+    $server->configure($settings + ['baseurl' => $server->url, 'hide_real_filepath' => true]);
+    foreach ($settings as $name => $value) {
+        $GLOBALS[$name] = $value;
+    }
+    foreach (['s,g,f*', 's,g,f*,w'] as $permissions) {
+        $group = $fixtures->group('Frames ' . generateRandomTestID(10), $permissions);
+        $user = $fixtures->user('frames' . generateRandomTestID(10), $group);
+        $headers = $server->signInFixtureUser($user);
+        setup_user(get_user($user));
+        $marked = checkperm('w');
+        foreach ([false, true] as $guarded) {
+            $GLOBALS['hide_real_filepath'] = $guarded;
+            expect(get_video_snapshots($ref, false, true))->toBe($marked ? 0 : 1)
+                ->and(get_video_snapshots($ref))->toHaveCount($marked ? 0 : 1)
+                ->and(get_video_snapshots($ref, true))->toBe([1 => $frame]);
+        }
+        $url = "/pages/download.php?ref={$ref}&size=snapshot&ext=jpg&snapshot_frame=1&noattach=true";
+        $response = $server->request($url, headers: $headers);
+        expect($response['body'] === file_get_contents($frame))->toBe(!$marked);
+    }
 });

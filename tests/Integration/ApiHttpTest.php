@@ -242,7 +242,7 @@ it('uploads an original through the signed multipart API and preserves it on inv
     expect(hash_file('sha256', $original))->toBe(hash_file('sha256', $input))
         ->and(get_data_by_field($resource, $GLOBALS['filename_field']))->toBe('multipart.jpg');
 
-    $fixtures->coreFeature('rse_version');
+    $fixtures->systemSwitch('rse_version');
 
     $invalid = tempnam(sys_get_temp_dir(), 'rs_empty_upload_');
     expect($invalid)->toBeString();
@@ -430,3 +430,117 @@ it('writes legacy SVG replacements to binary paths through the signed multipart 
         ->and(file_exists($legacy))->toBeFalse()
         ->and(file_get_contents($binary))->toBe($svg);
 })->with(['original' => false, 'alternative' => true]);
+
+it('redacts restricted joined fields and applies effective preview access per API result', function () use (
+    &$fixtures,
+    &$server,
+): void {
+    $name = 'api_access_' . generateRandomTestID(10);
+    $group = $fixtures->group('API ' . $name, 's,g,f*,X2,w');
+    $user = $fixtures->user($name, $group);
+    $server->signInFixtureUser($user);
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM api_log WHERE user = ?', ['s', $name]));
+    $key = get_api_key($name);
+    $call = static function (string $method, array $parameters) use ($name, $key, $server) {
+        $query = http_build_query(['user' => $name, 'function' => $method] + $parameters);
+        $response = $server->request('/api/index.php?' . $query . '&sign=' . hash('sha256', $key . $query));
+        expect($response['status'])->toBe(200);
+        return json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+    };
+
+    $field = (int) $GLOBALS['view_title_field'];
+    $old = get_resource_type_field($field)['hide_when_restricted'];
+    $fixtures->onCleanup(static function () use ($field, $old): void {
+        ps_query('UPDATE resource_type_field SET hide_when_restricted = ? WHERE ref = ?', ['i', $old, 'i', $field]);
+        clear_query_cache('schema');
+    });
+    ps_query('UPDATE resource_type_field SET hide_when_restricted = 1 WHERE ref = ?', ['i', $field]);
+    clear_query_cache('schema');
+    $full = $fixtures->resource(1, 0, file_extension: 'jpg');
+    $restricted = $fixtures->resource(2, 0, file_extension: 'pdf');
+    $private = $fixtures->resource(1, 0);
+    foreach ([$full, $restricted, $private] as $ref) {
+        expect(update_field($ref, $field, "Title {$ref}"))->toBeTrue();
+        ps_query('UPDATE resource SET preview_extension = ? WHERE ref = ?', ['s', 'jpg', 'i', $ref]);
+    }
+    expect(put_resource_data($private, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue();
+    $config = [
+        'baseurl' => $server->url, 'enable_remote_apis' => true, 'watermark' => 'gfx/watermark.png',
+        'watermark_open' => false, 'open_access_for_contributor' => false,
+    ];
+    $server->configure($config);
+    foreach (['do_search', 'search_get_previews'] as $method) {
+        foreach (['-1', '0,10'] as $window) {
+            $results = $call($method, ['search' => "!list{$restricted}:{$full}:{$private}", 'fetchrows' => $window]);
+            $rows = array_column($results['data'] ?? $results, null, 'ref');
+            expect($rows)->toHaveCount(2)->not->toHaveKey($private)
+                ->and($rows[$full]['field' . $field])->toBe("Title {$full}")
+                ->and($rows[$restricted])->not->toHaveKey('field' . $field);
+        }
+    }
+
+    $params = ['ref' => (string) $restricted, 'size' => 'pre', 'page' => 2];
+    foreach ([false, true] as $guarded) {
+        $settings = $config + ['hide_real_filepath' => $guarded];
+        $server->configure($settings + ['restricted_document_page_previews' => false]);
+        expect($call('get_resource_path', $params))->toBe('');
+        $paths = $call('get_resource_path', ['ref' => json_encode([$restricted, $full]), 'size' => 'pre']);
+        foreach ([$restricted => true, $full => false] as $ref => $marked) {
+            if ($guarded) {
+                parse_str(parse_url($paths[$ref], PHP_URL_QUERY), $query);
+                expect((bool) $query['watermarked'])->toBe($marked);
+            } else {
+                $expected = get_resource_path($ref, true, 'pre', false, watermarked: $marked);
+                expect(basename(parse_url($paths[$ref], PHP_URL_PATH)))->toBe(basename($expected));
+            }
+        }
+        $server->configure($settings + ['restricted_document_page_previews' => true]);
+        expect($call('get_resource_path', $params))->not->toBeEmpty()
+            ->and($call('get_resource_path', $params + ['extension' => 'pdf']))->toBe('');
+    }
+});
+
+it('requires authorised POST requests for schema creation and comment deletion', function () use (
+    &$server,
+    &$fixtures,
+): void {
+    $id = generateRandomTestID(10);
+    $server->configure(['baseurl' => $server->url, 'enable_remote_apis' => true, 'comments_resource_enable' => true]);
+    $admin = 'apiadmin' . $id;
+    $reader = 'apireader' . $id;
+    $server->signInFixtureUser($fixtures->user($admin, 3));
+    $server->signInFixtureUser($fixtures->user($reader, $fixtures->group('Readers ' . $id, 's,g,f*')));
+    $ref = $fixtures->resource(1, 0);
+    ps_query('INSERT INTO comment (resource_ref, body) VALUES (?, ?)', ['i', $ref, 's', 'Test comment']);
+    $comment = sql_insert_id();
+    $fixtures->onCleanup(static function () use ($comment, $admin, $reader): void {
+        ps_query('DELETE FROM comment WHERE ref = ?', ['i', $comment]);
+        ps_query('DELETE FROM api_log WHERE user IN (?, ?)', ['s', $admin, 's', $reader]);
+    });
+    $request = static function (string $user, string $method, string $function, array $args) use ($server): array {
+        $query = http_build_query(['user' => $user, 'function' => $function] + $args);
+        $sign = hash('sha256', get_api_key($user) . $query);
+        $signed = $query . '&sign=' . $sign;
+        return $method === 'POST'
+            ? $server->request('/api/index.php', ['user' => $user, 'sign' => $sign, 'query' => $signed])
+            : $server->request('/api/index.php?' . $signed);
+    };
+    $field = ['name' => 'Schema' . $id, 'resource_types' => '0', 'type' => FIELD_TYPE_TEXT_BOX_SINGLE_LINE];
+    $delete = ['comment_ref' => $comment];
+    $existing = static fn () => ps_value('SELECT ref AS value FROM comment WHERE ref = ?', ['i', $comment], 0);
+    foreach ([[$admin, 'GET'], [$reader, 'POST']] as [$user, $method]) {
+        $create = $request($user, $method, 'create_resource_type_field', $field);
+        $remove = $request($user, $method, 'delete_comment', $delete);
+        expect($create['status'])->toBe($method === 'GET' ? 405 : 403)
+            ->and($remove['status'])->toBe($method === 'GET' ? 405 : 200)
+            ->and($existing())->toBe($comment)
+            ->and(ps_value('SELECT ref AS value FROM resource_type_field WHERE title = ?', ['s', $field['name']], 0))
+            ->toBe(0);
+    }
+    $create = $request($admin, 'POST', 'create_resource_type_field', $field);
+    $created = json_decode($create['body'], true, flags: JSON_THROW_ON_ERROR)['data']['ref'];
+    $fixtures->onCleanup(static fn () => delete_resource_type_field($created));
+    expect($created)->toBeGreaterThan(0)
+        ->and($request($admin, 'POST', 'delete_comment', $delete)['status'])->toBe(200)
+        ->and($existing())->toBe(0);
+});

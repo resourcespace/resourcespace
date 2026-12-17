@@ -73,7 +73,25 @@ it('shows only permitted face-panel images through a guarded download URL', func
         );
         $original_user = (int) $GLOBALS['userref'];
         $fixtures->onCleanup(static fn () => setup_user(get_user($original_user)));
+        $private = $fixtures->resource(1, 0);
+        expect(put_resource_data($private, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue();
         setup_user(get_user($watermarked_viewer));
+        unset($GLOBALS['get_resource_data_cache'][$private], $GLOBALS['resource_access_cache'][$private]);
+        require_once dirname(__DIR__, 2) . '/hooks/all.php';
+        $search = static fn () => HookFacesAllAddspecialsearch(
+            '!face' . $face,
+            new PreparedStatementQuery('r.ref'),
+            new PreparedStatementQuery(),
+            new PreparedStatementQuery()
+        );
+        $GLOBALS['userpermissions'][] = 'faces-v';
+        $query = $search();
+        expect(ps_query($query->sql, $query->parameters))->toBeEmpty();
+        array_pop($GLOBALS['userpermissions']);
+        ps_query('UPDATE resource_face SET resource = ? WHERE ref = ?', ['i', $private, 'i', $face]);
+        $query = $search();
+        expect(ps_query($query->sql, $query->parameters))->toBeEmpty();
+        ps_query('UPDATE resource_face SET resource = ? WHERE ref = ?', ['i', $resource, 'i', $face]);
         $GLOBALS['access'] = RESOURCE_ACCESS_FULL;
         $GLOBALS['watermark'] = testFixture('Images/image_1.jpg');
         $GLOBALS['watermark_open'] = true;

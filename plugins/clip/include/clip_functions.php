@@ -229,7 +229,7 @@ function clip_generate_vector($ref) : bool
  * - $clip_title_url: URL of tag database for titles
  *
  * @param int $resource Resource ID to tag and title.
- * @return bool Always returns true after processing.
+ * @return bool False if a configured tag database did not return suggestions.
  */
 function clip_tag(int $resource)
 {
@@ -258,15 +258,22 @@ function clip_tag(int $resource)
         ]);
         $response = curl_exec($ch);
         $response_status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        logScript ("CLIP service response: " . $response);
         unset($ch);
-
-        if (strlen($response) == 0 || $response_status !== 200) { 
-            // CLIP server unresponsive
-            return false; 
+        $keywords = $response_status === 200 && is_string($response) ? json_decode($response) : null;
+        if (!is_array($keywords) || !$keywords) {
+            logScript("CLIP keyword request failed (HTTP {$response_status})");
+            return false;
         }
 
-        foreach (json_decode($response) as $result) {
+        foreach ($keywords as $result) {
+            if (!is_string($result->tag ?? null) || $result->tag === '') {
+                logScript("CLIP returned an invalid keyword");
+                return false;
+            }
+        }
+
+        $nodes = [];
+        foreach ($keywords as $result) {
             # Create new or fetch existing node
             $nodes[] = set_node(null, $clip_keyword_field, ucfirst($result->tag), null, 9999);
         }
@@ -290,11 +297,16 @@ function clip_tag(int $resource)
             'top_k' => 1,
         ]);
         $response = curl_exec($ch);
+        $response_status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         unset($ch);
+        $suggestion = clip_title_suggestion($response, $response_status);
+        if ($suggestion === null) {
+            logScript("CLIP title request failed (HTTP {$response_status})");
+            return false;
+        }
 
-        $title = urldecode(json_decode($response)[0]->tag);
-        update_field($resource, $clip_title_field, $title);
-        logScript("CLIP suggested title: " . $title);
+        update_field($resource, $clip_title_field, $suggestion);
+        logScript("CLIP suggested title: " . $suggestion);
     }
 
     return true;
@@ -399,6 +411,9 @@ function clip_vector_cleanup()
  */
 function clip_stored_image_matches(int $ref, int $limit): ?array
 {
+    if ($ref < 1 || !get_resource_data($ref) || get_resource_access($ref) >= RESOURCE_ACCESS_CONFIDENTIAL) {
+        return null;
+    }
     $handle = curl_init(rtrim($GLOBALS['clip_service_url'], '/') . '/search');
     curl_setopt_array($handle, [
         CURLOPT_POST => true,
@@ -414,4 +429,62 @@ function clip_stored_image_matches(int $ref, int $limit): ?array
     }
     $rows = json_decode($response, true);
     return is_array($rows) && array_is_list($rows) ? array_slice($rows, 0, $limit) : null;
+}
+
+
+/**
+ * Check whether a saved query vector belongs to the caller or a visible resource.
+ *
+ * @param int $vector Vector reference.
+ * @return bool Whether it may be used for a similarity search.
+ */
+function clip_vector_visible(int $vector): bool
+{
+    $row = ps_query('SELECT resource, user FROM resource_clip_vector WHERE ref = ?', ['i', $vector])[0] ?? null;
+    if (!$row) {
+        return false;
+    }
+    if ($row['resource'] === null) {
+        return $row['user'] > 0 && (int) $row['user'] === (int) $GLOBALS['userref'];
+    }
+    return $row['resource'] > 0 && get_resource_data($row['resource'])
+        && get_resource_access($row['resource']) < RESOURCE_ACCESS_CONFIDENTIAL;
+}
+
+/**
+ * Validate a webcam upload before passing its bytes to the search image decoder.
+ *
+ * @param array $file Uploaded image entry.
+ * @return CURLStringFile|false Validated JPEG or false on invalid or oversized input.
+ */
+function clip_webcam_image(array $file): CURLStringFile|false
+{
+    if (
+        ($file['error'] ?? null) !== UPLOAD_ERR_OK || !is_string($file['tmp_name'] ?? null)
+        || !is_uploaded_file($file['tmp_name']) || ($file['size'] ?? 0) < 1 || $file['size'] > 524288
+    ) {
+        return false;
+    }
+    $bytes = file_get_contents($file['tmp_name'], false, null, 0, 524289);
+    return $bytes === false ? false : clip_search_image(base64_encode($bytes));
+}
+
+/**
+ * Decode the first title from a successful CLIP tag response.
+ *
+ * @param string|false $response Response body or cURL failure.
+ * @param int $status HTTP response status.
+ * @return string|null Decoded title or null on an error or invalid suggestion.
+ */
+function clip_title_suggestion(string|false $response, int $status): ?string
+{
+    if ($status !== 200 || $response === false) {
+        return null;
+    }
+    $titles = json_decode($response);
+    if (!is_array($titles) || !$titles || !is_string($titles[0]->tag ?? null)) {
+        return null;
+    }
+    $title = urldecode($titles[0]->tag);
+    return trim($title) === '' ? null : $title;
 }

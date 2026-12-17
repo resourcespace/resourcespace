@@ -7,6 +7,7 @@ include __DIR__ . "/../include/boot.php";
 $k = getval("k", "");
 if (($k == "") || (!check_access_key_collection(getval("collection", "", true), $k))) {
     include "../include/authenticate.php";
+    discard_invalid_collection_key(getval('collection', 0, true));
 }
 include_once __DIR__ . "/../include/csv_export_functions.php";
 include_once __DIR__ . "/../include/pdf_functions.php";
@@ -19,6 +20,10 @@ $size = getval("size", "original");
 $submitted = getval("submitted", "") !== "";
 $includetext = getval("includetext", "") === "true";
 $useoriginal = getval("use_original", "") !== "";
+if (!collection_readable($collection)) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 $collectiondata = get_collection($collection);
 $tardownload = getval("tardownload", "");
 $include_csv_file = getval("include_csv_file", "") !== "";

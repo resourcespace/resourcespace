@@ -16,7 +16,7 @@ $backurl        = getval("backurl", "");
 $cleanuprestypes = explode(",", $cleanuprestype);
 $cleanuprestypes = array_filter($cleanuprestypes, "is_int_loose");
 
-if (getval("submit", "") != "" && $cleanupfield != 0) {
+if (!empty($_POST['submit']) && $cleanupfield != 0 && enforcePostRequest(false)) {
     $result = cleanup_invalid_nodes([$cleanupfield], $cleanuprestypes, $dryrun);
 }
 

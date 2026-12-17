@@ -4,6 +4,37 @@
 # Functions to accomodate research requests
 
 /**
+ * @return bool Whether the current user may manage research requests on behalf of others.
+ */
+function can_manage_research_requests(): bool
+{
+    return $GLOBALS['research_request'] && checkperm('r');
+}
+
+/**
+ * Return the collection for a research manager, creating it on the requester's behalf if needed.
+ *
+ * @param int $request Research request ID.
+ * @return array|false Collection data, or false if unavailable or unauthorised.
+ */
+function open_research_collection(int $request): array|false
+{
+    if (!can_manage_research_requests() || !($details = get_research_request($request))) {
+        return false;
+    }
+    $collection = $details['collection'];
+    if (!$collection) {
+        // The collection name is translated when displayed.
+        $collection = create_collection($details['user'], 'Research: ' . $details['name'], 1);
+        if (!$collection) {
+            return false;
+        }
+        set_research_collection($request, $collection);
+    }
+    return get_collection($collection);
+}
+
+/**
  * Sends a research request by inserting it into the requests table and notifying the relevant users.
  *
  * This function takes an array of custom fields related to the research request,
@@ -31,7 +62,9 @@ function send_research_request(array $rr_cfields)
             $rt .= $types[$n]["ref"];
         }
     }
-    $as_user = getval("as_user", $userref, true); # If userref submitted, use that, else use this user
+    $as_user = can_manage_research_requests() && isset($_POST['as_user'])
+        ? getval('as_user', $userref, false, 'is_positive_int_loose')
+        : $userref;
     $rr_name = getval("name", "");
     $rr_description = getval("description", "");
     $parameters = array("i",$as_user, "s",$rr_name, "s",$rr_description);

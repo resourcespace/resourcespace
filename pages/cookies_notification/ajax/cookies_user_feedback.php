@@ -2,7 +2,10 @@
 
 include dirname(__DIR__) . '/../../include/boot.php';
 include dirname(__DIR__) . '/../../include/authenticate.php';
-require_core_feature('cookies_notification');
+if (!$cookies_notification) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 
 $accepted_cookies_use = getval('accepted_cookies_use', null, true);
 $return               = array();

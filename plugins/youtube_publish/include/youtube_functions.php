@@ -5,6 +5,23 @@ use Google\Service\YouTube\Video;
 use Google\Service\YouTube\VideoSnippet;
 use Google\Service\YouTube\VideoStatus;
 
+/**
+ * Store the authenticated account's OAuth credentials without recording their values in SQL diagnostics.
+ *
+ * @param int $user ResourceSpace account.
+ * @param string $access_token YouTube access token.
+ * @param string $refresh_token YouTube refresh token.
+ * @return void
+ */
+function youtube_store_tokens(int $user, string $access_token, string $refresh_token): void
+{
+    ps_query(
+        'UPDATE user SET youtube_access_token = ?, youtube_refresh_token = ? WHERE ref = ?',
+        ['s', $access_token, 's', $refresh_token, 'i', $user],
+        redact_parameters: true
+    );
+}
+
 function youtube_publish_initialize()
 {
     global $ref, $userref, $baseurl, $youtube_publish_client_id, $youtube_publish_client_secret,$language, $client,$youtube;
@@ -36,18 +53,15 @@ function youtube_publish_initialize()
 
             $authresponse = $client->fetchAccessTokenWithAuthCode(getval("code", ""));
 
-            $access_token = $authresponse['access_token'];
-            if (isset($authresponse['refresh_token'])) {
+            if (isset($authresponse['access_token'], $authresponse['refresh_token'])) {
+                $access_token = $authresponse['access_token'];
                 $refresh_token = $authresponse['refresh_token'];
-                debug("YouTube plugin: Refresh token: " . $refresh_token);
-                ps_query("UPDATE user SET youtube_refresh_token = ? WHERE ref = ?", array("s", $refresh_token, "i", $userref));
             } else {
                 delete_youtube_tokens();
                 get_youtube_authorization_code();
                 exit();
             }
-            debug("YouTube plugin: Retrieved access token: " . $access_token);
-            ps_query("UPDATE user SET youtube_access_token = ? WHERE ref = ?", array("s", $access_token, "i", $userref));
+            youtube_store_tokens($userref, $access_token, $refresh_token);
         }
     }
 
@@ -135,10 +149,19 @@ function get_youtube_authorization_code()
     header("Location: " . $authUrl);
 }
 
-function delete_youtube_tokens()
+/**
+ * Disconnect the current user's YouTube account.
+ *
+ * @param bool $forget_username Also clear the displayed account name on an explicit disconnect.
+ * @return void
+ */
+function delete_youtube_tokens(bool $forget_username = false): void
 {
-    global $userref;
-    ps_query("UPDATE user SET youtube_access_token = '', youtube_refresh_token = '' WHERE ref = ?", array("i", $userref));
+    ps_query(
+        "UPDATE user SET youtube_access_token = '', youtube_refresh_token = ''"
+        . ($forget_username ? ", youtube_username = ''" : '') . ' WHERE ref = ?',
+        ['i', $GLOBALS['userref']]
+    );
 }
 
 /**

@@ -174,12 +174,22 @@ it('indexes pending link scores on upgrade and publishes old null scores', funct
             ps_query('SHOW INDEX FROM resource_node'),
             static fn (array $row): bool => $row['Key_name'] === 'hit_count_pending'
         );
+        // Temporary tables belong to the write connection. ps_array() would read the permanent table on a replica.
+        $pending = static fn (): array => ps_query(
+            'SELECT node FROM resource_node WHERE hit_count_pending = 1 ORDER BY node',
+            logthis: 0,
+            fetch_specific_columns: 'node'
+        );
         expect(array_column($index, 'Column_name'))->toBe(['hit_count_pending', 'resource'])
-            ->and(ps_array('SELECT node AS value FROM resource_node WHERE hit_count_pending = 1 ORDER BY node'))
-            ->toEqual([1, 3]);
+            ->and($pending())->toEqual([1, 3]);
         copy_hitcount_to_live();
-        expect(ps_array('SELECT hit_count AS value FROM resource_node ORDER BY node'))->toEqual([4, 3, 2])
-            ->and(ps_array('SELECT node AS value FROM resource_node WHERE hit_count_pending = 1'))->toBeEmpty();
+        $hits = ps_query(
+            'SELECT hit_count FROM resource_node ORDER BY node',
+            logthis: 0,
+            fetch_specific_columns: 'hit_count'
+        );
+        expect($hits)->toEqual([4, 3, 2])
+            ->and($pending())->toBeEmpty();
     } finally {
         ps_query('DROP TEMPORARY TABLE IF EXISTS resource_node, previous_links', dbstruct: false);
     }

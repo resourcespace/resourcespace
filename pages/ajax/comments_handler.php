@@ -3,28 +3,17 @@
 include "../../include/boot.php";
 
 include "../../include/authenticate.php";
-include "../../include/comment_functions.php"; 
+include "../../include/comment_functions.php";
 
 $ref = (int) getval('ref', 0, true);
-if ($ref === 0) {
-    exit();
+$collection_mode = getval('collection_mode', '') !== '';
+if (!comment_target_readable($ref, $collection_mode)) {
+    http_response_code(403);
+    exit;
 }
 
-# User must be able to view the resource to add or load comments.
-$can_view_resource = get_resource_access($ref) < RESOURCE_ACCESS_CONFIDENTIAL;
-
-$resource_ref = (int) getval('resource_ref', 0, true);
-if (
-    !empty($username)
-    && $resource_ref === $ref
-    && $can_view_resource
-    && enforcePostRequest(false)
-) {
-        comments_submit();
+if (!empty($username) && $_SERVER['REQUEST_METHOD'] === 'POST' && enforcePostRequest(false)) {
+    comments_submit($ref, $collection_mode);
 }
 
-if ($can_view_resource) {
-    $collection_mode = ('' != getval('collection_mode', '') ? true : false);
-    comments_show($ref, $collection_mode);
-}
-
+comments_show($ref, $collection_mode);

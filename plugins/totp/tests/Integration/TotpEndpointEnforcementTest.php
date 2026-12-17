@@ -101,3 +101,30 @@ it('holds downloads and API access until the second factor is complete', functio
     $expired_headers = $server->signInFixtureUser($user);
     expect($server->request($change_password, headers: $expired_headers)['status'])->toBe(200);
 });
+
+it('rotates the authenticator on reset and invalidates factor cookies after logout', function () use (
+    &$fixtures,
+    &$server
+): void {
+    require_once dirname(__DIR__, 2) . '/hooks/all.php';
+    $user = $fixtures->user('factor_' . generateRandomTestID(10));
+    $server->signInFixtureUser($user);
+    $secret = TOTP_get_secret($user);
+    $cookie = TOTP_cookie($user);
+    ps_query('UPDATE user SET session = NULL WHERE ref = ?', ['i', $user]);
+    expect(hash_equals($cookie, TOTP_cookie($user)))->toBeFalse();
+    $previous = $_POST;
+    try {
+        $_POST['totp_reset'] = 'yes';
+        $update = HookTotpTeam_user_editAdditionaluserfieldssave();
+        ps_query(
+            'UPDATE user SET login_tries = 0' . $update->sql . ' WHERE ref = ?',
+            [...$update->parameters, 'i', $user]
+        );
+    } finally {
+        $_POST = $previous;
+    }
+    $new_secret = TOTP_get_secret($user);
+    expect(hash_equals($secret, $new_secret))->toBeFalse()
+        ->and(TOTP_validate((new GoogleAuthenticator())->getCode($new_secret), $user))->toBeTrue();
+});

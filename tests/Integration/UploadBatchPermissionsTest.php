@@ -257,3 +257,118 @@ it('replaces a legacy SVG alternative using binary storage', function (string $e
         ->and($download['headers']['content-disposition'])->toContain('attachment')
         ->and($download['headers']['content-security-policy'])->toBe('sandbox');
 })->with(['svg', 'svgz']);
+
+it('discards incomplete SVG copies and retains the original', function (bool $alternative) use (&$fixtures): void {
+    $directory = $fixtures->temporaryFilestore();
+    $ref = $fixtures->resource(1, 0, file_extension: 'svg');
+    $alt = $alternative ? add_alternative_file($ref, 'Drawing', '', 'drawing.svg', 'svg') : -1;
+    $binary = get_resource_path($ref, true, '', true, 'svg', alternative: $alt, for_write: true);
+    $legacy = str_replace('_svg.bin', '.svg', $binary);
+    file_put_contents($legacy, 'original');
+    $source = $directory . '/partial.svg';
+    file_put_contents($source, 'partial');
+    expect(store_resource_file($source, $binary, expected_size: 100))->toBeFalse()
+        ->and(glob($binary . '*'))->toBeEmpty()
+        ->and(file_get_contents(get_resource_path($ref, true, '', false, 'svg', alternative: $alt)))->toBe('original');
+})->with([false, true]);
+
+it('keeps the incoming SVG until a local move is published', function () use (&$fixtures): void {
+    $directory = $fixtures->temporaryFilestore();
+    $source = $directory . '/incoming.svg';
+    $destination = $directory . '/drawing_svg.bin';
+    file_put_contents($source, 'incoming');
+
+    // A directory at the final path lets the sibling copy succeed but prevents publication.
+    expect(mkdir($destination))->toBeTrue();
+    file_put_contents($destination . '/existing', 'original');
+    expect(store_resource_file($source, $destination, 'rename'))->toBeFalse()
+        ->and($source)->toBeFile()
+        ->and(file_get_contents($source))->toBe('incoming')
+        ->and(file_get_contents($destination . '/existing'))->toBe('original')
+        ->and(glob($destination . '.*'))->toBeEmpty();
+
+    $destination = $directory . '/existing_svg.bin';
+    file_put_contents($destination, 'original');
+    expect(store_resource_file($source, $destination, 'rename', 100))->toBeFalse()
+        ->and(file_get_contents($source))->toBe('incoming')
+        ->and(file_get_contents($destination))->toBe('original')
+        ->and(glob($destination . '.*'))->toBeEmpty()
+        ->and(store_resource_file($source, $destination, 'rename'))->toBeTrue()
+        ->and(file_exists($source))->toBeFalse()
+        ->and(file_get_contents($destination))->toBe('incoming')
+        ->and(store_resource_file($destination, $destination, 'rename'))->toBeTrue()
+        ->and(file_get_contents($destination))->toBe('incoming');
+});
+
+it('logs failed SVG cleanup and restores warning handling', function () use (&$fixtures): void {
+    $directory = $fixtures->temporaryFilestore() . '/' . generateRandomTestID(12) . '.svg';
+    expect(mkdir($directory))->toBeTrue();
+    $previous = $GLOBALS['use_error_exception'] ?? false;
+    $note = 'Failed to remove obsolete file ' . basename($directory);
+    $fixtures->onCleanup(static function () use ($previous, $note): void {
+        $GLOBALS['use_error_exception'] = $previous;
+        ps_query('DELETE FROM activity_log WHERE note = ?', ['s', $note]);
+    });
+    $GLOBALS['use_error_exception'] = false;
+    remove_replaced_file($directory);
+    expect($GLOBALS['use_error_exception'])->toBeFalse()
+        ->and(ps_value('SELECT log_code AS value FROM activity_log WHERE note = ?', ['s', $note], ''))
+        ->toBe(LOG_CODE_SYSTEM);
+});
+
+it('blocks duplicate uploads without listing confidential matches in batch and API errors', function () use (
+    &$fixtures,
+): void {
+    require_once RESOURCESPACE_BASE_PATH . '/include/api_functions.php';
+    $id = generateRandomTestID(10);
+    $destination = $fixtures->resource(1, 0, file_extension: 'jpg');
+    $hidden = $fixtures->resource(1, 0);
+    $visible = $fixtures->resource(1, 0);
+    expect(put_resource_data($hidden, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue();
+    $group = $fixtures->group('Uploaders ' . $id, 's,g,c,e0,f*');
+    $name = 'upload' . $id;
+    $user = $fixtures->user($name, $group);
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $headers = $server->signInFixtureUser($user);
+    $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user], '');
+    $server->configure([
+        'baseurl' => $server->url, 'enable_remote_apis' => true, 'file_upload_block_duplicates' => true,
+        'file_checksums_50k' => false,
+    ]);
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM api_log WHERE user = ?', ['s', $name]));
+    $upload = generateSecureKey(64);
+    $directory = get_tus_temp_dir() . '/tus/upload_' . hash('sha256', $upload . $GLOBALS['scramble_key']);
+    expect(mkdir($directory, 0700, true))->toBeTrue();
+    $fixtures->onCleanup(static fn () => rcRmdir($directory, [], get_tus_temp_dir() . '/tus'));
+    $filename = 'duplicate.jpg';
+    $staged = $directory . '/' . get_tus_upload_filename($filename, '', 2);
+    $bytes = file_get_contents(testFixture('Images/image_1.jpg')) . $id;
+    foreach ([$hidden, $visible] as $match) {
+        ps_query('UPDATE resource SET file_checksum = ? WHERE ref = ?', ['s', md5($bytes), 'i', $match]);
+        expect(file_put_contents($staged, $bytes))->toBe(strlen($bytes));
+        $query = http_build_query([
+            'user' => $name, 'function' => 'upload_file', 'ref' => $destination, 'file_path' => $staged,
+        ]);
+        $sign = hash('sha256', get_api_key($name) . $query);
+        $api = $server->request('/api/index.php', [
+            'user' => $name, 'sign' => $sign, 'query' => $query . '&sign=' . $sign,
+        ]);
+        $response = $server->request('/pages/upload_batch.php', [
+            'ajax' => 'true', 'processupload' => 'true', 'upload_session' => $upload,
+            'file_name' => $filename, 'key' => 2, 'file_size' => strlen($bytes), 'alternative' => $destination,
+            $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'upload_batch'),
+        ], $headers);
+        $result = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        $public = $match === $visible;
+        $message = $public
+            ? str_replace('[resources]', (string) $visible, $GLOBALS['lang']['error_upload_duplicate_file'])
+            : $GLOBALS['lang']['error_upload_duplicate_hidden'];
+        $detail = $public ? "Resources {$visible} already have a matching file." : 'A matching file already exists.';
+        expect($result['error'])->toBe(108)
+            ->and($result['message'])->toBe($message)
+            ->and(json_decode($api['body'], true))->toBe(
+                "FAILED: The file for resource {$destination} was not uploaded. " . $detail
+            );
+    }
+});

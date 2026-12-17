@@ -6,15 +6,6 @@ if (!$iiif_enabled || !isset($iiif_identifier_field) || !is_numeric($iiif_identi
     exit($lang["iiif_disabled"]);
 }
 
-$iiif_user = get_user($iiif_userid);
-if ($iiif_user === false) {
-    iiif_error(500, ['Invalid $iiif_userid.']);
-}
-
-// Creating $userdata for use in do_search()
-$userdata[0] = $iiif_user;
-
-setup_user($iiif_user);
 $rootlevel = $baseurl_short . "iiif/";
 $rooturl = $baseurl . "/iiif/";
 $rootimageurl = $baseurl . "/iiif/image/";
@@ -405,10 +396,12 @@ if (count($xpath) == 1 && $xpath[0] == "") {
                     $iiif_results_without_position = array();
                     for ($n = 0; $n < $resultcount; $n++) {
                         if (isset($iiif_sequence_field)) {
-                            if (isset($iiif_results[$n]["field" . $iiif_sequence_field])) {
+                            if (!iiif_field_visible($iiif_results[$n]["ref"], $iiif_sequence_field)) {
+                                $sequenceid = "";
+                            } elseif (isset($iiif_results[$n]["field" . $iiif_sequence_field])) {
                                 $sequenceid = $iiif_results[$n]["field" . $iiif_sequence_field];
                             } else {
-                                $sequenceid = get_data_by_field($iiif_results[$n]["ref"], $iiif_sequence_field);
+                                $sequenceid = iiif_read_field($iiif_results[$n]["ref"], $iiif_sequence_field);
                             }
                             $sequence_field = get_resource_type_field($iiif_sequence_field);
                             $sequence_prefix = $sequence_field["name"] . " ";
@@ -491,7 +484,7 @@ if (count($xpath) == 1 && $xpath[0] == "") {
                         // Label property
                         foreach ($iiif_results as $iiif_result) {
                             // Keep on until we find a label
-                            $iiif_label = get_data_by_field($iiif_results[0]["ref"], $view_title_field);
+                            $iiif_label = iiif_read_field($iiif_results[0]["ref"], $view_title_field);
                             if (trim($iiif_label) != "") {
                                 $o = 0;
                                 $translations = i18n_get_translations($iiif_label);
@@ -508,12 +501,15 @@ if (count($xpath) == 1 && $xpath[0] == "") {
                             $response["label"] = $lang["notavailableshort"];
                         }
 
-                        $response["description"] = get_data_by_field($iiif_results[0]["ref"], $iiif_description_field);
+                        $response["description"] = iiif_read_field($iiif_results[0]["ref"], $iiif_description_field);
 
                         // Construct metadata array from resource field data
                         $response["metadata"] = array();
                         $n = 0;
                         foreach ($iiif_data as $iiif_data_row) {
+                            if (!iiif_field_visible($iiif_results[0]['ref'], $iiif_data_row['resource_type_field'])) {
+                                continue;
+                            }
                             $full_title = get_fields([$iiif_data_row['resource_type_field']])[0];
                             $full_title = is_array($full_title) && array_key_exists('title', $full_title) 
                                 ? $full_title['title']
@@ -609,9 +605,9 @@ if (count($xpath) == 1 && $xpath[0] == "") {
                             }
                         }
 
-                        $response["description"] = get_data_by_field($iiif_results[0]["ref"], $iiif_description_field);
+                        $response["description"] = iiif_read_field($iiif_results[0]["ref"], $iiif_description_field);
                         if (isset($iiif_license_field)) {
-                            $response["license"] = get_data_by_field($iiif_results[0]["ref"], $iiif_license_field);
+                            $response["license"] = iiif_read_field($iiif_results[0]["ref"], $iiif_license_field);
                         }
 
                         // Thumbnail property

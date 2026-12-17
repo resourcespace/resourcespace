@@ -19,16 +19,79 @@ function simpleldap_get_username(string $username): string
 }
 
 /**
- * Authenticate to directory by binding and performing LDAP search
+ * Open one LDAP connection with mandatory server certificate checks.
+ * LDAP URLs and legacy hosts on ports other than 636 must complete StartTLS.
  *
- * @param string $username   Username
- * @param string $password   Password
- * 
- * @return array | bool     Array of user data or false if failed to authenticate
- * 
+ * @param array $settings SimpleLDAP configuration.
+ * @return LDAP\Connection|false Secure connection or false before any bind on failure.
  */
-function simpleldap_authenticate(string $username,string $password)
+function simpleldap_connect_secure(array $settings): LDAP\Connection|false
 {
+    if (
+        !function_exists('ldap_connect')
+        || !defined('LDAP_OPT_X_TLS_REQUIRE_CERT')
+        || !defined('LDAP_OPT_X_TLS_DEMAND')
+    ) {
+        return false;
+    }
+    $url = trim($settings['ldapserver'] ?? '');
+    if ($url === '' || preg_match('/[\x00-\x20]/', $url)) {
+        return false;
+    }
+    if (!str_contains($url, '://')) {
+        $port = filter_var($settings['port'] ?? '', FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 65535],
+        ]);
+        if ($port === false) {
+            return false;
+        }
+        $url = ($port === 636 ? 'ldaps://' : 'ldap://') . $url . ':' . $port;
+    }
+    $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+    if (!in_array($scheme, ['ldap', 'ldaps'], true) || !parse_url($url, PHP_URL_HOST)) {
+        return false;
+    }
+
+    $previous = $GLOBALS['use_error_exception'] ?? false;
+    $GLOBALS['use_error_exception'] = true;
+    try {
+        // LDAPS uses the global TLS options at connection creation.
+        if (!ldap_set_option(null, LDAP_OPT_X_TLS_REQUIRE_CERT, LDAP_OPT_X_TLS_DEMAND)) {
+            return false;
+        }
+        $connection = ldap_connect($url);
+        if (!$connection) {
+            return false;
+        }
+        if (
+            !ldap_set_option($connection, LDAP_OPT_NETWORK_TIMEOUT, 2)
+            || !ldap_set_option($connection, LDAP_OPT_PROTOCOL_VERSION, 3)
+            || !ldap_set_option($connection, LDAP_OPT_REFERRALS, 0)
+            || ($scheme === 'ldap' && (!function_exists('ldap_start_tls') || !ldap_start_tls($connection)))
+        ) {
+            ldap_unbind($connection);
+            return false;
+        }
+        return $connection;
+    } catch (Throwable $error) {
+        debug('SimpleLDAP secure connection failed: ' . $error->getMessage());
+        return false;
+    } finally {
+        $GLOBALS['use_error_exception'] = $previous;
+    }
+}
+
+/**
+ * Authenticate to the directory by binding and performing an LDAP search.
+ *
+ * @param string $username Directory username.
+ * @param string $password Password supplied by the user.
+ * @param bool|null $bound Reports whether binding succeeded independently of the user lookup.
+ * @return array|false User details or false on failure.
+ */
+function simpleldap_authenticate(string $username, string $password, ?bool &$bound = null)
+{
+    $bound = false;
     if (!function_exists('ldap_connect')) {
         return false;
     }
@@ -46,34 +109,11 @@ function simpleldap_authenticate(string $username,string $password)
         return false;
     }
 
-    if(isset($simpleldap['LDAPTLS_REQCERT_never']) && $simpleldap['LDAPTLS_REQCERT_never']) {
-        putenv('LDAPTLS_REQCERT=never');
-    }
-    // ldap escape username
-    $ldap_username = (function_exists('ldap_escape')) ? ldap_escape($username, '', LDAP_ESCAPE_DN) : $username;
-
-    // Set LDAP options for all connections
-    ldap_set_option(null, LDAP_OPT_NETWORK_TIMEOUT, 2);
-    ldap_set_option(null, LDAP_OPT_PROTOCOL_VERSION, 3);
-    if (!isset($simpleldap['ldaptype']) || $simpleldap['ldaptype'] == 1) {
-       // AD - need to set this
-       ldap_set_option(null, LDAP_OPT_REFERRALS, 0);
-    }
-
-    // Set up first connection
-    if (substr(strtolower($simpleldap['ldapserver']),0,4) == "ldap") {
-        $connstring = $simpleldap['ldapserver'];
-    } elseif ($simpleldap['port'] == 636) {
-        $connstring = 'ldaps://' . $simpleldap['ldapserver'] . ':636';
-    } else {
-        $connstring = 'ldap://' . $simpleldap['ldapserver'] . ':' . $simpleldap['port'];
-    }
-
-    $ds = ldap_connect($connstring);
-    if ($ds === false) {
-        debug("LDAP - Invalid connection URL: '" . $connstring . "'");
+    $ds = simpleldap_connect_secure($simpleldap);
+    if (!$ds) {
         return false;
     }
+    $ldap_username = ldap_escape($username, '', LDAP_ESCAPE_DN);
 
     // Bind to server
     // Set up array of different username formats to try and bind with
@@ -99,11 +139,14 @@ function simpleldap_authenticate(string $username,string $password)
     $login = false;
     foreach (array_unique($binduserstrings) as $binduserstring) {
         debug("LDAP - Attempting to bind to LDAP server as : " . $binduserstring);
+        $previous = $GLOBALS['use_error_exception'] ?? false;
         $GLOBALS["use_error_exception"] = true;
         try {
             $login = ldap_bind($ds, $binduserstring, $password);
-            debug("LDAP bind success");
-            break;
+            if ($login) {
+                $bound = true;
+                break;
+            }
         } catch (Exception $e) {
             $message = $e->getMessage();
             debug("LDAP ERROR: LDAP bind failed " . $message);
@@ -111,8 +154,9 @@ function simpleldap_authenticate(string $username,string $password)
                 // Server is not accesssible, no point in trying different bind formats
                 return false;
             }
+        } finally {
+            $GLOBALS['use_error_exception'] = $previous;
         }
-        unset($GLOBALS["use_error_exception"]);
     }
     if (!$login) {
         debug("LDAP - failed to bind to LDAP server");

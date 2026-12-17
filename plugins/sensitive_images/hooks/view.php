@@ -9,6 +9,9 @@ function HookSensitive_imagesViewReplacepreviewlink(string $preview_title)
     if ($sensitive!="")
         {
         $image_preview_zoom=false;
+        if (!resource_metadata_field_visible((int) $sensitive_images_field, get_resource_access($resource))) {
+            $sensitive = $lang['sensitive_images_warning'];
+        }
         ?>
         <style>
         #previewimage {filter: blur(<?php echo (int)$sensitive_images_blur_preview; ?>px);}

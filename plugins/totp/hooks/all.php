@@ -87,7 +87,10 @@ function HookTotpTeam_user_editAdditionaluserfields()
 function HookTotpTeam_user_editAdditionaluserfieldssave()
 {
     if (getval("totp_reset", "") != "") {
-        return new PreparedStatementQuery(',totp=0,totp_tries=0');
+        return new PreparedStatementQuery(
+            ', totp = 0, totp_tries = 0, totp_salt = ?, session = NULL, csrf_token = NULL, logged_in = 0',
+            ['s', bin2hex(random_bytes(32))]
+        );
     }
 }
 

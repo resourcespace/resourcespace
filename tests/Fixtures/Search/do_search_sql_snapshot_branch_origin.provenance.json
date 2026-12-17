@@ -1,0 +1,46 @@
+{
+  "source": {
+    "url": "https://svn.resourcespace.com/svn/rs/trunk",
+    "revision": 30136,
+    "branch_copy_revision": 30137
+  },
+  "corpus": {
+    "file": "tests/Integration/SearchSqlSnapshotTest.php",
+    "sha256": "21452e95ff9a2950f683bcc1dca4e79d0f6f5b24cea40032e7bbfdccc135400a",
+    "cases": 213
+  },
+  "capture": {
+    "runner": "SVN r30136 tests/test.php, with only the test harness adapted for the current corpus and installed assertion library",
+    "application_sources_modified": false,
+    "generation_command": "RS_TEST_UPDATE_SNAPSHOTS=1 composer exec -- php tests/test.php -time -noteardown 999001",
+    "verification_command": "composer exec -- php tests/test.php -time -noteardown 999001",
+    "verified_on_fresh_database_without_snapshot_updates": true,
+    "historical_errors": "Recorded using the existing use_error_exception mode; the intentional HTTP exit is captured in a buffered child process",
+    "php_version": "8.5.13"
+  },
+  "source_sha256": {
+    "include/do_search.php": "554e4cbec18bee98494f6158c714be546e21a4f84be7436e3111d1cbf913a2db",
+    "include/search_functions.php": "cf8a19c4e5ac7578568d0e667d66949e23e784b75ae0921b25a3dfe3734dedec",
+    "include/do_search_filtering.php": "9b3a6bff5d04583ed245ea2ce9539eda9d7acd84998e9d390cb76680b885f893",
+    "include/do_search_keywords.php": "e056d14de065f2d0fd2bded415fc5bd4e30e2a34272216a38cc95d904fa0f274",
+    "include/do_search_nodes.php": "167dac0611ab526d260c526909c089d9e539f8ae68344c4d81f6a52a3b4ba87d",
+    "include/do_search_suggest.php": "e62974bbda3ff3c6e70c3297645f0776b8d90067078fc8a7fef1141d088ab47b",
+    "include/do_search_union_assembly.php": "13b93a81df0172e275497cf97d5905a89be70c00a55963baa44a909831e2b768",
+    "include/boot.php": "8ef0ee648363ec50d7713ad89aa759d22adbdd1be2cc863af689a69511e129b6"
+  },
+  "snapshot_sha256": "82883b2cf17e2f6bb8e0cccaed4953a27827ecd47691ffe6e1586816d6c449ba",
+  "historical_failure_outcomes": {
+    "order by field not joined": {
+      "historical_error": "ErrorException",
+      "message": "{SOURCE_ROOT}/include/search_functions.php line 3194: Undefined array key 0"
+    },
+    "standard empty field not found": {
+      "historical_exit": true,
+      "http_status": 403,
+      "message": "Field ID not found."
+    }
+  },
+  "parameter_mismatches": {
+    "wildcard always short type": "placeholders=2 parameters=3"
+  }
+}

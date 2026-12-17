@@ -27,12 +27,10 @@ if (!$archive) {
 }
 
 $field = (int) $field;
-if (checkperm("F" . $field) || (checkperm("F*") && !checkperm("F-" . $field))) {
-    exit();
+$resources = editable_node_preview_resources($field, $search, $restypes, $archive);
+if (!$resources) {
+    exit;
 }
-
-$resources = do_search($search, $restypes, 'resourceid', $archive, -1, 'ASC', false, 0, false, false, '', false, false, true, true, false);
-$resources = array_column($resources, 'ref');
 
 $all_selected_nodes = get_resource_nodes_batch($resources, array($field), true);
 

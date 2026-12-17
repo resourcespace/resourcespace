@@ -48,9 +48,7 @@ function google_visionProcess($resource, $verbose = false, $ignore_resource_type
         }
       ]
     }';
-    
-    debug("google_vision: \$request = {$request}");
-    
+
     # Build a HTTP request, and fetch results.
     $opts = array('http' =>
         array(
@@ -68,11 +66,10 @@ function google_visionProcess($resource, $verbose = false, $ignore_resource_type
     }
         
     $result=json_decode($result,true); # Parse and return as associative arrays
-    debug("google_vision: \$result = " . print_r($result, true));
     
     if(isset($result['error']))
         {
-        debug('google vision error: ' . $result['error']['code'] . ': ' . $result['error']['message']);
+        debug('Google Vision rejected the request.');
         return false;
         }
         
@@ -293,9 +290,7 @@ function google_visionTranslate($labels)
             "target": "' . trim($language) . '",
             "format": "text"
         }';
-        
-        debug("google_vision: \$request = {$request}");
-        
+
         # Build a HTTP request, and fetch results.
         $opts = array('http' =>
             array(
@@ -307,9 +302,7 @@ function google_visionTranslate($labels)
         );
         $context  = stream_context_create($opts);
         $result = file_get_contents($url, false, $context);
-    
-        debug("google_vision: \$result = " . print_r($result, true));
-  
+
         $result=json_decode($result);
         if (isset($result->data->translations[0]->translatedText))
             {

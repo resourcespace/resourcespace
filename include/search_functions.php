@@ -942,6 +942,12 @@ function compile_search_actions($top_actions)
     }
 
     // Add extra search actions or modify existing options through plugins
+    if ($top_actions && $GLOBALS['rse_search_notifications']) {
+        $options = add_watch_search_action($options) ?: $options;
+    }
+    if ($top_actions && $GLOBALS['rse_workflow']) {
+        $options = add_workflow_search_actions($options, $urlparams) ?: $options;
+    }
     $modified_options = hook('render_search_actions_add_option', '', array($options, $urlparams));
     if ($top_actions && !empty($modified_options)) {
         $options = $modified_options;
@@ -1097,1140 +1103,87 @@ function search_page_with_custom_access(array $args, $fetchrows)
 }
 
 /**
- * Constructs a SQL filter based on the provided search parameters.
+ * Build the base search filter: what the caller asked for and what the current user may see.
  *
- * This function generates a prepared statement query that can be used to filter search results
- * based on various criteria, including archive status, resource types, user permissions, and more.
- * The function also takes into account user-specific access rights and other configurations
- * to ensure that the returned resources meet the necessary visibility and editability criteria.
+ * Kept with its original signature for plugins. The clauses are built by the steps in search_filter.php from a
+ * SearchContext, which this wrapper creates from the arguments (so the modifyfetchrows hook fires and a legacy
+ * text filter is migrated, as for any do_search() call).
  *
- * @param string $search The search query string.
- * @param mixed $archive Archive states to filter by (can be a comma-separated string).
- * @param string $restypes Resource types to include in the search.
- * @param int $recent_search_daylimit Limit for filtering recent searches by creation date.
- * @param mixed $access_override If set, overrides access restrictions.
- * @param bool $return_disk_usage Indicates whether to include disk usage information.
- * @param bool $editable_only If true, only returns resources that are editable by the user.
- * @param int|null $access The specific access level to filter by (if applicable).
- * @param bool $smartsearch If true, enables smart search features.
- * @return PreparedStatementQuery A prepared statement object containing the SQL query and parameters.
+ * @param string       $search                 Search string; special search identifiers change the archive handling
+ * @param string|array $archive                Archive states to search
+ * @param string       $restypes               Comma separated resource types, or "" for all
+ * @param string       $recent_search_daylimit Only resources created within this many days, or ""
+ * @param bool         $access_override        Skip the permission based clauses
+ * @param bool         $return_disk_usage      Whether the caller wants disk usage rather than rows
+ * @param bool         $editable_only          Only resources the user may edit
+ * @param int|null     $access                 Only resources with this access level ('v' permission only)
+ * @param bool         $smartsearch            Whether this is a smart collection search
+ *
+ * @return PreparedStatementQuery The WHERE clauses, without a leading WHERE
  */
 function search_filter($search, $archive, $restypes, $recent_search_daylimit, $access_override, $return_disk_usage, $editable_only = false, $access = null, $smartsearch = false)
 {
     debug_function_call("search_filter", func_get_args());
 
-    global $userref,$userpermissions,$resource_created_by_filter,$uploader_view_override,$edit_access_for_contributor,$additional_archive_states,$heightmin,
-    $search_all_workflow_states,$collections_omit_archived,$k,$collection_allow_not_approved_share,$archive_standard;
-
-    if (hook("modifyuserpermissions")) {
-        $userpermissions = hook("modifyuserpermissions");
-    }
-    $userpermissions = (isset($userpermissions)) ? $userpermissions : array();
-
-    # Convert the provided search parameters into appropriate SQL, ready for inclusion in the do_search() search query.
-    if (!is_array($archive)) {
-        $archive = explode(",", $archive);
-    }
-    $archive = array_filter($archive, is_int_loose(...));
-
-    $sql_filter = new PreparedStatementQuery();
-
-    # Apply resource types
-    if (($restypes != "") && (substr($restypes, 0, 6) != "Global") && substr($search, 0, 11) != '!collection') {
-        if ($sql_filter->sql != "") {
-            $sql_filter->sql .= " AND ";
-        }
-        $restypes_x = explode(",", $restypes);
-        $sql_filter->sql .= "resource_type IN (" . ps_param_insert(count($restypes_x)) . ")";
-        $sql_filter->parameters = array_merge($sql_filter->parameters, ps_param_fill($restypes_x, "i"));
-    }
-
-    # Apply day limit
-    if ('' != $recent_search_daylimit && is_numeric($recent_search_daylimit)) {
-        if ('' != $sql_filter->sql) {
-            $sql_filter->sql .= ' AND ';
-        }
-
-        $sql_filter->sql .= "creation_date > (curdate() - interval ? DAY)";
-        $sql_filter->parameters = array_merge($sql_filter->parameters, ["i",$recent_search_daylimit]);
-    }
-
-    # The ability to restrict access by the user that created the resource.
-    if (isset($resource_created_by_filter) && count($resource_created_by_filter) > 0) {
-        $created_filter = "";
-        $created_filter_params = [];
-        foreach ($resource_created_by_filter as $filter_user) {
-            if ($filter_user == -1) {
-                $filter_user = $userref;
-            } # '-1' can be used as an alias to the current user. I.e. they can only see their own resources in search results.
-            if ($created_filter != "") {
-                $created_filter .= " OR ";
-            }
-            $created_filter .= "created_by = ?";
-            $created_filter_params[] = "i";
-            $created_filter_params[] = $filter_user;
-        }
-        if ($created_filter != "") {
-            if ($sql_filter->sql != "") {
-                $sql_filter->sql .= " AND ";
-            }
-            $sql_filter->sql .= "(" . $created_filter . ")";
-            $sql_filter->parameters = array_merge($sql_filter->parameters, $created_filter_params);
-        }
-    }
-
-    # append resource type restrictions based on 'T' permission
-    # look for all 'T' permissions and append to the SQL filter.
-    $rtfilter = array();
-
-    for ($n = 0; $n < count($userpermissions); $n++) {
-        if (substr($userpermissions[$n], 0, 1) == "T") {
-            $rt = substr($userpermissions[$n], 1);
-            if (is_numeric($rt) && !$access_override) {
-                $rtfilter[] = $rt;
-            }
-        }
-    }
-    if (count($rtfilter) > 0) {
-        if ($sql_filter->sql != "") {
-            $sql_filter->sql .= " AND ";
-        }
-        $sql_filter->sql .= "resource_type NOT IN (" . ps_param_insert(count($rtfilter)) . ")";
-        $sql_filter->parameters = array_merge($sql_filter->parameters, ps_param_fill($rtfilter, "i"));
-    }
-
-    # append "use" access rights, do not show confidential resources unless admin
-    if (!checkperm("v") && !$access_override) {
-        if ($sql_filter->sql != "") {
-            $sql_filter->sql .= " AND ";
-        }
-        # Check both the resource access, but if confidential is returned, also look at the joined user-specific or group-specific custom access for rows.
-        $sql_filter->sql .= "(r.access<>'2' OR (r.access=2 AND ((rca.access IS NOT null AND rca.access<>2) OR (rca2.access IS NOT null AND rca2.access<>2))))";
-    }
-
-    # append standard archive searching criteria. Updated Jan 2016 to apply to collections as resources in a pending state that are in a shared collection could bypass approval process
-    if (!$access_override) {
-        if (substr($search, 0, 11) == "!collection" || substr($search, 0, 5) == "!list" || substr($search, 0, 15) == "!archivepending" || substr($search, 0, 12) == "!userpending") {
-            # Resources in a collection or list may be in any archive state
-            # Other special searches define the archive state in search_special()
-            if (substr($search, 0, 11) == "!collection" && $collections_omit_archived && !checkperm("e2")) {
-                $sql_filter->sql .= (($sql_filter->sql != "") ? " AND " : "") . "archive<>2";
-            }
-        } elseif ($search_all_workflow_states || substr($search, 0, 8) == "!related" || substr($search, 0, 8) == "!hasdata" || strpos($search, "integrityfail") !== false) {
-            hook("search_all_workflow_states_filter", "", [$sql_filter]);
-        } elseif (count($archive) == 0 || $archive_standard && !$smartsearch) {
-            # If no archive specified add in default archive states (set by config options or as set in rse_workflow plugin)
-            # Defaults are not used if searching smartsearch collection, actual values will be used instead
-            if ($sql_filter->sql != "") {
-                $sql_filter->sql .= " AND ";
-            }
-            $defaultsearchstates = get_default_search_states();
-            if (count($defaultsearchstates) == 0) {
-                // Make sure we have at least one state - system has been misconfigured
-                $defaultsearchstates[] = 0;
-            }
-            $sql_filter->sql .= "archive IN (" . ps_param_insert(count($defaultsearchstates)) . ")";
-            $sql_filter->parameters = array_merge($sql_filter->parameters, ps_param_fill($defaultsearchstates, "i"));
-        } else {
-            # Append normal filtering - extended as advanced search now allows searching by archive state
-            if ($sql_filter->sql != "") {
-                $sql_filter->sql .= " AND ";
-            }
-            $sql_filter->sql .= "archive IN (" . ps_param_insert(count($archive)) . ")";
-            $sql_filter->parameters = array_merge($sql_filter->parameters, ps_param_fill($archive, "i"));
-        }
-        if (!checkperm("v") && !(substr($search, 0, 11) == "!collection" && $k != '' && $collection_allow_not_approved_share)) {
-            // Append standard filtering to hide resources in a pending state, whatever the search
-            // except when the resource is of a type that the user has ert permission for
-            $rtexclusions = "";
-            $rtexclusions_params = [];
-            for ($n = 0; $n < count($userpermissions); $n++) {
-                if (substr($userpermissions[$n], 0, 3) == "ert") {
-                    $rt = substr($userpermissions[$n], 3);
-                    if (is_int_loose($rt)) {
-                        $rtexclusions .= " OR (resource_type = ?)";
-                        array_push($rtexclusions_params, "i", $rt);
-                    }
-                }
-            }
-            $sql_filter->sql .= " AND (((r.archive<>-2 OR r.created_by = ?) AND (r.archive<>-1 OR r.created_by = ?)) " . $rtexclusions . ")";
-            $sql_filter->parameters = array_merge($sql_filter->parameters, ["i",$userref,"i",$userref], $rtexclusions_params);
-            unset($rtexclusions);
-        }
-    }
-    # Add code to filter out resoures in archive states that the user does not have access to due to a 'z' permission
-    $filterblockstates          = [];
-    for ($n = -2; $n <= 3; $n++) {
-        if (checkperm("z" . $n) && !$access_override) {
-            $filterblockstates[] = $n;
-        }
-    }
-
-    foreach ($additional_archive_states as $additional_archive_state) {
-        if (checkperm("z" . $additional_archive_state)) {
-            $filterblockstates[] = $additional_archive_state;
-        }
-    }
-    if (count($filterblockstates) > 0 && !$access_override) {
-        if ($uploader_view_override) {
-            if ($sql_filter->sql != "") {
-                $sql_filter->sql .= " AND ";
-            }
-            $sql_filter->sql .= "(archive NOT IN (" . ps_param_insert(count($filterblockstates)) . ") OR created_by = ?)";
-            $sql_filter->parameters = array_merge($sql_filter->parameters, ps_param_fill($filterblockstates, "i"));
-            $sql_filter->parameters[] = "i";
-            $sql_filter->parameters[] = $userref;
-        } else {
-            if ($sql_filter->sql != "") {
-                $sql_filter->sql .= " AND ";
-            }
-            $sql_filter->sql .= "archive NOT IN (" . ps_param_insert(count($filterblockstates)) . ")";
-            $sql_filter->parameters = array_merge($sql_filter->parameters, ps_param_fill($filterblockstates, "i"));
-        }
-    }
-
-    # Append media restrictions
-    if ($heightmin != '') {
-        if ($sql_filter->sql != "") {
-            $sql_filter->sql .= " AND ";
-        }
-        $sql_filter->sql .= "dim.height>= ? ";
-        $sql_filter->parameters[] = "i";
-        $sql_filter->parameters[] = $heightmin;
-    }
-
-    # append ref filter - never return the batch upload template (negative refs)
-    if ($sql_filter->sql != "") {
-        $sql_filter->sql .= " AND ";
-    }
-    $sql_filter->sql .= "r.ref>0";
-
-    // Only users with v perm can search for resources with a specific access
-    if (checkperm("v") && !is_null($access) && is_numeric($access)) {
-        $sql_filter->sql .= (trim($sql_filter->sql) != "" ? " AND " : "");
-        $sql_filter->sql .= "r.access = ?";
-        $sql_filter->parameters[] = "i";
-        $sql_filter->parameters[] = $access;
-    }
-    // Append filter if only searching for editable resources
-    if ($editable_only) {
-        $editable_filter = new PreparedStatementQuery();
-        if (!checkperm("v") && !$access_override) {
-            // following condition added 2020-03-02 so that resources without an entry in the resource_custom_access table are included in the search results - "OR (rca.access IS NULL AND rca2.access IS NULL)"
-            $editable_filter->sql .= "(r.access <> 1 OR (r.access = 1 AND ((rca.access IS NOT null AND rca.access <> 1) OR (rca2.access IS NOT null AND rca2.access <> 1) OR (rca.access IS NULL AND rca2.access IS NULL)))) ";
-        }
-
-        # Construct resource type exclusion based on 'ert' permission
-        # look for all 'ert' permissions and append to the exclusion array.
-        $rtexclusions = array();
-        for ($n = 0; $n < count($userpermissions); $n++) {
-            if (substr($userpermissions[$n], 0, 3) == "ert") {
-                $rt = substr($userpermissions[$n], 3);
-                if (is_numeric($rt)) {
-                    $rtexclusions[] = $rt;
-                }
-            }
-        }
-
-        $blockeditstates = array();
-        for ($n = -2; $n <= 3; $n++) {
-            if (!checkperm("e" . $n)) {
-                $blockeditstates[] = $n;
-            }
-        }
-        foreach ($additional_archive_states as $additional_archive_state) {
-            if (!checkperm("e" . $n)) {
-                $blockeditstates[] = $n;
-            }
-        }
-        // Add code to hide resources in archive<0 unless has 't' permission, resource has been contributed by user or has ert permission
-        if (!checkperm("t")) {
-            if ($editable_filter->sql != "") {
-                $editable_filter->sql .= " AND ";
-            }
-            $editable_filter->sql .= "(archive NOT IN (-2,-1) OR (created_by = ?";
-            $editable_filter->parameters = ["i",$userref];
-            if (count($rtexclusions) > 0) {
-                $editable_filter->sql  .= " OR resource_type IN (" . ps_param_insert(count($rtexclusions)) . ")";
-                $editable_filter->parameters = array_merge($editable_filter->parameters, ps_param_fill($rtexclusions, "i"));
-            }
-            $editable_filter->sql .= "))";
-        }
-
-        if (count($blockeditstates) > 0) {
-            $blockeditoverride          = "";
-            $blockeditoverride_params   = [];
-            global $userref;
-            if ($edit_access_for_contributor) {
-                $blockeditoverride .= " created_by = ?";
-                $blockeditoverride_params[] = "i";
-                $blockeditoverride_params[] = $userref;
-            }
-            if (count($rtexclusions) > 0) {
-                if ($blockeditoverride != "") {
-                    $blockeditoverride .= " AND ";
-                }
-                $blockeditoverride .= "resource_type IN (" . ps_param_insert(count($rtexclusions)) . ")";
-                $blockeditoverride_params = array_merge($blockeditoverride_params, ps_param_fill($rtexclusions, "i"));
-            }
-            if ($editable_filter->sql != "") {
-                $editable_filter->sql .= " AND ";
-            }
-
-            $editable_filter->sql .= "(archive NOT IN (" . ps_param_insert(count($blockeditstates)) . ")";
-            $editable_filter->parameters = array_merge($editable_filter->parameters, ps_param_fill($blockeditstates, "i"));
-            if ($blockeditoverride != "") {
-                $editable_filter->sql .= " OR " . $blockeditoverride;
-                $editable_filter->parameters = array_merge($editable_filter->parameters, $blockeditoverride_params);
-            }
-            $editable_filter->sql .= ")";
-        }
-
-        // Check for blocked/allowed resource types
-        $allrestypes = get_resource_types("", false, false, true);
-        $blockedrestypes = array();
-        foreach ($allrestypes as $restype) {
-            if (checkperm("XE" . $restype["ref"])) {
-                $blockedrestypes[] = $restype["ref"];
-            }
-        }
-        if (checkperm("XE")) {
-            $okrestypes = array();
-            $okrestypesor = "";
-            $okrestypesorparams = [];
-            foreach ($allrestypes as $restype) {
-                if (checkperm("XE-" . $restype["ref"])) {
-                    $okrestypes[] = $restype["ref"];
-                }
-            }
-            if (count($okrestypes) > 0) {
-                if ($editable_filter->sql != "") {
-                    $editable_filter->sql .= " AND ";
-                }
-                if ($edit_access_for_contributor) {
-                    $okrestypesor .= " created_by = ?";
-                    $okrestypesorparams = ["i",$userref];
-                }
-                $editable_filter->sql .= "(resource_type IN (" . ps_param_insert(count($okrestypes)) . ")" . (($okrestypesor != "") ? " OR " . $okrestypesor : "") . ")";
-                $editable_filter->parameters = array_merge($editable_filter->parameters, ps_param_fill($okrestypes, "i"), $okrestypesorparams);
-            } else {
-                if ($editable_filter->sql != "") {
-                    $editable_filter->sql .= " AND ";
-                }
-                $editable_filter->sql .= " 0=1";
-            }
-        }
-
-        if (count($blockedrestypes) > 0) {
-            $blockrestypesor = "";
-            $blockrestypesorparams = [];
-            if ($edit_access_for_contributor) {
-                $blockrestypesor .= " created_by = ?";
-                $blockrestypesorparams = ["i",$userref];
-            }
-            if ($editable_filter->sql != "") {
-                $editable_filter->sql .= " AND ";
-            }
-            $editable_filter->sql .= "(resource_type NOT IN (" . ps_param_insert(count($blockedrestypes)) . ")" . (($blockrestypesor != "") ? " OR " . $blockrestypesor : "") . ")";
-            $editable_filter->parameters = array_merge($editable_filter->parameters, ps_param_fill($blockedrestypes, "i"), $blockrestypesorparams);
-        }
-
-        $updated_editable_filter = hook("modifysearcheditable", "", array($editable_filter,$userref));
-        if ($updated_editable_filter !== false) {
-            $editable_filter = $updated_editable_filter;
-        }
-
-        if ($editable_filter->sql != "") {
-            if ($sql_filter->sql != "") {
-                $sql_filter->sql .= " AND ";
-            }
-            $sql_filter->sql .= $editable_filter->sql;
-            $sql_filter->parameters = array_merge($sql_filter->parameters, $editable_filter->parameters);
-        }
-    }
-
-    return $sql_filter;
+    $ctx = search_context_create([
+        'archive'                => $archive,
+        'restypes'               => $restypes,
+        'recent_search_daylimit' => $recent_search_daylimit,
+        'access_override'        => $access_override,
+        'return_disk_usage'      => $return_disk_usage,
+        'editable_only'          => $editable_only,
+        'access'                 => $access,
+        'smartsearch'            => $smartsearch,
+    ]);
+    $query = new SearchQuery();
+    search_query_filter((string) $search, $ctx, $query);
+    return $query->filter;
 }
 
 /**
- * Processes special searches and constructs a corresponding SQL query.
+ * Run a special search ("!" searches, a resource ID, or a plugin's own) with the query fragments do_search() built.
  *
- * This function handles various special search commands (like viewing the last resources,
- * resources with no downloads, duplicates, collections, etc.) and creates a prepared statement
- * for the query that retrieves the desired resources based on the search parameters.
- * It also incorporates user permissions and other configurations into the search logic.
+ * Kept with its original signature for plugins and tests. The work is done in search_special.php: the search is
+ * wrapped in a SpecialSearch and handed to search_special_execute().
  *
- * @param string $search The search string indicating the type of special search.
- * @param PreparedStatementQuery $sql_join The SQL JOIN query to be applied.
- * @param int $fetchrows The number of rows to fetch.
- * @param string $sql_prefix The prefix for the SQL query.
- * @param string $sql_suffix The suffix for the SQL query.
- * @param string $order_by The order by clause for sorting the results.
- * @param string $orig_order The original order specified by the user.
- * @param PreparedStatementQuery $select The fields to select in the query.
- * @param PreparedStatementQuery $sql_filter The SQL WHERE filter to apply.
- * @param mixed $archive Archive states to filter by.
- * @param bool $return_disk_usage Indicates whether to return disk usage information.
- * @param bool $return_refs_only If true, returns only resource references.
- * @param bool $returnsql If true, returns the constructed SQL query instead of executing it.
- * @return mixed The results of the special search or false if no special search was matched.
+ * @param string                 $search            The search string indicating the type of special search.
+ * @param PreparedStatementQuery $sql_join          The SQL JOIN query to be applied.
+ * @param int|array              $fetchrows         The number of rows to fetch, or a [offset, count] chunk.
+ * @param string                 $sql_prefix        The prefix for the SQL query.
+ * @param string                 $sql_suffix        The suffix for the SQL query.
+ * @param string                 $order_by          The order by clause for sorting the results.
+ * @param string                 $orig_order        The original order specified by the user.
+ * @param PreparedStatementQuery $select            The fields to select in the query.
+ * @param PreparedStatementQuery $sql_filter        The SQL WHERE filter to apply.
+ * @param array                  $archive           Archive states to filter by.
+ * @param bool                   $return_disk_usage Indicates whether to return disk usage information.
+ * @param bool                   $return_refs_only  If true, returns only resource references.
+ * @param bool                   $returnsql         If true, returns the constructed SQL query instead of executing it.
+ *
+ * @return array|PreparedStatementQuery|false The results of the special search or false if no special search was matched.
  */
 function search_special($search, $sql_join, $fetchrows, $sql_prefix, $sql_suffix, $order_by, $orig_order, $select, $sql_filter, $archive, $return_disk_usage, $return_refs_only = false, $returnsql = false)
 {
-    # Process special searches. These return early with results.
-    global $FIXED_LIST_FIELD_TYPES, $lang, $k, $USER_SELECTION_COLLECTION, $date_field;
-    global $allow_smart_collections, $smart_collections_async;
-    global $config_search_for_number,$userref;
-
-    setup_search_chunks($fetchrows, $chunk_offset, $search_chunk_size);
-
-    // Don't cache special searches by default as often used for special purposes
-    // e.g. collection count to determine edit accesss
-    $b_cache_count = false;
-
     if (!is_a($sql_join, "PreparedStatementQuery") && trim($sql_join == "")) {
         $sql_join = new PreparedStatementQuery();
     }
     if (!is_a($sql_filter, "PreparedStatementQuery") && trim($sql_filter == "")) {
         $sql_filter = new PreparedStatementQuery();
     }
-    $sql = new PreparedStatementQuery();
-    # View Last
-    if (substr($search, 0, 5) == "!last") {
-        # Replace r2.ref with r.ref for the alternative query used here.
-
-        $order_by = str_replace("r.ref", "r2.ref", $order_by);
-        if ($orig_order == "relevance") {
-            # Special case for ordering by relevance for this query.
-            $direction = ((strpos($order_by, "DESC") === false) ? "ASC" : "DESC");
-            $order_by = "r2.ref " . $direction;
-        }
-
-        # add date field, if access allowed, for use in $order_by
-        if (metadata_field_view_access($date_field) && strpos($select->sql, "field" . $date_field) === false) {
-            $select->sql .= ", field{$date_field} ";
-        }
-
-        # Extract the number of records to produce
-        $last = explode(",", $search);
-        $last = str_replace("!last", "", $last[0]);
-
-        # !Last must be followed by an integer. SQL injection filter.
-        if (is_int_loose($last)) {
-            $last = (int)$last;
-        } else {
-            $last = 1000;
-            $search = "!last1000";
-        }
-
-        # Fix the ORDER BY for this query (special case due to inner query)
-        $order_by = str_replace("r.rating", "rating", $order_by);
-
-        $sql->sql = $sql_prefix . "SELECT DISTINCT *,r2.total_hit_count score FROM (SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " WHERE " . $sql_filter->sql . " ORDER BY ref DESC LIMIT $last ) r2 [ORDER_BY_SQL] " . $sql_suffix;
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-    } elseif (substr($search, 0, 12) == "!nodownloads") {
-        // View Resources With No Downloads
-        if ($orig_order == "relevance") {
-            $order_by = "ref DESC";
-        }
-        $select->sql = "r.hit_count score, {$select->sql}";
-        $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . "  WHERE " . $sql_filter->sql . " AND r.ref NOT IN (SELECT DISTINCT object_ref FROM daily_stat WHERE activity_type='Resource download') [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}";
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-    } elseif (substr($search, 0, 11) == "!duplicates") {
-        // Duplicate Resources (based on file_checksum)
-        // Extract the resource ID
-        $ref = explode(" ", $search);
-        $ref = str_replace("!duplicates", "", $ref[0]);
-        $ref = explode(",", $ref); // just get the number
-        $ref = $ref[0];
-        if ($ref != "") {
-            # Find duplicates of a given resource
-            if (is_int_loose($ref)) {
-                $sql->sql = sprintf(
-                    "SELECT [SELECT_SQL]
-                        FROM resource r %s
-                        WHERE %s
-                            AND file_checksum <> ''
-                            AND file_checksum IS NOT NULL
-                            AND file_checksum = (
-                                SELECT file_checksum
-                                    FROM resource
-                                    WHERE ref= ?
-                                        AND (file_checksum <> '' AND file_checksum IS NOT NULL)
-                                )
-                        [GROUP_BY_SQL]
-                        [ORDER_BY_SQL]",
-                    $sql_join->sql,
-                    $sql_filter->sql
-                );
-                $order_by = "file_checksum, ref";
-                $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters, ["i",$ref]);
-            } else {
-                // Given resource is not a valid identifier
-                return [];
-            }
-        } else {
-            // Find all duplicate resources
-            $order_by = "file_checksum, ref";
-            $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " WHERE " . $sql_filter->sql . " AND file_checksum IN (SELECT file_checksum FROM (SELECT file_checksum FROM resource WHERE file_checksum <> '' AND file_checksum IS NOT null GROUP BY file_checksum having count(file_checksum)>1)r2) [ORDER_BY_SQL] {$sql_suffix}";
-            $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-        }
-        $select->sql = "r.hit_count score, {$select->sql}";
-    } elseif (substr($search, 0, 11) == '!collection') {
-        # View Collection
-        global $userref,$ignore_collection_access;
-
-        $colcustperm = $sql_join;
-
-        # Extract the collection number
-        $collection = explode(' ', $search);
-        $collection = str_replace('!collection', '', $collection[0]);
-        $collection = explode(',', $collection); // just get the number
-        $collection = (int)$collection[0];
-
-        if (!checkperm('a')) {
-            # Check access
-            $validcollections = [];
-            if (upload_share_active() !== false) {
-                $validcollections = get_session_collections(get_rs_session_id(), $userref);
-            } elseif ($collection > 0 && $collection === (int) $USER_SELECTION_COLLECTION) {
-                // The selection is already on the candidate list. Still check collection_readable() below.
-                $validcollections = [$collection];
-            } else {
-                $user_collections = array_column(get_user_collections($userref, "", "name", "ASC", -1, false), "ref");
-                $public_collections = array_column(search_public_collections('', 'name', 'ASC', true, false, false), 'ref');
-                # include collections of requested resources
-                $request_collections = array();
-                if (checkperm("R")) {
-                    include_once 'request_functions.php';
-                    $request_collections = array_column(get_requests(), 'collection');
-                    $externally_requested_collections = array_column(ps_query('SELECT ref FROM collection WHERE user = -2'), 'ref');
-                    $request_collections = array_merge($request_collections, $externally_requested_collections);
-                }
-                # include collections of research resources
-                $research_collections = array();
-                if (checkperm("r")) {
-                    include_once 'research_functions.php';
-                    $research_collections = array_column(get_research_requests(), 'collection');
-                }
-                $validcollections = array_unique(array_merge($user_collections, array($USER_SELECTION_COLLECTION), $public_collections, $request_collections, $research_collections));
-            }
-
-            // Attach the negated user reference special collection
-            $validcollections[] = (0 - $userref);
-
-            if (in_array($collection, $validcollections) || (in_array($collection, array_column(get_all_featured_collections(), 'ref')) && featured_collection_check_access_control($collection)) || $ignore_collection_access) {
-                if (!collection_readable($collection)) {
-                    return array();
-                }
-            } elseif ($k == "" || upload_share_active() !== false) {
-                return [];
-            }
-        }
-
-        if ($allow_smart_collections) {
-            global $smartsearch_ref_cache;
-            if (isset($smartsearch_ref_cache[$collection])) {
-                $smartsearch_ref = $smartsearch_ref_cache[$collection]; // this value is pretty much constant
-            } else {
-                $smartsearch_ref = ps_query('SELECT savedsearch, `type` FROM collection WHERE ref = ?', ['i',$collection], '');
-                $smartsearch_ref_cache[$collection] = $smartsearch_ref;
-            }
-
-            if (isset($smartsearch_ref[0])) {
-                $smartsearch_collection_type = $smartsearch_ref[0]['type'];
-                $smartsearch_ref = $smartsearch_ref[0]['savedsearch'];
-            } else {
-                $smartsearch_ref = '';
-            }
-
-            global $php_path, $remote_config, $host;
-            if ($smartsearch_ref != '' && !$return_disk_usage) {
-                if ($smart_collections_async && isset($php_path) && file_exists($php_path . '/php')) {
-                    if (isset($remote_config, $host)) {
-                        putenv("RESOURCESPACE_URL=" . $host); // To keep context if remote config is used
-                    }
-
-                    if ($smartsearch_collection_type === COLLECTION_TYPE_FEATURED) {
-                        # Limit rate of updating smart collections async to avoid CPU / db connections becoming overwhelmed.
-                        # This can occur if smart collections are used as featured collections or dash tiles.
-                        # Smart collections should not be used as featured collections - use smart featured collections instead.
-                        $last_updated = ps_value("SELECT last_updated `value` FROM collection_savedsearch WHERE ref = ?;", array('i', $smartsearch_ref), '') ?? '1970-01-01';
-                        if (time() - strtotime($last_updated) < 2 * 60 * 60) {
-                            debug("Async skipping update of smart search ref $smartsearch_ref - last updated at $last_updated. 2 hour update interval.");
-                        } else {
-                            debug("Async updating smart search ref $smartsearch_ref - last updated at $last_updated.");
-                            exec($php_path . '/php ' . dirname(__FILE__) . '/../pages/ajax/update_smart_collection.php ' . escapeshellarg($smartsearch_ref) . ' ' . '> /dev/null 2>&1 &');
-                            ps_query('UPDATE collection_savedsearch SET last_updated = NOW() WHERE ref = ?;', array('i', $smartsearch_ref));
-                        }
-                    } else {
-                        exec($php_path . '/php ' . dirname(__FILE__) . '/../pages/ajax/update_smart_collection.php ' . escapeshellarg($smartsearch_ref) . ' ' . '> /dev/null 2>&1 &');
-                    }
-                } else {
-                    update_smart_collection($smartsearch_ref);
-                }
-            }
-        }
-
-        $select->sql = "DISTINCT c.date_added,c.comment,r.hit_count score,length(c.comment) commentset, {$select->sql}";
-        $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r JOIN collection_resource c ON r.ref=c.resource " .
-        $colcustperm->sql . " WHERE c.collection = ? AND (" . $sql_filter->sql . ") [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}";
-
-        $sql->parameters = array_merge($select->parameters, $colcustperm->parameters, ["i",$collection], $sql_filter->parameters);
-
-        // A plain collection count needs only the grouping key. Keep the normal projection
-        // for wrappers, bound SELECT expressions and replacement searches.
-        if ($search_chunk_size === 0 && $sql_prefix === '' && $select->parameters === []) {
-            $collection_count_sql = $sql->sql;
-        }
-        $collectionsearchsql = hook('modifycollectionsearchsql', '', array($sql));
-
-        if ($collectionsearchsql) {
-            $sql = $collectionsearchsql;
-        }
-    } elseif (substr($search, 0, 14) == "!relatedpushed") {
-        # View Related - Pushed Metadata (for the view page)
-        # Extract the resource number
-        $resource = explode(" ", $search);
-        $resource = str_replace("!relatedpushed", "", $resource[0]);
-
-        if (isset($GLOBALS["related_pushed_order_by"])) {
-            if (is_int_loose($GLOBALS["related_pushed_order_by"])) {
-                if (metadata_field_view_access($GLOBALS["related_pushed_order_by"])) {
-                    $order_by = set_search_order_by($search, "field" . $GLOBALS["related_pushed_order_by"], "ASC");
-                }
-            } else {
-                $order_by = set_search_order_by($search, $GLOBALS["related_pushed_order_by"], "ASC");
-            }
-        }
-
-        $order_by = str_replace("r.", "", $order_by); # UNION below doesn't like table aliases in the ORDER BY.
-        $select->sql = "DISTINCT r.hit_count score, rt.name resource_type_name, {$select->sql}";
-        $relatedselect = $sql_prefix . "
-                    SELECT [SELECT_SQL]
-                      FROM resource r
-                      JOIN resource_type rt ON r.resource_type=rt.ref AND rt.push_metadata=1
-                      JOIN resource_related t ON (%s) "
-                         . $sql_join->sql
-                 . " WHERE 1=1 AND " . $sql_filter->sql
-              . " [GROUP_BY_SQL]";
-
-        $sql->sql = sprintf($relatedselect, "t.related=r.ref AND t.resource = ?")
-                . " UNION "
-                . sprintf($relatedselect, "t.resource=r.ref AND t.related= ?")
-                . " [ORDER_BY_SQL] {$sql_suffix}";
-        $sql->parameters = array_merge(
-            $select->parameters,
-            ["i",$resource],
-            $sql_join->parameters,
-            $sql_filter->parameters,
-            $select->parameters,
-            ["i",$resource],
-            $sql_join->parameters,
-            $sql_filter->parameters
-        );
-    } elseif (substr($search, 0, 8) == "!related") {
-        # View Related
-        # Extract the resource number
-        $resource = explode(" ", $search);
-        $resource = str_replace("!related", "", $resource[0]);
-        $order_by = str_replace("r.", "", $order_by); # UNION below doesn't like table aliases in the ORDER BY.
-
-        global $pagename, $related_search_show_self;
-        $sql_self = new PreparedStatementQuery();
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        if ($related_search_show_self && ($pagename == 'search' || $pagename == 'collections')) {
-            $sql_self->sql = " SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " WHERE r.ref = ? AND " . $sql_filter->sql . " GROUP BY r.ref UNION ";
-            $sql_self->parameters = array_merge($select->parameters, $sql_join->parameters, ["i",$resource], $sql_filter->parameters);
-        }
-
-        $sql->sql = $sql_prefix . $sql_self->sql . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " JOIN resource_related t ON (t.related = r.ref AND t.resource = ?)  WHERE " . $sql_filter->sql . " [GROUP_BY_SQL]
-        UNION
-        SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql  . " JOIN resource_related t ON (t.resource = r.ref AND t.related = ?) WHERE " . $sql_filter->sql . " [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}";
-        $sql->parameters = array_merge($sql_self->parameters, $select->parameters, $sql_join->parameters, ["i", $resource], $sql_filter->parameters, $select->parameters, $sql_join->parameters, ["i", $resource], $sql_filter->parameters);
-    } elseif (substr($search, 0, 4) == "!geo") {
-        # Geographic search
-        $geo = explode("t", str_replace(array("m","p"), array("-","."), substr($search, 4))); # Specially encoded string to avoid keyword splitting
-        if (!isset($geo[0]) || empty($geo[0]) || !isset($geo[1]) || empty($geo[1])) {
-            exit($lang["geographicsearchmissing"]);
-        }
-        $bl = explode("b", $geo[0]);
-        $tr = explode("b", $geo[1]);
-        $select->sql = "r.hit_count score, {$select->sql}";
-        $sql->sql = "SELECT [SELECT_SQL]
-                       FROM resource r " . $sql_join->sql .
-                     "WHERE geo_lat > ? AND geo_lat < ? " .
-                       "AND geo_long > ? AND geo_long < ?
-                        AND " . $sql_filter->sql .
-                        " [GROUP_BY_SQL] [ORDER_BY_SQL]";
-
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, ["d",$bl[0],"d",$tr[0],"d",$bl[1],"d",$tr[1]], $sql_filter->parameters);
-        $sql->sql = $sql_prefix . $sql->sql . $sql_suffix;
-    } elseif (substr($search, 0, 10) == "!colourkey") {
-        # Similar to a colour by key
-        # Extract the colour key
-        $colourkey = explode(" ", $search);
-        $colourkey = str_replace("!colourkey", "", $colourkey[0]);
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $sql = new PreparedStatementQuery();
-        $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " WHERE has_image > 0 AND LEFT(colour_key,4) = ? AND " . $sql_filter->sql . " [GROUP_BY_SQL] {$sql_suffix}";
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, ["s",$colourkey], $sql_filter->parameters);
-    } elseif (substr($search, 0, 7) == "!colour") {
-        # Colour search
-        $colour = explode(" ", $search);
-        $colour = str_replace("!colour", "", $colour[0]);
-        $select->sql = "r.hit_count score, {$select->sql}";
-        $sql = new PreparedStatementQuery();
-        $sql->sql = "SELECT [SELECT_SQL]
-                       FROM resource r " . $sql_join->sql .
-                    " WHERE colour_key LIKE ? " .
-                        "OR  colour_key LIKE ? " .
-                       "AND " . $sql_filter->sql .
-                       " [GROUP_BY_SQL] [ORDER_BY_SQL]";
-
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, ["s",$colour . "%","s","_" . $colour . "%"], $sql_filter->parameters);
-        $searchsql = $sql_prefix . $sql->sql . $sql_suffix;
-        $sql->sql  = $searchsql;
-    } elseif (substr($search, 0, 4) == "!rgb") {
-        // Similar to a colour
-        $rgb = explode(":", $search);
-        $rgb = explode(",", $rgb[1]);
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $searchsql = new PreparedStatementQuery();
-        $searchsql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " WHERE has_image > 0 AND " . $sql_filter->sql . " [GROUP_BY_SQL] [ORDER_BY_SQL]" . $sql_suffix;
-        $order_by = "(abs(image_red - ?)+abs(image_green - ?)+abs(image_blue - ?)) ASC";
-        $order_by_params =  ["i",$rgb[0],"i",$rgb[1],"i",$rgb[2]];
-        $hardlimit = 500;
-        $searchsql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-        $sql = $searchsql;
-    } elseif (substr($search, 0, 10) == "!nopreview") {
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $sql = new PreparedStatementQuery();
-        $sql->sql = $sql_prefix .
-            "SELECT [SELECT_SQL]
-                FROM resource r
-                $sql_join->sql
-                WHERE has_image=0
-                  AND {$sql_filter->sql}
-                [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}";
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-    } elseif (($config_search_for_number && is_numeric($search)) || substr($search, 0, 9) == "!resource") {
-        $searchref = preg_replace("/[^0-9]/", "", $search);
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " WHERE r.ref = ? AND " . $sql_filter->sql . " [GROUP_BY_SQL] [ORDER_BY_SQL]" . $sql_suffix;
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, ["i",$searchref], $sql_filter->parameters);
-    } elseif (substr($search, 0, 15) == "!archivepending") {
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " WHERE r.archive=1 AND " . $sql_filter->sql . " [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}";
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-    } elseif (substr($search, 0, 12) == "!userpending") {
-        if ($orig_order == "rating") {
-            $order_by = "request_count DESC," . $order_by;
-        }
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " WHERE r.archive=-1
-        AND {$sql_filter->sql} [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}";
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-    } elseif (substr($search, 0, 14) == "!contributions") {
-        global $userref;
-
-        # Extract the user ref
-        $cuser = explode(" ", $search);
-        $cuser = str_replace("!contributions", "", $cuser[0]);
-
-        // Don't filter if user is searching for their own resources and $open_access_for_contributor=true;
-        global $open_access_for_contributor;
-        if ($open_access_for_contributor && $userref == $cuser) {
-            $sql_filter->sql = "archive IN (" . ps_param_insert(count($archive)) . ")";
-            $sql_filter->parameters = ps_param_fill($archive, "i");
-            $sql_join->sql = " JOIN resource_type AS rty ON r.resource_type = rty.ref ";
-            $sql_join->parameters = array();
-            // Remove reference to custom access
-            $select->sql = str_replace(["rca.access", "rca2.access"], "0", $select->sql);
-        }
-
-        $select->sql = "DISTINCT r.hit_count score, " . str_replace(",rca.access group_access,rca2.access user_access ", ",null group_access, null user_access ", $select->sql);
-        $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " WHERE created_by = ? AND r.ref > 0 AND " . $sql_filter->sql . " [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}";
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, ["i", $cuser], $sql_filter->parameters);
-    } elseif ($search == "!images") {
-        // Search for resources with images
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " WHERE has_image>0 AND " . $sql_filter->sql . " [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}";
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-    } elseif (substr($search, 0, 7) == "!unused") {
-        // Search for resources not used in any collections
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $sql->sql = $sql_prefix;
-        $sql->sql .= sprintf(
-            "SELECT [SELECT_SQL]
-                FROM resource r %s
-                WHERE r.ref>0
-                    AND r.ref NOT IN (SELECT c.resource FROM collection_resource c)
-                    AND %s
-                [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}",
-            $sql_join->sql,
-            $sql_filter->sql
-        );
-        $sql->sql .= $sql_suffix;
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-    } elseif (substr($search, 0, 5) == "!list") {
-        // Search for a list of resources
-        // !listall = archive state is not applied as a filter to the list of resources.
-        $resources = explode(" ", $search);
-        if (substr($search, 0, 8) == "!listall") {
-            $resources = str_replace("!listall", "", $resources[0]);
-        } else {
-            $resources = str_replace("!list", "", $resources[0]);
-        }
-        $resources = explode(",", $resources); // Separate out any additional keywords
-        $resources = array_filter(explode(":", $resources[0]), "is_int_loose");
-        $listsql = new PreparedStatementQuery();
-        if (count($resources) == 0) {
-            $listsql->sql = " WHERE r.ref IS NULL";
-            $listsql->parameters = [];
-        } else {
-            $listsql->sql = " WHERE r.ref IN (" . ps_param_insert(count($resources)) . ")";
-            $listsql->parameters = ps_param_fill($resources, "i");
-        }
-
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $sql->sql = $sql_prefix;
-        $sql->sql .= sprintf(
-            "SELECT [SELECT_SQL]
-                FROM resource r %s%s
-                    AND %s
-                [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}",
-            $sql_join->sql,
-            $listsql->sql,
-            $sql_filter->sql,
-        );
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $listsql->parameters, $sql_filter->parameters);
-    } elseif (substr($search, 0, 8) == "!hasdata") {
-        // View resources that have data in the specified field reference - useful if deleting unused fields
-        $fieldref = intval(trim(substr($search, 8)));
-        $sql_join->sql .= " RIGHT JOIN resource_node rn ON r.ref=rn.resource JOIN node n ON n.ref=rn.node WHERE n.resource_type_field = ?";
-        array_push($sql_join->parameters, "i", $fieldref);
-
-        // Cache this as it is a very slow query
-        $b_cache_count = true;
-
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " AND " . $sql_filter->sql . " [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}";
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-    } elseif (substr($search, 0, 11) == "!properties") {
-        // Search for resource properties
-        // Note: in order to combine special searches with normal searches, these are separated by space (" ")
-        $searches_array = explode(' ', $search);
-        $properties     = explode(';', substr($searches_array[0], 11));
-
-        // Use a new variable to ensure nothing changes $sql_filter unless this is a valid property search
-        $propertiessql = new PreparedStatementQuery();
-        foreach ($properties as $property) {
-            $propertycheck = explode(":", $property);
-            if (count($propertycheck) == 2) {
-                $propertyname   = $propertycheck[0];
-                $propertyval    = $propertycheck[1];
-
-                $sql_filter_properties_and = $propertiessql->sql != "" ? " AND "  : "";
-                switch ($propertyname) {
-                    case 'created_start':
-                    case 'created_end':
-                    case 'modified_start':
-                    case 'modified_end':
-                        if (!validateDatetime($propertyval, 'Y-m-d')) {
-                            break;
-                        }
-                        $column = str_starts_with($propertyname, 'created') ? 'r.creation_date' : 'r.modified';
-                        $boundary = str_ends_with($propertyname, '_start') ? ' >= ?' : ' < DATE_ADD(?, INTERVAL 1 DAY)';
-                        $propertiessql->sql .= $sql_filter_properties_and . $column . $boundary;
-                        array_push($propertiessql->parameters, 's', $propertyval);
-                        break;
-                    case "hmin":
-                        $propertiessql->sql .= $sql_filter_properties_and . " rdim.height >= ?";
-                        array_push($propertiessql->parameters, "i", $propertyval);
-                        break;
-                    case "hmax":
-                        $propertiessql->sql .= $sql_filter_properties_and . " rdim.height <= ?";
-                        array_push($propertiessql->parameters, "i", $propertyval);
-                        break;
-                    case "wmin":
-                        $propertiessql->sql .= $sql_filter_properties_and . " rdim.width >= ?";
-                        array_push($propertiessql->parameters, "i", $propertyval);
-                        break;
-                    case "wmax":
-                        $propertiessql->sql .= $sql_filter_properties_and . " rdim.width <= ?";
-                        array_push($propertiessql->parameters, "i", $propertyval);
-                        break;
-                    case "fmin":
-                        // Need to convert MB value to bytes
-                        $propertiessql->sql .= $sql_filter_properties_and . " r.file_size >= ?";
-                        array_push($propertiessql->parameters, "i", floatval($propertyval) * 1024 * 1024);
-                        break;
-                    case "fmax":
-                        // Need to convert MB value to bytes
-                        $propertiessql->sql .= $sql_filter_properties_and . " COALESCE(r.file_size, 0) <= ?";
-                        array_push($propertiessql->parameters, "i", floatval($propertyval) * 1024 * 1024);
-                        break;
-                    case "fext":
-                        $propertyval = str_replace("*", "%", $propertyval);
-                        $propertiessql->sql .= $sql_filter_properties_and . " r.file_extension ";
-                        if (substr($propertyval, 0, 1) == "-") {
-                            $propertyval = substr($propertyval, 1);
-                            $propertiessql->sql .= " NOT ";
-                        }
-                        if (substr($propertyval, 0, 1) == ".") {
-                            $propertyval = substr($propertyval, 1);
-                        }
-                        $propertiessql->sql .= " LIKE ?";
-                        array_push($propertiessql->parameters, "s", $propertyval);
-                        break;
-                    case "pi":
-                        $propertiessql->sql .= $sql_filter_properties_and . " r.has_image = ?";
-                        array_push($propertiessql->parameters, "i", $propertyval);
-                        break;
-                    case "cu":
-                        $propertiessql->sql .= $sql_filter_properties_and . " r.created_by = ?";
-                        array_push($propertiessql->parameters, "i", $propertyval);
-                        break;
-
-                    case "orientation":
-                        $orientation_filters = array(
-                            "portrait"  => "COALESCE(rdim.height, 0) > COALESCE(rdim.width, 0)",
-                            "landscape" => "COALESCE(rdim.height, 0) < COALESCE(rdim.width, 0)",
-                            "square"    => "COALESCE(rdim.height, 0) = COALESCE(rdim.width, 0)",
-                        );
-
-                        if (!in_array($propertyval, array_keys($orientation_filters))) {
-                            break;
-                        }
-                        $propertiessql->sql .= $sql_filter_properties_and .  $orientation_filters[$propertyval];
-                        break;
-                }
-            }
-        }
-        if ($propertiessql->sql != "") {
-            if (strpos($sql_join->sql, "LEFT JOIN resource_dimensions rdim on r.ref=rdim.resource") === false) {
-                $sql_join->sql .= " LEFT JOIN resource_dimensions rdim on r.ref=rdim.resource AND rdim.preview_size IS NULL";
-            }
-            if ($sql_filter->sql == "") {
-                $sql_filter->sql .= " WHERE " . $propertiessql->sql;
-            } else {
-                $sql_filter-> sql .= " AND " . $propertiessql->sql;
-            }
-            $sql_filter->parameters = array_merge($sql_filter->parameters, $propertiessql->parameters);
-            $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-        }
-
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " WHERE r.ref > 0 AND " . $sql_filter->sql . " [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}";
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-    } elseif ($search == "!integrityfail") {
-        // Search for resources where the file integrity has been marked as problematic or the file is missing
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " WHERE integrity_fail=1 AND no_file=0 AND " . $sql_filter->sql . " [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}";
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-    } elseif ($search == "!locked") {
-        // Search for locked resources
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " WHERE lock_user<>0 AND " . $sql_filter->sql . " [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}";
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-    } elseif (checkperm('a') && $search == "!noningested") {
-        // System admins only - search for resources that have not been ingested - unfiltered
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource r " . $sql_join->sql . " WHERE file_path IS NOT NULL AND file_path <> '' [GROUP_BY_SQL] [ORDER_BY_SQL] {$sql_suffix}";
-        $sql->parameters = array_merge($select->parameters, $sql_join->parameters);
-    } elseif (preg_match('/^!report(\d+)(p[-1\d]+)?(d\d+)?(fy\d{4})?(fm\d{2})?(fd\d{2})?(ty\d{4})?(tm\d{2})?(td\d{2})?/i', $search, $report_search_data)) {
-        /*
-        View report as search results.
-
-        Special search "!report" can contain extra info for the reports' query period.
-
-        Syntax: !reportID[p?][d??][fy????][fm??][fd??][ty????][tm??][td??]
-        Where:
-        - ID  is the actual report ref (mandatory)
-        - p   is the selected period (see $reporting_periods_default config option)
-        - d   is the period in specific number of days (p=0 in this case)
-        - fy,fm,fd (and their counter parts: ty,tm,td) represent a full date range (p=-1 in this case)
-
-        Examples for viewing as search results report #18:
-         - Last 7 days: !report18p7
-         - Last 23 days: !report18p0d23
-         - Between 2000-01-06 & 2023-03-16: !report18p-1fy2000fm01fd06ty2023tm03td16
-        */
-        debug('[search_special] Running a "!report" search...');
-        $select->sql = "DISTINCT r.hit_count score, {$select->sql}";
-        $no_results_sql = new PreparedStatementQuery(
-            $sql_prefix . "SELECT [SELECT_SQL] FROM resource AS r "
-            . $sql_join->sql
-            . ' WHERE 1 = 2 AND ' . $sql_filter->sql
-            . ' [GROUP_BY_SQL] [ORDER_BY_SQL] ' . $sql_suffix,
-            array_merge($sql_join->parameters, $sql_filter->parameters)
-        );
-
-        // Users with no access control to reports get no results back (ie []).
-        if (!checkperm('t')) {
-            debug(sprintf('[WARNING][search_special][access control] User #%s attempted to run "%s" search without the right permissions', (int) $userref, $search));
-            $sql = $no_results_sql;
-        } else {
-            include_once 'reporting_functions.php';
-            $report_id = $report_search_data[1];
-            $all_reports = get_reports();
-            $reports_w_thumbnail = array_filter(array_column($all_reports, 'query', 'ref'), 'report_has_thumbnail');
-            $reports_w_support_non_correlated_sql = array_filter(array_column($all_reports, 'support_non_correlated_sql', 'ref'));
-            $reports = array_diff_key($reports_w_thumbnail, $reports_w_support_non_correlated_sql);
-            if (isset($reports[$report_id])) {
-                $report = $reports[$report_id];
-
-                $report_period = [];
-                $report_period_info_idxs = range(2, 9);
-                $report_period_info_names = array_combine($report_period_info_idxs, ['period', 'period_days', 'from-y', 'from-m', 'from-d', 'to-y', 'to-m', 'to-d']);
-                $report_period_info_lookups = array_combine($report_period_info_idxs, ['p', 'd', 'fy', 'fm', 'fd', 'ty', 'tm', 'td']);
-                foreach ($report_period_info_names as $idx => $info_name) {
-                    if (!isset($report_search_data[$idx])) {
-                        continue;
-                    }
-
-                    $report_period[$info_name] = str_replace($report_period_info_lookups[$idx], '', $report_search_data[$idx]);
-                }
-
-                $period = report_process_period($report_period);
-
-                $report_sql = report_process_query_placeholders($report, [
-                    '[from-y]' => $period['from_year'],
-                    '[from-m]' => $period['from_month'],
-                    '[from-d]' => $period['from_day'],
-                    '[to-y]' => $period['to_year'],
-                    '[to-m]' => $period['to_month'],
-                    '[to-d]' => $period['to_day'],
-                ]);
-                $report_sql = preg_replace('/;\s?/m', '', $report_sql, 1);
-
-                $sql->sql = $sql_prefix . "SELECT [SELECT_SQL] FROM resource AS r"
-                    . " INNER JOIN ($report_sql) AS rsr ON rsr.thumbnail = r.ref "
-                    . $sql_join->sql
-                    . ' WHERE ' . $sql_filter->sql . ' [GROUP_BY_SQL] [ORDER_BY_SQL] ' . $sql_suffix;
-                $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $sql_filter->parameters);
-                debug("[search_special] SQL = " . json_encode($sql));
-            } else {
-                debug("[search_special] Report #{$report_id} not found");
-                $sql = $no_results_sql;
-            }
-        }
-    }
-
-    # Within this hook implementation, set the value of the global $sql variable:
-    # Since there will only be one special search executed at a time, only one of the
-    # hook implementations will set the value. So, you know that the value set
-    # will always be the correct one (unless two plugins use the same !<type> value).
-    $hooksql = hook("addspecialsearch", "", array($search, $select, $sql_join , $sql_filter, $sql));
-    if (is_a($hooksql, 'PreparedStatementQuery')) {
-        debug("Addspecialsearch hook returned useful results.");
-        $hooksql->sql = $sql_prefix . $hooksql->sql . $sql_suffix;
-        $sql = $hooksql;
-    }
-
-    if ($sql->sql != "") {
-        // Construct a reduced query for refs only searches, disk usage or count only searches
-        $removecolumns = ["c.date_added",
-            "c.comment",
-            "length\\(c\\.comment\\) commentset",
-            "r.has_image",
-            "r.is_transcoding",
-            "r.creation_date",
-            "r.user_rating_count",
-            "r.user_rating_total",
-            "r.user_rating",
-            "r.rating",
-            "r.file_extension",
-            "r.preview_extension",
-            "r.image_red",
-            "r.image_green",
-            "r.image_blue",
-            "r.blurhash",
-            "r.thumb_width",
-            "r.thumb_height",
-            "r.colour_key",
-            "r.created_by",
-            "r.file_modified",
-            "r.file_checksum",
-            "r.request_count",
-            "r.new_hit_count",
-            "r.expiry_notification_sent",
-            "r.preview_tweaks",
-            "r.file_path",
-            "r.modified",
-            "r.file_size",
-            "rty.order_by",
-            "c.date_added",
-            "c.comment",
-        ];
-
-        $reducedselect = $select->sql;
-
-        // Only reduce columns if an sql prefix is not set, this is to ensure compatibility with any encapsulating query that might be present. I.e. disk usage
-        if (trim((string) $sql_prefix) == "") {
-            foreach ($removecolumns as $removecolumn) {
-                $reducedselect = preg_replace("/(,\s?" . $removecolumn . ")/", "", $reducedselect);
-            }
-            $reducedselect = preg_replace("/(,\s?r\\.field\\d+)/", "", $reducedselect); // remove any fieldXX columns from select
-        }
-
-        if (isset($collection_count_sql) && $sql->sql === $collection_count_sql && !$returnsql) {
-            $reducedselect = 'r.ref';
-        }
-        $reduced_sql = clone $sql;
-        $reduced_sql->sql = str_replace(
-            ["[SELECT_SQL]", "[GROUP_BY_SQL]", "[ORDER_BY_SQL]"],
-            [$reducedselect, "GROUP BY r.ref", ""],
-            $reduced_sql->sql
-        );
-        if (isset($hardlimit)) {
-            $reduced_sql->sql .= " LIMIT $hardlimit";
-        }
-
-        if ($return_refs_only) {
-            $sql = $reduced_sql;
-        } else {
-            $sql->sql = str_replace(
-                ["[SELECT_SQL]", "[GROUP_BY_SQL]", "[ORDER_BY_SQL]"],
-                [$select->sql, "GROUP BY r.ref", "ORDER BY {$order_by}"],
-                $sql->sql
-            );
-            if (isset($order_by_params)) {
-                // Only used by $rgb search
-                $sql->parameters = array_merge($sql->parameters, $order_by_params);
-                if (isset($hardlimit) && $chunk_offset > $hardlimit - $search_chunk_size) {
-                    $chunk_offset = $hardlimit - $search_chunk_size;
-                }
-            }
-        }
-
-        if ($returnsql) {
-            return $sql;
-        } else {
-            $result = sql_limit_with_total_count($sql, $search_chunk_size, $chunk_offset, $b_cache_count, $reduced_sql);
-            if (is_array($fetchrows)) {
-                return $result;
-            }
-
-            $resultcount = $result["total"]  ?? 0;
-            if ($resultcount > 0 && count($result["data"]) > 0) {
-                $return = $result['data'];
-                $resultcount -= count($return);
-                while ($resultcount > 0) {
-                    $return = array_merge($return, array_pad([], ($resultcount > 1000000 ? 1000000 : $resultcount), 0));
-                    $resultcount -= 1000000;
-                }
-            } else {
-                $return = [];
-            }
-        }
-        hook('beforereturnresults', '', array($result, $archive));
-        return $return;
-    }
-
-     # Arrived here? There were no special searches. Return false.
-     return false;
+    $special = new SpecialSearch(
+        (string) $search,
+        $select,
+        $sql_join,
+        $sql_filter,
+        (string) $sql_prefix,
+        (string) $sql_suffix,
+        (string) $order_by,
+        (string) $orig_order,
+        $archive,
+        (bool) $return_disk_usage,
+        search_special_term((string) $search)
+    );
+    return search_special_execute($special, $fetchrows, (bool) $return_refs_only, (bool) $returnsql);
 }
 
 /**
@@ -2457,7 +1410,7 @@ function get_default_search_states()
 {
     global $searchstates;
 
-    $defaultsearchstates = isset($searchstates) ? $searchstates : array(0); // May be set by rse_workflow plugin
+    $defaultsearchstates = isset($searchstates) ? $searchstates : array(0); // May be set by Advanced workflow
     $modifiedstates = hook("modify_default_search_states", "", array($defaultsearchstates));
     if (is_array($modifiedstates)) {
         return $modifiedstates;
@@ -2474,77 +1427,11 @@ function get_default_search_states()
 */
 function get_filter_sql($filterid, bool $apply_access_overrides = true)
 {
-    global $userref, $access_override, $custom_access_overrides_search_filter, $open_access_for_contributor;
-
-    $filter         = get_filter($filterid);
-    if (!$filter) {
+    if (!is_numeric($filterid)) {
         return false;
     }
-    $filterrules    = get_filter_rules($filterid);
-
-    $modfilterrules = hook("modifysearchfilterrules");
-    if ($modfilterrules) {
-        $filterrules = $modfilterrules;
-    }
-
-    if (empty($filterrules)) {
-        return new PreparedStatementQuery();
-    }
-
-    $filtercondition = $filter["filter_condition"];
-    $filters = array();
-    $filter_ors = array(); // Allow filters to be overridden in certain cases
-    $filter_ors_params = array();
-    foreach ($filterrules as $filterrule) {
-        $filtersql = new PreparedStatementQuery();
-        if (count($filterrule["nodes_on"]) > 0) {
-            $filtersql->sql .= "r.ref " . ($filtercondition == RS_FILTER_NONE ? " NOT " : "") . " IN (SELECT rn.resource FROM resource_node rn WHERE rn.node IN (" . ps_param_insert(count($filterrule["nodes_on"])) . ")) ";
-            $filtersql->parameters = array_merge($filtersql->parameters, ps_param_fill($filterrule["nodes_on"], "i"));
-        }
-
-        if (count($filterrule["nodes_off"]) > 0) {
-            if ($filtersql->sql != "") {
-                $filtersql->sql .= " OR ";
-            }
-            $filtersql->sql .= "r.ref " . ($filtercondition == RS_FILTER_NONE ? "" : " NOT") . " IN (SELECT rn.resource FROM resource_node rn WHERE rn.node IN (" . ps_param_insert(count($filterrule["nodes_off"])) . ")) ";
-            $filtersql->parameters = array_merge($filtersql->parameters, ps_param_fill($filterrule["nodes_off"], "i"));
-        }
-        $filters[] = $filtersql;
-    }
-
-    if (count($filters) > 0) {
-        if ($filtercondition == RS_FILTER_ALL || $filtercondition == RS_FILTER_NONE) {
-            $glue = " AND ";
-        } else {
-            // This is an OR filter
-            $glue = " OR ";
-        }
-
-        $filter_add =  new PreparedStatementQuery();
-        // Bracket the filters to ensure that there is no hanging OR to create an unintentional disjunct
-        $filter_add->sql = "(" . implode($glue, array_column($filters, "sql")) . ")";
-        foreach ($filters as $filter) {
-            $filter_add->parameters = array_merge($filter_add->parameters, $filter->parameters);
-        }
-
-        # If custom access has been granted for the user or group, nullify the search filter, effectively selecting "true".
-        if ($apply_access_overrides && !$access_override && $custom_access_overrides_search_filter) {
-            $filter_ors[] = "(rca.access IS NOT null AND rca.access<>2) OR (rca2.access IS NOT null AND rca2.access<>2)";
-        }
-
-        if ($apply_access_overrides && $open_access_for_contributor) {
-            $filter_ors[] = "(r.created_by = ?)";
-            array_push($filter_ors_params, "i", $userref);
-        }
-
-        if (count($filter_ors) > 0) {
-            $filter_add->sql = "((" . $filter_add->sql . ") OR (" . implode(") OR (", $filter_ors) . "))";
-            $filter_add->parameters = array_merge($filter_add->parameters, $filter_ors_params);
-        }
-
-        return $filter_add;
-    }
-    return false;
+    $condition = search_saved_filter_condition((int) $filterid, $apply_access_overrides);
+    return $condition === false ? false : search_condition_sql($condition);
 }
 
 /**
@@ -2902,6 +1789,7 @@ function search_completion_word(string $word): bool
  */
 function search_context_rows(string $context, string $restypes, string $prefix): array
 {
+    $check_edits = checkperm('g') && !checkperm('v');
     $results = do_search(
         $context,
         $restypes,
@@ -2910,15 +1798,48 @@ function search_context_rows(string $context, string $restypes, string $prefix):
         [0, 128],
         stats_logging: false,
         return_refs_only: true,
-        returnsql: !checkperm('g') || checkperm('v'),
-        exclude_confidential_overrides: true
+        returnsql: true,
+        exclude_confidential_overrides: true,
+        custom_access_mode: $check_edits ? 'possible' : ''
     );
-    if ($results instanceof PreparedStatementQuery) {
-        $refs = ps_query($results->sql . ' LIMIT 128', $results->parameters, fetch_specific_columns: 'ref');
-    } elseif (is_array($results)) {
-        $refs = array_column(array_slice($results['data'] ?? $results, 0, 128), 'ref');
-    } else {
-        return [];
+    $refs = [];
+    for ($offset = 0; count($refs) < 128; $offset += 128) {
+        if ($results instanceof PreparedStatementQuery) {
+            $batch = ps_query(
+                $results->sql . ' LIMIT 128 OFFSET ?',
+                array_merge($results->parameters, ['i', $offset]),
+                fetch_specific_columns: 'ref'
+            );
+        } elseif (is_array($results)) {
+            $batch = array_column(array_slice($results['data'] ?? $results, $offset, 128), 'ref');
+        } else {
+            return [];
+        }
+        if (!$check_edits) {
+            $refs = $batch;
+            break;
+        }
+
+        // The search joins omit confidential overrides. Resolve effective access from the original records.
+        $resources = get_resource_data_batch($batch);
+        $previous_lookup = $GLOBALS['search_page_filter_lookup'] ?? null;
+        try {
+            $GLOBALS['search_page_filter_lookup'] = search_page_filter_lookup($resources);
+            foreach ($batch as $ref) {
+                $access = (int) get_resource_access($ref);
+                if (in_array($access, [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)) {
+                    $refs[] = $ref;
+                    if (count($refs) === 128) {
+                        break;
+                    }
+                }
+            }
+        } finally {
+            $GLOBALS['search_page_filter_lookup'] = $previous_lookup;
+        }
+        if (count($batch) < 128) {
+            break;
+        }
     }
     if ($refs === []) {
         return [];
@@ -3053,7 +1974,7 @@ function get_suggested_keywords($search, $ref = '', string $previous = '', strin
     $scores = [];
     foreach ($references as $word => $refs) {
         $count = count(array_intersect_key($refs, $visible));
-        if ($count > 0) {
+        if ($count >= $minimum) {
             $scores[$word] = $count;
         }
     }
@@ -3745,111 +2666,6 @@ function log_keyword_usage($keywords, $search_result)
             daily_stat($log_code, $keyword);
         }
     }
-}
-
-/**
- * Validate and set the order_by for the current search from the requested values passed to do_search()
- *
- * @param string $search
- * @param string $order_by
- * @param string $sort
- *
- * @return string
- *
- */
-function set_search_order_by(string $search, string $order_by, string $sort): string
-{
-    global $lang;
-
-    if (!validate_sort_value($sort)) {
-        $sort = 'asc';
-    }
-    $order_by_date_sql_comma = ",";
-    $order_by_date = "r.ref $sort";
-    if (metadata_field_view_access($GLOBALS["date_field"])) {
-        $order_by_date_sql = "field" . (int) $GLOBALS["date_field"] . " " . $sort;
-        $order_by_date_sql_comma = ", {$order_by_date_sql}, ";
-        $order_by_date = "{$order_by_date_sql}, r.ref {$sort}";
-    }
-
-    # Check if order_by is empty string as this avoids 'relevance' default
-    if ($order_by === "") {
-        $order_by = "relevance";
-    }
-
-    $order = [
-        "relevance"       => "score $sort, user_rating $sort, total_hit_count $sort {$order_by_date_sql_comma} r.ref $sort",
-        "popularity"      => "user_rating $sort, total_hit_count $sort {$order_by_date_sql_comma} r.ref $sort",
-        "rating"          => "r.rating $sort, user_rating $sort, score $sort, r.ref $sort",
-        "date"            => "$order_by_date, r.ref $sort",
-        "colour"          => "has_image $sort, image_blue $sort, image_green $sort, image_red $sort {$order_by_date_sql_comma} r.ref $sort",
-        "title"           => "field" . (int) $GLOBALS["view_title_field"] . " " . $sort . ", r.ref $sort",
-        "file_path"       => "file_path $sort, r.ref $sort",
-        "resourceid"      => "r.ref $sort",
-        "resourcetype"    => "order_by $sort, resource_type $sort, r.ref $sort",
-        "extension"       => "file_extension $sort, r.ref $sort",
-        "status"          => "archive $sort, r.ref $sort",
-        "modified"        => "modified $sort, r.ref $sort",
-        "random"          => "RAND()"
-    ];
-
-    // Used for collection sort order as sortorder is ASC, date is DESC
-    $revsort = (strtoupper($sort) == 'DESC') ? "ASC" : " DESC";
-
-    // These options are only supported if the default field 3 is still present
-    if (in_array(3, get_resource_table_joins())) {
-        $order["country"] = "field3 $sort, r.ref $sort";
-        $order["titleandcountry"] = "field" . $GLOBALS["view_title_field"] . " $sort, field3 $sort, r.ref $sort";
-    }
-
-    // Add collection sort option only if searching a collection
-    if (substr($search, 0, 11) == '!collection') {
-        $order["collection"] = "c.sortorder $sort,c.date_added $revsort,r.ref $sort";
-    }
-
-    # Check if date_field is being used as this will be needed in the inner select to be used in ordering
-    $GLOBALS["include_fieldx"] = false;
-    if (isset($order_by_date_sql) && array_key_exists($order_by, $order) && strpos($order[$order_by], $order_by_date_sql) !== false) {
-        $GLOBALS["include_fieldx"] = true;
-    }
-
-    # Append order by field to the above array if absent and if named "fieldn" (where n is one or more digits)
-    if (!in_array($order_by, $order) && (substr($order_by, 0, 5) == "field")) {
-        $order_by = check_order_by_in_table_joins($order_by);
-        # If fieldx is being used this will be needed in the inner select to be used in ordering
-        $GLOBALS["include_fieldx"] = true;
-        # Check for field type
-        $field_order_check = ps_query(
-            "SELECT field_constraint, sort_method
-            FROM resource_type_field
-            WHERE ref = ?
-            LIMIT 1",
-            ["i",str_replace("field", "", $order_by)],
-            "",
-            "schema"
-        )[0];
-        # Establish sort order (numeric or otherwise)
-        # Attach ref as a final key to foster stable result sets which should eliminate resequencing when moving <- and -> through resources (in view.php)
-        if ($field_order_check["sort_method"] == FIELD_SORT_METHODS['dot-notation']) {
-            $order[$order_by] =
-                "CASE WHEN TRIM($order_by) = '' THEN 0 ELSE 1 END $sort,
-                ISNULL(REGEXP_SUBSTR(SUBSTRING_INDEX($order_by, '.', 1), '[^0-9]+')) $sort,
-                IFNULL(REGEXP_SUBSTR(SUBSTRING_INDEX($order_by, '.', 1), '[^0-9]+'), '') $sort,
-                CAST(REGEXP_SUBSTR(SUBSTRING_INDEX($order_by, '.', 1), '[0-9]+') AS UNSIGNED) $sort,";
-            for ($n = 2; $n <= 10; $n++) {
-                $order[$order_by] .= "\nCAST(SUBSTRING_INDEX(SUBSTRING_INDEX($order_by, '.', $n), '.', -1) AS UNSIGNED) $sort,";
-            }
-            $order[$order_by] .= "\nref $sort";
-        } elseif ($field_order_check["field_constraint"] == 1) {
-            $order[$order_by] = "$order_by +0 $sort,r.ref $sort";
-        } else {
-            $order[$order_by] = "$order_by $sort,r.ref $sort";
-        }
-    }
-    hook("modifyorderarray");
-    $order_by = (isset($order[$order_by]) ? $order[$order_by] : (substr($search, 0, 11) == '!collection' ? $order['collection'] : $order['relevance']));       // fail safe by falling back to default if not found
-
-    return $order_by;
 }
 
 /**

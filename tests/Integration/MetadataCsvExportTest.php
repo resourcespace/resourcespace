@@ -13,7 +13,7 @@ beforeEach(function () use (&$fixtures): void {
         'userpermissions', 'usergroup', 'userref', 'userdata',
         'resource_access_cache', 'get_resource_data_cache', 'download_access_cache', 'udata_cache',
         'csv_export_add_original_size_url_column', 'hide_real_filepath',
-        'config_show_performance_footer', 'querylog', 'querytime', 'querycount',
+        'config_show_performance_footer', 'querylog', 'querytime', 'querycount', 'plugins', 'hook_cache',
     ]);
 });
 
@@ -319,4 +319,22 @@ it('selects ordered CSV IDs once and respects workflow and access filters', func
             }
         }
     }
+});
+
+it('requests a page in provider order when exporting search results', function () use (&$fixtures): void {
+    $refs = [$fixtures->resource(1, 0), $fixtures->resource(1, 0)];
+    $windows = [];
+    $GLOBALS['plugins'] = [];
+    $GLOBALS['hook_cache'] = [
+        'search_provider_select|' . ($GLOBALS['pagename'] ?? '') => [
+            static function (SearchProviderRequest $request) use (&$windows, $refs): Closure {
+                $windows[] = $request->ctx->fetchrows;
+                return static fn (): SearchProviderResult => new SearchProviderResult($refs, count($refs));
+            },
+        ],
+    ];
+
+    $ids = csv_export_resource_refs('export' . generateRandomTestID(16), '', 'resourceid', '0', 'desc', null);
+    expect($windows)->toBe([[0, SYSTEM_CSV_SEARCH_CHUNK_SIZE]])
+        ->and($ids)->toBe($refs);
 });

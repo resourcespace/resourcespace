@@ -412,10 +412,20 @@ function db_rollback_transaction($name, bool $required = false)
  * @param  integer $logthis                 No longer used
  * @param  boolean $reconnect
  * @param  string|false $fetch_specific_columns Return a flat list for this column name, or full rows by default.
+ * @param bool $redact_parameters Omit bound values from diagnostics and the performance footer.
  * @return array
  */
-function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -1, $dbstruct = true, $logthis = 2, $reconnect = true, $fetch_specific_columns = false)
-{
+function ps_query(
+    $sql,
+    array $parameters = array(),
+    $cache = "",
+    $fetchrows = -1,
+    $dbstruct = true,
+    $logthis = 2,
+    $reconnect = true,
+    $fetch_specific_columns = false,
+    bool $redact_parameters = false
+) {
     global $db, $config_show_performance_footer, $debug_log, $debug_log_override,
     $storagedir, $scramble_key, $query_cache_expires_minutes, $query_cache_enabled,
     $query_cache_already_completed_this_time,$prepared_statement_cache;
@@ -475,8 +485,15 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
         $querycount++;
     }
 
+    // Preserve one type and value per placeholder for format_query() in the performance footer.
+    $diagnostic_parameters = $parameters;
+    if ($redact_parameters) {
+        for ($i = 1; $i < count($diagnostic_parameters); $i += 2) {
+            $diagnostic_parameters[$i] = '[redacted]';
+        }
+    }
     if ($debug_log || $debug_log_override) {
-        debug("SQL: " . $sql . "  Parameters: " . json_encode($parameters));
+        debug("SQL: " . $sql . "  Parameters: " . json_encode($diagnostic_parameters));
     }
     if (trim($sql) == "") {
         debug("Error - empty SQL query passed");
@@ -524,9 +541,20 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
                     check_db_structs();
                     db_set_connection_mode($db_connection_mode);
                     # Try again (no dbstruct this time to prevent an endless loop)
-                    return ps_query($sql, $parameters, $cache, $fetchrows, false, $logthis, $reconnect, $fetch_specific_columns);
+                    return ps_query(
+                        $sql,
+                        $parameters,
+                        $cache,
+                        $fetchrows,
+                        false,
+                        $logthis,
+                        $reconnect,
+                        $fetch_specific_columns,
+                        $redact_parameters
+                    );
                 }
-                $error = "Bad prepared SQL statement: " . $sql . "  Parameters: " . json_encode($parameters) . " - " . $db_connection->error;
+                $error = "Bad prepared SQL statement: " . $sql
+                    . "  Parameters: " . json_encode($diagnostic_parameters) . " - " . $db_connection->error;
 
                 // Get the details of the problematic query. It is useful to find the first call that was not
                 // from this file so as to avoid CheckDBStruct() confusing matters
@@ -547,7 +575,8 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
         for ($n = 0; $n < count($parameters); $n += 2) {
             $types .= $parameters[$n];
             if (!array_key_exists($n + 1, $parameters)) {
-                trigger_error("Count of \$parameters array must be even (ensure types specified) for query: $sql" . print_r($parameters, true));
+                trigger_error("Count of parameter array must be even (ensure types specified) for query: $sql"
+                    . print_r($diagnostic_parameters, true));
             }
             $params_array[] = $parameters[$n + 1];
         }
@@ -640,7 +669,7 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
         } else {
             $querylog[$sql]['dupe'] = 1;
             $querylog[$sql]['time'] = $time_total;
-            $querylog[$sql]['params'] = $parameters;
+            $querylog[$sql]['params'] = $diagnostic_parameters;
         }
         $querytime += $time_total;
     }
@@ -660,7 +689,17 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
             unset($prepared_statement_cache[$statement_cache_key]);
             sql_connect();
             db_set_connection_mode($db_connection_mode);
-            return ps_query($sql, $parameters, $cache, $fetchrows, $dbstruct, $logthis, false, $fetch_specific_columns);
+            return ps_query(
+                $sql,
+                $parameters,
+                $cache,
+                $fetchrows,
+                $dbstruct,
+                $logthis,
+                false,
+                $fetch_specific_columns,
+                $redact_parameters
+            );
         } elseif (
             (
                 strpos($error, 'Deadlock found when trying to get lock') !== false
@@ -669,7 +708,17 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
             && $retries[$error_retry_idx] <= SYSTEM_DATABASE_MAX_RETRIES
         ) {
             ++$retries[$error_retry_idx];
-            return ps_query($sql, $parameters, $cache, $fetchrows, $dbstruct, $logthis, $reconnect, $fetch_specific_columns);
+            return ps_query(
+                $sql,
+                $parameters,
+                $cache,
+                $fetchrows,
+                $dbstruct,
+                $logthis,
+                $reconnect,
+                $fetch_specific_columns,
+                $redact_parameters
+            );
         } else {
             # Check that all database tables and columns exist using the files in the 'dbstruct' folder.
             if ($dbstruct) { # should we do this?
@@ -678,7 +727,17 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
                 db_set_connection_mode($db_connection_mode);
 
                 # Try again (no dbstruct this time to prevent an endless loop)
-                return ps_query($sql, $parameters, $cache, $fetchrows, false, $logthis, $reconnect, $fetch_specific_columns);
+                return ps_query(
+                    $sql,
+                    $parameters,
+                    $cache,
+                    $fetchrows,
+                    false,
+                    $logthis,
+                    $reconnect,
+                    $fetch_specific_columns,
+                    $redact_parameters
+                );
             }
 
             // Get the details of the problematic query. It is useful to find the first call that was not
@@ -691,7 +750,9 @@ function ps_query($sql, array $parameters = array(), $cache = "", $fetchrows = -
                     break;
                 }
             }
-            errorhandler(E_ERROR, $error, $errorfile, $errorline);
+            // Server errors can quote offending values, e.g. a duplicate key.
+            $message = $redact_parameters ? 'Database error for query: ' . $sql : $error;
+            errorhandler(E_ERROR, $message, $errorfile, $errorline);
         }
 
         exit();
@@ -841,7 +902,10 @@ function get_query_cache_location()
 function clear_query_cache($cache)
 {
     if ($cache === 'preferences') {
-        unset($GLOBALS['active_core_features']);
+        unset($GLOBALS['group_config_switches']);
+    }
+    if ($cache === 'featured_collections') {
+        unset($GLOBALS['CACHE_FC_ACCESS_CONTROL'], $GLOBALS['CACHE_FC_PERMS_FILTER_SQL']);
     }
     global $query_cache_already_completed_this_time;
     if (!isset($query_cache_already_completed_this_time)) {
@@ -896,7 +960,7 @@ function check_db_structs($verbose = false)
 
     // Built-in features are included in the core schema.
     global $plugins;
-    foreach (array_diff($plugins, array_keys(CORE_FEATURES)) as $plugin) {
+    foreach ($plugins as $plugin) {
         $path = get_plugin_path($plugin);
         if ($path !== false) {
             CheckDBStruct($path . '/dbstruct');
@@ -1474,7 +1538,7 @@ function columns_in($table, $alias = null, $plugin = null, bool $return_list = f
 
     // Work through all enabled plugins and add any extended columns also (plugins can extend core tables in addition to defining their own)
 
-    foreach (array_diff($plugins, array_keys(CORE_FEATURES)) as $plugin_entry) {
+    foreach ($plugins as $plugin_entry) {
         $plugin_file = get_plugin_path($plugin_entry) . "/dbstruct/table_" . safe_file_name($table) . ".txt";
         if (file_exists($plugin_file)) {
             $plugin_file_contents = trim(file_get_contents($plugin_file));

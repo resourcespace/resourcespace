@@ -88,6 +88,10 @@ test('honours preview permissions and blocks description edits in external share
     $GLOBALS['k'] = 'external-share';
     expect(video_scene_can_edit($resource))->toBeFalse();
     $GLOBALS['k'] = '';
+    $GLOBALS['userpermissions'][] = 'X3_pre';
+    expect(video_scene_can_view($resource))->toBeFalse()
+        ->and(video_scene_can_edit($resource))->toBeFalse();
+    array_pop($GLOBALS['userpermissions']);
     $GLOBALS['userpermissions'][] = 'T3_pre';
     expect(video_scene_can_view($resource))->toBeFalse()
         ->and(video_scene_can_edit($resource))->toBeFalse();

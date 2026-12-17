@@ -5,9 +5,11 @@
 
 include '../../include/boot.php';
 include '../../include/authenticate.php'; if (!checkperm('a')) {exit ($lang['error-permissiondenied']);}
-require_core_feature('rse_workflow');
+if (!$rse_workflow) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 unset($additional_archive_states);$additional_archive_states=array();
-include_once '../../include/rse_workflow/rse_workflow_functions.php';
 include __DIR__ . "/../../lib/lucide/icon_classes.php";
 
 $code=getval("code","");

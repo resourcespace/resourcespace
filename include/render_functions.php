@@ -1435,6 +1435,12 @@ function render_actions(array $collection_data, $top_actions = true, $two_line =
 
             // Add extra collection actions javascript case through plugins
             // Note: if you are just going to a different page, it should be easily picked by the default case
+            if ($GLOBALS['rse_workflow']) {
+                render_workflow_action_js($action_selection_id);
+            }
+            if ($GLOBALS['rse_search_notifications']) {
+                echo watched_search_action_js($action_selection_id);
+            }
             $extra_options_js_case = hook('render_actions_add_option_js_case', '', array($action_selection_id));
             if(trim($extra_options_js_case) !== '')
                 {
@@ -2122,7 +2128,11 @@ function display_field($n, $field, $newtab=false,$modal=false)
       ?>
       <div class="Question" id="modeselect_<?php echo $n?>" style="<?php if($value=="" && !$field_save_error ){echo "display:none;";} ?>padding-bottom:0;margin-bottom:0;">
       <label for="modeselectinput"><?php echo escape($lang["editmode"])?></label>
-      <select id="modeselectinput_<?php echo $n?>" name="modeselect_<?php echo $field["ref"]; ?>" class="stdwidth" onChange="<?php echo $onchangejs;hook ("edit_all_mode_js"); ?>">
+      <select id="modeselectinput_<?php echo $n?>" name="modeselect_<?php echo $field["ref"]; ?>" class="stdwidth" onChange="<?php echo $onchangejs;
+        if (($GLOBALS['pagename'] ?? '') === 'edit' && $GLOBALS['rse_version']) {
+            render_revert_mode_js();
+        }
+        hook("edit_all_mode_js"); ?>">
       <option value="RT"><?php echo escape($lang["replacealltext"])?></option>
       <?php
       if (in_array($field["type"], $TEXT_FIELD_TYPES ))
@@ -2150,6 +2160,9 @@ function display_field($n, $field, $newtab=false,$modal=false)
             ?> 
             <option value="RM"<?php if(getval("modeselect_" . $field["ref"],"")=="RM"){?> selected<?php } ?>><?php echo escape($lang["removetext"])?></option>
             <?php
+        }
+        if (($GLOBALS['pagename'] ?? '') === 'edit' && $GLOBALS['rse_version']) {
+            render_revert_mode($field);
         }
         hook ("edit_all_extra_modes","",[$field]);
         ?>
@@ -2185,7 +2198,10 @@ function display_field($n, $field, $newtab=false,$modal=false)
     <?php
     }?>
 
-      <?php hook ("edit_all_after_findreplace","",array($field,$n)); 
+        <?php if (($GLOBALS['pagename'] ?? '') === 'edit' && $GLOBALS['rse_version']) {
+            render_revert_date($field, $n);
+        }
+        hook("edit_all_after_findreplace", "", [$field, $n]);
       }
 
       if ($multiple && in_array($field['type'], $FIXED_LIST_FIELD_TYPES))
@@ -4792,6 +4808,9 @@ function display_field_data(array $field,$valueonly=false,$fixedwidth=452)
             debug('Include display_template');
             $value_for_url=$value;
            
+            if (($GLOBALS['pagename'] ?? '') === 'view' && $GLOBALS['track_field_history']) {
+                $value = append_field_history_link($field, $value);
+            }
             $value_mod_after_highlight=hook('value_mod_after_highlight', '', array($field,$value));
             if($value_mod_after_highlight)
                 {
@@ -4838,6 +4857,9 @@ function display_field_data(array $field,$valueonly=false,$fixedwidth=452)
                 {
                 debug('Draw this field normally...');
                 # Draw this field normally. - value has already been sanitized by htmlspecialchars
+                if (($GLOBALS['pagename'] ?? '') === 'view' && $GLOBALS['track_field_history']) {
+                    $value = append_field_history_link($field, $value);
+                }
                 $value_mod_after_highlight=hook('value_mod_after_highlight', '', array($field,$value));
                 if($value_mod_after_highlight)
                     {
@@ -5303,7 +5325,8 @@ function render_featured_collections(array $ctx, array $items)
         $tool_select = array(
             "icon" => 'icon-circle-check',
             "text" => $lang['action-select'],
-            'custom_onclick' => sprintf("return ChangeCollection(%s, '');", escape($fc['ref'])),
+            'custom_onclick' => "jQuery('#CollectionDiv .state-closed .show-thumbs-button').triggerHandler('click');"
+                . sprintf("return ChangeCollection(%d, '');", $fc['ref']),
         );
         $tool_upload_to_collection = [
             'href' => $GLOBALS['upload_then_edit']
@@ -5586,6 +5609,10 @@ function render_featured_collection(array $ctx, array $fc)
 
     if ($text_only) {
         $html_container_data_items['aria-label'] = $fc_display_name;
+        $tile_text = i18n_get_translated((string) $fc['description']);
+        if (preg_match('/^\s*$/u', $tile_text)) {
+            $tile_text = $fc_display_name;
+        }
     }
     $html_contents_h2 = $fc_display_name;
     $counter_html = "";
@@ -5659,7 +5686,7 @@ function render_featured_collection(array $ctx, array $fc)
             <?php echo $html_container_data; ?> >
             <?php if ($text_only) { ?>
                 <div class="tile-desc tile-freetext">
-                    <p><?php echo escape(i18n_get_translated((string) $fc['description'])); ?></p>
+                    <p><?php echo escape($tile_text); ?></p>
                     <?php render_top_right_menu_btn($tools); ?>
                 </div>
             <?php } else { ?>
@@ -7563,13 +7590,21 @@ function add_download_column($ref, $size_info, $downloadthissize, $view_in_brows
             $size_info_array = $size_info;
             if(!hook("downloadbuttonreplace"))
                 {
+                $download_params = ['ref' => $ref, 'k' => $k, 'size' => $size_info['id'], 'ext' => $size_info['extension']];
+                $link_args = [http_build_query($download_params)];
+                if ($terms_download || $save_as || !$download_usage) {
+                    $link_args[] = $view_in_browser;
+                }
+                $conditional = ($GLOBALS['pagename'] ?? '') === 'view' && $GLOBALS['conditional_terms'];
                 if($terms_download || $save_as)
                     {
                     ?>
                     <a id="downloadlink"
                         <?php
-                        if (!hook("downloadlink","",array("ref=" . $ref . "&k=" . $k . "&size=" . $size_info["id"] . "&ext=" . $size_info["extension"], $view_in_browser)))
-                            {
+                        if (
+                            !($conditional && render_conditional_download_link($download_params, $view_in_browser))
+                            && !hook('downloadlink', '', $link_args)
+                        ) {
                             if ($view_in_browser)
                                 {
                                 echo "href=\"" . generateURL($baseurl . "/pages/terms.php",$urlparams,array("url"=> generateURL($baseurl . "/pages/download.php",$urlparams,array("size"=>$size_info["id"],"ext"=> $size_info["extension"],"direct"=>1,"noattach"=>true)))) . "\"";
@@ -7599,8 +7634,10 @@ function add_download_column($ref, $size_info, $downloadthissize, $view_in_brows
                     ?>
                     <a id="downloadlink"
                         <?php
-                        if (!hook("downloadlink","",array("ref=" . $ref . "&k=" . $k . "&size=" . $size_info["id"]. "&ext=" . $size_info["extension"])))
-                            {
+                        if (
+                            !($conditional && render_conditional_download_link($download_params, $view_in_browser))
+                            && !hook('downloadlink', '', $link_args)
+                        ) {
                             if ($view_in_browser)
                                 {
                                 echo "href=\"" . generateURL($baseurl . "/pages/download_usage.php",$urlparams,array("url"=> generateURL($baseurl . "/pages/download.php",$urlparams,array("size"=>$size_info["id"],"ext"=> $size_info["extension"],"direct"=>1,"noattach"=>true)))) . "\"";
@@ -7629,8 +7666,10 @@ function add_download_column($ref, $size_info, $downloadthissize, $view_in_brows
                     ?>
                     <a id="downloadlink"
                         <?php
-                        if (!hook("downloadlink","",array("ref=" . $ref . "&k=" . $k . "&size=" . $size_info["id"]. "&ext=" . $size_info["extension"], $view_in_browser)))
-                            {
+                        if (
+                            !($conditional && render_conditional_download_link($download_params, $view_in_browser))
+                            && !hook('downloadlink', '', $link_args)
+                        ) {
                             if ($view_in_browser)
                                 {
                                 echo 'href="' . $baseurl . "/pages/download.php?direct=1&noattach=true&ref=" . urlencode($ref) . "&ext=" . escape($size_info['extension']) . "&k=" . urlencode($k) . '" target="_blank"';
@@ -7777,6 +7816,9 @@ function render_resource_view_image(array $resource, array $context)
     </a>
 
     <?php
+    if (($GLOBALS['pagename'] ?? '') === 'view' && $GLOBALS['lightbox_preview']) {
+        render_lightbox_image();
+    }
     hook('aftersearchimg', '', array($resource["ref"]));
     hook('previewextras'); ?>
         
@@ -8154,7 +8196,10 @@ function render_resource_tools_size_download_options(array $resource, array $ctx
 
             // Fake $size key entry used in JS land to update the View button before showing it to the user
             $size['html']['view_btn'] = [
-                'viewsizeurl' => (string) hook('getpreviewurlforsize'),
+                'viewsizeurl' => (string) (hook('getpreviewurlforsize') ?: (
+                    ($GLOBALS['pagename'] ?? '') === 'view' && $GLOBALS['lightbox_preview']
+                        ? get_lightbox_size_url() : ''
+                )),
                 'href' => generateURL(
                         "{$GLOBALS['baseurl']}/pages/preview.php",
                         $urlparams,
@@ -8666,6 +8711,7 @@ function render_featured_collection_hierarchy_layout(int $current, bool $open): 
                 </button>
             </div>
             <p class="fc-hierarchy-status" role="status"></p>
+            <span class="fc-hierarchy-current" role="status" aria-atomic="true"></span>
             <ul class="fc-hierarchy-tree"></ul>
         </nav>
         <script>
@@ -8673,6 +8719,7 @@ function render_featured_collection_hierarchy_layout(int $current, bool $open): 
                 initFeaturedCollectionHierarchy({
                     url: <?php echo encode_js_value($baseurl_short . 'pages/ajax/featured_collection_hierarchy.php'); ?>,
                     current: <?php echo $current; ?>,
+                    currentLabel: <?php echo encode_js_value($lang['currentcollection']); ?>,
                     root: <?php echo $root; ?>,
                     account: <?php echo encode_js_value($account); ?>,
                     cacheKey: <?php echo encode_js_value($cache_key); ?>,
@@ -8692,4 +8739,43 @@ function render_featured_collection_hierarchy_layout(int $current, bool $open): 
         </script>
         <div class="fc-hierarchy-content">
     <?php
+}
+
+/** Display the CSV import link for users with upload permission. */
+function render_csv_upload_link()
+{
+    global $baseurl,$lang;
+
+    if (checkperm("c")) {
+        render_admin_page_link(
+            $baseurl . '/pages/csv_upload/csv_upload.php',
+            'icon-upload',
+            $lang['csv_upload_nav_link'],
+            $lang['csv_upload_intro']
+        );
+    }
+}
+
+/**
+ * Append the history link to a displayed field where the viewer has access.
+ *
+ * @param array $field Displayed field definition.
+ * @param string $value Rendered field value.
+ * @return string Field markup with the optional history link.
+ */
+function append_field_history_link(array $field, string $value): string
+{
+    global $ref, $baseurl, $search, $lang;
+
+    if (!can_view_field_history((int) $field['ref'])) {
+        return $value;
+    }
+    $url = generateURL($baseurl . '/pages/track_field_history/field_history_log.php', [
+        'ref' => $ref,
+        'field' => $field['ref'],
+        'field_title' => $field['title'],
+        'search' => $search,
+    ]);
+    return $value . '<a href="' . escape($url) . '" style="margin-left: var(--space-20);">&gt;&nbsp;'
+        . escape($lang['systemconfig_switch_track_field_history']) . '</a>';
 }

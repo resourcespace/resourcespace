@@ -41,6 +41,9 @@ if (($pagename != "login") && ($pagename != "user_password") && ($pagename != "u
     <?php
 }
 
+if ($pagename === 'view' && $GLOBALS['video_timestamp_links']) {
+    render_video_timestamp_links();
+}
 hook("footerbottom");
 draw_performance_footer();
 
@@ -51,6 +54,9 @@ if ($show_resource_title_in_titlebar) {
     $search_title_pages = array("contactsheet_settings","search","collection_edit","edit","collection_download","collection_share","collection_request");
     $resource_title_pages = array("view","delete","log","alternative_file","alternative_files","resource_email","edit","preview");
     $additional_title_pages = array(hook("additional_title_pages_array"));
+    if ($GLOBALS['transform']) {
+        array_push($additional_title_pages, 'crop', 'collection_transform');
+    }
     $title = "";
     // clear resource or search title for pages that don't apply:
     if (!in_array($pagename, array_merge($general_title_pages, $search_title_pages, $resource_title_pages)) && (empty($additional_title_pages) || !in_array($pagename, $additional_title_pages))) {
@@ -184,6 +190,9 @@ if ($show_resource_title_in_titlebar) {
         echo "<script language='javascript'>\n";
         echo "document.title = \"$applicationname $pagetitle\";\n";
         echo "</script>";
+    }
+    if ($GLOBALS['transform']) {
+        render_transform_title();
     }
     hook("additional_title_pages");
 }

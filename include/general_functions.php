@@ -3296,10 +3296,11 @@ function IsModal()
 *
 * @param  string  $session_id  The current user session ID
 * @param  string  $form_id     A unique form ID
+* @param  array   $context     Additional authenticated context for the form
 *
 * @return  string  Token
 */
-function generateCSRFToken($session_id, $form_id)
+function generateCSRFToken($session_id, $form_id, array $context = [])
 {
     // IMPORTANT: keep nonce at the beginning of the data array
     $data = json_encode(array(
@@ -3307,7 +3308,7 @@ function generateCSRFToken($session_id, $form_id)
         "session"   => $session_id,
         "timestamp" => time(),
         "form_id"   => $form_id
-    ));
+    ) + $context);
 
     return rsEncrypt($data, $session_id);
 }
@@ -4418,11 +4419,6 @@ function pluginname(): string
     if ($index !== false && isset($urlparts[$index + 1])) {
         return $urlparts[$index + 1];
     }
-    $index = array_search('pages', $urlparts, true);
-    if ($index !== false && isset($urlparts[$index + 1], CORE_FEATURES[$urlparts[$index + 1]])) {
-        return $urlparts[$index + 1];
-    }
-
     return "";
 }
 
@@ -5349,6 +5345,9 @@ function get_system_status(bool $basic = false)
 
     // Check if plugins have any warnings
     $extra_checks = hook('extra_checks');
+    if ($GLOBALS['conditional_terms']) {
+        $extra_checks = array_merge(is_array($extra_checks) ? $extra_checks : [], check_conditional_terms() ?? []);
+    }
     if ($extra_checks !== false && is_array($extra_checks)) {
         foreach ($extra_checks as $check_name => $extra_check) {
             $return['results'][$check_name] = [
@@ -6176,7 +6175,10 @@ function is_original_preview(int $ref): bool
 function get_page_title(string $page, string $plugin = ""): string
 {
     global $lang, $applicationname;
-    if ($plugin != "" && isset($lang["page-title_{$plugin}_{$page}"])) {
+    $directory = basename(dirname($_SERVER['PHP_SELF'] ?? ''));
+    if ($plugin === '' && isset($lang["page-title_{$directory}_{$page}"])) {
+        $page_title = ' - ' . $lang["page-title_{$directory}_{$page}"];
+    } elseif ($plugin != "" && isset($lang["page-title_{$plugin}_{$page}"])) {
         $page_title = " - " . $lang["page-title_{$plugin}_{$page}"];
     } elseif ($plugin == "" && isset($lang["page-title_$page"])) {
         $page_title =  " - " . $lang["page-title_$page"];

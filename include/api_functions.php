@@ -147,6 +147,9 @@ function check_api_key($username, $querystring, $sign, $authmode = "userkey"): b
     }
     if ($authmode == "sessionkey") {
         $userkey = get_session_api_key($user);
+        if ($userkey === '') {
+            return false;
+        }
     } else {
         $userkey = get_api_key($user);
     }
@@ -155,6 +158,9 @@ function check_api_key($username, $querystring, $sign, $authmode = "userkey"): b
     $expected = hash("sha256", $userkey . $querystring);
     if (hash_equals($expected, $sign)) {
         return true;
+    }
+    if ($authmode === 'sessionkey') {
+        return false;
     }
     # Also try matching against the username - allows remote API use without knowing the user ID, e.g. in the event of managing multiple systems each with a common username but different ID.
     if (hash_equals(hash("sha256", get_api_key($username) . $querystring), $sign)) {
@@ -288,7 +294,7 @@ function execute_api_call($query, $pretty = false)
 }
 
 /**
- * Return the session specific key for the given user.
+ * Return the session specific key for the given user, or an empty string without a session.
  *
  * @param  integer $user The user ID
  * @return string
@@ -298,7 +304,7 @@ function get_session_api_key($user)
     global $scramble_key;
     $private_key = get_api_key($user);
     $usersession = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user], '');
-    return hash_hmac("sha256", "{$usersession}{$private_key}", $scramble_key);
+    return trim((string) $usersession) === '' ? '' : hash_hmac("sha256", "{$usersession}{$private_key}", $scramble_key);
 }
 
 /**
@@ -323,6 +329,12 @@ function api_login($username, #[\SensitiveParameter] $password): string|false
 
     $result = perform_login($username, $password);
     if ((bool)$result['valid']) {
+        if ($GLOBALS['password_expiry'] > 0) {
+            $account = validate_user(new PreparedStatementQuery('u.ref = ?', ['i', $result['ref']]))[0] ?? null;
+            if (!$account || !setup_user($account) || user_password_expired($account)) {
+                return false;
+            }
+        }
         $GLOBALS['plugins'] = register_group_access_plugins((int) $GLOBALS['usergroup'], $GLOBALS['plugins'] ?? []);
         if (hook('additionalauthenticationrequired', '', [(int) $result['ref']])) {
             return false;

@@ -105,7 +105,13 @@ render_admin_page_header($lang['manageresearchrequests'], [
                     <td>
                         <div class="ListTools">
                             <a href="<?php echo $baseurl_short?>pages/team/team_research_edit.php?ref=<?php echo $requests[$n]["ref"]; ?>" onClick="return CentralSpaceLoad(this,true);"><?php echo '<i class="icon-notebook-pen"></i>&nbsp' . escape($lang["editresearch"])?></a>&nbsp;&nbsp;
-                            <a href="<?php echo $baseurl_short?>pages/collections.php?research=<?php echo $requests[$n]["ref"]; ?>" onClick="return CollectionDivLoad(this);"><?php echo '<i class="icon-shopping-bag"></i>&nbsp' . escape($lang["editcollection"])?></a>
+                            <a href="<?php echo escape($baseurl_short . 'pages/collections.php'); ?>"
+                               onclick="return CollectionDivLoad(this, false, false, {
+                                   research: <?php echo (int) $requests[$n]['ref']; ?>,
+                                   <?php echo escape(generateAjaxToken('research_collection')); ?>
+                               });">
+                                <i class="icon-shopping-bag"></i>&nbsp;<?php echo escape($lang["editcollection"]); ?>
+                            </a>
                         </div>
                     </td>
                 </tr>

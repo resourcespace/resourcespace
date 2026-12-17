@@ -10,6 +10,7 @@ beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'usereditfilter', 'usersearchfilter', 'userderestrictfilter', 'userpermissions', 'resource_access_cache',
         'get_resource_data_cache', 'userdata', 'search_page_filter_lookup', 'search_all_workflow_states',
+        'open_access_for_contributor', 'custom_access_overrides_search_filter', 'hook_cache',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
@@ -117,7 +118,6 @@ it('matches all, any or none of the configured search filter rules', function ()
         $resources[] = $resource;
     }
 
-
     $group_name = 'Search filter group ' . $id;
     $group = $fixtures->group($group_name, 's,g,f*');
     $server = new LocalTestServer();
@@ -202,6 +202,87 @@ it('matches all, any or none of the configured search filter rules', function ()
         expect($visible)->toEqualCanonicalizing($expected);
     }
 });
+
+it('requires both the required and forbidden node conditions of a mixed filter rule', function (
+    int $condition,
+    bool $second_rule,
+    array $expected_masks,
+    bool $editable,
+) use (&$fixtures): void {
+    $id = generateRandomTestID(16);
+    $field = $fixtures->field('Mixed filter options ' . $id, 0, FIELD_TYPE_CHECK_BOX_LIST);
+    $nodes = [];
+    foreach (['Required', 'Forbidden', 'Second rule'] as $label) {
+        $node = set_node(null, $field, $label . ' ' . $id, null, 10);
+        expect($node)->toBeInt();
+        $nodes[] = $node;
+    }
+    $filter = save_filter(0, 'Mixed filter ' . $id, (string) $condition);
+    expect($filter)->toBeInt();
+    $group = $fixtures->group('Mixed filter group ' . $id, 's,g,f*,e0');
+    $column = $editable ? 'edit_filter_id' : 'search_filter_id';
+    $fixtures->onCleanup(static function () use ($filter, $group, $column): void {
+        save_usergroup($group, [$column => 0]);
+        delete_filter($filter);
+    });
+    expect(save_filter_rule(0, $filter, [
+        [RS_FILTER_NODE_IN, [$nodes[0]]],
+        [RS_FILTER_NODE_NOT_IN, [$nodes[1]]],
+    ]))->toBeInt();
+    if ($second_rule) {
+        expect(save_filter_rule(0, $filter, [[RS_FILTER_NODE_IN, [$nodes[2]]]]))->toBeInt();
+    }
+    expect(save_usergroup($group, [$column => $filter]))->toBeTrue();
+    $user = $fixtures->user('mixed_filter_' . $id, $group);
+    $GLOBALS['open_access_for_contributor'] = false;
+    $GLOBALS['custom_access_overrides_search_filter'] = false;
+
+    // Every combination of required, forbidden and second-rule nodes, including no metadata at all.
+    $resources = [];
+    $term = 'mixedfilter' . $id;
+    $errors = [];
+    foreach (range(0, 7) as $mask) {
+        $selected = [];
+        foreach ($nodes as $index => $node) {
+            if (($mask & (1 << $index)) !== 0) {
+                $selected[] = $node;
+            }
+        }
+        $resource = $fixtures->resource(1, 0);
+        expect(update_field($resource, $GLOBALS['view_title_field'], $term, $errors))->toBeTrue();
+        if ($selected !== []) {
+            add_resource_nodes($resource, $selected);
+        }
+        $resources[$mask] = $resource;
+        expect(filter_check($filter, $selected))->toBe(in_array($mask, $expected_masks, true));
+    }
+
+    $userdata = get_user($user);
+    expect($userdata)->toBeArray();
+    setup_user($userdata);
+    $result = do_search(
+        $term,
+        order_by: 'resourceid',
+        sort: 'asc',
+        fetchrows: [0, 10],
+        stats_logging: false,
+        editable_only: $editable
+    );
+    $expected = array_map(static fn (int $mask): int => $resources[$mask], $expected_masks);
+    expect($result)->toBeArray()
+        ->and(array_column($result['data'], 'ref'))->toBe($expected)
+        ->and((int) $result['total'])->toBe(count($expected));
+})->with([
+    'ALL, one mixed rule' => [RS_FILTER_ALL, false, [1, 5]],
+    'ANY, one mixed rule' => [RS_FILTER_ANY, false, [1, 5]],
+    'NONE, one mixed rule' => [RS_FILTER_NONE, false, [0, 2, 3, 4, 6, 7]],
+    'ALL, mixed rule and second rule' => [RS_FILTER_ALL, true, [5]],
+    'ANY, mixed rule and second rule' => [RS_FILTER_ANY, true, [1, 4, 5, 6, 7]],
+    'NONE, mixed rule and second rule' => [RS_FILTER_NONE, true, [0, 2, 3]],
+])->with([
+    'search filter' => [false],
+    'edit filter' => [true],
+]);
 
 it('migrates legacy edit filters and enforces the criteria and resource type permissions', function () use (&$fixtures): void {
     $suffix = generateRandomTestID(10);
@@ -326,6 +407,9 @@ it('matches individual access checks when filtering a page of results', function
     expect($GLOBALS['search_page_filter_lookup'])->toBeInstanceOf(Closure::class);
     expect(array_map('get_resource_access', $refs))->toBe($expected)
         ->and($GLOBALS['search_all_workflow_states'])->toBe($before);
+    $page = $GLOBALS['pagename'] ?? '';
+    $GLOBALS['hook_cache']["search_conditions|{$page}"] = [static fn () => null];
+    expect(search_page_filter_lookup($rows))->toBeNull();
     $GLOBALS['usersearchfilter'] = '';
     expect(($GLOBALS['search_page_filter_lookup'])($allowed, 1))->toBeNull();
 });

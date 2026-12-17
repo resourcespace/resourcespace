@@ -6,6 +6,86 @@
  */
 
 /**
+ * Decode a saved analytics tile, including the legacy direct graph URL.
+ *
+ * @param string $url Tile URL from a dashboard record or tile preview.
+ * @return array|null Scalar graph parameters or null for non-analytics or invalid tiles.
+ */
+function dash_graph_parameters(string $url): ?array
+{
+    $parts = parse_url($url);
+    if (!isset($parts['query'], $parts['path'])) {
+        return null;
+    }
+    if (in_array($parts['path'], ['pages/ajax/dash_tile.php', 'pages/ajax/dash_tile_preview.php'], true)) {
+        parse_str($parts['query'], $tile);
+        if (
+            ($tile['tltype'] ?? null) !== 'conf'
+            || ($tile['tlstyle'] ?? null) !== 'analytics'
+            || !is_string($tile['data'] ?? null)
+        ) {
+            return null;
+        }
+        $parts = parse_url($tile['data']);
+    }
+    if (
+        ($parts['path'] ?? null) !== 'pages/team/ajax/graph.php'
+        || !isset($parts['query'])
+        || array_diff(array_keys($parts), ['path', 'query'])
+    ) {
+        return null;
+    }
+
+    parse_str($parts['query'], $params);
+    if (
+        !in_array($params['type'] ?? null, ['pie', 'piegroup', 'pieresourcetype', 'line', 'summary'], true)
+        || array_filter($params, 'is_array')
+    ) {
+        return null;
+    }
+    // Older analytics tiles used underscores for the end date only.
+    foreach (['y', 'm', 'd'] as $part) {
+        if (isset($params['to_' . $part])) {
+            $params['to-' . $part] ??= $params['to_' . $part];
+        }
+    }
+    return $params;
+}
+
+/**
+ * Limit users without analytics access to the graph published to their dashboard.
+ *
+ * @param int $tile Requested tile reference.
+ * @return array|null Saved filters, an empty array for ad hoc analytics, or null when denied.
+ */
+function authorised_graph_parameters(int $tile): ?array
+{
+    global $userref;
+
+    if (checkperm('t')) {
+        return [];
+    }
+    if ($tile <= 0) {
+        return null;
+    }
+    $record = get_user_available_tiles($userref, $tile)[0] ?? null;
+    if (empty($record['all_users'])) {
+        return null;
+    }
+    $params = dash_graph_parameters($record['url']);
+    return $params === null ? null : ['from_dash' => '1', 'report' => ''] + $params;
+}
+
+/**
+ * @param string $url Final tile URL including any edited style or parameters.
+ * @return bool Whether the current user may configure this tile.
+ */
+function can_configure_dash_url(string $url): bool
+{
+    return checkperm('t') || dash_graph_parameters($url) === null;
+}
+
+/**
  * returns a ref for an existing dash tile in dash_tile table, returns 0 if no existing dash tile
  *
  * @param   string      $url

@@ -131,16 +131,43 @@ function colour_cmyk_input_validator($value): bool
 }
 
 /**
+ * Resolve a resource item for the current editor or reader.
+ *
+ * @param mixed $ref Resource ID from submitted or saved content.
+ * @return array|false Visible resource data with effective access, or false on denial.
+ */
+function visible_guideline_resource(mixed $ref): array|false
+{
+    if (!is_positive_int_loose($ref) || !($resource = get_resource_data((int) $ref))) {
+        return false;
+    }
+    $resource['access'] = get_resource_access($resource);
+    return $resource['access'] < RESOURCE_ACCESS_CONFIDENTIAL ? $resource : false;
+}
+
+/**
+ * Verify the content type and permission to reference its resource.
+ *
+ * @param array $item Processed page content fields and type.
+ * @return bool Whether the current editor may save this item.
+ */
+function can_save_page_content(array $item): bool
+{
+    if (!acl_can_edit_brand_guidelines() || !in_array($item['type'], BRAND_GUIDELINES_CONTENT_TYPES)) {
+        return false;
+    }
+    return (int) $item['type'] !== BRAND_GUIDELINES_CONTENT_TYPES['resource']
+        || visible_guideline_resource(convert_to_db_content($item['fields'])['resource_id'] ?? null) !== false;
+}
+
+/**
  * Create a new page content item (use case).
  * @param int $page Page ID
  * @param array{type: BRAND_GUIDELINES_CONTENT_TYPES, fields: array, position_after: int} $item An item data structure
  */
 function create_page_content(int $page, array $item): bool
 {
-    if (!acl_can_edit_brand_guidelines()) {
-        return false;
-    }
-    $created = in_array($item['type'], BRAND_GUIDELINES_CONTENT_TYPES) && create_content_item($page, $item);
+    $created = can_save_page_content($item) && create_content_item($page, $item);
     if ($created && $item['position_after'] > 0) {
         // adjust order_by following new addition otherwise moving content might end up in the wrong place
         reorder_items('brand_guidelines_content', get_page_contents($page), null);
@@ -155,10 +182,7 @@ function create_page_content(int $page, array $item): bool
  */
 function save_page_content(int $ref, array $item)
 {
-    if (!acl_can_edit_brand_guidelines()) {
-        return false;
-    }
-    return in_array($item['type'], BRAND_GUIDELINES_CONTENT_TYPES) && save_content_item($ref, $item);
+    return can_save_page_content($item) && save_content_item($ref, $item);
 }
 
 /**

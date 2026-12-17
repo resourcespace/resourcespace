@@ -90,6 +90,14 @@ $delete_confirmed = $delete_report && getval('delete_confirmed', '') === 'yes' &
 $unsubscribe_confirmed = !$delete_report && $unsubscribe > 0 && getval('unsubscription_confirmed', '') === 'yes'
     && enforcePostRequest(getval('ajax', false));
 
+if (
+    ($delete_confirmed && !delete_periodic_report($delete))
+    || ($unsubscribe_confirmed && !unsubscribe_user_from_periodic_report($userref, $unsubscribe))
+) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
+
 $links_trail = [];
 if ($run_report_on_search_results) {
     $links_trail[] = [
@@ -116,7 +124,6 @@ render_admin_page_header($lang['viewreports'], $links_trail, description: $show_
 
 if ($delete_report) {
     if ($delete_confirmed) {
-        delete_periodic_report($delete);
         ?>
         <div class="BasicsBox">
             <h2><?php echo escape($lang['deleted']); ?></h2>
@@ -144,8 +151,6 @@ if ($delete_report) {
 
 } elseif ($unsubscribe > 0) {
     if ($unsubscribe_confirmed) {
-        $unsubscribe_user = getval("unsubscribe_user", $userref, true);
-        unsubscribe_user_from_periodic_report($unsubscribe_user, $unsubscribe);
         ?>
         <div class="BasicsBox">
             <h2><?php echo escape($lang["unsubscribed"]); ?></h2>

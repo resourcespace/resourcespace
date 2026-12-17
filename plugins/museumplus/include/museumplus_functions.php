@@ -808,3 +808,37 @@ function mplus_validate_resource_association_filters(array $f)
 
     return $valid_filters;
     }
+
+
+/**
+ * Resolve the association for an authorised MuseumPlus details request.
+ *
+ * @param int $ref Resource reference.
+ * @return array Association data or an empty array if unavailable or denied.
+ */
+function mplus_visible_association(int $ref): array
+{
+    global $plugins, $museumplus_module_name_field;
+
+    if ($ref <= 0 || !in_array('museumplus', $plugins, true) || !checkperm('t') || !get_resource_data($ref)) {
+        return [];
+    }
+    $access = get_resource_access($ref);
+    if (
+        $access >= RESOURCE_ACCESS_CONFIDENTIAL
+        || ($museumplus_module_name_field > 0
+                && !resource_metadata_field_visible($museumplus_module_name_field, $access))
+    ) {
+        return [];
+    }
+    $module = mplus_get_associated_module_conf([$ref], false)[$ref] ?? null;
+    if (!$module || !resource_metadata_field_visible((int) $module['rs_uid_field'], $access)) {
+        return [];
+    }
+    foreach ($module['field_mappings'] as $mapping) {
+        if (!resource_metadata_field_visible((int) $mapping['rs_field'], $access)) {
+            return [];
+        }
+    }
+    return mplus_get_associated_module_conf([$ref], true);
+}

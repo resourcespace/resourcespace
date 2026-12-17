@@ -27,7 +27,7 @@ if (
 // Collection comment icon
 if (
     ($k == "" || $internal_share_access)
-    && $collection_commenting
+    && $can_comment_on_collection
     && (substr($search, 0, 11) == "!collection")
 ) {
     ?>
@@ -42,7 +42,8 @@ if (
 
 // Preview icon
 if (
-    !hook("replacefullscreenpreviewicon")
+    !($GLOBALS['lightbox_preview'] && render_lightbox_icon())
+    && !hook("replacefullscreenpreviewicon")
     && (int) $result[$n]["has_image"] !== RESOURCE_PREVIEWS_NONE
 ) {
     ?>

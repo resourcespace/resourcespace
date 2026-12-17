@@ -256,6 +256,9 @@ if (checkperm("t")) {
                         </a>
                     </li>
                     <?php
+                    if ($GLOBALS['rse_workflow']) {
+                        render_workflow_menu_link();
+                    }
                     hook("megamenu_system_link");
                     ?>
                 </ul>

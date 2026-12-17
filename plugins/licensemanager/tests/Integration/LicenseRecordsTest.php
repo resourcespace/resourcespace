@@ -9,7 +9,11 @@ require_once dirname(__DIR__, 2) . '/include/file_functions.php';
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures(['lang', 'license_attach_upload', 'multiple', 'upload_review_mode', 'hook_return_value', 'resource', 'locked_fields']);
+    $fixtures = new IntegrationFixtures([
+        'lang', 'license_attach_upload', 'multiple', 'upload_review_mode', 'hook_return_value', 'resource',
+        'locked_fields', 'plugins', 'hook_cache', 'userpermissions', 'archive_standard',
+        'hidden_fields_cache', 'restype_cache',
+    ]);
     if (!is_plugin_activated('licensemanager')) {
         expect(activate_plugin('licensemanager'))->toBeTrue();
         $fixtures->onCleanup(static fn () => deactivate_plugin('licensemanager'));
@@ -428,4 +432,42 @@ it('keeps a crafted batch collection parameter inside its form value', function 
 
     $denied = $server->request($path, headers: $server->signInFixtureUser($reader));
     expect($denied['body'])->not->toContain('name="collection"');
+});
+
+it('applies licence search restrictions to references and totals', function () use (&$fixtures): void {
+    require_once dirname(__DIR__, 2) . '/hooks/all.php';
+    register_plugin_language('licensemanager');
+    $first = $fixtures->resource(1, 0);
+    $excluded = $fixtures->resource(1, 0);
+    $hidden = $fixtures->resource(2, 0);
+    $archived = $fixtures->resource(1, 2);
+    $fixtures->onCleanup(static function () use ($first): void {
+        foreach (licensemanager_get_licenses($first) ?: [] as $licence) {
+            licensemanager_delete_license((int) $licence['ref']);
+        }
+    });
+    expect(licensemanager_record_imported_licenses($first, [['holder' => 'Example rights holder']]))->toBeTrue();
+    $ref = (int) licensemanager_get_licenses($first)[0]['ref'];
+    foreach ([$excluded, $hidden, $archived] as $resource) {
+        expect(licensemanager_link_license($ref, $resource))->toBeTrue();
+    }
+
+    $GLOBALS['plugins'] = ['licensemanager'];
+    $GLOBALS['userpermissions'] = ['s', 'g', 'f*', 'lm', 'T2'];
+    $GLOBALS['archive_standard'] = false;
+    $page = $GLOBALS['pagename'] ?? '';
+    $GLOBALS['hook_cache'] = ["search_conditions|{$page}" => [
+        static function (ArrayObject $conditions) use ($excluded): void {
+            $conditions[] = search_condition('ref', 'not_equals', $excluded);
+        },
+    ]];
+
+    $search = '!license' . $ref;
+    $states = implode(',', get_workflow_states());
+    $refs = do_search($search, archive: $states, stats_logging: false, return_refs_only: true);
+    $count = do_search($search, archive: $states, fetchrows: [0, 0], stats_logging: false);
+    expect(array_column($refs, 'ref'))->toBe([$first, $archived])
+        ->and((int) $count['total'])->toBe(2);
+    $GLOBALS['userpermissions'] = ['s', 'g', 'f*'];
+    expect(do_search($search, archive: $states, stats_logging: false))->toBe([]);
 });

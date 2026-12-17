@@ -1,0 +1,57 @@
+{
+  "source": {
+    "url": "https://svn.resourcespace.com/svn/rs/trunk",
+    "revision": 30491
+  },
+  "corpus": {
+    "file": "tests/Integration/SearchSqlSnapshotTest.php",
+    "cases": 350,
+    "count_cases": 15,
+    "sha256": "cf6083801dd22c0ca15b186f87b2a610321004c0a0527075911643909146efb5"
+  },
+  "capture": {
+    "application_sources_modified": false,
+    "runner": "Pest integration suite in an isolated SVN export; test harness copied from this branch",
+    "generation_command": "RS_TEST_CAPTURE_TRUNK_SEARCH=30491 RS_TEST_UPDATE_SNAPSHOTS=1 composer test:integration -- --filter=SearchSqlSnapshotTest",
+    "verification_command": "RS_TEST_CAPTURE_TRUNK_SEARCH=30491 composer test:integration -- --filter=SearchSqlSnapshotTest",
+    "verified_on_fresh_database_without_snapshot_updates": true,
+    "php_version": "8.5.13",
+    "harness_sha256": {
+      "tests/Integration/SearchSqlSnapshotTest.php": "cf6083801dd22c0ca15b186f87b2a610321004c0a0527075911643909146efb5",
+      "tests/Support/capture-search-snapshot-exit.php": "6e7ff78d8ba83752c211e30a50debbdcc3a24434c93860782f96f87a37fae182"
+    },
+    "pipeline_capture_guard_verified": true,
+    "test_configuration": "Dedicated rs_test_db and storage inside the isolated export; installation configuration was not modified."
+  },
+  "source_sha256": {
+    "include/do_search.php": "0efa3d5a1dea2159e56d6c9cea60cb58b91704f1ba0ead1cd5fa62d38a9afbf5",
+    "include/search_functions.php": "a20ee6bfb88d5b2eab45c231f8ce3335fcdca3174737cf9362d72c6707963f76",
+    "include/do_search_filtering.php": "9b3a6bff5d04583ed245ea2ce9539eda9d7acd84998e9d390cb76680b885f893",
+    "include/do_search_keywords.php": "501bef62e7a51afc17ccd80f052f5a07ea25ffb7d1ab72198b78ccd7af966574",
+    "include/do_search_nodes.php": "200e13650ace70c447f9a3a319db4439e3c4eb3f4706709220a75f126f191e3c",
+    "include/do_search_suggest.php": "e62974bbda3ff3c6e70c3297645f0776b8d90067078fc8a7fef1141d088ab47b",
+    "include/do_search_union_assembly.php": "13b93a81df0172e275497cf97d5905a89be70c00a55963baa44a909831e2b768",
+    "include/boot.php": "29be548b5e029d7956e8e4d36a2686358c65104a2c8a940ef022d6dad73a6ff3",
+    "include/database_functions.php": "54fd9472d5298c38d3d7bc8f10a408a9b8b1760b35ac936f9de5c29c7dcd3b48"
+  },
+  "snapshot_sha256": "258ab18f28e76ccf443fadd76480762a409709d55a67e6b8a1fa6736234e361b",
+  "deliberate_differences": [
+    "order by field not joined",
+    "standard unknown keyword alone",
+    "standard empty unknown field name",
+    "standard empty no field",
+    "standard empty field not found",
+    "wildcard always short type",
+    "empty field by name",
+    "empty field name underscore",
+    "special unused disk usage",
+    "special relatedpushed disk usage",
+    "filter height min",
+    "special duplicates of resource disk usage",
+    "filter editable forced blocked type",
+    "filter editable forced empty allowlist",
+    "filter editable contributor empty allowlist",
+    "compound saved filter",
+    "compound saved filter with keyword"
+  ]
+}

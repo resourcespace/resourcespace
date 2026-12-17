@@ -83,16 +83,17 @@ function initialise(element) {
             autostartDelay: config.autopan ? 2000 : null,
             autostartOnIdle: config.autopan,
         }]];
-        const navbar = ['autorotate', 'zoom', 'move'];
+        const navbar = ['autorotate', 'zoom'];
         // Yaw-only resources cannot follow device pitch; omit conflicting sensor controls.
         if (!config.yawOnly) {
             plugins.push(GyroscopePlugin);
-            navbar.push('gyroscope');
+            navbar.push('move', 'gyroscope');
             if (!config.vrModeOff) {
                 plugins.push(StereoPlugin);
                 navbar.push('stereo');
             }
         } else {
+            navbar.push('moveLeft', 'moveRight');
             plugins.push([VisibleRangePlugin, { verticalRange: [0, 0] }]);
         }
         if (config.video) {

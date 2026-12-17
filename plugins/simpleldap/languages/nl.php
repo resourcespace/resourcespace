@@ -49,7 +49,6 @@ $lang["simpleldap_extension_required"]='De PHP LDAP-module moet zijn ingeschakel
 $lang["simpleldap_usercomment"]='Gemaakt door SimpleLDAP plugin.';
 $lang["simpleldap_usermatchcomment"]='Bijgewerkt naar LDAP-gebruiker door SimpleLDAP.';
 $lang["origin_simpleldap"]='Eenvoudige LDAP-plugin';
-$lang["simpleldap_LDAPTLS_REQCERT_never_label"]='Controleer de FQDN van de server niet tegen het CN van het certificaat';
 $lang["plugin-simpleldap-title"]='Eenvoudige LDAP';
 $lang["plugin-simpleldap-desc"]='Eenvoudigere implementatie van ldap-authenticatie, gericht op Active Directory maar ondersteunt ook Oracle-directory';
 $lang["page-title_simpleldap_ajax_test_auth"] = 'Test LDAP-authenticatie';

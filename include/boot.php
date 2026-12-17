@@ -12,6 +12,16 @@ include_once __DIR__ . '/version.php';
 include_once __DIR__ . '/general_functions.php';
 include_once __DIR__ . '/database_functions.php';
 include_once __DIR__ . '/search_functions.php';
+include_once __DIR__ . '/search_context.php';
+include_once __DIR__ . '/search_parse.php';
+include_once __DIR__ . '/search_conditions.php';
+include_once __DIR__ . '/search_plan.php';
+include_once __DIR__ . '/search_query.php';
+include_once __DIR__ . '/search_order.php';
+include_once __DIR__ . '/search_filter.php';
+include_once __DIR__ . '/search_special.php';
+include_once __DIR__ . '/search_keywords.php';
+include_once __DIR__ . '/search_provider.php';
 include_once __DIR__ . '/do_search.php';
 include_once __DIR__ . '/resource_functions.php';
 include_once __DIR__ . '/collections_functions.php';
@@ -33,6 +43,16 @@ include_once __DIR__ . '/tab_functions.php';
 include_once __DIR__ . '/mime_types.php';
 include_once __DIR__ . '/CommandPlaceholderArg.php';
 include_once __DIR__ . '/annotation_functions.php';
+include_once __DIR__ . '/conditional_terms_functions.php';
+include_once __DIR__ . '/cookie_functions.php';
+include_once __DIR__ . '/embed_functions.php';
+include_once __DIR__ . '/lightbox_preview_functions.php';
+include_once __DIR__ . '/propose_changes_functions.php';
+include_once __DIR__ . '/search_notifications_functions.php';
+include_once __DIR__ . '/transform_functions.php';
+include_once __DIR__ . '/version_control_functions.php';
+include_once __DIR__ . '/video_functions.php';
+include_once __DIR__ . '/workflow_functions.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
 # Switch on output buffering.
@@ -274,8 +294,7 @@ $legacy_plugins = $plugins; # Make a copy of plugins activated via config.php
 # Check that manually (via config.php) activated plugins are included in the plugins table.
 foreach ($plugins as $plugin_name) {
     if (
-        !isset(CORE_FEATURES[$plugin_name])
-        && get_plugin_path($plugin_name) !== false
+        get_plugin_path($plugin_name) !== false
         && ps_value("SELECT inst_version AS value FROM plugins WHERE name=?", array("s",$plugin_name), '', "plugins") == ''
     ) {
             # Installed plugin isn't marked as installed in the DB.  Update it now.
@@ -302,20 +321,19 @@ foreach ($plugins as $plugin_name) {
             clear_query_cache("plugins");
     }
 }
-# Need verbatim queries for this query
-$active_plugins = get_active_extensions();
+$watched_searches_url = $baseurl . '/pages/user/watched_searches.php';
+$active_plugins = get_active_plugins();
 
 $plugins = [];
 foreach ($active_plugins as $plugin) {
-    if (extension_enabled_for_group($plugin, null)) {
+    if (plugin_available_to_group($plugin, null)) {
         $plugins[] = $plugin['name'];
     }
 }
 
 for ($n = count($active_plugins) - 1; $n >= 0; $n--) {
     $plugin = $active_plugins[$n];
-    # Check group access && YAML, only enable for global access at this point
-    if (extension_enabled_for_group($plugin, null)) {
+    if (in_array($plugin['name'], $plugins, true)) {
         include_plugin_config($plugin['name'], $plugin['config'], $plugin['config_json']);
     }
 }
@@ -391,7 +409,10 @@ if (($pagename != "download") && ($pagename != "graph") && !$suppress_headers) {
 # ----------------------------------------------------------------------------------------------------------------------
 # Basic CORS and CSRF protection
 #
-if (($iiif_enabled || hook('directdownloadaccess')) && $pagename == "download") {
+if (
+    $pagename === 'download'
+    && ($iiif_enabled || ($embedvideo && is_subtitle_download()) || hook('directdownloadaccess'))
+) {
     // Required as direct links to media files may be served through download.php
     // and may fail without the Access-Control-Allow-Origin header being set
     $CORS_whitelist[] = $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? "");
@@ -444,7 +465,9 @@ if ($CSRF_enabled && PHP_SAPI != 'cli' && !$suppress_headers && !in_array($pagen
 
     // Verifying the Two Origins Match
     if (
-        !hook('modified_cors_process')
+        !($GLOBALS['embeddocument'] && is_document_viewer_request())
+        && !($pagename === 'download' && $GLOBALS['embedvideo'] && is_media_subtitle_request())
+        && !hook('modified_cors_process')
         && $CSRF_source_origin !== $CSRF_target_origin && !$cors_is_origin_allowed
     ) {
         debug("CSRF: Cross-origin request detected and not white listed!");
@@ -504,7 +527,12 @@ foreach ($systemvars as $systemvar) {
     $sysvars[$systemvar["name"]] = $systemvar["value"];
 }
 
-# Initialise hook for plugins
+if ($rse_workflow) {
+    initialise_workflow();
+}
+if ($conditional_terms || in_array(true, get_group_config_switches()['conditional_terms'] ?? [], true)) {
+    register_conditional_terms_fields();
+}
 hook("initialise");
 
 # Load the language specific stemming algorithm, if one exists

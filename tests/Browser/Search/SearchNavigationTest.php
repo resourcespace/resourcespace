@@ -622,30 +622,88 @@ test('quick search keeps the caret in the middle of the query', function (bool $
         ->and($page->script('document.activeElement.selectionEnd'))->toBe(3);
 })->with(['keyboard' => true, 'mouse' => false]);
 
-test('following a spelling correction updates the quick search and its results together', function () use (
+$contrast_js = <<<'JS'
+    const context = document.createElement('canvas').getContext('2d');
+    const luminance = colour => {
+        context.fillStyle = colour;
+        context.fillRect(0, 0, 1, 1);
+        const [r, g, b] = Array.from(context.getImageData(0, 0, 1, 1).data).map(value => {
+            const c = value / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (label, surface) => {
+        const a = luminance(getComputedStyle(label).color);
+        const b = luminance(getComputedStyle(surface).backgroundColor);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    JS;
+
+test('following a spelling correction updates the quick search and its results together', function (
+    string $theme,
+    bool $dark,
+) use (
     &$fixtures,
+    $contrast_js,
 ): void {
     /** @var ResourceSpaceBrowserTestCase $this */
+    setTestConfiguration('$user_pref_appearance = "device"; $colour_theme = ' . var_export($theme, true) . ';');
     $ref = $fixtures->resource(1, 0);
     $errors = [];
     expect(update_field($ref, $GLOBALS['view_title_field'], 'Apple banana', $errors))->toBeTrue();
-    $page = $this->loginAsAdmin();
+    $login = visit($this->browserUrl('/login.php'));
+    $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login->inLightMode());
+    $page->assertPresent("html.mode-{$theme}");
     $browser = new BrowserPage($page);
     $page->fill('#ssearchbox', 'appel banana');
     $page->page()->locator('#ssearchbox')->press('Enter');
     $browser->waitForAjax();
     $link = '#CentralSpace .NoFind a[href*="search.php"]';
     $page->assertSeeIn($link, 'apple banana');
+    $contrast = <<<JS
+        (() => {
+            {$contrast_js}
+            const link = document.querySelector('.NoFind a[data-search]');
+            return contrast(link, link.closest('.NoFind'));
+        })()
+        JS;
+    foreach ([1440, 390] as $width) {
+        $page->resize($width, 800);
+        $page->hover('.NoFind p:first-child')->assertVisible($link);
+        expect($page->script($contrast))->toBeGreaterThanOrEqual(4.5);
+        $page->page()->locator($link)->press('Tab');
+        $page->page()->locator(':focus')->press('Shift+Tab');
+        $page->assertScript("document.activeElement.matches('.NoFind a:focus-visible')")
+            ->assertScript("getComputedStyle(document.activeElement).outlineStyle === 'solid'");
+        expect($page->script($contrast))->toBeGreaterThanOrEqual(4.5);
+        $page->hover($link);
+        expect($page->script($contrast))->toBeGreaterThanOrEqual(4.5);
+        $page->assertScript("document.querySelector('.NoFind').scrollWidth <= window.innerWidth");
+    }
+    $page->resize(1440, 800);
+    $page->script(<<<JS
+        document.querySelector('.NoFind a[data-search]').addEventListener('mousedown', event => {
+            const link = event.currentTarget;
+            window.correctionPressed = link.matches(':active') && getComputedStyle(link).opacity === '1';
+            window.correctionContrast = {$contrast};
+        }, {once: true})
+        JS);
     $browser->click($link)->waitForAjax();
+    $page->assertScript('window.correctionPressed');
+    expect($page->script('window.correctionContrast'))->toBeGreaterThanOrEqual(4.5);
     $page->assertVisible("#CentralSpace #ResourceShell{$ref}")->assertValue('#ssearchbox', 'apple banana');
     expect($page->script('document.activeElement.id'))->toBe('ssearchbox')
         ->and($page->script('document.activeElement.selectionStart'))->toBe(strlen('apple banana'));
-});
+})->with(['orange', 'navy'])->with(['dark' => true, 'light' => false]);
 
 test('quick search highlights a rounded suggestion below the input and accepts Tab', function (
     bool $dark,
     int $width,
-) use (&$fixtures): void {
+) use (
+    &$fixtures,
+    $contrast_js,
+): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     setTestConfiguration(<<<'CONFIG'
         $autocomplete_search = true;
@@ -666,7 +724,7 @@ test('quick search highlights a rounded suggestion below the input and accepts T
         ->assertSeeIn("$menu li:first-child", 'coastal landscape')
         ->assertVisible("$menu li:first-child kbd")
         ->assertValue('#ssearchbox', 'coastal land');
-    $layout = $page->script(<<<'JS'
+    $layout = $page->script(<<<JS
         (() => {
             const menu = document.querySelector('.quick-search-suggestions');
             const box = document.querySelector('#ssearchbox').parentElement.getBoundingClientRect();
@@ -674,21 +732,7 @@ test('quick search highlights a rounded suggestion below the input and accepts T
             const first = menu.querySelector('.ui-menu-item-wrapper');
             const key = first.querySelector('kbd');
             const style = getComputedStyle(menu);
-            const context = document.createElement('canvas').getContext('2d');
-            const luminance = colour => {
-                context.fillStyle = colour;
-                context.fillRect(0, 0, 1, 1);
-                const [r, g, b] = Array.from(context.getImageData(0, 0, 1, 1).data).map(value => {
-                    const c = value / 255;
-                    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-                });
-                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-            };
-            const contrast = (label, surface) => {
-                const a = luminance(getComputedStyle(label).color);
-                const b = luminance(getComputedStyle(surface).backgroundColor);
-                return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-            };
+            {$contrast_js}
             return {
                 aligned: Math.abs(bounds.left - box.left) < 1 && bounds.top > box.bottom && bounds.right <= innerWidth,
                 clipped: parseFloat(style.borderRadius) > 0 && style.overflowX === 'hidden',

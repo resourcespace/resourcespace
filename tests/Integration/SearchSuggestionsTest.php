@@ -10,6 +10,7 @@ beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'custom_access', 'edit_access_for_contributor', 'open_access_for_contributor', 'resource_access_cache',
         'autocomplete_search_items', 'config_show_performance_footer', 'querycount', 'querytime', 'querylog',
+        'usersearchfilter', 'search_page_filter_lookup', 'hook_cache', 'pagename', 'get_resource_data_cache',
         'dynamic_keyword_suggest_contains', 'dynamic_keyword_suggest_contains_characters',
         'userpermissions', 'hidden_fields_cache', 'autocomplete_search_min_hitcount', 'keywords_remove_diacritics',
     ]);
@@ -281,3 +282,82 @@ it('respects effective access overrides for every search suggestion', function (
     }
 })->with(['user override' => false, 'group override' => true])
     ->with(['open' => RESOURCE_ACCESS_FULL, 'restricted' => RESOURCE_ACCESS_RESTRICTED]);
+
+it('samples 128 visible matches for editor autocomplete', function (bool $filtered) use (&$fixtures): void {
+    $word = 'harbour' . strtr(strtolower(generateRandomTestID(10)), '0123456789', 'abcdefghij');
+    $type = create_resource_type($word);
+    $group = $fixtures->group($word, 's,g,e0,f*');
+    $user = $fixtures->user($word, $group);
+    $field = $fixtures->field($word, $type, FIELD_TYPE_CHECK_BOX_LIST, '', true);
+    $node = set_node(null, $field, $word, null, 1);
+    $fixtures->onCleanup(static function () use ($type, $group, $node): void {
+        ps_query('DELETE FROM resource_node WHERE node = ?', ['i', $node]);
+        ps_query('DELETE FROM resource_custom_access WHERE usergroup = ?', ['i', $group]);
+        ps_query('DELETE FROM resource WHERE resource_type = ?', ['i', $type]);
+        ps_query('DELETE FROM resource_type WHERE ref = ?', ['i', $type]);
+        clear_query_cache('schema');
+    });
+    $values = implode(',', array_fill(0, 300, '(?, 1, 0, NOW())'));
+    ps_query(
+        "INSERT INTO resource (resource_type, access, archive, creation_date) VALUES {$values}",
+        ps_param_fill(array_fill(0, 300, $type), 'i')
+    );
+    $refs = ps_array('SELECT ref AS value FROM resource WHERE resource_type = ? ORDER BY ref DESC', ['i', $type]);
+    add_resource_nodes_multi($refs, [$node], false);
+    setup_user(get_user($user));
+    $GLOBALS['custom_access'] = true;
+    $GLOBALS['config_show_performance_footer'] = true;
+    if ($filtered) {
+        $filter = save_filter(0, $word, (string) RS_FILTER_ALL);
+        $fixtures->onCleanup(static fn () => delete_filter($filter));
+        save_filter_rule(0, $filter, [[RS_FILTER_NODE_IN, [$node]]]);
+        $GLOBALS['usersearchfilter'] = $filter;
+    }
+    $GLOBALS['pagename'] = 'search';
+    $previous_lookup = static fn () => null;
+    $GLOBALS['search_page_filter_lookup'] = $previous_lookup;
+    foreach ([false, true] as $overrides) {
+        if ($overrides) {
+            ps_query(
+                'INSERT INTO resource_custom_access (resource, usergroup, access)
+                 SELECT ref, ?, 2 FROM resource WHERE resource_type = ?',
+                ['i', $group, 'i', $type]
+            );
+            // Deny the first candidate so the sample must continue into a second batch.
+            $GLOBALS['hook_cache']['customediteaccess|search'] = [
+                static fn ($ref) => (int) $ref === (int) $refs[0] ? 'false' : 'true',
+            ];
+        }
+        $GLOBALS['resource_access_cache'] = [];
+        $GLOBALS['querylog'] = [];
+        $rows = search_context_rows($word, '', 'harbour');
+        // Count executions, including repeated parameterised searches, independently of schema cache warm-up.
+        $searches = array_filter(
+            $GLOBALS['querylog'],
+            static fn (string $sql): bool => str_contains($sql, 'FROM resource r '),
+            ARRAY_FILTER_USE_KEY
+        );
+        $batches = $overrides ? 2 : 1;
+        expect(array_unique(array_column($rows, 'resource')))
+            ->toEqualCanonicalizing(array_slice($refs, (int) $overrides, 128))
+            ->and(array_sum(array_column($searches, 'dupe')))->toBe($batches * ($filtered ? 2 : 1))
+            ->and($GLOBALS['search_page_filter_lookup'])->toBe($previous_lookup)
+            ->and(implode(' ', array_keys($GLOBALS['querylog'])))->not->toContain('AS count_select')
+            ->and(count($GLOBALS['resource_access_cache']))->toBeLessThanOrEqual(128 + (int) $overrides);
+    }
+})->with(['unfiltered' => false, 'numeric search filter' => true]);
+
+it('counts only accessible first-word matches towards the minimum suggestion threshold', function () use (
+    &$fixtures,
+): void {
+    $GLOBALS['autocomplete_search_min_hitcount'] = 2;
+    $word = 'sailboat' . strtr(strtolower(generateRandomTestID(10)), '0123456789', 'abcdefghij');
+    foreach ([0, -2] as $archive) {
+        $ref = $fixtures->resource(1, $archive);
+        expect(update_field($ref, $GLOBALS['view_title_field'], $word))->toBeTrue();
+    }
+    $GLOBALS['userpermissions'] = ['s', 'g', 'f*'];
+    expect(get_suggested_keywords(substr($word, 0, 12)))->not->toContain($word);
+    $GLOBALS['autocomplete_search_min_hitcount'] = 1;
+    expect(get_suggested_keywords(substr($word, 0, 12)))->toContain($word);
+});

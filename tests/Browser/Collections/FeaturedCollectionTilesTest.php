@@ -59,6 +59,9 @@ it('keeps the optional hierarchy open and highlights the current collection acro
         ->assertScript("!performance.getEntriesByType('resource').some(e => e.name.includes('featured_collection_hierarchy.php'))");
     $toggle_right = $page->script("document.querySelector('#fc-hierarchy-toggle').getBoundingClientRect().right");
     $page->page()->locator('#fc-hierarchy-toggle')->press('Enter');
+    $page->assertScript(
+        "document.activeElement.id === 'fc-hierarchy-toggle' && !document.querySelector('#fc-hierarchy-panel').hidden"
+    );
     $page->page()->locator($leaf_link)->waitFor(['state' => 'visible']);
     $page->assertScript("getComputedStyle(document.querySelector('.fc-hierarchy-tree li')).paddingBottom === '0px'");
     expect(abs($toggle_right - $page->script("document.querySelector('#fc-hierarchy-toggle').getBoundingClientRect().right")))
@@ -99,17 +102,37 @@ it('keeps the optional hierarchy open and highlights the current collection acro
     $page->page()->locator($leaf_link)->click();
     $page->page()->locator($leaf_link . '[aria-current="page"]')->waitFor(['state' => 'visible']);
     $page->assertVisible('#ResourceShell' . $resource)->assertVisible($other_link);
+    $page->assertSeeIn('.fc-hierarchy-current', 'Current collection Hierarchy leaf ' . $suffix);
+    $page->page()->locator($leaf_link)->focus();
     $page->page()->locator($leaf_link)->hover();
     $page->assertScript(<<<'JS'
         (() => {
             const link = document.querySelector('#fc-hierarchy-panel a[aria-current="page"]');
             const label = link.querySelector('span');
+            const row = link.closest('.fc-hierarchy-row');
+            const panel = document.querySelector('#fc-hierarchy-panel');
+            function luminance(colour) {
+                const [r, g, b] = colour.match(/[\d.]+/g).slice(0, 3).map(channel => {
+                    const value = Number(channel) / 255;
+                    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+                });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            }
+            const background = luminance(getComputedStyle(row).backgroundColor);
+            function contrast(colour) {
+                const other = luminance(colour);
+                return (Math.max(background, other) + 0.05) / (Math.min(background, other) + 0.05);
+            }
             const icon = link.querySelector('i');
             const lineHeight = parseFloat(getComputedStyle(label).lineHeight);
             const labelBounds = label.getBoundingClientRect();
             const iconBounds = icon.getBoundingClientRect();
             const iconStyle = getComputedStyle(icon);
-            return labelBounds.height > lineHeight
+            return link.getAttribute('aria-label').includes('Current collection')
+                && contrast(getComputedStyle(label).color) >= 4.5
+                && contrast(iconStyle.color) >= 3
+                && contrast(getComputedStyle(panel).backgroundColor) >= 3
+                && labelBounds.height > lineHeight
                 && Math.abs(iconBounds.top - labelBounds.top) < lineHeight / 3
                 && Number.parseFloat(iconStyle.translate.split(' ')[1]) > 0
                 && getComputedStyle(link).columnGap === '6px'
@@ -167,6 +190,19 @@ it('keeps the optional hierarchy open and highlights the current collection acro
     $page->assertSeeIn($toggle_all, 'Collapse all');
     $page->page()->locator($other_branch)->click();
     $page->assertSeeIn($toggle_all, 'Expand all');
+    if ($width === 1280) {
+        $page->click('.BreadcrumbsBox .top-right-menu')
+            ->click('.BreadcrumbsBox .flyout-menu .icon-square-pen')
+            ->assertVisible('#modal #collectionform');
+        $page->page()->locator('#modal #collectionform #name')->fill('Updated ' . $suffix);
+        $page->click('#collectionform input[name=save]')
+            ->assertVisible($panel . ' a:has-text("Updated ' . $suffix . '")');
+    }
+    if ($width === 1600) {
+        $browser->openAndWaitFor($category_url . '&language=fr', $leaf_link);
+        $page->page()->locator($toggle_all)->click();
+        $page->assertSeeIn($toggle_all, 'Tout développer');
+    }
     $page->page()->locator('#fc-hierarchy-toggle')->click();
     $page->page()->locator($panel)->waitFor(['state' => 'hidden']);
     expect(featured_collection_hierarchy_is_open())->toBeFalse();
@@ -219,6 +255,18 @@ it('edits featured tiles and follows the description link', function (bool $dark
     $url = $this->browserUrl('/pages/collections_featured.php?parent=' . $parent);
     $browser = new BrowserPage($page);
     $browser->openAndWaitFor($url, $tile);
+    if ($leaf) {
+        $bar = '#CollectionDiv .collection-bar-holder';
+        $page->assertPresent($bar . ' .show-thumbs-button');
+        if (!$page->page()->locator($bar . '.state-closed')->count()) {
+            $page->click($bar . ' .collection-bar-toggle-button');
+        }
+        $page->assertPresent($bar . '.state-closed')
+            ->click($tile . ' .top-right-menu i')->click($tile . ' .icon-circle-check')
+            ->assertVisible($bar . '.state-thumbs #ResourceShell' . $resource)
+            ->assertScript("getCookie('thumbs') === 'show' && getCookie('thumbs_shown') === 'true'");
+        $page->click($bar . ' .collection-bar-toggle-button');
+    }
     $page->click($tile . ' .top-right-menu i')->click($tile . ' .icon-square-pen')
         ->assertVisible('#DashTileSize')->assertValue('#DashTileSize', '')->assertChecked('#tile_style_image');
     $page->assertScript(<<<'JS'
@@ -246,6 +294,11 @@ it('edits featured tiles and follows the description link', function (bool $dark
     $browser->openAndWaitFor($url, $tile);
     $page->click($tile . ' .top-right-menu i')->click($tile . ' .icon-square-pen')
         ->assertValue('#DashTileSize', 'double')->assertChecked('#tile_style_ftxt');
+    $page->page()->locator('#collectionform #description')->fill($leaf ? '' : '   ');
+    $page->click('#collectionform input[name=save]');
+    $browser->waitForAjax();
+    $page->assertVisible($tile . ' .tile-freetext p')->assertSeeIn($tile . ' .tile-freetext p', 'Folder ' . $suffix);
+    $page->click($tile . ' .top-right-menu i')->click($tile . ' .icon-square-pen');
     $page->page()->locator('#tile_style_image')->check();
     $page->click('#collectionform input[name=save]')->assertVisible($tile . '.fc-double-width h2');
     $cover = "document.querySelector('$tile .featured-tile-image-container').getBoundingClientRect().height";
@@ -284,6 +337,9 @@ test('keeps loaded featured collection tiles in complete rows after a responsive
                 'force_featured_collection_type' => true,
             ],
         ]);
+        if ($index === 0) {
+            save_collection($child, ['tile_double' => 1]);
+        }
     }
 
     $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
@@ -324,9 +380,26 @@ test('keeps loaded featured collection tiles in complete rows after a responsive
     $resized = $row_state();
     expect($resized['columns'])->toBe(4)
         ->and($resized['tiles'])->toBeGreaterThanOrEqual($initial['tiles'])
-        ->and($resized['tiles'] % $resized['columns'])->toBe(0)
+        ->and(($resized['tiles'] + 1) % $resized['columns'])->toBe(0)
         ->and($resized['placeholders'])->toBe(0)
         ->and($resized['hasMore'])->toBeTrue();
+
+    $ids = <<<'JS'
+        Array.from(document.querySelectorAll('a.FeaturedSimpleTile:not(.featured-collection-action-tile)'), t => t.id)
+        JS;
+    $previous = $page->script($ids);
+    foreach ([650, 550, 650] as $width) {
+        $page->page()->setViewportSize($width, 320);
+        $browser->waitForAjax(20_000, 750);
+        $state = $row_state();
+        $current = $page->script($ids);
+        expect($state['columns'])->toBe(2)
+            ->and($state['hasMore'])->toBeTrue()
+            ->and($state['tiles'] % 2)->toBe($width === 550 ? 1 : 0)
+            ->and(array_slice($current, 0, count($previous)))->toBe($previous)
+            ->and(array_unique($current))->toBe($current);
+        $previous = $current;
+    }
 });
 
 test('ignores an obsolete batch callback after CentralSpace navigation', function (
@@ -566,3 +639,72 @@ test('ignores an obsolete batch callback after CentralSpace navigation', functio
 
     expect($finalTileCount)->toBe($childCounts[1]);
 })->with(['CentralSpaceLoad', 'CentralSpacePost']);
+
+it('yields while opening and expanding a large hierarchy and keeps the current row visible', function (): void {
+    $page = $this->loginAsAdmin();
+    $page->page()->setViewportSize(1280, 1250);
+    $page->page()->evaluate(<<<'JS'
+        () => {
+            const rows = (offset) => Array.from({length: 2000}, (_, i) => [
+                offset + i, 'Collection ' + (offset + i), '#item-' + (offset + i), i === 0
+            ]);
+            const data = {0: rows(1), 1: rows(2001)};
+            const parents = new Map([[1, 0], [1900, 0]]);
+            featuredCollectionHierarchyCache = {
+                key: 'large', time: Date.now(), request: Promise.resolve({data, parents})
+            };
+            document.querySelector('#CentralSpace').innerHTML = `
+                <button id="fc-hierarchy-toggle"><span></span></button><span id="fc-hierarchy-error"></span>
+                <div id="fc-hierarchy-layout" class="fc-hierarchy-layout">
+                    <nav id="fc-hierarchy-panel"><button data-fc-action="toggle-all"></button>
+                        <p class="fc-hierarchy-status"></p><span class="fc-hierarchy-current"></span>
+                        <ul class="fc-hierarchy-tree"></ul>
+                    </nav>
+                </div>`;
+            window.panel = document.querySelector('#fc-hierarchy-panel');
+            window.tree = panel.querySelector('ul');
+            window.allBranches = panel.querySelector('button');
+            initFeaturedCollectionHierarchy({
+                cacheKey: 'large', account: 'large', userPreference: true, current: 1900,
+                root: 0, open: true, currentLabel: 'Current collection', branch: '%name',
+                expandAll: 'Expand', collapseAll: 'Collapse'
+            });
+            queueMicrotask(() => window.initialBatch = tree.children.length);
+        }
+        JS);
+    expect($page->script('window.initialBatch'))->toBeBetween(1, 1999);
+    $page->assertScript(<<<'JS'
+        () => {
+            const active = tree.querySelector('[aria-current]');
+            if (!active || tree.children.length !== 2000) {
+                return false;
+            }
+            const bounds = active.getBoundingClientRect();
+            const viewport = panel.getBoundingClientRect();
+            return bounds.top >= viewport.top && bounds.bottom <= viewport.bottom && viewport.height > 800;
+        }
+        JS);
+    expect($page->script(<<<'JS'
+        () => {
+            const scroll = panel.scrollTop;
+            const navigate = window.CentralSpaceLoad;
+            window.CentralSpaceLoad = () => {};
+            tree.querySelector('[aria-current]').click();
+            window.CentralSpaceLoad = navigate;
+            return Number(sessionStorage.getItem('rs-featured-scroll:large')) === scroll && scroll > 0;
+        }
+        JS))->toBeTrue();
+    expect($page->script(<<<'JS'
+        () => {
+            allBranches.click();
+            const count = tree.querySelectorAll('li').length;
+            allBranches.click();
+            return count > 0 && count < 4000 && !tree.querySelector('li li');
+        }
+        JS))->toBeTrue();
+    $page->assertScript('tree.children.length', 2000);
+    $page->script('tree.querySelector("button").click()');
+    $page->assertScript('tree.querySelectorAll("li").length', 4000);
+    $page->assertScript('tree.querySelector("ul").lastElementChild.textContent', 'Collection 4000');
+    $page->assertNoJavaScriptErrors();
+});

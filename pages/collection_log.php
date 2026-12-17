@@ -115,7 +115,10 @@ if (!checkperm("b")) {
                     }
                     ?>
                 </th>
-                <?php hook("log_extra_columns_header"); ?>
+                <?php if ($GLOBALS['rse_version']) {
+                    render_version_column_heading();
+                }
+                hook("log_extra_columns_header"); ?>
             </tr>
 
             <?php
@@ -155,7 +158,10 @@ if (!checkperm("b")) {
                             </a>
                         <?php } ?>
                     </td>
-                    <?php hook("log_extra_columns_row", "", array($entry, $colinfo)); ?>
+                    <?php if ($GLOBALS['rse_version']) {
+                        render_version_column($entry, $colinfo);
+                    }
+                    hook("log_extra_columns_row", "", array($entry, $colinfo)); ?>
                 </tr> 
             <?php } ?>
         </table>

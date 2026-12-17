@@ -11,9 +11,8 @@ $title_character_limit = 100;
 // Remove the lax user cookie if it has been used to auth after OAuth flow redirect
 rs_setcookie("user", "", -1, $baseurl_short . "plugins/youtube_publish/pages/youtube_upload.php", "", substr($baseurl, 0, 5) == "https", true, "Lax");
 
-$deletetokens = getval("deletetokens", false);
-if ($deletetokens) {
-    ps_query("UPDATE user SET youtube_access_token = '', youtube_refresh_token = '', youtube_username = '' WHERE ref = ?", array("i", $userref));
+if (isset($_GET['deletetokens']) && !enforcePostRequest(false)) {
+    exit;
 }
 
 $ref = getval("resource", "");
@@ -29,6 +28,10 @@ if (
 ) {
     http_response_code(403);
     exit;
+}
+
+if (($_POST['deletetokens'] ?? '') === 'true' && enforcePostRequest(false)) {
+    delete_youtube_tokens(true);
 }
 
 # fetch the current search (for finding similar matches)
@@ -100,7 +103,7 @@ if (
     exit;
 }
 $ref = (int) $ref;
-$youtube_url = $youtube_publish_url_field > 0
+$youtube_url = $youtube_publish_url_field > 0 && metadata_field_view_access($youtube_publish_url_field)
     ? get_data_by_field($ref, $youtube_publish_url_field)
     : '';
 
@@ -124,7 +127,9 @@ if ($youtube_object && isset($_POST['video_title']) && isset($_POST['video_descr
     $video_title = mb_substr(getval("video_title", ""), 0, $title_character_limit);
     $video_description = getval("video_description", "");
     $video_keywords = getval("video_keywords", "");
-    $filename = get_data_by_field($ref, $filename_field);
+    $filename = metadata_field_view_access($filename_field)
+        ? get_data_by_field($ref, $filename_field)
+        : '';
     //Set values so that upload can be retried if for example the access token has expired and needed to be refreshed
 
     list ($uploadsuccess, $youtube_new_url) = upload_video($ref);
@@ -136,9 +141,14 @@ if ($youtube_object && isset($_POST['video_title']) && isset($_POST['video_descr
 }
 
 
-$title = get_data_by_field($ref, $youtube_publish_title_field);
+$title = metadata_field_view_access($youtube_publish_title_field)
+    ? get_data_by_field($ref, $youtube_publish_title_field)
+    : '';
 $description = "";
 foreach ($youtube_publish_descriptionfields as $youtube_publish_descriptionfield) {
+    if (!metadata_field_view_access($youtube_publish_descriptionfield)) {
+        continue;
+    }
     $resource_description = get_data_by_field($ref, $youtube_publish_descriptionfield);
     if ($description != '') {
         $description .= "\r\n";
@@ -149,6 +159,9 @@ foreach ($youtube_publish_descriptionfields as $youtube_publish_descriptionfield
 
 $video_keywords = "";
 foreach ($youtube_publish_keywords_fields as $youtube_publish_keywords_field) {
+    if (!metadata_field_view_access($youtube_publish_keywords_field)) {
+        continue;
+    }
     $resource_keywords = get_data_by_field($ref, $youtube_publish_keywords_field);
     $video_keywords .= $resource_keywords;
 }
@@ -224,11 +237,15 @@ echo "</p>";
 <?php if ($youtube_username != '') { ?>  
     <div class="Question">
         <p><?php echo strip_tags_and_attributes(str_replace("%youtube_username%", "<strong>" . $youtube_username . "</strong>", $lang["youtube_publishloggedinas"])); ?></p>
-        <p>
-            <a href="<?php echo $baseurl . '/plugins/youtube_publish/pages/youtube_upload.php?resource=' . (int) $ref . '&deletetokens=true'; ?>">&gt;
-                <?php echo escape($lang["youtube_publish_change_login"]); ?>
-            </a>
-        </p>
+        <form method="post" action="<?php echo escape(generateURL(
+            $baseurl . '/plugins/youtube_publish/pages/youtube_upload.php',
+            ['resource' => $ref]
+        )); ?>">
+            <?php generateFormToken('youtube_disconnect'); ?>
+            <button type="submit" name="deletetokens" value="true">
+                <?php echo escape($lang['youtube_publish_change_login']); ?>
+            </button>
+        </form>
     </div>
 <?php } ?>
 

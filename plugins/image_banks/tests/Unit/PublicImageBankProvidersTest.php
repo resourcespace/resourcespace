@@ -221,3 +221,28 @@ it('prefers the larger Shutterstock thumbnail and falls back when unavailable', 
     expect($results[0]->getPreviewUrl())->toBe($large['assets']['huge_thumb']['url'])
         ->and($results[1]->getPreviewUrl())->toBe($photo['assets']['large_thumb']['url']);
 });
+
+it('uses only the configured Shutterstock token and separates cached searches by credential', function () use (
+    $case
+): void {
+    $response = new Response(200, [], '{"data":[]}');
+    $stack = HandlerStack::create(new MockHandler([$response, $response]));
+    $stack->push(Middleware::history($case->requests));
+    $provider = new Shutterstock(
+        ['image_banks_shutterstock_token_required' => 'Missing token'],
+        $case->cache,
+        new Client(['handler' => $stack])
+    );
+    foreach (['', 'ENTER_TOKEN_HERE', "bad\r\nheader"] as $invalid) {
+        $provider->registerConfigurationNeeds(['shutterstock_token' => $invalid, 'shutterstock_result_limit' => 1000]);
+        expect($provider->search('sea')->getError())->toBe('Missing token');
+    }
+    expect($case->requests)->toBeEmpty();
+    foreach (['fixture-one', 'fixture-two'] as $index => $token) {
+        $provider->registerConfigurationNeeds(['shutterstock_token' => $token, 'shutterstock_result_limit' => 1000]);
+        expect($provider->search('sea')->getError())->toBe('')
+            ->and($provider->search('sea')->getError())->toBe('')
+            ->and($case->requests)->toHaveCount($index + 1)
+            ->and($case->requests[$index]['request']->getHeaderLine('Authorization'))->toBe('Bearer ' . $token);
+    }
+});

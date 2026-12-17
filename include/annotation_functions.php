@@ -202,8 +202,15 @@ function getAnnotoriousResourceAnnotations($resource, $page = 0, array $ctx = []
 {
     global $baseurl, $annotate_text_adds_comment, $annotate_show_author;
 
-    $annotations = array();
-    $can_view_fields = canSeeAnnotationsFields();
+    $access = is_positive_int_loose($resource) ? get_resource_access($resource) : RESOURCE_ACCESS_INVALID_REQUEST;
+    if ($access >= RESOURCE_ACCESS_CONFIDENTIAL) {
+        return [];
+    }
+    $annotations = [];
+    $can_view_fields = array_filter(
+        canSeeAnnotationsFields(),
+        static fn ($field): bool => (int) $field === 0 || resource_metadata_field_visible((int) $field, $access)
+    );
 
     /*
     Build an annotations array of Annotorious annotation objects
@@ -257,12 +264,13 @@ function getAnnotoriousResourceAnnotations($resource, $page = 0, array $ctx = []
 function annotationEditable(array $annotation, array $ctx): bool
 {
     debug(sprintf('[annotations][fct=annotationEditable] $annotation = %s', json_encode($annotation)));
-    global $userref, $annotate_text_adds_comment, $annotate_public_view;
+    global $userref, $annotate_text_adds_comment;
 
     // Read-only annotations when:
     if (
-        // - allowed to view publicly, in an external share context
-        ($annotate_public_view && ($ctx['k'] ?? '') !== '')
+        ($ctx['k'] ?? '') !== ''
+        || !is_positive_int_loose($annotation['resource'] ?? null)
+        || get_resource_access($annotation['resource']) >= RESOURCE_ACCESS_CONFIDENTIAL
         // - the resource is inapplicable because its type is excluded (via $annotate_exclude_restypes)
         || !resource_can_be_annotated($annotation['resource'])
     ) {

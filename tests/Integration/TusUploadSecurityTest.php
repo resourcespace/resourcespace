@@ -7,20 +7,26 @@ use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures(['purge_temp_folder_age', 'tempdir']);
+    $fixtures = new IntegrationFixtures(['purge_temp_folder_age', 'tempdir', 'disksize']);
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
 
-it('rejects unsafe names selected by the TUS server', function (): void {
+it('rejects unsafe names selected by the TUS server', function () use (&$fixtures): void {
     expect(parse_tus_upload_auth_header('cs:session-ct:part-one-two'))->toBe([
         'session' => 'session', 'token' => 'part-one-two',
     ])->and(parse_tus_upload_auth_header('cs:session-ct:'))->toBeFalse();
     $server = new LocalTestServer();
     $server->configure(['baseurl' => $server->url]);
     $upload_session = generateSecureKey(32);
-    $token = generateCSRFToken($upload_session, 'companion_upload');
+    $group = $fixtures->group('TUS uploader ' . generateRandomTestID(12), 's,g,c,f*');
+    $user = $fixtures->user('tus_uploader_' . generateRandomTestID(12), $group);
+    $renewal = $server->request(
+        '/pages/upload_batch.php?renew_tus_token=1&upload_session=' . $upload_session,
+        headers: $server->signInFixtureUser($user)
+    );
+    $token = json_decode($renewal['body'], true, flags: JSON_THROW_ON_ERROR)['token'];
     $headers = [
         ...$server->sessionHeaders(''),
         'Tus-Resumable: 1.0.0',
@@ -111,7 +117,9 @@ it('renews an upload token for an active uploader and rejects the expired token'
     $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
     $headers = $server->signInFixtureUser($user);
     $upload_session = generateSecureKey(64);
+    $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user], '');
     $expired = rsEncrypt(json_encode([
+        'user' => (int) $user, 'login' => hash('sha256', $session),
         'nonce' => generateSecureKey(128), 'session' => $upload_session,
         'timestamp' => time() - 7 * 3600, 'form_id' => 'companion_upload',
     ]), $upload_session);
@@ -195,13 +203,19 @@ it('renews an upload token for an active uploader and rejects the expired token'
         'timestamp' => time() - 25 * 3600, 'form_id' => 'companion_upload',
     ]), $upload_session);
     expect($head($too_old))->toBe(401);
+    ps_query('UPDATE user SET approved = 2 WHERE ref = ?', ['i', $user]);
+    expect($head($token))->toBe(401)->and($head($expired))->toBe(401);
+    $server->signInFixtureUser($user);
+    expect($head($token))->toBe(401);
     $staging_root = get_tus_temp_dir() . '/tus';
     $staging_dir = $staging_root . '/upload_' . hash('sha256', $upload_session . $GLOBALS['scramble_key']);
     $fixtures->onCleanup(static fn () => rcRmdir($staging_dir, [], $staging_root));
 });
 
 it('deletes only old application-owned TUS staging directories', function () use (&$fixtures): void {
-    $root = get_tus_temp_dir() . '/tus';
+    $staging = get_tus_temp_dir();
+    expect($staging)->toBeString();
+    $root = $staging . '/tus';
     expect(is_dir($root) || mkdir($root, 0700, true))->toBeTrue();
     $old = $root . '/upload_' . hash('sha256', generateSecureKey(24));
     $recent = $root . '/upload_' . hash('sha256', generateSecureKey(24));
@@ -254,4 +268,31 @@ it('cleans TUS staging when the configured temporary directory is external', fun
     delete_temp_files();
     expect($old)->not->toBeDirectory()
         ->and($recent . '/part.bin')->toBeFile();
+});
+
+it('counts staged bytes against disk quota and rechecks upload share revocation', function () use (&$fixtures): void {
+    $owner = $fixtures->user('tus_owner_' . generateRandomTestID(10), 3);
+    $collection = $fixtures->collection($owner, 'TUS quota test');
+    $keys = create_upload_link($collection, [
+        'user' => $owner, 'usergroup' => 3, 'expires' => date('Y-m-d', strtotime('+3 days')),
+    ]);
+    $session = generateSecureKey(64);
+    $token = generate_tus_upload_token($session, $collection, $keys[0]);
+    expect(is_valid_tus_upload_token($token, $session, claims: $claims))->toBeTrue();
+    expect(authorise_tus_upload($claims))->toBeTrue();
+    ps_query('UPDATE user SET approved = 2 WHERE ref = ?', ['i', $owner]);
+    expect(authorise_tus_upload($claims))->toBeFalse();
+    ps_query('UPDATE user SET approved = 1 WHERE ref = ?', ['i', $owner]);
+    ps_query('DELETE FROM external_access_keys WHERE collection = ? AND upload = 1', ['i', $collection]);
+    expect(authorise_tus_upload($claims))->toBeFalse();
+
+    $root = get_temp_dir(false, 'quota_' . generateRandomTestID(12));
+    $fixtures->onCleanup(static fn () => rcRmdir($root));
+    $directory = $root . '/upload_' . hash('sha256', $session);
+    expect(mkdir($directory, 0700))->toBeTrue();
+    $GLOBALS['disksize'] = (get_total_disk_usage() + 1024) / 1e9;
+    expect(tus_staging_space_available($root, 800))->toBeTrue();
+    expect(file_put_contents($directory . '/image.jpg', str_repeat('a', 512)))->toBe(512);
+    expect(tus_staging_space_available($root, 800))->toBeFalse()
+        ->and(tus_staging_space_available($root, 400))->toBeTrue();
 });

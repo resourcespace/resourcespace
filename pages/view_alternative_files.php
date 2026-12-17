@@ -103,7 +103,9 @@ if ($alt_access) {
             <td class="DownloadFileName AlternativeFile" rowspan="<?php echo escape((string)$rowspan);?>">
                 <?php
                 if (
-                    !hook("renderaltthumb", "", [$n,$altfiles[$n]])
+                    !(($GLOBALS['pagename'] ?? '') === 'view' && $GLOBALS['lightbox_preview']
+                        && render_lightbox_alternative($n, $altfiles[$n]))
+                    && !hook("renderaltthumb", "", [$n,$altfiles[$n]])
                     && $alt_thm != ""
                 ) {
                     $url = generateURL(

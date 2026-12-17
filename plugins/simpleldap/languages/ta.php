@@ -6,7 +6,6 @@ $lang['simpleldap_extension_required'] = 'இந்த பிளக்கின�
 $lang['simpleldap_usercomment'] = 'SimpleLDAP பிளக்கின் மூலம் உருவாக்கப்பட்டது.';
 $lang['simpleldap_usermatchcomment'] = 'SimpleLDAP மூலம் LDAP பயனராக புதுப்பிக்கப்பட்டது.';
 $lang['origin_simpleldap'] = 'SimpleLDAP பிளக்கின்';
-$lang['simpleldap_LDAPTLS_REQCERT_never_label'] = 'சான்றிதழின் CN உடன் சேவையகத்தின் FQDN ஐ சரிபார்க்க வேண்டாம்';
 $lang['page-title_simpleldap_ajax_test_auth'] = 'LDAP அங்கீகாரத்தை சோதனை செய்க';
 $lang['page-title_simpleldap_setup'] = 'Simple LDAP பிளக்கின் அமைப்பு';
 $lang['plugin-simpleldap-title'] = 'LDAP';

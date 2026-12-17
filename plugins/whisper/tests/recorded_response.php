@@ -26,6 +26,9 @@ function process_recorded_whisper_response(int $ref, IntegrationFixtures $fixtur
                 unlink($file);
             }
         }
+        if (is_file($cli . '.directory')) {
+            unlink($cli . '.directory');
+        }
         if (is_file($cli)) {
             unlink($cli);
         }
@@ -36,6 +39,7 @@ function process_recorded_whisper_response(int $ref, IntegrationFixtures $fixtur
         set -eu
         test -s "$1"
         test "$4" = "--output_dir"
+        printf '%s' "$5" > "$0.directory"
         printf 'Recorded caption\n' > "$5/whisper.txt"
         printf 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nRecorded caption\n' > "$5/whisper.vtt"
         printf '1\n00:00:00,000 --> 00:00:02,000\nRecorded caption\n' > "$5/whisper.srt"
@@ -44,7 +48,13 @@ function process_recorded_whisper_response(int $ref, IntegrationFixtures $fixtur
     $path = getenv('PATH');
     try {
         putenv('PATH=' . $bin . PATH_SEPARATOR . $path);
-        return $process === null ? whisper_process($ref) : $process();
+        $result = $process === null ? whisper_process($ref) : $process();
+        if (is_file($cli . '.directory')) {
+            $directory = file_get_contents($cli . '.directory');
+            expect(is_web_served_temp_path($directory))->toBeFalse()
+                ->and(file_exists($directory))->toBeFalse();
+        }
+        return $result;
     } finally {
         putenv('PATH=' . $path);
     }

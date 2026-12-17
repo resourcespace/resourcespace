@@ -2,22 +2,22 @@
 include __DIR__ . "/../../../include/boot.php";
 include __DIR__ . "/../../../include/authenticate.php";
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['image'])) {
-    $clip_vector_url = $clip_service_url . "/vector";
-    $clip_tag_url = $clip_service_url . "/tag";
-
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $clip_vector_url);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, clip_service_headers());
-    curl_setopt($ch, CURLOPT_POSTFIELDS, [
-        'image' => new CURLFile($_FILES['image']['tmp_name'], $_FILES['image']['type'], $_FILES['image']['name'])
-    ]);
-    $vector_response = curl_exec($ch);
-    unset($ch);
-
-    $vector = json_decode($vector_response);
+if (!in_array('clip', $plugins, true)) {
+    http_response_code(403);
+    exit;
+}
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $image = clip_webcam_image($_FILES['image'] ?? []);
+    if (!$image) {
+        http_response_code(400);
+        exit;
+    }
+    $vector = get_vector(false, $image, 0);
+    if ($vector === false) {
+        http_response_code(502);
+        exit;
+    }
+    $clip_tag_url = $clip_service_url . '/tag';
 
     // Get keywords
     $ch = curl_init();
@@ -48,13 +48,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['image'])) {
         'top_k' => 1
     ]);
     $title_response = curl_exec($ch);
+    $title = clip_title_suggestion($title_response, curl_getinfo($ch, CURLINFO_HTTP_CODE));
     unset($ch);
-    $titles = json_decode($title_response);
 
     header('Content-Type: application/json');
     echo json_encode([
         'keywords' => $keywords,
-        'title' => isset($titles[0]->tag) ? urldecode($titles[0]->tag) : null
+        'title' => $title,
     ]);
     exit;
 }

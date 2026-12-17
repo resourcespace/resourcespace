@@ -4,10 +4,16 @@ use SimpleSAML\Console\Application;
 
 include_once __DIR__ . '/../../include/boot.php';
 include __DIR__ . '/../../include/authenticate.php';
-require_core_feature('propose_changes');
-include_once __DIR__ . '/../../include/propose_changes/propose_changes_functions.php';
+if (!$propose_changes) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 
 $ref=getval("ref","",true);
+if (!is_positive_int_loose($ref) || get_resource_access($ref) >= RESOURCE_ACCESS_CONFIDENTIAL) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 # Fetch search details (for next/back browsing and forwarding of search params)
 $search=getval("search","");
 $order_by=getval("order_by","relevance");

@@ -60,16 +60,8 @@ function api_do_search(
         return $no_results;
     }
 
-    $resultset = array();
-    $get_resource_table_joins = get_resource_table_joins();
-    $i = 0;
-    for ($n = $offset; $n < $resultcount; $n++) {
-        $row = $structured_fetchrows ? $results['data'][$n] : $results[$n];
-        if (is_array($row)) {
-            $resultset[$i] = process_resource_data_joins_values($row, $get_resource_table_joins);
-            $i++;
-        }
-    }
+    $rows = $structured_fetchrows ? $results['data'] : $results;
+    $resultset = prepare_api_resource_rows(array_values(array_filter(array_slice($rows, $offset), 'is_array')));
 
     if ($structured_fetchrows) {
         $results['data'] = $resultset;
@@ -106,10 +98,9 @@ function api_search_get_previews($search, $restypes = "", $order_by = "relevance
         return $structured ? ["total" => 0, "data" => []] : [];
     }
 
-    $get_resource_table_joins = get_resource_table_joins();
+    $results = prepare_api_resource_rows($results);
     for ($n = 0; $n < $resultcount; $n++) {
         if (is_array($results[$n])) {
-            $results[$n] = process_resource_data_joins_values($results[$n], $get_resource_table_joins);
             if (resource_path_requires_guard($previewext)) {
                 // Add a temporary key so the file can be accessed unauthenticated
                 foreach ($getsizes as $getsize) {
@@ -180,14 +171,37 @@ function api_create_resource($resource_type, $archive = 999, $url = "", $no_exif
         return false;
     }
 
-    # Create a new resource
-    $ref = create_resource($resource_type, $archive, -1, $lang["createdfromapi"], '', false);
-    if (!is_int($ref)) {
-        return false;
+    // Resolve IDs and short names before creating a resource or downloading a file.
+    $updates = [];
+    if ($metadata !== '') {
+        $values = is_string($metadata) ? json_decode($metadata, true) : null;
+        if (!is_array($values)) {
+            return false;
+        }
+        $fields = get_resource_type_fields($resource_type);
+        $by_ref = array_column($fields, null, 'ref');
+        $by_name = array_column($fields, 'ref', 'name');
+        foreach ($values as $field => $value) {
+            $id = is_positive_int_loose($field) ? (int) $field : ($by_name[$field] ?? 0);
+            if (
+                $field === '' || !isset($by_ref[$id]) || !metadata_field_edit_access($id)
+                || is_array($value) || ($by_ref[$id]['required'] && trim((string) $value) === '')
+            ) {
+                return false;
+            }
+            $updates[$id] = $value;
+        }
     }
 
-    # Also allow upload URL in the same pass (API specific, to reduce calls)
+    $create = static fn () => create_resource($resource_type, $archive, -1, $lang["createdfromapi"], '', false);
+
+    // File transfers cannot be rolled back with database writes. Keep them outside the metadata transaction.
+    $ref = null;
     if ($url != "") {
+        $ref = $create();
+        if (!is_int($ref)) {
+            return false;
+        }
         // Generate unique hash to use so that other uploads with the same name won't conflict
         $upload_key = uniqid($ref . "_");
         $tmp_dld_fpath = api_download_remote_file($url, $upload_key);
@@ -198,8 +212,8 @@ function api_create_resource($resource_type, $archive = 999, $url = "", $no_exif
         #Check for duplicates if required
         $duplicates = check_duplicate_checksum($tmp_dld_fpath, false);
         if (count($duplicates) > 0) {
-            $duplicates_string = implode(",", $duplicates);
-            return "FAILED: Resource {$ref} was created, but the file was not uploaded. Resources {$duplicates_string} already have a matching file.";
+            return "FAILED: Resource {$ref} was created, but the file was not uploaded. "
+                . duplicate_upload_message($duplicates, true);
         } else {
             $return = upload_file_by_url($ref, $no_exif, $revert, $autorotate, $tmp_dld_fpath, $upload_key);
             if ($return === false) {
@@ -208,17 +222,32 @@ function api_create_resource($resource_type, $archive = 999, $url = "", $no_exif
         }
     }
 
-    # Also allow metadata to be passed here.
-    if ($metadata != "") {
-        $metadata = json_decode($metadata, true);
-        if (is_array($metadata)) {
-            foreach ($metadata as $field => $value) {
-                // check $value is not an array
-                if (is_array($value)) {
-                    return false;
-                }
-                update_field($ref, $field, $value);
+    $transaction = $updates !== [] && empty($GLOBALS['sql_transaction_in_progress']);
+    if ($transaction && !db_begin_transaction(__FUNCTION__, true)) {
+        return false;
+    }
+    try {
+        $ref ??= $create();
+        if (!is_int($ref)) {
+            return false;
+        }
+        foreach ($updates as $field => $value) {
+            if (!update_field($ref, $field, $value)) {
+                return $url == ''
+                    ? false
+                    : "FAILED: File uploaded to resource #{$ref}, metadata rejected at field #{$field}.";
             }
+        }
+        if ($transaction) {
+            if (!db_end_transaction(__FUNCTION__, true)) {
+                return false;
+            }
+            $transaction = false;
+        }
+    } finally {
+        if ($transaction) {
+            db_rollback_transaction(__FUNCTION__, true);
+            unset($GLOBALS['get_resource_data_cache'][$ref]);
         }
     }
 
@@ -365,7 +394,12 @@ function api_get_resource_path(
     if ($page == "") {
         $page = 1;
     }
-    if (!is_string($size) || $size !== safe_file_name($size) || !is_int_loose($alternative)) {
+    if (
+        !is_positive_int_loose($page)
+        || !is_string($size)
+        || $size !== safe_file_name($size)
+        || !is_int_loose($alternative)
+    ) {
         return '';
     }
     $alternative = (int) $alternative;
@@ -386,13 +420,29 @@ function api_get_resource_path(
             continue;
         }
 
-        if (!$GLOBALS["hide_real_filepath"] && !$watermarked) {
-            // Check if watermarks are required - handled at download when $hide_real_filepath = true;
-            $GLOBALS['access'] = $resource['access'];
-            $watermarked = check_use_watermark();
+        $access = get_resource_access($ref);
+        if (
+            $page > 1
+            && !can_preview_document_pages($access, $alternative, $size, $extension, $resource['preview_extension'])
+        ) {
+            $return[$ref] = '';
+            continue;
         }
 
-        $return[$ref] = get_resource_path($ref, false, $size, $generate, $extension, -1, $page, $watermarked, '', $alternative, false);
+        $use_watermark = $watermarked || resource_watermark_required((int) $ref, 'download');
+        $return[$ref] = get_resource_path(
+            $ref,
+            false,
+            $size,
+            $generate,
+            $extension,
+            true,
+            (int) $page,
+            $use_watermark,
+            '',
+            $alternative,
+            false
+        );
         if (resource_path_requires_guard((string) $extension)) {
             // Add a temporary key so the file can be accessed unauthenticated
             $accesskey = generate_temp_download_key($GLOBALS["userref"], $ref, $size, (int) $alternative);
@@ -419,17 +469,7 @@ function api_get_resource_data($resource)
         return false;
     }
 
-    // Remove column data from inaccessible fields
-    $joins = get_resource_table_joins();
-    foreach ($joins as $datajoin) {
-        $joinfield = get_resource_type_field($datajoin);
-        if ((!metadata_field_view_access($datajoin)) || ($access == 1 && $joinfield["hide_when_restricted"] == 1)) {
-            unset($resdata["field" . $datajoin]);
-        }
-    }
-
-    $resdata = process_resource_data_joins_values($resdata, $joins);
-    return $resdata;
+    return prepare_api_resource_rows([$resdata])[0];
 }
 
 function api_put_resource_data($resource, array $data)
@@ -522,7 +562,7 @@ function api_add_alternative_file($resource, $name, $description = '', $file_nam
         for_write: true
     );
 
-    if (!copy($file, $rs_alternative_path)) {
+    if (!store_resource_file($file, $rs_alternative_path)) {
         return false;
     }
 
@@ -596,8 +636,7 @@ function api_upload_file($ref, $no_exif = false, $revert = false, $autorotate = 
     // Check for duplicates
     $duplicates = check_duplicate_checksum($file_path, false);
     if (count($duplicates) > 0) {
-        $duplicates_string = implode(",", $duplicates);
-        return "FAILED: The file for resource {$ref} was not uploaded. Resources {$duplicates_string} already have a matching file.";
+        return "FAILED: The file for resource {$ref} was not uploaded. " . duplicate_upload_message($duplicates, true);
     } else {
         $return = upload_file($ref, $no_exif, $revert, $autorotate, $file_path);
         if ($return === false) {
@@ -643,8 +682,7 @@ function api_upload_file_by_url($ref, $no_exif = false, $revert = false, $autoro
 
     $duplicates = check_duplicate_checksum($tmp_dld_fpath, false);
     if (count($duplicates) > 0) {
-        $duplicates_string = implode(",", $duplicates);
-        return "FAILED: The file for resource {$ref} was not uploaded. Resources {$duplicates_string} already have a matching file.";
+        return "FAILED: The file for resource {$ref} was not uploaded. " . duplicate_upload_message($duplicates, true);
     } else {
         $return = upload_file_by_url($ref, $no_exif, $revert, $autorotate, $tmp_dld_fpath, $upload_key);
         if ($return === false) {
@@ -658,15 +696,16 @@ function api_upload_file_by_url($ref, $no_exif = false, $revert = false, $autoro
 function api_get_related_resources($ref)
 {
     global $enable_related_resources;
-    $access = get_resource_access($ref);
-    if ($access == RESOURCE_ACCESS_INVALID_REQUEST) {
-        return array();
+    if (
+        !$enable_related_resources || !is_valid_api_resource_ref($ref) || $ref <= 0
+        || !in_array(get_resource_access((int) $ref), [RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED], true)
+    ) {
+        return [];
     }
 
-    if (!$enable_related_resources || $access == 2) {
-        return array();
-    }
-    return get_related_resources($ref);
+    // Use the same search as the resource view to apply filters and access overrides to each target.
+    $related = do_search('!related' . (int) $ref, stats_logging: false, return_refs_only: true);
+    return is_array($related) ? array_column($related, 'ref') : [];
 }
 
 function api_get_field_options($ref, $nodeinfo = false)
@@ -999,14 +1038,17 @@ function api_replace_resource_file($ref, $file_location, $no_exif = false, $auto
 
     $duplicates = check_duplicate_checksum($file_location, false);
     if (count($duplicates) > 0) {
-        $duplicates_string = implode(",", $duplicates);
-        return array("Status" => "FAILED","Message" => "The file for resource {$ref} was not replaced. Resources {$duplicates_string} already have a matching file.");
+        return [
+            'Status' => 'FAILED',
+            'Message' => "The file for resource {$ref} was not replaced. "
+                . duplicate_upload_message($duplicates, true),
+        ];
     } else {
         if (!$keep_original) {
-            if (core_feature_enabled('rse_version') && (!isset($rse_version_override_groups) || !in_array($usergroup, $rse_version_override_groups))) {
+            if ($GLOBALS['rse_version'] && (!isset($rse_version_override_groups) || !in_array($usergroup, $rse_version_override_groups))) {
                 return array("Status" => "FAILED","Message" => "Invalid option 'keep_original=false'. Original file must be preserved because versioning is enabled.");
             }
-            // Set flag that we want to override the versioning behaviour of the rse_version plugin
+            // Set flag that we want to override version control for this upload
             $rse_version_block = true;
         } else {
             // Set global otion so that this is not dependent on config
@@ -1169,7 +1211,15 @@ function api_get_users($find = "", $exact_username_match = false)
     }
     // Forward to the internal function - with "usepermissions" locked to TRUE.
     // Return specific columns only as there's sensitive information in the others such as password/session key.
-    return get_users(0, $find, "u.username", true, -1, "", false, "u.ref,u.username,u.email,u.fullname,u.usergroup", $exact_username_match);
+    $columns = ['ref', 'username', 'email', 'fullname', 'usergroup'];
+    $users = get_users(
+        find: $find,
+        usepermissions: true,
+        selectcolumns: 'u.' . implode(',u.', $columns),
+        exact_username_match: $exact_username_match
+    );
+    $allowed = array_flip($columns);
+    return array_map(static fn (array $user): array => array_intersect_key($user, $allowed), $users);
 }
 
 function api_save_collection(int $ref, array $coldata)
@@ -1183,11 +1233,6 @@ function api_save_collection(int $ref, array $coldata)
         return false;
     }
 
-    // DO NOT REMOVE - this is to prevent bypassing allowed coldata. save_collection() uses getvals if coldata is empty!
-    if (empty($coldata)) {
-        return false;
-    }
-
      // Security control - only limited data is allowed to be set
      $coldata = array_intersect_key(
          $coldata,
@@ -1198,12 +1243,15 @@ function api_save_collection(int $ref, array $coldata)
                 'name' => 0,
                 'public' => 0,
                 'type' => 0,
-                'force_featured_collection_type' => 0,
                 'parent' => 0,
                 'thumbnail_selection_method' => 0,
                 'bg_img_resource_ref' => 0,
             ]
      );
+    // An empty array would make save_collection() read unfiltered request fields.
+    if (!$coldata) {
+        return false;
+    }
     // Only certain collection types can be edited via the API
     if (
         isset($coldata["type"])
@@ -1297,6 +1345,7 @@ function api_reorder_featured_collections($refs)
 
     if (can_reorder_featured_collections()) {
         sql_reorder_records('collection', $refs);
+        clear_featured_collection_cache();
         log_activity('via API - reorder_featured_collections', LOG_CODE_REORDERED, implode(', ', $refs), 'collection');
         return true;
     }
@@ -1503,7 +1552,7 @@ function api_upload_multipart(int $ref, bool $no_exif, bool $revert, bool $previ
         }
 
         $altpath = get_resource_path($ref, true, '', true, $extension, alternative: $alternative, for_write: true);
-        if (move_uploaded_file($processfile['tmp_name'], $altpath)) {
+        if (store_resource_file($processfile['tmp_name'], $altpath, 'move_uploaded_file')) {
             retire_legacy_svg($altpath, $extension);
             chmod($altpath, 0777);
             $file_size = filesize_unlimited($altpath);
@@ -1536,9 +1585,7 @@ function api_upload_multipart(int $ref, bool $no_exif, bool $revert, bool $previ
         if ($GLOBALS['file_upload_block_duplicates']) {
             $duplicates = check_duplicate_checksum($_FILES['file']['tmp_name'], false);
             if (count($duplicates) > 0) {
-                return ajax_response_fail(ajax_build_message(
-                    str_replace('[resources]', implode(', ', $duplicates), $GLOBALS['lang']['error_upload_duplicate_file'])
-                ));
+                return ajax_response_fail(ajax_build_message(duplicate_upload_message($duplicates)));
             }
         }
         if (upload_file($ref, $no_exif, $revert, $autorotate)) {
@@ -1591,6 +1638,11 @@ function api_get_resource_type_fields(string $by_resource_types = '', string $fi
  */
 function api_create_resource_type_field(string $name, string $resource_types, int $type): array
 {
+    $assert_post = assert_post_request(true);
+    if ($assert_post !== []) {
+        return $assert_post;
+    }
+
     if (!checkperm('a')) {
         http_response_code(403);
         return [];
@@ -1761,7 +1813,7 @@ function api_new_user($username, $usergroup = 0): array
  * @return array Returns JSend data back {@see ajax_functions.php} and 200 HTTP status or 409 HTTP status with reason in
  * the response
  */
-function api_save_user(int $ref, string $data): array
+function api_save_user(int $ref, #[\SensitiveParameter] string $data): array
 {
     $assert_post = assert_post_request(defined('API_AUTHMODE_NATIVE'));
     if ($assert_post !== []) {
@@ -1802,13 +1854,21 @@ function api_get_resource_comments(int $resource_ref, bool $flat_view = false): 
     $comments_flat_view_cache = $GLOBALS['comments_flat_view'];
     $GLOBALS['comments_flat_view'] = $flat_view;
 
-    include_once "../include/comment_functions.php";
-    
-    $comments = get_comments_by_ref($resource_ref);
+    include_once __DIR__ . '/comment_functions.php';
+    try {
+        $comments = get_comments_by_ref($resource_ref, omit_hidden: true);
+    } finally {
+        $GLOBALS['comments_flat_view'] = $comments_flat_view_cache;
+    }
 
-    $GLOBALS['comments_flat_view'] = $comments_flat_view_cache;
-
-    return $comments;
+    $allowed = array_flip([
+        'ref', 'ref_parent', 'annotation', 'hide', 'created', 'body', 'username', 'user_ref', 'profile_image',
+        'responseToDateTime', 'name', 'responseToName', 'level', 'website_url',
+    ]);
+    if ($GLOBALS['comments_show_anonymous_email_address']) {
+        $allowed['email'] = true;
+    }
+    return array_map(static fn (array $comment): array => array_intersect_key($comment, $allowed), $comments);
 }
 
 /**
@@ -1817,11 +1877,16 @@ function api_get_resource_comments(int $resource_ref, bool $flat_view = false): 
  *
  * @param  int   $comment_ref   ID of the comment to be deleted.
  * 
- * @return bool  False if comments are not enabled on the system, user has insufficient permissions or the comment being deleted
- *               is linked to an annotation - this will delete only standard comments.
+ * @return bool|array False for disabled comments, missing permission or an annotation comment.
+ *                    Non-POST requests receive a JSend failure.
  */
-function api_delete_comment(int $comment_ref): bool
+function api_delete_comment(int $comment_ref): bool|array
 {
+    $assert_post = assert_post_request(true);
+    if ($assert_post !== []) {
+        return $assert_post;
+    }
+
     if (!$GLOBALS['comments_resource_enable']) {
         return false;
     }

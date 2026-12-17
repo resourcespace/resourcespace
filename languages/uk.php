@@ -1530,7 +1530,6 @@ $lang['writeaccesstoplugins'] = 'Доступ на запис до /plugins';
 $lang['nowriteaccesstoplugins'] = 'Тека /plugins не доступна для запису';
 $lang['writeaccess_sql_log'] = 'Доступ на запис до SQL журналу:';
 $lang['write_access_to'] = 'Доступ на запис до';
-$lang['nowriteaccesstohomeanim'] = 'не доступний для запису. Відкрийте дозволи, щоб увімкнути функцію обрізання анімації на головній сторінці в плагіні трансформації.';
 $lang['blockedbrowsingoffilestore'] = 'Заблоковано перегляд каталогу \'filestore\'';
 $lang['noblockedbrowsingoffilestore'] = 'Папка filestore здається доступною для перегляду. Будь ласка, видаліть \'Indexes\' зі списку \'Options\' Apache або вимкніть модуль \'autoindex\' в Apache.';
 $lang['php_extension_not_enabled'] = 'Розширення PHP [extension] не увімкнено';
@@ -2205,7 +2204,6 @@ $lang['userpreference_use_checkboxes_for_selection_label'] = 'Використо
 $lang['userpreference_resource_view_modal_label'] = 'Модальне вікно перегляду ресурсу';
 $lang['userpreference_modal_default'] = 'Показувати стандартні сторінки у модальному (спливаючому) вікні, якщо увімкнено?';
 $lang['userpreference_thumbs_default_label'] = 'Відображення панелі колекції за замовчуванням';
-$lang['userpreference_basic_simple_search_label'] = 'Простий базовий пошук';
 $lang['userpreference_hide_search_resource_types'] = 'Приховати типи ресурсів у простому та розширеному пошуку';
 $lang['userpreference_cc_me_label'] = 'Надіслати мені копію при відправці ресурсів і колекцій';
 $lang['userpreference_email_me_label'] = 'Надсилайте мені електронні листи замість системних сповіщень, де це можливо';
@@ -3256,7 +3254,6 @@ $lang["systemconfig_user_account_auto_creation_usergroup"] = 'Група кор�
 $lang["systemconfig_portrait_landscape_field"] = 'Метадані для орієнтації зображення';
 $lang["systemconfig_portrait_landscape_field_help"] = 'Виберіть активне текстове поле, зарезервоване для орієнтації. Обробка ресурсів записує в це поле Portrait, Landscape або Square.';
 $lang["systemconfig_configured_choice_unavailable"] = 'Поточний вибір недоступний (%s)';
-$lang["systemconfig_simple_search_date"] = 'Показувати фільтри за датою у простому пошуку';
 $lang["systemconfig_list_view_status_column"] = 'Показувати статус робочого процесу у вигляді списку';
 $lang["systemconfig_public_collections_top_nav"] = 'Показувати публічні колекції у головній навігації';
 $lang["systemconfig_mycontributions_link"] = 'Показувати Мої внески у головній навігації';
@@ -3446,7 +3443,7 @@ $lang["conditional_terms_description"] = 'Цей плагін дозволяє �
 $lang["conditional_terms_field"] = 'Поле метаданих';
 $lang["conditional_terms_value"] = 'Значення';
 $lang["conditional_terms_plugin_misconfigured"] = 'Плагін умовних термінів неправильно налаштований';
-$lang['core_feature_conditional_terms'] = 'Умовні умови';
+$lang['systemconfig_switch_conditional_terms'] = 'Умовні умови';
 
 $lang["cookies_notification_configuration"] = 'Конфігурація сповіщень про файли cookie';
 $lang["cookies_notification_use_cookies_message"] = 'Цей веб-застосунок використовує файли cookie та інші технології відстеження, щоб забезпечити вам найкращий досвід.';
@@ -3457,7 +3454,7 @@ $lang["cookies_notification_cookies_use_title"] = 'Використання фа
 $lang["cookies_notification_cookies_use_error_msg"] = 'Ви вирішили не дозволяти використання файлів cookie в ResourceSpace. Ми змушені були вас вийти з системи, оскільки ResourceSpace потребує файлів cookie для належної роботи.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'Ви повинні прийняти використання файлів cookie перед доступом до системи.';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'Вибір файлів cookie';
-$lang['core_feature_cookies_notification'] = 'Повідомлення про файли cookie';
+$lang['systemconfig_switch_cookies_notification'] = 'Повідомлення про файли cookie';
 
 $lang["csv_upload_nav_link"] = 'Завантаження CSV';
 $lang["csv_upload_intro"] = 'Цей плагін дозволяє створювати або оновлювати ресурси шляхом завантаження файлу CSV. Формат CSV є важливим';
@@ -3545,7 +3542,7 @@ $lang["csv_upload_location"] = 'Виберіть стовпець, що міст
 $lang["csv_upload_longitude"] = 'Виберіть стовпець для Довготи, якщо він окремий від вищезазначеного стовпця';
 $lang["latitude"] = 'широта';
 $lang["longitude"] = 'довгота';
-$lang['core_feature_csv_upload'] = 'Завантаження CSV';
+$lang['systemconfig_switch_csv_upload'] = 'Завантаження CSV';
 
 $lang["embeddocument_embed"] = 'Вбудувати';
 $lang["embeddocument_embed_share"] = 'Вбудувати документ';
@@ -3559,7 +3556,7 @@ $lang["embeddocument_heading"] = 'Конфігурація віддаленог�
 $lang["embeddocument_specify_resourcetype"] = 'Будь ласка, вкажіть, для якого типу ресурсу має з\'являтися функціональність \'вбудувати\'.';
 $lang["embeddocument_document_resourcetype"] = 'Тип ресурсу для віддаленого перегляду документів:';
 $lang["page-title_embeddocument_viewer"] = 'Вставити переглядач документів';
-$lang['core_feature_embeddocument'] = 'Вбудувати документ';
+$lang['systemconfig_switch_embeddocument'] = 'Вбудувати документ';
 
 $lang["embed"] = 'Вбудувати';
 $lang["embedslideshow_minimise"] = '&minus; згорнути слайдшоу';
@@ -3585,14 +3582,14 @@ $lang["embedslideshow_directlink"] = 'Не вбудоване пряме пос�
 $lang["embedslideshow_directlinkopen"] = 'Відкрити пряме посилання (нова сторінка)';
 $lang["embedslideshow_dynamic_size"] = 'Динамічне змінення розміру попереднього перегляду залежно від розміру плеєра?';
 $lang["page-title_embedslideshow_viewer"] = 'Вставити слайд-шоу';
-$lang['core_feature_embedslideshow'] = 'Вбудована слайдшоу';
+$lang['systemconfig_switch_embedslideshow'] = 'Вбудована слайдшоу';
 
 $lang["embedvideo_share"] = 'Вбудувати відео';
 $lang["embed_help"] = 'Скопіюйте та вставте HTML-код нижче, щоб вставити це відео на ваш сайт:';
 $lang["embed_video_configuration"] = 'Конфігурація вбудованого відео';
 $lang["specify_resourcetype"] = 'Будь ласка, вкажіть, для якого типу ресурсу має з\'являтися функціональність \'вбудувати\'.';
 $lang["video_resourcetype"] = 'Тип ресурсу Відео';
-$lang['core_feature_embedvideo'] = 'Вбудувати відео';
+$lang['systemconfig_switch_embedvideo'] = 'Вбудувати відео';
 
 $lang["propose_changes_configuration"]='Пропонувати зміни - конфігурація плагіна - дозволити користувачам пропонувати зміни метаданих';
 $lang["propose_changes_notify_admin"]='Повідомляти адміністраторів ресурсів, коли пропоновані зміни подані';
@@ -3625,7 +3622,7 @@ $lang["actions_propose_changes"]='Показати мені запропонов
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />Ваші запропоновані зміни були переглянуті.<br/>[changesummary]<br/>Натисніть нижче, щоб переглянути зміни<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />Запропоновані зміни були подані.<br/>[changesummary]<br/>Натисніть нижче, щоб переглянути зміни<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'Запропонувати зміни';
-$lang['core_feature_propose_changes'] = 'Запропонувати зміни';
+$lang['systemconfig_switch_propose_changes'] = 'Запропонувати зміни';
 
 $lang["search_notifications_watch_this_search"]='Переглянути цей пошук';
 $lang["search_notifications_watched_searches"]='Переглянуті пошуки';
@@ -3650,7 +3647,7 @@ $lang["columnheader-enabled"]='Увімкнено';
 $lang["columnheader-last-found"]='Останнє знайдене';
 $lang["search_notifications_watched_searches-tooltip"] = 'Керуйте своїми збереженими пошуками';
 $lang["page-title_watched_searches"] = 'Переглянуті пошуки';
-$lang['core_feature_rse_search_notifications'] = 'Сповіщення про пошук';
+$lang['systemconfig_switch_rse_search_notifications'] = 'Сповіщення про пошук';
 
 $lang["logconfirmrevert"]='Ви впевнені, що хочете скасувати цю зміну?';
 $lang["revertingwillapply"]='Скасування змін застосує зміну:';
@@ -3669,7 +3666,7 @@ $lang["rse_version_revert_state"]='Повернути стан';
 $lang["rse_version_rstate_changes"]='Повернення стану для колекції #%COLLECTION шляхом відтворення подій до, але не включаючи вибраний запис.';
 $lang["rse_version_invalid_time"]='Повернення до часу до [date] не підтримується';
 $lang["page-title_rse_version_revert"] = 'Повернути версію ресурсу';
-$lang['core_feature_rse_version'] = 'Контроль версій';
+$lang['systemconfig_switch_rse_version'] = 'Контроль версій';
 
 $lang["rse_workflow_configuration"]='Конфігурація робочого процесу';
 $lang["rse_workflow_summary"]='<div>Цей плагін дозволяє створювати додаткові архівні (робочі) стани, а також визначати дії для опису переходу між станами.   <br><br></div>';
@@ -3734,14 +3731,14 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'Редагувати �
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'Редагувати стани робочого процесу';
 $lang["page-title_rse_workflow_edit_workflow"] = 'Редагувати робочий процес';
 $lang["rse_workflow_state_change_failed_permissions"] = 'Неможливо змінити стан архіву на %%ARCHIVE%%. Відсутній доступ для очищення обов’язкових полів.';
-$lang['core_feature_rse_workflow'] = 'Розширений робочий процес';
+$lang['systemconfig_switch_rse_workflow'] = 'Розширений робочий процес';
 
 $lang["track_fields"]='Поля для відстеження';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - Історія';
 $lang["track_field_history_change"]='Змінити';
 $lang["track_field_history_error_no_records"]='Історія редагувань для цього поля не знайдена.';
 $lang["page-title_track_field_history_field_history_log"] = 'Історія поля';
-$lang['core_feature_track_field_history'] = 'Відстеження історії полів';
+$lang['systemconfig_switch_track_field_history'] = 'Відстеження історії полів';
 
 $lang["transform"]='Перетворити';
 $lang["transformimage"]='Перетворити зображення';
@@ -3825,21 +3822,19 @@ $lang["page-title_transform_crop"] = 'Обрізати ресурс';
 $lang["use_filename_as_title"] = 'Використовувати ім\'я файлу як назву';
 $lang["error-resolution-zero"] = 'Помилка: Оригінальне зображення має обчислену ширину/висоту рівну нулю.';
 $lang["error-preview-missing"] = 'Помилка: Не вдалося знайти зображення попереднього перегляду';
-$lang['core_feature_transform'] = 'Інструменти зображень (трансформація)';
+$lang['systemconfig_switch_transform'] = 'Інструменти зображень (трансформація)';
 
-$lang['core_feature_video_timestamp_links'] = 'Посилання на часові позначки відео';
+$lang['systemconfig_switch_video_timestamp_links'] = 'Посилання на часові позначки відео';
 
-$lang['core_feature_use_system_default'] = 'Використовувати системні налаштування за замовчуванням';
-$lang['core_feature_use_parent_default'] = 'Використовувати налаштування батьківської групи за замовчуванням';
-$lang['core_feature_group_settings'] = 'Функції';
-$lang['group_config_inherit_except_features'] = 'Ця група успадковує конфігурацію від батьківської. Окремі функції можна змінити нижче.';
+$lang['systemconfig_switch_use_system_default'] = 'Використовувати системні налаштування за замовчуванням';
+$lang['systemconfig_switch_use_parent_default'] = 'Використовувати налаштування батьківської групи за замовчуванням';
 $lang['systemconfig_configure_feature'] = 'Налаштувати %feature';
-$lang['core_feature_lightbox_preview'] = 'Попередній перегляд у лайтбоксі';
+$lang['systemconfig_switch_lightbox_preview'] = 'Попередній перегляд у лайтбоксі';
 $lang['resource_embed_code'] = 'Код для вставки';
 $lang['embeddocument_embed_with_download'] = 'Код для вставки з можливістю завантаження PDF';
-$lang['core_feature_document_type'] = 'Тип ресурсу для вставки зображень і документів';
-$lang['core_feature_media_type'] = 'Тип ресурсу для вставки аудіо та відео';
-$lang['core_feature_all_supported_types'] = 'Всі типи ресурсів із підтримуваним форматом файлу';
+$lang['systemconfig_switch_document_type'] = 'Тип ресурсу для вставки зображень і документів';
+$lang['systemconfig_switch_media_type'] = 'Тип ресурсу для вставки аудіо та відео';
+$lang['systemconfig_switch_all_supported_types'] = 'Всі типи ресурсів із підтримуваним форматом файлу';
 
 $lang['sheet_bulk_count_changed'] = 'Кількість відповідних ресурсів змінилася. Перезавантажте таблицю та підтвердіть новий загальний результат.';
 $lang['sheet_back_collection'] = 'Назад до колекції';
@@ -3933,7 +3928,6 @@ $lang['featured-hierarchy-show'] = 'Показати ієрархію колек
 $lang['featured-hierarchy-hide'] = 'Приховати ієрархію колекції';
 $lang['featured-hierarchy-collapse'] = 'Згорнути все';
 $lang['featured-hierarchy-branch'] = 'Перемкнути гілку для %name';
-$lang['featured-hierarchy-empty'] = 'Немає вибраних колекцій для відображення';
 
 $lang['featured-hierarchy-expand'] = 'Розгорнути все';
 
@@ -3948,3 +3942,6 @@ $lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'Логотип додат
 $lang['orange'] = 'Помаранчевий';
 $lang['navy'] = 'Темно-синій';
 $lang['maintenance_cli_only'] = 'Цю операцію обслуговування можна виконувати лише з командного рядка.';
+
+$lang['tile_style'] = 'Стиль плитки';
+$lang['restricted_document_page_previews'] = 'Дозволити користувачам з обмеженим доступом переглядати всі сторінки документа (крім зовнішніх спільних доступів)';

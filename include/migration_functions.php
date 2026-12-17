@@ -475,7 +475,7 @@ function get_export_tables($exportcollection = 0)
     $exporttables["preview_size"] = array();
     $exporttables["workflow_actions"] = array();
 
-    if (core_feature_enabled('rse_workflow')) {
+    if ($GLOBALS['rse_workflow']) {
         $exporttables["archive_states"] = array();
     }
 
@@ -529,6 +529,9 @@ function get_export_tables($exportcollection = 0)
         $exporttables["annotation_node"] = array();
     }
 
+    if ($GLOBALS['propose_changes']) {
+        $exporttables["propose_changes_data"] = ["scramble" => ["value" => "mix_text"]];
+    }
     $extra_tables = hook("export_add_tables");
     if (is_array($extra_tables)) {
         $exporttables = array_merge($exporttables, $extra_tables);
@@ -584,14 +587,14 @@ function edit_filter_to_restype_permission($filtertext, $usergroup, $existingper
 }
 
 /**
- * Represent an active legacy feature's group allowlist with direct user-group configuration overrides.
+ * Represent an active legacy plugin's group allowlist with direct user-group configuration overrides.
  * The caller sets the system default to off. Only existing groups can receive access.
  *
- * @param string $setting Core feature switch being migrated.
+ * @param string $setting System setting being migrated.
  * @param string $groups Non-empty, comma-separated list of legacy group references.
  * @throws RuntimeException If a required group override cannot be stored.
  */
-function migrate_core_feature_group_access(string $setting, string $groups): void
+function migrate_plugin_group_access(string $setting, string $groups): void
 {
     $all_groups = array_column(ps_query('SELECT ref, parent, inherit_flags FROM usergroup', []), null, 'ref');
     $selected = array_intersect_key(array_fill_keys(explode(',', $groups), true), $all_groups);
@@ -615,42 +618,30 @@ function migrate_core_feature_group_access(string $setting, string $groups): voi
 }
 
 /**
- * Move one former plugin's activation, group access, hook priority and settings to system configuration.
+ * Move one former plugin's activation, group access and settings to system configuration.
  * Runs inside the upgrade transaction. Existing system options take precedence on a retry.
  *
- * @param string $name Registered core feature name.
+ * @param string $name Legacy plugin name.
  * @param bool $configured Whether the installation explicitly activated the plugin in config.php.
  * @throws RuntimeException If the stored settings cannot be migrated. The plugin record is retained.
  */
-function migrate_plugin_to_core_feature(string $name, bool $configured): void
+function migrate_plugin_settings(string $name, bool $configured): void
 {
-    if (!array_key_exists($name, CORE_FEATURES)) {
-        throw new InvalidArgumentException('Unrecognised core feature.');
+    if (!in_array($name, RETIRED_PLUGINS, true)) {
+        throw new InvalidArgumentException('Unrecognised plugin.');
     }
 
     $record = ps_query(
-        'SELECT inst_version, enabled_groups, priority, config, config_json FROM plugins WHERE name = ? FOR UPDATE',
+        'SELECT inst_version, enabled_groups, config, config_json FROM plugins WHERE name = ? FOR UPDATE',
         ['s', $name]
     )[0] ?? [];
     $active = $configured || (isset($record['inst_version']) && $record['inst_version'] >= 0);
-    $groups = in_array($name, CORE_FEATURES_ALL_GROUPS, true) ? '' : (string) ($record['enabled_groups'] ?? '');
+    $groups = !in_array($name, GROUP_CONFIG_SWITCHES, true) ? '' : (string) ($record['enabled_groups'] ?? '');
     $settings = [$name => $active && $groups === '' ? '1' : '0'];
     if ($active && $groups !== '' && !get_config_option([], $name, $existing)) {
-        migrate_core_feature_group_access($name, $groups);
+        migrate_plugin_group_access($name, $groups);
     }
-    if (isset($record['priority']) && (int) $record['priority'] !== CORE_FEATURES[$name]) {
-        $settings[$name . '_priority'] = (string) $record['priority'];
-    }
-    foreach ($settings as $key => $value) {
-        if (!get_config_option([], $key, $existing) && !set_config_option(null, $key, $value)) {
-            throw new RuntimeException("Unable to migrate setting {$key}.");
-        }
-    }
-
-    if (
-        (!empty($record['config_json']) || !empty($record['config']))
-        && !get_config_option([], $name . '_options', $existing)
-    ) {
+    if (!empty($record['config_json']) || !empty($record['config'])) {
         if (!empty($record['config_json'])) {
             $json = $record['config_json'];
             if (!isset($GLOBALS['mysql_charset'])) {
@@ -660,39 +651,30 @@ function migrate_plugin_to_core_feature(string $name, bool $configured): void
         } else {
             $options = unserialize(base64_decode($record['config']), ['allowed_classes' => false]);
         }
-        if (!is_array($options) || !set_core_feature_options($name, $options)) {
+        if (!is_array($options)) {
             throw new RuntimeException("Unable to migrate settings for {$name}.");
+        }
+        foreach (config_option_fields($name) as [$type, $key]) {
+            if (!isset($options[$key])) {
+                continue;
+            }
+            $value = $options[$key];
+            if (is_array($value) && in_array($type, ['list', 'fields', 'groups'], true)) {
+                $value = implode(',', $value);
+            }
+            if (!is_scalar($value)) {
+                throw new RuntimeException("Invalid setting {$key} for {$name}.");
+            }
+            $settings[$key] = is_bool($value) ? (string) (int) $value : (string) $value;
+        }
+    }
+    foreach ($settings as $key => $value) {
+        if (!get_config_option([], $key, $existing) && !set_config_option(null, $key, $value)) {
+            throw new RuntimeException("Unable to migrate setting {$key}.");
         }
     }
 
     if ($record !== []) {
         ps_query('DELETE FROM plugins WHERE name = ?', ['s', $name]);
     }
-}
-
-/**
- * Convert a level-35 feature's system group list into user-group configuration and remove the obsolete list.
- * Runs inside the upgrade transaction. If the list has already been converted, no settings are changed.
- *
- * @param string $name Registered core feature name.
- * @throws RuntimeException If the system default cannot be saved.
- */
-function migrate_core_feature_group_list(string $name): void
-{
-    $list = $name . '_groups';
-    if (!get_config_option([], $list, $groups)) {
-        return;
-    }
-
-    if ($groups !== '' && !in_array($name, CORE_FEATURES_ALL_GROUPS, true)) {
-        get_config_option([], $name, $enabled);
-        if ($enabled) {
-            migrate_core_feature_group_access($name, $groups);
-            if (!set_config_option(null, $name, '0')) {
-                throw new RuntimeException("Unable to migrate setting {$name}.");
-            }
-        }
-    }
-    ps_query('DELETE FROM user_preferences WHERE user IS NULL AND usergroup IS NULL AND parameter = ?', ['s', $list]);
-    clear_query_cache('preferences');
 }

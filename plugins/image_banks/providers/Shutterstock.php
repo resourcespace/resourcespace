@@ -2,32 +2,53 @@
 
 namespace ImageBanks;
 
+use GuzzleHttp\Client;
+use GuzzleHttp\ClientInterface;
+use GuzzleHttp\Exception\GuzzleException;
 use SplFileInfo;
 
 class Shutterstock extends Provider
+{
+    private ClientInterface $client;
+
+    /**
+     * Initialise the server-side Shutterstock search provider.
+     *
+     * @param array $lang Translated labels.
+     * @param string $temp_dir_path Provider cache directory.
+     * @param ClientInterface|null $client Optional HTTP client for local testing.
+     */
+    public function __construct(array $lang, string $temp_dir_path, ?ClientInterface $client = null)
     {
-    function __construct(array $lang, string $temp_dir_path)
-        {
+        $this->client = $client ?? new Client();
         $this->id                = 2;
         $this->name              = "Shutterstock";
         $this->download_endpoint = "https://api.shutterstock.com/v2/images/";
         $this->configs = array(
-            "shutterstock_token" => "ENTER_TOKEN_HERE",
+            "shutterstock_token" => '',
             "shutterstock_result_limit" => "1000");
         $this->warning = "";
         $this->lang = $lang;
         $this->temp_dir_path = $temp_dir_path;
-        }
+    }
 
     /** @inheritdoc */
     public function checkDependencies(): array
-        {
-        if (!function_exists('curl_version'))
-            {
-            return [$this->lang["image_banks_error_detail_curl"]];
-            }
-        return [];
-        }
+    {
+        return isProviderActive($this->name) && $this->token() === ''
+            ? [$this->lang['image_banks_shutterstock_token_required']]
+            : [];
+    }
+
+    /**
+     * @return string Configured bearer token or an empty string for unset or invalid credentials.
+     */
+    private function token(): string
+    {
+        $token = $this->configs['shutterstock_token'];
+        return is_string($token) && strcasecmp($token, 'enter_token_here') !== 0
+            && preg_match('/\A[A-Za-z0-9._~+\/-]+=*\z/', $token) ? $token : '';
+    }
 
     /** @inheritdoc */
     public function buildConfigPageDefinition(array $page_def): array
@@ -55,38 +76,51 @@ class Shutterstock extends Provider
             $page = 1;
             }
 
-        $search_hash = md5("{$this->configs["shutterstock_token"]}--{$keywords}--{$per_page}--{$page}");
-        $api_cached_results = $this->getCache($search_hash, 24);
-        if(!$api_cached_results)
-            {
-            $api_results = $this->searchShutterstock($keywords, $per_page, $page);
-
-            $search_results = json_decode($api_results, true);
-
-            if(isset($search_results["error"]))
-                {
-                $provider_error = new ProviderSearchResults();
-                $provider_error->setError($search_results["error"]["message"]);
-
-                return $provider_error;
-                }
-
-            $this->setCache($search_hash, $api_results);
-            }
-
-        if(!isset($search_results))
-            {
-            $search_results = json_decode($api_cached_results, true);
-            }
-
         $provider_results = new ProviderSearchResults();
-
-        if (!isset($search_results["data"]))
-            {
-            $provider_results->setError($this->lang['image_banks_error_unexpected_response']);
-            debug(sprintf('[image_banks][%s] Unexpected response: %s', __METHOD__, json_encode($search_results)));
+        $token = $this->token();
+        if ($token === '') {
+            $provider_results->setError($this->lang['image_banks_shutterstock_token_required']);
             return $provider_results;
+        }
+        $search_hash = md5("{$token}--{$keywords}--{$per_page}--{$page}");
+        $body = $this->getCache($search_hash, 24);
+        if ($body === false) {
+            try {
+                $response = $this->client->request('GET', 'https://api.shutterstock.com/v2/images/search', [
+                    'headers' => ['Authorization' => 'Bearer ' . $token],
+                    'query' => [
+                        'query' => $keywords,
+                        'image_type' => 'photo',
+                        'page' => $page,
+                        'per_page' => $per_page,
+                        'sort' => 'popular',
+                        'view' => 'minimal',
+                    ],
+                    'allow_redirects' => false,
+                    'http_errors' => false,
+                    'timeout' => 10,
+                    'connect_timeout' => 5,
+                ]);
+            } catch (GuzzleException $error) {
+                $provider_results->setError($this->lang['image_banks_error_unexpected_response']);
+                return $provider_results;
             }
+            if ($response->getStatusCode() !== 200) {
+                $provider_results->setError($this->lang[in_array($response->getStatusCode(), [401, 403], true)
+                    ? 'image_banks_shutterstock_token_required'
+                    : 'image_banks_error_unexpected_response']);
+                return $provider_results;
+            }
+            $body = (string) $response->getBody();
+        }
+        $search_results = json_decode($body, true);
+        if (!is_array($search_results['data'] ?? null)) {
+            $provider_results->setError($this->lang['image_banks_error_unexpected_response']);
+            return $provider_results;
+        }
+        if (isset($response)) {
+            $this->setCache($search_hash, $body);
+        }
 
         foreach($search_results["data"] as $result)
             {
@@ -144,34 +178,4 @@ class Shutterstock extends Provider
         {
         return new SplFileInfo($file);
         }
-
-
-    private function searchShutterstock($keywords, $per_page = 24, $page = 1)
-        {
-        $queryFields = [
-            "query" => $keywords,
-            "image_type" => "photo",
-            "page" => $page,
-            "per_page" => $per_page,
-            "sort" => "popular",
-            "view" => "minimal"
-            ];
-        
-        $options = [
-        CURLOPT_URL => "https://api.shutterstock.com/v2/images/search?" . http_build_query($queryFields),
-        CURLOPT_USERAGENT => "php/curl",
-        CURLOPT_HTTPHEADER => [
-            "Authorization: Bearer v2/bHVCN2VtSkg1SnFoanJIbWNGWTAzSE5XSUwxMGlsa0YvMjAwMjA3MzM0L2N1c3RvbWVyLzQvcml1TWFIVk5xT2hkdnJTeWkxb2VoVzBIYWc0VGxJYWNJS3NBbXFicWVCeGZTWFY5OUZLcVdzbF9vQVE4OXJneDAwLVVncU92Zk9TNDE0UzdqRzNEeTBtNGNwa3dEZGpoalk5azAxVlZhMF9OM1gxNmFfbkZEN3pvbXhVeEx3bm9UMVZRUHh6T2lnRmlsUkprTmoyZWlyUElCVEdlQktwY3Jubmg3SldQVU1JOHRaN0VsQlhXbGcxYWR5a1BBTDh3Rk43MnNlSjlZVnhwUlNDQ21ZT2pGUS83ek1IQldZaldjWUtDRXdRU0R1VE9n"
-        ],
-        CURLOPT_RETURNTRANSFER => 1
-        ];
-        
-        $handle = curl_init();
-        curl_setopt_array($handle, $options);
-        $response = curl_exec($handle);
-        unset($handle);
-        
-        return $response;
-        }
-
-     }
+}

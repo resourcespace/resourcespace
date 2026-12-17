@@ -4,14 +4,26 @@
 * Takes a search string $search, as provided by the user, and returns a results set of matching resources. If there are
 * no matches, instead returns an array of suggested searches
 *
+* The search runs as a pipeline: search_context_create() resolves the caller, options, permissions and configuration
+* once; search_parse() splits the search string; search_query_base() builds the query for everything the user may
+* see and search_query_classify() resolves the keywords and nodes. For eligible searches with provider hooks,
+* search_run_provider() builds the adapter plan and offers the search to providers;
+* otherwise search_query_match() adds keyword matching, a special search or the external_search hook may answer,
+* search_execute() runs the query and search_suggest_zero_results() proposes an alternative search when there are
+* no results.
+*
 * @uses debug()
 * @uses hook()
-* @uses ps_value()
-* @uses ps_query()
-* @uses split_keywords()
-* @uses add_verbatim_keywords()
-* @uses search_filter()
-* @uses search_special()
+* @uses search_context_create()
+* @uses search_parse()
+* @uses search_query_base()
+* @uses search_query_classify()
+* @uses search_run_provider()
+* @uses search_query_match()
+* @uses search_run_special()
+* @uses search_run_external()
+* @uses search_execute()
+* @uses search_suggest_zero_results()
 *
 * @param string      $search                  Search string
 * @param string      $restypes                Optionally used to specify which resource types to search for
@@ -75,629 +87,368 @@ function do_search(
 ) {
     debug_function_call("do_search", func_get_args());
 
-    global $sql, $order, $select, $sql_join, $sql_filter, $orig_order, $usergroup,
-        $userref,$k, $DATE_FIELD_TYPES,$stemming, $usersearchfilter, $userpermissions, $usereditfilter, $userdata,
-        $lang, $baseurl, $internal_share_access, $config_separators, $date_field, $noadd, $wildcard_always_applied,
-        $index_contributed_by, $config_search_for_number,
-        $category_tree_search_use_and_logic, $date_field, $FIXED_LIST_FIELD_TYPES, $userderestrictfilter;
-
-    if ($exclude_confidential_overrides && $custom_access_mode === '' && !checkperm('v') && !$access_override) {
-        return search_page_with_custom_access(func_get_args(), $fetchrows);
+    // Everything about the caller (options, permissions, filters, configuration) is resolved once here. The pipeline
+    // steps read $ctx instead of globals. External search providers are handed the options as given.
+    $options = [
+        'restypes'               => $restypes,
+        'order_by'               => $order_by,
+        'archive'                => $archive,
+        'fetchrows'              => $fetchrows,
+        'sort'                   => $sort,
+        'access_override'        => $access_override,
+        'ignore_filters'         => $ignore_filters,
+        'return_disk_usage'      => $return_disk_usage,
+        'recent_search_daylimit' => $recent_search_daylimit,
+        'go'                     => $go,
+        'stats_logging'          => $stats_logging,
+        'return_refs_only'       => $return_refs_only,
+        'editable_only'          => $editable_only,
+        'returnsql'              => $returnsql,
+        'access'                 => $access,
+        'smartsearch'            => $smartsearch,
+        'resource_collection'    => $resource_collection,
+        'exclude_confidential_overrides' => $exclude_confidential_overrides,
+        'custom_access_mode' => $custom_access_mode,
+        'custom_access_edit_refs' => $custom_access_edit_refs,
+        'native_ref_list' => $native_ref_list,
+        'candidate_refs' => $candidate_refs,
+    ];
+    $ctx = search_context_create($options);
+    if ($ctx->candidate_refs === []) {
+        return is_array($ctx->fetchrows) ? ['total' => 0, 'data' => []] : [];
     }
 
-    if (!is_a($select, "PreparedStatementQuery")) {
-            $select = new PreparedStatementQuery($select ?? '', array());
-        }
+    if (
+        $ctx->exclude_confidential_overrides && $ctx->custom_access_mode === ''
+        && !$ctx->sees_all_access && !$ctx->access_override
+    ) {
+        return search_page_with_custom_access(func_get_args(), $ctx->fetchrows);
+    }
 
-    if ($editable_only && !$returnsql && trim((string) $k) != "" && !$internal_share_access) {
+    if ($ctx->editable_only && !$ctx->returnsql && $ctx->external_share && !$ctx->internal_share) {
         return array();
     }
 
-    $alternativeresults = hook("alternativeresults", "", array($go));
+    // A provider can ignore the SQL limiting an internal visibility check to a subset of resources.
+    // Keep those checks native so separate access partitions cannot count the same resource twice.
+    $native_only = $ctx->custom_access_mode !== '' || $ctx->candidate_refs !== null;
+    $alternativeresults = $native_only ? false : hook("alternativeresults", "", array($go));
     if ($alternativeresults) {
         return $alternativeresults;
     }
 
-    if (!is_not_wildcard_only($search)) {
-        $search = '';
-        debug('do_search(): User searched only for "*". Converting this into an empty search instead.');
-    }
+    // Split the search string into keywords, node restrictions and special search parameters. Then build the part
+    // of the query that does not depend on the search terms, and read what kind of term each keyword is.
+    $parsed = search_parse((string)$search);
+    $query = search_query_base($parsed, $ctx);
+    $stop = search_query_classify($parsed, $ctx, $query);
 
-    $modifyfetchrows = hook("modifyfetchrows", "", array($fetchrows));
-    if ($modifyfetchrows) {
-        $fetchrows = $modifyfetchrows;
-    }
-
-    if (!validate_sort_value($sort)) {
-        $sort = 'asc';
-    }
-
-   // Check the requested order_by is valid for this search. Function also allows plugin hooks to change this
-    $relevance_order = in_array($order_by, ['', 'relevance'], true);
-    $orig_order = $order_by;
-    $order_by = set_search_order_by($search, $order_by, $sort);
-
-    $archive = explode(",", $archive); // Allows for searching in more than one archive state
-
-    // IMPORTANT!
-    // add to this array in the format [AND group]=array(<list of nodes> to OR)
-    $node_bucket = array();
-    // add to this normal array to exclude nodes from entire search
-    $node_bucket_not = array();
-    // Take the current search URL and extract any nodes (putting into buckets) removing terms from $search
-    resolve_given_nodes($search, $node_bucket, $node_bucket_not);
-
-    $searchidmatch = false;
-    // Used to check if ok to skip keyword due to a match with resource type/resource ID
-    if (is_int_loose($search)) {
-        // Resource ID is no longer indexed, if search is just for a single integer then include this
-        $searchidmatch = ps_value("SELECT COUNT(*) AS value FROM resource WHERE ref = ?", ["i",$search], 0) != 0;
-    }
-
-    // Resource type is no longer indexed
-    $restypenames = get_resource_types();
-
-    # Extract search parameters and split to keywords.
-    $search_params = $search;
-    if (substr($search, 0, 1) == "!" && substr($search, 0, 6) != "!empty") {
-        # Special search, discard the special search identifier when splitting keywords and extract the search parameters
-        $s = strpos($search, " ");
-        if ($s === false) {
-            $search_params = ""; # No search specified
-        } else {
-            $search_params = substr($search, $s + 1); # Extract search params
+    if ($stop === null) {
+        // A search provider may answer here, before any keyword is matched in MySQL
+        $result = $native_only ? false : search_run_provider($parsed, $query, $ctx);
+        if ($result !== false) {
+            return $result;
         }
+        $stop = search_query_match($parsed, $ctx, $query);
+    }
+    if ($stop !== null) {
+        debug("do_search(): stopped before running a query (" . $stop->reason . ")");
+        return $stop->result;
     }
 
-    if ($search_params != "") {
-        if (preg_match('/^[^\\s]+$/',$search)) {
-            $keywords = [$search_params];
-        } else {
-            $keywords = split_keywords($search_params, false, false, false, false, true);
-        }
-    } else {
-        $keywords = array();
+    // Special searches ("!" prefix, a resource ID, or a plugin's own) and the external_search hook answer
+    // instead of the standard query when they recognise the search
+    $result = search_run_special($parsed, $query, $ctx);
+    if ($result !== false) {
+        return $result;
+    }
+    $result = $native_only ? false : search_run_external($parsed, $query, $ctx, $options);
+    if ($result !== false) {
+        return $result;
     }
 
-    $search = trim($search);
-    $keywords = array_values(array_filter(array_unique($keywords), 'is_not_wildcard_only'));
-
-    $modified_keywords = hook('dosearchmodifykeywords', '', array($keywords, $search));
-    if ($modified_keywords) {
-        $keywords = $modified_keywords;
+    $result = search_execute($query, $ctx);
+    if ($ctx->return_refs_only || $result !== []) {
+        return $result;
     }
+    return search_suggest_zero_results($parsed, $query);
+}
 
-    # -- Build up filter SQL that will be used for all queries
-    $sql_filter = new PreparedStatementQuery();
-    $sql_filter = search_filter($search, $archive, $restypes, $recent_search_daylimit, $access_override, $return_disk_usage, $editable_only, $access, $smartsearch);
-    // Ignore legacy extra boolean arguments; only an explicit collection ID restricts the search.
-    if (is_int($resource_collection)) {
-        $sql_filter->sql = '(' . $sql_filter->sql . ') AND r.ref IN
-            (SELECT resource FROM collection_resource WHERE collection = ?)';
-        $sql_filter->parameters = array_merge($sql_filter->parameters, ['i', $resource_collection]);
+/**
+ * Answer the search as a special search when it is one.
+ *
+ * The builders in search_special.php handle the "!" searches, a numeric resource ID when $config_search_for_number
+ * is set, and any search a plugin claims through the addspecialsearch hook. They are given a copy of the select
+ * list because special searches and plugins rewrite it. Keyword usage is logged when the search is answered.
+ *
+ * @param ParsedSearch  $parsed Parsed search
+ * @param SearchQuery   $query  Built query
+ * @param SearchContext $ctx    Search context
+ *
+ * @return array|PreparedStatementQuery|false The result (or its SQL with $ctx->returnsql); false when the search
+ *                                            is not a special search
+ */
+function search_run_special(ParsedSearch $parsed, SearchQuery $query, SearchContext $ctx): array|PreparedStatementQuery|false
+{
+    $special = new SpecialSearch(
+        $parsed->search,
+        clone $query->select,
+        $query->join,
+        $query->filter,
+        $query->prefix,
+        $query->suffix,
+        $query->order_by,
+        $ctx->requested_order_by,
+        $ctx->archive,
+        $ctx->return_disk_usage,
+        $parsed->special,
+        $query->plugin_filter,
+        $query->plugin_joins
+    );
+    $result = search_special_execute($special, $ctx->fetchrows, $ctx->return_refs_only, $ctx->returnsql);
+    if ($result !== false && $ctx->custom_access_mode !== 'candidates') {
+        log_keyword_usage($query->keywords_used, $result);
     }
-    if ($candidate_refs !== null) {
-        if ($candidate_refs === []) {
-            return is_array($fetchrows) ? ['total' => 0, 'data' => []] : [];
-        }
-        if ($sql_filter->sql !== '') {
-            $sql_filter->sql = '(' . $sql_filter->sql . ') AND ';
-        }
-        $sql_filter->sql .= 'r.ref IN (' . ps_param_insert(count($candidate_refs)) . ')';
-        $sql_filter->parameters = array_merge($sql_filter->parameters, ps_param_fill($candidate_refs, 'i'));
-    }
-    debug("do_search(): \$sql_filter = '" . $sql_filter->sql . "', parameters = ['" . implode("','", $sql_filter->parameters) . "']");
+    return $result;
+}
 
-    # Initialise variables.
-    $sql = "";
-    $sql_keyword_union              = array(); // An array of all the unions - at least one for each keyword
-    //$sql_keyword_union_params       = array();
-    $sql_keyword_union_aggregation  = array(); // This is added to the SELECT statement. Normally 'BIT_OR(`keyword_[union_index]_found`) AS `keyword_[union_index]_found`', where '[union_index]' will be replaced
-    $sql_keyword_union_criteria     = array(); // Criteria for the union to be true - normally '`h`.`keyword_[union_index]_found`', where '[union_index]' will be replaced
-
-    // For each union sql_keyword_union_or must be set
-    // This will normally will be false to ensure that all keywords are found
-    // Needs to be set to false when keywords are expanded and an extra $sql_keyword_union element is added (e.g. for wildcards) so that a match on any is ok
-    $sql_keyword_union_or           = array();
-
-    $sql_join = new PreparedStatementQuery();
-    $sql_join->sql                  =   "";
-    $sql_join->parameters           = [];
-
-    # If returning disk used by the resources in the search results ($return_disk_usage=true) then wrap the returned SQL in an outer query that sums disk usage.
-    $sql_prefix = "";
-    $sql_suffix = "";
-    if ($return_disk_usage) {
-        $sql_prefix = "SELECT sum(disk_usage) total_disk_usage, count(*) total_resources, resourcelist.ref, resourcelist.score, resourcelist.user_rating, resourcelist.total_hit_count FROM (";
-        $sql_suffix = ") resourcelist";
-    }
-
-    # ------ Advanced 'custom' permissions, need to join to access table.
-    if ((!checkperm("v")) && !$access_override) {
-        # one extra join (rca2) is required for user specific permissions (enabling more intelligent watermarks in search view)
-        # the original join is used to gather group access into the search query as well.
-        $user_grant = 'rca2.user = ? AND (rca2.user_expires IS NULL OR rca2.user_expires > NOW())'
-            . ' AND rca2.access <> 2';
-        $group_grant = 'rca.usergroup = ? AND rca.access <> 2';
-        $sql_join->sql = " LEFT OUTER JOIN resource_custom_access rca2 ON r.ref=rca2.resource AND {$user_grant}  "
-            . " LEFT OUTER JOIN resource_custom_access rca ON r.ref=rca.resource AND {$group_grant} ";
-        $sql_join->parameters = ['i', $userref, 'i', $usergroup];
-
-        if ($sql_filter->sql != "") {
-            $sql_filter->sql .= " AND ";
-        }
-        # If rca.resource is null, then no matching custom access record was found
-        # If r.access is also 3 (custom) then the user is not allowed access to this resource.
-        # Note that it's normal for null to be returned if this is a resource with non custom permissions (r.access<>3).
-        $sql_filter->sql .= " NOT (rca.resource IS null AND r.access=3)";
-        if ($exclude_confidential_overrides) {
-            $sql_filter = $sql_filter->withStatement(search_custom_access_visibility($restypenames, $custom_access_mode, $custom_access_edit_refs));
-        }
-    }
-
-    # Join thumbs_display_fields to resource table
-    $select->sql = "r.ref, r.resource_type, r.has_image, r.is_transcoding, r.creation_date, r.rating, r.user_rating, r.user_rating_count, r.user_rating_total, r.file_extension, r.preview_extension, r.image_red, r.image_green, r.image_blue, r.blurhash, r.thumb_width, r.thumb_height, r.archive, r.access, r.colour_key, r.created_by, r.file_modified, r.file_checksum, r.request_count, r.new_hit_count, r.expiry_notification_sent, r.preview_tweaks, r.file_path, r.modified, r.file_size ";
-    $select->parameters = array();
-    $sql_hitcount_select = "r.hit_count";
-
-    $modified_select = hook('modifyselect');
-    $select->sql .= $modified_select ? $modified_select : '';      // modify select hook 1
-
-    $modified_select2 = hook('modifyselect2');
-    $select->sql .= $modified_select2 ? $modified_select2 : '';    // modify select hook 2
-
-    $select->sql .= $return_disk_usage ? ',r.disk_usage' : '';      // disk usage
-
-    // Get custom group and user access rights if available to generate resultant_access,
-    // otherwise select null values so columns can still be used regardless
-    // This can then be passed through  to access checking functions in order to eliminate many single queries.
-    $resource_columns = $select->sql;
-    $count_select = 'r.ref';
-    if (!checkperm("v") && !$access_override) {
-        // Get custom access
-        $access_columns = ",rca.access group_access,rca2.access user_access ";
-        $select->sql .= $access_columns;
-        $count_select .= $access_columns;
-        if (!checkperm("g") && !$internal_share_access) {
-            // Restrict all resources by default
-            if (is_int_loose($userderestrictfilter) && $userderestrictfilter > 0) {
-                // Add exemption for custom access
-                $derestrict_filter_sql = get_filter_sql($userderestrictfilter);
-                if (is_a($derestrict_filter_sql, "PreparedStatementQuery")) {
-                    $access_sql = "CASE WHEN " . $derestrict_filter_sql->sql . " THEN 0 ELSE 1 END";
-                    $select->sql .= ", LEAST(IFNULL(rca.access, $access_sql), IFNULL(rca2.access, $access_sql)) resultant_access ";
-                    // Add node parameters to the start
-                    $select->parameters = array_merge(
-                        $select->parameters,
-                        $derestrict_filter_sql->parameters,
-                        $derestrict_filter_sql->parameters,
-                    );
-                }
-            } else {
-                // Set access to restricted unless custom access is set
-                $select->sql .= ", LEAST(IFNULL(rca.access, 1), IFNULL(rca2.access, 1)) resultant_access ";
-            }
-        } else {
-            // Consider X permission else apply standard resultant_access for this user based on resource access and custom access
-            $sql_restricted_types = array();
-            foreach ($restypenames as $res_check_type) {
-                if (checkperm('X' . $res_check_type['ref'])) {
-                    $sql_restricted_types[] = $res_check_type['ref'];
-                }
-            }
-            // Custom access can override X permission. Note: rows not returned for custom access "Confidential" so X can't increase access here.
-            if (count($sql_restricted_types) > 0) {
-                $select->sql .= ", CASE ";
-                foreach ($sql_restricted_types as $sql_restricted_type) {
-                    $select->sql .= "WHEN resource_type = ? THEN LEAST(IFNULL(rca.access, 1), IFNULL(rca2.access, 1)) ";
-                    $select->parameters[] = 'i';
-                    $select->parameters[] = $sql_restricted_type;
-                }
-                $select->sql .= "ELSE LEAST(IFNULL(rca.access, r.access), IFNULL(rca2.access, r.access)) END resultant_access ";
-            } else {
-            $select->sql .= ", LEAST(IFNULL(rca.access, r.access), IFNULL(rca2.access, r.access)) resultant_access ";
-            }
-        }
-    } else {
-        $select->sql .= ", null group_access, null user_access ";
-        $select->sql .= ", r.access resultant_access ";
-    }
-
-    $access_projection = substr($select->sql, strlen($resource_columns));
-
-    # add 'joins' to select (only add fields if not returning the refs only)
-    $joins = $return_refs_only === false || $GLOBALS["include_fieldx"] === true ? get_resource_table_joins() : array();
-    foreach ($joins as $datajoin) {
-        if (metadata_field_view_access($datajoin) || $datajoin == $GLOBALS["view_title_field"]) {
-            $select->sql .= ", r.field{$datajoin} ";
-        }
-    }
-
-    # Prepare SQL to add join table for all provided keywords
-
-    $suggested = $keywords; # a suggested search
-    $fullmatch = true;
-    $c = 0;
-    $t = new PreparedStatementQuery();
-    $t2 = new PreparedStatementQuery();
-    $score = "";
-
-    # Do not process if a numeric search is provided (resource ID)
-    global $keysearch;
-    $keysearch = !($config_search_for_number && is_numeric($search));
-
-    # Fetch a list of fields that are not available to the user - these must be omitted from the search.
-    $hidden_indexed_fields = get_hidden_indexed_fields();
-
-    // *******************************************************************************
-    //                                                      order by RESOURCE TYPE
-    // *******************************************************************************
-    $type_join = " JOIN resource_type AS rty ON r.resource_type = rty.ref ";
-    $sql_join->sql .= $type_join;
-    $select->sql .= ", rty.order_by ";
-
-    $count_source_select = $select->sql;
-    $standard_joins = $sql_join->sql;
-    hook("search_pipeline_setup", "", array($search, $select, $sql_join , $sql_filter, $sql));
-
-    // Search pipeline - each step handles an aspect of search and adds to the assembled SQL.
-    $return = include "do_search_keywords.php";
-    if ($return !== 1) {
-        return $return;
-    } // Forward any return from this include.
-    // The type primary key and an exact (resource, node) lookup each match at most once.
-    // Compare against the original joins, which may include multiple access grants.
-    // Only searches without those grants can assume one row per resource.
-    $unique_join = $sql_join->sql === $standard_joins;
-    $return = include "do_search_nodes.php";
-    if ($return !== 1) {
-        return $return;
-    } // Handle returns from this include.
-    $unique_join_sql = $unique_join ? $sql_join->sql : null;
-    $return = include "do_search_suggest.php";
-    if ($return !== 1) {
-        return $return;
-    } // Handle returns from this include.
-    $return = include "do_search_filtering.php";
-    if ($return !== 1) {
-        return $return;
-    } // Handle returns from this include.
-    // The keyword subquery groups by resource before joining, even for multiple terms.
-    $keyword_rank = $sql_keyword_union !== [] && $sql_join->sql === $unique_join_sql;
-    $return = include "do_search_union_assembly.php";
-    if ($return !== 1) {
-        return $return;
-    } // Handle returns from this include.
-
-    if ($keyword_rank) {
-        $unique_join_sql = $sql_join->sql;
-    }
-
-    # Handle numeric searches when $config_search_for_number=false, i.e. perform a normal search but include matches for resource ID first
-    global $config_search_for_number;
-    if (!$config_search_for_number && is_int_loose($search)) {
-        # Always show exact resource matches first.
-        $order_by = "(r.ref='" . $search . "') desc," . $order_by;
-    }
-
-    # Can only search for resources that belong to featured collections. Doesn't apply to user's special upload collection to allow for upload then edit mode.
-    $upload_collection = '!collection' . (0 - $userref);
-    if (checkperm("J") && $search != $upload_collection) {
-        $collection_join = " JOIN collection_resource AS jcr ON jcr.resource = r.ref JOIN collection AS jc ON jcr.collection = jc.ref";
-        $collection_join .= featured_collections_permissions_filter_sql("AND", "jc.ref", true);
-
-        $sql_join->sql = $collection_join . $sql_join->sql;
-    }
-
-    # --------------------------------------------------------------------------------
-    # Special Searches (start with an exclamation mark)
-    # --------------------------------------------------------------------------------
-    $sql_select = clone $select;
-    $special_results = search_special($search, $sql_join, $fetchrows, $sql_prefix, $sql_suffix, $order_by, $orig_order, $sql_select, $sql_filter, $archive, $return_disk_usage, $return_refs_only, $returnsql);
-    if ($special_results !== false) {
-        if ($custom_access_mode !== 'candidates') {
-            log_keyword_usage($keywords_used, $special_results);
-        }
-        return $special_results;
-    }
-
-    # -------------------------------------------------------------------------------------
-    # Standard Searches
-    # -------------------------------------------------------------------------------------
- 
-    # We've reached this far without returning.
-    # This must be a standard (non-special) search.
-
-    // External providers can ignore the SQL filter. Keep all custom access partitions
-    // native so candidate and confirmed totals cannot count the same resource twice.
-    $external_search_results = $custom_access_mode !== '' ? false : hook(
+/**
+ * Offer the search to plugins through the external_search hook, once the whole query is built.
+ *
+ * This is the older of the two ways for a plugin to answer a search. The plugin is asked after keyword matching,
+ * is handed the fragments of the finished query and returns the result in its final shape. A plugin that
+ * answers from an index of its own should use the search_provider hook, see search_run_provider().
+ *
+ * The hook receives the do_search() options as the caller passed them, with the parsed keywords and nodes, the
+ * resolved ORDER BY and the built filter, join and select fragments. Keyword usage is logged when a provider
+ * answers.
+ *
+ * @param ParsedSearch  $parsed  Parsed search
+ * @param SearchQuery   $query   Built query
+ * @param SearchContext $ctx     Search context
+ * @param array         $options do_search() options keyed by parameter name, as passed by the caller
+ *
+ * @return mixed The provider's result; false when no provider answered
+ */
+function search_run_external(ParsedSearch $parsed, SearchQuery $query, SearchContext $ctx, array $options): mixed
+{
+    $result = hook(
         'external_search',
         '',
         [
-            $search,
-            $keywords,
-            $node_bucket,
-            $node_bucket_not,
-            $restypes,
-            $order_by,
-            $archive,
-            $fetchrows,
-            $sort,
-            $access_override,
-            $ignore_filters,
-            $return_disk_usage,
-            $recent_search_daylimit,
-            $return_refs_only,
-            $editable_only,
-            $returnsql,
-            $access,
-            $smartsearch,
-            $sql_filter,
-            $sql_join,
-            $select,
+            $parsed->search,
+            $query->keywords,
+            $query->node_bucket,
+            $parsed->node_bucket_not,
+            $options['restypes'],
+            $query->order_by,
+            $ctx->archive,
+            $ctx->fetchrows,
+            $ctx->sort,
+            $options['access_override'],
+            $options['ignore_filters'],
+            $options['return_disk_usage'],
+            $options['recent_search_daylimit'],
+            $options['return_refs_only'],
+            $options['editable_only'],
+            $options['returnsql'],
+            $options['access'],
+            $options['smartsearch'],
+            $query->filter,
+            $query->join,
+            $query->select,
         ]
     );
-
-    if ($external_search_results !== false) {
-        log_keyword_usage($keywords_used, $external_search_results);
-        return $external_search_results;
+    if ($result !== false) {
+        log_keyword_usage($query->keywords_used, $result);
     }
+    return $result;
+}
 
-    # Construct and perform the standard search query.
-    $sql = new PreparedStatementQuery();
-    if ($sql_filter->sql != "") {
-        if ($sql->sql != "") {
-            $sql->sql .= " AND ";
-        }
-        $sql->sql .= $sql_filter->sql;
-        $sql->parameters = array_merge($sql->parameters, $sql_filter->parameters);
-    }
-
-    # Append custom permissions
-    $t->sql .= $sql_join->sql;
-    $t->parameters = array_merge($t->parameters, $sql_join->parameters);
-
-    if ($score == "") {
-        $score = $sql_hitcount_select;
-    } # In case score hasn't been set (i.e. empty search)
-
-    if (($t2->sql != "") && ($sql->sql != "")) {
-        $sql->sql = " AND " . $sql->sql;
-    }
-
-    $standard_projection = !$return_disk_usage
-        && str_starts_with($count_source_select, 'r.ref, ')
-        && $select->sql === $count_source_select . ", " . $sql_hitcount_select . " total_hit_count";
-    $unique_ref = $count_select === 'r.ref' && $t->sql === $unique_join_sql;
-    $distinct = 'DISTINCT ';
-    $group_by = ' GROUP BY r.ref, user_access, group_access';
-    $standard_ranking = $standard_projection && $t->sql === $unique_join_sql && !$returnsql
-        && !$modified_select && !$modified_select2
-        && ($score === $sql_hitcount_select || ($keyword_rank && $score === 'h.score'));
-    if ($standard_ranking && $unique_ref) {
-        // Each result already has a unique ref. Keep the node aggregates for identical
-        // score types and NULL handling. With no positive node joins there is no sum.
-        $distinct = '';
-        $group_by = $sql_hitcount_select === 'r.hit_count' ? '' : ' GROUP BY r.ref';
-    }
-
-    setup_search_chunks($fetchrows, $chunk_offset, $search_chunk_size);
-    $flat_refs = $native_ref_list && $return_refs_only && $fetchrows === -1;
-    $native_order = $standard_ranking && $relevance_order
-        && get_hook_functions('modifyorderarray') === []
-        && get_hook_functions('search_pipeline_setup') === [];
-    $rank_first = $native_order
-        && (($flat_refs && $unique_ref) || (!$return_refs_only && $search_chunk_size > 0))
-        && str_contains($access_projection, ' resultant_access');
-
-    // Materialising a reader's grants pays off on a broad browse, but can be much
-    // more expensive than indexed lookups when a node or collection narrows the search.
-    $grouped_grants = $rank_first && isset($user_grant, $group_grant) && $search === '' && $t->sql === $standard_joins
-        && !is_int($resource_collection) && !$recent_search_daylimit && !$editable_only && !$usersearchfilter;
-    if ($grouped_grants) {
-        // One row per (resource, user access, group access), including missing grants.
-        // Keep both permission predicates and their parameter order unchanged.
-        $t->sql = " LEFT JOIN (
-                SELECT DISTINCT resource, access FROM resource_custom_access rca2 WHERE {$user_grant}
-            ) rca2 ON r.ref = rca2.resource
-            LEFT JOIN (
-                SELECT DISTINCT resource, access FROM resource_custom_access rca WHERE {$group_grant}
-            ) rca ON r.ref = rca.resource "
-            . $type_join;
-        $group_by = '';
-    }
-    if ($native_order && !$unique_ref) {
-        // Keep tied access variants in the same order across page boundaries.
-        $order_by .= ', user_access ASC, group_access ASC';
-    }
-
-    $from = " FROM resource r" . $t->sql . " WHERE " . $t2->sql . $sql->sql;
-    $results_sql = new PreparedStatementQuery();
-    $results_sql->sql = $sql_prefix . "SELECT {$distinct}{$score} score, {$select->sql}"
-        . $from . $group_by . " ORDER BY " . $order_by . $sql_suffix;
-    $results_sql->parameters = array_merge($select->parameters, $t->parameters, $t2->parameters, $sql->parameters);
-
-    $rank_page = false;
-    if ($rank_first) {
-        // Without grant joins each exact node matches once. Preserve SUM's
-        // decimal type and NULL propagation without grouping the matching resources.
-        $rank_hits = $sql_hitcount_select;
-        if ($unique_ref && $node_hitcount !== '') {
-            $rank_hits = "(CAST(r.hit_count AS DECIMAL(32, 0)) + ({$node_hitcount}))";
-            $group_by = '';
-        }
-        // Keyword relevance is independent of the resource and selected node hit counts.
-        $rank_score = $keyword_rank ? $score : $rank_hits;
-        $rank_access = $unique_ref ? '' : $access_projection;
-        $ranked = "SELECT r.ref, {$rank_score} score, {$rank_hits} total_hit_count{$rank_access}"
-            . $from . $group_by . " ORDER BY {$order_by}";
-        if ($flat_refs) {
-            $results_sql->sql = $ranked;
-        } else {
-            // LIMIT keeps the ranking inside the derived table. Fetch the display
-            // columns for the page by primary key and restore its order in the same statement.
-            $limit = sql_limit($chunk_offset, $search_chunk_size);
-            $display = $unique_ref ? $count_source_select : str_replace(
-                $access_projection,
-                ', ranked.group_access, ranked.user_access, ranked.resultant_access',
-                $count_source_select
-            );
-            $results_sql->sql = "SELECT ranked.score, {$display}, ranked.total_hit_count
-                FROM ({$ranked} {$limit}) ranked
-                JOIN resource r ON r.ref = ranked.ref"
-                . $type_join . " ORDER BY {$order_by}";
-            $rank_page = true;
-        }
-    }
-
+/**
+ * Run the built search query and shape the results for do_search()'s callers.
+ *
+ * With $ctx->returnsql the compiled statement is returned instead. Otherwise the query runs for the requested
+ * rows. The result is shaped by search_shape_result() unless a flat ID list was requested. Keyword
+ * usage is not logged when a search for rows with an integer fetchrows matched nothing.
+ *
+ * Special searches end in search_special_finish(), which shares search_fetch() and search_pad_rows() but differs
+ * in what it returns for refs-only searches and in how it calls the beforereturnresults hook.
+ *
+ * @param SearchQuery   $query Built query
+ * @param SearchContext $ctx   Search context
+ *
+ * @return array|PreparedStatementQuery
+ */
+function search_execute(SearchQuery $query, SearchContext $ctx): array|PreparedStatementQuery
+{
+    [$results_sql, $ranked_page, $count_sql] = search_query_compile_native($query, $ctx);
     debug('$results_sql=' . $results_sql->sql . ", parameters: " . implode(",", $results_sql->parameters));
 
-    if ($returnsql) {
+    if ($ctx->returnsql) {
         return $results_sql;
     }
 
-    $count_sql = clone $results_sql;
-    $count_sql->sql = str_replace("ORDER BY " . $order_by, "", $count_sql->sql);
-    if ($standard_projection) {
-        // These are the GROUP BY identity columns. Retain access variants and duplicate-join
-        // elimination without fetching display columns or evaluating relevance aggregates.
-        $count_distinct = $unique_ref || $grouped_grants ? '' : 'DISTINCT ';
-        $count_sql = new PreparedStatementQuery(
-            "SELECT {$count_distinct}{$count_select}" . $from,
-            array_merge($t->parameters, $t2->parameters, $sql->parameters)
-        );
-
-        // For unpaged, ID-ordered ref lists the count projection already contains every
-        // grouping key. Preserve duplicates for different access variants of the same ref.
-        if (
-            $return_refs_only && $fetchrows === -1 && $order_by === "r.ref {$sort}"
-            && !$modified_select && !$modified_select2
-        ) {
-            $results_sql = $count_sql->withStatement(new PreparedStatementQuery(" ORDER BY {$order_by}"));
-        }
-    }
-    if ($flat_refs) {
+    if ($ctx->native_ref_list && $ctx->return_refs_only && $ctx->fetchrows === -1) {
         $ids = ps_query($results_sql->sql, $results_sql->parameters, fetch_specific_columns: 'ref');
-        log_keyword_usage($keywords_used, ['total' => count($ids)]);
+        log_keyword_usage($query->keywords_used, ['total' => count($ids)]);
         return ['refs' => $ids];
     }
-    if ($rank_page) {
-        $data = ps_query($results_sql->sql, $results_sql->parameters);
-        $result = sql_page_with_total_count($data, $search_chunk_size, $chunk_offset, true, $count_sql);
-    } else {
-        $result = sql_limit_with_total_count($results_sql, $search_chunk_size, $chunk_offset, true, $count_sql);
+
+    $page = search_fetch(
+        $results_sql,
+        $count_sql ?? search_query_compile_count($query),
+        $ctx->fetchrows,
+        true,
+        ranked_page: $ranked_page
+    );
+    $result = search_shape_result($page, $ctx);
+    if ($result === [] && !$ctx->return_refs_only) {
+        // Nothing matched: do_search() goes on to suggest another search
+        return [];
     }
 
-    if ($return_refs_only) {
-        // Preserve the structured page response or return ref-only rows for legacy callers.
-        if (is_array($fetchrows)) {
-            // Return without converting into the legacy padded array
-            log_keyword_usage($keywords_used, $result);
-            return $result;
-        }
+    log_keyword_usage($query->keywords_used, $result);
+    return $result;
+}
 
-        $resultcount = $result["total"]  ?? 0;
-        if ($resultcount > 0 && count($result["data"]) > 0) {
-            $result = $result['data'];
-            for ($index = 0; $index < count($result); ++$index) {
-                if (count($result[$index]) > 1) {
-                    $result[$index] = ['ref' => $result[$index]['ref']];
-                }
-            }
-        } elseif (!is_array($fetchrows)) {
-            $result = [];
-        }
-        log_keyword_usage($keywords_used, $result);
+/**
+ * Shape the fetched rows of a standard search, or of a search provider's results, for do_search()'s callers.
+ *
+ * @param array{total: int, data: array} $result The total and the fetched rows, as from search_fetch()
+ * @param SearchContext                  $ctx    Search context
+ *
+ * @return array - the ['total' => , 'data' => ] structure as it is when fetchrows is an array;
+ *               - a list of ['ref' => ] entries for a refs-only search;
+ *               - otherwise the resource rows, padded with 0 up to the total when a row limit applies
+ *                 (search_pad_rows()), after the beforereturnresults hook; [] when nothing matched
+ */
+function search_shape_result(array $result, SearchContext $ctx): array
+{
+    if (is_array($ctx->fetchrows)) {
         return $result;
     }
-
-    if (is_array($fetchrows)) {
-        // Return without converting into the legacy padded array
-        log_keyword_usage($keywords_used, $result);
-        return $result;
-    }
-    $resultcount = $result["total"]  ?? 0;
-    if ($resultcount > 0 & count($result["data"]) > 0) {
-        $result = $result['data'];
-        if ($search_chunk_size !== -1) {
-            // Only perform legacy padding of results if not all rows have been requested or total may be incorrect
-            $diff = $resultcount - count($result);
-            while ($diff > 0) {
-                $result = array_merge($result, array_fill(0, ($diff < 1000000 ? $diff : 1000000), 0));
-                $diff -= 1000000;
+    if ($ctx->return_refs_only) {
+        $rows = $result['data'];
+        for ($i = 0; $i < count($rows); ++$i) {
+            if (count($rows[$i]) > 1) {
+                $rows[$i] = ['ref' => $rows[$i]['ref']];
             }
         }
-        hook("beforereturnresults", "", array($result, $archive));
-        log_keyword_usage($keywords_used, $result);
-        return $result;
-    } else {
-        $result = [];
+        return $rows;
     }
+    $rows = search_pad_rows($result, $ctx->fetchrows);
+    if ($rows !== []) {
+        hook("beforereturnresults", "", array($rows, $ctx->archive));
+    }
+    return $rows;
+}
 
+/**
+ * Run a search statement for the rows do_search() was asked for, together with the total number of matches.
+ *
+ * The shared last query of a search: search_execute() calls it for the standard query and
+ * search_special_finish() for a special search.
+ *
+ * @param PreparedStatementQuery $sql         Statement returning the rows
+ * @param PreparedStatementQuery $count_sql   Statement whose row count is the total; a reduced form of $sql
+ * @param int|array              $fetchrows   Rows to fetch, or an [offset, count] chunk; see setup_search_chunks()
+ * @param bool                   $cache_count Allow the total to be read from the query cache
+ * @param int|null               $row_cap     Most rows the statement can return, for a search with a fixed limit:
+ *                                            a chunk that would reach past the cap is moved back to end at it
+ * @param bool                   $ranked_page The inner query has already applied the page limit
+ *
+ * @return array{total: int, data: array} The total and the fetched rows, see sql_limit_with_total_count()
+ */
+function search_fetch(
+    PreparedStatementQuery $sql,
+    PreparedStatementQuery $count_sql,
+    int|array $fetchrows,
+    bool $cache_count,
+    ?int $row_cap = null,
+    bool $ranked_page = false
+): array {
+    setup_search_chunks($fetchrows, $chunk_offset, $search_chunk_size);
+    if ($row_cap !== null && $chunk_offset > $row_cap - $search_chunk_size) {
+        $chunk_offset = $row_cap - $search_chunk_size;
+    }
+    if ($ranked_page) {
+        $rows = ps_query($sql->sql, $sql->parameters);
+        return sql_page_with_total_count($rows, $search_chunk_size, $chunk_offset, $cache_count, $count_sql);
+    }
+    return sql_limit_with_total_count($sql, $search_chunk_size, $chunk_offset, $cache_count, $count_sql);
+}
+
+/**
+ * Turn the result of search_fetch() into the list do_search() returns for an integer $fetchrows.
+ *
+ * Callers page through the list by position, so when a row limit applies the fetched rows are followed by 0
+ * entries up to the total. Nothing is padded when every row was requested (-1), where the list is already
+ * complete and a total read from the query cache may be out of date.
+ *
+ * @param array{total: int, data: array} $result    Result of search_fetch()
+ * @param int                            $fetchrows Row limit the search ran with; -1 for every row
+ *
+ * @return array The rows, padded up to the total; [] when nothing matched
+ */
+function search_pad_rows(array $result, int $fetchrows): array
+{
+    $rows = $result["data"];
+    $total = $result["total"] ?? 0;
+    if ($total <= 0 || count($rows) == 0) {
+        return [];
+    }
+    if ($fetchrows === -1) {
+        return $rows;
+    }
+    for ($missing = $total - count($rows); $missing > 0; $missing -= 1000000) {
+        $rows = array_merge($rows, array_fill(0, min($missing, 1000000), 0));
+    }
+    return $rows;
+}
+
+/**
+ * Suggest an alternative search when a search matched its keywords but returned no results.
+ *
+ * Calls the zero_search_results hook. For a search of two or more keywords without a field restriction, suggests
+ * the search with its least used keyword removed (or, if a keyword was negated with "-", with that term removed).
+ *
+ * @param ParsedSearch $parsed Parsed search
+ * @param SearchQuery  $query  Built query; keywords is read
+ *
+ * @return string|array The suggested search; "" when there is nothing to suggest; [] when the search had no keywords
+ */
+function search_suggest_zero_results(ParsedSearch $parsed, SearchQuery $query): string|array
+{
     hook('zero_search_results');
 
     // No suggestions for field-specific searching or if just one keyword
-    if (strpos($search, ":") !== false || count($keywords) === 1) {
+    $keywords = $query->keywords;
+    if (strpos($parsed->search, ":") !== false || count($keywords) === 1) {
         return "";
     }
 
     # All keywords resolved OK, but there were no matches
     # Remove keywords, least used first, until we get results.
     $lsql = new PreparedStatementQuery();
-    $omitmatch = false;
-
-    for ($n = 0; $n < count($keywords); $n++) {
-        if (substr($keywords[$n], 0, 1) == "-") {
-            $omitmatch = true;
-            $omit = $keywords[$n];
+    $omit = "";
+    foreach ($keywords as $keyword) {
+        if (substr($keyword, 0, 1) == "-") {
+            $omit = $keyword;
         }
         if ($lsql->sql != "") {
             $lsql->sql .= " OR ";
         }
         $lsql->sql .= "keyword = ?";
-        $lsql->parameters = array_merge($lsql->parameters, ["i", $keywords[$n]]);
+        $lsql->parameters = array_merge($lsql->parameters, ["s", $keyword]);
     }
 
-    if ($omitmatch) {
+    if ($omit !== "") {
         return trim_spaces(str_replace(" " . $omit . " ", " ", " " . join(" ", $keywords) . " "));
     }
     if ($lsql->sql != "") {
         $least = ps_value("SELECT keyword value FROM keyword WHERE " . $lsql->sql . " ORDER BY hit_count ASC LIMIT 1", $lsql->parameters, "");
         return trim_spaces(str_replace(" " . $least . " ", " ", " " . join(" ", $keywords) . " "));
-    } else {
-        return array();
     }
-}
-
-// Take the current search URL and extract any nodes (putting into buckets) removing terms from $search
-//
-// Currently supports:
-// @@!<node id> (NOT)
-// @@<node id>@@<node id> (OR)
-function resolve_given_nodes(&$search, &$node_bucket, &$node_bucket_not)
-{
-
-    // extract all of the words, a word being a bunch of tokens with optional NOTs
-    if (preg_match_all('/(' . NODE_TOKEN_PREFIX . NODE_TOKEN_NOT . '*\d+)+/', $search, $words) === false || count($words[0]) == 0) {
-        return;
-    }
-
-    // spin through each of the words and process tokens
-    foreach ($words[0] as $word) {
-        $search = preg_replace('/(, )?' . preg_quote($word, '/') . '\b/', '', $search); // remove the entire word and comma separator if found from the search string
-        $search = trim(trim($search), ',');
-
-        preg_match_all('/' . NODE_TOKEN_PREFIX . '(' . NODE_TOKEN_NOT . '*)(\d+)/', $word, $tokens);
-
-        if (!metadata_field_view_access(ps_value("SELECT resource_type_field value FROM node WHERE ref = ?", ['i', (int)$tokens[2][0]], 0))) {
-            continue;
-        }
-
-        if (count($tokens[1]) == 1 && $tokens[1][0] == NODE_TOKEN_NOT) {      // you are currently only allowed NOT condition for a single token within a single word
-            $node_bucket_not[] = $tokens[2][0];       // add the node number to the node_bucket_not
-            continue;
-        }
-
-        $node_bucket[] = $tokens[2];
-    }
+    return array();
 }

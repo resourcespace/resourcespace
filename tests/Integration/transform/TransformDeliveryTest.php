@@ -24,8 +24,8 @@ it('delivers the cropped image to the selected destination', function (
     if (!get_utility_path('im-convert')) {
         $this->markTestSkipped('Transform requires ImageMagick.');
     }
-    $fixtures->coreFeature('transform');
-    expect(set_core_feature_options('transform', [
+    $fixtures->systemSwitch('transform');
+    expect($fixtures->systemOptions([
         'cropper_transform_original' => true, 'cropper_formatarray' => ['JPG', 'PNG', 'TIF', 'GIF'],
     ]))->toBeTrue();
     $id = generateRandomTestID(12);
@@ -158,8 +158,8 @@ it('rejects original-derived downloads and writes beyond the caller\'s rights', 
     if (!get_utility_path('im-convert')) {
         $this->markTestSkipped('Transform requires ImageMagick.');
     }
-    $fixtures->coreFeature('transform');
-    expect(set_core_feature_options('transform', [
+    $fixtures->systemSwitch('transform');
+    expect($fixtures->systemOptions([
         'cropper_enable_alternative_files' => true,
         'cropper_formatarray' => ['JPG'],
     ]))->toBeTrue();
@@ -222,8 +222,8 @@ it('initially hides Transform download controls when only edit actions are avail
     &$fixtures
 ): void {
     require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
-    $fixtures->coreFeature('transform');
-    expect(set_core_feature_options('transform', [
+    $fixtures->systemSwitch('transform');
+    expect($fixtures->systemOptions([
         'cropper_enable_alternative_files' => false,
         'cropper_enable_replace_slideshow' => false,
         'cropper_transform_original' => true,
@@ -296,8 +296,8 @@ it('creates, recrops and replaces a managed slideshow image at its original sequ
     if (!get_utility_path('im-convert')) {
         $this->markTestSkipped('Transform requires ImageMagick.');
     }
-    $fixtures->coreFeature('transform');
-    expect(set_core_feature_options('transform', ['cropper_enable_replace_slideshow' => true]))->toBeTrue();
+    $fixtures->systemSwitch('transform');
+    expect($fixtures->systemOptions(['cropper_enable_replace_slideshow' => true]))->toBeTrue();
     $admin = $fixtures->user('slidemanager' . generateRandomTestID(12), 3);
     $refs = [];
     foreach (['Images/image_1.jpg', 'Images/simple_with_embedded_metadata.jpg'] as $source) {
@@ -349,8 +349,8 @@ it('preserves or converts a linear RGB profile when downloading a TIFF crop', fu
     if (!$convert) {
         $this->markTestSkipped('TIFF colour-profile checks require ImageMagick.');
     }
-    $fixtures->coreFeature('transform');
-    expect(set_core_feature_options('transform', [
+    $fixtures->systemSwitch('transform');
+    expect($fixtures->systemOptions([
         'cropper_formatarray' => ['TIF'], 'cropper_jpeg_rgb' => true, 'use_system_icc_profile_config' => true,
     ]))->toBeTrue();
     $id = generateRandomTestID(10);

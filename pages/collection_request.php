@@ -6,6 +6,7 @@ $k = getval("k", "");
 
 if ($k == "" || !check_access_key_collection($ref, $k)) {
     include "../include/authenticate.php";
+    discard_invalid_collection_key($ref);
 }
 
 if (!checkperm('q')) {
@@ -31,6 +32,10 @@ if ($ref == "" && isset($usercollection)) {
     $ref = $usercollection;
 }
 
+if (!collection_readable($ref)) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 $cinfo = get_collection($ref);
 $error = false;
 
@@ -100,11 +105,11 @@ include "../include/header.php";
 
 <div class="BasicsBox">
     <?php
-    $backlink = getval("backlink", "");
-    if ($backlink != "") {
+    $backlink = rawurldecode(getval('backlink', ''));
+    if ($backlink !== '' && is_internal_url($backlink) && is_safe_url(convert_to_absolute_url($backlink))) {
         ?>
         <p>
-            <a href='<?php echo escape(rawurldecode($backlink)); ?>'>
+            <a href='<?php echo escape($backlink); ?>'>
                 <?php echo LINK_CARET_BACK . escape($lang['back']); ?>
             </a>
         </p>

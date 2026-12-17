@@ -107,28 +107,22 @@ function HookLicensemanagerAllCron()
 
 function HookLicensemanagerAllAddspecialsearch($search, $select, $sql_join, $sql_filter)
 {
-    if (substr($search, 0, 8) == '!license') {
-        $license_ref = substr($search, 8);
-    } else {
+    if (!str_starts_with($search, '!license')) {
         return null;
     }
 
-    $license = licensemanager_get_license($license_ref);
+    $ref = substr($search, 8);
+    $record = is_positive_int_loose($ref) ? licensemanager_get_license((int) $ref) : false;
+    $linked = search_condition_sql(search_condition('ref', 'in', $record['resources'] ?? []));
 
-    $ids = isset($license['resources']) ? $license['resources'] : [];
-
-    // No results - we must still run a query but one that returns no results.
-    if (count($ids) == 0) {
-        $ids = [-1];
-    }
-
-    $in_sql = ps_param_insert(count($ids));
-    $params = ps_param_fill($ids, "i");
-    $sql = new PreparedStatementQuery();
-    $sql->sql = "SELECT DISTINCT r.hit_count score, $select->sql FROM resource r " . $sql_join->sql . " WHERE r.ref > 0 AND r.ref in ($in_sql) ORDER BY FIELD(r.ref, $in_sql)";
-    $sql->parameters = array_merge($select->parameters, $sql_join->parameters, $params, $params);
-    
-    return $sql;
+    // The record lists its linked resources in ascending reference order.
+    return new PreparedStatementQuery(
+        "SELECT DISTINCT r.hit_count score, {$select->sql}
+           FROM resource r {$sql_join->sql}
+          WHERE r.ref > 0 AND {$linked->sql} AND ({$sql_filter->sql})
+          ORDER BY r.ref",
+        array_merge($select->parameters, $sql_join->parameters, $linked->parameters, $sql_filter->parameters)
+    );
 }
 
 function HookLicensemanagerAllMegamenu_admin_link()

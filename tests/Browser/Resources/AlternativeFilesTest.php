@@ -358,7 +358,7 @@ test('the alternative thumbnail opens the selected alternative image on the prev
     /** @var ResourceSpaceBrowserTestCase $this */
     $page = new AlternativeFilesPage($this->loginAsAdmin());
     $alternative_fixture->features = new IntegrationFixtures();
-    $alternative_fixture->features->coreFeature('lightbox_preview', false);
+    $alternative_fixture->features->systemSwitch('lightbox_preview', false);
     $fixture = 'Images/simple_with_embedded_metadata.jpg';
     $alternative = $alternative_fixture->addAlternative($fixture, ['col', 'pre', 'scr']);
     $page->view($alternative_fixture->resource);

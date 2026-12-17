@@ -54,3 +54,6 @@ echo PHP_EOL . "{$this_run_end} {$baseurl} All tasks complete" .  $LINE_END;
 # Update last cron date
 set_sysvar("last_cron", date("Y-m-d H:i:s"));
 clear_process_lock("cron");
+
+// This job changes user context for each watched search. Run it after the other jobs.
+require_once __DIR__ . '/search_notifications.php';

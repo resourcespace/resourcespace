@@ -16,6 +16,12 @@ if (!$iiif_enabled || !isset($iiif_identifier_field) || !is_numeric($iiif_identi
 
 include_once "../../include/api_functions.php";
 
+$userdata = validate_user(new PreparedStatementQuery('u.ref = ?', ['i', $iiif_userid]));
+if (empty($userdata[0]) || !setup_user($userdata[0])) {
+    http_response_code(403);
+    exit;
+}
+
 if ($iiif_version === "2") {
     // Older version of the standard. Needed if clients don't support v3.0 - see https://iiif.io/api/presentation/3.0/change-log/
     include __DIR__ . "/handler2.php";
@@ -46,16 +52,6 @@ if (isset($iiif_sequence_prefix)) {
 }
 
 $iiif = new IIIFRequest($iiif_options);
-
-$iiif_user = get_user($iiif_userid);
-if ($iiif_user === false) {
-    $iiif->errors[] = 'Invalid \$iiif_userid.';
-    $iiif->triggerError(500);
-}
-
-// Creating $userdata for use in do_search()
-$userdata[0] = $iiif_user;
-setup_user($iiif_user);
 
 // Extract request details
 $iiif->parseUrl($_SERVER["REQUEST_URI"] ?? "");

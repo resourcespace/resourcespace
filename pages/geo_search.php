@@ -7,11 +7,13 @@ $repair_watch = (int) getval('repair_watch', 0, false, 'is_int_loose');
 $area = getval('area', '');
 $initial_bounds = null;
 if ($repair_watch || $area !== '') {
-    include_once '../include/rse_search_notifications/search_notifications_functions.php';
     $initial_bounds = search_notification_geo_bounds($area);
 }
 if ($repair_watch) {
-    require_core_feature('rse_search_notifications');
+    if (!$rse_search_notifications) {
+        http_response_code(403);
+        exit(escape($lang['error-permissiondenied']));
+    }
     $all_users = getval('allusers', '') === '1';
     $list_params = array_filter([
         'allusers' => (int) $all_users,

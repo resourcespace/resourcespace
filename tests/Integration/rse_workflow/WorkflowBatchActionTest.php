@@ -8,7 +8,7 @@ use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 it('offers a configured workflow action and moves only eligible search or collection results', function (string $scope): void {
     $fixtures = new IntegrationFixtures(['lang']);
     try {
-        $fixtures->coreFeature('rse_workflow');
+        $fixtures->systemSwitch('rse_workflow');
         $id = generateRandomTestID(10);
         $admin = $fixtures->user('workflow_batch_' . $id, 3);
         $session = generateSecureKey(32);
@@ -120,6 +120,8 @@ it('offers a configured workflow action and moves only eligible search or collec
         if ($scope === 'restricted search') {
             $advanced_path = '/pages/search_advanced.php';
             $advanced = $server->request($advanced_path, headers: $headers);
+            // DOMDocument can mistake closing tags in inline JavaScript for the end of the form.
+            $advanced['body'] = preg_replace('~(<script\b[^>]*>).*?(</script\s*>)~is', '$1$2', $advanced['body']);
             $form = '//form[@id="advancedform"]';
             $access_option = $form . '//select[@name="access"]/option[@value="' . RESOURCE_ACCESS_RESTRICTED . '"]';
             expect($xpath_for($advanced)->evaluate('normalize-space(' . $access_option . ')'))
@@ -188,7 +190,7 @@ it('creates a workflow state and applies its edited icon to contributions and se
     ]);
     try {
         $GLOBALS['use_error_exception'] = true;
-        $fixtures->coreFeature('rse_workflow');
+        $fixtures->systemSwitch('rse_workflow');
         $id = generateRandomTestID(12);
         $user = $fixtures->user('stateadmin' . $id, 3);
         $group = $fixtures->group('Workflow reviewers ' . $id, 's,g,f*');
@@ -252,8 +254,7 @@ it('creates a workflow state and applies its edited icon to contributions and se
         };
         expect($listed($reviewer))->toBeFalse();
         // The state was created by the HTTP server after the fixture process initialised its workflow settings.
-        require_once RESOURCESPACE_BASE_PATH . '/include/rse_workflow/hooks/all.php';
-        HookRse_workflowAllInitialise();
+        initialise_workflow();
         update_archive_status($ref, (int) $code, [0]);
         expect((int) get_resource_data($ref, false)['archive'])->toBe((int) $code)
             ->and($listed($reviewer))->toBeTrue()

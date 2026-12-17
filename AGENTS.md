@@ -38,7 +38,7 @@ ResourceSpace is a PHP and JavaScript digital asset management application backe
 | `css/`, `js/`, `gfx/` | Styles, scripts, and UI graphics |
 | `tests/Unit/`, `tests/Integration/`, `tests/Browser/` | Pest suites, including Playwright browser tests |
 | `tests/Support/`, `tests/performance_tests/` | Test environment, browser helpers and standalone benchmarks |
-| `vendor/`, `lib/`, `plugins/*/lib/` | Dependencies; avoid direct edits unless the task requires them |
+| `vendor/`, `lib/`, `plugins/*/lib/` | Dependencies and generated assets. Do not edit third-party code directly |
 | `filestore/` | Runtime assets and temporary files, not source code |
 
 ### Page responsibilities
@@ -246,6 +246,8 @@ $resources = ps_query(
   Name new CSS classes/IDs in kebab-case. Preserve existing selectors used by scripts/plugins.
 - Put user-visible text in `$lang` entries, with English fallback entries in `languages/en.php` or
   the plugin's language files. Escape translated output for its rendering context.
+- Developer-only scripts in `pages/tools/` may use English directly for help, progress messages,
+  errors and other output. They do not require `$lang` entries or translations.
 - When an existing string changes in a core or plugin `languages/en.php`, delete that key from
   every other language file for the same component. Leave those entries absent until
   `pages/tools/lang_translate_gpt.php` regenerates them from the revised English text.
@@ -284,6 +286,10 @@ fails for the reported reason and passes with the fix. If a check still fails, e
 it also fails on the original code under equivalent conditions before describing it as pre-existing.
 
 ### Run the relevant checks
+
+For changes confined to developer-only scripts in `pages/tools/`, do not write automated tests
+unless explicitly requested. Leave execution of data-changing tools to the developer unless
+asked to run them. The usual testing requirements still apply to shared application code.
 
 When shared behaviour changes, trace its callers and search core and plugin tests for the helper
 name, affected page URLs, selectors and fixture setup. Read and run the existing tests that depend
@@ -330,8 +336,10 @@ browser runners share `rs_test_db`, test storage and configuration. Run them seq
   and `pnpm install --frozen-lockfile`, subject to the configured environment and task scope.
 - Inspect install scripts first: pnpm's `postinstall` rebuilds dependencies and bumps cache versions.
   `pnpm run build:dependencies` performs those operations explicitly. Review generated-file changes.
-- Avoid gratuitous dependency updates and edits to bundled/minified dependencies. When an update is
-  requested, follow the documented build process and account for downstream patches in Composer.
+- Do not edit third-party library code. Package upgrades overwrite local edits. Use the library's
+  supported configuration or change ResourceSpace's integration code. If a fix requires changing
+  the library itself, report the limitation. Regenerate built assets from source using the
+  documented build process. When updating dependencies, account for downstream patches in Composer.
 - `composer build:release` mutates the working copy, updates SVN, and removes development files.
   It is a release operation, not a routine verification command; run only for an authorised release.
 

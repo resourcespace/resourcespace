@@ -13,7 +13,7 @@ $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'enable_related_resources', 'comments_resource_enable', 'valid_upload_paths', 'userpermissions',
-        'get_resource_data_cache', 'resource_access_cache',
+        'get_resource_data_cache', 'resource_access_cache', 'anonymous_login', 'usersearchfilter',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
@@ -575,4 +575,33 @@ it('checks original and alternative file permissions independently', function ()
                 ->and(api_delete_alternative_file($resource, $alternative))->toBeTrue();
         }
     }
+});
+
+it('returns only related resources visible in the resource view', function () use (&$fixtures): void {
+    $GLOBALS['enable_related_resources'] = true;
+    $source = $fixtures->resource(1, 0);
+    $visible = $fixtures->resource(1, 0);
+    $private = $fixtures->resource(1, 0);
+    $filtered = $fixtures->resource(1, 0);
+    expect(update_related_resource($source, [$visible, $private, $filtered]))->toBeTrue()
+        ->and(put_resource_data($private, ['access' => RESOURCE_ACCESS_CONFIDENTIAL]))->toBeTrue()
+        ->and(api_get_related_resources($source))->toEqualCanonicalizing([$visible, $private, $filtered]);
+
+    $id = generateRandomTestID(10);
+    $field = $fixtures->field('Filter ' . $id, 0, FIELD_TYPE_CHECK_BOX_LIST);
+    $node = set_node(null, $field, $id, null, 1);
+    add_resource_nodes_multi([$source, $visible, $private], [$node], false);
+    $filter = save_filter(0, $id, (string) RS_FILTER_ALL);
+    $fixtures->onCleanup(static fn () => delete_filter($filter));
+    save_filter_rule(0, $filter, [[RS_FILTER_NODE_IN, [$node]]]);
+    $group = $fixtures->group('Related readers ' . $id, 's,g,f*');
+    setup_user(get_user($fixtures->user('related' . $id, $group)));
+    $GLOBALS['resource_access_cache'] = [];
+    expect(api_get_related_resources($source))->toEqualCanonicalizing([$visible, $filtered]);
+    $GLOBALS['anonymous_login'] = 'related' . $id;
+    $GLOBALS['usersearchfilter'] = $filter;
+    $GLOBALS['resource_access_cache'] = [];
+    expect(api_get_related_resources((string) $source))->toBe([$visible])
+        ->and(api_get_related_resources($private))->toBe([])
+        ->and(api_get_related_resources(0))->toBe([]);
 });

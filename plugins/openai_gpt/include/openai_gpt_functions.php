@@ -219,13 +219,10 @@ function openai_gpt_update_field(
 
         }
 
-        debug("openai_gpt - sending $provider request prompt " . json_encode($messages));
-
         $response = openai_gpt_generate_completions($endpoint, $api_key, $model, $messages, $openai_gpt_temperature, $openai_gpt_max_tokens);
     }
 
     if (trim($response) != "") {
-        debug("response from openai_gpt_generate_completions() : " . $response);
         if (in_array($target_field["type"], $FIXED_LIST_FIELD_TYPES)) {
             // Clean up response
             if (substr($response, 0, 7) == "```json") {
@@ -238,7 +235,6 @@ function openai_gpt_update_field(
             $apivalues = json_decode(trim($response), true);
 
             if (json_last_error() !== JSON_ERROR_NONE || !is_array($apivalues)) {
-                debug("openai_gpt error - invalid JSON text response received from API: " . json_last_error_msg() . " " . trim($response));
                 if (strpos($response, ",") !== false) {
                     // Try and split on comma
                     $apivalues = explode(",",$response);
@@ -261,9 +257,8 @@ function openai_gpt_update_field(
         }
 
         $valid_response = true;
-
     } else {
-        debug("openai_gpt error - empty response received from API: '" . trim($response) . "'");
+        debug('OpenAI returned no content.');
     }
 
     foreach ($resources as $resource) {
@@ -329,7 +324,6 @@ function openai_gpt_generate_completions($endpoint, $api_key, $model, $messages,
         return $openai_response_cache[$cache_key];
     }
 
-    debug("openai_gpt_generate_completions() \$provider=" . $provider . " \$model = '" . $model . "', \$prompt = '" . json_encode($messages) . "' \$temperature = '" . $temperature . "', \$max_tokens = " . $max_tokens);
     if ($invalid_temperature) {
         debug("openai_gpt invalid temperature value set : '" . $requested_temperature . "'");
     }
@@ -384,11 +378,10 @@ function openai_gpt_generate_completions($endpoint, $api_key, $model, $messages,
     $response = curl_exec($ch);
 
     // Decode the response as JSON
-    debug("openai_gpt_generate_completions original response : " . print_r($response, true));
     $response_data = json_decode($response, true);
 
     if (json_last_error() !== JSON_ERROR_NONE) {
-        debug("openai_gpt error - invalid JSON response received from API: " . json_last_error_msg() . " " . trim($response));
+        debug('OpenAI returned invalid JSON: ' . json_last_error_msg());
         $openai_response_cache[$cache_key] = false;
         return false;
     }
@@ -396,7 +389,7 @@ function openai_gpt_generate_completions($endpoint, $api_key, $model, $messages,
     $error = $response_data["error"] ?? ($response_data["error"][0] ?? []);
 
     if (!empty($error)) {
-        debug("openai_gpt_generate_completions API error - type:" . $error["type"] . ", message: " . $error["message"]);
+        debug('OpenAI rejected the request.');
         $openai_response_cache[$cache_key] = false;
         return false;
     }

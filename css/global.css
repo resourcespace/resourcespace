@@ -1980,7 +1980,8 @@ p.tile_corner_box {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
 }
 #fc-hierarchy-panel {
-    max-block-size: min(70vh, 42rem);
+    box-sizing: border-box;
+    max-block-size: max(16rem, var(--fc-available-height, 70vh));
     overflow: auto;
     padding: var(--space-8);
     color: var(--colour-typography-900);
@@ -2046,8 +2047,20 @@ p.tile_corner_box {
     text-decoration: underline;
 }
 .fc-hierarchy-row:has([aria-current="page"]) {
-    background: var(--colour-surface-card-icon-background);
+    background: var(--colour-typography-900);
     font-weight: 700;
+}
+#fc-hierarchy-panel .fc-hierarchy-row:has([aria-current="page"]) :is(a, button.fc-hierarchy-branch) {
+    color: var(--colour-surface-card-content-background);
+    outline-color: currentColor;
+    outline-offset: -2px;
+}
+.fc-hierarchy-current {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
 }
 .fc-hierarchy-leaf {
     padding-inline-start: 2rem;
@@ -5132,6 +5145,30 @@ div.slide:not([style]) {
     height: 30px;
     font-size: 14px;
     line-height: 32px;
+}
+
+#modal:has(#filter_edit_form) {
+    max-width: min(100%, 1235px);
+    box-sizing: border-box;
+}
+
+.filter_rule_question > select,
+.filter_rule_question > .select2-container {
+    max-width: 100%;
+}
+
+/* Match the adjacent selects until the filter contains removable choices. */
+.filter_rule_question .select2-selection--multiple:has(.select2-selection__rendered:empty) {
+    padding-bottom: 0;
+    background-position: right var(--space-12) center;
+}
+
+.filter_rule_question .select2-selection__rendered:empty + .select2-search .select2-search__field {
+    min-height: 0;
+    height: var(--space-24);
+    line-height: var(--space-24);
+    margin-top: 3px;
+    vertical-align: top;
 }
 
 /* Buttons */

@@ -57,7 +57,7 @@ if ($allow_share && ($k == "" || $internal_share_access)) {
 // Collection comment
 if (
     ($k == "" || $internal_share_access)
-    && $collection_commenting
+    && $can_comment_on_collection
     && (substr($search, 0, 11) == "!collection")
 ) {
     $collection_comment_item = true;

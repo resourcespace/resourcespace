@@ -1,11 +1,12 @@
 <?php
-namespace RseVersion;
 
 include '../../include/boot.php';
 include '../../include/authenticate.php'; 
-require_core_feature('rse_version');
+if (!$rse_version) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 include_once '../../include/image_processing.php';
-include_once '../../include/rse_version/rse_version_functions.php';
 
 if(is_valid_revert_state_request())
     {

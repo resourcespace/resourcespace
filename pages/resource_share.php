@@ -2,7 +2,7 @@
 include "../include/boot.php";
 include "../include/authenticate.php";
 
-$ref        = getval('ref', '', true);
+$ref        = getval('ref', 0, false, 'is_positive_int_loose');
 $user_group = getval('usergroup', '', true);
 
 # fetch the current search (for finding simlar matches)
@@ -54,7 +54,7 @@ if ($editing) {
 $minaccess = get_resource_access($ref);
 
 # Check if sharing permitted
-if (!can_share_resource($ref, $minaccess)) {
+if ($minaccess >= RESOURCE_ACCESS_CONFIDENTIAL || !can_share_resource($ref, $minaccess)) {
     $show_error = true;
     $error      = $lang["error-permissiondenied"];
 }
@@ -62,7 +62,7 @@ if (!can_share_resource($ref, $minaccess)) {
 $internal_share_only = checkperm("noex") || (isset($user_dl_limit) && intval($user_dl_limit) > 0);
 
 # Process deletion of access keys
-if ('' != $deleteaccess && enforcePostRequest($ajax)) {
+if (!isset($show_error) && '' != $deleteaccess && enforcePostRequest($ajax)) {
     revoke_external_shares([$deleteaccess], [$ref], ['-']);
 }
 
@@ -70,7 +70,13 @@ if ('' != $deleteaccess && enforcePostRequest($ajax)) {
 $deleteusercustomaccess = getval('deleteusercustomaccess', '');
 $user = getval('user', '');
 
-if ($deleteusercustomaccess == 'yes' && checkperm('v') && enforcePostRequest($ajax)) {
+$can_revoke_access = !isset($show_error) && can_revoke_resource_custom_access((int) $ref);
+if (
+    $deleteusercustomaccess === 'yes'
+    && $can_revoke_access
+    && is_positive_int_loose($user)
+    && enforcePostRequest($ajax)
+) {
     delete_resource_custom_user_access($ref, $user);
     resource_log($ref, 'a', '', $lang['log-removedcustomuseraccess'] . $user);
 }
@@ -463,7 +469,7 @@ if ($editing && !$editexternalurl) {
                 ?>
                 <p><?php echo escape($lang["remove_custom_access_no_users_found"]); ?></p>
                 <?php
-            } elseif ((count($custom_access_rows) > 0) && checkperm('v')) {
+            } elseif ((count($custom_access_rows) > 0) && $can_revoke_access) {
                 ?>
                 <div class="Listview">
                     <table class="ListviewStyle">

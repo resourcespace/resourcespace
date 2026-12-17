@@ -48,7 +48,6 @@ $lang["simpleldap_extension_required"]='PHP LDAP-modulet skal være aktiveret fo
 $lang["simpleldap_usercomment"]='Oprettet af SimpleLDAP-pluginet.';
 $lang["simpleldap_usermatchcomment"]='Opdateret til LDAP-bruger af SimpleLDAP.';
 $lang["origin_simpleldap"]='EnkelLDAP-plugin';
-$lang["simpleldap_LDAPTLS_REQCERT_never_label"]='Kontroller ikke FQDN af serveren mod CN på certifikatet';
 $lang["port"]='Port';
 $lang["plugin-simpleldap-title"]='Enkel LDAP';
 $lang["plugin-simpleldap-desc"]='Simpel implementering af ldap-autentificering, målrettet mod Active Directory men understøtter også Oracle directory';

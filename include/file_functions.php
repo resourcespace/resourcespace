@@ -96,6 +96,58 @@ function get_tus_upload_filename(
 }
 
 /**
+ * Determine whether a resolved temporary path is within the application or web root.
+ *
+ * @param string $path Canonical directory path.
+ * @return bool Whether this location must be excluded from private staging.
+ */
+function is_web_served_temp_path(string $path): bool
+{
+    $roots = [realpath(dirname(__DIR__))];
+    if (!empty($_SERVER['DOCUMENT_ROOT'])) {
+        $roots[] = realpath($_SERVER['DOCUMENT_ROOT']);
+    }
+    $roots = array_filter($roots, 'is_string');
+    foreach ($roots as $root) {
+        $path_to_check = str_replace('\\', '/', $path);
+        $root_to_check = str_replace('\\', '/', $root);
+        if ($GLOBALS['config_windows']) {
+            $path_to_check = strtolower($path_to_check);
+            $root_to_check = strtolower($root_to_check);
+        }
+        if ($path_to_check === $root_to_check || str_starts_with($path_to_check, rtrim($root_to_check, '/') . '/')) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Create a private, per-job directory for intermediate files outside the web roots.
+ *
+ * @return string|false Absolute path, or false if no private directory could be created.
+ *     Call rcRmdir($path, [], dirname($path)) in finally after use.
+ */
+function create_private_temp_directory(): string|false
+{
+    $root = realpath(sys_get_temp_dir());
+    if ($root === false || is_web_served_temp_path($root)) {
+        return false;
+    }
+    $path = $root . DIRECTORY_SEPARATOR . 'rs-' . bin2hex(random_bytes(12));
+    $previous = $GLOBALS['use_error_exception'] ?? false;
+    $GLOBALS['use_error_exception'] = true;
+    try {
+        return mkdir($path, 0700) ? $path : false;
+    } catch (Throwable $error) {
+        debug('Unable to create private temporary directory: ' . $error->getMessage());
+        return false;
+    } finally {
+        $GLOBALS['use_error_exception'] = $previous;
+    }
+}
+
+/**
  * Select a TUS temporary root outside the application and web server document roots.
  * Preserve a configured external temporary directory when it is safe to use.
  *
@@ -105,37 +157,138 @@ function get_tus_temp_dir(): string|false
 {
     global $scramble_key;
 
-    $roots = [realpath(dirname(__DIR__))];
-    if (!empty($_SERVER['DOCUMENT_ROOT'])) {
-        $roots[] = realpath($_SERVER['DOCUMENT_ROOT']);
-    }
-    $roots = array_filter($roots, 'is_string');
-    $is_web_path = static function (string $path) use ($roots): bool {
-        foreach ($roots as $root) {
-            $path_to_check = str_replace('\\', '/', $path);
-            $root_to_check = str_replace('\\', '/', $root);
-            if ($GLOBALS['config_windows']) {
-                $path_to_check = strtolower($path_to_check);
-                $root_to_check = strtolower($root_to_check);
-            }
-            if ($path_to_check === $root_to_check || str_starts_with($path_to_check, rtrim($root_to_check, '/') . '/')) {
-                return true;
-            }
-        }
-        return false;
-    };
-
     $preferred = realpath(get_temp_dir());
-    if ($preferred !== false && !$is_web_path($preferred)) {
+    if ($preferred !== false && !is_web_served_temp_path($preferred)) {
         return $preferred;
     }
 
     $system_temp = realpath(sys_get_temp_dir());
-    if ($system_temp === false || $is_web_path($system_temp)) {
+    if ($system_temp === false || is_web_served_temp_path($system_temp)) {
         return false;
     }
 
     return $system_temp . DIRECTORY_SEPARATOR . 'resourcespace-tus-' . substr(hash('sha256', $scramble_key), 0, 16);
+}
+
+/**
+ * Issue a Companion token bound to the authenticated login or external upload share.
+ * Companion can continue a transfer without forwarding the browser cookies.
+ *
+ * @param string $session Upload session identifier.
+ * @param int $collection Validated upload share collection, or zero for an internal uploader.
+ * @param string $key Validated share key for an external upload.
+ * @return string Encrypted upload token.
+ */
+function generate_tus_upload_token(string $session, int $collection = 0, string $key = ''): string
+{
+    $identity = $collection > 0
+        ? ['collection' => $collection, 'key' => $key]
+        : ['user' => (int) $GLOBALS['userref'], 'login' => hash('sha256', (string) $GLOBALS['usersession'])];
+    return generateCSRFToken($session, 'companion_upload', $identity);
+}
+
+/**
+ * Recheck the credential that authorised a previously issued TUS token.
+ *
+ * @param array $identity Authenticated token claims.
+ * @return bool Whether the share or uploader still has upload access.
+ */
+function authorise_tus_upload(array $identity): bool
+{
+    if (isset($identity['collection'], $identity['key'])) {
+        return collection_upload_key_current($identity['collection'], $identity['key']);
+    }
+    if (!isset($identity['user'], $identity['login'])) {
+        return false;
+    }
+    $user = validate_user(new PreparedStatementQuery('u.ref = ?', ['i', $identity['user']]))[0] ?? null;
+    if (!$user || !hash_equals($identity['login'], hash('sha256', (string) $user['session']))) {
+        return false;
+    }
+    return setup_user($user)
+        && (trim((string) $user['session']) !== '' || $user['username'] === ($GLOBALS['anonymous_login'] ?? null))
+        && !user_password_expired($user)
+        && (checkperm('c') || checkperm('d'));
+}
+
+/**
+ * Enforce the upload size limit and serialise quota checks with staged writes.
+ * Installations without a disk quota do not scan staging directories or lock transfers.
+ *
+ * @param \TusPhp\Tus\Server $server Initialised upload server.
+ * @param string $root TUS staging root.
+ * @return \Symfony\Component\HttpFoundation\Response|false Response or false when the size cannot be accepted.
+ */
+function serve_tus_upload(\TusPhp\Tus\Server $server, string $root): \Symfony\Component\HttpFoundation\Response|false
+{
+    global $upload_max_file_size, $disksize;
+
+    $request = $server->getRequest();
+    if (isset($upload_max_file_size)) {
+        $server->setMaxUploadSize((int) filesize2bytes($upload_max_file_size));
+    }
+    if (!isset($disksize) || !in_array($request->method(), ['POST', 'PATCH'], true)) {
+        return $server->serve();
+    }
+
+    $length = $request->method() === 'POST' ? $request->header('Upload-Length') : $request->header('Content-Length');
+    if ($length === null || !ctype_digit($length)) {
+        return false;
+    }
+
+    $previous = $GLOBALS['use_error_exception'] ?? false;
+    $GLOBALS['use_error_exception'] = true;
+    $lock = false;
+    try {
+        $lock = fopen($root . DIRECTORY_SEPARATOR . '.quota.lock', 'c');
+        if (!$lock || !flock($lock, LOCK_EX) || !tus_staging_space_available($root, (int) $length)) {
+            return false;
+        }
+        $GLOBALS['use_error_exception'] = $previous;
+        return $server->serve();
+    } catch (Throwable $error) {
+        log_error('upload_batch', 'TUS staging failed: ' . $error->getMessage());
+        throw $error;
+    } finally {
+        $GLOBALS['use_error_exception'] = $previous;
+        if (is_resource($lock)) {
+            fclose($lock);
+        }
+    }
+}
+
+/**
+ * Count staged bytes against the configured resource quota before accepting more data.
+ * Call while holding the staging lock so concurrent chunks cannot consume the same space.
+ *
+ * @param string $root TUS staging root.
+ * @param int $bytes Requested additional bytes.
+ * @return bool Whether the transfer fits the configured quota.
+ */
+function tus_staging_space_available(string $root, int $bytes): bool
+{
+    $remaining = $GLOBALS['disksize'] * 1e9 - get_total_disk_usage() - $bytes;
+    if ($remaining < 0) {
+        return false;
+    }
+    foreach (new DirectoryIterator($root) as $directory) {
+        if (
+            !$directory->isDir()
+            || $directory->isLink()
+            || !preg_match('/^upload_[a-f0-9]{64}$/D', $directory->getFilename())
+        ) {
+            continue;
+        }
+        foreach (new DirectoryIterator($directory->getPathname()) as $file) {
+            if ($file->isFile() && !$file->isLink()) {
+                $remaining -= $file->getSize();
+                if ($remaining < 0) {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
 }
 
 /**
@@ -176,22 +329,30 @@ function is_valid_tus_upload_filename(string $filename): bool
  * @param string $token Encrypted companion upload token.
  * @param string $session Upload session embedded in the token.
  * @param int $max_age Maximum token age in seconds. New uploads use six hours.
+ * @param array|null $claims Receives the signed data for checking current upload permissions.
  * @return bool True only for a matching token issued within the allowed age.
  */
-function is_valid_tus_upload_token(string $token, string $session, int $max_age = 6 * 3600): bool
-{
+function is_valid_tus_upload_token(
+    string $token,
+    string $session,
+    int $max_age = 6 * 3600,
+    ?array &$claims = null
+): bool {
+    $claims = null;
     if ($token === '' || $session === '' || $max_age <= 0) {
         return false;
     }
 
     $plaintext = rsDecrypt($token, $session);
     $data = $plaintext === false ? null : json_decode($plaintext, true);
-    return is_array($data)
+    $valid = is_array($data)
         && ($data['session'] ?? null) === $session
         && ($data['form_id'] ?? null) === 'companion_upload'
         && is_int($data['timestamp'] ?? null)
         && $data['timestamp'] <= time()
         && $data['timestamp'] >= time() - $max_age;
+    $claims = $valid ? $data : null;
+    return $valid;
 }
 
 /**
@@ -749,6 +910,83 @@ enum ProcessFileUploadErrorCondition
 // phpcs:enable
 
 /**
+ * Remove an obsolete or staged file without changing the caller's warning handling.
+ *
+ * @param string $path Existing file to remove.
+ * @return void Logs failed removals.
+ */
+function remove_replaced_file(string $path): void
+{
+    $previous = $GLOBALS['use_error_exception'] ?? false;
+    try {
+        if (try_unlink($path) !== true) {
+            log_activity('Failed to remove obsolete file ' . basename($path), LOG_CODE_SYSTEM);
+        }
+    } finally {
+        $GLOBALS['use_error_exception'] = $previous;
+    }
+}
+
+/**
+ * Publish managed SVG files only after the entire transfer succeeds.
+ * For local moves, retain the source until publication and log any subsequent cleanup failure.
+ *
+ * @param string $source Validated source path.
+ * @param string $destination Final filestore path.
+ * @param string $operation Transfer method, one of copy, rename or move_uploaded_file.
+ * @param int|null $expected_size Verify this byte count for batch copies. SVG transfers always verify the size.
+ * @return bool False on transfer, size validation or publication failure.
+ */
+function store_resource_file(
+    string $source,
+    string $destination,
+    string $operation = 'copy',
+    ?int $expected_size = null
+): bool {
+    if (!in_array($operation, ['copy', 'rename', 'move_uploaded_file'], true)) {
+        return false;
+    }
+    $suffix = strrchr(basename($destination), '_');
+    if (!$suffix || !str_ends_with($suffix, '.bin') || !in_array(substr($suffix, 1, -4), SVG_EXTENSIONS, true)) {
+        return $operation($source, $destination)
+            && ($expected_size === null || completed_upload_size_matches($destination, (string) $expected_size));
+    }
+
+    $temporary = $destination . '.' . bin2hex(random_bytes(16)) . '.tmp';
+    $previous = $GLOBALS['use_error_exception'] ?? false;
+    $GLOBALS['use_error_exception'] = true;
+    try {
+        clearstatcache(true, $source);
+        $expected_size ??= filesize($source);
+        $local_move = $operation === 'rename';
+        if ($local_move && is_file($destination) && realpath($source) === realpath($destination)) {
+            return $expected_size > 0 && completed_upload_size_matches($source, (string) $expected_size);
+        }
+        $transfer = $local_move ? 'copy' : $operation;
+        if (
+            $expected_size <= 0
+            || !$transfer($source, $temporary)
+            || !completed_upload_size_matches($temporary, (string) $expected_size)
+            || !rename($temporary, $destination)
+        ) {
+            return false;
+        }
+        if ($local_move) {
+            remove_replaced_file($source);
+        }
+        return true;
+    } catch (Exception $e) {
+        debug('SVG transfer failed: ' . $e->getMessage());
+        return false;
+    } finally {
+        $GLOBALS['use_error_exception'] = $previous;
+        if (is_file($temporary)) {
+            remove_replaced_file($temporary);
+        }
+    }
+}
+
+/**
  * High level function which can handle processing file uploads.
  *
  * @param SplFileInfo|array{name: string, full_path: string, type: string, tmp_name: string, error: int, size: int} $source
@@ -896,7 +1134,7 @@ function process_file_upload(SplFileInfo|array $source, SplFileInfo $destination
         debug("Invalid upload (file move) processor '" . print_r($file_move_processor, true) . "'");
         trigger_error('Invalid upload (file move) processor');
         exit();
-    } elseif ($file_move_processor($source_file_path, $dest_path)) {
+    } elseif (store_resource_file($source_file_path, $dest_path, $file_move_processor)) {
         return ['success' => true];
     } else {
         debug("Unable to move file uploaded FROM '{$source_file_path}' TO '$dest_path'");

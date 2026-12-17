@@ -60,7 +60,10 @@ if (
                 foreach ($log_entry as $column => $value) {
                     $cleanval = true;
 
-                    if (!hook("log_entry_processing", "", array($column, $value, $log_entry))) {
+                    if (
+                        !($GLOBALS['rse_version'] && render_version_log_entry($column, $value, $log_entry))
+                        && !hook('log_entry_processing', '', [$column, $value, $log_entry])
+                    ) {
                         switch ($column) {
                             case "type":
                                 $name = $lang["type"];

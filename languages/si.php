@@ -1580,7 +1580,6 @@ $lang['writeaccesstoplugins'] = ' /plugins වෙත ලිවීමේ ප්�
 $lang['nowriteaccesstoplugins'] = '/plugins ෆෝල්ඩරය ලිවිය නොහැක';
 $lang['writeaccess_sql_log'] = 'SQL ලොග් වෙත ලිවීමේ ප්‍රවේශය:';
 $lang['write_access_to'] = ' වෙත ලිවීමේ ප්‍රවේශය';
-$lang['nowriteaccesstohomeanim'] = ' ලිවිය නොහැක. transform ප්ලගිනයේ ගෘහ චිත්‍රණ කපාහරින විශේෂාංගය සක්‍රීය කිරීමට අවසර විවෘත කරන්න.';
 $lang['blockedbrowsingoffilestore'] = '\'filestore\' නාමාවලිය බ්‍රවුස් කිරීම අවහිර කර ඇත';
 $lang['noblockedbrowsingoffilestore'] = 'filestore ෆෝල්ඩරය බ්‍රවුස් කළ හැකි බව පෙනේ. කරුණාකර Apache \'Options\' ලැයිස්තුවෙන් \'Indexes\' ඉවත් කරන්න හෝ Apache හි \'autoindex\' මොඩියුලය අක්‍රීය කරන්න.';
 $lang['php_extension_not_enabled'] = 'PHP දිගුව [extension] සක්‍රීය කර නොමැත';
@@ -2444,7 +2443,6 @@ $lang['userpreference_use_checkboxes_for_selection_label'] = 'සංග්‍ර
 $lang['userpreference_resource_view_modal_label'] = 'සම්පත් දර්ශන මොඩල්';
 $lang['userpreference_modal_default'] = 'සම්මත පිටු මොඩල් (පොප්අප්) ජනේලයකින් පෙන්වන්න?';
 $lang['userpreference_thumbs_default_label'] = 'පෙරනිමි සංග්‍රහ තීරුව ප්‍රදර්ශනය';
-$lang['userpreference_basic_simple_search_label'] = 'මූලික සරල සෙවීම';
 $lang['userpreference_hide_search_resource_types'] = 'සරල සහ උසස් සෙවීම්හි සම්පත් වර්ග සඟවන්න';
 $lang['userpreference_cc_me_label'] = 'සම්පත් සහ සංග්‍රහ යැවීමේදී මට CC කරන්න';
 $lang['userpreference_email_me_label'] = 'සම්භවිත පද්ධති දැනුම්දීම් වෙනුවට මට විද්‍යුත් තැපැල් යවන්න';
@@ -2967,7 +2965,6 @@ $lang['systemconfig_user_account_auto_creation_usergroup'] = 'නව ගිණ�
 $lang['systemconfig_portrait_landscape_field'] = 'පින්තූර දිශානතිය සඳහා මැටාදත්ත ක්ෂේත්‍රය';
 $lang['systemconfig_portrait_landscape_field_help'] = 'දිශානතිය සඳහා වෙන්කර ඇති ක්‍රියාශීලී පෙළ ක්ෂේත්‍රයක් තෝරන්න. සම්පත් සැකසීම Portrait, Landscape හෝ Square ලෙස මෙම ක්ෂේත්‍රයට ලිවෙයි.';
 $lang['systemconfig_configured_choice_unavailable'] = 'වත්මන් තේරීම ලබා ගත නොහැක (%s)';
-$lang['systemconfig_simple_search_date'] = 'සරල සෙවීම්හි දිනය පෙරහන් පෙන්වන්න';
 $lang['systemconfig_list_view_status_column'] = 'ලැයිස්තු දර්ශනයේ වැඩපිළිවෙළ තත්ත්වය පෙන්වන්න';
 
 $lang['collection_description'] = 'විස්තරය';
@@ -3515,7 +3512,7 @@ $lang['conditional_terms_description'] = 'මෙම ප්ලගීනය ඔබ
 $lang['conditional_terms_field'] = 'මेटාදත්ත ක්ෂේත්‍රය';
 $lang['conditional_terms_value'] = 'අගය';
 $lang['conditional_terms_plugin_misconfigured'] = 'සැලකිලිමත් කොන්දේසි ප්ලගීනය වැරදි ලෙස වින්‍යාස කර ඇත';
-$lang['core_feature_conditional_terms'] = 'සැලකිලිමත් කොන්දේසි';
+$lang['systemconfig_switch_conditional_terms'] = 'සැලකිලිමත් කොන්දේසි';
 
 $lang['cookies_notification_configuration'] = 'කුකී දැනුම්දීම් සැකසුම';
 $lang['cookies_notification_use_cookies_message'] = 'මෙම වෙබ් යෙදුම හොඳම අත්දැකීමක් ලබා දීමට කුකී සහ අනෙකුත් අනුගමන තාක්ෂණ භාවිතා කරයි.';
@@ -3526,7 +3523,7 @@ $lang['cookies_notification_cookies_use_title'] = 'කුකී භාවිත�
 $lang['cookies_notification_cookies_use_error_msg'] = 'ඔබ ResourceSpace විසින් කුකී භාවිතයට අවසර නොදුන්නේය. ResourceSpace නිසි ලෙස ක්‍රියා කිරීමට කුකී අවශ්‍ය බැවින් ඔබ ලොග්අවුට් කර ඇත.';
 $lang['cookies_notification_cookies_use_require_option_error_msg'] = 'පද්ධතියට ප්‍රවේශ වීමට පෙර කුකී භාවිතය අනුමත කළ යුතුය.';
 $lang['page-title_cookies_notification_cookies_user_feedback'] = 'කුකී තේරීම';
-$lang['core_feature_cookies_notification'] = 'කුකී දැනුම්දීම්';
+$lang['systemconfig_switch_cookies_notification'] = 'කුකී දැනුම්දීම්';
 
 $lang['csv_upload_nav_link'] = 'CSV උඩුගත කිරීම';
 $lang['csv_upload_intro'] = 'මෙම ප්ලගිනය මඟින් ඔබට CSV ගොනුවක් උඩුගත කිරීමෙන් සම්පත් නිර්මාණය හෝ යාවත්කාලීන කිරීම කළ හැක. CSV ආකෘතිය වැදගත් වේ';
@@ -3613,7 +3610,7 @@ $lang['csv_upload_alternative_file_name_column'] = 'විකල්ප ගොන
 $lang['csv_upload_alternative_file_description_column'] = 'විකල්ප ගොනු වාර්තාව සඳහා විස්තර අඩංගු තීරුව තෝරන්න (විකල්ප)';
 $lang['latitude'] = 'අක්ෂාංශය';
 $lang['longitude'] = 'රේඛාංශය';
-$lang['core_feature_csv_upload'] = 'CSV උඩුගත කිරීම';
+$lang['systemconfig_switch_csv_upload'] = 'CSV උඩුගත කිරීම';
 $lang['csv_upload_condition6'] = '<a href="../../documentation/csv_upload_example.csv">csv-upload-example.csv</a> මත ක්ලික් කිරීමෙන් ඔබට CSV ගොනු උදාහරණයක් බාගත කළ හැක';
 
 $lang['embeddocument_embed'] = 'එම්බෙඩ් කරන්න';
@@ -3628,10 +3625,10 @@ $lang['embeddocument_heading'] = 'දුරස්ථ ලේඛන දර්ශ�
 $lang['embeddocument_specify_resourcetype'] = '\'එම්බෙඩ්\' ක්‍රියාකාරිත්වය පෙන්විය යුතු සම්පත් වර්ගය කරුණාකර සඳහන් කරන්න.';
 $lang['embeddocument_document_resourcetype'] = 'දුරස්ථ ලේඛන දර්ශක සම්පත් වර්ගය:';
 $lang['page-title_embeddocument_viewer'] = 'එම්බෙඩ් ලේඛන දර්ශකය';
-$lang['core_feature_embeddocument'] = 'ලේඛනය එම්බෙඩ් කරන්න';
+$lang['systemconfig_switch_embeddocument'] = 'ලේඛනය එම්බෙඩ් කරන්න';
 
 $lang['page-title_embedslideshow_viewer'] = 'ඇතුල් කරන්නා වූ ස්ලයිඩ්ශෝ';
-$lang['core_feature_embedslideshow'] = 'ඇතුල් කරන්නා වූ ස්ලයිඩ්ශෝ';
+$lang['systemconfig_switch_embedslideshow'] = 'ඇතුල් කරන්නා වූ ස්ලයිඩ්ශෝ';
 $lang['embed'] = 'එම්බෙඩ් කරන්න';
 $lang['embedslideshow_minimise'] = '&minus; ස්ලයිඩ්ශෝ කුඩා කරන්න';
 $lang['embedslideshow_maximise'] = '+ ස්ලයිඩ්ශෝ විශාල කරන්න';
@@ -3661,7 +3658,7 @@ $lang['embed_help'] = 'ඔබගේ වෙබ් අඩවියට මෙම �
 $lang['embed_video_configuration'] = 'වීඩියෝ එම්බෙඩ් වින්‍යාසය';
 $lang['specify_resourcetype'] = '\'එම්බෙඩ්\' ක්‍රියාකාරිත්වය පෙන්විය යුතු සම්පත් වර්ගය කරුණාකර සඳහන් කරන්න.';
 $lang['video_resourcetype'] = 'වීඩියෝ සම්පත් වර්ගය';
-$lang['core_feature_embedvideo'] = 'වීඩියෝ එම්බෙඩ් කරන්න';
+$lang['systemconfig_switch_embedvideo'] = 'වීඩියෝ එම්බෙඩ් කරන්න';
 
 $lang['propose_changes_configuration'] = 'වෙනස්කම් යෝජනා කරන්න - ප්ලගීනයේ සැකසුම - පරිශීලකයින්ට මेटාදත්ත වෙනස්කම් යෝජනා කිරීමට ඉඩ දෙන්න';
 $lang['propose_changes_notify_admin'] = 'යෝජනා කරන ලද වෙනස්කම් ඉදිරිපත් කරන විට සම්පත් පරිපාලකයින්ට දැනුම් දෙන්න';
@@ -3691,13 +3688,13 @@ $lang['propose_changes_allow_open'] = 'සම්පතකට විවෘත ප
 $lang['actions_type_proposed_change'] = 'යෝජිත සංස්කරණය';
 $lang['actions_propose_changes'] = 'මගේ ක්‍රියා ලැයිස්තුවේ පරිශීලක යෝජිත වෙනස්කම් මට පෙන්වන්න';
 $lang['page-title_propose_changes_propose_changes'] = 'වෙනස්කම් යෝජනා කරන්න';
-$lang['core_feature_propose_changes'] = 'වෙනස්කම් යෝජනා කරන්න';
+$lang['systemconfig_switch_propose_changes'] = 'වෙනස්කම් යෝජනා කරන්න';
 $lang['propose_changes_no_changes_to_review'] = '<h1 style="text-align: center;">සමාලෝචනය කිරීමට යෝජිත වෙනස්කම් නොමැත.</h1>';
 $lang['propose_changes_emailreviewed'] = '[img_headerlogo]<br />ඔබගේ යෝජිත වෙනස්කම් සමාලෝචනය කර ඇත.<br/>[changesummary]<br/>වෙනස්කම් සමාලෝචනය කිරීමට පහත ක්ලික් කරන්න<br/><a href=\'[url]\'>[url]</a>';
 $lang['propose_changes_emailproposedchanges'] = '[img_headerlogo]<br />යෝජිත වෙනස්කම් ඉදිරිපත් කර ඇත.<br/>[changesummary]<br/>වෙනස්කම් සමාලෝචනය කිරීමට පහත ක්ලික් කරන්න<br/><a href=\'[url]\'>[url]</a>';
 
 $lang['page-title_watched_searches'] = 'නිරීක්ෂණය කරන ලද සෙවුම්';
-$lang['core_feature_rse_search_notifications'] = 'සෙවුම් දැනුම්දීම්';
+$lang['systemconfig_switch_rse_search_notifications'] = 'සෙවුම් දැනුම්දීම්';
 $lang['search_notifications_watch_this_search'] = 'මෙම සෙවීම නිරීක්ෂණය කරන්න';
 $lang['search_notifications_watched_searches'] = 'නිරීක්ෂණය කරන ලද සෙවීම්';
 $lang['search_notifications_no_watched_searches'] = 'නිරීක්ෂණය කරන ලද සෙවීම් නොමැත';
@@ -3738,7 +3735,7 @@ $lang['rse_version_revert_state'] = 'තත්ත්වය ආපසු හැ�
 $lang['rse_version_rstate_changes'] = 'තෝරාගත් වාර්තාව ඇතුළත් නොකර, එකතු කිරීම #%COLLECTION සඳහා සිදුවීම් නැවත ක්‍රියාත්මක කිරීමෙන් තත්ත්වය ආපසු හැරීම.';
 $lang['rse_version_invalid_time'] = '[date] ට පෙර කාලයකට ආපසු හැරීම සහය නොදක්වයි';
 $lang['page-title_rse_version_revert'] = 'සම්පත් අනුවාදය ආපසු හැරීම';
-$lang['core_feature_rse_version'] = 'අනුවාද පාලනය';
+$lang['systemconfig_switch_rse_version'] = 'අනුවාද පාලනය';
 
 $lang['rse_workflow_configuration'] = 'වැඩිදියුණු කිරීමේ සැකසුම';
 $lang['rse_workflow_introduction'] = 'වැඩිදියුණු කිරීමේ තත්ත්ව සහ ක්‍රියා වෙනස් කිරීමට, පරිපාලක වෙතින් \'වැඩිදියුණු කිරීමේ ක්‍රියා කළමනාකරණය\' සහ \'වැඩිදියුණු කිරීමේ තත්ත්ව කළමනාකරණය\' භාවිතා කරන්න. පරිපාලක වෙත යාමට [link_param] ක්ලික් කරන්න';
@@ -3802,7 +3799,7 @@ $lang['page-title_rse_workflow_edit_workflow_actions'] = 'වැඩපිළි�
 $lang['page-title_rse_workflow_edit_workflow_states'] = 'වැඩපිළිවෙළ තත්ත්ව සංස්කරණය කරන්න';
 $lang['page-title_rse_workflow_edit_workflow'] = 'වැඩපිළිවෙළ සංස්කරණය කරන්න';
 $lang['rse_workflow_state_change_failed_permissions'] = '%%ARCHIVE%% ලෙස ආරක්ෂිත තත්ත්වය වෙනස් කිරීමට නොහැක. අවශ්‍ය ක්ෂේත්‍ර හිස්වීම සඳහා ප්‍රවේශය නොමැත.';
-$lang['core_feature_rse_workflow'] = 'උසස් වැඩපිළිවෙළ';
+$lang['systemconfig_switch_rse_workflow'] = 'උසස් වැඩපිළිවෙළ';
 $lang['rse_workflow_summary'] = '<div>මෙම ප්ලගිනය මඟින් අමතර සංරක්ෂණ (කාර්ය ප්‍රවාහ) තත්ත්වයන් නිර්මාණය කිරීමටත්, තත්ත්වයන් අතර මාරුවීම විස්තර කරන ක්‍රියා නිර්වචනය කිරීමටත් හැකියාව ලැබේ.   <br><br></div>';
 
 $lang['track_fields'] = 'අනුගමනය කිරීමට ක්ෂේත්‍ර';
@@ -3810,7 +3807,7 @@ $lang['track_field_history_field_history_page_title'] = '%fieldtitle% - ඉත�
 $lang['track_field_history_change'] = 'වෙනස';
 $lang['track_field_history_error_no_records'] = 'මෙම ක්ෂේත්‍රය සඳහා සංස්කරණ ඉතිහාසයක් සොයාගත නොහැක.';
 $lang['page-title_track_field_history_field_history_log'] = 'ක්ෂේත්‍ර ඉතිහාසය';
-$lang['core_feature_track_field_history'] = 'ක්ෂේත්‍ර ඉතිහාසය අනුගමනය කිරීම';
+$lang['systemconfig_switch_track_field_history'] = 'ක්ෂේත්‍ර ඉතිහාසය අනුගමනය කිරීම';
 
 $lang['transform'] = 'පරිවර්තනය';
 $lang['transformimage'] = 'පින්තූරය පරිවර්තනය කරන්න';
@@ -3894,9 +3891,9 @@ $lang['page-title_transform_crop'] = 'සම්පත කපා ගන්න';
 $lang['use_filename_as_title'] = 'ශීර්ෂය ලෙස ගොනු නාමය භාවිතා කරන්න';
 $lang['error-resolution-zero'] = 'දෝෂය: මුල් පින්තූරයේ ගණනය කළ පළල/උස ශුන්‍යයි.';
 $lang['error-preview-missing'] = 'දෝෂය: පෙරදසුන සොයා ගැනීමට නොහැක';
-$lang['core_feature_transform'] = 'පින්තූර මෙවලම් (පරිවර්තනය)';
+$lang['systemconfig_switch_transform'] = 'පින්තූර මෙවලම් (පරිවර්තනය)';
 
-$lang['core_feature_video_timestamp_links'] = 'වීඩියෝ කාලසටහන සබැඳි';
+$lang['systemconfig_switch_video_timestamp_links'] = 'වීඩියෝ කාලසටහන සබැඳි';
 
 $lang['sheet_add_warning'] = 'එකතු කිරීම මූලික තේරීම් පවත්වා ගනී. ප්‍රතිස්ථාපනය කලින් ඒවා ඉවත් කරයි.';
 $lang['sheet_clear_warning'] = 'පවතින අගය ඉවත් කරනු ඇත. ඔබට මේක පත්‍රිකාවෙන් ආපසු ගත නොහැක.';
@@ -3905,17 +3902,15 @@ $lang['sheet_clear_action'] = '[targets] මත හිස් කරන්න';
 $lang['sheet_add_existing'] = 'පවතින දේට එකතු කරන්න';
 $lang['sheet_replace_existing'] = 'පවතින දේ ප්‍රතිස්ථාපනය කරන්න';
 $lang['sheet_grid_help'] = 'සෙල්ලම් අතර ගමන් කිරීමට අරෝ ප键 භාවිතා කරන්න සහ සෙල්ලමක් විවෘත කිරීමට Enter ඔබන්න. Escape සංස්කරණය අවලංගු කරයි. බහුපේළි ක්ෂේත්‍රවල, Control+Enter හෝ Command+Enter සුරකින්න.';
-$lang['core_feature_use_system_default'] = 'පද්ධති පෙරනිමිය භාවිතා කරන්න';
-$lang['core_feature_use_parent_default'] = 'මව් කණ්ඩායමේ පෙරනිමිය භාවිතා කරන්න';
-$lang['core_feature_group_settings'] = 'විශේෂාංග';
-$lang['group_config_inherit_except_features'] = 'මෙම කණ්ඩායම එහි මව් කණ්ඩායමෙන් වින්‍යාසය උරුම කර ගනී. පහත දැක්වෙන තනි විශේෂාංග වෙනස් කළ හැක.';
+$lang['systemconfig_switch_use_system_default'] = 'පද්ධති පෙරනිමිය භාවිතා කරන්න';
+$lang['systemconfig_switch_use_parent_default'] = 'මව් කණ්ඩායමේ පෙරනිමිය භාවිතා කරන්න';
 $lang['systemconfig_configure_feature'] = '%feature වින්‍යාස කරන්න';
-$lang['core_feature_lightbox_preview'] = 'ලයිට්බොක්ස් පෙරදසුන';
+$lang['systemconfig_switch_lightbox_preview'] = 'ලයිට්බොක්ස් පෙරදසුන';
 $lang['resource_embed_code'] = 'එම්බෙඩ් කේතය';
 $lang['embeddocument_embed_with_download'] = 'PDF බාගත කිරීම සමඟ එම්බෙඩ් කේතය';
-$lang['core_feature_document_type'] = 'පින්තූර සහ ලේඛන එම්බෙඩ් කිරීම සඳහා සම්පත් වර්ගය';
-$lang['core_feature_media_type'] = 'ශබ්ද සහ වීඩියෝ එම්බෙඩ් කිරීම සඳහා සම්පත් වර්ගය';
-$lang['core_feature_all_supported_types'] = 'සහාය දක්වන ගොනු ආකෘතියක් ඇති සියලු සම්පත් වර්ග';
+$lang['systemconfig_switch_document_type'] = 'පින්තූර සහ ලේඛන එම්බෙඩ් කිරීම සඳහා සම්පත් වර්ගය';
+$lang['systemconfig_switch_media_type'] = 'ශබ්ද සහ වීඩියෝ එම්බෙඩ් කිරීම සඳහා සම්පත් වර්ගය';
+$lang['systemconfig_switch_all_supported_types'] = 'සහාය දක්වන ගොනු ආකෘතියක් ඇති සියලු සම්පත් වර්ග';
 
 $lang['sheet_bulk_count_changed'] = 'ගැලපෙන සම්පත් ගණන වෙනස් වී ඇත. පත්‍රය නැවත පූරණය කර නව එකතුව තහවුරු කරන්න.';
 $lang['sheet_back_collection'] = 'සංග්‍රහයට ආපසු';
@@ -4001,7 +3996,6 @@ $lang['featured-hierarchy-show'] = 'සංග්‍රහ අනුක්‍ර�
 $lang['featured-hierarchy-hide'] = 'සංග්‍රහ අනුක්‍රමය සැඟවීම';
 $lang['featured-hierarchy-collapse'] = 'සියල්ල අඩු කරන්න';
 $lang['featured-hierarchy-branch'] = '%name සඳහා ශාඛාව මාරු කරන්න';
-$lang['featured-hierarchy-empty'] = 'පෙන්වීමට විශේෂිත සංග්‍රහ නොමැත.';
 $lang['featured-hierarchy-error'] = 'සංග්‍රහ අනුක්‍රමය යාවත්කාලීන කළ නොහැක. කරුණාකර නැවත උත්සාහ කරන්න.';
 
 $lang['featured-hierarchy-expand'] = 'සියල්ල විස්තාර කරන්න';
@@ -4018,3 +4012,6 @@ $lang['systemconfig_linkedheaderimgsrc_dark_label'] = 'යෙදුම් ලා
 $lang['orange'] = 'ඔරෙන්ජ්';
 $lang['navy'] = 'නේවි';
 $lang['maintenance_cli_only'] = 'මෙම නඩත්තු මෙහෙයුම විධාන පේළියෙන් පමණක් ලබා ගත හැක.';
+
+$lang['tile_style'] = 'ටයිල් ශෛලිය';
+$lang['restricted_document_page_previews'] = 'සීමිත ප්‍රවේශය ඇති පරිශීලකයින්ට සියලු ලේඛන පිටු පෙරදසුනට ඉඩ දෙන්න (බාහිර කොටස් හැර)';

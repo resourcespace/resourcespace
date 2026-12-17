@@ -157,3 +157,12 @@ it('delivers the configured filename and corresponding file bytes after an admin
             ->and($download['body'])->toBe($bytes);
     }
 });
+
+it('omits denied original names from filename and explicit field placeholders', function () use (&$fixtures): void {
+    $resource = $fixtures->resource(1, 0);
+    $field = $GLOBALS['filename_field'];
+    expect(update_field($resource, $field, 'private.JPG'))->toBeTrue();
+    $GLOBALS['download_filename_format'] = "RS%resource-%filename-%field{$field}.%extension";
+    $GLOBALS['userpermissions'][] = "f-{$field}";
+    expect(get_download_filename($resource, '', 0, 'jpg'))->toBe("RS{$resource}--.jpg");
+});

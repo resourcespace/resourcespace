@@ -1,33 +1,23 @@
 <?php
-# track_field_history field history log page.
-# NOTE: requires System setup permission
 
 include '../../include/boot.php';
-include '../../include/authenticate.php'; if (!checkperm('a')) {exit ($lang['error-permissiondenied']);}
-require_core_feature('track_field_history');
-include '../../include/track_field_history/track_field_history_functions.php';
+include '../../include/authenticate.php';
+
+$resource_id = (int) getval('ref', 0, true);
+$field_id = (int) getval('field', 0, true);
+$field_log_records = get_field_history($resource_id, $field_id);
+if ($field_log_records === null) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 
 include '../../include/header.php';
 
-$resource_id = getval('ref', '', true);
-$field_id = getval('field', '', true);
 $field_title = getval('field_title', '');
-$search = getval('search', '');
-
-$no_records = false;
-
-$field_log_records = track_field_history_get_field_log($resource_id, $field_id);
-
-if(empty($field_log_records)) {
-    $no_records = true;
-}
-
-$get_params = array("ref" => $resource_id, "search" => $search);
-$url        = generateURL($baseurl_short . 'pages/view.php', $get_params );
-
+$url = generateURL($baseurl_short . 'pages/view.php', ['ref' => $resource_id, 'search' => getval('search', '')]);
 ?>
 <p>
-    <a href="<?php echo $url; ?>" onClick="return CentralSpaceLoad(this,true);"><?php echo '<?php echo LINK_CARET_BACK ?>' . $lang['backtoresourceview']; ?></a>
+    <a href="<?php echo escape($url); ?>" onClick="return CentralSpaceLoad(this,true);"><?php echo LINK_CARET_BACK . escape($lang['backtoresourceview']); ?></a>
 </p>
 <div class="BasicsBox">
     <h1><?php echo escape(str_replace('%fieldtitle%', $field_title, $lang['track_field_history_field_history_page_title'])); ?></h1>
@@ -40,7 +30,7 @@ $url        = generateURL($baseurl_short . 'pages/view.php', $get_params );
                 <th><?php echo escape($lang['track_field_history_change']); ?></th>
             </tr>
             <?php
-            if($no_records) { ?>
+            if ($field_log_records === []) { ?>
                 <tr><td colspan="10"><b><?php echo escape($lang['track_field_history_error_no_records']); ?></b></td></tr>
             <?php }
 
@@ -48,7 +38,7 @@ $url        = generateURL($baseurl_short . 'pages/view.php', $get_params );
                 ?>
                 <tr>
                     <td nowrap><?php echo nicedate($field_log_record['date'], true, true, true); ?></td>
-                    <td><?php echo $field_log_record['user']; ?></td>
+                    <td><?php echo escape($field_log_record['user']); ?></td>
                     <td><?php echo nl2br(escape(strip_tags($field_log_record['diff']))); ?></td>
                 </tr>
                 <?php

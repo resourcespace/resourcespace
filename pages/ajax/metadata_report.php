@@ -18,7 +18,7 @@ if (!$exiftool_fullpath) {
     if ($resource === false) {
         debug('Could not fetch resource data.');
         exit(escape(text('nometadatareport')));
-    } else if (get_resource_access($resource) !== RESOURCE_ACCESS_FULL) {
+    } elseif (!resource_original_processing_allowed((int) $ref)) {
         debug("[WARN] User #{$userref} requested the metadata report for a non-full access resource #{$ref}");
         exit(escape(text('nometadatareport')));
     }
@@ -113,11 +113,18 @@ if (!$exiftool_fullpath) {
     # Create a list of resource fields which are mapped to exiftool tags.
     $write_to = get_exiftool_fields($resource_type); # Returns an array of exiftool tags for the particular resource type, which are basically RS resource fields with an 'exiftool field' set.
 
+    $hidden_tags = [];
     for ($i = 0; $i < count($write_to); $i++) { # Loop through all the found fields.
         # Populate the resourcefields array.
         $tags = explode(",", $write_to[$i]['exiftool_field']); # Each 'exiftool field' may contain more than one tag.
         foreach ($tags as $tag) {
-            $tag = strtolower($tag);
+            $tag = strtolower(trim($tag));
+            if (!metadata_field_view_access($write_to[$i]['ref'])) {
+                // ExifTool may return a different group qualifier for the same tag.
+                $parts = explode(':', $tag);
+                $hidden_tags[end($parts)] = true;
+                continue;
+            }
             $resourcefields[$tag]['ref'] = $write_to[$i]['ref'];
             $resourcefields[$tag]['listed'] = false;
         }
@@ -146,11 +153,14 @@ if (!$exiftool_fullpath) {
     # Process the report of the original file.
     $fields = explode("\n", $report_original);
     foreach ($fields as $field) {
-        echo "<tr>";
         $tag_value = explode("\t", $field);
         if (count($tag_value) == 3) {
             $group = trim(strtolower($tag_value[0]));
             $tag = trim(strtolower($tag_value[1]));
+            if (isset($hidden_tags[$tag])) {
+                continue;
+            }
+            echo "<tr>";
             $value = trim($tag_value[2]);
             $tagprops = "";
             if (in_array($tag, $writable_tags_array) && $file_writability) {
@@ -221,7 +231,7 @@ if (!$exiftool_fullpath) {
         // Get a list of all the fields that have a FITS field set
         $allfields = get_resource_type_fields($resource_type);
         $rs_fields_to_read_for = array_filter($allfields, function ($field) {
-            return trim((string)$field["fits_field"]) != "";
+            return metadata_field_view_access($field['ref']) && trim((string) $field['fits_field']) !== '';
         });
 
         ?>
@@ -273,6 +283,9 @@ if (!$exiftool_fullpath) {
         foreach ($results_simulated as $result_simulated) {
             $group = $result_simulated["group"];
             $tag = $result_simulated["tag"];
+            if (isset($hidden_tags[$tag])) {
+                continue;
+            }
             $value = $result_simulated["value"];
             $tagprops = $result_simulated["tagprops"];
 

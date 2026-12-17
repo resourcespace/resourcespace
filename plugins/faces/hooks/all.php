@@ -33,6 +33,16 @@ function HookFacesAllAddspecialsearch($search, $select, $sql_join, $sql_filter)
         return null;
     }
 
+    $owner = !checkperm('faces-v') && is_positive_int_loose($face)
+        ? (int) ps_value('SELECT resource AS value FROM resource_face WHERE ref = ?', ['i', $face], 0)
+        : 0;
+    if ($owner <= 0 || !get_resource_data($owner) || get_resource_access($owner) >= RESOURCE_ACCESS_CONFIDENTIAL) {
+        return new PreparedStatementQuery(
+            "SELECT DISTINCT r.hit_count score, $select->sql FROM resource r $sql_join->sql WHERE 1 = 0",
+            array_merge($select->parameters, $sql_join->parameters)
+        );
+    }
+
     $faces_service_call = $faces_service_endpoint . "/" . $function;
     global $mysql_db;
 
