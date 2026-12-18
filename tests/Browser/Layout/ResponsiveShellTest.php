@@ -164,6 +164,31 @@ test('keeps dark-mode navigation and all collection bar states usable at 360 pix
     }
 });
 
+test('the account menu shows the full name above the links without overflowing', function () use (&$fixtures): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    $id = generateRandomTestID(12);
+    $username = 'member' . $id;
+    $password = 'Member2!' . $id;
+    $fullname = 'Sam <Lee> & ' . str_repeat('W', 40);
+    $user = $fixtures->user($username);
+    expect(save_user($user, ['approved' => 1, 'fullname' => $fullname, 'password' => $password]))->toBeTrue();
+
+    $page = $this->loginAs($username, $password);
+    foreach ([1440, 360] as $width) {
+        $page->resize($width, 780)->click('#user-menu-toggle')
+            ->assertVisible('#user-menu-panel #profile_link')
+            ->assertSeeIn('.user-menu-links > .user-menu-name:first-child', $fullname)
+            ->assertScript(<<<'JS'
+                () => {
+                    const panel = document.querySelector('#user-menu-panel');
+                    return panel.scrollWidth <= panel.clientWidth;
+                }
+                JS);
+        $page->page()->locator('#profile_link')->press('Escape');
+        $page->page()->locator('#user-menu-panel')->waitFor(['state' => 'hidden']);
+    }
+});
+
 test('switches header menus on desktop and dismisses the account menu on mobile', function (): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     setTestConfiguration('$offline_job_queue = true;');

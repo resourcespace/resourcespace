@@ -4254,7 +4254,10 @@ function create_previews_using_im(
                 }
 
                 $command .= " -resize %%TARGETDIMENSIONS%% ";
-                $command .= " [WATERMARK_INSERT] -write %%TARGET%% ";
+                // ImageMagick 6 can convert the working image to greyscale when writing a JPEG.
+                // Write a copy so a subsequent watermark retains its colours.
+                $write = $watermark !== '' && !$crop ? '+write' : '-write';
+                $command .= " [WATERMARK_INSERT] {$write} %%TARGET%% ";
                 $cmdparams["%%TARGETDIMENSIONS%%"] = new CommandPlaceholderArg(
                     (int)$tw . "x" . (int)$th
                     . (($previews_allow_enlarge && $id != "hpr" || $crop) ? "" : ">"),

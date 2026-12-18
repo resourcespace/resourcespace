@@ -218,8 +218,6 @@ const files = [
     { src: 'node_modules/chart.js/dist/chart.umd.js', dest: 'lib/js/chartjs-4-4-0.js' },
     { src: 'node_modules/chart.js/dist/chart.umd.js.map', dest: 'lib/js/chart.umd.js.map' }, // not versioned, only helps devs
     { src: 'node_modules/chart.js/LICENSE.md', dest: 'documentation/licenses/chartjs.txt' },
-    // We don't use date-fns directly nor use modules so we have to use the adapters' bundle build instead
-    { src: 'node_modules/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js', dest: 'lib/js/chartjs-adapter-date-fns.js' },
     { src: 'node_modules/chartjs-adapter-date-fns/LICENSE.md', dest: 'documentation/licenses/chartjs-adapter-date-fns.md' },
     { src: 'node_modules/date-fns/LICENSE.md', dest: 'documentation/licenses/date-fns.txt' }, 
 
@@ -278,6 +276,20 @@ console.log('Copying distribution files to ResourceSpace');
 for (const file of files) {
     copy(file.src, file.dest, file.filter);
 }
+
+// Bundle the Chart.js adapter with the installed date-fns version.
+require('esbuild').buildSync({
+    entryPoints: ['node_modules/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.esm.js'],
+    outfile: 'lib/js/chartjs-adapter-date-fns.js',
+    bundle: true,
+    minify: true,
+    format: 'iife',
+    target: ['es2020'],
+    external: ['chart.js'],
+    banner: { js: '(function(require) {' },
+    footer: { js: '})(function() { return Chart; });' },
+    legalComments: 'eof',
+});
 
 // Photo Sphere Viewer is distributed as modules and needs a local browser bundle.
 require('./build_panoramic_viewer.js');

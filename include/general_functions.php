@@ -808,7 +808,7 @@ function filesize2bytes($str)
  * @param string $ext
  * @param ?bool $file_based_detection Determine the MIME type:
  * - null: Check by extension or using exiftool
- * - true: Only file based (uses exiftool)
+ * - true: Only file based (ExifTool, with Fileinfo fallback for raw AAC)
  * - false: Only based on extension
  */
 function get_mime_type($path, $ext = null, ?bool $file_based_detection = null): array
@@ -827,9 +827,20 @@ function get_mime_type($path, $ext = null, ?bool $file_based_detection = null): 
         $command = $exiftool_fullpath . " -s -s -s -t -mimetype " . escapeshellarg($path);
         $file_mime_type = trim(run_command($command));
 
-        if ($file_mime_type !== '') {
+        if ($file_mime_type !== '' && $file_mime_type !== 'application/octet-stream') {
             return [$file_mime_type];
         }
+    }
+
+    // Older ExifTool versions do not recognise AAC in an ADTS stream.
+    if (
+        $file_based_detection
+        && strtolower($ext) === 'aac'
+        && function_exists('mime_content_type')
+        && is_file($path) && is_readable($path)
+        && in_array(mime_content_type($path), ['audio/aac', 'audio/x-hx-aac-adts'], true)
+    ) {
+        return ['audio/aac'];
     }
 
     return ['application/octet-stream'];

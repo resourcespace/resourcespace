@@ -337,16 +337,19 @@ test('keeps loaded featured collection tiles in complete rows after a responsive
                 'force_featured_collection_type' => true,
             ],
         ]);
-        if ($index === 0) {
-            save_collection($child, ['tile_double' => 1]);
-        }
     }
+
+    // Adding a sibling can reorder the tiles. Make the first displayed tile double-width.
+    $children = get_featured_collection_tile_data($parent, 0, null)['featured'];
+    expect($children)->toHaveCount(40);
+    save_collection($children[0]['ref'], ['tile_double' => 1]);
 
     $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
     $page->page()->setViewportSize(1000, 420);
     $browser = new BrowserPage($page);
     $url = generateURL($this->browserUrl('/pages/collections_featured.php'), ['parent' => $parent]);
     $browser->openAndWaitFor($url, '.BasicsBox.FeaturedSimpleLinks')->startAjaxTracking()->waitForAjax(20_000, 750);
+    $page->assertVisible('.FeaturedSimpleLinks > .FeaturedSimpleTile.fc-double-width:first-child');
 
     $row_state = static function () use ($page): array {
         return $page->script(<<<'JS'

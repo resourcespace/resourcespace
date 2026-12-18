@@ -24,6 +24,14 @@ if ($path === '/__rs_test_dynamic.html') {
     exit;
 }
 
+// Simulate a service failure only after both parts of an image edit have arrived.
+if ($path === '/__rs_test_image_edit') {
+    $received = ($_FILES['image']['error'] ?? null) === UPLOAD_ERR_OK
+        && ($_FILES['mask']['error'] ?? null) === UPLOAD_ERR_OK;
+    http_response_code($received ? 503 : 400);
+    exit;
+}
+
 if (is_string($path) && str_starts_with($path, '/iiif/')) {
     chdir(dirname(__DIR__, 2) . '/api/iiif');
     require 'handler.php';

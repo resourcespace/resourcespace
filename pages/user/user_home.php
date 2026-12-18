@@ -4,9 +4,10 @@ include "../../include/boot.php";
 include "../../include/authenticate.php";
 
 $menu_only = getval('menu_only', '') === 'true';
+$display_name = $userfullname ?: $username;
 if (!$menu_only) {
     include "../../include/header.php";
-    render_page_header($userfullname ?: $username, description: text('introtext'));
+    render_page_header($display_name, description: text('introtext'));
     ?>
     <div class="main-content">
     <?php
@@ -31,6 +32,9 @@ $render_link = static function (
 };
 ?>
 <nav class="<?php echo $menu_only ? 'user-menu-links' : ''; ?>" aria-label="<?php echo escape($lang['myaccount']); ?>">
+    <?php if ($menu_only) { ?>
+        <div class="user-menu-name"><?php echo escape($display_name); ?></div>
+    <?php } ?>
     <ul class="<?php echo $menu_only ? '' : 'admin-page-link-grid'; ?>">
         <?php
         $show_account_links = $useracceptedterms == 1 || !$terms_login;

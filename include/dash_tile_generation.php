@@ -186,7 +186,7 @@ function tile_graph(array $tile, string $tile_id): void
                                         time: {
                                             unit:'day',
                                             displayFormats :{
-                                                day: 'dd-MM-YYY',
+                                                day: 'dd-MM-yyyy',
                                             }
                                         },
                                         unit: 'seconds',

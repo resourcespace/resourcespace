@@ -54,7 +54,9 @@ it('extracts legible text into the configured field and honours the extension fi
                 expect(imagejpeg($image, $original))->toBeTrue();
             }
             HookTesseractAllAfterpreviewcreation($ref, -1);
-            expect(trim(get_data_by_field($ref, $GLOBALS['tesseract_field'])))->toBe('Catalogue Sample');
+            // Tesseract 4 also emits a form feed at the end of each page.
+            $text = get_data_by_field($ref, $GLOBALS['tesseract_field']);
+            expect(trim($text, " \t\r\n\f"))->toBe('Catalogue Sample');
         }
         // The standalone batch should also pick up an existing image that missed the upload hook.
         $existing = $fixtures->resource(1, 0, file_extension: 'png');
@@ -63,7 +65,7 @@ it('extracts legible text into the configured field and honours the extension fi
         $options = ['tesseract_extensions' => 'png', 'tesseract_field' => $second_field,
             'userref' => 1, 'userpermissions' => ['e0', 'f*']];
         LocalTestScript::run('plugins/tesseract/scripts/process.php', $options);
-        expect(trim(get_data_by_field($existing, $second_field)))->toBe('Catalogue Sample');
+        expect(trim(get_data_by_field($existing, $second_field), " \t\r\n\f"))->toBe('Catalogue Sample');
         expect((int) ps_value('SELECT tesseract_processed AS value FROM resource WHERE ref = ?', ['i', $existing], 0))->toBe(1);
     } finally {
         $fixtures->cleanUp();
@@ -128,8 +130,8 @@ it('recognises both pages of a scanned PDF through the ordinary upload and previ
         $ref = $fixtures->resource(2, 0);
         expect(upload_file($ref, no_exif: true, file_path: $source, deletesource: false))->toBeTrue();
         expect(get_resource_path($ref, true, 'scr', false, 'jpg', page: 2))->toBeFile();
-        $text = preg_replace('/\s+/', ' ', trim((string) get_data_by_field($ref, $field)));
-        expect($text)->toBe(implode(' ', $labels))
+        $text = preg_replace('/\s+/', ' ', (string) get_data_by_field($ref, $field));
+        expect(trim($text))->toBe(implode(' ', $labels))
             ->and((int) ps_value('SELECT tesseract_processed AS value FROM resource WHERE ref = ?', ['i', $ref], 0))->toBe(1);
     } finally {
         $fixtures->cleanUp();

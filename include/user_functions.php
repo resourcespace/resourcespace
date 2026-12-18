@@ -3727,8 +3727,7 @@ function get_users_by_permission(array $permissions)
  */
 function is_anonymous_user(): bool
 {
-    global $anonymous_login, $username;
-    return isset($anonymous_login) && trim($anonymous_login) !== '' && $username == $anonymous_login;
+    return checkPermission_anonymoususer();
 }
 
 /**

@@ -30,7 +30,8 @@ it('serves the generated slideshow preview and direct link with the selected siz
         $document = new DOMDocument();
         $document->loadHTML($results['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
         $xpath = new DOMXPath($document);
-        $action = parse_url($xpath->evaluate('string(//*[@id="CentralSpace"]//option[@value="share_collection"]/@data-url)'));
+        $actions = '//select[@id="search_action_selection_' . $collection . '"]';
+        $action = parse_url($xpath->evaluate('string(' . $actions . '//option[@value="share_collection"]/@data-url)'));
         expect($action['path'])->toBe('/pages/collection_share.php');
         parse_str($action['query'], $parameters);
         expect((int) $parameters['ref'])->toBe($collection);

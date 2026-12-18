@@ -78,6 +78,15 @@ $use_error_exception = true;
 // $api_scramble_key = 'eff7a3c82924ae466757f4582f9a3f85d1c5acc74fcbfda34b0b565614de4d4c';
 // $api_upload_urls = ['localhost'];
 
+// Reloading config.default.php does not clear optional site registration fields.
+unset(
+    $custom_registration_fields,
+    $custom_registration_required,
+    $custom_registration_types,
+    $custom_registration_options,
+    $custom_registration_html
+);
+
 // General environment configuration
 $applicationname = 'ResourceSpace Test Environment';
 $scramble_key = '8727b670ece05cd3feeb217a1fc94a2604d4b9983818ba98211d90316ec766b6';

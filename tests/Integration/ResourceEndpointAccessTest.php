@@ -495,10 +495,10 @@ it('keeps image edit inputs in memory even if the multipart request fails', func
     $parts = Montala\ResourceSpace\Plugins\OpenAiImageEdit\prepare_edit_images($canvas);
     expect($parts['image'])->toBeInstanceOf(CURLStringFile::class)
         ->and($parts['mask'])->toBeInstanceOf(CURLStringFile::class);
-    $request = curl_init($server->url . '/missing-edit-service');
+    $request = curl_init($server->url . '/__rs_test_image_edit');
     curl_setopt_array($request, [CURLOPT_POSTFIELDS => $parts, CURLOPT_RETURNTRANSFER => true]);
     curl_exec($request);
-    expect(curl_getinfo($request, CURLINFO_HTTP_CODE))->toBeGreaterThanOrEqual(400);
+    expect(curl_getinfo($request, CURLINFO_HTTP_CODE))->toBe(503);
     $mask = imagecreatefromstring($parts['mask']->data);
     expect(imagecolorat(imagecreatefromstring($parts['image']->data), 0, 0))->toBe(0x00ff0000)
         ->and(imagecolorat($mask, 0, 0))->toBe(0)

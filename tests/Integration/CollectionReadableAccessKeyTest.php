@@ -31,10 +31,12 @@ it('rejects a collection key when its issuer becomes the anonymous account', fun
     $GLOBALS['anonymous_login'] = $per_domain
         ? [$GLOBALS['baseurl'] => $GLOBALS['username'], 'https://other.example' => $issuer]
         : $GLOBALS['username'];
-    expect(collection_access_key_valid($collection, $key))->toBeTrue();
+    expect(is_anonymous_user())->toBeTrue()
+        ->and(collection_access_key_valid($collection, $key))->toBeTrue();
 
     $GLOBALS['anonymous_login'] = $per_domain ? [$GLOBALS['baseurl'] => $issuer] : $issuer;
-    expect(collection_readable($collection))->toBeFalse()
+    expect(is_anonymous_user())->toBeFalse()
+        ->and(collection_readable($collection))->toBeFalse()
         ->and(check_access_key_collection($collection, $key, false))->toBeFalse()
         ->and(check_access_key($resource, $key))->toBeFalse();
 })->with([

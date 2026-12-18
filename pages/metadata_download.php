@@ -98,7 +98,13 @@ if ($download && $download_file_type === 'pdf') {
                 <tr>
                     <td style="width: 75%;"><h1><?php echo escape($applicationname); ?></h1></td>
                     <td style="width: 25%;" align=right>
-                        <img style="height: 50px; max-width: 100%" src="<?php echo escape($logo_src_path); ?>" alt="Logo" >
+                        <?php if (is_readable($logo_src_path)) { ?>
+                            <img
+                                style="height: 50px; max-width: 100%"
+                                src="<?php echo escape($logo_src_path); ?>"
+                                alt="Logo"
+                            >
+                        <?php } ?>
                     </td>
                 </tr>
             </table>

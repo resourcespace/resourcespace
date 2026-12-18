@@ -48,6 +48,9 @@ it('rejects invalid local input before moving it into the filestore', function (
     'binary with image extension' => [
         'invalid.jpg', str_repeat("\x00\xFF", 32), [], ProcessFileUploadErrorCondition::InvalidMimeType,
     ],
+    'binary with audio extension' => [
+        'invalid.aac', str_repeat("\x00\xFF", 32), [], ProcessFileUploadErrorCondition::InvalidMimeType,
+    ],
     'unsafe MIME with image extension' => [
         'mismatch.jpg', '<?php /* MIME fixture */', [], ProcessFileUploadErrorCondition::MimeTypeMismatch,
     ],
