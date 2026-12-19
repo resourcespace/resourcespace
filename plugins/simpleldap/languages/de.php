@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='Einfachere Implementierung der LDAP-Authentifiz
 $lang["page-title_simpleldap_ajax_test_auth"] = 'LDAP-Authentifizierung testen';
 $lang["page-title_simpleldap_setup"] = 'Einfaches LDAP-Plugin einrichten';
 $lang["simpleldap_userlimit_error"] = 'Benutzer konnte nicht erstellt werden, da die Benutzerobergrenze erreicht wurde. Bitte wenden Sie sich an Ihren Administrator.';
+
+$lang['simpleldap_tls_required'] = 'Verwenden Sie LDAPS (Port 636) oder LDAP mit StartTLS. Das Serverzertifikat muss vertrauenswürdig sein und zum Servernamen passen.';

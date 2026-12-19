@@ -64,3 +64,5 @@ $lang['image_banks_importing_resource'] = 'রিসোর্স আমদান
 $lang['image_banks_import_all'] = 'এই পৃষ্ঠার সব আমদানি করুন';
 $lang['image_banks_importing_page'] = 'ছবি %CURRENT% এর %TOTAL% আমদানি করা হচ্ছে';
 $lang['image_banks_import_summary'] = 'আমদানি হয়েছে: %IMPORTED%. ব্যর্থ হয়েছে: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock একটি বৈধ অ্যাক্সেস টোকেন প্রয়োজন।';

@@ -204,8 +204,23 @@ it('saves system configuration through the admin form and applies typed override
             'count(//fieldset[@data-config-parent="user_account_auto_creation"][@disabled][@inert]//*[@id="user_account_auto_creation_usergroup"])'
         ))->toBe(1.0);
 
-    expect($section_page('Sharing')->evaluate('count(//input[@type="checkbox" and @id="embedvideo"])'))->toBe(1.0)
-        ->and($xpath->evaluate('count(//input[@type="checkbox" and @id="embedvideo"])'))->toBe(0.0);
+    foreach ([
+        'Sharing' => ['embeddocument', 'embedslideshow', 'embedvideo'],
+        'Downloads' => ['conditional_terms'],
+        'Metadata' => ['propose_changes', 'track_field_history'],
+        'ResourceView' => ['video_timestamp_links'],
+        'UserInterface' => ['cookies_notification'],
+    ] as $category => $settings) {
+        $category_page = $section_page($category);
+        foreach ($settings as $name) {
+            $selector = 'count(//input[@type="checkbox" and @id="' . $name . '"])';
+            expect($category_page->evaluate($selector))->toBe(1.0)
+                ->and($xpath->evaluate($selector))->toBe(0.0);
+        }
+    }
+    expect($section_page('ImageTools')->evaluate('count(//*[@id="cropper_rotation"])'))->toBe(1.0)
+        ->and($section_page('ResourceView')->evaluate('count(//*[@id="cropper_rotation"])'))->toBe(0.0)
+        ->and($section_page('Uploading')->evaluate('count(//*[@id="csv_upload"])'))->toBe(0.0);
     $payload = static fn(string $name, string $value): array => [
         'ajax' => 'true',
         'autosave' => 'true',
@@ -597,12 +612,16 @@ it('uploads a site branding asset and renders the configured file', function (st
 it('validates dependent settings and loads saved lists and switches', function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures();
     $fixtures->systemSwitch('embedvideo');
-    $fixtures->systemSwitch('transform');
+    $fixtures->preserveSystemOptions(array_column(config_option_fields('transform'), 1));
     $definition = config_switch_options('embedvideo')[0];
     expect(config_check_valid_option($definition, '-60000'))->toBeFalse()
         ->and(config_check_valid_option($definition, '0'))->toBeTrue();
     $controls = array_column(config_switch_options('transform'), null, 1);
-    expect(config_check_valid_option($controls['cropper_rotation'], 'yes'))->toBeFalse()
+    expect(config_check_valid_option($controls['cropper_formatarray'], 'JPG,PNG,WEBP'))->toBeTrue()
+        ->and(config_check_valid_option($controls['cropper_formatarray'], 'JPG,JPG'))->toBeFalse()
+        ->and(config_check_valid_option($controls['cropper_allowed_extensions'], 'JPG,PHP'))->toBeFalse()
+        ->and(config_check_valid_option($controls['cropper_allowed_extensions'], 'JPG,../PNG'))->toBeFalse()
+        ->and(config_check_valid_option($controls['cropper_rotation'], 'yes'))->toBeFalse()
         ->and(set_config_option(null, 'cropper_allowed_extensions', 'PNG, TIFF'))->toBeTrue()
         ->and(set_config_option(null, 'cropper_rotation', '0'))->toBeTrue();
     process_config_options([]);
@@ -610,23 +629,23 @@ it('validates dependent settings and loads saved lists and switches', function (
         ->and($GLOBALS['cropper_rotation'])->toBeFalse();
 });
 
-it('applies group exceptions without changing the shared Image tools settings', function () use (&$fixtures): void {
+it('applies group exceptions without changing the shared Propose changes settings', function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures(['system_wide_config_options', ...GROUP_CONFIG_SWITCHES]);
-    $fixtures->systemSwitch('transform', false);
-    $GLOBALS['system_wide_config_options']['transform'] = false;
-    expect($fixtures->systemOptions(['cropper_transform_original' => true]))->toBeTrue();
-    $group = $fixtures->group('Image editors ' . generateRandomTestID(8), 's');
+    $fixtures->systemSwitch('propose_changes', false);
+    $GLOBALS['system_wide_config_options']['propose_changes'] = false;
+    expect($fixtures->systemOptions(['propose_changes_always_allow' => true]))->toBeTrue();
+    $group = $fixtures->group('Contributors ' . generateRandomTestID(8), 's');
     $other = $fixtures->group('Other users ' . generateRandomTestID(8), 's');
-    expect(set_usergroup_config_option($group, 'transform', '1'))->toBeTrue()
+    expect(set_usergroup_config_option($group, 'propose_changes', '1'))->toBeTrue()
         ->and(set_usergroup_config_option($group, 'rse_workflow', '1'))->toBeFalse()
-        ->and(set_usergroup_config_option($group, 'transform', 'invalid'))->toBeFalse();
+        ->and(set_usergroup_config_option($group, 'propose_changes', 'invalid'))->toBeFalse();
     process_config_options(['usergroup' => $group]);
-    expect($GLOBALS['transform'])->toBeTrue()
-        ->and($GLOBALS['cropper_transform_original'])->toBeTrue()
-        ->and($GLOBALS['plugins'])->not->toContain('transform');
+    expect($GLOBALS['propose_changes'])->toBeTrue()
+        ->and($GLOBALS['propose_changes_always_allow'])->toBeTrue()
+        ->and($GLOBALS['plugins'])->not->toContain('propose_changes');
     process_config_options(['usergroup' => $other]);
-    expect($GLOBALS['transform'])->toBeFalse();
-    expect(set_usergroup_config_option($group, 'transform', 'inherit'))->toBeTrue();
+    expect($GLOBALS['propose_changes'])->toBeFalse();
+    expect(set_usergroup_config_option($group, 'propose_changes', 'inherit'))->toBeTrue();
     process_config_options(['usergroup' => $group]);
-    expect($GLOBALS['transform'])->toBeFalse();
+    expect($GLOBALS['propose_changes'])->toBeFalse();
 });

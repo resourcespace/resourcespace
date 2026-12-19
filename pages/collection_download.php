@@ -20,7 +20,11 @@ $size = getval("size", "original");
 $submitted = getval("submitted", "") !== "";
 $includetext = getval("includetext", "") === "true";
 $useoriginal = getval("use_original", "") !== "";
-if (!collection_readable($collection)) {
+if (
+    !is_positive_int_loose($collection)
+    || get_collection($collection, true) === false
+    || search_special_collection_denied((int) $collection) !== null
+) {
     http_response_code(403);
     exit(escape($lang['error-permissiondenied']));
 }

@@ -62,3 +62,5 @@ $lang['image_banks_importing_resource'] = 'Tuodaan resurssia';
 $lang['image_banks_import_all'] = 'Tuo kaikki tällä sivulla';
 $lang['image_banks_importing_page'] = 'Tuodaan kuvaa %CURRENT% / %TOTAL%';
 $lang['image_banks_import_summary'] = 'Tuotu: %IMPORTED%. Epäonnistui: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock vaatii voimassa olevan käyttöoikeustunnuksen.';

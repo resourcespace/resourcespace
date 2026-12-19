@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
 use Montala\ResourceSpace\Tests\Support\Browser\AlternativeFilesPage;
-use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 
 $alternative_fixture = new class () {
     public int|false|null $resource = null;
-    public ?IntegrationFixtures $features = null;
     public ?array $previousUser = null;
     public array $runtimeSettings = [];
     public string $originalPath;
@@ -52,7 +50,6 @@ include_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
 
 beforeEach(function () use ($alternative_fixture): void {
     $alternative_fixture->resource = null;
-    $alternative_fixture->features = null;
     $alternative_fixture->previousUser = $GLOBALS['userdata'] ?? null;
     $alternative_fixture->runtimeSettings = [];
 
@@ -115,7 +112,6 @@ afterEach(function () use ($alternative_fixture): void {
     if (is_int($alternative_fixture->resource ?? null)) {
         $deleted = delete_resource($alternative_fixture->resource);
     }
-    $alternative_fixture->features?->cleanUp();
     setTestConfiguration('');
     foreach ($alternative_fixture->runtimeSettings ?? [] as $name => [$existed, $value]) {
         if ($existed) {
@@ -354,19 +350,14 @@ test('deleting alternative files removes only the selected files and their previ
         ->toBe($alternative_fixture->originalPreviewHash);
 })->with(['single deletion' => false, 'multiple deletion' => true]);
 
-test('the alternative thumbnail opens the selected alternative image on the preview page', function () use ($alternative_fixture): void {
+test('the alternative thumbnail and preview page show the same image', function () use ($alternative_fixture): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $page = new AlternativeFilesPage($this->loginAsAdmin());
-    $alternative_fixture->features = new IntegrationFixtures();
-    $alternative_fixture->features->systemSwitch('lightbox_preview', false);
     $fixture = 'Images/simple_with_embedded_metadata.jpg';
     $alternative = $alternative_fixture->addAlternative($fixture, ['col', 'pre', 'scr']);
     $page->view($alternative_fixture->resource);
-    $page
-        ->click("#alt_file_preview_{$alternative} .AlternativeFileImage a")
-        ->waitForAjax()
-        ->assertPathIs('/pages/preview.php')
-        ->assertQueryStringHas('alternative', (string) $alternative);
+    $page->click("#alt_file_preview_{$alternative} .AltThumbLink");
+    $page->page()->locator('#lightbox .lb-image')->waitFor(['state' => 'visible']);
 
     // Preview.php prefers scr and falls back to pre. Resolve the expected alternative
     // independently, rather than using the preview-selection helper under test.
@@ -374,7 +365,11 @@ test('the alternative thumbnail opens the selected alternative image on the prev
     if (!is_file($expected)) {
         $expected = get_resource_path($alternative_fixture->resource, true, 'pre', false, 'jpg', alternative: $alternative);
     }
-    $page->page()->locator('#PreviewImageLarge')->waitFor(['state' => 'visible']);
+    $page->assertImageMatchesFile('#lightbox .lb-image', $expected);
+    $page->openAndWaitFor(
+        $this->browserUrl("/pages/preview.php?ref={$alternative_fixture->resource}&alternative={$alternative}"),
+        '#PreviewImageLarge'
+    );
     $page->assertImageMatchesFile('#PreviewImageLarge', $expected);
 });
 

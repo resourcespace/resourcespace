@@ -9,3 +9,5 @@ $lang["plugin-sensitive_images-title"]='민감한 이미지 흐리기';
 $lang["plugin-sensitive_images-desc"]='사용자가 클릭하여 흐림을 해제할 수 있는 민감한 이미지에 흐림 효과를 적용합니다.';
 $lang["page-title_sensitive_images_setup"] = '민감한 이미지 플러그인 설정';
 $lang["sensitive_images_show"] = '클릭하여 이미지를 표시하세요.';
+
+$lang['sensitive_images_warning'] = '민감한 이미지';

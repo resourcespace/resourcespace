@@ -55,3 +55,5 @@ $lang["simpleldap_userlimit_error"] = 'Hindi maaaring malikha ang gumagamit dahi
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'Pagpapatunay ng gumagamit sa pamamagitan ng LDAP.';
+
+$lang['simpleldap_tls_required'] = 'Gamitin ang LDAPS (port 636) o LDAP na may StartTLS. Ang sertipiko ng server ay dapat pinagkakatiwalaan at tumutugma sa pangalan ng server.';

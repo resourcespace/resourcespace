@@ -677,9 +677,6 @@ $inactive_user_disable_days = 0;
 // Security, access control and workflow
 // =============================================================================
 
-// Enable configurable workflow actions.
-$rse_workflow = true;
-
 // If ResourceSpace is behind a proxy, enabling this will mean the "X-Forwarded-For" Apache header is used for the IP
 // address. Do not enable this if you are not using such a proxy as it will mean IP addresses can be easily faked.
 $ip_forwarded_for = false;
@@ -851,8 +848,6 @@ $browser_check_message = "Performing browser checks...";
 // Search forms, filters and suggestions
 // =============================================================================
 
-// Notify users of changes to watched searches.
-$rse_search_notifications = true;
 $search_notification_max_thumbnails = 3;
 $only_show_changes = false;
 
@@ -1660,9 +1655,6 @@ $prevent_external_requests = false;
 // Uploads, templates and replacement
 // =============================================================================
 
-// Enable CSV metadata imports.
-$csv_upload = false;
-
 // When batch uploading, show the 'add resources to collection' selection box
 $enable_add_collection_on_upload = true;
 
@@ -1928,8 +1920,6 @@ $propose_changes_notify_contributor = false;
 $propose_changes_notify_addresses = [];
 $actions_propose_changes = false;
 
-// Keep previous resource file versions.
-$rse_version = true;
 $rse_version_override_groups = [];
 
 // Record edit history for the configured metadata fields.
@@ -2175,11 +2165,6 @@ $log_export_offline_limit = 100000;
 // Resource view, related resources and ratings
 // =============================================================================
 
-// Open image previews in a lightbox.
-$lightbox_preview = true;
-
-// Enable the image transformation tools.
-$transform = true;
 $cropper_default_target_format = 'JPG';
 $cropper_allowed_extensions = ['TIF', 'TIFF', 'JPG', 'JPEG', 'PNG', 'GIF', 'BMP', 'PSD'];
 $cropper_formatarray = ['TIF', 'JPEG', 'JPG', 'PNG'];

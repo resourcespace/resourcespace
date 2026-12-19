@@ -55,3 +55,5 @@ $lang["simpleldap_userlimit_error"] = 'کاربر نمی‌تواند ایجاد
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'احراز هویت کاربر از طریق LDAP.';
+
+$lang['simpleldap_tls_required'] = 'از LDAPS (پورت ۶۳۶) یا LDAP با StartTLS استفاده کنید. گواهی سرور باید مورد اعتماد باشد و با نام سرور مطابقت داشته باشد.';

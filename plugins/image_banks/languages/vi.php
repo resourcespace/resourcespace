@@ -63,3 +63,5 @@ $lang['image_banks_importing_resource'] = 'Đang nhập tài nguyên';
 $lang['image_banks_import_all'] = 'Nhập tất cả trên trang này';
 $lang['image_banks_importing_page'] = 'Đang nhập hình ảnh %CURRENT% trong %TOTAL%';
 $lang['image_banks_import_summary'] = 'Đã nhập: %IMPORTED%. Thất bại: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock yêu cầu một mã truy cập hợp lệ.';

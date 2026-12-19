@@ -63,3 +63,5 @@ $lang['image_banks_importing_resource'] = 'กำลังนำเข้าท�
 $lang['image_banks_import_all'] = 'นำเข้าทั้งหมดในหน้านี้';
 $lang['image_banks_importing_page'] = 'กำลังนำเข้ารูปภาพที่ %CURRENT% จาก %TOTAL%';
 $lang['image_banks_import_summary'] = 'นำเข้าแล้ว: %IMPORTED%. ล้มเหลว: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock ต้องการโทเค็นการเข้าถึงที่ถูกต้อง.';

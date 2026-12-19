@@ -9,3 +9,5 @@ $lang["plugin-sensitive_images-title"]='Desenfoque de imagen sensible';
 $lang["plugin-sensitive_images-desc"]='Desenfoca imágenes marcadas como sensibles, permitiendo al usuario hacer clic para desenfocar.';
 $lang["page-title_sensitive_images_setup"] = 'Configurar el complemento de Imágenes Sensibles';
 $lang["sensitive_images_show"] = 'Haga clic en la imagen para mostrar.';
+
+$lang['sensitive_images_warning'] = 'Imagen sensible';

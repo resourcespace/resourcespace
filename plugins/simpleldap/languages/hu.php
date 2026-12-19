@@ -55,3 +55,5 @@ $lang["simpleldap_userlimit_error"] = 'Felhasználót nem lehet létrehozni, miv
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'Felhasználói hitelesítés LDAP-on keresztül.';
+
+$lang['simpleldap_tls_required'] = 'Használjon LDAPS-t (636-os port) vagy LDAP-ot StartTLS-sel. A szerver tanúsítványának megbízhatónak kell lennie és meg kell egyeznie a szerver nevével.';

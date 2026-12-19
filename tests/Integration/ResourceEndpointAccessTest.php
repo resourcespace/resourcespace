@@ -338,8 +338,7 @@ it('reassigns resources only through a valid workflow deletion form with a real 
     &$server,
 ): void {
     require_once RESOURCESPACE_BASE_PATH . '/include/workflow_functions.php';
-    $fixtures->systemSwitch('rse_workflow');
-    $server->configure(['baseurl' => $server->url, 'rse_workflow' => true]);
+    $server->configure(['baseurl' => $server->url]);
     $admin = $fixtures->user('workflow_' . generateRandomTestID(12), 3);
     $headers = $server->signInFixtureUser($admin);
     $code = max(100, (int) ps_value('SELECT MAX(code) AS value FROM archive_states', [], 0) + 1);

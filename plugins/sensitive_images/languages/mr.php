@@ -7,3 +7,5 @@ $lang['page-title_sensitive_images_setup'] = 'संवेदनशील प्
 $lang['sensitive_images_show'] = 'प्रतिमा दाखवण्यासाठी क्लिक करा.';
 $lang['plugin-sensitive_images-title'] = 'संवेदनशील प्रतिमा अस्पष्ट करणे';
 $lang['plugin-sensitive_images-desc'] = 'संवेदनशील म्हणून चिन्हांकित प्रतिमा अस्पष्ट करतो, वापरकर्ता क्लिक करून अस्पष्टता दूर करू शकतो.';
+
+$lang['sensitive_images_warning'] = 'संवेदनशील प्रतिमा';

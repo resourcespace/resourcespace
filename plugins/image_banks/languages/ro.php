@@ -62,3 +62,5 @@ $lang['image_banks_importing_resource'] = 'Se importă resursa';
 $lang['image_banks_import_all'] = 'Importă tot pe această pagină';
 $lang['image_banks_importing_page'] = 'Se importă imaginea %CURRENT% din %TOTAL%';
 $lang['image_banks_import_summary'] = 'Importate: %IMPORTED%. Eșuate: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock necesită un token de acces valid.';

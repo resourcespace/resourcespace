@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='[고급] Active Directory를 대상으로 하�
 $lang["page-title_simpleldap_ajax_test_auth"] = 'LDAP 인증 테스트';
 $lang["page-title_simpleldap_setup"] = '간단한 LDAP 플러그인 설정';
 $lang["simpleldap_userlimit_error"] = '사용자를 생성할 수 없습니다. 사용자 제한에 도달했습니다. 관리자에게 문의하세요.';
+
+$lang['simpleldap_tls_required'] = 'LDAPS(포트 636) 또는 StartTLS가 적용된 LDAP를 사용하십시오. 서버 인증서는 신뢰할 수 있어야 하며 서버 이름과 일치해야 합니다.';

@@ -55,3 +55,5 @@ $lang["simpleldap_userlimit_error"] = 'Không thể tạo người dùng vì đ�
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'Xác thực người dùng qua LDAP.';
+
+$lang['simpleldap_tls_required'] = 'Sử dụng LDAPS (cổng 636) hoặc LDAP với StartTLS. Chứng chỉ máy chủ phải được tin cậy và khớp với tên máy chủ.';

@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = 'Klik imej untuk menunjukkan.';
 
 $lang['plugin-sensitive_images-title'] = 'Pengaburan imej sensitif';
 $lang['plugin-sensitive_images-desc'] = 'Mengaburkan imej yang ditandakan sebagai sensitif dengan pengguna boleh klik untuk membuka kabur.';
+
+$lang['sensitive_images_warning'] = 'Imej sensitif';

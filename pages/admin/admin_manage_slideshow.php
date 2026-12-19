@@ -264,9 +264,7 @@ render_admin_page_header($lang["manage_slideshow"], $links_trail, description: $
                                         <i aria-hidden="true" class="icon-arrow-down"></i>
                                     </button>
                                 </span>
-                                <?php if ($GLOBALS['transform']) {
-                                    render_replace_slide_button($slideshow_ref, $slideshow_file_info);
-                                }
+                                <?php render_replace_slide_button($slideshow_ref, $slideshow_file_info);
                                 hook('render_replace_button_for_manage_slideshow', '', [$slideshow_ref, $slideshow_file_info]); ?>
                                 <button type="button" slideDeleteButton
                                     id="slideshow_<?php echo (int) $slideshow_ref; ?>_delete"
@@ -275,9 +273,7 @@ render_admin_page_header($lang["manage_slideshow"], $links_trail, description: $
                                     <?php echo escape($lang['action-delete']); ?>
                                 </button>
                             </div>
-                            <?php if ($GLOBALS['transform']) {
-                                render_replace_slide_form($slideshow_ref);
-                            }
+                            <?php render_replace_slide_form($slideshow_ref);
                             hook('render_replace_slideshow_form_for_manage_slideshow', '', array($slideshow_ref, $slideshow_files)); ?>
                         </td>
                     </tr>
@@ -300,9 +296,7 @@ render_admin_page_header($lang["manage_slideshow"], $links_trail, description: $
         </input>
         <div class="clearerleft"></div>
     </div>
-    <?php if ($GLOBALS['transform']) {
-        render_new_slide_form($slideshow_files);
-    }
+    <?php render_new_slide_form($slideshow_files);
     hook('render_new_element_for_manage_slideshow', '', array($slideshow_files)); ?>
 </div>
 

@@ -7,3 +7,5 @@ $lang['page-title_sensitive_images_setup'] = 'සංවේදී රූප ප�
 $lang['sensitive_images_show'] = 'රූපය පෙන්වීමට ක්ලික් කරන්න.';
 $lang['plugin-sensitive_images-title'] = 'සංවේදී රූප මෝහනය';
 $lang['plugin-sensitive_images-desc'] = 'සංවේදී ලෙස සලකුණු කරන ලද රූප මෝහනය කරයි, පරිශීලකයාට ක්ලික් කර මෝහනය ඉවත් කළ හැක.';
+
+$lang['sensitive_images_warning'] = 'සංවේදී රූපය';

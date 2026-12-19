@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='Active Directory\'ye yönelik basitleştirilmi�
 $lang["page-title_simpleldap_ajax_test_auth"] = 'LDAP Kimlik Doğrulamasını Test Et';
 $lang["page-title_simpleldap_setup"] = 'Basit LDAP Eklentisini Kurun';
 $lang["simpleldap_userlimit_error"] = 'Kullanıcı oluşturulamadı çünkü kullanıcı limiti aşıldı. Lütfen yöneticinizle iletişime geçin.';
+
+$lang['simpleldap_tls_required'] = 'LDAPS (port 636) veya StartTLS ile LDAP kullanın. Sunucu sertifikası güvenilir olmalı ve sunucu adıyla eşleşmelidir.';

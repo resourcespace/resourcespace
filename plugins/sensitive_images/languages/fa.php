@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = 'برای نمایش کلیک کنید.';
 
 $lang['plugin-sensitive_images-title'] = 'تاری کردن تصاویر حساس';
 $lang['plugin-sensitive_images-desc'] = 'تصاویر علامت‌گذاری شده به عنوان حساس را تار می‌کند و کاربر می‌تواند برای برداشتن تاری کلیک کند.';
+
+$lang['sensitive_images_warning'] = 'تصویر حساس';

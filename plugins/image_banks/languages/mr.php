@@ -60,3 +60,5 @@ $lang['image_banks_importing_resource'] = 'संसाधन आयात क�
 $lang['image_banks_import_all'] = 'या पृष्ठावरील सर्व आयात करा';
 $lang['image_banks_importing_page'] = 'प्रतिमा %CURRENT% ची आयात करत आहे %TOTAL% पैकी';
 $lang['image_banks_import_summary'] = 'आयात केले: %IMPORTED%. अयशस्वी: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock ला वैध प्रवेश टोकन आवश्यक आहे.';

@@ -2156,9 +2156,7 @@ if (
          <?php
          }
 
-        if ($GLOBALS['rse_version']) {
-            render_revert_status();
-        }
+        render_revert_status();
         hook("before_status_question");
     ?>
       <div class="Question <?php if($upload_review_mode && in_array("archive",$locked_fields)){echo "lockedQuestion ";} if(isset($save_errors) && is_array($save_errors) && array_key_exists('status',$save_errors)) { echo 'FieldSaveError'; } ?>" id="question_status" <?php if ($multiple) {?>style="display:none;"<?php } ?>>

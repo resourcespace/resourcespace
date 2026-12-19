@@ -53,3 +53,5 @@ $lang['simpleldap_test_auth'] = 'சரிபார்ப்பு சோதன�
 $lang['simpleldap_domain'] = 'டொமைன்';
 $lang['simpleldap_displayname'] = 'காட்சி பெயர்';
 $lang['simpleldap_memberof'] = 'உறுப்பினர்';
+
+$lang['simpleldap_tls_required'] = 'LDAPS (போர்ட் 636) அல்லது StartTLS உடன் LDAP ஐ பயன்படுத்தவும். சர்வர் சான்றிதழ் நம்பகமானதாகவும் சர்வர் பெயருடன் பொருந்தக்கூடியதாகவும் இருக்க வேண்டும்.';

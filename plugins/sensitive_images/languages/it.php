@@ -9,3 +9,5 @@ $lang["plugin-sensitive_images-title"]='Sfocatura immagine sensibile';
 $lang["plugin-sensitive_images-desc"]='Sfoca le immagini contrassegnate come sensibili con l\'utente in grado di fare clic per rimuovere la sfocatura.';
 $lang["page-title_sensitive_images_setup"] = 'Imposta il plugin per le immagini sensibili';
 $lang["sensitive_images_show"] = 'Fai clic sull\'immagine per visualizzarla.';
+
+$lang['sensitive_images_warning'] = 'Immagine sensibile';

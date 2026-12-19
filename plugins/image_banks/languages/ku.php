@@ -64,3 +64,5 @@ $lang['image_banks_importing_resource'] = 'هێنانەوەی سەرچاوە';
 $lang['image_banks_import_all'] = 'هەموو ئەوە لە ئەم لاپەڕەیە هێنانەوە بکە';
 $lang['image_banks_importing_page'] = 'هێنانەوەی وێنە %CURRENT% لە %TOTAL%';
 $lang['image_banks_import_summary'] = 'هێنراوە: %IMPORTED%. سەرکەوتوو نەبوو: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock پێویستی بە توکنی دەستگەیشتنێکی دروستە.';

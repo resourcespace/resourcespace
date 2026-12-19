@@ -63,3 +63,5 @@ $lang['image_banks_importing_resource'] = 'Імпарт рэсурсу';
 $lang['image_banks_import_all'] = 'Імпартаваць усё на гэтай старонцы';
 $lang['image_banks_importing_page'] = 'Імпарт выявы %CURRENT% з %TOTAL%';
 $lang['image_banks_import_summary'] = 'Імпартавана: %IMPORTED%. Не атрымалася: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock патрабуе сапраўдны токен доступу.';

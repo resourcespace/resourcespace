@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = 'کرتن لە وێنە بکە بۆ پیشان�
 
 $lang['plugin-sensitive_images-title'] = 'وێنەی هەستیار بە تاریککردن';
 $lang['plugin-sensitive_images-desc'] = 'وێنەکان کە وەک هەستیار نیشان دەدرێن تاریک دەکرێن بەکارهێنەر دەتوانێت کرتە بکات بۆ لابردنی تاریککردن.';
+
+$lang['sensitive_images_warning'] = 'وێنەی حساسی';

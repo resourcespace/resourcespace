@@ -317,11 +317,6 @@ This could take many days for a large system merge, potentially weeks!
     exit(0);
 }
 
-if (!$GLOBALS['rse_workflow']) {
-    logScript("ERROR: Missing requirement - 'Advanced workflow' is not enabled.");
-    exit(1);
-}
-
 if ($import && !isset($user)) {
     logScript("ERROR: You need to specify a user when importing. It is best if it is a Super Admin.");
     echo $help_text;
@@ -498,18 +493,14 @@ if ($export && isset($folder_path)) {
                     AND r.resource_type IN (SELECT ref FROM resource_type)
                     AND r.archive IN (SELECT `code` FROM archive_states)
                     AND (r.file_extension IS NOT NULL AND trim(r.file_extension) <> '')
-                    AND (r.preview_extension IS NOT NULL AND trim(r.preview_extension) <> '')"
-                    . (
-                        $GLOBALS['rse_version']
-                            ? "\r\n AND raf.ref NOT IN (
-                                SELECT previous_file_alt_ref 
-                                FROM resource_log
-                                WHERE previous_file_alt_ref IS NOT null
-                                AND type = 'u'
-                                AND resource = r.ref
-                            )\r\n"
-                            : ''
-                    ),
+                    AND (r.preview_extension IS NOT NULL AND trim(r.preview_extension) <> '')
+                    AND raf.ref NOT IN (
+                        SELECT previous_file_alt_ref
+                        FROM resource_log
+                        WHERE previous_file_alt_ref IS NOT NULL
+                        AND type = 'u'
+                        AND resource = r.ref
+                    )",
                 "order_by" => 'raf.ref ASC',
             ),
             "pagination" => [

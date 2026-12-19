@@ -63,3 +63,5 @@ $lang['image_banks_importing_resource'] = 'وسیلہ درآمد کیا جا ر�
 $lang['image_banks_import_all'] = 'اس صفحے پر سب کچھ درآمد کریں';
 $lang['image_banks_importing_page'] = 'تصویر %CURRENT% از %TOTAL% درآمد کی جا رہی ہے';
 $lang['image_banks_import_summary'] = 'درآمد شدہ: %IMPORTED%. ناکام: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock کو ایک درست رسائی ٹوکن کی ضرورت ہے۔';

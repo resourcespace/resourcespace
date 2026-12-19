@@ -55,3 +55,5 @@ $lang["simpleldap_userlimit_error"] = 'ไม่สามารถสร้า�
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'การตรวจสอบผู้ใช้ผ่าน LDAP';
+
+$lang['simpleldap_tls_required'] = 'ใช้ LDAPS (พอร์ต 636) หรือ LDAP พร้อม StartTLS ใบรับรองเซิร์ฟเวอร์ต้องได้รับความไว้วางใจและตรงกับชื่อเซิร์ฟเวอร์';

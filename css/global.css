@@ -1203,6 +1203,29 @@ input[type="number"].NumberSearchWidth {width:80px; margin: 0 10px;}
     align-items: center;
     gap: var(--space-4);
 }
+.config-formats {
+    flex-wrap: wrap;
+    margin-bottom: var(--space-8);
+}
+.config-formats button {
+    display: inline-flex;
+    gap: var(--space-8);
+    align-items: center;
+    min-height: var(--space-32);
+    padding-inline: var(--space-8);
+    border: 1px solid var(--form-field-border);
+    border-radius: var(--space-16);
+    color: var(--colour-typography-900);
+    background: var(--form-form-field-background);
+}
+.config-formats button:is(:hover, :focus-visible) {
+    color: var(--form-form-field-background);
+    background: var(--colour-typography-900);
+}
+.config-formats button:focus-visible {
+    outline: 2px solid var(--colour-typography-900);
+    outline-offset: 2px;
+}
 .config-option-row input,
 .config-option-row select {
     min-width: 0;

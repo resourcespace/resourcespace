@@ -63,3 +63,5 @@ $lang['image_banks_importing_resource'] = 'در حال وارد کردن منب�
 $lang['image_banks_import_all'] = 'وارد کردن همه در این صفحه';
 $lang['image_banks_importing_page'] = 'در حال وارد کردن تصویر %CURRENT% از %TOTAL%';
 $lang['image_banks_import_summary'] = 'وارد شده: %IMPORTED%. ناموفق: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock نیاز به یک توکن دسترسی معتبر دارد.';

@@ -9,3 +9,5 @@ $lang["plugin-sensitive_images-title"]='संवेदनशील छवि �
 $lang["plugin-sensitive_images-desc"]='संवेदनशील चिह्नित छवियों को धुंधला करता है, उपयोगकर्ता क्लिक करके धुंधलापन हटा सकता है।';
 $lang["page-title_sensitive_images_setup"] = 'संवेदनशील चित्र प्लगइन सेटअप करें';
 $lang["sensitive_images_show"] = 'प्रदर्शित करने के लिए छवि पर क्लिक करें।';
+
+$lang['sensitive_images_warning'] = 'संवेदनशील छवि';

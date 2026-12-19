@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='Implementasi lebih sederhana dari autentikasi l
 $lang["page-title_simpleldap_ajax_test_auth"] = 'Uji Autentikasi LDAP';
 $lang["page-title_simpleldap_setup"] = 'Pengaturan Plugin LDAP Sederhana';
 $lang["simpleldap_userlimit_error"] = 'Pengguna tidak dapat dibuat karena batas pengguna telah tercapai. Silakan hubungi administrator Anda.';
+
+$lang['simpleldap_tls_required'] = 'Gunakan LDAPS (port 636) atau LDAP dengan StartTLS. Sertifikat server harus dipercaya dan cocok dengan nama server.';

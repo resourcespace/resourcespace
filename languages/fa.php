@@ -2283,7 +2283,6 @@ $lang['maximise'] = 'بیشینه کردن';
 $lang['actions-select'] = 'اقدامات...';
 $lang['actions'] = 'اقدامات';
 $lang['actions-total'] = 'کل اقدامات';
-$lang['actions-enable'] = 'فعالیت‌های عملکردی را برای همه کاربران فعال کنید؟ اگر این غیرفعال شود، همچنان می‌توان آن را بر اساس مجوزهای گروه فعال کرد.';
 $lang['submit_review_prompt'] = 'ارسال برای بررسی';
 $lang['submit_dialog_text'] = 'منابع بارگذاری شده اکنون در حالت ارسال در انتظار هستند. آیا منابع را برای بررسی ارسال می‌کنید یا به ویرایش ادامه می‌دهید؟';
 $lang['action_submit_review'] = 'ارسال برای بررسی';
@@ -3261,7 +3260,6 @@ $lang["showwelcometext"] = 'نمایش اطلاعات خوش‌آمدگویی';
 $lang["collection_category_blocked"] = 'امکان افزودن منابع به دسته مجموعه ویژه وجود ندارد، توسط مجموعه‌های زیر مسدود شده است: ';
 $lang["user_api_session_invalid_request"] = 'درخواست دسترسی نامعتبر یا دسترسی API در دسترس نیست. لطفاً از سیستم راه دور دوباره متصل شوید.';
 $lang["create_new_collection"] = 'ایجاد جدید';
-$lang["systemconfig_downloads"] = 'دانلودها';
 $lang["systemconfig_resource_share_expire_days"] = 'آخرین انقضا ارائه شده برای اشتراک‌های خارجی (روز)';
 $lang["systemconfig_user_account_auto_creation_usergroup"] = 'گروه کاربری پیش‌فرض برای درخواست‌های حساب جدید';
 $lang["systemconfig_portrait_landscape_field"] = 'فیلد متادیتا برای جهت تصویر';
@@ -3450,9 +3448,6 @@ $lang['mcp_redirect_host'] = 'بازگشت به:';
 $lang['mcp_consent_text'] = 'آیا اجازه می‌دهید %client با استفاده از مجوزهای ResourceSpace شما جستجو، مشاهده فراداده و دانلود نسخه‌های اصلی و جایگزین را انجام دهد؟';
 
 $lang["conditional_terms_title"] = 'شرایط مشروط - پیکربندی';
-$lang["conditional_terms_description"] = 'این افزونه به شما اجازه می‌دهد تا شرطی برای نمایش شرایط دانلود تعیین کنید. اگر یک منبع دارای مقدار مشخصی برای فیلد باشد، صفحه شرایط قبل از دانلود نمایش داده خواهد شد.';
-$lang["conditional_terms_field"] = 'فیلد فراداده';
-$lang["conditional_terms_value"] = 'مقدار';
 $lang["conditional_terms_plugin_misconfigured"] = 'پلاگین شرایط مشروط به اشتباه پیکربندی شده است';
 $lang['systemconfig_switch_conditional_terms'] = 'شرایط مشروط';
 
@@ -3460,12 +3455,10 @@ $lang["cookies_notification_configuration"] = 'پیکربندی اعلان‌ه�
 $lang["cookies_notification_use_cookies_message"] = 'این برنامه وب از کوکی‌ها و دیگر فناوری‌های ردیابی استفاده می‌کند تا اطمینان حاصل کند که بهترین تجربه را دریافت می‌کنید.';
 $lang["cookies_notification_accept"] = 'پذیرفتن';
 $lang["cookies_notification_do_not_accept"] = 'قبول نکنید';
-$lang["cookies_notification_allow_using_site_on_no_feedback_label"] = 'اجازه دهید کاربران به استفاده از ResourceSpace ادامه دهند حتی اگر یکی از گزینه‌ها را انتخاب نکرده باشند؟';
 $lang["cookies_notification_cookies_use_title"] = 'استفاده از کوکی‌ها';
 $lang["cookies_notification_cookies_use_error_msg"] = 'شما تصمیم گرفته‌اید که اجازه ندهید کوکی‌ها توسط ResourceSpace استفاده شوند. ما مجبور شدیم شما را خارج کنیم زیرا ResourceSpace برای عملکرد صحیح به کوکی‌ها نیاز دارد.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'شما باید استفاده از کوکی‌ها را قبل از دسترسی به سیستم بپذیرید.';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'انتخاب کوکی';
-$lang['systemconfig_switch_cookies_notification'] = 'اطلاعیه کوکی‌ها';
 
 $lang["csv_upload_nav_link"] = 'بارگذاری CSV';
 $lang["csv_upload_intro"] = 'این افزونه به شما اجازه می‌دهد تا با بارگذاری یک فایل CSV، منابع را ایجاد یا به‌روزرسانی کنید. فرمت فایل CSV مهم است';
@@ -3553,7 +3546,6 @@ $lang["csv_upload_location"] = 'ستونی را که حاوی مکان منبع 
 $lang["csv_upload_longitude"] = 'ستونی را برای طول جغرافیایی انتخاب کنید اگر جدا از ستون بالا است';
 $lang["latitude"] = 'عرض جغرافیایی';
 $lang["longitude"] = 'طول جغرافیایی';
-$lang['systemconfig_switch_csv_upload'] = 'بارگذاری CSV';
 
 $lang["embeddocument_embed"] = 'جاسازی';
 $lang["embeddocument_embed_share"] = 'جاسازی سند';
@@ -3567,7 +3559,6 @@ $lang["embeddocument_heading"] = 'پیکربندی نمایشگر سند از ر
 $lang["embeddocument_specify_resourcetype"] = 'لطفاً مشخص کنید که قابلیت \'جاسازی\' باید برای کدام نوع منبع ظاهر شود.';
 $lang["embeddocument_document_resourcetype"] = 'نوع منبع نمایشگر سند از راه دور:';
 $lang["page-title_embeddocument_viewer"] = 'نمایشگر سند را جاسازی کنید';
-$lang['systemconfig_switch_embeddocument'] = 'درج سند';
 
 $lang["embed"] = 'جاسازی';
 $lang["embedslideshow_minimise"] = '&minus; کوچک کردن نمایش اسلاید';
@@ -3593,14 +3584,12 @@ $lang["embedslideshow_directlink"] = 'آدرس مستقیم غیر جاسازی 
 $lang["embedslideshow_directlinkopen"] = 'باز کردن لینک مستقیم (صفحه جدید)';
 $lang["embedslideshow_dynamic_size"] = 'تغییر اندازه پویا پیش‌نمایش بر اساس اندازه پخش‌کننده؟';
 $lang["page-title_embedslideshow_viewer"] = 'گنجاندن اسلایدشو';
-$lang['systemconfig_switch_embedslideshow'] = 'نمایش اسلاید جاسازی‌شده';
 
 $lang["embedvideo_share"] = 'جاسازی ویدئو';
 $lang["embed_help"] = 'کد HTML زیر را کپی و در سایت خود برای جاسازی این ویدیو جای‌گذاری کنید:';
 $lang["embed_video_configuration"] = 'پیکربندی جاسازی ویدئو';
 $lang["specify_resourcetype"] = 'لطفاً مشخص کنید که قابلیت \'جاسازی\' باید برای کدام نوع منبع ظاهر شود.';
 $lang["video_resourcetype"] = 'نوع منبع ویدئو';
-$lang['systemconfig_switch_embedvideo'] = 'ویدیو جاسازی‌شده';
 
 $lang["propose_changes_configuration"]='پیشنهاد تغییرات - پیکربندی افزونه - اجازه به کاربران برای پیشنهاد تغییرات در متادیتا';
 $lang["propose_changes_notify_admin"]='اطلاع رسانی به مدیران منابع هنگام ارسال تغییرات پیشنهادی';
@@ -3625,23 +3614,18 @@ $lang["propose_changes_proposed_changes_accepted"]='تغییرات پیشنها�
 $lang["propose_changes_proposed_changes_rejected"]='تغییرات پیشنهادی زیر رد شده‌اند.';
 $lang["propose_changes_proposed_changes_submitted"]='تغییرات پیشنهادی ارسال شده‌اند.';
 $lang["propose_changes_proposed_changes_submitted_text"]='تغییراتی را برای شناسه منبع # پیشنهاد داده است';
-$lang["propose_changes_always_allow"]='به کاربران اجازه می‌دهد تا تغییراتی را در هر منبع پیشنهاد دهند. اگر به حالت false تنظیم شود، باید یک مجموعه با کاربران به اشتراک گذاشته شود و یک گزینه اضافی انتخاب شود.';
-$lang["propose_changes_allow_open"]='همیشه به کاربران با دسترسی باز به یک منبع اجازه دهید تغییرات را پیشنهاد دهند';
 $lang["propose_changes_no_changes_to_review"]='<h1 style="text-align: center;">هیچ تغییر پیشنهادی برای بررسی وجود ندارد.</h1>';
 $lang["actions_type_proposed_change"]='ویرایش پیشنهادی';
 $lang["actions_propose_changes"]='نمایش تغییرات پیشنهادی کاربر در لیست اقدامات من';
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />تغییرات پیشنهادی شما بررسی شده‌اند.<br/>[changesummary]<br/>برای بررسی تغییرات، روی لینک زیر کلیک کنید<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />تغییرات پیشنهادی ارسال شده‌اند.<br/>[changesummary]<br/>برای بررسی تغییرات، روی لینک زیر کلیک کنید<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'تغییرات را پیشنهاد دهید';
-$lang['systemconfig_switch_propose_changes'] = 'پیشنهاد تغییرات';
 
 $lang["search_notifications_watch_this_search"]='مشاهده این جستجو';
 $lang["search_notifications_watched_searches"]='جستجوهای مشاهده شده';
 $lang["search_notifications_no_watched_searches"]='هیچ جستجوی مشاهده شده‌ای یافت نشد';
 $lang["search_notifications_show_for_all_users"]='نمایش جستجوهای مشاهده شده برای همه کاربران';
 $lang["search_notifications_config_heading"]='تنظیمات اعلان‌های جستجو';
-$lang["search_notifications_config_thumbnail_count"]='تعداد تصاویر بندانگشتی پیش‌نمایش برای نمایش در اعلان';
-$lang["search_notifications_config_only_changes"]='فقط منابعی را نشان دهید که به جستجوها اضافه یا حذف شده‌اند';
 $lang["search_notifications_new match_found"]='تطابق جدید یافت شد';
 $lang["search_notifications_new matches_found"]='تطابق‌های جدید یافت شد';
 $lang["search_notifications_resource_no_longer_matches"]='منبع دیگر مطابقت ندارد';
@@ -3671,7 +3655,6 @@ $lang["revert_log_note"]='(بازگرداندن)';
 $lang["revertmetadatatodatetime"]='بازگشت به حالت در تاریخ/زمان (YYYY-MM-DD HH:MM)';
 $lang["logdownloadearlierversion"]='دانلود این نسخه قبلی از فایل';
 $lang["rse_version_configuration"]='پیکربندی نسخه‌بندی منابع (rse_version)';
-$lang["rse_version_override_groups"]='تماس‌های API توسط گروه‌های کاربری زیر می‌توانند از حفظ فایل موجود هنگام جایگزینی یک منبع عبور کنند';
 $lang["rse_version_log_not_found"]='ورود به سیستم یافت نشد';
 $lang["rse_version_revert_state"]='بازگرداندن وضعیت';
 $lang["rse_version_rstate_changes"]='بازگرداندن وضعیت برای مجموعه #%COLLECTION با بازپخش رویدادها تا، اما نه شامل رکورد انتخاب شده.';
@@ -3742,14 +3725,12 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'ویرایش اقدا�
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'ویرایش وضعیت‌های گردش کار';
 $lang["page-title_rse_workflow_edit_workflow"] = 'ویرایش جریان کار';
 $lang["rse_workflow_state_change_failed_permissions"] = 'امکان تغییر وضعیت بایگانی به %%ARCHIVE%% وجود ندارد. دسترسی به فیلدهای الزامی خالی وجود ندارد.';
-$lang['systemconfig_switch_rse_workflow'] = 'گردش کار پیشرفته';
 
 $lang["track_fields"]='فیلدهای قابل پیگیری';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - تاریخچه';
 $lang["track_field_history_change"]='تغییر';
 $lang["track_field_history_error_no_records"]='هیچ سابقه ویرایشی برای این فیلد یافت نشد.';
 $lang["page-title_track_field_history_field_history_log"] = 'تاریخچه فیلد';
-$lang['systemconfig_switch_track_field_history'] = 'ردیابی تاریخچه فیلدها';
 
 $lang["transform"]='تبدیل';
 $lang["transformimage"]='تبدیل تصویر';
@@ -3806,7 +3787,6 @@ $lang["transform_preview_gen_error"]='خطا در تولید پیش‌نمایش
 $lang["transform_configuration"]='پیکربندی تبدیل';
 $lang["cropper_debug"]='اشکال‌زدایی برش‌دهنده';
 $lang["output_formats"]='فرمت‌های خروجی';
-$lang["input_formats"]='فرمت‌های ورودی';
 $lang["custom_filename"]='نام فایل سفارشی';
 $lang["allow_rotation"]='اجازه چرخش';
 $lang["allow_transform_original"]='اجازه تغییر اصل';
@@ -3835,7 +3815,6 @@ $lang["error-resolution-zero"] = 'خطا: عرض/ارتفاع تصویر اصل�
 $lang["error-preview-missing"] = 'خطا: تصویر پیش‌نمایش یافت نشد';
 $lang['systemconfig_switch_transform'] = 'ابزارهای تصویر (تبدیل)';
 
-$lang['systemconfig_switch_video_timestamp_links'] = 'پیوندهای زمان‌گذاری ویدئو';
 
 $lang['sheet_bulk_count_changed'] = 'تعداد منابع مطابق تغییر کرده است. برگه را بارگذاری مجدد کرده و مجموع جدید را تأیید کنید.';
 $lang['sheet_back_collection'] = 'بازگشت به مجموعه';
@@ -3856,7 +3835,6 @@ $lang['sheet_grid_help'] = 'از کلیدهای جهت‌نما برای حرک�
 $lang['systemconfig_switch_use_system_default'] = 'استفاده از پیش‌فرض سیستم';
 $lang['systemconfig_switch_use_parent_default'] = 'استفاده از پیش‌فرض گروه والد';
 $lang['systemconfig_configure_feature'] = 'پیکربندی %feature';
-$lang['systemconfig_switch_lightbox_preview'] = 'پیش‌نمایش لایت‌باکس';
 $lang['resource_embed_code'] = 'کد جاسازی';
 $lang['embeddocument_embed_with_download'] = 'کد جاسازی با دانلود PDF';
 $lang['systemconfig_switch_document_type'] = 'نوع منبع برای جاسازی تصاویر و اسناد';
@@ -3955,3 +3933,33 @@ $lang['maintenance_cli_only'] = 'این عملیات نگهداری فقط از 
 
 $lang['tile_style'] = 'سبک کاشی';
 $lang['restricted_document_page_previews'] = 'اجازه دهید کاربران با دسترسی محدود پیش‌نمایش تمام صفحات سند را مشاهده کنند (به استثنای اشتراک‌گذاری‌های خارجی)';
+
+$lang['nowriteaccesstohomeanim'] = 'قابل نوشتن نیست. مجوزهای پوشه را بررسی کنید.';
+$lang['systemconfig_downloads'] = 'در حال دانلود';
+$lang['actions-enable'] = 'فعال‌سازی عملکرد اقدامات';
+$lang['error_upload_duplicate_hidden'] = 'بارگذاری فایل تکراری. فایلی مشابه قبلاً وجود دارد.';
+$lang['systemconfig_switch_group_override'] = 'برای یک یا چند گروه کاربری فعال شده است. این تنظیمات حتی زمانی که پیش‌فرض سیستم خاموش است، برای آن گروه‌ها اعمال می‌شود.';
+$lang['group_config_inherit_overrides'] = 'این گروه پیکربندی خود را از والد خود به ارث می‌برد. می‌توانید تنظیمات فردی را در زیر بازنویسی کنید.';
+$lang['systemconfig_switch_cookies_notification'] = 'نمایش اطلاعیه کوکی';
+$lang['systemconfig_switch_embeddocument'] = 'اجازه جاسازی تصاویر و اسناد';
+$lang['systemconfig_switch_embedslideshow'] = 'اجازه جاسازی نمایش اسلاید مجموعه‌ها';
+$lang['systemconfig_switch_embedvideo'] = 'اجازه جاسازی صوت و ویدئو';
+$lang['systemconfig_switch_propose_changes'] = 'اجازه به کاربران برای پیشنهاد تغییرات فراداده';
+$lang['systemconfig_switch_rse_workflow'] = 'گردش کار';
+$lang['systemconfig_switch_track_field_history'] = 'نمایش تاریخچه فیلد فراداده به مدیران';
+$lang['systemconfig_switch_video_timestamp_links'] = 'تبدیل زمان‌نشانه‌های ویدئو به لینک';
+$lang['conditional_terms_description'] = 'نمایش شرایط دانلود استاندارد زمانی که فیلد انتخاب شده با مقداری که وارد می‌کنید مطابقت دارد. برای مثال، «مجوز» را انتخاب کنید و «فقط استفاده تحریریه» را وارد کنید. حروف بزرگ و کوچک باید مطابقت داشته باشند.';
+$lang['conditional_terms_field'] = 'فیلدی برای بررسی';
+$lang['conditional_terms_value'] = 'مقداری برای تطبیق';
+$lang['cookies_notification_allow_using_site_on_no_feedback_label'] = 'اجازه به کاربران برای ادامه بدون پاسخ به اطلاعیه کوکی';
+$lang['propose_changes_always_allow'] = 'اجازه به کاربران برای پیشنهاد تغییرات در هر منبعی که می‌توانند مشاهده کنند';
+$lang['propose_changes_always_allow_help'] = 'اگر علامت زده نشود، کاربران می‌توانند در مجموعه‌هایی که با آنها به اشتراک گذاشته شده و پیشنهادات فعال است، تغییرات پیشنهاد دهند. گزینه بعدی همچنین اجازه پیشنهاد در منابع با دسترسی باز را می‌دهد.';
+$lang['propose_changes_allow_open'] = 'اجازه به کاربران برای پیشنهاد تغییرات در منابع با دسترسی باز';
+$lang['search_notifications_config_thumbnail_count'] = 'تعداد تصاویر کوچک در اعلان‌های جستجو';
+$lang['search_notifications_config_only_changes'] = 'نمایش فقط منابع اضافه شده یا حذف شده در اعلان‌های جستجو';
+$lang['rse_version_override_groups'] = 'اجازه به این گروه‌ها برای دور زدن کنترل نسخه هنگام جایگزینی فایل‌ها از طریق API';
+$lang['systemconfig_add_format'] = 'فرمت جدید';
+$lang['input_formats'] = 'فعال کردن ابزارهای تصویر برای فرمت‌ها';
+$lang['systemconfig_remove_format_confirm'] = 'آیا مطمئن هستید که می‌خواهید %format را از این فهرست حذف کنید؟';
+$lang['slideshow_enable_image_tools'] = 'برای افزودن یا جایگزینی تصاویر نمایش اسلاید، گزینه فعال‌سازی جایگزینی نمایش اسلاید را در پیکربندی سیستم زیر ابزارهای تصویر انتخاب کنید.';
+$lang['featured-hierarchy-empty'] = 'هیچ مجموعه‌ای در این سلسله‌مراتب موجود نیست. مجموعه‌های ویژه هوشمند به صورت جداگانه نمایش داده می‌شوند.';

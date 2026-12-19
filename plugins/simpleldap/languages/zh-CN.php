@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='[高级] 更简单的ldap认证实现，针对A
 $lang["page-title_simpleldap_ajax_test_auth"] = '测试 LDAP 认证';
 $lang["page-title_simpleldap_setup"] = '设置简单 LDAP 插件';
 $lang["simpleldap_userlimit_error"] = '由于已达到用户限制，无法创建用户。请联系您的管理员。';
+
+$lang['simpleldap_tls_required'] = '使用 LDAPS（端口 636）或带 StartTLS 的 LDAP。服务器证书必须受信任且与服务器名称匹配。';

@@ -63,3 +63,5 @@ $lang['image_banks_importing_resource'] = 'Inaleta rasilimali';
 $lang['image_banks_import_all'] = 'Leta zote kwenye ukurasa huu';
 $lang['image_banks_importing_page'] = 'Inaleta picha %CURRENT% ya %TOTAL%';
 $lang['image_banks_import_summary'] = 'Imeingizwa: %IMPORTED%. Imeshindikana: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock inahitaji tokeni halali ya kufikia.';

@@ -1435,12 +1435,8 @@ function render_actions(array $collection_data, $top_actions = true, $two_line =
 
             // Add extra collection actions javascript case through plugins
             // Note: if you are just going to a different page, it should be easily picked by the default case
-            if ($GLOBALS['rse_workflow']) {
-                render_workflow_action_js($action_selection_id);
-            }
-            if ($GLOBALS['rse_search_notifications']) {
-                echo watched_search_action_js($action_selection_id);
-            }
+            render_workflow_action_js($action_selection_id);
+            echo watched_search_action_js($action_selection_id);
             $extra_options_js_case = hook('render_actions_add_option_js_case', '', array($action_selection_id));
             if(trim($extra_options_js_case) !== '')
                 {
@@ -2129,7 +2125,7 @@ function display_field($n, $field, $newtab=false,$modal=false)
       <div class="Question" id="modeselect_<?php echo $n?>" style="<?php if($value=="" && !$field_save_error ){echo "display:none;";} ?>padding-bottom:0;margin-bottom:0;">
       <label for="modeselectinput"><?php echo escape($lang["editmode"])?></label>
       <select id="modeselectinput_<?php echo $n?>" name="modeselect_<?php echo $field["ref"]; ?>" class="stdwidth" onChange="<?php echo $onchangejs;
-        if (($GLOBALS['pagename'] ?? '') === 'edit' && $GLOBALS['rse_version']) {
+        if (($GLOBALS['pagename'] ?? '') === 'edit') {
             render_revert_mode_js();
         }
         hook("edit_all_mode_js"); ?>">
@@ -2161,7 +2157,7 @@ function display_field($n, $field, $newtab=false,$modal=false)
             <option value="RM"<?php if(getval("modeselect_" . $field["ref"],"")=="RM"){?> selected<?php } ?>><?php echo escape($lang["removetext"])?></option>
             <?php
         }
-        if (($GLOBALS['pagename'] ?? '') === 'edit' && $GLOBALS['rse_version']) {
+        if (($GLOBALS['pagename'] ?? '') === 'edit') {
             render_revert_mode($field);
         }
         hook ("edit_all_extra_modes","",[$field]);
@@ -2198,7 +2194,7 @@ function display_field($n, $field, $newtab=false,$modal=false)
     <?php
     }?>
 
-        <?php if (($GLOBALS['pagename'] ?? '') === 'edit' && $GLOBALS['rse_version']) {
+        <?php if (($GLOBALS['pagename'] ?? '') === 'edit') {
             render_revert_date($field, $n);
         }
         hook("edit_all_after_findreplace", "", [$field, $n]);
@@ -7816,7 +7812,7 @@ function render_resource_view_image(array $resource, array $context)
     </a>
 
     <?php
-    if (($GLOBALS['pagename'] ?? '') === 'view' && $GLOBALS['lightbox_preview']) {
+    if (($GLOBALS['pagename'] ?? '') === 'view') {
         render_lightbox_image();
     }
     hook('aftersearchimg', '', array($resource["ref"]));
@@ -8197,7 +8193,7 @@ function render_resource_tools_size_download_options(array $resource, array $ctx
             // Fake $size key entry used in JS land to update the View button before showing it to the user
             $size['html']['view_btn'] = [
                 'viewsizeurl' => (string) (hook('getpreviewurlforsize') ?: (
-                    ($GLOBALS['pagename'] ?? '') === 'view' && $GLOBALS['lightbox_preview']
+                    ($GLOBALS['pagename'] ?? '') === 'view'
                         ? get_lightbox_size_url() : ''
                 )),
                 'href' => generateURL(

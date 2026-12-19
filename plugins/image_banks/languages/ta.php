@@ -62,3 +62,5 @@ $lang['image_banks_importing_resource'] = 'வளத்தை இறக்கு
 $lang['image_banks_import_all'] = 'இந்த பக்கத்தில் உள்ள அனைத்தையும் இறக்குமதி செய்க';
 $lang['image_banks_importing_page'] = 'படம் %CURRENT% இல் %TOTAL% ஐ இறக்குமதி செய்கிறது';
 $lang['image_banks_import_summary'] = 'இறக்குமதி செய்யப்பட்டது: %IMPORTED%. தோல்வியடைந்தது: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock செல்லுபடியாகும் அணுகல் டோக்கன் தேவை.';

@@ -10,7 +10,7 @@ it('submits crop coordinates in preview pixels after rotate, flip and reset', fu
     require_once RESOURCESPACE_BASE_PATH . '/include/slideshow_functions.php';
     $fixtures = new IntegrationFixtures();
     try {
-        $fixtures->systemSwitch('transform');
+        $fixtures->preserveSystemOptions(array_column(config_option_fields('transform'), 1));
         expect($fixtures->systemOptions(['cropper_enable_replace_slideshow' => true]))->toBeTrue();
         $ref = $fixtures->resource(1, 0, file_extension: 'jpg');
         $original = get_resource_path($ref, true, '', true, 'jpg');

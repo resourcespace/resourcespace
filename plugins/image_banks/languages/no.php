@@ -62,3 +62,5 @@ $lang['image_banks_importing_resource'] = 'Importerer ressurs';
 $lang['image_banks_import_all'] = 'Importer alle på denne siden';
 $lang['image_banks_importing_page'] = 'Importer bilde %CURRENT% av %TOTAL%';
 $lang['image_banks_import_summary'] = 'Importert: %IMPORTED%. Mislyktes: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock krever en gyldig tilgangstoken.';

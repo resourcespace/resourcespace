@@ -62,3 +62,5 @@ $lang['image_banks_importing_resource'] = 'جار استيراد المورد';
 $lang['image_banks_import_all'] = 'استيراد الكل في هذه الصفحة';
 $lang['image_banks_importing_page'] = 'جار استيراد الصورة %CURRENT% من %TOTAL%';
 $lang['image_banks_import_summary'] = 'تم الاستيراد: %IMPORTED%. فشل: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'تتطلب Shutterstock رمز وصول صالح.';

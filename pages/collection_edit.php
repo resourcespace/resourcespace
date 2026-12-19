@@ -454,9 +454,7 @@ include "../include/header.php";
 
             render_collection_proposal_option($collection);
             hook('additionalfields2');
-            if ($GLOBALS['transform']) {
-                render_collection_transform_link();
-            }
+            render_collection_transform_link();
             hook('colleditformbottom');
 
             if (file_exists("plugins/collection_edit.php")) {

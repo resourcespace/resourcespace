@@ -63,3 +63,5 @@ $lang['image_banks_importing_resource'] = '正在匯入資源';
 $lang['image_banks_import_all'] = '匯入此頁全部';
 $lang['image_banks_importing_page'] = '正在匯入圖片 %CURRENT% / %TOTAL%';
 $lang['image_banks_import_summary'] = '已匯入：%IMPORTED%。失敗：%FAILED%。';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock 需要有效的存取權杖。';

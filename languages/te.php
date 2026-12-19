@@ -2576,7 +2576,6 @@ $lang['systemconfig_debug'] = 'డెవలపర్ టూల్స్';
 $lang['systemconfig_debug_log_on_specific_user'] = 'ఆన్ (నిర్దిష్ట యూజర్)';
 $lang['systemconfig_use_native_input_for_date_field'] = '\'తేదీ\' మెటాడేటా ఫీల్డ్ రకం కోసం స్థానిక తేదీ ఇన్‌పుట్ ఉపయోగించండి';
 $lang['systemconfig_native_date_input_no_partials_supported'] = 'ముఖ్యమైనది: ఇది ప్రారంభించబడితే, భాగస్వామ్య తేదీలు (ఉదా: మే 2023) మద్దతు ఇవ్వబడవు మరియు తదుపరి వనరు సవరణ తర్వాత ఉన్న డేటా తొలగించబడుతుంది.';
-$lang['systemconfig_downloads'] = 'డౌన్లోడ్లు';
 $lang['systemconfig_resource_share_expire_days'] = 'బాహ్య భాగస్వామ్యాల కోసం గడువు చివరి తేదీ (నిమిషాలు)';
 $lang['systemconfig_user_account_auto_creation_usergroup'] = 'కొత్త ఖాతా అభ్యర్థనల కోసం డిఫాల్ట్ యూజర్ గ్రూప్';
 $lang['systemconfig_portrait_landscape_field'] = 'చిత్ర దిశ కోసం మెటాడేటా ఫీల్డ్';
@@ -2699,7 +2698,6 @@ $lang['maximise'] = 'పెంచు';
 $lang['actions-select'] = 'చర్యలు...';
 $lang['actions'] = 'చర్యలు';
 $lang['actions-total'] = 'మొత్తం చర్యలు';
-$lang['actions-enable'] = 'అన్ని వినియోగదారుల కోసం చర్యల ఫంక్షనాలిటీని ఎనేబుల్ చేయాలా? ఇది డిసేబుల్ అయితే కూడా గ్రూప్ అనుమతుల ఆధారంగా ఎనేబుల్ చేయవచ్చు';
 $lang['submit_review_prompt'] = 'సమీక్ష కోసం సమర్పించండి';
 
 $lang['actions_type_resourcereview'] = 'సంపద సమీక్ష';
@@ -3496,9 +3494,6 @@ $lang['mcp_redirect_host'] = 'తిరిగి వెళ్ళు:';
 $lang['mcp_consent_text'] = 'మీ ResourceSpace అనుమతులను ఉపయోగించి %client శోధించడానికి, మెటాడేటాను చూడడానికి మరియు ఒరిజినల్స్ మరియు ప్రత్యామ్నాయాలను డౌన్లోడ్ చేసుకోవడానికి అనుమతించాలా?';
 
 $lang['conditional_terms_title'] = 'నిబంధనల షరతులు - కాన్ఫిగరేషన్';
-$lang['conditional_terms_description'] = 'ఈ ప్లగిన్ డౌన్‌లోడ్ నిబంధనల ప్రదర్శనకు షరతును సెట్ చేయడానికి అనుమతిస్తుంది. ఒక వనరు నిర్దిష్ట విలువను ఫీల్డ్‌లో సెట్ చేసినట్లయితే, డౌన్‌లోడ్ ముందు నిబంధనల పేజీ ప్రదర్శించబడుతుంది';
-$lang['conditional_terms_field'] = 'మెటాడేటా ఫీల్డ్';
-$lang['conditional_terms_value'] = 'విలువ';
 $lang['conditional_terms_plugin_misconfigured'] = 'నిబంధనల షరతుల ప్లగిన్ తప్పుగా కాన్ఫిగర్ చేయబడింది';
 $lang['systemconfig_switch_conditional_terms'] = 'నిబంధనల షరతులు';
 
@@ -3506,12 +3501,10 @@ $lang['cookies_notification_configuration'] = 'కుకీస్ నోటి�
 $lang['cookies_notification_use_cookies_message'] = 'ఈ వెబ్ అప్లికేషన్ ఉత్తమ అనుభవం కోసం కుకీస్ మరియు ఇతర ట్రాకింగ్ సాంకేతికతలను ఉపయోగిస్తుంది.';
 $lang['cookies_notification_accept'] = 'అంగీకరించండి';
 $lang['cookies_notification_do_not_accept'] = 'అంగీకరించకండి';
-$lang['cookies_notification_allow_using_site_on_no_feedback_label'] = 'వినియోగదారులు ఎలాంటి ఎంపికను ఎంచుకోకపోయినా ResourceSpace ఉపయోగించడం కొనసాగించడానికి అనుమతించాలా?';
 $lang['cookies_notification_cookies_use_title'] = 'కుకీస్ ఉపయోగం';
 $lang['cookies_notification_cookies_use_error_msg'] = 'మీరు ResourceSpace ద్వారా కుకీస్ ఉపయోగించడానికి అనుమతించకపోవడం నిర్ణయించుకున్నారు. ResourceSpace సరిగ్గా పనిచేయడానికి కుకీస్ అవసరం కావడంతో మేము మీను లాగ్ అవుట్ చేయాల్సి వచ్చింది.';
 $lang['cookies_notification_cookies_use_require_option_error_msg'] = 'సిస్టమ్‌ను యాక్సెస్ చేసేముందు కుకీస్ ఉపయోగాన్ని అంగీకరించాలి.';
 $lang['page-title_cookies_notification_cookies_user_feedback'] = 'కుకీ ఎంపిక';
-$lang['systemconfig_switch_cookies_notification'] = 'కుకీస్ నోటిఫికేషన్';
 
 $lang['csv_upload_mapping config'] = 'CSV కాలమ్ మ్యాపింగ్ సెట్టింగులు';
 $lang['csv_upload_download_config'] = 'CSV మ్యాపింగ్ సెట్టింగులను ఫైల్‌గా డౌన్లోడ్ చేయండి';
@@ -3549,7 +3542,6 @@ $lang['csv_upload_alternative_file_name_column'] = 'వికల్ప ఫైల
 $lang['csv_upload_alternative_file_description_column'] = 'వికల్ప ఫైల్ రికార్డు కోసం వివరణ ఉన్న కాలమ్‌ను ఎంచుకోండి (ఐచ్ఛికం)';
 $lang['latitude'] = 'అక్షాంశం';
 $lang['longitude'] = 'రేఖాంశం';
-$lang['systemconfig_switch_csv_upload'] = 'CSV అప్‌లోడ్';
 $lang['csv_upload_nav_link'] = 'CSV అప్‌లోడ్';
 $lang['csv_upload_intro'] = 'ఈ ప్లగిన్ ద్వారా మీరు CSV ఫైల్‌ను అప్‌లోడ్ చేసి వనరులను సృష్టించవచ్చు లేదా నవీకరించవచ్చు. CSV ఫార్మాట్ ముఖ్యమైనది';
 $lang['csv_upload_condition1'] = 'CSV ఫైల్ UTF-8 ఎన్‌కోడింగ్‌లో ఉండాలి <b>UTF-8</b>';
@@ -3613,7 +3605,6 @@ $lang['embeddocument_heading'] = 'రిమోట్ డాక్యుమెం
 $lang['embeddocument_specify_resourcetype'] = '\'ఎంబెడ్\' ఫంక్షనాలిటీ ఏ రిసోర్స్ టైప్ కోసం కనిపించాలో దయచేసి పేర్కొనండి.';
 $lang['embeddocument_document_resourcetype'] = 'రిమోట్ డాక్యుమెంట్ వీక్షణ రిసోర్స్ టైప్:';
 $lang['page-title_embeddocument_viewer'] = 'ఎంబెడ్ డాక్యుమెంట్ వీక్షణ';
-$lang['systemconfig_switch_embeddocument'] = 'ఎంబెడ్ డాక్యుమెంట్';
 
 $lang['embed'] = 'ఎంబెడ్ చేయండి';
 $lang['embedslideshow_minimise'] = '&minus; స్లైడ్‌షోను తగ్గించండి';
@@ -3639,14 +3630,12 @@ $lang['embedslideshow_directlink'] = 'ఎంబెడ్ కాని ప్ర�
 $lang['embedslideshow_directlinkopen'] = 'ప్రత్యక్ష లింక్ తెరవండి (కొత్త పేజీ)';
 $lang['embedslideshow_dynamic_size'] = 'ప్లేయర్ పరిమాణం ఆధారంగా ప్రివ్యూ డైనమిక్ రీసైజ్?';
 $lang['page-title_embedslideshow_viewer'] = 'ఎంబెడ్ స్లైడ్‌షో';
-$lang['systemconfig_switch_embedslideshow'] = 'ఎంబెడ్ స్లైడ్‌షో';
 
 $lang['embedvideo_share'] = 'వీడియోను ఎంబెడ్ చేయండి';
 $lang['embed_help'] = 'ఈ వీడియోని మీ సైట్‌లో ఎంబెడ్ చేయడానికి క్రింద ఇచ్చిన HTMLని కాపీ చేసి పేస్ట్ చేయండి:';
 $lang['embed_video_configuration'] = 'వీడియో ఎంబెడ్ కాన్ఫిగరేషన్';
 $lang['specify_resourcetype'] = '\'ఎంబెడ్\' ఫంక్షనాలిటీ ఏ రిసోర్స్ టైప్ కోసం కనిపించాలో దయచేసి పేర్కొనండి.';
 $lang['video_resourcetype'] = 'వీడియో రిసోర్స్ టైప్';
-$lang['systemconfig_switch_embedvideo'] = 'ఎంబెడ్ వీడియో';
 
 $lang['propose_changes_configuration'] = 'మార్పులను ప్రతిపాదించండి - ప్లగిన్ కాన్ఫిగరేషన్ - వినియోగదారులు మెటాడేటా మార్పులను ప్రతిపాదించడానికి అనుమతించండి';
 $lang['propose_changes_notify_admin'] = 'ప్రతిపాదిత మార్పులు సమర్పించినప్పుడు వనరు నిర్వాహకులను తెలియజేయండి';
@@ -3671,23 +3660,18 @@ $lang['propose_changes_proposed_changes_accepted'] = 'క్రింది ప�
 $lang['propose_changes_proposed_changes_rejected'] = 'క్రింది ప్రతిపాదిత మార్పులను తిరస్కరించారు.';
 $lang['propose_changes_proposed_changes_submitted'] = 'ప్రతిపాదిత మార్పులు సమర్పించబడ్డాయి.';
 $lang['propose_changes_proposed_changes_submitted_text'] = ' వనరు ID # కు మార్పులు ప్రతిపాదించారు';
-$lang['propose_changes_always_allow'] = 'వినియోగదారులు ఏ వనరుకు అయినా మార్పులు ప్రతిపాదించడానికి అనుమతిస్తుంది. false గా సెట్ చేస్తే, ఒక సేకరణ వినియోగదారులతో పంచుకోవాలి మరియు అదనపు ఎంపికను గుర్తించాలి';
-$lang['propose_changes_allow_open'] = 'ఓపెన్ యాక్సెస్ ఉన్న వినియోగదారులు ఎప్పుడూ మార్పులు ప్రతిపాదించడానికి అనుమతించండి';
 $lang['propose_changes_no_changes_to_review'] = '<h1 style="text-align: center;">సమీక్షించడానికి ప్రతిపాదిత మార్పులు లేవు.</h1>';
 $lang['actions_type_proposed_change'] = 'ప్రతిపాదిత సవరణ';
 $lang['actions_propose_changes'] = 'నా చర్యల జాబితాలో వినియోగదారు ప్రతిపాదించిన మార్పులను చూపించండి';
 $lang['propose_changes_emailreviewed'] = '[img_headerlogo]<br />మీ ప్రతిపాదిత మార్పులను సమీక్షించారు.<br/>[changesummary]<br/>మార్పులను సమీక్షించడానికి క్రింద క్లిక్ చేయండి<br/><a href=\'[url]\'>[url]</a>';
 $lang['propose_changes_emailproposedchanges'] = '[img_headerlogo]<br />ప్రతిపాదిత మార్పులు సమర్పించబడ్డాయి.<br/>[changesummary]<br/>మార్పులను సమీక్షించడానికి క్రింద క్లిక్ చేయండి<br/><a href=\'[url]\'>[url]</a>';
 $lang['page-title_propose_changes_propose_changes'] = 'మార్పులు ప్రతిపాదించండి';
-$lang['systemconfig_switch_propose_changes'] = 'మార్పులు ప్రతిపాదించండి';
 
 $lang['search_notifications_watch_this_search'] = 'ఈ శోధనను పర్యవేక్షించండి';
 $lang['search_notifications_watched_searches'] = 'పర్యవేక్షించిన శోధనలు';
 $lang['search_notifications_no_watched_searches'] = 'ఏ పర్యవేక్షించిన శోధనలూ కనుగొనబడలేదు';
 $lang['search_notifications_show_for_all_users'] = 'అన్ని వినియోగదారుల కోసం పర్యవేక్షించిన శోధనలను చూపించు';
 $lang['search_notifications_config_heading'] = 'శోధన నోటిఫికేషన్ల సెటప్';
-$lang['search_notifications_config_thumbnail_count'] = 'నోటిఫికేషన్‌లో ప్రివ్యూ థంబ్‌నెయిల్ చిత్రాల సంఖ్య';
-$lang['search_notifications_config_only_changes'] = 'శోధనల నుండి జోడించబడిన లేదా తొలగించబడిన వనరులను మాత్రమే చూపించు';
 $lang['search_notifications_new match_found'] = 'కొత్త మ్యాచ్ కనుగొనబడింది';
 $lang['search_notifications_new matches_found'] = 'కొత్త మ్యాచ్‌లు కనుగొనబడ్డాయి';
 $lang['search_notifications_resource_no_longer_matches'] = 'వనరు ఇకపై మ్యాచ్ అవడం లేదు';
@@ -3717,7 +3701,6 @@ $lang['revert_log_note'] = '(తిరిగి)';
 $lang['revertmetadatatodatetime'] = 'తేదీ/సమయం (YYYY-MM-DD HH:MM) ప్రకారం స్థితికి తిరిగి తీసుకోండి';
 $lang['logdownloadearlierversion'] = 'ఫైల్ యొక్క ఈ పూర్వపు సంచికను డౌన్లోడ్ చేయండి';
 $lang['rse_version_configuration'] = 'రిసోర్స్ వెర్షనింగ్ (rse_version) కాన్ఫిగరేషన్';
-$lang['rse_version_override_groups'] = 'క్రింది యూజర్ గ్రూపుల API కాల్స్ వనరును మార్చేటప్పుడు ప్రస్తుత ఫైల్ పరిరక్షణను దాటవేయవచ్చు';
 $lang['rse_version_log_not_found'] = 'లాగ్ ఎంట్రీ కనుగొనబడలేదు';
 $lang['rse_version_revert_state'] = 'స్థితిని తిరిగి తీసుకోండి';
 $lang['rse_version_rstate_changes'] = 'ఎంపిక చేసిన రికార్డును మినహాయించి, ఈవెంట్లను తిరిగి ప్లే చేయడం ద్వారా సేకరణ #%COLLECTION యొక్క స్థితిని తిరిగి తీసుకుంటోంది.';
@@ -3738,7 +3721,6 @@ $lang['page-title_rse_workflow_edit_workflow_actions'] = 'వర్క్‌ఫ�
 $lang['page-title_rse_workflow_edit_workflow_states'] = 'వర్క్‌ఫ్లో స్థితులను సవరించండి';
 $lang['page-title_rse_workflow_edit_workflow'] = 'వర్క్‌ఫ్లోను సవరించండి';
 $lang['rse_workflow_state_change_failed_permissions'] = 'ఆర్కైవ్ స్థితిని %%ARCHIVE%% గా మార్చలేకపోయాం. అవసరమైన ఖాళీలను ఖాళీ చేయడానికి అనుమతి లేదు.';
-$lang['systemconfig_switch_rse_workflow'] = 'అధునాతన వర్క్‌ఫ్లో';
 $lang['rse_workflow_configuration'] = 'వర్క్‌ఫ్లో కాన్ఫిగరేషన్';
 $lang['rse_workflow_summary'] = '<div>ఈ ప్లగిన్ మీరు అదనపు ఆర్కైవ్ (వర్క్‌ఫ్లో) స్థితులను సృష్టించడానికి, అలాగే స్థితుల మధ్య మార్పును వివరించడానికి చర్యలను నిర్వచించడానికి అనుమతిస్తుంది. <br><br></div>';
 $lang['rse_workflow_introduction'] = 'వర్క్‌ఫ్లో స్థితులు మరియు చర్యలను సవరించడానికి, అడ్మిన్ నుండి \'వర్క్‌ఫ్లో చర్యలను నిర్వహించండి\' మరియు \'వర్క్‌ఫ్లో స్థితులను నిర్వహించండి\' ఉపయోగించండి. అడ్మిన్‌కు వెళ్లడానికి [link_param] క్లిక్ చేయండి';
@@ -3795,14 +3777,12 @@ $lang['track_field_history_field_history_page_title'] = '%fieldtitle% - చర�
 $lang['track_field_history_change'] = 'మార్పు';
 $lang['track_field_history_error_no_records'] = 'ఈ ఫీల్డ్ కోసం ఎడిట్ చరిత్ర కనుగొనబడలేదు.';
 $lang['page-title_track_field_history_field_history_log'] = 'ఫీల్డ్ చరిత్ర';
-$lang['systemconfig_switch_track_field_history'] = 'ట్రాక్ ఫీల్డ్ చరిత్ర';
 
 $lang['errors-2'] = '%qty లోపాలు.';
 $lang['transform_preview_gen_error'] = 'మార్పిడి ప్రివ్యూ సృష్టించడంలో లోపం.';
 $lang['transform_configuration'] = 'మార్పిడి కాన్ఫిగరేషన్';
 $lang['cropper_debug'] = 'క్రాపర్ డీబగ్';
 $lang['output_formats'] = 'అవుట్‌పుట్ ఫార్మాట్లు';
-$lang['input_formats'] = 'ఇన్‌పుట్ ఫార్మాట్లు';
 $lang['custom_filename'] = 'అనుకూల ఫైల్ పేరు';
 $lang['allow_rotation'] = 'తిరుగుదల అనుమతించు';
 $lang['allow_transform_original'] = 'మూలాన్ని మార్చడానికి అనుమతించు';
@@ -3881,7 +3861,6 @@ $lang['resources_transformed_successfully-1'] = '1 వనరు విజయవ�
 $lang['resources_transformed_successfully-2'] = '%qty వనరులు విజయవంతంగా మార్చబడ్డాయి.';
 $lang['errors-1'] = '1 లోపం.';
 
-$lang['systemconfig_switch_video_timestamp_links'] = 'వీడియో టైమ్‌స్టాంప్ లింకులు';
 
 $lang['systemconfig_switch_document_type'] = 'చిత్రాలు మరియు పత్రాలను ఎంబెడ్ చేయడానికి వనరు రకం';
 $lang['systemconfig_switch_media_type'] = 'ఆడియో మరియు వీడియోలను ఎంబెడ్ చేయడానికి వనరు రకం';
@@ -3906,7 +3885,6 @@ $lang['sheet_grid_help'] = 'సెల్‌ల మధ్య కదలడాన�
 $lang['systemconfig_switch_use_system_default'] = 'సిస్టమ్ డిఫాల్ట్ ఉపయోగించండి';
 $lang['systemconfig_switch_use_parent_default'] = 'పేరెంట్ గ్రూప్ డిఫాల్ట్ ఉపయోగించండి';
 $lang['systemconfig_configure_feature'] = '%feature ను కాన్ఫిగర్ చేయండి';
-$lang['systemconfig_switch_lightbox_preview'] = 'లైట్‌బాక్స్ ప్రివ్యూ';
 $lang['resource_embed_code'] = 'ఎంబెడ్ కోడ్';
 $lang['embeddocument_embed_with_download'] = 'PDF డౌన్లోడ్‌తో ఎంబెడ్ కోడ్';
 
@@ -4001,3 +3979,33 @@ $lang['maintenance_cli_only'] = 'ఈ నిర్వహణ ఆపరేషన్
 
 $lang['tile_style'] = 'టైల్ శైలి';
 $lang['restricted_document_page_previews'] = 'పరిమితి ఉన్న యూజర్లకు అన్ని డాక్యుమెంట్ పేజీలను ప్రివ్యూ చేయడానికి అనుమతించండి (బాహ్య భాగస్వామ్యాలు తప్ప)';
+
+$lang['nowriteaccesstohomeanim'] = ' రాయడానికి అనుమతి లేదు. ఫోల్డర్ అనుమతులను తనిఖీ చేయండి.';
+$lang['systemconfig_downloads'] = 'డౌన్లోడ్ అవుతోంది';
+$lang['actions-enable'] = 'చర్యల కార్యాచరణను ప్రారంభించండి';
+$lang['error_upload_duplicate_hidden'] = 'నకిలీ ఫైల్ అప్‌లోడ్. సరిపోయే ఫైల్ ఇప్పటికే ఉంది.';
+$lang['systemconfig_switch_group_override'] = 'ఒకటి లేదా ఎక్కువ వినియోగదారుల సమూహాలకు ప్రారంభించబడింది. ఈ సెట్టింగులు సిస్టమ్ డిఫాల్ట్ ఆఫ్ ఉన్నప్పటికీ ఆ సమూహాలకు వర్తిస్తాయి.';
+$lang['group_config_inherit_overrides'] = 'ఈ సమూహం దాని కాన్ఫిగరేషన్‌ను దాని పేరెంట్ నుండి వారసత్వంగా పొందుతుంది. మీరు క్రింద వ్యక్తిగత సెట్టింగులను మించవచ్చు.';
+$lang['systemconfig_switch_cookies_notification'] = 'కుకీ నోటీసును చూపించు';
+$lang['systemconfig_switch_embeddocument'] = 'చిత్రాలు మరియు డాక్యుమెంట్లను ఎంబెడ్ చేయడానికి అనుమతించు';
+$lang['systemconfig_switch_embedslideshow'] = 'సేకరణ స్లైడ్షోలను ఎంబెడ్ చేయడానికి అనుమతించు';
+$lang['systemconfig_switch_embedvideo'] = 'ఆడియో మరియు వీడియోలను ఎంబెడ్ చేయడానికి అనుమతించు';
+$lang['systemconfig_switch_propose_changes'] = 'వినియోగదారులు మెటాడేటా మార్పులను ప్రతిపాదించడానికి అనుమతించు';
+$lang['systemconfig_switch_rse_workflow'] = 'వర్క్‌ఫ్లో';
+$lang['systemconfig_switch_track_field_history'] = 'అడ్మినిస్ట్రేటర్లకు మెటాడేటా ఫీల్డ్ చరిత్రను చూపించు';
+$lang['systemconfig_switch_video_timestamp_links'] = 'వీడియో టైమ్‌స్టాంప్‌లను లింకులుగా మార్చు';
+$lang['conditional_terms_description'] = 'ఎంచుకున్న ఫీల్డ్ మీరు నమోదు చేసిన విలువతో సరిపోతే సాధారణ డౌన్లోడ్ నిబంధనలను చూపించు. ఉదాహరణకు, “లైసెన్స్” ఎంచుకుని “సంపాదకీయ ఉపయోగం మాత్రమే” నమోదు చేయండి. పెద్ద అక్షరాలు సరిపోవాలి.';
+$lang['conditional_terms_field'] = 'తనిఖీ చేయవలసిన ఫీల్డ్';
+$lang['conditional_terms_value'] = 'పరిచయం చేయవలసిన విలువ';
+$lang['cookies_notification_allow_using_site_on_no_feedback_label'] = 'కుకీ నోటీసుకు స్పందించకుండా వినియోగదారులు కొనసాగించడానికి అనుమతించు';
+$lang['propose_changes_always_allow'] = 'వినియోగదారులు వారు వీక్షించగలిగే ఏ వనరుపైనైనా మార్పులను ప్రతిపాదించడానికి అనుమతించు';
+$lang['propose_changes_always_allow_help'] = 'టిక్ చేయకపోతే, వినియోగదారులు ప్రతిపాదనలు ప్రారంభించబడిన వాటితో పంచుకున్న సేకరణలలో మార్పులను ప్రతిపాదించగలరు. తదుపరి ఎంపిక కూడా తెరవబడిన యాక్సెస్ ఉన్న వనరులపై ప్రతిపాదనలను అనుమతిస్తుంది.';
+$lang['propose_changes_allow_open'] = 'తెరవబడిన యాక్సెస్ ఉన్న వనరులపై వినియోగదారులు మార్పులను ప్రతిపాదించడానికి అనుమతించు';
+$lang['search_notifications_config_thumbnail_count'] = 'శోధన నోటిఫికేషన్లలో థంబ్‌నెయిల్స్ సంఖ్య';
+$lang['search_notifications_config_only_changes'] = 'శోధన నోటిఫికేషన్లలో మాత్రమే జోడించిన లేదా తొలగించిన వనరులను చూపించు';
+$lang['rse_version_override_groups'] = 'API ద్వారా ఫైళ్లను మార్చేటప్పుడు ఈ సమూహాలకు వెర్షన్ నియంత్రణను దాటవేయడానికి అనుమతించు';
+$lang['systemconfig_add_format'] = 'కొత్త ఫార్మాట్';
+$lang['input_formats'] = 'ఫార్మాట్ల కోసం చిత్ర ఉపకరణాలను ప్రారంభించు';
+$lang['systemconfig_remove_format_confirm'] = 'మీరు నిజంగా %format ను ఈ జాబితా నుండి తీసేయాలనుకుంటున్నారా?';
+$lang['slideshow_enable_image_tools'] = 'స్లైడ్షో చిత్రాలను జోడించడానికి లేదా మార్చడానికి, చిత్ర ఉపకరణాల క్రింద సిస్టమ్ కాన్ఫిగరేషన్‌లో స్లైడ్షోను మార్చడం ప్రారంభించండి.';
+$lang['featured-hierarchy-empty'] = 'ఈ వరుసలో ఏ సేకరణలు అందుబాటులో లేవు. స్మార్ట్ ఫీచర్ సేకరణలు వేరుగా చూపబడతాయి.';

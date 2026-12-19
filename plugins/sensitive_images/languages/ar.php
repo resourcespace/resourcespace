@@ -9,3 +9,5 @@ $lang["plugin-sensitive_images-title"]='تمويه الصورة الحساسة';
 $lang["plugin-sensitive_images-desc"]='يطمس الصور المعلّمة على أنها حساسة مع إمكانية النقر لإزالة الطمس.';
 $lang["page-title_sensitive_images_setup"] = 'إعداد ملحق الصور الحساسة';
 $lang["sensitive_images_show"] = 'انقر على الصورة لعرضها.';
+
+$lang['sensitive_images_warning'] = 'صورة حساسة';

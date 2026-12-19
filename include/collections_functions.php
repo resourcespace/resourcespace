@@ -4041,7 +4041,7 @@ function collection_log_query(PreparedStatementQuery $restriction): PreparedStat
     global $view_title_field;
 
     $extra_fields = hook("collection_log_extra_fields");
-    if (($GLOBALS['pagename'] ?? '') === 'collection_log' && $GLOBALS['rse_version']) {
+    if (($GLOBALS['pagename'] ?? '') === 'collection_log') {
         $extra_fields = collection_version_fields() . $extra_fields;
     }
     if (!$extra_fields) {
@@ -5077,15 +5077,11 @@ function compile_collection_actions(array $collection_data, $top_actions, $resou
     }
 
     // Add extra collection actions and manipulate existing actions through plugins
-    if (!$top_actions && $GLOBALS['rse_search_notifications']) {
+    if (!$top_actions) {
         $options = add_watch_search_action($options) ?: $options;
     }
-    if ($GLOBALS['rse_workflow']) {
-        $options = add_workflow_collection_actions($top_actions, $options, $collection_data, $urlparams) ?: $options;
-    }
-    if ($GLOBALS['transform']) {
-        $options = add_transform_action($top_actions, $options, $collection_data, $urlparams) ?? $options;
-    }
+    $options = add_workflow_collection_actions($top_actions, $options, $collection_data, $urlparams) ?: $options;
+    $options = add_transform_action($top_actions, $options, $collection_data, $urlparams) ?? $options;
     $modified_options = hook('render_actions_add_collection_option', '', array($top_actions,$options,$collection_data, $urlparams));
     if (is_array($modified_options) && !empty($modified_options)) {
         $options = $modified_options;

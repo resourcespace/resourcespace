@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = 'ਦਿਖਾਉਣ ਲਈ ਚਿੱਤਰ \'�
 
 $lang['plugin-sensitive_images-title'] = 'ਸੰਵੇਦਨਸ਼ੀਲ ਚਿੱਤਰ ਧੁੰਦਲਾ ਕਰਨਾ';
 $lang['plugin-sensitive_images-desc'] = 'ਸੰਵੇਦਨਸ਼ੀਲ ਵਜੋਂ ਨਿਸ਼ਾਨ ਲੱਗੇ ਚਿੱਤਰਾਂ ਨੂੰ ਧੁੰਦਲਾ ਕਰਦਾ ਹੈ ਜਿਸਨੂੰ ਵਰਤੋਂਕਾਰ ਕਲਿੱਕ ਕਰਕੇ ਸਾਫ਼ ਕਰ ਸਕਦਾ ਹੈ।';
+
+$lang['sensitive_images_warning'] = 'ਸੰਵੇਦਨਸ਼ੀਲ ਚਿੱਤਰ';

@@ -67,7 +67,7 @@ function rse_workflow_get_actions($status = "", $ref = ""): array
  */
 function rse_workflow_save_action($ref = "", ?array $action = null): bool
 {
-    if (!$GLOBALS['rse_workflow'] || !checkperm('a')) {
+    if (!checkperm('a')) {
         return false;
     }
     if ($ref === '') {

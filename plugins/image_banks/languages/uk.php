@@ -64,3 +64,5 @@ $lang['image_banks_openverse_all_licences'] = 'Всі ліцензії';
 $lang['image_banks_importing_resource'] = 'Імпорт ресурсу';
 $lang['image_banks_import_all'] = 'Імпортувати все на цій сторінці';
 $lang['image_banks_importing_page'] = 'Імпорт зображення %CURRENT% з %TOTAL%';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock вимагає дійсний токен доступу.';

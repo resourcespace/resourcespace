@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = 'Націсніце на малюнак, каб
 
 $lang['plugin-sensitive_images-title'] = 'Размыццё адчувальных малюнкаў';
 $lang['plugin-sensitive_images-desc'] = 'Размывае выявы, пазначаныя як адчувальныя, з магчымасцю карыстальніка націснуць для аднаўлення выразнасці.';
+
+$lang['sensitive_images_warning'] = 'Адчувальнае малюнак';

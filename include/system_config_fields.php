@@ -806,9 +806,7 @@ foreach ($page_def as &$definition) {
 }
 unset($definition);
 
-$section_switches = str_starts_with($section, 'Setting_')
-    ? [substr($section, strlen('Setting_'))]
-    : array_keys(SYSTEM_CONFIG_SHORTCUTS, $section, true);
+$section_switches = array_keys(SYSTEM_CONFIG_OPTION_SECTIONS, $section, true);
 if ($section_switches !== []) {
     $page_def = array_merge(
         $page_def,

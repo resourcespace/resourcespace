@@ -101,7 +101,8 @@ function get_login_lockout_error(string $username): string
 function perform_login($loginuser = "", #[\SensitiveParameter] $loginpass = "")
 {
     global $scramble_key, $lang, $max_login_attempts_wait_minutes, $max_login_attempts_per_ip, $max_login_attempts_per_username,
-    $username, $password, $password_hash, $session_hash, $usergroup, $password_brute_force_delay;
+    $username, $password, $password_hash, $session_hash, $usergroup, $password_brute_force_delay,
+    $case_insensitive_username;
 
     $result = [];
     $result['valid'] = $valid = false;
@@ -128,13 +129,18 @@ function perform_login($loginuser = "", #[\SensitiveParameter] $loginpass = "")
     // Get user record
     $user_ref = get_user_by_username($username);
     $found_user_record = ($user_ref !== false);
+    $local_identity_allowed = false;
     if ($found_user_record) {
         $user_data = get_user($user_ref);
         // Did the user log in using their email address? If so update username variable
-        if (
+        $email_login = (
             mb_strtolower($user_data['username']) !== mb_strtolower($username)
             && mb_strtolower($user_data['email']) === mb_strtolower($username)
-        ) {
+        );
+        $local_identity_allowed = $case_insensitive_username
+            || $username === $user_data['username']
+            || $email_login;
+        if ($email_login) {
             $username = $user_data['username'];
         }
     }
@@ -142,6 +148,7 @@ function perform_login($loginuser = "", #[\SensitiveParameter] $loginpass = "")
     // User logs in
     if (
         $found_user_record
+        && $local_identity_allowed
         && rs_password_verify($password, (string) $user_data['password'], [
             'username' => $user_data['username'],
             'password_username' => $user_data['password_username'] ?? null,

@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = 'Кликнете върху изображен
 
 $lang['plugin-sensitive_images-title'] = 'Замъгляване на чувствителни изображения';
 $lang['plugin-sensitive_images-desc'] = 'Замъглява изображения, маркирани като чувствителни, като потребителят може да кликне, за да ги изчисти.';
+
+$lang['sensitive_images_warning'] = 'Чувствително изображение';

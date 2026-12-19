@@ -63,3 +63,5 @@ $lang['image_banks_openverse_licence'] = 'Licencja Openverse';
 $lang['image_banks_openverse_commercial'] = 'Dozwolone użycie komercyjne';
 $lang['image_banks_openverse_all_licences'] = 'Wszystkie licencje';
 $lang['image_banks_importing_resource'] = 'Importowanie zasobu';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock wymaga ważnego tokenu dostępu.';

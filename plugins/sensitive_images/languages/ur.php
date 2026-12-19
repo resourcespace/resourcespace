@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = 'تصویر پر کلک کریں تاکہ دک�
 
 $lang['plugin-sensitive_images-title'] = 'حساس تصاویر کو دھندلا کرنا';
 $lang['plugin-sensitive_images-desc'] = 'حساس کے طور پر نشان زد تصاویر کو دھندلا کرتا ہے، صارف کلک کر کے دھندلا پن ختم کر سکتا ہے۔';
+
+$lang['sensitive_images_warning'] = 'حساس تصویر';

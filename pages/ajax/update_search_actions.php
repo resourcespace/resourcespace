@@ -13,7 +13,7 @@ $offset = getval('offset', '');
 $collection = getval('collection', '');
 $resources_count = getval('resources_count', '');
 
-if ($collection !== '' && (!is_int_loose($collection) || !collection_readable($collection, true))) {
+if ($collection !== '' && !collection_selectable($collection)) {
     http_response_code(403);
     exit(escape($lang['error-permissiondenied']));
 }

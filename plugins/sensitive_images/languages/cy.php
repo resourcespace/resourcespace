@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = 'Cliciwch ar y ddelwedd i\'w dangos.';
 
 $lang['plugin-sensitive_images-title'] = 'Anadlusrwydd delweddau sensitif';
 $lang['plugin-sensitive_images-desc'] = 'Yn anadlusrwydd delweddau a nodwyd fel sensitif gyda\'r defnyddiwr yn gallu clicio i ddad-anadlusrwydd.';
+
+$lang['sensitive_images_warning'] = 'Delwedd sensitif';

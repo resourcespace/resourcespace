@@ -55,3 +55,5 @@ $lang["page-title_simpleldap_setup"] = 'ڕێکخستنی پلاگینە Simple L
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'دڵنیابوونی بەکارهێنەر بەڕێوەبەری LDAP.';
+
+$lang['simpleldap_tls_required'] = 'LDAPS (port 636) an jî LDAP bi StartTLS bikar bînin. Sertîfîkayê serverê divê bê bawer kirin û navê serverê bi hev re hebe.';

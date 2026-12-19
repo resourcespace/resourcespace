@@ -2265,7 +2265,6 @@ $lang['maximise'] = 'Maksimize et';
 $lang['actions-select'] = 'Eylemler...';
 $lang['actions'] = 'Eylemler';
 $lang['actions-total'] = 'Toplam eylemler';
-$lang['actions-enable'] = 'Tüm kullanıcılar için eylem işlevselliğini etkinleştir? Bu devre dışı bırakılırsa, yine de grup izinlerine göre etkinleştirilebilir';
 $lang['submit_review_prompt'] = 'İnceleme için gönder';
 $lang['submit_dialog_text'] = 'Yüklenen kaynaklar şimdi bekleyen gönderim durumunda. Kaynakları inceleme için gönder veya düzenlemeye devam et?';
 $lang['action_submit_review'] = 'İnceleme için gönder';
@@ -3254,7 +3253,6 @@ $lang["showwelcometext"] = 'Hoş geldiniz bilgisini göster';
 $lang["collection_category_blocked"] = 'Öne çıkan koleksiyon kategorisine kaynak eklenemiyor, aşağıdaki koleksiyonlar tarafından engellendi: ';
 $lang["user_api_session_invalid_request"] = 'Geçersiz erişim isteği veya API erişimi kullanılamıyor. Lütfen uzak sistemden yeniden bağlanın.';
 $lang["create_new_collection"] = 'Yeni oluştur';
-$lang["systemconfig_downloads"] = 'İndirilenler';
 $lang["systemconfig_resource_share_expire_days"] = 'Dış paylaşımlar için sunulan en son sona erme süresi (gün)';
 $lang["systemconfig_user_account_auto_creation_usergroup"] = 'Yeni hesap talepleri için varsayılan kullanıcı grubu';
 $lang["systemconfig_portrait_landscape_field"] = 'Görüntü yönü için meta veri alanı';
@@ -3445,9 +3443,6 @@ $lang['mcp_redirect_host'] = 'Şuraya dön:';
 $lang['mcp_consent_text'] = '%client\'in ResourceSpace izinlerinizi kullanarak arama yapmasına, meta verileri görüntülemesine ve orijinalleri ile alternatifleri indirmesine izin verilsin mi?';
 
 $lang["conditional_terms_title"] = 'Koşullu terimler - yapılandırma';
-$lang["conditional_terms_description"] = 'Bu eklenti, indirme koşullarının görünmesi için bir koşul belirlemenize olanak tanır. Bir kaynağın alan için belirtilen değeri ayarlanmışsa, indirme işleminden önce koşullar sayfası görüntülenecektir.';
-$lang["conditional_terms_field"] = 'Metadata alanı';
-$lang["conditional_terms_value"] = 'Değer';
 $lang["conditional_terms_plugin_misconfigured"] = 'Koşullu terimler eklentisi yanlış yapılandırılmış';
 $lang["systemconfig_switch_conditional_terms"] = 'Koşullu Şartlar';
 
@@ -3455,11 +3450,9 @@ $lang["cookies_notification_configuration"] = 'Çerez bildirimleri yapılandırm
 $lang["cookies_notification_use_cookies_message"] = 'Bu web uygulaması, en iyi deneyimi yaşamanızı sağlamak için çerezler ve diğer izleme teknolojilerini kullanır.';
 $lang["cookies_notification_accept"] = 'Kabul et';
 $lang["cookies_notification_do_not_accept"] = 'Kabul etme';
-$lang["cookies_notification_allow_using_site_on_no_feedback_label"] = 'Kullanıcıların seçeneklerden birini seçmemiş olsalar bile ResourceSpace\'i kullanmaya devam etmelerine izin verilsin mi?';
 $lang["cookies_notification_cookies_use_title"] = 'Çerez kullanımı';
 $lang["cookies_notification_cookies_use_error_msg"] = 'Çerezlerin ResourceSpace tarafından kullanılmasına izin vermemeye karar verdiniz. ResourceSpace\'in düzgün çalışabilmesi için çerezlere ihtiyaç duyduğundan, sizi oturumdan çıkarmak zorunda kaldık.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'Sisteme erişmeden önce çerez kullanımını kabul etmeniz gerekmektedir.';
-$lang["systemconfig_switch_cookies_notification"] = 'Çerez Bildirimi';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'Çerez Seçimi';
 
 $lang["csv_upload_nav_link"] = 'CSV yükleme';
@@ -3526,7 +3519,6 @@ $lang["csv_upload_force_offline"] = 'Bu büyük CSV\'nin işlenmesi uzun sürebi
 $lang["csv_upload_recommend_offline"] = 'Bu büyük CSV\'nin işlenmesi çok uzun sürebilir. Büyük CSV\'leri işlemeniz gerekiyorsa çevrimdışı işler etkinleştirmenizi öneririz.';
 $lang["csv_upload_createdfromcsvupload"] = 'CSV Yükleme eklentisinden oluşturuldu';
 $lang["csv_upload_create_new_notes"] = 'Yeni kaynaklar oluşturmak için gerekli seçenekleri seçin';
-$lang["systemconfig_switch_csv_upload"] = 'CSV Yükleme';
 $lang["csv_upload_check_file_error"] = 'CSV dosyası açılamıyor veya okunamıyor';
 $lang["csv_upload_check_utf_error"] = 'CSV dosyası geçerli bir UTF-8 değil. Satırda geçersiz karakter';
 $lang["csv_upload_condition1"] = 'CSV dosyasının <b>UTF-8</b> kullanılarak kodlandığından emin olun.';
@@ -3561,7 +3553,6 @@ $lang["embeddocument_maximise"] = 'maksimize et';
 $lang["embeddocument_heading"] = 'Uzaktan Belge Görüntüleyici Yapılandırması';
 $lang["embeddocument_specify_resourcetype"] = 'Lütfen \'göm\' işlevinin hangi kaynak türü için görünmesi gerektiğini belirtin.';
 $lang["embeddocument_document_resourcetype"] = 'Uzaktan Belge Görüntüleyici Kaynak Türü:';
-$lang["systemconfig_switch_embeddocument"] = 'Belgeyi Göm';
 $lang["page-title_embeddocument_viewer"] = 'Belge Görüntüleyici\'yi Göm';
 
 $lang["embed"] = 'Gömüleştir';
@@ -3587,7 +3578,6 @@ $lang["embedslideshow_notransition"] = 'Otomatik geçiş yok';
 $lang["embedslideshow_directlink"] = 'Gömülü olmayan doğrudan URL';
 $lang["embedslideshow_directlinkopen"] = 'Doğrudan bağlantıyı aç (yeni sayfa)';
 $lang["embedslideshow_dynamic_size"] = 'Oynatıcı boyutuna göre önizlemenin dinamik olarak yeniden boyutlandırılması?';
-$lang["systemconfig_switch_embedslideshow"] = 'Slayt Gösterisini Göm';
 $lang["page-title_embedslideshow_viewer"] = 'Slayt Gösterisini Göm';
 
 $lang["embedvideo_share"] = 'Videoyu göm';
@@ -3595,7 +3585,6 @@ $lang["embed_help"] = 'Aşağıdaki HTML\'yi kopyalayıp yapıştırarak bu vide
 $lang["embed_video_configuration"] = 'Video Gömme Yapılandırması';
 $lang["specify_resourcetype"] = 'Lütfen \'gömme\' işlevinin hangi kaynak türü için görünmesi gerektiğini belirtin.';
 $lang["video_resourcetype"] = 'Video Kaynak Türü';
-$lang["systemconfig_switch_embedvideo"] = 'Videoyu Göm';
 
 $lang["propose_changes_configuration"]='Değişiklik öner - eklenti yapılandırması - kullanıcıların meta verilerde değişiklik önermesine izin ver';
 $lang["propose_changes_notify_admin"]='Önerilen değişiklikler gönderildiğinde kaynak yöneticilerini bilgilendir';
@@ -3620,14 +3609,11 @@ $lang["propose_changes_proposed_changes_accepted"]='Aşağıdaki önerilen deği
 $lang["propose_changes_proposed_changes_rejected"]='Aşağıdaki önerilen değişiklikler reddedildi.';
 $lang["propose_changes_proposed_changes_submitted"]='Önerilen değişiklikler gönderildi.';
 $lang["propose_changes_proposed_changes_submitted_text"]='kaynak kimliği # için değişiklikler önerdi';
-$lang["propose_changes_always_allow"]='Kullanıcıların herhangi bir kaynakta değişiklik önermesine izin verir. Yanlış olarak ayarlanırsa, bir koleksiyon kullanıcılarla paylaşılmalı ve ek bir seçenek işaretlenmelidir.';
-$lang["propose_changes_allow_open"]='Her zaman bir kaynağa açık erişimi olan kullanıcıların değişiklik önermesine izin ver';
 $lang["propose_changes_no_changes_to_review"]='<h1 style="text-align: center;">İncelenecek önerilen değişiklik yok.</h1>';
 $lang["actions_type_proposed_change"]='Önerilen düzenleme';
 $lang["actions_propose_changes"]='Bana kullanıcı tarafından önerilen değişiklikleri eylem listemde göster';
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />Önerilen değişiklikleriniz incelendi.<br/>[changesummary]<br/>Değişiklikleri gözden geçirmek için aşağıya tıklayın<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />Önerilen değişiklikler gönderildi.<br/>[changesummary]<br/>Değişiklikleri gözden geçirmek için aşağıya tıklayın<br/><a href=\'[url]\'>[url]</a>';
-$lang["systemconfig_switch_propose_changes"]='Değişiklik Öner';
 $lang["page-title_propose_changes_propose_changes"] = 'Değişiklik Öner
 
 ';
@@ -3637,8 +3623,6 @@ $lang["search_notifications_watched_searches"]='İzlenen aramalar';
 $lang["search_notifications_no_watched_searches"]='İzlenen arama bulunamadı';
 $lang["search_notifications_show_for_all_users"]='Tüm kullanıcılar için izlenen aramaları göster';
 $lang["search_notifications_config_heading"]='Arama bildirimleri ayarı';
-$lang["search_notifications_config_thumbnail_count"]='Bildirimde gösterilecek önizleme küçük resim sayısı';
-$lang["search_notifications_config_only_changes"]='Yalnızca aramalardan eklenen veya kaldırılan kaynakları göster';
 $lang["search_notifications_new match_found"]='yeni eşleşme bulundu';
 $lang["search_notifications_new matches_found"]='yeni eşleşmeler bulundu';
 $lang["search_notifications_resource_no_longer_matches"]='kaynak artık eşleşmiyor';
@@ -3668,7 +3652,6 @@ $lang["revert_log_note"]='(geri al)';
 $lang["revertmetadatatodatetime"]='Tarih/saat (YYYY-AA-GG SS:DD) olarak duruma geri dön';
 $lang["logdownloadearlierversion"]='Dosyanın önceki sürümünü indir';
 $lang["rse_version_configuration"]='Kaynak Sürümleme (rse_version) yapılandırması';
-$lang["rse_version_override_groups"]='Aşağıdaki kullanıcı gruplarının API çağrıları, bir kaynağı değiştirirken mevcut dosyanın korunmasını atlayabilir';
 $lang["rse_version_log_not_found"]='Günlük girişi bulunamadı';
 $lang["rse_version_revert_state"]='Durumu geri al';
 $lang["rse_version_rstate_changes"]='Seçilen kaydı hariç tutarak olayları yeniden oynatarak #%COLLECTION koleksiyonunun durumunu geri alıyor.';
@@ -3729,7 +3712,6 @@ $lang["rse_workflow_link_close"]='Kapat';
 $lang["rse_workflow_more_notes_title"]='Notlar:';
 $lang["rse_workflow_email_from"]='Bildirim göndermek için e-posta adresi (boş bırakılırsa %EMAILFROM% kullanılacak):';
 $lang["rse_workflow_bcc_admin"]='Katkıda bulunan kişi bilgilendirildiğinde sistem yöneticilerini bilgilendir';
-$lang["systemconfig_switch_rse_workflow"]='Gelişmiş İş Akışı';
 $lang["rse_workflow_manage_workflow-tooltip"] = 'İş akışı durumlarını oluşturun ve yönetin';
 $lang["rse_workflow_skip_required_fields"] = 'Bu iş akışı durumuna kaynakları taşırken, gerekli alan kontrollerinden hariç tutulsun mu?';
 $lang["rse_workflow_state_change_failed_required_fields"] = 'Arşiv durumunu %%ARCHIVE%% olarak değiştiremiyor. Gerekli alanlarda eksik meta veriler: %%FIELDS%%.';
@@ -3745,7 +3727,6 @@ $lang["track_fields"]='İzlenecek alanlar';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - Geçmiş';
 $lang["track_field_history_change"]='Değiştir';
 $lang["track_field_history_error_no_records"]='Bu alan için düzenleme geçmişi bulunamadı.';
-$lang["systemconfig_switch_track_field_history"]='Alan Geçmişini Takip Et';
 $lang["page-title_track_field_history_field_history_log"] = 'Alan Geçmişi';
 
 $lang["transform"]='Dönüştür';
@@ -3803,7 +3784,6 @@ $lang["transform_preview_gen_error"]='Dönüşüm önizlemesi oluşturulurken ha
 $lang["transform_configuration"]='Dönüşüm Yapılandırması';
 $lang["cropper_debug"]='Kırpıcı Hata Ayıklama';
 $lang["output_formats"]='Çıktı Formatları';
-$lang["input_formats"]='Girdi Formatları';
 $lang["custom_filename"]='Özel Dosya Adı';
 $lang["allow_rotation"]='Dönmeye İzin Ver';
 $lang["allow_transform_original"]='Orijinali Dönüştürmeye İzin Ver';
@@ -3832,7 +3812,6 @@ $lang["use_filename_as_title"] = 'Başlık olarak dosya adını kullan';
 $lang["error-resolution-zero"] = 'Hata: Orijinal resmin genişliği/yüksekliği sıfır olarak hesaplandı.';
 $lang["error-preview-missing"] = 'Hata: Önizleme resmi bulunamadı';
 
-$lang["systemconfig_switch_video_timestamp_links"]='Video Zaman Damgası Bağlantıları';
 
 $lang['sheet_bulk_count_changed'] = 'Eşleşen kaynak sayısı değişti. Sayfayı yeniden yükleyin ve yeni toplamı onaylayın.';
 $lang['sheet_back_collection'] = 'Koleksiyona geri dön';
@@ -3853,7 +3832,6 @@ $lang['sheet_grid_help'] = 'Hücreler arasında gezinmek için ok tuşlarını, 
 $lang['systemconfig_switch_use_system_default'] = 'Sistem varsayılanını kullan';
 $lang['systemconfig_switch_use_parent_default'] = 'Üst grup varsayılanını kullan';
 $lang['systemconfig_configure_feature'] = '%feature yapılandır';
-$lang['systemconfig_switch_lightbox_preview'] = 'Lightbox önizlemesi';
 $lang['resource_embed_code'] = 'Embed kodu';
 $lang['embeddocument_embed_with_download'] = 'PDF indirme ile embed kodu';
 $lang['systemconfig_switch_document_type'] = 'Görüntü ve belge gömme için kaynak türü';
@@ -3953,3 +3931,34 @@ $lang['orange'] = 'Turuncu';
 
 $lang['tile_style'] = 'Karoş Stili';
 $lang['restricted_document_page_previews'] = 'Kısıtlı erişime sahip kullanıcıların tüm belge sayfalarını önizlemesine izin ver (harici paylaşımlar hariç)';
+
+$lang['systemconfig_switch_rse_workflow'] = 'İş akışı';
+$lang['systemconfig_switch_track_field_history'] = 'Yöneticilere meta veri alan geçmişini göster';
+$lang['systemconfig_switch_video_timestamp_links'] = 'Video zaman damgalarını bağlantıya dönüştür';
+$lang['conditional_terms_description'] = 'Seçilen alan, girdiğiniz değere eşleştiğinde standart indirme koşullarını gösterin. Örneğin, “Lisans” seçin ve “Sadece editoryal kullanım” yazın. Büyük/küçük harf uyumu gereklidir.';
+$lang['conditional_terms_field'] = 'Kontrol edilecek alan';
+$lang['conditional_terms_value'] = 'Eşleşecek değer';
+$lang['cookies_notification_allow_using_site_on_no_feedback_label'] = 'Kullanıcıların çerez bildirimine yanıt vermeden devam etmesine izin ver';
+$lang['propose_changes_always_allow'] = 'Kullanıcıların görüntüleyebildikleri herhangi bir kaynağa değişiklik önermesine izin ver';
+$lang['propose_changes_always_allow_help'] = 'İşaretlenmezse, kullanıcılar yalnızca kendileriyle paylaşılan ve önerilerin etkin olduğu koleksiyonlarda değişiklik önerebilir. Sonraki seçenek ayrıca açık erişimli kaynaklarda önerilere izin verir.';
+$lang['propose_changes_allow_open'] = 'Kullanıcıların açık erişimli kaynaklara değişiklik önermesine izin ver';
+$lang['search_notifications_config_thumbnail_count'] = 'Arama bildirimlerindeki küçük resim sayısı';
+$lang['search_notifications_config_only_changes'] = 'Arama bildirimlerinde yalnızca eklenen veya kaldırılan kaynakları göster';
+$lang['rse_version_override_groups'] = 'Bu grupların API üzerinden dosya değiştirirken sürüm kontrolünü atlamasına izin ver';
+$lang['systemconfig_add_format'] = 'Yeni format';
+$lang['input_formats'] = 'Formatlar için resim araçlarını etkinleştir';
+$lang['systemconfig_remove_format_confirm'] = '%format öğesini bu listeden kaldırmak istediğinizden emin misiniz?';
+$lang['slideshow_enable_image_tools'] = 'Slayt gösterisi resimlerini eklemek veya değiştirmek için Sistem Yapılandırması altında Resim araçlarında Slayt gösterisini değiştirmeyi etkinleştirin.';
+$lang['featured-hierarchy-empty'] = 'Bu hiyerarşide koleksiyon yok. Akıllı Öne Çıkan Koleksiyonlar ayrı gösterilir.';
+
+$lang['nowriteaccesstohomeanim'] = ' yazılabilir değil. Klasör izinlerini kontrol edin.';
+$lang['systemconfig_downloads'] = 'İndiriliyor';
+$lang['actions-enable'] = 'Eylem işlevselliğini etkinleştir';
+$lang['error_upload_duplicate_hidden'] = 'Yinelenen dosya yüklemesi. Eşleşen bir dosya zaten mevcut.';
+$lang['systemconfig_switch_group_override'] = 'Bir veya daha fazla kullanıcı grubu için etkinleştirildi. Bu ayarlar sistem varsayılanı kapalı olsa bile bu gruplar için geçerlidir.';
+$lang['group_config_inherit_overrides'] = 'Bu grup yapılandırmasını üstünden devralır. Aşağıda bireysel ayarları geçersiz kılabilirsiniz.';
+$lang['systemconfig_switch_cookies_notification'] = 'Çerez bildirimi göster';
+$lang['systemconfig_switch_embeddocument'] = 'Resim ve belge gömme izni ver';
+$lang['systemconfig_switch_embedslideshow'] = 'Koleksiyon slayt gösterilerini gömme izni ver';
+$lang['systemconfig_switch_embedvideo'] = 'Ses ve video gömme izni ver';
+$lang['systemconfig_switch_propose_changes'] = 'Kullanıcıların meta veri değişiklikleri önermesine izin verin';

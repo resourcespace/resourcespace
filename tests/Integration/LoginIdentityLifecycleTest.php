@@ -10,6 +10,7 @@ beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'username', 'password', 'password_hash', 'session_hash', 'usergroup', 'randomised_session_hash',
         'udata_cache', 'password_brute_force_delay', 'password_hash_info',
+        'case_insensitive_username',
     ]);
     $GLOBALS['password_hash_info'] = ['algo' => PASSWORD_BCRYPT, 'options' => ['cost' => 4]];
 });
@@ -183,6 +184,13 @@ it('rejects blank sessions and clears idle credentials without disabling anonymo
     $denied($home . '?user=', $guest);
     $denied($home, $empty_cookie);
     expect($server->request($home, headers: $guest)['status'])->toBe(200);
+    ps_query('UPDATE user SET password_last_change = NOW() - INTERVAL 2 DAY WHERE ref = ?', ['i', $anonymous]);
+    $server->configure($config + [
+        'anonymous_login' => 'guest_' . $id,
+        'password_expiry' => 1,
+        'allow_password_change' => true,
+    ]);
+    expect($server->request($home, headers: $guest)['status'])->toBe(200);
 });
 
 it('shares only live logins and revokes credentials after a password change', function () use (&$fixtures): void {
@@ -234,6 +242,34 @@ it('rejects idle session API keys and enforces expired local passwords on direct
         ->and($direct['headers']['location'])->toContain('/user_change_password.php')
         ->and($server->request($signed('userkey', get_api_key($name)))['status'])->toBe(401)
         ->and($server->request('/pages/user/user_change_password.php', headers: $headers)['status'])->toBe(200);
+});
+
+it('enforces username case policy before and after a rename', function () use (&$fixtures): void {
+    include_once RESOURCESPACE_BASE_PATH . '/include/login_functions.php';
+    $name = 'case_' . generateRandomTestID(10);
+    $renamed = $name . '_renamed';
+    $email = $name . '@example.invalid';
+    $password = 'CasePassword1!';
+    $user = $fixtures->user($name);
+    expect(save_user($user, [
+        'fullname' => 'Case test', 'email' => $email, 'password' => $password, 'approved' => 1,
+    ]))->toBeTrue();
+    $GLOBALS['password_brute_force_delay'] = 0;
+    $GLOBALS['case_insensitive_username'] = false;
+    expect(perform_login($name, $password)['valid'])->toBeTrue()
+        ->and(perform_login(strtoupper($name), $password)['valid'])->toBeFalse()
+        ->and(perform_login($email, $password)['valid'])->toBeTrue();
+
+    $GLOBALS['case_insensitive_username'] = true;
+    expect(perform_login(strtoupper($name), $password)['valid'])->toBeTrue();
+    expect(save_user($user, ['username' => $renamed]))->toBeTrue();
+
+    $GLOBALS['case_insensitive_username'] = false;
+    expect(perform_login(strtoupper($renamed), $password)['valid'])->toBeFalse()
+        ->and(perform_login($renamed, $password)['valid'])->toBeTrue()
+        ->and(perform_login($email, $password)['valid'])->toBeTrue();
+    $GLOBALS['case_insensitive_username'] = true;
+    expect(perform_login(strtoupper($renamed), $password)['valid'])->toBeTrue();
 });
 
 it('keeps the password through repeated renames until login or replacement', function () use (&$fixtures): void {

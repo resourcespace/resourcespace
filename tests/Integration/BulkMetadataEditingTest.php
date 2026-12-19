@@ -173,7 +173,6 @@ it('logs only changed option selections when bulk appending and removing', funct
 it('restores the prior bulk metadata value and preserves required fields when the prior value was blank', function (
     bool $fixed_list,
 ) use (&$fixtures): void {
-    $fixtures->systemSwitch('rse_version');
     $GLOBALS['user_local_timezone'] = 'UTC';
 
     $previous = get_sysvar('fixed_list_revert_enabled', null);
@@ -258,7 +257,6 @@ it('allows incomplete metadata in the submission or deletion state but validates
 });
 
 it('honours the workflow destination’s required-field exemption', function () use (&$fixtures): void {
-    $fixtures->systemSwitch('rse_workflow');
 
     $state = (int) ps_value('SELECT COALESCE(MAX(code), 3) + 1 AS value FROM archive_states', [], 4);
     ps_query(

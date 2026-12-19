@@ -62,3 +62,5 @@ $lang['image_banks_importing_resource'] = 'リソースをインポート中';
 $lang['image_banks_import_all'] = 'このページのすべてをインポート';
 $lang['image_banks_importing_page'] = '画像 %CURRENT% / %TOTAL% をインポート中';
 $lang['image_banks_import_summary'] = 'インポート済み: %IMPORTED%。失敗: %FAILED%。';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstockには有効なアクセストークンが必要です。';

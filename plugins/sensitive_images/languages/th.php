@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = 'คลิกภาพเพื่อแสด�
 
 $lang['plugin-sensitive_images-title'] = 'การเบลอภาพที่ละเอียดอ่อน';
 $lang['plugin-sensitive_images-desc'] = 'เบลอภาพที่ถูกทำเครื่องหมายว่าเป็นภาพละเอียดอ่อน โดยผู้ใช้สามารถคลิกเพื่อยกเลิกการเบลอได้';
+
+$lang['sensitive_images_warning'] = 'ภาพที่ละเอียดอ่อน';

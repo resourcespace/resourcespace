@@ -2217,7 +2217,6 @@ $lang['maximise'] = 'Mwyafswm';
 $lang['actions-select'] = 'Gweithredoedd...';
 $lang['actions'] = 'Camau';
 $lang['actions-total'] = 'Cyfanswm gweithredoedd';
-$lang['actions-enable'] = 'Enable gweithrediadau ar gyfer pob defnyddiwr? Os bydd hyn wedi\'i analluogi, gellir ei alluogi o hyd yn seiliedig ar ganiatâd grŵp';
 $lang['submit_review_prompt'] = 'Cyflwyno ar gyfer adolygiad';
 $lang['submit_dialog_text'] = 'Mae\'r adnoddau a lwythwyd i fyny yn awr yn y cyflwr cyflwyno aros. A ydych am gyflwyno\'r adnoddau ar gyfer adolygiad neu barhau i\'w golygu?';
 $lang['action_submit_review'] = 'Cyflwyno ar gyfer adolygu';
@@ -3242,7 +3241,6 @@ $lang["showwelcometext"] = 'Dangos gwybodaeth groeso';
 $lang["collection_category_blocked"] = 'Methu ychwanegu adnoddau i gategori casgliad dan sylw, wedi\'i rwystro gan y casgliadau canlynol: ';
 $lang["user_api_session_invalid_request"] = 'Cais mynediad annilys neu fynediad API ddim ar gael. Cysylltwch eto o\'r system o bell.';
 $lang["create_new_collection"] = 'Creu newydd';
-$lang["systemconfig_downloads"] = 'Lawrlwythiadau';
 $lang["systemconfig_resource_share_expire_days"] = 'Hyd y dyddiad dod i ben diweddaraf a gynigir ar gyfer rhannu allanol (mwyafrif o ddyddiau)';
 $lang["systemconfig_user_account_auto_creation_usergroup"] = 'Grŵp defnyddiwr diofyn ar gyfer ceisiadau cyfrif newydd';
 $lang["systemconfig_portrait_landscape_field"] = 'Maes metaddata ar gyfer cyfeiriad delwedd';
@@ -3431,9 +3429,6 @@ $lang['mcp_redirect_host'] = 'Dychwelyd i:';
 $lang['mcp_consent_text'] = 'A wnewch ganiatáu i %client chwilio, gweld metaddata a lawrlwytho gwreiddiau a dewisiadau gan ddefnyddio eich hawliau ResourceSpace chi?';
 
 $lang["conditional_terms_title"] = 'Telerau amodol - gosodiad';
-$lang["conditional_terms_description"] = 'Mae\'r ategyn hwn yn caniatáu i chi osod amod ar gyfer i\'r telerau lawrlwytho ymddangos. Os oes gan adnodd y gwerth penodol a osodwyd ar gyfer y maes yna bydd y dudalen telerau yn cael ei harddangos cyn lawrlwytho';
-$lang["conditional_terms_field"] = 'Maes metadata';
-$lang["conditional_terms_value"] = 'Gwerth';
 $lang["conditional_terms_plugin_misconfigured"] = 'Mae\'r plwgyn telerau amodol wedi\'i gamgyfeirio';
 $lang['systemconfig_switch_conditional_terms'] = 'Termau Amodol';
 
@@ -3441,12 +3436,10 @@ $lang["cookies_notification_configuration"] = 'Cynllunio hysbysiadau cwcis';
 $lang["cookies_notification_use_cookies_message"] = 'Mae\'r cais gwe hwn yn defnyddio cwcis a thechnolegau olrhain eraill i sicrhau eich bod yn cael y profiad gorau.';
 $lang["cookies_notification_accept"] = 'Derbyn';
 $lang["cookies_notification_do_not_accept"] = 'Peidiwch â derbyn';
-$lang["cookies_notification_allow_using_site_on_no_feedback_label"] = 'Caniatáu defnyddwyr i barhau i ddefnyddio ResourceSpace hyd yn oed os nad ydynt wedi dewis un o\'r dewisiadau?';
 $lang["cookies_notification_cookies_use_title"] = 'Defnydd cwcis';
 $lang["cookies_notification_cookies_use_error_msg"] = 'Mae wedi penderfynu peidio â chaniatáu i gwcis gael eu defnyddio gan ResourceSpace. Roedd yn rhaid i ni eich allgofnodi gan fod ResourceSpace yn gofyn am gwcis er mwyn gweithio\'n iawn.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'Mae angen i chi dderbyn defnyddio cwcis cyn cael mynediad i\'r system.';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'Dewis Cwci';
-$lang['systemconfig_switch_cookies_notification'] = 'Hysbysiad Cwcis';
 
 $lang["csv_upload_nav_link"] = 'lwytho i fyny CSV';
 $lang["csv_upload_intro"] = 'Mae\'r ategyn hwn yn caniatáu i chi greu neu ddiweddaru adnoddau trwy uwchlwytho ffeil CSV. Mae fformat y CSV yn bwysig';
@@ -3534,7 +3527,6 @@ $lang["csv_upload_location"] = 'Dewiswch y colofn sy\'n cynnwys y lleoliad ar gy
 $lang["csv_upload_longitude"] = 'Dewiswch y colofn ar gyfer Hyd os yw\'n ar wahân i\'r colofn uchod';
 $lang["latitude"] = 'cyfeiriadur';
 $lang["longitude"] = 'hyd';
-$lang['systemconfig_switch_csv_upload'] = 'Uwchlwytho CSV';
 
 $lang["embeddocument_embed"] = 'Mewnos';
 $lang["embeddocument_embed_share"] = 'Mewnos dogfen';
@@ -3548,7 +3540,6 @@ $lang["embeddocument_heading"] = 'Gosodiad Gweld Dogfennau Bell';
 $lang["embeddocument_specify_resourcetype"] = 'Os gwelwch yn dda, nodwch pa fath o adnodd y dylai\'r swyddogaeth \'embed\' ymddangos ar ei gyfer.';
 $lang["embeddocument_document_resourcetype"] = 'Math Adnabod Dogfen Bell:';
 $lang["page-title_embeddocument_viewer"] = 'Mewnos Gwyliwr Dogfen';
-$lang['systemconfig_switch_embeddocument'] = 'Mewnosod Dogfen';
 
 $lang["embed"] = 'Mewnos';
 $lang["embedslideshow_minimise"] = '&minus; lleihau\'r sleidiau';
@@ -3574,14 +3565,12 @@ $lang["embedslideshow_directlinkopen"] = 'Agor ddolen uniongyrchol (tudalen newy
 $lang["embedslideshow_dynamic_size"] = 'A yw\'r adlewyrchiad yn newid yn ddynamig yn seiliedig ar faint y chwaraewr?';
 $lang["embedslideshow_seconds"] = '? eiliadau';
 $lang["page-title_embedslideshow_viewer"] = 'Mewnoslido Slideshow';
-$lang['systemconfig_switch_embedslideshow'] = 'Sleidfa Mewnosod';
 
 $lang["embedvideo_share"] = 'Mewnos fideo';
 $lang["embed_help"] = 'Copiwn a gludwch y HTML isod i fewnosod y fideo hwn ar eich gwefan:';
 $lang["embed_video_configuration"] = 'Cydosod Fideo Embed';
 $lang["specify_resourcetype"] = 'Os gwelwch yn dda, nodwch pa fath o adnodd y dylai\'r swyddogaeth \'embed\' ymddangos ar ei gyfer.';
 $lang["video_resourcetype"] = 'Math Adnodd Fideo';
-$lang['systemconfig_switch_embedvideo'] = 'Mewnosod Fideo';
 
 $lang["propose_changes_configuration"]='Cynigia newidiadau - gosodiad plugin - caniatáu i ddefnyddwyr gynnig newidiadau metadata';
 $lang["propose_changes_notify_admin"]='Hysbysu gweinyddwyr adnoddau pan fydd newidiadau arfaethedig yn cael eu cyflwyno';
@@ -3606,23 +3595,18 @@ $lang["propose_changes_proposed_changes_accepted"]='Mae\'r newidiadau a gynhelir
 $lang["propose_changes_proposed_changes_rejected"]='Mae\'r newidiadau a gynhelir yn dilyn wedi\'u gwrthod.';
 $lang["propose_changes_proposed_changes_submitted"]='Mae newidiadau a gynhelir wedi\'u cyflwyno.';
 $lang["propose_changes_proposed_changes_submitted_text"]='mae wedi cynnig newidiadau i\'r adnodd id #';
-$lang["propose_changes_always_allow"]='Mae\'n caniatáu i ddefnyddwyr gynnig newidiadau i unrhyw adnodd. Os caiff ei osod i ffwrdd, rhaid rhannu casgliad gyda defnyddwyr a rhaid gwirio opsiwn ychwanegol.';
-$lang["propose_changes_allow_open"]='Bob amser caniatawch i ddefnyddwyr gyda mynediad agored i adnodd gynnig newidiadau';
 $lang["propose_changes_no_changes_to_review"]='<h1 style="text-align: center;">Nid oes newidiadau arfaethedig i\'w hadolygu.</h1>';
 $lang["actions_type_proposed_change"]='Gwelliant a gynhelir';
 $lang["actions_propose_changes"]='Dangoswch imi newidiadau a gynhelir gan ddefnyddiwr yn fy nghasgliad gweithredoedd';
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />Mae eich newidiadau a gynhelir wedi\'u hadolygu.<br/>[changesummary]<br/>Cliciwch isod i adolygu\'r newidiadau<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />Mae newidiadau a gynhelir wedi\'u cyflwyno.<br/>[changesummary]<br/>Cliciwch isod i adolygu\'r newidiadau<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'Cynigia Newidiadau';
-$lang['systemconfig_switch_propose_changes'] = 'Cynigion Newidiadau';
 
 $lang["search_notifications_watch_this_search"]='Gwylio\'r chwiliad hwn';
 $lang["search_notifications_watched_searches"]='Chwilio wedi\'u gwylio';
 $lang["search_notifications_no_watched_searches"]='Dim chwiliadau gwylio a ddarganfuwyd';
 $lang["search_notifications_show_for_all_users"]='Dangos chwiliadau a wylwyd ar gyfer pob defnyddiwr';
 $lang["search_notifications_config_heading"]='Gosodiad hysbysiadau chwilio';
-$lang["search_notifications_config_thumbnail_count"]='Nifer o ddelweddau miniog rhagolwg i ddangos yn y rhybudd';
-$lang["search_notifications_config_only_changes"]='Dangos dim ond adnoddau sydd wedi\'u hychwanegu neu\'u tynnu o chwiliadau';
 $lang["search_notifications_new match_found"]='cymorth newydd wedi\'i ddod o hyd';
 $lang["search_notifications_new matches_found"]='cymalau newydd wedi\'u darganfod';
 $lang["search_notifications_resource_no_longer_matches"]='nid yw\'r adnodd yn cyfateb mwy';
@@ -3652,7 +3636,6 @@ $lang["revert_log_note"]='dychwelyd';
 $lang["revertmetadatatodatetime"]='Adfer i gyflwr fel ar ddyddiad/amser (YYYY-MM-DD HH:MM)';
 $lang["logdownloadearlierversion"]='Lawrlwytho\'r fersiwn gynharach o\'r ffeil';
 $lang["rse_version_configuration"]='Ffurfodiad Fersiynau Adnoddau (rse_version)';
-$lang["rse_version_override_groups"]='Gall galwadau API gan y grwpiau defnyddwyr canlynol osgoi cadw\'r ffeil bresennol wrth ddisodli adnodd.';
 $lang["rse_version_log_not_found"]='Nid yw\'r cofrestr log i\'w chael';
 $lang["rse_version_revert_state"]='Adferwch gyflwr';
 $lang["rse_version_rstate_changes"]='Adferiad cyflwr ar gyfer casgliad #%COLLECTION trwy ail-gynnal digwyddiadau hyd at, ond heb gynnwys, y cofrestr ddewiswyd.';
@@ -3723,14 +3706,12 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'Golygu Gweithredoedd L
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'Golygu Gwladau Gweithflow';
 $lang["page-title_rse_workflow_edit_workflow"] = 'Ediw Llif Gwaith';
 $lang["rse_workflow_state_change_failed_permissions"] = 'Methu newid cyflwr archif i %%ARCHIVE%%. Diffyg mynediad i wagio meysydd gofynnol.';
-$lang['systemconfig_switch_rse_workflow'] = 'Llifo Gwaith Uwch';
 
 $lang["track_fields"]='Meysydd i olrhain';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - Hanes';
 $lang["track_field_history_change"]='Newid';
 $lang["track_field_history_error_no_records"]='Dim hanes golygu a ddarganfuwyd ar gyfer y maes hwn.';
 $lang["page-title_track_field_history_field_history_log"] = 'Hanes Maes';
-$lang['systemconfig_switch_track_field_history'] = 'Olrhain Hanes y Maes';
 
 $lang["transform"]='Trawsnewid';
 $lang["transformimage"]='Trawsnewid Delwedd';
@@ -3786,7 +3767,6 @@ $lang["transform_preview_gen_error"]='Gwall wrth gynhyrchu rhagolwg trawsnewid.'
 $lang["transform_configuration"]='Trawsnewid Cyfrifiaduron';
 $lang["cropper_debug"]='Cropper Debug';
 $lang["output_formats"]='Fformatau Allbwn';
-$lang["input_formats"]='Fformatau Mewnbwn';
 $lang["custom_filename"]='Enw Ffeil Custom';
 $lang["allow_rotation"]='Caniatáu Troi';
 $lang["allow_transform_original"]='Caniatáu Trawsnewid Gwreiddiol';
@@ -3816,7 +3796,6 @@ $lang["error-resolution-zero"] = 'Gwall: Mae lled / uchder y ddelwedd wreiddiol 
 $lang["error-preview-missing"] = 'Gwall: Methiant wrth ddod o hyd i ddelwedd rhagolwg';
 $lang['systemconfig_switch_transform'] = 'Offer Delweddau (trawsnewid)';
 
-$lang['systemconfig_switch_video_timestamp_links'] = 'Dolenni Amserlen Fideo';
 
 $lang['sheet_replace_action'] = 'Disodli ar [targets]';
 $lang['sheet_clear_action'] = 'Clirio ar [targets]';
@@ -3826,7 +3805,6 @@ $lang['sheet_grid_help'] = 'Defnyddiwch allweddi saeth i symud rhwng celloedd a 
 $lang['systemconfig_switch_use_system_default'] = 'Defnyddio diofyn y system';
 $lang['systemconfig_switch_use_parent_default'] = 'Defnyddio diofyn y grŵp rhiant';
 $lang['systemconfig_configure_feature'] = 'Ffurfweddu %feature';
-$lang['systemconfig_switch_lightbox_preview'] = 'Rhagolwg Lightbox';
 $lang['resource_embed_code'] = 'Cod mewnosod';
 $lang['embeddocument_embed_with_download'] = 'Cod mewnosod gyda lawrlwythiad PDF';
 $lang['systemconfig_switch_document_type'] = 'Math adnodd ar gyfer mewnosod delweddau a dogfennau';
@@ -3937,3 +3915,33 @@ $lang['maintenance_cli_only'] = 'Mae\'r gweithred cynnal a chadw hon ar gael o\'
 
 $lang['tile_style'] = 'Arddull teils';
 $lang['restricted_document_page_previews'] = 'Caniatáu i ddefnyddwyr gyda mynediad cyfyngedig i ragweld pob tudalen ddogfen (ac eithrio rhannu allanol)';
+
+$lang['nowriteaccesstohomeanim'] = ' nid yw\'n ysgrifenedig. Gwiriwch ganiatâd y ffolder.';
+$lang['systemconfig_downloads'] = 'Lawrlwytho';
+$lang['actions-enable'] = 'Galluogi swyddogaeth gweithredoedd';
+$lang['error_upload_duplicate_hidden'] = 'Uwchlwythiad ffeil ddyblyg. Mae ffeil gyfatebol eisoes yn bodoli.';
+$lang['systemconfig_switch_group_override'] = 'Wedi\'i alluogi ar gyfer un neu fwy o grwpiau defnyddwyr. Mae\'r gosodiadau hyn yn gymwys i\'r grwpiau hynny hyd yn oed pan fo\'r diofyn system i ffwrdd.';
+$lang['group_config_inherit_overrides'] = 'Mae\'r grŵp hwn yn etifeddu ei ffurfweddiad oddi wrth ei rieni. Gallwch orfodi gosodiadau unigol isod.';
+$lang['systemconfig_switch_cookies_notification'] = 'Dangos hysbysiad cwcis';
+$lang['systemconfig_switch_embeddocument'] = 'Caniatáu mewnosod delweddau a dogfennau';
+$lang['systemconfig_switch_embedslideshow'] = 'Caniatáu mewnosod sleidiau casgliadau';
+$lang['systemconfig_switch_embedvideo'] = 'Caniatáu mewnosod sain a fideo';
+$lang['systemconfig_switch_propose_changes'] = 'Caniatáu i ddefnyddwyr awgrymu newidiadau metaddata';
+$lang['systemconfig_switch_rse_workflow'] = 'Llifo gwaith';
+$lang['systemconfig_switch_track_field_history'] = 'Dangos hanes maes metaddata i weinyddwyr';
+$lang['systemconfig_switch_video_timestamp_links'] = 'Trosi stampiau amser fideo yn ddolenni';
+$lang['conditional_terms_description'] = 'Dangos y telerau lawrlwytho safonol pan fydd y maes a ddewiswyd yn cyfateb i\'r gwerth rydych yn ei nodi. Er enghraifft, dewiswch “Trwydded” a nodwch “Defnydd golygyddol yn unig”. Rhaid i\'r llythrennedd fod yn union.';
+$lang['conditional_terms_field'] = 'Maes i\'w wirio';
+$lang['conditional_terms_value'] = 'Gwerth i\'w gyfateb';
+$lang['cookies_notification_allow_using_site_on_no_feedback_label'] = 'Caniatáu i ddefnyddwyr barhau heb ymateb i\'r hysbysiad cwcis';
+$lang['propose_changes_always_allow'] = 'Caniatáu i ddefnyddwyr awgrymu newidiadau i unrhyw adnodd y gallant ei weld';
+$lang['propose_changes_always_allow_help'] = 'Os na chaiff ei ddewis, gall defnyddwyr awgrymu newidiadau mewn casgliadau a rennir gyda nhw lle mae awgrymiadau wedi\'u galluogi. Mae\'r opsiwn nesaf hefyd yn caniatáu awgrymiadau ar adnoddau gyda mynediad agored.';
+$lang['propose_changes_allow_open'] = 'Caniatáu i ddefnyddwyr awgrymu newidiadau i adnoddau gyda mynediad agored';
+$lang['search_notifications_config_thumbnail_count'] = 'Nifer y delweddau bach mewn hysbysiadau chwilio';
+$lang['search_notifications_config_only_changes'] = 'Dangos dim ond adnoddau a ychwanegwyd neu a ddilewyd mewn hysbysiadau chwilio';
+$lang['rse_version_override_groups'] = 'Caniatáu i\'r grwpiau hyn anwybyddu rheolaeth fersiwn wrth ddisodli ffeiliau trwy\'r API';
+$lang['systemconfig_add_format'] = 'Fformat newydd';
+$lang['input_formats'] = 'Galluogi offer delwedd ar gyfer fformatau';
+$lang['systemconfig_remove_format_confirm'] = 'Ydych chi\'n siŵr eich bod am dynnu %format o\'r rhestr hon?';
+$lang['slideshow_enable_image_tools'] = 'I ychwanegu neu ddisodli delweddau sleidiau, dewiswch Alluogi disodli\'r sleidiau yn y Gosodiad System o dan Offer delwedd.';
+$lang['featured-hierarchy-empty'] = 'Nid oes casgliadau ar gael yn y hierarchaeth hon. Dengys Casgliadau Nodwedd Deallus yn ar wahân.';

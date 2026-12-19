@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='[高度] Active Directoryを対象とした、O
 $lang["page-title_simpleldap_ajax_test_auth"] = 'LDAP認証のテスト';
 $lang["page-title_simpleldap_setup"] = 'シンプルLDAPプラグインの設定';
 $lang["simpleldap_userlimit_error"] = 'ユーザー制限に達したため、ユーザーを作成できませんでした。管理者に連絡してください。';
+
+$lang['simpleldap_tls_required'] = 'LDAPS（ポート636）またはStartTLS付きLDAPを使用してください。サーバー証明書は信頼されており、サーバー名と一致している必要があります。';

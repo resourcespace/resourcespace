@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='Prostsza implementacja uwierzytelniania ldap, s
 $lang["page-title_simpleldap_ajax_test_auth"] = 'Testowanie uwierzytelniania LDAP';
 $lang["page-title_simpleldap_setup"] = 'Konfiguracja prostego wtyczki LDAP';
 $lang["simpleldap_userlimit_error"] = 'Nie można utworzyć użytkownika, ponieważ osiągnięto limit użytkowników. Skontaktuj się z administratorem.';
+
+$lang['simpleldap_tls_required'] = 'Użyj LDAPS (port 636) lub LDAP z StartTLS. Certyfikat serwera musi być zaufany i odpowiadać nazwie serwera.';

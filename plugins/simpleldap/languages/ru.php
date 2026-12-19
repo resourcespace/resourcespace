@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='[Расширенный] Упрощенная �
 $lang["page-title_simpleldap_ajax_test_auth"] = 'Проверить аутентификацию LDAP';
 $lang["page-title_simpleldap_setup"] = 'Настройка простого плагина LDAP';
 $lang["simpleldap_userlimit_error"] = 'Пользователь не может быть создан, так как достигнут лимит пользователей. Пожалуйста, обратитесь к вашему администратору.';
+
+$lang['simpleldap_tls_required'] = 'Используйте LDAPS (порт 636) или LDAP с StartTLS. Сертификат сервера должен быть доверенным и соответствовать имени сервера.';

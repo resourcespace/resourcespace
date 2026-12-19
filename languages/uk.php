@@ -2278,7 +2278,6 @@ $lang['maximise'] = 'Максимізувати';
 $lang['actions-select'] = 'Дії...';
 $lang['actions'] = 'Дії';
 $lang['actions-total'] = 'Загальна кількість дій';
-$lang['actions-enable'] = 'Увімкнути функціональність дій для всіх користувачів? Якщо це вимкнено, це все одно можна увімкнути на основі дозволів групи';
 $lang['submit_review_prompt'] = 'Надіслати на перевірку';
 $lang['submit_dialog_text'] = 'Завантажені ресурси зараз знаходяться в стані очікування подання. Подати ресурси на перевірку чи продовжити редагування?';
 $lang['action_submit_review'] = 'Надіслати на перевірку';
@@ -3248,7 +3247,6 @@ $lang["showwelcometext"] = 'Показати вітальну інформаці
 $lang["collection_category_blocked"] = 'Не можна додати ресурси до категорії рекомендованої колекції, заблоковано наступними колекціями: ';
 $lang["user_api_session_invalid_request"] = 'Недійсний запит доступу або доступ до API недоступний. Будь ласка, повторно підключіться з віддаленої системи.';
 $lang["create_new_collection"] = 'Створити нову';
-$lang["systemconfig_downloads"] = 'Завантаження';
 $lang["systemconfig_resource_share_expire_days"] = 'Максимальний термін дії зовнішніх посилань (дні)';
 $lang["systemconfig_user_account_auto_creation_usergroup"] = 'Група користувачів за замовчуванням для нових запитів на обліковий запис';
 $lang["systemconfig_portrait_landscape_field"] = 'Метадані для орієнтації зображення';
@@ -3439,9 +3437,6 @@ $lang['mcp_redirect_host'] = 'Повернутися до:';
 $lang['mcp_consent_text'] = 'Дозволити %client шукати, переглядати метадані та завантажувати оригінали й альтернативи, використовуючи ваші дозволи ResourceSpace?';
 
 $lang["conditional_terms_title"] = 'Умовні умови - конфігурація';
-$lang["conditional_terms_description"] = 'Цей плагін дозволяє встановити умову для відображення умов завантаження. Якщо ресурс має вказане значення для поля, то сторінка з умовами буде відображена перед завантаженням';
-$lang["conditional_terms_field"] = 'Поле метаданих';
-$lang["conditional_terms_value"] = 'Значення';
 $lang["conditional_terms_plugin_misconfigured"] = 'Плагін умовних термінів неправильно налаштований';
 $lang['systemconfig_switch_conditional_terms'] = 'Умовні умови';
 
@@ -3449,12 +3444,10 @@ $lang["cookies_notification_configuration"] = 'Конфігурація спов
 $lang["cookies_notification_use_cookies_message"] = 'Цей веб-застосунок використовує файли cookie та інші технології відстеження, щоб забезпечити вам найкращий досвід.';
 $lang["cookies_notification_accept"] = 'Прийняти';
 $lang["cookies_notification_do_not_accept"] = 'Не приймати';
-$lang["cookies_notification_allow_using_site_on_no_feedback_label"] = 'Дозволити користувачам продовжувати використовувати ResourceSpace, навіть якщо вони не вибрали жоден з варіантів?';
 $lang["cookies_notification_cookies_use_title"] = 'Використання файлів cookie';
 $lang["cookies_notification_cookies_use_error_msg"] = 'Ви вирішили не дозволяти використання файлів cookie в ResourceSpace. Ми змушені були вас вийти з системи, оскільки ResourceSpace потребує файлів cookie для належної роботи.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'Ви повинні прийняти використання файлів cookie перед доступом до системи.';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'Вибір файлів cookie';
-$lang['systemconfig_switch_cookies_notification'] = 'Повідомлення про файли cookie';
 
 $lang["csv_upload_nav_link"] = 'Завантаження CSV';
 $lang["csv_upload_intro"] = 'Цей плагін дозволяє створювати або оновлювати ресурси шляхом завантаження файлу CSV. Формат CSV є важливим';
@@ -3542,7 +3535,6 @@ $lang["csv_upload_location"] = 'Виберіть стовпець, що міст
 $lang["csv_upload_longitude"] = 'Виберіть стовпець для Довготи, якщо він окремий від вищезазначеного стовпця';
 $lang["latitude"] = 'широта';
 $lang["longitude"] = 'довгота';
-$lang['systemconfig_switch_csv_upload'] = 'Завантаження CSV';
 
 $lang["embeddocument_embed"] = 'Вбудувати';
 $lang["embeddocument_embed_share"] = 'Вбудувати документ';
@@ -3556,7 +3548,6 @@ $lang["embeddocument_heading"] = 'Конфігурація віддаленог�
 $lang["embeddocument_specify_resourcetype"] = 'Будь ласка, вкажіть, для якого типу ресурсу має з\'являтися функціональність \'вбудувати\'.';
 $lang["embeddocument_document_resourcetype"] = 'Тип ресурсу для віддаленого перегляду документів:';
 $lang["page-title_embeddocument_viewer"] = 'Вставити переглядач документів';
-$lang['systemconfig_switch_embeddocument'] = 'Вбудувати документ';
 
 $lang["embed"] = 'Вбудувати';
 $lang["embedslideshow_minimise"] = '&minus; згорнути слайдшоу';
@@ -3582,14 +3573,12 @@ $lang["embedslideshow_directlink"] = 'Не вбудоване пряме пос�
 $lang["embedslideshow_directlinkopen"] = 'Відкрити пряме посилання (нова сторінка)';
 $lang["embedslideshow_dynamic_size"] = 'Динамічне змінення розміру попереднього перегляду залежно від розміру плеєра?';
 $lang["page-title_embedslideshow_viewer"] = 'Вставити слайд-шоу';
-$lang['systemconfig_switch_embedslideshow'] = 'Вбудована слайдшоу';
 
 $lang["embedvideo_share"] = 'Вбудувати відео';
 $lang["embed_help"] = 'Скопіюйте та вставте HTML-код нижче, щоб вставити це відео на ваш сайт:';
 $lang["embed_video_configuration"] = 'Конфігурація вбудованого відео';
 $lang["specify_resourcetype"] = 'Будь ласка, вкажіть, для якого типу ресурсу має з\'являтися функціональність \'вбудувати\'.';
 $lang["video_resourcetype"] = 'Тип ресурсу Відео';
-$lang['systemconfig_switch_embedvideo'] = 'Вбудувати відео';
 
 $lang["propose_changes_configuration"]='Пропонувати зміни - конфігурація плагіна - дозволити користувачам пропонувати зміни метаданих';
 $lang["propose_changes_notify_admin"]='Повідомляти адміністраторів ресурсів, коли пропоновані зміни подані';
@@ -3614,23 +3603,18 @@ $lang["propose_changes_proposed_changes_accepted"]='Наступні запро�
 $lang["propose_changes_proposed_changes_rejected"]='Наступні запропоновані зміни були відхилені.';
 $lang["propose_changes_proposed_changes_submitted"]='Запропоновані зміни були подані.';
 $lang["propose_changes_proposed_changes_submitted_text"]='запропонував зміни до ресурсу з ідентифікатором #';
-$lang["propose_changes_always_allow"]='Дозволяє користувачам пропонувати зміни до будь-якого ресурсу. Якщо встановлено значення false, колекцію потрібно поділитися з користувачами та вибрати додаткову опцію';
-$lang["propose_changes_allow_open"]='Завжди дозволяти користувачам з відкритим доступом до ресурсу пропонувати зміни';
 $lang["propose_changes_no_changes_to_review"]='<h1 style="text-align: center;">Немає запропонованих змін для перегляду.</h1>';
 $lang["actions_type_proposed_change"]='Запропоноване редагування';
 $lang["actions_propose_changes"]='Показати мені запропоновані користувачем зміни в моєму списку дій';
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />Ваші запропоновані зміни були переглянуті.<br/>[changesummary]<br/>Натисніть нижче, щоб переглянути зміни<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />Запропоновані зміни були подані.<br/>[changesummary]<br/>Натисніть нижче, щоб переглянути зміни<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'Запропонувати зміни';
-$lang['systemconfig_switch_propose_changes'] = 'Запропонувати зміни';
 
 $lang["search_notifications_watch_this_search"]='Переглянути цей пошук';
 $lang["search_notifications_watched_searches"]='Переглянуті пошуки';
 $lang["search_notifications_no_watched_searches"]='Не знайдено відстежуваних пошуків';
 $lang["search_notifications_show_for_all_users"]='Показати переглянуті пошукові запити для всіх користувачів';
 $lang["search_notifications_config_heading"]='Налаштування сповіщень про пошук';
-$lang["search_notifications_config_thumbnail_count"]='Кількість мініатюр попереднього перегляду для відображення в сповіщенні';
-$lang["search_notifications_config_only_changes"]='Показувати лише ресурси, які були додані або видалені з пошуків';
 $lang["search_notifications_new match_found"]='знайдено нову відповідність';
 $lang["search_notifications_new matches_found"]='знайдено нові збіги';
 $lang["search_notifications_resource_no_longer_matches"]='ресурс більше не відповідає';
@@ -3660,7 +3644,6 @@ $lang["revert_log_note"]='(відновити)';
 $lang["revertmetadatatodatetime"]='Повернути до стану на дату/час (YYYY-MM-DD HH:MM)';
 $lang["logdownloadearlierversion"]='Завантажити цю попередню версію файлу';
 $lang["rse_version_configuration"]='Конфігурація версій ресурсів (rse_version)';
-$lang["rse_version_override_groups"]='Виклики API від наступних груп користувачів можуть обійти збереження існуючого файлу при заміні ресурсу';
 $lang["rse_version_log_not_found"]='Запис журналу не знайдено';
 $lang["rse_version_revert_state"]='Повернути стан';
 $lang["rse_version_rstate_changes"]='Повернення стану для колекції #%COLLECTION шляхом відтворення подій до, але не включаючи вибраний запис.';
@@ -3731,14 +3714,12 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'Редагувати �
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'Редагувати стани робочого процесу';
 $lang["page-title_rse_workflow_edit_workflow"] = 'Редагувати робочий процес';
 $lang["rse_workflow_state_change_failed_permissions"] = 'Неможливо змінити стан архіву на %%ARCHIVE%%. Відсутній доступ для очищення обов’язкових полів.';
-$lang['systemconfig_switch_rse_workflow'] = 'Розширений робочий процес';
 
 $lang["track_fields"]='Поля для відстеження';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - Історія';
 $lang["track_field_history_change"]='Змінити';
 $lang["track_field_history_error_no_records"]='Історія редагувань для цього поля не знайдена.';
 $lang["page-title_track_field_history_field_history_log"] = 'Історія поля';
-$lang['systemconfig_switch_track_field_history'] = 'Відстеження історії полів';
 
 $lang["transform"]='Перетворити';
 $lang["transformimage"]='Перетворити зображення';
@@ -3795,7 +3776,6 @@ $lang["transform_preview_gen_error"]='Помилка при створенні �
 $lang["transform_configuration"]='Конфігурація перетворення';
 $lang["cropper_debug"]='Налагодження Cropper';
 $lang["output_formats"]='Формати виводу';
-$lang["input_formats"]='Формати введення';
 $lang["custom_filename"]='Користувацьке ім\'я файлу';
 $lang["allow_rotation"]='Дозволити обертання';
 $lang["allow_transform_original"]='Дозволити Трансформацію Оригіналу';
@@ -3824,12 +3804,10 @@ $lang["error-resolution-zero"] = 'Помилка: Оригінальне зоб�
 $lang["error-preview-missing"] = 'Помилка: Не вдалося знайти зображення попереднього перегляду';
 $lang['systemconfig_switch_transform'] = 'Інструменти зображень (трансформація)';
 
-$lang['systemconfig_switch_video_timestamp_links'] = 'Посилання на часові позначки відео';
 
 $lang['systemconfig_switch_use_system_default'] = 'Використовувати системні налаштування за замовчуванням';
 $lang['systemconfig_switch_use_parent_default'] = 'Використовувати налаштування батьківської групи за замовчуванням';
 $lang['systemconfig_configure_feature'] = 'Налаштувати %feature';
-$lang['systemconfig_switch_lightbox_preview'] = 'Попередній перегляд у лайтбоксі';
 $lang['resource_embed_code'] = 'Код для вставки';
 $lang['embeddocument_embed_with_download'] = 'Код для вставки з можливістю завантаження PDF';
 $lang['systemconfig_switch_document_type'] = 'Тип ресурсу для вставки зображень і документів';
@@ -3945,3 +3923,33 @@ $lang['maintenance_cli_only'] = 'Цю операцію обслуговуван�
 
 $lang['tile_style'] = 'Стиль плитки';
 $lang['restricted_document_page_previews'] = 'Дозволити користувачам з обмеженим доступом переглядати всі сторінки документа (крім зовнішніх спільних доступів)';
+
+$lang['nowriteaccesstohomeanim'] = ' не доступний для запису. Перевірте дозволи папки.';
+$lang['systemconfig_downloads'] = 'Завантаження';
+$lang['actions-enable'] = 'Увімкнути функціонал дій';
+$lang['error_upload_duplicate_hidden'] = 'Дублювання файлу при завантаженні. Файл з таким самим вмістом вже існує.';
+$lang['systemconfig_switch_group_override'] = 'Увімкнено для однієї або кількох груп користувачів. Ці налаштування застосовуються до цих груп навіть коли системний за замовчуванням вимкнений.';
+$lang['group_config_inherit_overrides'] = 'Ця група успадковує конфігурацію від батьківської. Ви можете змінити окремі налаштування нижче.';
+$lang['systemconfig_switch_cookies_notification'] = 'Показувати повідомлення про файли cookie';
+$lang['systemconfig_switch_embeddocument'] = 'Дозволити вбудовування зображень і документів';
+$lang['systemconfig_switch_embedslideshow'] = 'Дозволити вбудовування слайдшоу колекцій';
+$lang['systemconfig_switch_embedvideo'] = 'Дозволити вбудовування аудіо та відео';
+$lang['systemconfig_switch_propose_changes'] = 'Дозволити користувачам пропонувати зміни метаданих';
+$lang['systemconfig_switch_rse_workflow'] = 'Робочий процес';
+$lang['systemconfig_switch_track_field_history'] = 'Показувати адміністраторам історію полів метаданих';
+$lang['systemconfig_switch_video_timestamp_links'] = 'Перетворювати часові позначки відео на посилання';
+$lang['conditional_terms_description'] = 'Показувати стандартні умови завантаження, коли вибране поле відповідає введеному значенню. Наприклад, виберіть “Ліцензія” і введіть “Тільки редакційне використання”. Враховуйте регістр.';
+$lang['conditional_terms_field'] = 'Поле для перевірки';
+$lang['conditional_terms_value'] = 'Значення для відповідності';
+$lang['cookies_notification_allow_using_site_on_no_feedback_label'] = 'Дозволити користувачам продовжувати без відповіді на повідомлення про файли cookie';
+$lang['propose_changes_always_allow'] = 'Дозволити користувачам пропонувати зміни до будь-якого ресурсу, який вони можуть переглядати';
+$lang['propose_changes_always_allow_help'] = 'Якщо не позначено, користувачі можуть пропонувати зміни в колекціях, якими з ними поділилися і де дозволені пропозиції. Наступна опція також дозволяє пропозиції для ресурсів з відкритим доступом.';
+$lang['propose_changes_allow_open'] = 'Дозволити користувачам пропонувати зміни для ресурсів з відкритим доступом';
+$lang['search_notifications_config_thumbnail_count'] = 'Кількість мініатюр у сповіщеннях пошуку';
+$lang['search_notifications_config_only_changes'] = 'Показувати лише додані або видалені ресурси у сповіщеннях пошуку';
+$lang['rse_version_override_groups'] = 'Дозволити цим групам обходити контроль версій при заміні файлів через API';
+$lang['systemconfig_add_format'] = 'Новий формат';
+$lang['input_formats'] = 'Увімкнути інструменти зображень для форматів';
+$lang['systemconfig_remove_format_confirm'] = 'Ви впевнені, що хочете видалити %format зі списку?';
+$lang['slideshow_enable_image_tools'] = 'Щоб додати або замінити зображення слайдшоу, виберіть Увімкнути заміну слайдшоу в Системній конфігурації в розділі Інструменти зображень.';
+$lang['featured-hierarchy-empty'] = 'У цій ієрархії немає колекцій. Розумні виділені колекції показуються окремо.';

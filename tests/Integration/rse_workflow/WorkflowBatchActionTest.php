@@ -8,7 +8,6 @@ use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 it('offers a configured workflow action and moves only eligible search or collection results', function (string $scope): void {
     $fixtures = new IntegrationFixtures(['lang']);
     try {
-        $fixtures->systemSwitch('rse_workflow');
         $id = generateRandomTestID(10);
         $admin = $fixtures->user('workflow_batch_' . $id, 3);
         $session = generateSecureKey(32);
@@ -190,7 +189,6 @@ it('creates a workflow state and applies its edited icon to contributions and se
     ]);
     try {
         $GLOBALS['use_error_exception'] = true;
-        $fixtures->systemSwitch('rse_workflow');
         $id = generateRandomTestID(12);
         $user = $fixtures->user('stateadmin' . $id, 3);
         $group = $fixtures->group('Workflow reviewers ' . $id, 's,g,f*');

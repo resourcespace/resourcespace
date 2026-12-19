@@ -55,3 +55,5 @@ $lang["simpleldap_userlimit_error"] = 'Mtumiaji hawezi kuundwa kwa sababu kikomo
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'Uthibitishaji wa mtumiaji kupitia LDAP.';
+
+$lang['simpleldap_tls_required'] = 'Tumia LDAPS (bandari 636) au LDAP na StartTLS. Cheti cha seva kinapaswa kuaminika na kiendane na jina la seva.';

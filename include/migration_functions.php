@@ -475,9 +475,7 @@ function get_export_tables($exportcollection = 0)
     $exporttables["preview_size"] = array();
     $exporttables["workflow_actions"] = array();
 
-    if ($GLOBALS['rse_workflow']) {
-        $exporttables["archive_states"] = array();
-    }
+    $exporttables["archive_states"] = array();
 
     $exporttables["user"] = array();
     $exporttables["user"]["scramble"] = array("username" => "mix_text","email" => "mix_email","fullname" => "mix_text","comments" => "mix_text","created" => "mix_date");
@@ -636,10 +634,14 @@ function migrate_plugin_settings(string $name, bool $configured): void
         ['s', $name]
     )[0] ?? [];
     $active = $configured || (isset($record['inst_version']) && $record['inst_version'] >= 0);
-    $groups = !in_array($name, GROUP_CONFIG_SWITCHES, true) ? '' : (string) ($record['enabled_groups'] ?? '');
-    $settings = [$name => $active && $groups === '' ? '1' : '0'];
-    if ($active && $groups !== '' && !get_config_option([], $name, $existing)) {
-        migrate_plugin_group_access($name, $groups);
+    $settings = [];
+    if (in_array($name, GROUP_CONFIG_SWITCHES, true)) {
+        // Cookie notification disabled group selection in 11.0, regardless of any stored group list.
+        $groups = $name === 'cookies_notification' ? '' : (string) ($record['enabled_groups'] ?? '');
+        $settings[$name] = $active && $groups === '' ? '1' : '0';
+        if ($active && $groups !== '' && !get_config_option([], $name, $existing)) {
+            migrate_plugin_group_access($name, $groups);
+        }
     }
     if (!empty($record['config_json']) || !empty($record['config'])) {
         if (!empty($record['config_json'])) {

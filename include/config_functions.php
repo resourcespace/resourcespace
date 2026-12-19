@@ -247,7 +247,7 @@ function set_usergroup_config_option(int $usergroup_id, string $param_name, ?str
         return false;
     }
 
-    if (isset(SYSTEM_CONFIG_SHORTCUTS[$param_name])) {
+    if (in_array($param_name, RETIRED_PLUGINS, true)) {
         if (!in_array($param_name, GROUP_CONFIG_SWITCHES, true)) {
             return false;
         }
@@ -592,7 +592,7 @@ function process_config_options(array $config_type): void
 
     if (get_config_options($config_type, $config_options)) {
         foreach ($config_options as $config_option) {
-            if ($config_type !== [] && isset(SYSTEM_CONFIG_SHORTCUTS[$config_option['parameter']])) {
+            if ($config_type !== [] && isset(SYSTEM_CONFIG_OPTION_SECTIONS[$config_option['parameter']])) {
                 // Resolve inherited switches below. Personal preferences cannot override them.
                 continue;
             }
@@ -1528,6 +1528,86 @@ function config_generate_AutoSaveConfigOption_function($post_url, array $option_
             return true;
         }
 
+        document.querySelectorAll('[data-format-list]:not([data-initialised])').forEach(editor => {
+            editor.dataset.initialised = 'true';
+            const field = editor.querySelector('input[type=hidden]');
+            const input = editor.querySelector('input[type=text]');
+            const pills = editor.querySelector('[data-formats]');
+            const remove = <?php echo encode_js_value($lang['systemconfig_remove_option']); ?>;
+            const confirmation = <?php echo encode_js_value($lang['systemconfig_remove_format_confirm']); ?>;
+            let saved = field.value;
+            let saving = false;
+            const values = () => field.value.split(',').filter(Boolean);
+
+            function render() {
+                pills.replaceChildren();
+                for (const format of values()) {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = format;
+                    button.setAttribute('aria-label', remove + ' ' + format);
+                    const icon = document.createElement('i');
+                    icon.className = 'icon-x';
+                    icon.setAttribute('aria-hidden', 'true');
+                    button.append(icon);
+                    button.addEventListener('click', () => {
+                        if (window.confirm(confirmation.replace('%format', format))) {
+                            update(values().filter(value => value !== format));
+                            input.focus();
+                        }
+                    });
+                    pills.append(button);
+                }
+            }
+
+            function update(formats) {
+                field.value = formats.join(',');
+                render();
+                // Keep rapid edits in order even when an earlier request is still in flight.
+                if (saving || saved === field.value) {
+                    return;
+                }
+                saving = true;
+                const submitted = field.value;
+                jQuery(field).one('ConfigAutosaveComplete', (event, response) => {
+                    saving = false;
+                    if (!response.success) {
+                        field.value = saved;
+                        render();
+                        return;
+                    }
+                    saved = submitted;
+                    if (field.value !== saved) {
+                        update(values());
+                    }
+                });
+                AutoSaveConfigOption(field.id, false, field);
+            }
+
+            function add() {
+                const additions = input.value.toUpperCase().split(/[,\s]+/).filter(Boolean)
+                    .map(value => value.replace(/^\./, ''));
+                if (additions.some(value => !/^[A-Z0-9_-]{1,10}$/.test(value))) {
+                    input.setCustomValidity(<?php echo encode_js_value($lang['information-regexp_fail']); ?>);
+                    input.reportValidity();
+                    return;
+                }
+                update([...new Set([...values(), ...additions])]);
+                input.value = '';
+                input.focus();
+            }
+
+            editor.querySelector('[data-add-format]').addEventListener('click', add);
+            input.addEventListener('input', () => input.setCustomValidity(''));
+            input.addEventListener('keydown', event => {
+                if (!event.isComposing && ['Enter', ','].includes(event.key)) {
+                    event.preventDefault();
+                    add();
+                }
+            });
+            render();
+        });
+
         document.querySelectorAll('[data-config-option-list]').forEach(editor => {
             const input = editor.querySelector('[data-option-version]');
             const rows = editor.querySelector('[data-option-rows]');
@@ -1895,6 +1975,9 @@ function config_render_field(array $def): void
             break;
         case 'text_input':
             config_text_input($def[1], $def[2], $def['current'] ?? $GLOBALS[$def[1]], $def[3], $def[4], $def[5], $def[6], $def[7], $def[8], $def[9]);
+            break;
+        case 'format_list':
+            config_format_list($def[1], $def[2], $def['current']);
             break;
         case 'option_list':
             config_option_list($def[1], $def[2], $def[3], $def[4]);
@@ -2830,7 +2913,11 @@ function config_filter_by_search(array $page_def, array $config_type, string $fi
             foreach ($page_def as $config_to_check) {
                 $label = $config_to_check[0] === 'html' ? '' : ($config_to_check[2] ?? '');
                 $name = $config_to_check[0] === 'html' ? '' : ($config_to_check[1] ?? '');
-                if (mb_stripos(strip_tags($label), $find) !== false || mb_stripos($name, $find) !== false) {
+                if (
+                    mb_stripos(strip_tags($label), $find) !== false
+                    || mb_stripos($name, $find) !== false
+                    || mb_stripos($config_to_check['search_terms'] ?? '', $find) !== false
+                ) {
                     $search_matches[] = $config_to_check;
                 }
             }
@@ -3031,6 +3118,14 @@ function config_check_valid_option(array $def, mixed $value): bool
             $result = is_string($value)
                 && ($value === '' || array_diff(explode(',', $value), array_map('strval', $choices)) === []);
             break;
+        case 'format_list':
+            if (!is_string($value)) {
+                return false;
+            }
+            $formats = $value === '' ? [] : explode(',', $value);
+            return count($formats) === count(array_unique($formats))
+                && strtoupper($value) === $value
+                && !array_filter($formats, 'is_banned_extension');
         case 'option_list':
             $result = is_string($value) && config_decode_option_list($value) !== null;
             break;
@@ -3042,6 +3137,43 @@ function config_check_valid_option(array $def, mixed $value): bool
             break;
     }
     return $result;
+}
+
+/**
+ * Render removable image formats using the standard configuration autosave status.
+ *
+ * @param string $name Configuration name.
+ * @param string $label Localised field label.
+ * @param string $value Comma-separated file extensions.
+ * @return void
+ */
+function config_format_list(string $name, string $label, string $value): void
+{
+    global $lang;
+
+    $formats = array_unique(array_map('trim', explode(',', strtoupper($value))));
+    ?>
+    <div class="Question config-option-question" id="question_<?php echo escape($name); ?>">
+        <label for="<?php echo escape($name); ?>-add"><?php echo escape($label); ?></label>
+        <div class="config-option-list" data-format-list>
+            <input type="hidden" id="<?php echo escape($name); ?>" value="<?php echo escape(implode(',', $formats)); ?>">
+            <div class="config-option-row config-formats" data-formats></div>
+            <div class="config-option-row">
+                <input
+                    type="text"
+                    id="<?php echo escape($name); ?>-add"
+                    placeholder="<?php echo escape($lang['systemconfig_add_format']); ?>"
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+                <button type="button" data-add-format><?php echo escape($lang['add']); ?></button>
+            </div>
+            <div class="AutoSaveStatus" role="status">
+                <span id="AutoSaveStatus-<?php echo escape($name); ?>"></span>
+            </div>
+        </div>
+    </div>
+    <?php
 }
 
 /**
@@ -3538,9 +3670,9 @@ function config_switch_definitions(array $switches, array $enable_disable_option
             continue;
         }
         $label = $lang['systemconfig_switch_' . $switch];
+        $optional = in_array($switch, GROUP_CONFIG_SWITCHES, true);
         if ($group !== null) {
-            if (!in_array($switch, GROUP_CONFIG_SWITCHES, true)) {
-                $page_def[] = config_add_fixed_input($label, $lang['systemconfig_switch_system_only']);
+            if (!$optional) {
                 continue;
             }
             $control = config_add_single_select(
@@ -3550,19 +3682,28 @@ function config_switch_definitions(array $switches, array $enable_disable_option
                 autosave: true
             );
             $control['selected'] = $direct[$switch] ?? 'inherit';
-            $page_def[] = $control;
+            $page_def[$switch] = $control;
             continue;
         }
-        $overrides = get_group_config_switches()[$switch] ?? [];
-        $group_enabled = in_array(true, $overrides, true);
-        $page_def[] = config_add_boolean_select(
-            $switch,
-            $label,
-            autosave: true,
-            help: $group_enabled ? $lang['systemconfig_switch_group_override'] : '',
-            checkbox: true
-        );
+        $group_enabled = $optional && in_array(true, get_group_config_switches()[$switch] ?? [], true);
+        if ($optional) {
+            $help = $switch === 'conditional_terms' ? $lang['conditional_terms_description'] : '';
+            if ($group_enabled) {
+                $help = trim($help . ' ' . $lang['systemconfig_switch_group_override']);
+            }
+            $page_def[] = config_add_boolean_select(
+                $switch,
+                $label,
+                autosave: true,
+                help: $help,
+                checkbox: true
+            );
+        }
         foreach (config_switch_options($switch) as $definition) {
+            if (!$optional) {
+                // Keep the settings searchable by tool name without an activation checkbox.
+                $definition['search_terms'] = $switch . ' ' . $label;
+            }
             $parent = match ($definition[1]) {
                 'embedslideshow_resourcedatatextfield' => 'embedslideshow_textfield',
                 'cropper_enable_batch' => 'cropper_transform_original',
@@ -3570,7 +3711,7 @@ function config_switch_definitions(array $switches, array $enable_disable_option
                 default => $switch,
             };
             // Group overrides use the shared settings even with the system default switched off.
-            $page_def[] = $group_enabled && $parent === $switch
+            $page_def[] = (!$optional || $group_enabled) && $parent === $switch
                 ? $definition
                 : config_with_parent($definition, $parent, $definition[1] !== 'cropper_srgb_option');
         }
@@ -3581,10 +3722,9 @@ function config_switch_definitions(array $switches, array $enable_disable_option
 /**
  * Return the system configuration section IDs with their language keys and navigation icons.
  *
- * @param bool $include_shortcuts Include shortcuts to settings already available within categories.
  * @return array<string, array{string, string}>
  */
-function system_config_sections(bool $include_shortcuts = true): array
+function system_config_sections(): array
 {
     global $system_config_hide;
 
@@ -3601,18 +3741,15 @@ function system_config_sections(bool $include_shortcuts = true): array
         'SystemConfigSharingSection' => ['systemconfig_sharing', 'icon-share-2'],
         'SystemConfigMetadataSection' => ['metadata', 'icon-form'],
         'SystemConfigResourceViewSection' => ['systemconfig_resource_view', 'icon-wallpaper'],
+        'SystemConfigImageToolsSection' => ['systemconfig_switch_transform', 'icon-crop'],
         'SystemConfigUploadingSection' => ['systemconfig_uploading', 'icon-upload'],
         'SystemConfigDownloadsSection' => ['systemconfig_downloads', 'icon-download'],
         'SystemConfigUserAccountsSection' => ['systemconfig_user_accounts', 'icon-user-round'],
         'SystemConfigSecuritySection' => ['systemconfig_security', 'icon-key-round'],
         'SystemConfigDebugSection' => ['systemconfig_debug', 'icon-bug-off'],
     ];
-    if ($include_shortcuts) {
-        foreach (SYSTEM_CONFIG_SHORTCUTS as $switch => $category) {
-            if (!in_array($switch, $system_config_hide, true)) {
-                $sections['Setting_' . $switch] = ['systemconfig_switch_' . $switch, $sections[$category][1]];
-            }
-        }
+    if (in_array('transform', $system_config_hide, true)) {
+        unset($sections['SystemConfigImageToolsSection']);
     }
     return $sections;
 }
@@ -3644,7 +3781,18 @@ function config_switch_options(string $switch): array
         $current = $system_wide_config_options[$name] ?? $GLOBALS[$name] ?? '';
         switch ($type) {
             case 'boolean':
-                $def = config_add_boolean_select($name, $label, autosave: true, checkbox: true);
+                $def = config_add_boolean_select(
+                    $name,
+                    $label,
+                    autosave: true,
+                    help: $lang[$name . '_help'] ?? '',
+                    checkbox: true
+                );
+                break;
+            case 'list':
+                $def = in_array($name, ['cropper_formatarray', 'cropper_allowed_extensions'], true)
+                    ? ['format_list', $name, $label]
+                    : config_add_text_input($name, $label, autosave: true);
                 break;
             case 'groups':
                 $def = config_add_checkbox_select($name, $label, get_usergroups(false, '', true), autosave: true);

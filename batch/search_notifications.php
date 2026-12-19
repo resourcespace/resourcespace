@@ -2,12 +2,6 @@
 
 include_once __DIR__ . "/../include/boot.php";
 command_line_only();
-if (
-    !$system_wide_config_options['rse_search_notifications']
-    && !in_array(true, get_group_config_switches()['rse_search_notifications'] ?? [], true)
-) {
-    return;
-}
 
 // Don't run more than once every 24 hours
 $last_search_notifications_cron  = get_sysvar('last_search_notifications_cron', '1970-01-01');
@@ -37,7 +31,7 @@ try {
     $owners = ps_array('SELECT DISTINCT owner AS value FROM search_saved WHERE enabled = 1 ORDER BY owner', []);
     foreach ($owners as $owner) {
         $userdetails = get_user($owner);
-        if (!$userdetails || !setup_user($userdetails) || !$GLOBALS['rse_search_notifications']) {
+        if (!$userdetails || !setup_user($userdetails)) {
             continue;
         }
         if ($userdetails['username'] === ($anonymous_login ?? '')) {

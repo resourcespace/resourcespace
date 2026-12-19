@@ -18,7 +18,10 @@ it('rejects unsafe names selected by the TUS server', function () use (&$fixture
         'session' => 'session', 'token' => 'part-one-two',
     ])->and(parse_tus_upload_auth_header('cs:session-ct:'))->toBeFalse();
     $server = new LocalTestServer();
-    $server->configure(['baseurl' => $server->url]);
+    $server->configure([
+        'baseurl' => $server->url,
+        'disksize' => (get_total_disk_usage() + 1_000_000) / 1e9,
+    ]);
     $upload_session = generateSecureKey(32);
     $group = $fixtures->group('TUS uploader ' . generateRandomTestID(12), 's,g,c,f*');
     $user = $fixtures->user('tus_uploader_' . generateRandomTestID(12), $group);
@@ -114,7 +117,11 @@ it('renews an upload token for an active uploader and rejects the expired token'
     $user = $fixtures->user('tus_renewal_' . generateRandomTestID(12), $group);
     $server = new LocalTestServer();
     $fixtures->onCleanup($server->close(...));
-    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $server->configure([
+        'baseurl' => $server->url,
+        'session_autologout' => false,
+        'disksize' => (get_total_disk_usage() + 1_000_000) / 1e9,
+    ]);
     $headers = $server->signInFixtureUser($user);
     $upload_session = generateSecureKey(64);
     $session = ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user], '');
@@ -198,6 +205,11 @@ it('renews an upload token for an active uploader and rejects the expired token'
     ]);
     curl_exec($overridden_patch);
     expect(curl_getinfo($overridden_patch, CURLINFO_RESPONSE_CODE))->toBe(204);
+    $server->configure([
+        'baseurl' => $server->url, 'session_autologout' => true, 'session_length' => 10,
+    ]);
+    ps_query('UPDATE user SET last_active = NOW() - INTERVAL 1 HOUR WHERE ref = ?', ['i', $user]);
+    expect($head($token))->toBe(401);
     $too_old = rsEncrypt(json_encode([
         'nonce' => generateSecureKey(128), 'session' => $upload_session,
         'timestamp' => time() - 25 * 3600, 'form_id' => 'companion_upload',
@@ -295,4 +307,16 @@ it('counts staged bytes against disk quota and rechecks upload share revocation'
     expect(file_put_contents($directory . '/image.jpg', str_repeat('a', 512)))->toBe(512);
     expect(tus_staging_space_available($root, 800))->toBeFalse()
         ->and(tus_staging_space_available($root, 400))->toBeTrue();
+    $first = tus_quota_reserve($root, 400);
+    expect($first)->toBeString()
+        ->and(tus_quota_reserve($root, 200))->toBeFalse();
+    expect(file_put_contents($directory . '/second.jpg', str_repeat('b', 400)))->toBe(400);
+    tus_quota_complete($root, $first, 400, false);
+    expect(tus_quota_reserve($root, 200))->toBeFalse();
+    expect(unlink($directory . '/image.jpg'))->toBeTrue()
+        ->and(unlink($directory . '/second.jpg'))->toBeTrue();
+    tus_quota_reconcile($root);
+    $after_cleanup = tus_quota_reserve($root, 1000);
+    expect($after_cleanup)->toBeString();
+    tus_quota_complete($root, $after_cleanup, 0, false);
 });

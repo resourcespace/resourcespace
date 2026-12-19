@@ -55,3 +55,5 @@ $lang["page-title_simpleldap_setup"] = 'Настройка на плъгина S
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'Потребителска автентикация чрез LDAP.';
+
+$lang['simpleldap_tls_required'] = 'Използвайте LDAPS (порт 636) или LDAP със StartTLS. Сертификатът на сървъра трябва да е доверен и да съвпада с името на сървъра.';

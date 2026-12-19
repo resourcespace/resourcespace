@@ -4,10 +4,6 @@ DEFINE('WATCHED_SEARCHES_ITEMS_PER_PAGE',10);
 
 include_once "../../include/boot.php";
 include_once "../../include/authenticate.php";
-if (!$rse_search_notifications) {
-    http_response_code(403);
-    exit(escape($lang['error-permissiondenied']));
-}
 include_once "../../include/do_search.php";
 
 if (is_anonymous_user())

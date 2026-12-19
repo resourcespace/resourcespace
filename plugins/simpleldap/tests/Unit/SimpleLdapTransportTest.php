@@ -57,6 +57,11 @@ it('requires a verified LDAP transport before login and setup can bind', functio
                 {
                     $GLOBALS['events'][] = 'unbind';
                 }
+                function ldap_read($connection, $base, $filter, $attributes, $attributes_only, $size, $time)
+                {
+                    $GLOBALS['events'][] = 'read';
+                    return $GLOBALS['permit_read'];
+                }
             }
             require 'include/simpleldap_functions.php';
             $GLOBALS['use_error_exception'] = false;
@@ -74,6 +79,15 @@ it('requires a verified LDAP transport before login and setup can bind', functio
                     'ldapserver' => $host, 'port' => $port, 'LDAPTLS_REQCERT_never' => true,
                 ]);
                 $results[] = [$connection !== false, $verified, $events, $GLOBALS['use_error_exception']];
+            }
+            foreach ([false, true] as $permit_read) {
+                $permit_cert_check = true;
+                $events = [];
+                $results[] = [
+                    simpleldap_test_connection(['ldapserver' => 'directory.example.org', 'port' => 636]),
+                    $events,
+                    $GLOBALS['use_error_exception'],
+                ];
             }
             require 'config/config.php';
             $simpleldap['ldapserver'] = 'directory.example.org';
@@ -98,6 +112,8 @@ it('requires a verified LDAP transport before login and setup can bind', functio
         [true, true, ['ldaps://directory.example.org:636'], false],
         [false, true, [], false],
         [true, true, ['ldaps://directory.example.org:1636'], false],
+        [false, ['ldaps://directory.example.org:636', 'read', 'unbind'], false],
+        [true, ['ldaps://directory.example.org:636', 'read', 'unbind'], false],
         [false, false],
         [true, false],
     ]);

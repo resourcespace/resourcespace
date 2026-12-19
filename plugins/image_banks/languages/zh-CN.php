@@ -63,3 +63,5 @@ $lang['image_banks_importing_resource'] = '正在导入资源';
 $lang['image_banks_import_all'] = '导入此页全部';
 $lang['image_banks_importing_page'] = '正在导入图片 %CURRENT% / %TOTAL%';
 $lang['image_banks_import_summary'] = '已导入：%IMPORTED%。失败：%FAILED%。';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock 需要有效的访问令牌。';

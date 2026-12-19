@@ -7,3 +7,5 @@ $lang['page-title_sensitive_images_setup'] = 'సున్నితమైన చ
 $lang['sensitive_images_show'] = 'చిత్రాన్ని చూపించడానికి క్లిక్ చేయండి.';
 $lang['plugin-sensitive_images-title'] = 'సున్నితమైన చిత్రం మసకబార్చడం';
 $lang['plugin-sensitive_images-desc'] = 'సున్నితమైనగా గుర్తించిన చిత్రాలను మసకబార్చి, వినియోగదారు క్లిక్ చేసి మసకబార్చడం తొలగించగలడు.';
+
+$lang['sensitive_images_warning'] = 'సున్నితమైన చిత్రం';

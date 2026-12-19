@@ -942,10 +942,8 @@ function compile_search_actions($top_actions)
     }
 
     // Add extra search actions or modify existing options through plugins
-    if ($top_actions && $GLOBALS['rse_search_notifications']) {
+    if ($top_actions) {
         $options = add_watch_search_action($options) ?: $options;
-    }
-    if ($top_actions && $GLOBALS['rse_workflow']) {
         $options = add_workflow_search_actions($options, $urlparams) ?: $options;
     }
     $modified_options = hook('render_search_actions_add_option', '', array($options, $urlparams));

@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='[Προηγμένο] Απλούστερη υλ�
 $lang["page-title_simpleldap_ajax_test_auth"] = 'Δοκιμή Αυθεντικοποίησης LDAP';
 $lang["page-title_simpleldap_setup"] = 'Ρύθμιση Απλού Πρόσθετου LDAP';
 $lang["simpleldap_userlimit_error"] = 'Ο χρήστης δεν μπόρεσε να δημιουργηθεί καθώς έχει φτάσει το όριο χρηστών. Παρακαλούμε επικοινωνήστε με τον διαχειριστή σας.';
+
+$lang['simpleldap_tls_required'] = 'Χρησιμοποιήστε LDAPS (θύρα 636) ή LDAP με StartTLS. Το πιστοποιητικό του διακομιστή πρέπει να είναι αξιόπιστο και να ταιριάζει με το όνομα του διακομιστή.';

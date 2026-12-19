@@ -62,3 +62,5 @@ $lang['image_banks_importing_resource'] = 'සම්පත ආයාත වෙ�
 $lang['image_banks_import_all'] = 'මෙම පිටුවේ සියල්ල ආයාත කරන්න';
 $lang['image_banks_importing_page'] = 'පින්තූරය ආයාත වෙමින් පවතී %CURRENT% / %TOTAL%';
 $lang['image_banks_import_summary'] = 'ආයාත කරන ලදි: %IMPORTED%. අසාර්ථකයි: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock සඳහා වලංගු ප්‍රවේශ ටෝකනයක් අවශ්‍ය වේ.';

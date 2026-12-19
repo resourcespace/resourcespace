@@ -527,9 +527,7 @@ foreach ($systemvars as $systemvar) {
     $sysvars[$systemvar["name"]] = $systemvar["value"];
 }
 
-if ($rse_workflow) {
-    initialise_workflow();
-}
+initialise_workflow();
 if ($conditional_terms || in_array(true, get_group_config_switches()['conditional_terms'] ?? [], true)) {
     register_conditional_terms_fields();
 }

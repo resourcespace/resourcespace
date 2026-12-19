@@ -55,3 +55,5 @@ $lang["simpleldap_userlimit_error"] = 'صارف کو تخلیق نہیں کیا 
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'صارف کی تصدیق LDAP کے ذریعے۔';
+
+$lang['simpleldap_tls_required'] = 'LDAPS (پورٹ 636) یا StartTLS کے ساتھ LDAP استعمال کریں۔ سرور کا سرٹیفکیٹ قابل اعتماد ہونا چاہیے اور سرور کے نام سے میل کھانا چاہیے۔';

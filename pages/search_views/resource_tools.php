@@ -42,7 +42,7 @@ if (
 
 // Preview icon
 if (
-    !($GLOBALS['lightbox_preview'] && render_lightbox_icon())
+    !render_lightbox_icon()
     && !hook("replacefullscreenpreviewicon")
     && (int) $result[$n]["has_image"] !== RESOURCE_PREVIEWS_NONE
 ) {

@@ -640,7 +640,7 @@ test('a restricted reader can turn document pages in both preview viewers', func
         $this->markTestSkipped('Document previews require ImageMagick and Ghostscript.');
     }
     $directory = $fixtures->temporaryFilestore();
-    setTestConfiguration('$storagedir = ' . var_export($directory, true) . '; $hide_real_filepath = true; $lightbox_preview = true;');
+    setTestConfiguration('$storagedir = ' . var_export($directory, true) . '; $hide_real_filepath = true;');
     $GLOBALS['pdf_pages'] = 2;
     $id = generateRandomTestID(12);
     $group = $fixtures->group("Document readers $id", 's,g,q,f*');

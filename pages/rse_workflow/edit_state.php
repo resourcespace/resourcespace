@@ -5,10 +5,6 @@
 
 include '../../include/boot.php';
 include '../../include/authenticate.php'; if (!checkperm('a')) {exit ($lang['error-permissiondenied']);}
-if (!$rse_workflow) {
-    http_response_code(403);
-    exit(escape($lang['error-permissiondenied']));
-}
 unset($additional_archive_states);$additional_archive_states=array();
 include __DIR__ . "/../../lib/lucide/icon_classes.php";
 

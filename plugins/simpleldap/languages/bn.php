@@ -55,3 +55,5 @@ $lang["simpleldap_userlimit_error"] = 'ব্যবহারকারী তৈ�
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'LDAP এর মাধ্যমে ব্যবহারকারী প্রমাণীকরণ।';
+
+$lang['simpleldap_tls_required'] = 'LDAPS (পোর্ট ৬৩৬) অথবা StartTLS সহ LDAP ব্যবহার করুন। সার্ভারের সার্টিফিকেট বিশ্বাসযোগ্য হতে হবে এবং সার্ভারের নামের সাথে মেলে।';

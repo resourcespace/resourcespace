@@ -64,3 +64,5 @@ $lang['image_banks_importing_page'] = 'Yn mewnforio delwedd %CURRENT% o %TOTAL%'
 $lang['image_banks_import_summary'] = 'Wedi mewnforio: %IMPORTED%. Wedi methu: %FAILED%.';
 
 $lang['image_banks_openverse_licence'] = 'Trwydded Openverse';
+
+$lang['image_banks_shutterstock_token_required'] = 'Mae Shutterstock yn gofyn am docyn mynediad dilys.';

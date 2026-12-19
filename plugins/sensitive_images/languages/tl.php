@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = 'I-click ang larawan upang ipakita.';
 
 $lang['plugin-sensitive_images-title'] = 'Pag-blur ng sensitibong larawan';
 $lang['plugin-sensitive_images-desc'] = 'Nagba-blur ng mga larawang minarkahan bilang sensitibo na maaaring i-click ng gumagamit upang alisin ang blur.';
+
+$lang['sensitive_images_warning'] = 'Sensitibong larawan';

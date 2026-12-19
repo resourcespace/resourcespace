@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = '點擊圖像以顯示。';
 
 $lang['plugin-sensitive_images-title'] = '敏感圖片模糊處理';
 $lang['plugin-sensitive_images-desc'] = '對標記為敏感的圖片進行模糊處理，使用者可點擊以取消模糊。';
+
+$lang['sensitive_images_warning'] = '敏感圖片';

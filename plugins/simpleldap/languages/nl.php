@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='Eenvoudigere implementatie van ldap-authenticat
 $lang["page-title_simpleldap_ajax_test_auth"] = 'Test LDAP-authenticatie';
 $lang["page-title_simpleldap_setup"] = 'Instellen van de eenvoudige LDAP-plug-in';
 $lang["simpleldap_userlimit_error"] = 'Gebruiker kon niet worden aangemaakt omdat het gebruikerslimiet is bereikt. Neem contact op met uw beheerder.';
+
+$lang['simpleldap_tls_required'] = 'Gebruik LDAPS (poort 636) of LDAP met StartTLS. Het servercertificaat moet vertrouwd zijn en overeenkomen met de servernaam.';

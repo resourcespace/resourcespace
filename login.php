@@ -105,6 +105,14 @@ if ($lockout_error !== '') {
     }
 }
 
+// A group may require consent even when the ordinary sign-in page has no notice.
+if (
+    getval('cookies_use', '') === 'true'
+    && in_array(true, get_group_config_switches()['cookies_notification'] ?? [], true)
+) {
+    $cookies_notification = true;
+}
+
 if (getval("logout", "") != "" && array_key_exists("user", $_COOKIE)) {
     debug("[login.php] Logging user out...");
 

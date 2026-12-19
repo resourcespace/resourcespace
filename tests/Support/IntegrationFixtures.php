@@ -191,7 +191,7 @@ final class IntegrationFixtures
      */
     public function systemSwitch(string $name, bool $enabled = true): void
     {
-        if (!isset(SYSTEM_CONFIG_SHORTCUTS[$name])) {
+        if (!in_array($name, GROUP_CONFIG_SWITCHES, true)) {
             throw new RuntimeException('Unknown system switch ' . $name . '.');
         }
 
@@ -215,7 +215,21 @@ final class IntegrationFixtures
             'embedslideshow' => ['embedslideshow_max_size'],
             default => [],
         };
-        foreach ([$name, ...array_column(config_option_fields($name), 1), ...$extra] as $setting) {
+        $this->preserveSystemOptions([$name, ...array_column(config_option_fields($name), 1), ...$extra]);
+        if (!set_config_option(null, $name, (int) $enabled)) {
+            throw new RuntimeException('Could not configure test setting ' . $name . '.');
+        }
+        $GLOBALS[$name] = $enabled;
+    }
+
+    /**
+     * Restore the supplied system settings and their runtime values on cleanup.
+     *
+     * @param string[] $settings Configuration names.
+     */
+    public function preserveSystemOptions(array $settings): void
+    {
+        foreach ($settings as $setting) {
             $stored = get_config_option([], $setting, $previous);
             $had_global = array_key_exists($setting, $GLOBALS);
             $runtime_value = $GLOBALS[$setting] ?? null;
@@ -236,15 +250,10 @@ final class IntegrationFixtures
                 }
             });
         }
-
-        if (!set_config_option(null, $name, (int) $enabled)) {
-            throw new RuntimeException('Could not configure test setting ' . $name . '.');
-        }
-        $GLOBALS[$name] = $enabled;
     }
 
     /**
-     * Set dependent options covered by the corresponding systemSwitch fixture.
+     * Set options covered by systemSwitch or preserveSystemOptions.
      *
      * @param array $options Setting names and runtime values.
      * @return bool Whether all settings were saved.

@@ -52,7 +52,7 @@ if ($section === '' && !$global_search) {
 $requested_section = $section;
 $definitions = [];
 $save_urls = [];
-foreach ($global_search ? array_keys(system_config_sections(false)) : [$section] as $section) {
+foreach ($global_search ? array_keys($sections) : [$section] as $section) {
     $section_url = generateURL($config_url, ['section' => $section]);
     include '../../include/system_config_fields.php';
     foreach ($page_def as $definition) {

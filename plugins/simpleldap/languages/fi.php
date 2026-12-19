@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='Yksinkertaisempi ldap-todennuksen toteutus, koh
 $lang["page-title_simpleldap_ajax_test_auth"] = 'Testaa LDAP-todennus';
 $lang["page-title_simpleldap_setup"] = 'Aseta Yksinkertainen LDAP-liitännäinen';
 $lang["simpleldap_userlimit_error"] = 'Käyttäjää ei voitu luoda, koska käyttäjäraja on saavutettu. Ota yhteyttä järjestelmänvalvojaan.';
+
+$lang['simpleldap_tls_required'] = 'Käytä LDAPS:ää (portti 636) tai LDAP:ää StartTLS:n kanssa. Palvelimen varmenteen on oltava luotettava ja sen on vastattava palvelimen nimeä.';

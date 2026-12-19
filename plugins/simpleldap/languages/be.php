@@ -55,3 +55,5 @@ $lang["simpleldap_userlimit_error"] = 'Карыстальнік не можа б
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'Аўтэнтыфікацыя карыстальнікаў праз LDAP.';
+
+$lang['simpleldap_tls_required'] = 'Выкарыстоўвайце LDAPS (порт 636) або LDAP з StartTLS. Сертыфікат сервера павінен быць давераны і адпавядаць назве сервера.';

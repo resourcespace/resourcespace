@@ -53,3 +53,5 @@ $lang['simpleldap_extension_required'] = 'ఈ ప్లగిన్ పనిచ
 $lang['simpleldap_usercomment'] = 'SimpleLDAP ప్లగిన్ ద్వారా సృష్టించబడింది.';
 $lang['simpleldap_usermatchcomment'] = 'SimpleLDAP ద్వారా LDAP యూజర్‌గా నవీకరించబడింది.';
 $lang['origin_simpleldap'] = 'SimpleLDAP ప్లగిన్';
+
+$lang['simpleldap_tls_required'] = 'LDAPS (పోర్ట్ 636) లేదా StartTLS తో LDAP ఉపయోగించండి. సర్వర్ సర్టిఫికెట్ నమ్మదగినది మరియు సర్వర్ పేరుతో సరిపోవాలి.';

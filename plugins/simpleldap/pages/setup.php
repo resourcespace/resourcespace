@@ -103,9 +103,7 @@ if(getval("testConnflag","")!="" && getval("submit","")=="" && getval("save","")
         ?>
         <div class="main-content BasicsBox plugin-setup-content">
         <?php
-        $dstestconn = simpleldap_connect_secure($simpleldap);
-        if ($dstestconn) {
-            ldap_unbind($dstestconn);
+        if (simpleldap_test_connection($simpleldap)) {
             ?>
             <div class="Question">
             <label for="ldapuser"><?php echo escape($lang["simpleldap_username"]); ?></label><input id='ldapuser' type="text" name='ldapuser'>

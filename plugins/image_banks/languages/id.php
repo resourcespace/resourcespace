@@ -62,3 +62,5 @@ $lang['image_banks_importing_resource'] = 'Mengimpor aset';
 $lang['image_banks_import_all'] = 'Impor semua di halaman ini';
 $lang['image_banks_importing_page'] = 'Mengimpor gambar %CURRENT% dari %TOTAL%';
 $lang['image_banks_import_summary'] = 'Diimpor: %IMPORTED%. Gagal: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock memerlukan token akses yang valid.';

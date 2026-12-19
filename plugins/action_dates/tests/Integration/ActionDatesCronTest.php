@@ -205,7 +205,6 @@ it('sends one message per action and links only resources still due within the n
 });
 
 it('notifies the contributor when a scheduled state change triggers advanced workflow', function (bool $notify) use (&$fixtures): void {
-    $fixtures->systemSwitch('rse_workflow');
     $GLOBALS['wfstates'][2] = ['notify_user_flag' => 1, 'rse_workflow_bcc_admin' => 0];
     $field = $fixtures->field('Scheduled workflow notice', 0, FIELD_TYPE_DATE);
     $owner = $fixtures->user('scheduled' . generateRandomTestID(12));

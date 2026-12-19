@@ -60,3 +60,5 @@ $lang['image_banks_importing_resource'] = 'వనరును దిగుమత
 $lang['image_banks_import_all'] = 'ఈ పేజీలోని అన్ని వనరులను దిగుమతి చేయండి';
 $lang['image_banks_importing_page'] = 'చిత్రం %CURRENT% నుండి %TOTAL% ను దిగుమతి చేస్తున్నాం';
 $lang['image_banks_import_summary'] = 'దిగుమతి చేయబడింది: %IMPORTED%. విఫలమైంది: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock కు చెల్లుబాటు అయ్యే యాక్సెస్ టోకెన్ అవసరం.';

@@ -242,7 +242,6 @@ it('uploads an original through the signed multipart API and preserves it on inv
     expect(hash_file('sha256', $original))->toBe(hash_file('sha256', $input))
         ->and(get_data_by_field($resource, $GLOBALS['filename_field']))->toBe('multipart.jpg');
 
-    $fixtures->systemSwitch('rse_version');
 
     $invalid = tempnam(sys_get_temp_dir(), 'rs_empty_upload_');
     expect($invalid)->toBeString();
@@ -431,6 +430,36 @@ it('writes legacy SVG replacements to binary paths through the signed multipart 
         ->and(file_get_contents($binary))->toBe($svg);
 })->with(['original' => false, 'alternative' => true]);
 
+it('batches custom access lookups while redacting API search rows', function () use (&$fixtures): void {
+    $fixtures = new IntegrationFixtures(['resource_access_cache', 'get_resource_data_cache']);
+    $field = (int) $GLOBALS['view_title_field'];
+    $old = get_resource_type_field($field)['hide_when_restricted'];
+    $fixtures->onCleanup(static function () use ($field, $old): void {
+        ps_query('UPDATE resource_type_field SET hide_when_restricted = ? WHERE ref = ?', ['i', $old, 'i', $field]);
+        clear_query_cache('schema');
+    });
+    ps_query('UPDATE resource_type_field SET hide_when_restricted = 1 WHERE ref = ?', ['i', $field]);
+    clear_query_cache('schema');
+    $group = $fixtures->group('API batch ' . generateRandomTestID(8), 's,g,f*,X2');
+    $user = $fixtures->user('api_batch_' . generateRandomTestID(8), $group);
+    $rows = [];
+    foreach (range(1, 24) as $_) {
+        $ref = $fixtures->resource(2, 0);
+        $rows[] = ['ref' => $ref, 'field' . $field => "Title {$ref}"];
+    }
+    setup_user(get_user($user));
+    get_resource_data_batch([$rows[0]['ref']]);
+    $GLOBALS['resource_access_cache'] = [];
+    $GLOBALS['get_resource_data_cache'] = [];
+    $questions = static fn (): int => (int) ps_query("SHOW SESSION STATUS LIKE 'Questions'")[0]['Value'];
+    $before = $questions();
+    $result = prepare_api_resource_rows($rows);
+    $query_count = $questions() - $before;
+    expect($result)->toHaveCount(24)
+        ->and($result[0])->not->toHaveKey('field' . $field)
+        ->and($query_count)->toBeLessThan(15);
+});
+
 it('redacts restricted joined fields and applies effective preview access per API result', function () use (
     &$fixtures,
     &$server,
@@ -478,6 +507,25 @@ it('redacts restricted joined fields and applies effective preview access per AP
                 ->and($rows[$restricted])->not->toHaveKey('field' . $field);
         }
     }
+    ps_query(
+        'INSERT INTO resource_custom_access (resource, user, access) VALUES (?, ?, ?)',
+        ['i', $restricted, 'i', $user, 'i', RESOURCE_ACCESS_FULL]
+    );
+    $overridden = $call('do_search', ['search' => "!list{$restricted}:{$full}", 'fetchrows' => '-1']);
+    $override_rows = array_column($overridden['data'] ?? $overridden, null, 'ref');
+    expect($override_rows[$restricted]['field' . $field])->toBe("Title {$restricted}");
+    ps_query('DELETE FROM resource_custom_access WHERE resource = ? AND user = ?', ['i', $restricted, 'i', $user]);
+    ps_query(
+        'INSERT INTO resource_custom_access (resource, usergroup, access) VALUES (?, ?, ?)',
+        ['i', $restricted, 'i', $group, 'i', RESOURCE_ACCESS_FULL]
+    );
+    $group_override = $call('do_search', ['search' => "!list{$restricted}:{$full}", 'fetchrows' => '-1']);
+    $group_rows = array_column($group_override['data'] ?? $group_override, null, 'ref');
+    expect($group_rows[$restricted]['field' . $field])->toBe("Title {$restricted}");
+    ps_query(
+        'DELETE FROM resource_custom_access WHERE resource = ? AND usergroup = ?',
+        ['i', $restricted, 'i', $group]
+    );
 
     $params = ['ref' => (string) $restricted, 'size' => 'pre', 'page' => 2];
     foreach ([false, true] as $guarded) {

@@ -82,6 +82,34 @@ function simpleldap_connect_secure(array $settings): LDAP\Connection|false
 }
 
 /**
+ * Confirm that a secure LDAP connection can perform a bounded root DSE read.
+ * This forces LDAPS to connect and verify the server certificate before setup
+ * reports that the server is reachable.
+ *
+ * @param array $settings SimpleLDAP configuration.
+ * @return bool Whether the server completed the read.
+ */
+function simpleldap_test_connection(array $settings): bool
+{
+    $connection = simpleldap_connect_secure($settings);
+    if ($connection === false) {
+        return false;
+    }
+
+    $previous = $GLOBALS['use_error_exception'] ?? false;
+    $GLOBALS['use_error_exception'] = true;
+    try {
+        return ldap_read($connection, '', '(objectClass=*)', ['supportedLDAPVersion'], 0, 1, 2) !== false;
+    } catch (Throwable $error) {
+        debug('SimpleLDAP connection test failed: ' . $error->getMessage());
+        return false;
+    } finally {
+        $GLOBALS['use_error_exception'] = $previous;
+        ldap_unbind($connection);
+    }
+}
+
+/**
  * Authenticate to the directory by binding and performing an LDAP search.
  *
  * @param string $username Directory username.

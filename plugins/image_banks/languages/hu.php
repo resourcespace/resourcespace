@@ -64,3 +64,5 @@ $lang['image_banks_importing_resource'] = 'Erőforrás importálása';
 $lang['image_banks_import_all'] = 'Az összes importálása ezen az oldalon';
 $lang['image_banks_importing_page'] = '%TOTAL% közül %CURRENT% kép importálása';
 $lang['image_banks_import_summary'] = 'Importálva: %IMPORTED%. Sikertelen: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'A Shutterstock érvényes hozzáférési tokent igényel.';

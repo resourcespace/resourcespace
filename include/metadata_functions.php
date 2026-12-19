@@ -600,7 +600,7 @@ function update_archive_required_fields_check(int|array $resource, int $archive_
     }
 
     if (!isset($GLOBALS['update_archive_required_fields_check_hook'][$archive_state])) {
-        $check_not_required = ($GLOBALS['rse_workflow'] && workflow_skips_required_fields($archive_state))
+        $check_not_required = workflow_skips_required_fields($archive_state)
             || hook('archive_skip_required_fields', '', [$archive_state]);
         $GLOBALS['update_archive_required_fields_check_hook'][$archive_state] = $check_not_required;
     } else {

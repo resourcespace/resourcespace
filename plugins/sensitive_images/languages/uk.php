@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = 'Натисніть зображення, що�
 
 $lang['plugin-sensitive_images-title'] = 'Розмиття чутливих зображень';
 $lang['plugin-sensitive_images-desc'] = 'Розмиває зображення, позначені як чутливі, з можливістю користувача натиснути для відновлення чіткості.';
+
+$lang['sensitive_images_warning'] = 'Чутливе зображення';

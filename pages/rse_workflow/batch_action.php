@@ -1,10 +1,6 @@
 <?php
 include_once '../../include/boot.php';
 include_once '../../include/authenticate.php';
-if (!$rse_workflow) {
-    http_response_code(403);
-    exit(escape($lang['error-permissiondenied']));
-}
 include_once '../../include/ajax_functions.php';
 
 $modal = (getval("modal", "") == "true");

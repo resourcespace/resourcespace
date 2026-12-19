@@ -2235,7 +2235,6 @@ $lang['maximise'] = 'Maximalizálás';
 $lang['actions-select'] = 'Műveletek...';
 $lang['actions'] = 'Műveletek';
 $lang['actions-total'] = 'Összes művelet';
-$lang['actions-enable'] = 'Engedélyezed a műveletek funkciót minden felhasználó számára? Ha ez le van tiltva, akkor a csoportengedélyek alapján még mindig engedélyezhető.';
 $lang['submit_review_prompt'] = 'Küldje el ellenőrzésre';
 $lang['submit_dialog_text'] = 'A feltöltött erőforrások most a benyújtásra váró állapotban vannak. Benyújtja az erőforrásokat ellenőrzésre, vagy folytatja a szerkesztést?';
 $lang['action_submit_review'] = 'Küldje el ellenőrzésre';
@@ -3250,7 +3249,6 @@ $lang["showwelcometext"] = 'Üdvözlő információ megjelenítése';
 $lang["collection_category_blocked"] = 'Nem lehet erőforrásokat hozzáadni egy kiemelt gyűjtemény kategóriához, a következő gyűjtemények blokkolják: ';
 $lang["user_api_session_invalid_request"] = 'Érvénytelen hozzáférési kérés vagy az API-hozzáférés nem elérhető. Kérjük, csatlakozzon újra a távoli rendszerről.';
 $lang["create_new_collection"] = 'Új létrehozása';
-$lang["systemconfig_downloads"] = 'Letöltések';
 $lang["systemconfig_resource_share_expire_days"] = 'Legutóbbi lejárati idő külső megosztásokhoz (napok)';
 $lang["systemconfig_user_account_auto_creation_usergroup"] = 'Alapértelmezett felhasználói csoport új fiók igénylésekhez';
 $lang["systemconfig_portrait_landscape_field"] = 'Kép tájolásának metaadat mezője';
@@ -3439,9 +3437,6 @@ $lang['mcp_redirect_host'] = 'Visszatérés ide:';
 $lang['mcp_consent_text'] = 'Engedélyezi, hogy a %client a ResourceSpace jogosultságait használva keressen, megtekintse a metaadatokat és letöltse az eredeti és alternatív fájlokat?';
 
 $lang["conditional_terms_title"] = 'Feltételes feltételek - konfiguráció';
-$lang["conditional_terms_description"] = 'Ez a bővítmény lehetővé teszi, hogy feltételt állítson be a letöltési feltételek megjelenéséhez. Ha egy erőforrásnak a megadott értéke van beállítva a mezőhöz, akkor a feltételek oldala megjelenik a letöltés előtt.';
-$lang["conditional_terms_field"] = 'Metaadat mező';
-$lang["conditional_terms_value"] = 'Érték';
 $lang["conditional_terms_plugin_misconfigured"] = 'A feltételes feltételek bővítmény hibásan van konfigurálva';
 $lang['systemconfig_switch_conditional_terms'] = 'Feltételes feltételek';
 
@@ -3449,12 +3444,10 @@ $lang["cookies_notification_configuration"] = 'Süti értesítések konfigurál�
 $lang["cookies_notification_use_cookies_message"] = 'Ez a webalkalmazás sütiket és egyéb nyomkövető technológiákat használ, hogy biztosítsa a legjobb élményt.';
 $lang["cookies_notification_accept"] = 'Elfogad';
 $lang["cookies_notification_do_not_accept"] = 'Ne fogadja el';
-$lang["cookies_notification_allow_using_site_on_no_feedback_label"] = 'Engedje meg a felhasználóknak, hogy továbbra is használhassák a ResourceSpace-t, még akkor is, ha nem választották ki az egyik lehetőséget?';
 $lang["cookies_notification_cookies_use_title"] = 'Sütik használata';
 $lang["cookies_notification_cookies_use_error_msg"] = 'Úgy döntöttél, hogy nem engedélyezed a sütik használatát a ResourceSpace által. Ki kellett jelentkeznünk, mivel a ResourceSpace-nek szüksége van a sütikre a megfelelő működéshez.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'El kell fogadnia a sütik használatát, mielőtt hozzáférne a rendszerhez.';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'Süti kiválasztás';
-$lang['systemconfig_switch_cookies_notification'] = 'Sütik értesítése';
 
 $lang["csv_upload_nav_link"] = 'CSV feltöltés';
 $lang["csv_upload_intro"] = 'Ez a bővítmény lehetővé teszi, hogy erőforrásokat hozzon létre vagy frissítsen CSV fájl feltöltésével. A CSV formátuma fontos';
@@ -3542,7 +3535,6 @@ $lang["csv_upload_location"] = 'Válassza ki azt az oszlopot, amely a forrás he
 $lang["csv_upload_longitude"] = 'Válassza ki a Hosszúság oszlopát, ha külön van az előzőtől';
 $lang["latitude"] = 'szélesség';
 $lang["longitude"] = 'hosszúság';
-$lang['systemconfig_switch_csv_upload'] = 'CSV feltöltés';
 
 $lang["embeddocument_embed"] = 'Beágyazás';
 $lang["embeddocument_embed_share"] = 'Dokument beágyazása';
@@ -3556,7 +3548,6 @@ $lang["embeddocument_heading"] = 'Távolléti Dokumentum Megjelenítő Beállít
 $lang["embeddocument_specify_resourcetype"] = 'Kérjük, adja meg, hogy melyik erőforrástípusnál jelenjen meg az \'embed\' funkció.';
 $lang["embeddocument_document_resourcetype"] = 'Távolléti Dokumentum Megjelenítő Erőforrás Típus:';
 $lang["page-title_embeddocument_viewer"] = 'Dokumentmegjelenítő beágyazása';
-$lang['systemconfig_switch_embeddocument'] = 'Dokumentum beágyazása';
 
 $lang["embed"] = 'Beágyazás';
 $lang["embedslideshow_minimise"] = '&minus; diavetítés minimalizálása';
@@ -3582,14 +3573,12 @@ $lang["embedslideshow_directlink"] = 'Nem beágyazott közvetlen URL';
 $lang["embedslideshow_directlinkopen"] = 'Nyílt közvetlen hivatkozás (új oldal)';
 $lang["embedslideshow_dynamic_size"] = 'A nézet dinamikus átméretezése a lejátszó mérete alapján?';
 $lang["page-title_embedslideshow_viewer"] = 'Beágyazás Diavetítés';
-$lang['systemconfig_switch_embedslideshow'] = 'Beágyazható diavetítés';
 
 $lang["embedvideo_share"] = 'Videó beágyazása';
 $lang["embed_help"] = 'Másolja és illessze be az alábbi HTML-t, hogy beágyazza ezt a videót az oldalára:';
 $lang["embed_video_configuration"] = 'Videó beágyazási konfiguráció';
 $lang["specify_resourcetype"] = 'Kérjük, adja meg, hogy melyik erőforrástípusnál jelenjen meg az \'embed\' funkció.';
 $lang["video_resourcetype"] = 'Videó Erőforrás Típus';
-$lang['systemconfig_switch_embedvideo'] = 'Videó beágyazása';
 
 $lang["propose_changes_configuration"] = 'Javasolj módosításokat - bővítmény konfiguráció - engedélyezd a felhasználóknak, hogy javasoljanak metaadat módosításokat';
 $lang["propose_changes_notify_admin"] = 'Értesítse a forrásadminisztrátorokat, amikor a javasolt változtatásokat benyújtják';
@@ -3614,23 +3603,18 @@ $lang["propose_changes_proposed_changes_accepted"] = 'A következő javasolt vá
 $lang["propose_changes_proposed_changes_rejected"] = 'A következő javasolt változtatásokat elutasították.';
 $lang["propose_changes_proposed_changes_submitted"] = 'A javasolt változtatásokat benyújtották.';
 $lang["propose_changes_proposed_changes_submitted_text"] = 'javasolt változtatásokat a(z) # erőforrás azonosítóra';
-$lang["propose_changes_always_allow"] = 'Lehetővé teszi a felhasználók számára, hogy javaslatokat tegyenek bármely erőforráshoz. Ha hamisra van állítva, egy gyűjteményt meg kell osztani a felhasználókkal, és egy további lehetőséget be kell jelölni.';
-$lang["propose_changes_allow_open"] = 'Mindig engedje meg azokat a felhasználókat, akik nyílt hozzáféréssel rendelkeznek egy erőforráshoz, hogy javaslatokat tegyenek a változtatásokra';
 $lang["propose_changes_no_changes_to_review"] = '<h1 style="text-align: center;">Nincsenek javasolt változtatások áttekintésre.</h1>';
 $lang["actions_type_proposed_change"] = 'Javasolt szerkesztés';
 $lang["actions_propose_changes"] = 'Mutasd meg a felhasználó által javasolt változtatásokat az akcióim listájában';
 $lang["propose_changes_emailreviewed"] = '[img_headerlogo]<br />A javasolt változtatásokat átnéztük.<br/>[changesummary]<br/>Kattintson az alábbiakra a változtatások áttekintéséhez<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"] = '[img_headerlogo]<br />Javasolt változtatások benyújtásra kerültek.<br/>[changesummary]<br/>Kattintson az alábbiakra a változtatások áttekintéséhez<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'Javasolj módosításokat';
-$lang['systemconfig_switch_propose_changes'] = 'Változtatások javaslata';
 
 $lang["search_notifications_watch_this_search"] = 'Nézd meg ezt a keresést';
 $lang["search_notifications_watched_searches"] = 'Figyelt keresések';
 $lang["search_notifications_no_watched_searches"] = 'Nincs megfigyelt keresés található';
 $lang["search_notifications_show_for_all_users"] = 'Mutasd a megfigyelt kereséseket minden felhasználó számára';
 $lang["search_notifications_config_heading"] = 'Keresési értesítések beállítása';
-$lang["search_notifications_config_thumbnail_count"] = 'A megjelenítendő előnézeti miniatűr képek száma az értesítésben';
-$lang["search_notifications_config_only_changes"] = 'Csak azokat az erőforrásokat mutassa, amelyeket hozzáadtak vagy eltávolítottak a keresésekből';
 $lang["search_notifications_new match_found"] = 'új találat találva';
 $lang["search_notifications_new matches_found"] = 'új találatok találva';
 $lang["search_notifications_resource_no_longer_matches"] = 'az erőforrás már nem felel meg';
@@ -3660,7 +3644,6 @@ $lang["revert_log_note"] = 'visszaállítás';
 $lang["revertmetadatatodatetime"] = 'Visszaállítás az állapotra a következő időpontban: (YYYY-MM-DD HH:MM)';
 $lang["logdownloadearlierversion"] = 'Töltse le a fájl korábbi verzióját';
 $lang["rse_version_configuration"] = 'Erőforrás verziókezelés (rse_version) konfiguráció';
-$lang["rse_version_override_groups"] = 'Az alábbi felhasználói csoportok API-hívásai megkerülhetik a meglévő fájl megőrzését, amikor egy erőforrást helyettesítenek';
 $lang["rse_version_log_not_found"] = 'Nincs naplóbejegyzés találva';
 $lang["rse_version_revert_state"] = 'Állapot visszaállítása';
 $lang["rse_version_rstate_changes"] = 'A gyűjtemény #%COLLECTION állapotának visszaállítása az események újrajátszásával a kiválasztott rekordig, de azt nem beleértve.';
@@ -3731,14 +3714,12 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'Munkafolyamat művelet
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'Munkafolyamat állapotok szerkesztése';
 $lang["page-title_rse_workflow_edit_workflow"] = 'Ediw munkafolyamat';
 $lang["rse_workflow_state_change_failed_permissions"] = 'Nem sikerült az archív állapotot %%ARCHIVE%% értékre változtatni. Hiányzik a hozzáférés a kötelező mezők törléséhez.';
-$lang['systemconfig_switch_rse_workflow'] = 'Fejlett munkafolyamat';
 
 $lang["track_fields"] = 'Követendő mezők';
 $lang["track_field_history_field_history_page_title"] = '%fieldtitle% - Történelem';
 $lang["track_field_history_change"] = 'Változtatás';
 $lang["track_field_history_error_no_records"] = 'Nincs szerkesztési előzmény erre a mezőre.';
 $lang["page-title_track_field_history_field_history_log"] = 'Mezőtörténet';
-$lang['systemconfig_switch_track_field_history'] = 'Mezőtörténet követése';
 
 $lang["transform"] = 'Átalakít';
 $lang["transformimage"] = 'Kép átalakítása';
@@ -3795,7 +3776,6 @@ $lang["transform_preview_gen_error"] = 'Hiba a transzformációs előnézet gene
 $lang["transform_configuration"] = 'Átalakítási beállítások';
 $lang["cropper_debug"] = 'Kivágó Hibakereső';
 $lang["output_formats"] = 'Kimeneti formátumok';
-$lang["input_formats"] = 'Bemeneti formátumok';
 $lang["custom_filename"] = 'Egyedi fájlnév';
 $lang["allow_rotation"] = 'Forgalom engedélyezése';
 $lang["allow_transform_original"] = 'Eredeti átalakítás engedélyezése';
@@ -3824,7 +3804,6 @@ $lang["error-resolution-zero"] = 'Hiba: Az eredeti kép számított szélessége
 $lang["error-preview-missing"] = 'Hiba: A békép nem található';
 $lang['systemconfig_switch_transform'] = 'Kép eszközök (átalakítás)';
 
-$lang['systemconfig_switch_video_timestamp_links'] = 'Videó időbélyeg linkek';
 
 $lang['sheet_bulk_count_changed'] = 'A megfelelő erőforrások száma megváltozott. Töltse újra a táblázatot, és erősítse meg az új összesítést.';
 $lang['sheet_back_collection'] = 'Vissza a gyűjteményhez';
@@ -3846,7 +3825,6 @@ $lang['systemconfig_switch_use_system_default'] = 'Rendszer alapértelmezett has
 $lang['systemconfig_switch_use_parent_default'] = 'Szülő csoport alapértelmezettjének használata';
 
 $lang['systemconfig_configure_feature'] = '%feature konfigurálása';
-$lang['systemconfig_switch_lightbox_preview'] = 'Lightbox előnézet';
 $lang['resource_embed_code'] = 'Beágyazási kód';
 $lang['embeddocument_embed_with_download'] = 'Beágyazási kód PDF letöltéssel';
 $lang['systemconfig_switch_document_type'] = 'Erőforrás típusa képek és dokumentumok beágyazásához';
@@ -3946,3 +3924,33 @@ $lang['orange'] = 'Narancs';
 
 $lang['tile_style'] = 'Csempe stílus';
 $lang['restricted_document_page_previews'] = 'Engedélyezze a korlátozott hozzáférésű felhasználóknak az összes dokumentumoldal előnézetét (külső megosztások kivételével)';
+
+$lang['nowriteaccesstohomeanim'] = 'nem írható. Ellenőrizze a mappa jogosultságait.';
+$lang['systemconfig_downloads'] = 'Letöltés';
+$lang['actions-enable'] = 'Műveletek funkció engedélyezése';
+$lang['error_upload_duplicate_hidden'] = 'Duplikált fájl feltöltés. Egy egyező fájl már létezik.';
+$lang['systemconfig_switch_group_override'] = 'Engedélyezve egy vagy több felhasználói csoport számára. Ezek a beállítások azokra a csoportokra vonatkoznak, még akkor is, ha a rendszer alapértelmezettje ki van kapcsolva.';
+$lang['group_config_inherit_overrides'] = 'Ez a csoport az anyacsoportjától örökli a konfigurációját. Az egyes beállításokat alább felülírhatja.';
+$lang['systemconfig_switch_cookies_notification'] = 'Cookie értesítés megjelenítése';
+$lang['systemconfig_switch_embeddocument'] = 'Képek és dokumentumok beágyazásának engedélyezése';
+$lang['systemconfig_switch_embedslideshow'] = 'Gyűjtemény diavetítések beágyazásának engedélyezése';
+$lang['systemconfig_switch_embedvideo'] = 'Hang és videó beágyazásának engedélyezése';
+$lang['systemconfig_switch_propose_changes'] = 'Felhasználók számára engedélyezni a metaadat-változtatások javaslatát';
+$lang['systemconfig_switch_rse_workflow'] = 'Munkafolyamat';
+$lang['systemconfig_switch_track_field_history'] = 'Metaadat mező előzmények megjelenítése az adminisztrátoroknak';
+$lang['systemconfig_switch_video_timestamp_links'] = 'Videó időbélyegek linkekké alakítása';
+$lang['conditional_terms_description'] = 'Az alapértelmezett letöltési feltételek megjelenítése, ha a kiválasztott mező megegyezik az Ön által megadott értékkel. Például válassza a „Licence” mezőt és írja be az „Csak szerkesztői használat” értéket. A nagybetűknek egyezniük kell.';
+$lang['conditional_terms_field'] = 'Ellenőrizendő mező';
+$lang['conditional_terms_value'] = 'Egyező érték';
+$lang['cookies_notification_allow_using_site_on_no_feedback_label'] = 'Engedélyezze a felhasználóknak, hogy válasz nélkül folytassák a cookie értesítés használatát';
+$lang['propose_changes_always_allow'] = 'Engedélyezze a felhasználóknak, hogy bármely megtekinthető erőforráshoz változtatásokat javasoljanak';
+$lang['propose_changes_always_allow_help'] = 'Ha nincs bejelölve, a felhasználók csak azokban a megosztott gyűjteményekben javasolhatnak változtatásokat, ahol ez engedélyezve van. A következő opció lehetővé teszi a javaslatokat nyílt hozzáférésű erőforrások esetén is.';
+$lang['propose_changes_allow_open'] = 'Engedélyezze a felhasználóknak, hogy nyílt hozzáférésű erőforrásokhoz változtatásokat javasoljanak';
+$lang['search_notifications_config_thumbnail_count'] = 'Keresési értesítésekben megjelenő bélyegképek száma';
+$lang['search_notifications_config_only_changes'] = 'Csak a hozzáadott vagy eltávolított erőforrások megjelenítése a keresési értesítésekben';
+$lang['rse_version_override_groups'] = 'Engedélyezze ezeknek a csoportoknak, hogy megkerüljék a verziókezelést fájlok cseréjekor az API-n keresztül';
+$lang['systemconfig_add_format'] = 'Új formátum';
+$lang['input_formats'] = 'Kép eszközök engedélyezése formátumokhoz';
+$lang['systemconfig_remove_format_confirm'] = 'Biztosan el szeretné távolítani a(z) %format formátumot erről a listáról?';
+$lang['slideshow_enable_image_tools'] = 'Diavetítés képek hozzáadásához vagy cseréjéhez válassza a Rendszerbeállításokban a Kép eszközök alatt a Diavetítés cseréjének engedélyezése lehetőséget.';
+$lang['featured-hierarchy-empty'] = 'Ebben a hierarchiában nincs elérhető gyűjtemény. Az okos kiemelt gyűjtemények külön jelennek meg.';

@@ -2277,7 +2277,6 @@ $lang['maximise'] = 'সর্বাধিক করুন';
 $lang['actions-select'] = 'ক্রিয়াকলাপ...';
 $lang['actions'] = 'ক্রিয়াকলাপসমূহ';
 $lang['actions-total'] = 'মোট কার্যকলাপ';
-$lang['actions-enable'] = 'সকল ব্যবহারকারীর জন্য কার্যকলাপ ফাংশনালিটি সক্রিয় করবেন? যদি এটি নিষ্ক্রিয় করা হয় তবে এটি এখনও গ্রুপ অনুমতির ভিত্তিতে সক্রিয় করা যেতে পারে।';
 $lang['submit_review_prompt'] = 'পর্যালোচনার জন্য জমা দিন';
 $lang['submit_dialog_text'] = 'আপলোড করা রিসোর্সগুলি এখন মুলতুবি জমা দেওয়ার অবস্থায় রয়েছে। রিসোর্সগুলি পর্যালোচনার জন্য জমা দিন বা সম্পাদনা চালিয়ে যান?';
 $lang['action_submit_review'] = 'পর্যালোচনার জন্য জমা দিন';
@@ -3249,7 +3248,6 @@ $lang["showwelcometext"] = 'স্বাগতম তথ্য দেখান';
 $lang["collection_category_blocked"] = 'একটি নির্বাচিত সংগ্রহ বিভাগে সম্পদ যোগ করা যাবে না, নিম্নলিখিত সংগ্রহ দ্বারা অবরুদ্ধ: ';
 $lang["user_api_session_invalid_request"] = 'অবৈধ অ্যাক্সেস অনুরোধ বা API অ্যাক্সেস উপলব্ধ নয়। অনুগ্রহ করে রিমোট সিস্টেম থেকে পুনরায় সংযোগ করুন।';
 $lang["create_new_collection"] = 'নতুন তৈরি করুন';
-$lang["systemconfig_downloads"] = 'ডাউনলোড';
 $lang["systemconfig_resource_share_expire_days"] = 'বাহ্যিক শেয়ারের জন্য সর্বশেষ মেয়াদ উত্তীর্ণ (দিন)';
 $lang["systemconfig_user_account_auto_creation_usergroup"] = 'নতুন অ্যাকাউন্ট অনুরোধের জন্য ডিফল্ট ব্যবহারকারী গ্রুপ';
 $lang["systemconfig_portrait_landscape_field"] = 'ছবির অভিমুখের জন্য মেটাডেটা ক্ষেত্র';
@@ -3438,9 +3436,6 @@ $lang['mcp_redirect_host'] = 'ফিরে যান:';
 $lang['mcp_consent_text'] = 'আপনার ResourceSpace অনুমতি ব্যবহার করে %client কে অনুসন্ধান, মেটাডেটা দেখার এবং মূল ও বিকল্পগুলি ডাউনলোড করার অনুমতি দেবেন?';
 
 $lang["conditional_terms_title"] = 'শর্তাধীন শর্তাবলী - কনফিগারেশন';
-$lang["conditional_terms_description"] = 'এই প্লাগইনটি আপনাকে ডাউনলোড শর্তাবলী প্রদর্শনের জন্য একটি শর্ত নির্ধারণ করতে দেয়। যদি একটি রিসোর্সের ক্ষেত্রে নির্দিষ্ট মান সেট করা থাকে, তবে ডাউনলোড করার আগে শর্তাবলী পৃষ্ঠা প্রদর্শিত হবে।';
-$lang["conditional_terms_field"] = 'মেটাডেটা ক্ষেত্র';
-$lang["conditional_terms_value"] = 'মান';
 $lang["conditional_terms_plugin_misconfigured"] = 'শর্তাধীন শর্তাবলী প্লাগইনটি ভুলভাবে কনফিগার করা হয়েছে';
 $lang['systemconfig_switch_conditional_terms'] = 'শর্তসাপেক্ষ শর্তাবলী';
 
@@ -3448,12 +3443,10 @@ $lang["cookies_notification_configuration"] = 'কুকিজ বিজ্ঞ�
 $lang["cookies_notification_use_cookies_message"] = 'এই ওয়েব অ্যাপ্লিকেশনটি কুকিজ এবং অন্যান্য ট্র্যাকিং প্রযুক্তি ব্যবহার করে যাতে আপনি সর্বোত্তম অভিজ্ঞতা পান।';
 $lang["cookies_notification_accept"] = 'গ্রহণ করুন';
 $lang["cookies_notification_do_not_accept"] = 'গ্রহণ করবেন না';
-$lang["cookies_notification_allow_using_site_on_no_feedback_label"] = 'ব্যবহারকারীদের একটি বিকল্প নির্বাচন না করলেও ResourceSpace ব্যবহার চালিয়ে যেতে অনুমতি দিন?';
 $lang["cookies_notification_cookies_use_title"] = 'কুকিজ ব্যবহার';
 $lang["cookies_notification_cookies_use_error_msg"] = 'আপনি ResourceSpace-এ কুকিজ ব্যবহার না করার সিদ্ধান্ত নিয়েছেন। আপনাকে লগ আউট করতে হয়েছে কারণ ResourceSpace সঠিকভাবে কাজ করার জন্য কুকিজ প্রয়োজন।';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'সিস্টেমে প্রবেশের আগে কুকিজ ব্যবহারের শর্তটি আপনাকে গ্রহণ করতে হবে।';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'কুকি নির্বাচন';
-$lang['systemconfig_switch_cookies_notification'] = 'কুকিজ বিজ্ঞপ্তি';
 
 $lang["csv_upload_nav_link"] = 'CSV আপলোড';
 $lang["csv_upload_intro"] = 'এই প্লাগইনটি আপনাকে একটি CSV ফাইল আপলোড করে রিসোর্স তৈরি বা আপডেট করতে দেয়। CSV এর ফরম্যাট গুরুত্বপূর্ণ।';
@@ -3541,7 +3534,6 @@ $lang["csv_upload_location"] = 'সম্পদটির জন্য অবস�
 $lang["csv_upload_longitude"] = 'অক্ষাংশের জন্য কলামটি নির্বাচন করুন যদি আলাদা হয় উপরের কলামের থেকে';
 $lang["latitude"] = 'অক্ষাংশ';
 $lang["longitude"] = 'দ্রাঘিমাংশ';
-$lang['systemconfig_switch_csv_upload'] = 'CSV আপলোড';
 
 $lang["embeddocument_embed"] = 'এম্বেড';
 $lang["embeddocument_embed_share"] = 'নথি এম্বেড করুন';
@@ -3555,7 +3547,6 @@ $lang["embeddocument_heading"] = 'রিমোট ডকুমেন্ট ভ�
 $lang["embeddocument_specify_resourcetype"] = 'অনুগ্রহ করে নির্দিষ্ট করুন কোন রিসোর্স টাইপের জন্য \'এম্বেড\' ফাংশনালিটি প্রদর্শিত হবে।';
 $lang["embeddocument_document_resourcetype"] = 'দূরবর্তী ডকুমেন্ট ভিউয়ার রিসোর্স প্রকার:';
 $lang["page-title_embeddocument_viewer"] = 'ডকুমেন্ট ভিউয়ার এম্বেড করুন';
-$lang['systemconfig_switch_embeddocument'] = 'ডকুমেন্ট এম্বেড করুন';
 
 $lang["embed"] = 'এম্বেড';
 $lang["embedslideshow_minimise"] = '&minus; স্লাইডশো ছোট করুন';
@@ -3581,14 +3572,12 @@ $lang["embedslideshow_directlink"] = 'অসংযুক্ত সরাসর�
 $lang["embedslideshow_directlinkopen"] = 'সরাসরি লিঙ্ক খুলুন (নতুন পৃষ্ঠা)';
 $lang["embedslideshow_dynamic_size"] = 'প্লেয়ারের আকারের উপর ভিত্তি করে প্রিভিউর গতিশীল পুনরায় আকার পরিবর্তন?';
 $lang["page-title_embedslideshow_viewer"] = 'স্লাইডশো এম্বেড করুন';
-$lang['systemconfig_switch_embedslideshow'] = 'স্লাইডশো এম্বেড করুন';
 
 $lang["embedvideo_share"] = 'ভিডিও এম্বেড করুন';
 $lang["embed_help"] = 'এই ভিডিওটি আপনার সাইটে এম্বেড করতে নিচের HTML কপি এবং পেস্ট করুন:';
 $lang["embed_video_configuration"] = 'ভিডিও এম্বেড কনফিগারেশন';
 $lang["specify_resourcetype"] = 'অনুগ্রহ করে নির্দিষ্ট করুন কোন রিসোর্স টাইপের জন্য \'এম্বেড\' ফাংশনালিটি প্রদর্শিত হবে।';
 $lang["video_resourcetype"] = 'ভিডিও রিসোর্স প্রকার';
-$lang['systemconfig_switch_embedvideo'] = 'ভিডিও এম্বেড করুন';
 
 $lang["propose_changes_configuration"]='পরিবর্তন প্রস্তাব করুন - প্লাগইন কনফিগারেশন - ব্যবহারকারীদের মেটাডেটা পরিবর্তনের প্রস্তাব দেওয়ার অনুমতি দিন';
 $lang["propose_changes_notify_admin"]='প্রস্তাবিত পরিবর্তন জমা দেওয়া হলে রিসোর্স প্রশাসকদের অবহিত করুন';
@@ -3613,23 +3602,18 @@ $lang["propose_changes_proposed_changes_accepted"]='নিম্নলিখি�
 $lang["propose_changes_proposed_changes_rejected"]='নিম্নলিখিত প্রস্তাবিত পরিবর্তনগুলি প্রত্যাখ্যান করা হয়েছে।';
 $lang["propose_changes_proposed_changes_submitted"]='প্রস্তাবিত পরিবর্তনগুলি জমা দেওয়া হয়েছে।';
 $lang["propose_changes_proposed_changes_submitted_text"]='সম্পদ আইডি # এর জন্য পরিবর্তন প্রস্তাব করেছে';
-$lang["propose_changes_always_allow"]='ব্যবহারকারীদের যেকোনো রিসোর্সে পরিবর্তনের প্রস্তাব দেওয়ার অনুমতি দেয়। যদি মিথ্যা হিসাবে সেট করা হয় তবে একটি সংগ্রহ ব্যবহারকারীদের সাথে ভাগ করতে হবে এবং একটি অতিরিক্ত বিকল্প চেক করতে হবে।';
-$lang["propose_changes_allow_open"]='যে ব্যবহারকারীদের একটি রিসোর্সে খোলা অ্যাক্সেস আছে তাদের সর্বদা পরিবর্তন প্রস্তাব করার অনুমতি দিন';
 $lang["propose_changes_no_changes_to_review"]='<h1 style="text-align: center;">পর্যালোচনার জন্য কোনো প্রস্তাবিত পরিবর্তন নেই।</h1>';
 $lang["actions_type_proposed_change"]='প্রস্তাবিত সম্পাদনা';
 $lang["actions_propose_changes"]='আমার কার্যকলাপ তালিকায় ব্যবহারকারী প্রস্তাবিত পরিবর্তনগুলি দেখান';
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />আপনার প্রস্তাবিত পরিবর্তনগুলি পর্যালোচনা করা হয়েছে।<br/>[changesummary]<br/>পরিবর্তনগুলি পর্যালোচনা করতে নিচে ক্লিক করুন<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />প্রস্তাবিত পরিবর্তনগুলি জমা দেওয়া হয়েছে।<br/>[changesummary]<br/>পরিবর্তনগুলি পর্যালোচনা করতে নিচে ক্লিক করুন<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'পরিবর্তন প্রস্তাব করুন';
-$lang['systemconfig_switch_propose_changes'] = 'পরিবর্তনের প্রস্তাব দিন';
 
 $lang["search_notifications_watch_this_search"]='এই অনুসন্ধানটি দেখুন';
 $lang["search_notifications_watched_searches"]='পর্যবেক্ষণ করা অনুসন্ধানসমূহ';
 $lang["search_notifications_no_watched_searches"]='কোনও পর্যবেক্ষণ করা অনুসন্ধান পাওয়া যায়নি';
 $lang["search_notifications_show_for_all_users"]='সমস্ত ব্যবহারকারীর জন্য পর্যবেক্ষিত অনুসন্ধানগুলি প্রদর্শন করুন';
 $lang["search_notifications_config_heading"]='অনুসন্ধান বিজ্ঞপ্তি সেটআপ';
-$lang["search_notifications_config_thumbnail_count"]='বিজ্ঞপ্তিতে প্রদর্শনের জন্য প্রিভিউ থাম্বনেইল ছবির সংখ্যা';
-$lang["search_notifications_config_only_changes"]='শুধুমাত্র সেই রিসোর্সগুলি দেখান যা অনুসন্ধান থেকে যোগ বা অপসারণ করা হয়েছে';
 $lang["search_notifications_new match_found"]='নতুন মিল পাওয়া গেছে';
 $lang["search_notifications_new matches_found"]='নতুন মিল পাওয়া গেছে';
 $lang["search_notifications_resource_no_longer_matches"]='রিসোর্স আর মেলে না';
@@ -3659,7 +3643,6 @@ $lang["revert_log_note"]='(পুনরুদ্ধার)';
 $lang["revertmetadatatodatetime"]='তারিখ/সময় (YYYY-MM-DD HH:MM) অনুযায়ী অবস্থায় ফিরে যান';
 $lang["logdownloadearlierversion"]='ফাইলের এই পূর্ববর্তী সংস্করণটি ডাউনলোড করুন';
 $lang["rse_version_configuration"]='রিসোর্স সংস্করণ (rse_version) কনফিগারেশন';
-$lang["rse_version_override_groups"]='নিম্নলিখিত ব্যবহারকারী গোষ্ঠীগুলির API কলগুলি একটি রিসোর্স প্রতিস্থাপনের সময় বিদ্যমান ফাইল সংরক্ষণ এড়িয়ে যেতে পারে।';
 $lang["rse_version_log_not_found"]='লগ এন্ট্রি পাওয়া যায়নি';
 $lang["rse_version_revert_state"]='অবস্থা পূর্বাবস্থায় ফিরিয়ে আনুন';
 $lang["rse_version_rstate_changes"]='নির্বাচিত রেকর্ড পর্যন্ত, কিন্তু তা অন্তর্ভুক্ত না করে, ইভেন্টগুলি পুনরায় চালিয়ে সংগ্রহ #%COLLECTION এর অবস্থা পুনরুদ্ধার করা হচ্ছে।';
@@ -3730,14 +3713,12 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'কর্মপ্র�
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'কর্মপ্রবাহের অবস্থাসমূহ সম্পাদনা করুন';
 $lang["page-title_rse_workflow_edit_workflow"] = 'কর্মপ্রবাহ সম্পাদনা';
 $lang["rse_workflow_state_change_failed_permissions"] = 'আর্কাইভ অবস্থা %%ARCHIVE%% এ পরিবর্তন করতে অক্ষম। প্রয়োজনীয় ফাঁকা ক্ষেত্রগুলিতে প্রবেশাধিকার নেই।';
-$lang['systemconfig_switch_rse_workflow'] = 'উন্নত কর্মপ্রবাহ';
 
 $lang["track_fields"]='ট্র্যাক করার জন্য ক্ষেত্রসমূহ';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - ইতিহাস';
 $lang["track_field_history_change"]='পরিবর্তন করুন';
 $lang["track_field_history_error_no_records"]='এই ক্ষেত্রের জন্য কোনো সম্পাদনার ইতিহাস পাওয়া যায়নি।';
 $lang["page-title_track_field_history_field_history_log"] = 'ফিল্ড ইতিহাস';
-$lang['systemconfig_switch_track_field_history'] = 'ক্ষেত্র ইতিহাস ট্র্যাক করুন';
 
 $lang["transform"]='রূপান্তরিত করুন';
 $lang["transformimage"]='চিত্র রূপান্তর করুন';
@@ -3794,7 +3775,6 @@ $lang["transform_preview_gen_error"]='রূপান্তর প্রিভ�
 $lang["transform_configuration"]='রূপান্তর কনফিগারেশন';
 $lang["cropper_debug"]='ক্রপার ডিবাগ';
 $lang["output_formats"]='আউটপুট ফরম্যাটসমূহ';
-$lang["input_formats"]='ইনপুট ফরম্যাটসমূহ';
 $lang["custom_filename"]='কাস্টম ফাইলনাম';
 $lang["allow_rotation"]='ঘূর্ণন অনুমতি দিন';
 $lang["allow_transform_original"]='মূল রূপান্তর অনুমতি দিন';
@@ -3823,7 +3803,6 @@ $lang["error-resolution-zero"] = 'ত্রুটি: মূল চিত্র�
 $lang["error-preview-missing"] = 'ত্রুটি: প্রিভিউ চিত্র খুঁজে পাওয়া যায়নি';
 $lang['systemconfig_switch_transform'] = 'ছবি সরঞ্জাম (রূপান্তর)';
 
-$lang['systemconfig_switch_video_timestamp_links'] = 'ভিডিও টাইমস্ট্যাম্প লিঙ্কসমূহ';
 
 $lang['sheet_bulk_count_changed'] = 'মিল থাকা সম্পদের সংখ্যা পরিবর্তিত হয়েছে। শীটটি পুনরায় লোড করুন এবং নতুন মোট নিশ্চিত করুন।';
 $lang['sheet_back_collection'] = 'সংগ্রহে ফিরে যান';
@@ -3844,7 +3823,6 @@ $lang['sheet_grid_help'] = 'সেলগুলোর মধ্যে যেত�
 $lang['systemconfig_switch_use_system_default'] = 'সিস্টেম ডিফল্ট ব্যবহার করুন';
 $lang['systemconfig_switch_use_parent_default'] = 'প্যারেন্ট গ্রুপ ডিফল্ট ব্যবহার করুন';
 $lang['systemconfig_configure_feature'] = '%feature কনফিগার করুন';
-$lang['systemconfig_switch_lightbox_preview'] = 'লাইটবক্স প্রিভিউ';
 $lang['resource_embed_code'] = 'এম্বেড কোড';
 $lang['embeddocument_embed_with_download'] = 'PDF ডাউনলোড সহ এম্বেড কোড';
 $lang['systemconfig_switch_document_type'] = 'ছবি ও ডকুমেন্ট এম্বেড করার জন্য রিসোর্স টাইপ';
@@ -3943,3 +3921,33 @@ $lang['maintenance_cli_only'] = 'এই রক্ষণাবেক্ষণ অ
 
 $lang['tile_style'] = 'টাইল স্টাইল';
 $lang['restricted_document_page_previews'] = 'সীমিত প্রবেশাধিকার সম্পন্ন ব্যবহারকারীদের সমস্ত ডকুমেন্ট পৃষ্ঠা প্রিভিউ করার অনুমতি দিন (বাহ্যিক শেয়ার বাদে)';
+
+$lang['nowriteaccesstohomeanim'] = ' লিখনযোগ্য নয়। ফোল্ডারের অনুমতিগুলি পরীক্ষা করুন।';
+$lang['systemconfig_downloads'] = 'ডাউনলোড হচ্ছে';
+$lang['actions-enable'] = 'কার্যকলাপ সক্ষম করুন';
+$lang['error_upload_duplicate_hidden'] = 'ডুপ্লিকেট ফাইল আপলোড। একটি মিল থাকা ফাইল ইতিমধ্যে বিদ্যমান।';
+$lang['systemconfig_switch_group_override'] = 'এক বা একাধিক ব্যবহারকারী গ্রুপের জন্য সক্ষম। এই সেটিংসগুলি সিস্টেম ডিফল্ট বন্ধ থাকলেও ঐ গ্রুপগুলিতে প্রযোজ্য।';
+$lang['group_config_inherit_overrides'] = 'এই গ্রুপটি তার পিতামাতার কনফিগারেশন থেকে উত্তরাধিকারসূত্রে পায়। আপনি নিচে পৃথক সেটিংস ওভাররাইড করতে পারেন।';
+$lang['systemconfig_switch_cookies_notification'] = 'কুকি বিজ্ঞপ্তি দেখান';
+$lang['systemconfig_switch_embeddocument'] = 'ছবি এবং ডকুমেন্ট এমবেড করার অনুমতি দিন';
+$lang['systemconfig_switch_embedslideshow'] = 'সংগ্রহের স্লাইডশো এমবেড করার অনুমতি দিন';
+$lang['systemconfig_switch_embedvideo'] = 'অডিও এবং ভিডিও এমবেড করার অনুমতি দিন';
+$lang['systemconfig_switch_propose_changes'] = 'ব্যবহারকারীদের মেটাডেটা পরিবর্তনের প্রস্তাব দেওয়ার অনুমতি দিন';
+$lang['systemconfig_switch_rse_workflow'] = 'ওয়ার্কফ্লো';
+$lang['systemconfig_switch_track_field_history'] = 'প্রশাসকদের জন্য মেটাডেটা ক্ষেত্রের ইতিহাস দেখান';
+$lang['systemconfig_switch_video_timestamp_links'] = 'ভিডিও টাইমস্ট্যাম্পকে লিঙ্কে রূপান্তর করুন';
+$lang['conditional_terms_description'] = 'যখন নির্বাচিত ক্ষেত্রটি আপনি প্রবেশ করানো মানের সাথে মেলে তখন স্ট্যান্ডার্ড ডাউনলোড শর্তগুলি দেখান। উদাহরণস্বরূপ, “লাইসেন্স” নির্বাচন করুন এবং “শুধুমাত্র সম্পাদকীয় ব্যবহার” লিখুন। ক্যাপিটালাইজেশন মেলাতে হবে।';
+$lang['conditional_terms_field'] = 'পরীক্ষার ক্ষেত্র';
+$lang['conditional_terms_value'] = 'মেলানোর মান';
+$lang['cookies_notification_allow_using_site_on_no_feedback_label'] = 'কুকি বিজ্ঞপ্তিতে প্রতিক্রিয়া না দিলেও ব্যবহারকারীদের সাইট ব্যবহার চালিয়ে যেতে দিন';
+$lang['propose_changes_always_allow'] = 'ব্যবহারকারীদের যে কোনও রিসোর্সে পরিবর্তনের প্রস্তাব দেওয়ার অনুমতি দিন যা তারা দেখতে পারে';
+$lang['propose_changes_always_allow_help'] = 'অচিহ্নিত থাকলে, ব্যবহারকারীরা তাদের সাথে শেয়ার করা সংগ্রহগুলিতে যেখানে প্রস্তাবগুলি সক্ষম করা হয়েছে সেখানে পরিবর্তনের প্রস্তাব দিতে পারে। পরবর্তী বিকল্পটি উন্মুক্ত অ্যাক্সেস সহ রিসোর্সগুলিতেও প্রস্তাব অনুমতি দেয়।';
+$lang['propose_changes_allow_open'] = 'ব্যবহারকারীদের উন্মুক্ত অ্যাক্সেস সহ রিসোর্সে পরিবর্তনের প্রস্তাব দেওয়ার অনুমতি দিন';
+$lang['search_notifications_config_thumbnail_count'] = 'অনুসন্ধান বিজ্ঞপ্তিতে থাম্বনেইলের সংখ্যা';
+$lang['search_notifications_config_only_changes'] = 'অনুসন্ধান বিজ্ঞপ্তিতে শুধুমাত্র যোগ বা অপসারিত রিসোর্স দেখান';
+$lang['rse_version_override_groups'] = 'এই গ্রুপগুলিকে API এর মাধ্যমে ফাইল প্রতিস্থাপনের সময় সংস্করণ নিয়ন্ত্রণ এড়াতে দিন';
+$lang['systemconfig_add_format'] = 'নতুন ফরম্যাট';
+$lang['input_formats'] = 'ফরম্যাটগুলির জন্য ইমেজ টুলস সক্ষম করুন';
+$lang['systemconfig_remove_format_confirm'] = 'আপনি কি নিশ্চিত যে আপনি এই তালিকা থেকে %format মুছে ফেলতে চান?';
+$lang['slideshow_enable_image_tools'] = 'স্লাইডশোতে ছবি যোগ বা প্রতিস্থাপন করতে, সিস্টেম কনফিগারেশনের অধীনে ইমেজ টুলস-এ স্লাইডশো প্রতিস্থাপন সক্ষম করুন।';
+$lang['featured-hierarchy-empty'] = 'এই শ্রেণিবিন্যাসে কোনও সংগ্রহ উপলব্ধ নেই। স্মার্ট ফিচার্ড সংগ্রহগুলি আলাদাভাবে প্রদর্শিত হয়।';

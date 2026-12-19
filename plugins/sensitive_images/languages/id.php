@@ -9,3 +9,5 @@ $lang["plugin-sensitive_images-title"]='Pengaburan gambar sensitif';
 $lang["plugin-sensitive_images-desc"]='Mengaburkan gambar yang ditandai sebagai sensitif dengan pengguna dapat mengklik untuk menghilangkan blur.';
 $lang["page-title_sensitive_images_setup"] = 'Setup Plugin Gambar Sensitif';
 $lang["sensitive_images_show"] = 'Klik gambar untuk menampilkan.';
+
+$lang['sensitive_images_warning'] = 'Gambar sensitif';

@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='Enklare implementering av ldap-autentisering, r
 $lang["page-title_simpleldap_ajax_test_auth"] = 'Testa LDAP-autentisering';
 $lang["page-title_simpleldap_setup"] = 'Konfigurera enkel LDAP-plugin';
 $lang["simpleldap_userlimit_error"] = 'Användaren kunde inte skapas eftersom användargränsen har nåtts. Vänligen kontakta din administratör.';
+
+$lang['simpleldap_tls_required'] = 'Använd LDAPS (port 636) eller LDAP med StartTLS. Serverns certifikat måste vara betrott och matcha servernamnet.';

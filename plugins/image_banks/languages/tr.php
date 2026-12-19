@@ -63,3 +63,5 @@ $lang['image_banks_importing_resource'] = 'Kaynak içe aktarılıyor';
 $lang['image_banks_import_all'] = 'Bu sayfadaki tümünü içe aktar';
 $lang['image_banks_importing_page'] = '%TOTAL% içinden %CURRENT% numaralı resim içe aktarılıyor';
 $lang['image_banks_import_summary'] = 'İçe aktarılan: %IMPORTED%. Başarısız: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock geçerli bir erişim belirteci gerektirir.';

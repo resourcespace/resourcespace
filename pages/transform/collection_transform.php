@@ -2,10 +2,6 @@
 
 include_once __DIR__ . "/../../include/boot.php";
 include_once __DIR__ . "/../../include/authenticate.php";
-if (!$transform) {
-    http_response_code(403);
-    exit(escape($lang['error-permissiondenied']));
-}
 include_once __DIR__ . "/../../include/image_processing.php";
 
 if(!$cropper_transform_original)

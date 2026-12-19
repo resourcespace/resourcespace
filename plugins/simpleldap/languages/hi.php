@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='[उन्नत] Active Directory को ल�
 $lang["page-title_simpleldap_ajax_test_auth"] = 'LDAP प्रमाणीकरण का परीक्षण करें';
 $lang["page-title_simpleldap_setup"] = 'सरल LDAP प्लगइन सेटअप करें';
 $lang["simpleldap_userlimit_error"] = 'उपयोगकर्ता को नहीं बनाया जा सका क्योंकि उपयोगकर्ता सीमा पहुँच गई है। कृपया अपने व्यवस्थापक से संपर्क करें।';
+
+$lang['simpleldap_tls_required'] = 'LDAPS (पोर्ट 636) या StartTLS के साथ LDAP का उपयोग करें। सर्वर प्रमाणपत्र विश्वसनीय होना चाहिए और सर्वर नाम से मेल खाना चाहिए।';

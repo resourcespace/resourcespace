@@ -176,7 +176,10 @@ if($collectionsearch)
     $search_trimmed = substr($search,11); // The collection search must always be the first part of the search string
     $search_elements = split_keywords($search_trimmed, false, false, false, false, true);
     $collection = (int)array_shift($search_elements);
-    if ($collection > 0 && !collection_readable($collection)) {
+    if (
+        $collection > 0
+        && (get_collection($collection, true) === false || search_special_collection_denied($collection) !== null)
+    ) {
         http_response_code(403);
         exit(escape($lang['error-permissiondenied']));
     }
@@ -1480,9 +1483,7 @@ if (!hook("replacesearchheader")) # Always show search header now.
                     else        {?><?php echo escape($lang["trybeinglessspecific"]); ?><?php } ?> <?php echo escape($lang["enteringfewerkeywords"]); ?></p>
                     <?php
                     }
-                if ($GLOBALS['rse_search_notifications']) {
-                    render_watch_search_hint();
-                }
+                render_watch_search_hint();
                 hook("afterresulthints");
                 }
           ?>

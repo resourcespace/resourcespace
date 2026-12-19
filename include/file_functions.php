@@ -206,14 +206,15 @@ function authorise_tus_upload(array $identity): bool
         return false;
     }
     return setup_user($user)
+        && !expire_idle_session($user)
         && (trim((string) $user['session']) !== '' || $user['username'] === ($GLOBALS['anonymous_login'] ?? null))
         && !user_password_expired($user)
         && (checkperm('c') || checkperm('d'));
 }
 
 /**
- * Enforce the upload size limit and serialise quota checks with staged writes.
- * Installations without a disk quota do not scan staging directories or lock transfers.
+ * Enforce the upload size limit with a short quota reservation. Transfers run
+ * without holding the staging lock so unrelated chunks can progress together.
  *
  * @param \TusPhp\Tus\Server $server Initialised upload server.
  * @param string $root TUS staging root.
@@ -236,21 +237,101 @@ function serve_tus_upload(\TusPhp\Tus\Server $server, string $root): \Symfony\Co
         return false;
     }
 
-    $previous = $GLOBALS['use_error_exception'] ?? false;
-    $GLOBALS['use_error_exception'] = true;
-    $lock = false;
+    $reservation = tus_quota_reserve($root, (int) $length);
+    if ($reservation === false) {
+        return false;
+    }
+
+    $response = null;
     try {
-        $lock = fopen($root . DIRECTORY_SEPARATOR . '.quota.lock', 'c');
-        if (!$lock || !flock($lock, LOCK_EX) || !tus_staging_space_available($root, (int) $length)) {
-            return false;
-        }
-        $GLOBALS['use_error_exception'] = $previous;
-        return $server->serve();
+        $response = $server->serve();
+        return $response;
     } catch (Throwable $error) {
         log_error('upload_batch', 'TUS staging failed: ' . $error->getMessage());
         throw $error;
     } finally {
+        $accepted = 0;
+        $failed = $response === null || $response->getStatusCode() >= 400;
+        if ($request->method() === 'PATCH') {
+            $accepted = (int) $length;
+            if (!$failed) {
+                $start = $request->header('Upload-Offset');
+                $end = $response->headers->get('Upload-Offset');
+                if (is_string($start) && ctype_digit($start) && is_string($end) && ctype_digit($end)) {
+                    $accepted = max(0, (int) $end - (int) $start);
+                }
+            }
+        }
+        tus_quota_complete($root, $reservation, $accepted, $failed);
+    }
+}
+
+/**
+ * Change the quota ledger under a short exclusive lock. Rebuild the staged
+ * total after failures, processing cleanup or a five-minute idle interval.
+ *
+ * @param string $root TUS staging root.
+ * @param callable $update Callback receiving the ledger by reference.
+ * @return mixed Callback result.
+ */
+function tus_quota_update(string $root, callable $update): mixed
+{
+    $previous = $GLOBALS['use_error_exception'] ?? false;
+    $GLOBALS['use_error_exception'] = true;
+    $lock = false;
+    $temporary = false;
+    try {
+        $lock = fopen($root . '/.quota.lock', 'c');
+        if ($lock === false || !flock($lock, LOCK_EX)) {
+            throw new RuntimeException('Unable to lock the TUS quota ledger');
+        }
+        $ledger_path = $root . '/.quota.state';
+        $contents = is_file($ledger_path) ? file_get_contents($ledger_path) : '';
+        if ($contents === false) {
+            throw new RuntimeException('Unable to read the TUS quota ledger');
+        }
+        $state = $contents === '' ? null : json_decode($contents, true);
+        if (
+            $contents !== ''
+            && (!is_array($state) || !isset($state['staged'], $state['reservations'], $state['scanned']))
+        ) {
+            throw new RuntimeException('Invalid TUS quota ledger');
+        }
+        if ($state === null) {
+            $state = [
+                'staged' => tus_staging_bytes($root),
+                'reservations' => [],
+                'reservation_times' => [],
+                'scanned' => time(),
+            ];
+        }
+        foreach ($state['reservation_times'] ?? [] as $id => $started) {
+            if ($started < time() - 24 * 3600) {
+                unset($state['reservations'][$id], $state['reservation_times'][$id]);
+                $state['reconcile'] = true;
+            }
+        }
+        $result = $update($state);
+        if ($state['reservations'] === [] && (($state['reconcile'] ?? false) || time() - $state['scanned'] >= 300)) {
+            $state['staged'] = tus_staging_bytes($root);
+            $state['scanned'] = time();
+            unset($state['reconcile']);
+        }
+        $encoded = json_encode($state, JSON_THROW_ON_ERROR);
+        $temporary = tempnam($root, '.quota-');
+        if (
+            $temporary === false
+            || file_put_contents($temporary, $encoded) !== strlen($encoded)
+            || !rename($temporary, $ledger_path)
+        ) {
+            throw new RuntimeException('Unable to write the TUS quota ledger');
+        }
+        return $result;
+    } finally {
         $GLOBALS['use_error_exception'] = $previous;
+        if (is_string($temporary) && is_file($temporary)) {
+            unlink($temporary);
+        }
         if (is_resource($lock)) {
             fclose($lock);
         }
@@ -258,8 +339,63 @@ function serve_tus_upload(\TusPhp\Tus\Server $server, string $root): \Symfony\Co
 }
 
 /**
- * Count staged bytes against the configured resource quota before accepting more data.
- * Call while holding the staging lock so concurrent chunks cannot consume the same space.
+ * Reserve bytes while checking the current resource and staged-file quota.
+ *
+ * @param string $root TUS staging root.
+ * @param int $bytes Maximum bytes this request may write.
+ * @return string|false Reservation ID or false when over quota.
+ */
+function tus_quota_reserve(string $root, int $bytes): string|false
+{
+    return tus_quota_update($root, static function (array &$state) use ($bytes): string|false {
+        $reserved = array_sum($state['reservations']);
+        if ($GLOBALS['disksize'] * 1e9 - get_total_disk_usage() - $state['staged'] - $reserved < $bytes) {
+            return false;
+        }
+        $id = bin2hex(random_bytes(16));
+        $state['reservations'][$id] = $bytes;
+        $state['reservation_times'][$id] = time();
+        return $id;
+    });
+}
+
+/**
+ * Replace an in-flight reservation with bytes accepted by the TUS server.
+ * A failed transfer requests an exact rescan because it may leave partial data.
+ *
+ * @param string $root TUS staging root.
+ * @param string $reservation Reservation ID.
+ * @param int $accepted Bytes written by the request.
+ * @param bool $failed Whether the TUS server rejected or interrupted the request.
+ * @return void
+ */
+function tus_quota_complete(string $root, string $reservation, int $accepted, bool $failed): void
+{
+    tus_quota_update($root, static function (array &$state) use ($reservation, $accepted, $failed): void {
+        unset($state['reservations'][$reservation], $state['reservation_times'][$reservation]);
+        $state['staged'] += $accepted;
+        if ($failed) {
+            $state['reconcile'] = true;
+        }
+    });
+}
+
+/**
+ * Reconcile staged bytes after a completed file leaves temporary storage.
+ *
+ * @param string $root TUS staging root.
+ * @return void
+ */
+function tus_quota_reconcile(string $root): void
+{
+    tus_quota_update($root, static function (array &$state): void {
+        $state['reconcile'] = true;
+    });
+}
+
+/**
+ * Count staged bytes against the configured resource quota. Used by callers
+ * that need a direct check; TUS requests use the quota ledger instead.
  *
  * @param string $root TUS staging root.
  * @param int $bytes Requested additional bytes.
@@ -267,10 +403,18 @@ function serve_tus_upload(\TusPhp\Tus\Server $server, string $root): \Symfony\Co
  */
 function tus_staging_space_available(string $root, int $bytes): bool
 {
-    $remaining = $GLOBALS['disksize'] * 1e9 - get_total_disk_usage() - $bytes;
-    if ($remaining < 0) {
-        return false;
-    }
+    return $GLOBALS['disksize'] * 1e9 - get_total_disk_usage() - tus_staging_bytes($root) >= $bytes;
+}
+
+/**
+ * Count application-owned staged upload files for ledger initialisation and reconciliation.
+ *
+ * @param string $root TUS staging root.
+ * @return int Staged bytes.
+ */
+function tus_staging_bytes(string $root): int
+{
+    $total = 0;
     foreach (new DirectoryIterator($root) as $directory) {
         if (
             !$directory->isDir()
@@ -281,14 +425,11 @@ function tus_staging_space_available(string $root, int $bytes): bool
         }
         foreach (new DirectoryIterator($directory->getPathname()) as $file) {
             if ($file->isFile() && !$file->isLink()) {
-                $remaining -= $file->getSize();
-                if ($remaining < 0) {
-                    return false;
-                }
+                $total += $file->getSize();
             }
         }
     }
-    return true;
+    return $total;
 }
 
 /**
@@ -1282,6 +1423,7 @@ function delete_temp_files(): void
         }
     }
 
+    $tus_staging_deleted = false;
     foreach ($folderstodelete as $foldertodelete) {
         $is_tus_staging_dir = $tus_staging_root !== false
             && dirname($foldertodelete) === $tus_staging_root
@@ -1298,6 +1440,7 @@ function delete_temp_files(): void
         }
 
         $success = rcRmdir($foldertodelete, [], $is_tus_staging_dir ? $tus_staging_root : '');
+        $tus_staging_deleted = $tus_staging_deleted || ($success && $is_tus_staging_dir);
         if ('cli' == PHP_SAPI) {
             echo " - deleting directory " . $foldertodelete . " - " . ($success ? "SUCCESS" : "FAILED")  . PHP_EOL;
         }
@@ -1325,6 +1468,17 @@ function delete_temp_files(): void
             echo " - deleting file " . $filetodelete . " - " . ($success ? "SUCCESS" : "FAILED")  . PHP_EOL;
         }
         debug(" - deleting file " . $filetodelete . " - " . ($success ? "SUCCESS" : "FAILED"));
+    }
+    if (
+        $tus_staging_deleted
+        && isset($GLOBALS['disksize'])
+        && is_file($tus_staging_root . '/.quota.state')
+    ) {
+        try {
+            tus_quota_reconcile($tus_staging_root);
+        } catch (Throwable $error) {
+            log_error('upload_batch', 'TUS quota cleanup failed: ' . $error->getMessage());
+        }
     }
 }
 

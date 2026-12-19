@@ -10,7 +10,6 @@ it('validates and processes a CSV through the wizard without changing resources 
 ): void {
     $fixtures = new IntegrationFixtures();
     try {
-        $fixtures->systemSwitch('csv_upload');
         $id = generateRandomTestID(12);
         $owner = $fixtures->user('csvcataloguer' . $id, 3);
         $title_field = (int) $GLOBALS['view_title_field'];
@@ -23,8 +22,12 @@ it('validates and processes a CSV through the wizard without changing resources 
             'baseurl' => $server->url, 'session_autologout' => false, 'offline_job_queue' => false,
             'tempdir' => $temp,
         ]);
-        $headers = $server->signInFixtureUser($owner);
         $path = '/pages/csv_upload/csv_upload.php';
+        $group = $fixtures->group('CSV readers ' . $id, 's,t');
+        $reader = $fixtures->user('csvreader' . $id, $group);
+        $denied = $server->request($path, headers: $server->signInFixtureUser($reader));
+        expect($denied['status'])->toBe(403)->and($denied['body'])->not->toContain('upload_csv_form');
+        $headers = $server->signInFixtureUser($owner);
         $document = new DOMDocument();
         $submit = static function (array $response, array $values, int $step) use ($server, $path, $headers, $document): array {
             $fields = LocalTestServer::hiddenFields($response['body'], '//form[@id="upload_csv_form"]');

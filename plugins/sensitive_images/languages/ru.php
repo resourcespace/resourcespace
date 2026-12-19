@@ -9,3 +9,5 @@ $lang["plugin-sensitive_images-title"]='Размытие чувствитель�
 $lang["plugin-sensitive_images-desc"]='Размывает изображения, помеченные как чувствительные, с возможностью пользователя нажать для снятия размытия.';
 $lang["page-title_sensitive_images_setup"] = 'Настройка плагина для чувствительных изображений';
 $lang["sensitive_images_show"] = 'Нажмите на изображение, чтобы показать.';
+
+$lang['sensitive_images_warning'] = 'Чувствительное изображение';

@@ -55,3 +55,5 @@ $lang["simpleldap_userlimit_error"] = 'Pengguna tidak dapat dibuat kerana had pe
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'Pengesahan pengguna melalui LDAP.';
+
+$lang['simpleldap_tls_required'] = 'Gunakan LDAPS (port 636) atau LDAP dengan StartTLS. Sijil pelayan mesti dipercayai dan sepadan dengan nama pelayan.';

@@ -62,3 +62,5 @@ $lang['image_banks_importing_resource'] = 'Uvoz resursa';
 $lang['image_banks_import_all'] = 'Uvezi sve na ovoj stranici';
 $lang['image_banks_importing_page'] = 'Uvoz slike %CURRENT% od %TOTAL%';
 $lang['image_banks_import_summary'] = 'Uvezeno: %IMPORTED%. Neuspjelo: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock zahtijeva važeći pristupni token.';

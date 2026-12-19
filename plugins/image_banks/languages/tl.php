@@ -63,3 +63,5 @@ $lang['image_banks_importing_resource'] = 'Ini-import ang yaman';
 $lang['image_banks_import_all'] = 'I-import lahat sa pahinang ito';
 $lang['image_banks_importing_page'] = 'Ini-import ang larawan %CURRENT% ng %TOTAL%';
 $lang['image_banks_import_summary'] = 'Na-import: %IMPORTED%. Nabigo: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Kinakailangan ng Shutterstock ang isang wastong access token.';

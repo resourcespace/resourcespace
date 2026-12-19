@@ -2283,7 +2283,6 @@ $lang['maximise'] = 'زیادہ سے زیادہ کریں';
 $lang['actions-select'] = 'اعمال...';
 $lang['actions'] = 'اعمال';
 $lang['actions-total'] = 'کل کارروائیاں';
-$lang['actions-enable'] = 'کیا تمام صارفین کے لیے اعمال کی فعالیت کو فعال کریں؟ اگر یہ غیر فعال ہے تو اسے گروپ کی اجازتوں کی بنیاد پر اب بھی فعال کیا جا سکتا ہے۔';
 $lang['submit_review_prompt'] = 'جائزے کے لئے جمع کریں';
 $lang['submit_dialog_text'] = 'اپ لوڈ کردہ وسائل اب زیر التواء جمع کرانے کی حالت میں ہیں۔ جائزے کے لیے وسائل جمع کروائیں یا ترمیم جاری رکھیں؟';
 $lang['action_submit_review'] = 'جائزے کے لیے جمع کروائیں';
@@ -3257,7 +3256,6 @@ $lang["showwelcometext"] = 'خوش آمدید معلومات دکھائیں';
 $lang["collection_category_blocked"] = 'نمایاں مجموعہ زمرہ میں وسائل شامل نہیں کیے جا سکتے، درج ذیل مجموعوں کی طرف سے روکا گیا: ';
 $lang["user_api_session_invalid_request"] = 'غلط رسائی کی درخواست یا API رسائی دستیاب نہیں ہے۔ براہ کرم دور دراز کے نظام سے دوبارہ رابطہ قائم کریں۔';
 $lang["create_new_collection"] = 'نیا بنائیں';
-$lang["systemconfig_downloads"] = 'ڈاؤن لوڈز';
 $lang["systemconfig_resource_share_expire_days"] = 'بیرونی شیئرز کے لیے تازہ ترین اختتامی مدت (دن)';
 $lang["systemconfig_user_account_auto_creation_usergroup"] = 'نئے اکاؤنٹ درخواستوں کے لیے ڈیفالٹ صارف گروپ';
 $lang["systemconfig_portrait_landscape_field"] = 'تصویر کی سمت کے لیے میٹا ڈیٹا فیلڈ';
@@ -3448,9 +3446,6 @@ $lang['mcp_redirect_host'] = 'واپس جائیں:';
 $lang['mcp_consent_text'] = 'کیا %client کو آپ کی ResourceSpace اجازتوں کا استعمال کرتے ہوئے تلاش کرنے، میٹا ڈیٹا دیکھنے اور اصل اور متبادل فائلیں ڈاؤن لوڈ کرنے کی اجازت دی جائے؟';
 
 $lang["conditional_terms_title"] = 'مشروط شرائط - تشکیل';
-$lang["conditional_terms_description"] = 'یہ پلگ ان آپ کو ڈاؤن لوڈ کی شرائط ظاہر کرنے کے لئے ایک شرط مقرر کرنے کی اجازت دیتا ہے۔ اگر کسی وسائل کے لئے فیلڈ میں مخصوص قدر مقرر کی گئی ہے تو پھر ڈاؤن لوڈ کرنے سے پہلے شرائط کا صفحہ دکھایا جائے گا۔';
-$lang["conditional_terms_field"] = 'میٹا ڈیٹا فیلڈ';
-$lang["conditional_terms_value"] = 'قدر';
 $lang["conditional_terms_plugin_misconfigured"] = 'مشروط شرائط پلگ ان غلط ترتیب دیا گیا ہے';
 $lang['systemconfig_switch_conditional_terms'] = 'مشروط شرائط';
 
@@ -3458,12 +3453,10 @@ $lang["cookies_notification_configuration"] = 'کوکیز کی اطلاعات ک
 $lang["cookies_notification_use_cookies_message"] = 'یہ ویب ایپلیکیشن کوکیز اور دیگر ٹریکنگ ٹیکنالوجیز کا استعمال کرتی ہے تاکہ آپ کو بہترین تجربہ حاصل ہو۔';
 $lang["cookies_notification_accept"] = 'قبول کریں';
 $lang["cookies_notification_do_not_accept"] = 'قبول نہ کریں';
-$lang["cookies_notification_allow_using_site_on_no_feedback_label"] = 'کیا صارفین کو ResourceSpace استعمال جاری رکھنے کی اجازت دی جائے اگر انہوں نے اختیارات میں سے کسی کو منتخب نہیں کیا؟';
 $lang["cookies_notification_cookies_use_title"] = 'کوکیز کا استعمال';
 $lang["cookies_notification_cookies_use_error_msg"] = 'آپ نے ResourceSpace کو کوکیز استعمال کرنے کی اجازت نہ دینے کا فیصلہ کیا ہے۔ ہمیں آپ کو لاگ آؤٹ کرنا پڑا کیونکہ ResourceSpace کو صحیح طریقے سے کام کرنے کے لیے کوکیز کی ضرورت ہوتی ہے۔';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'آپ کو نظام تک رسائی سے پہلے کوکیز کے استعمال کو قبول کرنا ہوگا۔';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'کوکی کا انتخاب';
-$lang['systemconfig_switch_cookies_notification'] = 'کوکیز کی اطلاع';
 
 $lang["csv_upload_nav_link"] = 'CSV اپلوڈ';
 $lang["csv_upload_intro"] = 'یہ پلگ ان آپ کو CSV فائل اپ لوڈ کرکے وسائل بنانے یا اپ ڈیٹ کرنے کی اجازت دیتا ہے۔ CSV کا فارمیٹ اہم ہے۔';
@@ -3551,7 +3544,6 @@ $lang["csv_upload_location"] = 'وہ کالم منتخب کریں جس میں و
 $lang["csv_upload_longitude"] = 'اگر علیحدہ کالم ہے تو طول بلد کے لیے کالم منتخب کریں';
 $lang["latitude"] = 'عرض بلد';
 $lang["longitude"] = 'طول بلد';
-$lang['systemconfig_switch_csv_upload'] = 'CSV اپ لوڈ';
 
 $lang["embeddocument_embed"] = 'ضم کریں';
 $lang["embeddocument_embed_share"] = 'دستاویز شامل کریں';
@@ -3565,7 +3557,6 @@ $lang["embeddocument_heading"] = 'ریموٹ ڈاکیومنٹ ویوئر کنف�
 $lang["embeddocument_specify_resourcetype"] = 'براہ کرم وضاحت کریں کہ \'ایمبیڈ\' فنکشنلٹی کس وسائل کی قسم کے لیے ظاہر ہونی چاہیے۔';
 $lang["embeddocument_document_resourcetype"] = 'ریموٹ ڈاکیومنٹ ویوئر ریسورس کی قسم:';
 $lang["page-title_embeddocument_viewer"] = 'دستاویز ویوئر شامل کریں';
-$lang['systemconfig_switch_embeddocument'] = 'دستاویز شامل کریں';
 
 $lang["embed"] = 'ضم کریں';
 $lang["embedslideshow_minimise"] = '&minus; سلائیڈ شو کو کم کریں';
@@ -3591,14 +3582,12 @@ $lang["embedslideshow_directlink"] = 'غیر سرایت شدہ براہ راست
 $lang["embedslideshow_directlinkopen"] = 'براہ راست لنک کھولیں (نیا صفحہ)';
 $lang["embedslideshow_dynamic_size"] = 'پلیئر کے سائز کی بنیاد پر پیش نظارہ کا متحرک سائز تبدیل کریں؟';
 $lang["page-title_embedslideshow_viewer"] = 'سلائیڈ شو شامل کریں';
-$lang['systemconfig_switch_embedslideshow'] = 'سلائیڈ شو شامل کریں';
 
 $lang["embedvideo_share"] = 'ویڈیو شامل کریں';
 $lang["embed_help"] = 'نیچے دیا گیا HTML کاپی کریں اور اپنے سائٹ پر اس ویڈیو کو شامل کرنے کے لئے پیسٹ کریں:';
 $lang["embed_video_configuration"] = 'ویڈیو کنفیگریشن شامل کریں';
 $lang["specify_resourcetype"] = 'براہ کرم وضاحت کریں کہ \'ایمبیڈ\' فنکشنلٹی کس وسائل کی قسم کے لئے ظاہر ہونی چاہئے۔';
 $lang["video_resourcetype"] = 'ویڈیو وسائل کی قسم';
-$lang['systemconfig_switch_embedvideo'] = 'ویڈیو شامل کریں';
 
 $lang["propose_changes_configuration"]='تبدیلیوں کی تجویز دیں - پلگ ان کی تشکیل - صارفین کو میٹا ڈیٹا تبدیلیوں کی تجویز دینے کی اجازت دیں';
 $lang["propose_changes_notify_admin"]='جب مجوزہ تبدیلیاں جمع کرائی جائیں تو وسائل کے منتظمین کو مطلع کریں۔';
@@ -3623,23 +3612,18 @@ $lang["propose_changes_proposed_changes_accepted"]='مندرجہ ذیل تجوی
 $lang["propose_changes_proposed_changes_rejected"]='مندرجہ ذیل تجویز کردہ تبدیلیوں کو مسترد کر دیا گیا ہے۔';
 $lang["propose_changes_proposed_changes_submitted"]='تجویز کردہ تبدیلیاں جمع کر دی گئی ہیں۔';
 $lang["propose_changes_proposed_changes_submitted_text"]='نے وسائل کی شناخت # میں تبدیلیاں تجویز کی ہیں';
-$lang["propose_changes_always_allow"]='صارفین کو کسی بھی وسائل میں تبدیلیاں تجویز کرنے کی اجازت دیتا ہے۔ اگر اسے غلط پر سیٹ کیا گیا ہے تو ایک مجموعہ کو صارفین کے ساتھ شیئر کرنا ضروری ہے اور ایک اضافی آپشن کو چیک کرنا ہوگا۔';
-$lang["propose_changes_allow_open"]='ہمیشہ ان صارفین کو اجازت دیں جن کے پاس کسی وسائل تک کھلی رسائی ہو کہ وہ تبدیلیاں تجویز کر سکیں۔';
 $lang["propose_changes_no_changes_to_review"]='<h1 style="text-align: center;">جائزہ لینے کے لیے کوئی تجویز کردہ تبدیلیاں نہیں ہیں۔</h1>';
 $lang["actions_type_proposed_change"]='تجویز کردہ ترمیم';
 $lang["actions_propose_changes"]='میرے اعمال کی فہرست میں صارف کی تجویز کردہ تبدیلیاں دکھائیں۔';
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />آپ کی تجویز کردہ تبدیلیوں کا جائزہ لیا گیا ہے۔<br/>[changesummary]<br/>تبدیلیوں کا جائزہ لینے کے لیے نیچے کلک کریں<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />تجویز کردہ تبدیلیاں جمع کر دی گئی ہیں۔<br/>[changesummary]<br/>تبدیلیوں کا جائزہ لینے کے لیے نیچے کلک کریں<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'تبدیلیاں تجویز کریں';
-$lang['systemconfig_switch_propose_changes'] = 'تبدیلیاں تجویز کریں';
 
 $lang["search_notifications_watch_this_search"]='اس تلاش کو دیکھیں';
 $lang["search_notifications_watched_searches"]='دیکھی گئی تلاشیں';
 $lang["search_notifications_no_watched_searches"]='کوئی مانیٹر شدہ تلاشیں نہیں ملیں';
 $lang["search_notifications_show_for_all_users"]='تمام صارفین کے لیے دیکھی گئی تلاشیں دکھائیں';
 $lang["search_notifications_config_heading"]='تلاش کی اطلاعات کی ترتیب';
-$lang["search_notifications_config_thumbnail_count"]='اطلاع میں دکھانے کے لیے پیش نظارہ تھمب نیل تصاویر کی تعداد';
-$lang["search_notifications_config_only_changes"]='صرف وہ وسائل دکھائیں جو تلاشوں سے شامل یا ہٹائے گئے ہیں۔';
 $lang["search_notifications_new match_found"]='نیا میچ ملا';
 $lang["search_notifications_new matches_found"]='نئے مماثلات ملے';
 $lang["search_notifications_resource_no_longer_matches"]='وسیلہ اب مطابقت نہیں رکھتا';
@@ -3669,7 +3653,6 @@ $lang["revert_log_note"]='(واپس کریں)';
 $lang["revertmetadatatodatetime"]='تاریخ/وقت (YYYY-MM-DD HH:MM) کے مطابق حالت پر واپس جائیں';
 $lang["logdownloadearlierversion"]='فائل کے اس پچھلے ورژن کو ڈاؤن لوڈ کریں';
 $lang["rse_version_configuration"]='ریسورس ورژننگ (rse_version) کنفیگریشن';
-$lang["rse_version_override_groups"]='مندرجہ ذیل صارف گروپوں کے ذریعے کی جانے والی API کالز وسائل کو تبدیل کرتے وقت موجودہ فائل کے تحفظ کو نظرانداز کر سکتی ہیں۔';
 $lang["rse_version_log_not_found"]='لاگ اندراج نہیں ملا';
 $lang["rse_version_revert_state"]='ریورٹ اسٹیٹ';
 $lang["rse_version_rstate_changes"]='منتخب ریکارڈ کو شامل کیے بغیر، واقعات کو دوبارہ چلا کر مجموعہ #%COLLECTION کی حالت کو واپس کر رہا ہے۔';
@@ -3740,14 +3723,12 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'ورک فلو کے ا�
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'ورک فلو کی حالتیں تبدیل کریں';
 $lang["page-title_rse_workflow_edit_workflow"] = 'Ediw ورک فلو';
 $lang["rse_workflow_state_change_failed_permissions"] = '%%ARCHIVE%% پر آرکائیو کی حالت تبدیل کرنے میں ناکامی۔ ضروری خالی فیلڈز تک رسائی نہیں ہے۔';
-$lang['systemconfig_switch_rse_workflow'] = 'جدید ورک فلو';
 
 $lang["track_fields"]='ٹریک کرنے کے لیے فیلڈز';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - تاریخ';
 $lang["track_field_history_change"]='تبدیل کریں';
 $lang["track_field_history_error_no_records"]='اس فیلڈ کے لیے کوئی ترمیمی تاریخ نہیں ملی۔';
 $lang["page-title_track_field_history_field_history_log"] = 'فیلڈ کی تاریخ';
-$lang['systemconfig_switch_track_field_history'] = 'فیلڈ کی تاریخ کا سراغ لگائیں';
 
 $lang["transform"]='تبدیل کریں';
 $lang["transformimage"]='تصویر تبدیل کریں';
@@ -3804,7 +3785,6 @@ $lang["transform_preview_gen_error"]='پیش نظارہ کی تبدیلی پید
 $lang["transform_configuration"]='ترتیب کی تشکیل';
 $lang["cropper_debug"]='کروپر ڈیبگ';
 $lang["output_formats"]='آؤٹ پٹ فارمیٹس';
-$lang["input_formats"]='ان پٹ فارمیٹس';
 $lang["custom_filename"]='حسب ضرورت فائل کا نام';
 $lang["allow_rotation"]='گردش کی اجازت دیں';
 $lang["allow_transform_original"]='اصل کو تبدیل کرنے کی اجازت دیں';
@@ -3833,7 +3813,6 @@ $lang["error-resolution-zero"] = 'خرابی: اصل تصویر کی حساب ش
 $lang["error-preview-missing"] = 'خرابی: پیش نظارہ تصویر تلاش کرنے سے قاصر';
 $lang['systemconfig_switch_transform'] = 'تصویری اوزار (تبدیلی)';
 
-$lang['systemconfig_switch_video_timestamp_links'] = 'ویڈیو ٹائم اسٹیمپ لنکس';
 
 $lang['sheet_bulk_count_changed'] = 'میچ کرنے والے وسائل کی تعداد تبدیل ہو گئی ہے۔ شیٹ کو دوبارہ لوڈ کریں اور نئے کل کی تصدیق کریں۔';
 $lang['sheet_back_collection'] = 'مجموعہ پر واپس جائیں';
@@ -3854,7 +3833,6 @@ $lang['sheet_grid_help'] = 'خلیوں کے درمیان حرکت کے لیے ت
 $lang['systemconfig_switch_use_system_default'] = 'سسٹم کی ڈیفالٹ استعمال کریں';
 $lang['systemconfig_switch_use_parent_default'] = 'والدین گروپ کی ڈیفالٹ استعمال کریں';
 $lang['systemconfig_configure_feature'] = '%feature کو ترتیب دیں';
-$lang['systemconfig_switch_lightbox_preview'] = 'لائٹ باکس پیش نظارہ';
 $lang['resource_embed_code'] = 'ایمبیڈ کوڈ';
 $lang['embeddocument_embed_with_download'] = 'پی ڈی ایف ڈاؤن لوڈ کے ساتھ ایمبیڈ کوڈ';
 $lang['systemconfig_switch_document_type'] = 'تصاویر اور دستاویزات ایمبیڈ کرنے کے لیے وسیلہ کی قسم';
@@ -3955,3 +3933,34 @@ $lang['maintenance_cli_only'] = 'یہ مینٹیننس آپریشن صرف کم�
 
 $lang['tile_style'] = 'ٹائل اسٹائل';
 $lang['restricted_document_page_previews'] = 'محدود رسائی والے صارفین کو تمام دستاویز صفحات کا پیش نظارہ کرنے کی اجازت دیں (بیرونی شیئرز کو چھوڑ کر)';
+
+$lang['error_upload_duplicate_hidden'] = 'فائل کی نقل اپ لوڈ۔ ایک مماثل فائل پہلے سے موجود ہے۔';
+$lang['systemconfig_switch_group_override'] = 'ایک یا زیادہ صارف گروپس کے لیے فعال۔ یہ ترتیبات ان گروپس پر لاگو ہوتی ہیں چاہے سسٹم کا ڈیفالٹ بند ہو۔';
+$lang['group_config_inherit_overrides'] = 'یہ گروپ اپنی ترتیب اپنے والدین سے وراثت میں لیتا ہے۔ آپ نیچے انفرادی ترتیبات کو اوور رائیڈ کر سکتے ہیں۔';
+$lang['systemconfig_switch_cookies_notification'] = 'کوکی نوٹس دکھائیں';
+$lang['systemconfig_switch_embeddocument'] = 'تصاویر اور دستاویزات کو ایمبیڈ کرنے کی اجازت دیں';
+$lang['systemconfig_switch_embedslideshow'] = 'مجموعہ سلائیڈ شوز کو ایمبیڈ کرنے کی اجازت دیں';
+$lang['systemconfig_switch_embedvideo'] = 'آڈیو اور ویڈیو کو ایمبیڈ کرنے کی اجازت دیں';
+$lang['systemconfig_switch_propose_changes'] = 'صارفین کو میٹا ڈیٹا میں تبدیلیاں تجویز کرنے کی اجازت دیں';
+$lang['systemconfig_switch_rse_workflow'] = 'ورک فلو';
+$lang['systemconfig_switch_track_field_history'] = 'ایڈمنسٹریٹرز کو میٹا ڈیٹا فیلڈ کی تاریخ دکھائیں';
+$lang['systemconfig_switch_video_timestamp_links'] = 'ویڈیو ٹائم اسٹیمپس کو لنکس میں تبدیل کریں';
+$lang['conditional_terms_description'] = 'جب منتخب کردہ فیلڈ آپ کے داخل کردہ ویلیو سے میل کھاتی ہے تو معیاری ڈاؤن لوڈ شرائط دکھائیں۔ مثال کے طور پر، “Licence” منتخب کریں اور “Editorial use only” درج کریں۔ حروف کی کیپٹلائزیشن میل کھانی چاہیے۔';
+$lang['conditional_terms_field'] = 'چیک کرنے کے لیے فیلڈ';
+$lang['conditional_terms_value'] = 'میل کھانے والی ویلیو';
+$lang['cookies_notification_allow_using_site_on_no_feedback_label'] = 'صارفین کو کوکی نوٹس کا جواب دیے بغیر سائٹ استعمال جاری رکھنے کی اجازت دیں';
+$lang['propose_changes_always_allow'] = 'صارفین کو کسی بھی ایسے وسیلہ پر تبدیلیاں تجویز کرنے کی اجازت دیں جسے وہ دیکھ سکتے ہیں';
+$lang['propose_changes_always_allow_help'] = 'اگر منتخب نہ کیا جائے تو صارفین صرف ان مجموعوں میں تبدیلیاں تجویز کر سکتے ہیں جو ان کے ساتھ شیئر کیے گئے ہوں اور جہاں تجاویز کی اجازت ہو۔ اگلا آپشن اوپن ایکسیس والے وسائل پر بھی تجاویز کی اجازت دیتا ہے۔';
+$lang['propose_changes_allow_open'] = 'صارفین کو اوپن ایکسیس والے وسائل پر تبدیلیاں تجویز کرنے کی اجازت دیں';
+$lang['search_notifications_config_thumbnail_count'] = 'تلاش کی اطلاعات میں تھمب نیلز کی تعداد';
+$lang['search_notifications_config_only_changes'] = 'تلاش کی اطلاعات میں صرف شامل یا ہٹائے گئے وسائل دکھائیں';
+$lang['rse_version_override_groups'] = 'ان گروپس کو API کے ذریعے فائلیں تبدیل کرتے وقت ورژن کنٹرول کو نظر انداز کرنے کی اجازت دیں';
+$lang['systemconfig_add_format'] = 'نیا فارمیٹ';
+$lang['input_formats'] = 'فارمیٹس کے لیے امیج ٹولز فعال کریں';
+$lang['systemconfig_remove_format_confirm'] = 'کیا آپ واقعی %format کو اس فہرست سے ہٹانا چاہتے ہیں؟';
+$lang['slideshow_enable_image_tools'] = 'سلائیڈ شو کی تصاویر شامل یا تبدیل کرنے کے لیے، سسٹم کنفیگریشن میں امیج ٹولز کے تحت سلائیڈ شو کو تبدیل کرنے کو فعال کریں۔';
+$lang['featured-hierarchy-empty'] = 'اس ہائیرارکی میں کوئی مجموعے دستیاب نہیں ہیں۔ اسمارٹ فیچرڈ مجموعے الگ دکھائے جاتے ہیں۔';
+
+$lang['nowriteaccesstohomeanim'] = ' قابل تحریر نہیں ہے۔ فولڈر کی اجازتیں چیک کریں۔';
+$lang['systemconfig_downloads'] = 'ڈاؤن لوڈ';
+$lang['actions-enable'] = 'عمل کی فعالیت کو فعال کریں';

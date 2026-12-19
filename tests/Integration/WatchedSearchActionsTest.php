@@ -8,7 +8,6 @@ use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 it('requires a token-protected owner request to change a watched search', function (): void {
     $fixtures = new IntegrationFixtures();
     try {
-        $fixtures->systemSwitch('rse_search_notifications');
         $owner = $fixtures->user('watch' . generateRandomTestID(12), 2);
         $other = $fixtures->user('watch' . generateRandomTestID(12), 2);
         ps_query(
@@ -57,7 +56,6 @@ it('stores the ordered search IDs once when a watch remains unchanged', function
     require_once dirname(__DIR__, 2) . '/include/search_notifications_functions.php';
     $fixtures = new IntegrationFixtures();
     try {
-        $fixtures->systemSwitch('rse_search_notifications');
         $field = $fixtures->field('Watched options', 0, FIELD_TYPE_CHECK_BOX_LIST);
         $node = set_node(null, $field, 'Watched', null, 10);
         foreach ([1, 2, 3] as $type) {

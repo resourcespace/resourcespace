@@ -220,9 +220,7 @@ function upload_file($ref, $no_exif = false, $revert = false, $autorotate = fals
             }
 
             # Remove existing file, if present
-            if ($GLOBALS['rse_version']) {
-                preserve_resource_version($ref);
-            }
+            preserve_resource_version($ref);
             hook("beforeremoveexistingfile", "", array( "ref" => $ref ));
 
             $old_extension = ps_value("select file_extension value from resource where ref=?", array("i",$ref), "");
@@ -498,9 +496,7 @@ function upload_file($ref, $no_exif = false, $revert = false, $autorotate = fals
     if (!$after_upload_processing) {
         # Log this activity.
         $log_ref = resource_log($ref, "u", 0);
-        if ($GLOBALS['rse_version']) {
-            log_resource_version($ref, $log_ref);
-        }
+        log_resource_version($ref, $log_ref);
         hook("upload_image_after_log_write", "", array($ref,$log_ref));
     }
 

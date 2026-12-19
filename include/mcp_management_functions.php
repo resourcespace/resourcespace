@@ -391,9 +391,6 @@ function mcp_management_read(string $name, array $args): array
             }
             return mcp_list_page('rows', $pages, $args);
         case 'get_workflow_transitions':
-            if (!$GLOBALS['rse_workflow']) {
-                return mcp_error_result('Workflow actions unavailable.', 'feature_unavailable');
-            }
             require_once dirname(__DIR__) . '/include/workflow_functions.php';
             $resource = mcp_visible_resource($args['ref']);
             $actions = [];

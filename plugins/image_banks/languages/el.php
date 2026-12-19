@@ -62,3 +62,5 @@ $lang['image_banks_importing_resource'] = 'Εισαγωγή πόρου';
 $lang['image_banks_import_all'] = 'Εισαγωγή όλων σε αυτή τη σελίδα';
 $lang['image_banks_importing_page'] = 'Εισαγωγή εικόνας %CURRENT% από %TOTAL%';
 $lang['image_banks_import_summary'] = 'Εισήχθησαν: %IMPORTED%. Απέτυχαν: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Η Shutterstock απαιτεί έγκυρο διακριτικό πρόσβασης.';

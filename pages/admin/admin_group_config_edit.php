@@ -45,6 +45,11 @@ if (!$group) {
 $selected_usergroup_permissions = explode(',', $group['permissions']);
 $enable_disable_options = array($lang['userpreference_disable_option'], $lang['userpreference_enable_option']);
 
+$switch_sections = [];
+foreach (config_switch_definitions(GROUP_CONFIG_SWITCHES, $enable_disable_options, $group) as $name => $control) {
+    $switch_sections[SYSTEM_CONFIG_OPTION_SECTIONS[$name]][] = $control;
+}
+
 # Rendering of user group preferences area.
 if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
     $page_def[] = config_add_html('<p>' . $lang["group_config_inherit_overrides"] . '</p>');
@@ -78,6 +83,10 @@ if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
     $page_def[] = config_add_boolean_select('keyboard_navigation', $lang['userpreference_keyboard_navigation'], title: '', autosave: true, checkbox: true);
     $page_def[] = config_add_boolean_select('byte_prefix_mode_decimal', $lang['byte_prefix_mode_decimal'], title: '', autosave: true, checkbox: true);
     $page_def[] = config_add_single_select('user_local_timezone', $lang['systemconfig_user_local_timezone'], timezone_identifiers_list(), false, 300, '', true);
+    if (isset($switch_sections['SystemConfigUserInterfaceSection'])) {
+        array_push($page_def, ...$switch_sections['SystemConfigUserInterfaceSection']);
+        unset($switch_sections['SystemConfigUserInterfaceSection']);
+    }
     $page_def[] = config_add_html('</div>');
 
     // Search section
@@ -202,10 +211,15 @@ if ((int) $group['parent'] > 0 && in_array("preferences", $group['inherit'])) {
     $page_def[] = config_add_html('</div>');
 }
 
-$switch_controls = config_switch_definitions(array_keys(SYSTEM_CONFIG_SHORTCUTS), $enable_disable_options, $group);
-if ($switch_controls !== []) {
-    $page_def[] = config_add_html('<h3>' . escape($lang['page-title_admin_system_config']) . '</h3><div id="UsergroupSystemConfigSection">');
-    array_push($page_def, ...$switch_controls);
+foreach (system_config_sections() as $id => [$label]) {
+    if (empty($switch_sections[$id])) {
+        continue;
+    }
+    $page_def[] = config_add_html(
+        '<h3 class="CollapsibleSectionHead collapsed">' . escape($lang[$label]) . '</h3>'
+        . '<div id="' . escape($id) . '" class="CollapsibleSection">'
+    );
+    array_push($page_def, ...$switch_sections[$id]);
     $page_def[] = config_add_html('</div>');
 }
 
@@ -281,11 +295,28 @@ render_admin_page_header($lang["page-title_usergroup_config"] . ' - ' . $group["
         process_config_options(array());
         process_config_options(array('usergroup' => $usergroup));
         process_config_options(array('user' => $userref));
-        ?>
+    ?>
     </div>
 </div>
 <script>
     registerCollapsibleSections();
+    jQuery('#UsergroupConfig .CollapsibleSectionHead').each(function () {
+        const panel = jQuery(this).next();
+        jQuery(this).attr({
+            role: 'button',
+            tabindex: '0',
+            'aria-controls': panel.attr('id'),
+            'aria-expanded': 'false'
+        }).on('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                this.click();
+            }
+        });
+        panel.on('ToggleCollapsibleSection', (event, data) => {
+            this.setAttribute('aria-expanded', String(data.state === 'expanded'));
+        });
+    });
 </script>
 <?php
 

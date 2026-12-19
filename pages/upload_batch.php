@@ -588,6 +588,15 @@ if ($processupload)
         die($encode_upload_result($result));
     }
     $upfilepath = $targetDir . DIRECTORY_SEPARATOR . $encodedname;
+    if (isset($disksize)) {
+        register_shutdown_function(static function () use ($targetDir): void {
+            try {
+                tus_quota_reconcile(dirname($targetDir));
+            } catch (Throwable $error) {
+                log_error('upload_batch', 'TUS quota reconciliation failed: ' . $error->getMessage());
+            }
+        });
+    }
 
     debug("upload_batch - processing. Looking for file at " . $upfilepath);
 

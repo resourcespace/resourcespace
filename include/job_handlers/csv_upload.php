@@ -14,13 +14,7 @@ $user_select_sql->sql = "u.ref = ?";
 $user_select_sql->parameters = ["i",$job['user']];
 $user_data = validate_user($user_select_sql, true);
 
-if (count($user_data) > 0) {
-    setup_user($user_data[0]);
-    if (!$GLOBALS['csv_upload']) {
-        job_queue_update($jobref, $job_data, STATUS_ERROR);
-        return;
-    }
-} else {
+if (empty($user_data) || !setup_user($user_data[0]) || !checkperm('c')) {
     job_queue_update($jobref, $job_data, STATUS_ERROR);
     return;
 }

@@ -62,3 +62,5 @@ $lang['image_banks_importing_resource'] = 'Importuje sa zdroj';
 $lang['image_banks_import_all'] = 'Importovať všetko na tejto stránke';
 $lang['image_banks_importing_page'] = 'Importuje sa obrázok %CURRENT% z %TOTAL%';
 $lang['image_banks_import_summary'] = 'Importované: %IMPORTED%. Neúspešné: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock vyžaduje platný prístupový token.';

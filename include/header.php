@@ -169,12 +169,8 @@ $page_title = get_page_title($pagename, pluginname());
             include __DIR__ . "/keyboard_navigation.php";
         }
 
-        if ($GLOBALS['transform']) {
-            render_cropper_scripts();
-        }
-        if ($GLOBALS['lightbox_preview']) {
-            render_lightbox_scripts();
-        }
+        render_cropper_scripts();
+        render_lightbox_scripts();
         hook("additionalheaderjs");
 
         echo $headerinsert;

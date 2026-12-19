@@ -9,3 +9,5 @@ $lang["plugin-sensitive_images-title"]='Θόλωση ευαίσθητης εικ
 $lang["plugin-sensitive_images-desc"]='Θολώνει τις εικόνες που έχουν επισημανθεί ως ευαίσθητες, με τον χρήστη να μπορεί να κάνει κλικ για να τις αποθολώσει.';
 $lang["page-title_sensitive_images_setup"] = 'Ρύθμιση Πρόσθετου Ευαίσθητων Εικόνων';
 $lang["sensitive_images_show"] = 'Κάντε κλικ στην εικόνα για εμφάνιση.';
+
+$lang['sensitive_images_warning'] = 'Ευαίσθητη εικόνα';

@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='[متقدم] تنفيذ أبسط لمصادقة
 $lang["page-title_simpleldap_ajax_test_auth"] = 'اختبار مصادقة LDAP';
 $lang["page-title_simpleldap_setup"] = 'إعداد مكون LDAP بسيط';
 $lang["simpleldap_userlimit_error"] = 'تعذر إنشاء المستخدم لأنه تم الوصول إلى حد المستخدمين. يرجى الاتصال بالمشرف الخاص بك.';
+
+$lang['simpleldap_tls_required'] = 'استخدم LDAPS (المنفذ 636) أو LDAP مع StartTLS. يجب أن يكون شهادة الخادم موثوقة وتطابق اسم الخادم.';

@@ -54,6 +54,18 @@ it('shows the cookie notice at sign-in and requires consent before opening the a
         $accepted = $server->request($home_path, headers: $consent_headers);
         expect($accepted['status'])->toBe(200)->and($accepted['body'])->toContain('id="CentralSpaceContainer"');
         expect($accepted['body'])->not->toContain('id="CookiesUseWrapper"');
+
+        // With only a group override, the notice must still be available after the consent redirect.
+        $fixtures->systemOptions([$feature => false]);
+        expect(set_usergroup_config_option(3, $feature, '1'))->toBeTrue();
+        $fixtures->onCleanup(static fn() => set_usergroup_config_option(3, 'cookies_notification', 'inherit'));
+        $login = $server->request('/login.php');
+        expect($login['body'])->not->toContain('id="CookiesUseWrapper"');
+        $required = $server->request($home_path, headers: $headers);
+        expect($required['status'])->toBe(302);
+        $query_string = parse_url($required['headers']['location'], PHP_URL_QUERY);
+        $login = $server->request('/login.php?' . $query_string, headers: $headers);
+        expect($login['status'])->toBe(200)->and($login['body'])->toContain('id="CookiesUseWrapper"');
     } finally {
         $fixtures->cleanUp();
     }

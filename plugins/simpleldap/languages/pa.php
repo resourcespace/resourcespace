@@ -55,3 +55,5 @@ $lang["simpleldap_userlimit_error"] = 'ਉਪਭੋਗਤਾ ਨਹੀਂ ਬਣ
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'LDAP ਰਾਹੀਂ ਯੂਜ਼ਰ ਪ੍ਰਮਾਣਿਕਤਾ।';
+
+$lang['simpleldap_tls_required'] = 'LDAPS (ਪੋਰਟ 636) ਜਾਂ StartTLS ਨਾਲ LDAP ਵਰਤੋਂ ਕਰੋ। ਸਰਵਰ ਸਰਟੀਫਿਕੇਟ ਭਰੋਸੇਯੋਗ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ ਅਤੇ ਸਰਵਰ ਨਾਮ ਨਾਲ ਮੇਲ ਖਾਣਾ ਚਾਹੀਦਾ ਹੈ।';

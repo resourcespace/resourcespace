@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = 'প্রদর্শন করতে ছব�
 
 $lang['plugin-sensitive_images-title'] = 'সংবেদনশীল চিত্র ব্লারিং';
 $lang['plugin-sensitive_images-desc'] = 'সংবেদনশীল হিসেবে চিহ্নিত চিত্রগুলো ব্লার করে, ব্যবহারকারী ক্লিক করে ব্লার সরাতে পারেন।';
+
+$lang['sensitive_images_warning'] = 'সংবেদনশীল ছবি';

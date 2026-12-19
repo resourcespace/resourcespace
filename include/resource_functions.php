@@ -1842,7 +1842,7 @@ function save_resource_data_multi($collection, $editsearch = array(), $postvals 
                 later (it could be re-activated) when reverting.
                 */
                 $hookval = hook('save_resource_data_multi_extra_modes', '', array($ref, $fields[$n],$current_field_nodes,$postvals,&$errors));
-                if ($hookval === false && $GLOBALS['rse_version']) {
+                if ($hookval === false) {
                     $hookval = revert_bulk_metadata($ref, $fields[$n], $current_field_nodes, $postvals, $errors);
                 }
                 if ($hookval !== false) {
@@ -2037,7 +2037,7 @@ function save_resource_data_multi($collection, $editsearch = array(), $postvals 
                 debug(' -  current_field_nodes nodes for resource #' . $ref . ': ' . implode(",", $current_field_nodes));
                 # Possibility to hook in and alter the value - additional mode support
                 $hookval = hook('save_resource_data_multi_extra_modes', '', array($ref, $fields[$n],$current_field_nodes,$postvals,&$errors));
-                if ($hookval === false && $GLOBALS['rse_version']) {
+                if ($hookval === false) {
                     $hookval = revert_bulk_metadata($ref, $fields[$n], $current_field_nodes, $postvals, $errors);
                 }
 
@@ -2219,7 +2219,7 @@ function save_resource_data_multi($collection, $editsearch = array(), $postvals 
 
                 # Possibility to hook in and alter the value - additional mode support
                 $hookval = hook('save_resource_data_multi_extra_modes', '', array($ref, $fields[$n],$existing,$postvals,&$errors));
-                if ($hookval === false && $GLOBALS['rse_version']) {
+                if ($hookval === false) {
                     $hookval = revert_bulk_metadata($ref, $fields[$n], $existing, $postvals, $errors);
                 }
 
@@ -2467,7 +2467,7 @@ function save_resource_data_multi($collection, $editsearch = array(), $postvals 
                 $successfully_edited_resources[] = $ref;
 
                 $set_archive_state_hook = hook("save_resource_data_multi_set_archive_state", "", array($ref, $oldarchive));
-                if ($set_archive_state_hook === false && ($GLOBALS['pagename'] ?? '') === 'edit' && $GLOBALS['rse_version']) {
+                if ($set_archive_state_hook === false && ($GLOBALS['pagename'] ?? '') === 'edit') {
                     $set_archive_state_hook = get_prior_archive_state($ref, $oldarchive);
                 }
                 if ($set_archive_state_hook !== false && is_numeric($set_archive_state_hook)) {
@@ -4365,16 +4365,12 @@ function resource_log_query(
     if ($refs_only) {
         return new PreparedStatementQuery("SELECT r.ref FROM resource_log AS r {$sql_filter}", $params);
     }
-    $extrafields = hook('get_resource_log_extra_fields');
-    if ($GLOBALS['rse_version']) {
-        $version_fields = version_log_fields();
-        if ($extrafields instanceof PreparedStatementQuery) {
-            $version_fields->sql .= $extrafields->sql;
-            array_push($version_fields->parameters, ...$extrafields->parameters);
-        }
-        $extrafields = $version_fields;
+    $extrafields = version_log_fields();
+    $plugin_fields = hook('get_resource_log_extra_fields');
+    if ($plugin_fields instanceof PreparedStatementQuery) {
+        $extrafields->sql .= $plugin_fields->sql;
+        array_push($extrafields->parameters, ...$plugin_fields->parameters);
     }
-    $extrafields = $extrafields instanceof PreparedStatementQuery ? $extrafields : new PreparedStatementQuery();
 
     return new PreparedStatementQuery(
         "SELECT r.ref,
@@ -5206,7 +5202,7 @@ function get_alternative_files($resource, $order_by = "", $sort = "", $type = ""
 
     # The following hook now returns a query object
     $extrasql = hook("get_alternative_files_extra_sql", "", array($resource));
-    if (!$include_versions && $GLOBALS['rse_version']) {
+    if (!$include_versions) {
         $versions = exclude_prior_versions($resource);
         if ($extrasql instanceof PreparedStatementQuery) {
             $versions->sql .= ' ' . $extrasql->sql;
@@ -5760,7 +5756,9 @@ function get_resource_access($resource)
             }
         } else {
             if ($custom_access) {
-                $access = $resource['group_access'];
+                $access = $resource['group_access'] === false
+                    ? RESOURCE_ACCESS_CONFIDENTIAL
+                    : $resource['group_access'];
             } else {
                 # Custom access disabled? Always return 'open' access for resources marked as custom.
                 $access = RESOURCE_ACCESS_FULL;
@@ -7270,9 +7268,7 @@ function update_archive_status($resource, $archive, $existingstates = array(), $
  */
 function notify_archive_status_change(array $resource, int $archive, array|string $existingstates): void
 {
-    if ($GLOBALS['rse_workflow']) {
-        notify_workflow_contributors($resource, $archive, $existingstates);
-    }
+    notify_workflow_contributors($resource, $archive, $existingstates);
     hook('after_update_archive_status', '', array($resource, $archive,$existingstates));
 }
 
@@ -8152,9 +8148,7 @@ function replace_resource_file($ref, $file_location, $no_exif = false, $autorota
         }
     }
 
-    if ($GLOBALS['transform']) {
-        remove_transform_backup($resource);
-    }
+    remove_transform_backup($resource);
     hook('replace_resource_file_extra', '', array($resource));
     $log_ref = resource_log($ref, LOG_CODE_REPLACED, '', '', '');
     daily_stat('Resource upload', $ref);
@@ -10147,11 +10141,46 @@ function prepare_api_resource_rows(array $rows): array
 
     $previous = $GLOBALS['search_page_filter_lookup'] ?? null;
     try {
+        $access_data = [];
         if ($restricted) {
             $uncached = array_diff(array_column($rows, 'ref'), array_keys($GLOBALS['resource_access_cache'] ?? []));
             if ($uncached) {
-                get_resource_data_batch($uncached);
+                $access_data = get_resource_data_batch($uncached);
                 $GLOBALS['search_page_filter_lookup'] = search_page_filter_lookup($rows);
+                $custom_user_access = [];
+                $custom_group_access = [];
+                if ($GLOBALS['custom_access']) {
+                    foreach (db_chunk_id_list(array_keys($access_data)) as $chunk) {
+                        $overrides = ps_query(
+                            'SELECT resource, user, usergroup, access FROM resource_custom_access
+                             WHERE resource IN (' . ps_param_insert(count($chunk)) . ')
+                             AND ((user = ? AND (user_expires IS NULL OR user_expires > NOW()))
+                                  OR usergroup = ?)',
+                            array_merge(
+                                ps_param_fill($chunk, 'i'),
+                                ['i', $GLOBALS['userref'], 'i', $GLOBALS['usergroup']]
+                            )
+                        );
+                        foreach ($overrides as $override) {
+                            if (
+                                $override['user'] !== null
+                                && !array_key_exists($override['resource'], $custom_user_access)
+                            ) {
+                                $custom_user_access[$override['resource']] = $override['access'];
+                            } elseif (
+                                $override['user'] === null
+                                && !array_key_exists($override['resource'], $custom_group_access)
+                            ) {
+                                $custom_group_access[$override['resource']] = $override['access'];
+                            }
+                        }
+                    }
+                }
+                foreach ($access_data as $ref => &$data) {
+                    $data['user_access'] = $custom_user_access[$ref] ?? false;
+                    $data['group_access'] = $custom_group_access[$ref] ?? false;
+                }
+                unset($data);
             }
         }
         foreach ($rows as $index => $row) {
@@ -10159,7 +10188,8 @@ function prepare_api_resource_rows(array $rows): array
                 continue;
             }
             $row = array_diff_key($row, $denied);
-            if ($restricted && get_resource_access($row['ref']) !== RESOURCE_ACCESS_FULL) {
+            $access_resource = $access_data[$row['ref']] ?? $row['ref'];
+            if ($restricted && get_resource_access($access_resource) !== RESOURCE_ACCESS_FULL) {
                 $row = array_diff_key($row, $restricted);
             }
             $rows[$index] = process_resource_data_joins_values($row, $joins);

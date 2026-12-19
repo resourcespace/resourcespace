@@ -6,9 +6,9 @@
 
 include __DIR__ . "/../../include/boot.php";
 include __DIR__ . "/../../include/authenticate.php";
-if (!$csv_upload) {
+if (!checkperm('c')) {
     http_response_code(403);
-    exit(escape($lang['error-permissiondenied']));
+    exit(escape($lang['csv_upload_error_no_permission']));
 }
 include_once __DIR__ . "/../../include/csv_metadata_functions.php";
 include_once __DIR__ . "/../../include/csv_functions.php";
@@ -148,12 +148,6 @@ if ($csvuploaded) {
 }
 
 include __DIR__ . "/../../include/header.php";
-
-if (!checkperm("c")) {
-    echo "<div class=\"BasicsBox\">" . escape($lang['csv_upload_error_no_permission']) . "</div>";
-    include __DIR__ . "/../../include/footer.php";
-    return;
-}
 ?>
 
 <div class="BasicsBox">

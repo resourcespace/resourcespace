@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 /*
  * The "!collection" special search: who may search which collection, and the smart collection refresh.
@@ -69,6 +70,36 @@ function pestSearchCollectionMembers(int $collection, array $resources): array|s
     }
     return array_values(array_intersect(array_column($results, 'ref'), $resources));
 }
+
+it('opens a private collection consistently for an administrator without collection permissions', function () use (
+    &$fixtures
+): void {
+    $owner = $fixtures->user('collection_owner_' . generateRandomTestID(8));
+    $admin_group = $fixtures->group('Collection admin ' . generateRandomTestID(8), 's,a,g,f*');
+    $reader_group = $fixtures->group('Collection reader ' . generateRandomTestID(8), 's,g,f*');
+    $admin = $fixtures->user('collection_admin_' . generateRandomTestID(8), $admin_group);
+    $reader = $fixtures->user('collection_reader_' . generateRandomTestID(8), $reader_group);
+    $collection = $fixtures->collection($owner, 'Private administration test');
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'anonymous_login' => null]);
+
+    $paths = [
+        '/pages/search.php?' . http_build_query(['search' => '!collection' . $collection]),
+        '/pages/ajax/update_search_actions.php?' . http_build_query(['collection' => $collection]),
+    ];
+    $download = '/pages/collection_download.php?' . http_build_query(['collection' => $collection]);
+    $admin_headers = $server->signInFixtureUser($admin);
+    foreach ($paths as $path) {
+        expect($server->request($path, headers: $admin_headers)['status'])->toBe(200, $path);
+    }
+    $admin_download = $server->request($download, headers: $admin_headers);
+    expect($admin_download['body'])->toContain($GLOBALS['lang']['nodownloadcollection']);
+    $reader_headers = $server->signInFixtureUser($reader);
+    foreach ([...$paths, $download] as $path) {
+        expect($server->request($path, headers: $reader_headers)['status'])->toBe(403, $path);
+    }
+});
 
 /*
  * Each case runs one search as an administrator or as a user holding only the 's' permission plus the permissions

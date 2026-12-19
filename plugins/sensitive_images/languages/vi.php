@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = 'Nhấn vào hình để hiển thị.';
 
 $lang['plugin-sensitive_images-title'] = 'Làm mờ hình ảnh nhạy cảm';
 $lang['plugin-sensitive_images-desc'] = 'Làm mờ các hình ảnh được đánh dấu là nhạy cảm, người dùng có thể nhấp để bỏ làm mờ.';
+
+$lang['sensitive_images_warning'] = 'Hình ảnh nhạy cảm';

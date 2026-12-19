@@ -53,3 +53,5 @@ $lang['page-title_simpleldap_ajax_test_auth'] = 'LDAP प्रमाणीक�
 $lang['page-title_simpleldap_setup'] = 'सिंपल LDAP प्लगइन सेटअप करा';
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'LDAP द्वारे वापरकर्ता प्रमाणीकरण.';
+
+$lang['simpleldap_tls_required'] = 'LDAPS (पोर्ट ६३६) किंवा StartTLS सह LDAP वापरा. सर्व्हर प्रमाणपत्र विश्वासार्ह असावे आणि सर्व्हर नावाशी जुळावे.';

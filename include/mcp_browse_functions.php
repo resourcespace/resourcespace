@@ -333,7 +333,6 @@ function mcp_history(int $ref, array $args): array
         $args['offset'] ?? 0,
         countquery: resource_log_query($ref, $filters, $restriction, true)
     );
-    $version_control = $GLOBALS['rse_version'];
     $events = [];
     foreach ($page['data'] as $row) {
         $event = ['ref' => (int) $row['ref'], 'date' => $row['date'], 'type' => $row['type'], 'action' => $GLOBALS['lang']['log-' . $row['type']] ?? $row['type']];
@@ -344,7 +343,7 @@ function mcp_history(int $ref, array $args): array
             $event['field'] = (int) $row['field'];
             $event['change'] = $row['diff'];
         }
-        if ($version_control && !empty($row['previous_file_alt_ref'])) {
+        if (!empty($row['previous_file_alt_ref'])) {
             $event['previous_file_recorded'] = true;
         }
         $events[] = $event;
@@ -365,7 +364,7 @@ function mcp_read_tool(string $name, array $args): array
             'comments' => (bool) $GLOBALS['comments_resource_enable'], 'relationships' => (bool) $GLOBALS['enable_related_resources'],
             'licences' => in_array('licensemanager', $plugins, true), 'consent' => in_array('consentmanager', $plugins, true),
             'stored_image_similarity' => in_array('clip', $plugins, true) && !checkperm('clip-v'),
-            'rse_version' => $GLOBALS['rse_version'], 'rse_workflow' => $GLOBALS['rse_workflow'],
+            'rse_version' => true, 'rse_workflow' => true,
             'named_person_tags' => in_array('faces', $plugins, true) && !checkperm('faces-v'),
             'user_administration' => checkPermission_manage_users(), 'installation_statistics' => checkperm('a') && checkperm('t'),
             'workflow_requests' => checkperm('R'), 'report_catalogue' => checkperm('t'),

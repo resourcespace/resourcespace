@@ -62,3 +62,5 @@ $lang['image_banks_importing_resource'] = 'Bron aan het importeren';
 $lang['image_banks_import_all'] = 'Alles op deze pagina importeren';
 $lang['image_banks_importing_page'] = 'Afbeelding %CURRENT% van %TOTAL% aan het importeren';
 $lang['image_banks_import_summary'] = 'Geïmporteerd: %IMPORTED%. Mislukt: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock vereist een geldige toegangstoken.';

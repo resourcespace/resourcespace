@@ -61,7 +61,7 @@ if (
                     $cleanval = true;
 
                     if (
-                        !($GLOBALS['rse_version'] && render_version_log_entry($column, $value, $log_entry))
+                        !render_version_log_entry($column, $value, $log_entry)
                         && !hook('log_entry_processing', '', [$column, $value, $log_entry])
                     ) {
                         switch ($column) {

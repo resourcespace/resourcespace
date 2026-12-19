@@ -63,3 +63,5 @@ $lang['image_banks_importing_resource'] = '리소스 가져오는 중';
 $lang['image_banks_import_all'] = '이 페이지의 모든 항목 가져오기';
 $lang['image_banks_importing_page'] = '이미지 %CURRENT% / %TOTAL% 가져오는 중';
 $lang['image_banks_import_summary'] = '가져온 항목: %IMPORTED%. 실패한 항목: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock는 유효한 액세스 토큰이 필요합니다.';

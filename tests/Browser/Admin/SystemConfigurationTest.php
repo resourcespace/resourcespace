@@ -284,30 +284,26 @@ it('autosaves login security settings', function (int $width, bool $dark): void 
     }
 })->with(['desktop light' => [1280, false], 'mobile dark' => [390, true]]);
 
-it('links directly to both workflow editors below the workflow switch', function (bool $dark): void {
+it('links directly to both workflow editors without an activation switch', function (bool $dark): void {
     $fixtures = new IntegrationFixtures();
     $config = getTestConfiguration();
     try {
-        $fixtures->systemSwitch('rse_workflow');
         setTestConfiguration('$user_pref_appearance = "device";');
         $login = visit($this->browserUrl('/login.php'));
         $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
         $browser = new BrowserPage($page);
         $url = $this->browserUrl('/pages/admin/admin_system_config.php?section=SystemConfigActionsSection');
-        $grid = '[data-config-parent="rse_workflow"] .admin-page-link-grid';
+        $grid = '.admin-page-link-grid:has(a[href*="edit_workflow_states.php"])';
         $browser->openAndWaitFor($url, $grid);
-        $page->click('#rse_workflow');
-        $browser->waitForAjax();
-        $page->page()->locator($grid)->waitFor(['state' => 'hidden']);
-        $page->click('#rse_workflow');
-        $browser->waitForAjax();
-        $page->assertVisible($grid);
+        $page->assertNotPresent('#rse_workflow')->assertVisible($grid);
         foreach ([390, 499, 500, 950, 1450] as $width) {
             $page->page()->setViewportSize($width, 900);
             $page->assertScript(<<<'JS'
                 (() => {
-                    const row = document.querySelector('#question_rse_workflow');
-                    const cards = document.querySelectorAll('[data-config-parent="rse_workflow"] li > a');
+                    const row = document.querySelector(
+                        '.admin-page-link-grid:has(a[href*="edit_workflow_states.php"])'
+                    );
+                    const cards = row.querySelectorAll('li > a');
                     const [a, b] = [...cards].map(card => card.getBoundingClientRect());
                     return cards.length === 2 && Math.abs(a.left - row.getBoundingClientRect().left) < 1
                         && b.right <= innerWidth && (innerWidth < 500 ? b.top > a.bottom : b.top === a.top);
@@ -331,34 +327,100 @@ it('opens system settings without searching and shows group-only settings', func
     $fixtures = new IntegrationFixtures();
     $config = getTestConfiguration();
     try {
-        $fixtures->systemSwitch('transform', false);
-        $group = $fixtures->group('Image tools ' . generateRandomTestID(8), 's');
-        expect(set_usergroup_config_option($group, 'transform', '1'))->toBeTrue();
+        $fixtures->systemSwitch('propose_changes', false);
+        $fixtures->preserveSystemOptions(['cropper_formatarray', 'cropper_allowed_extensions']);
+        expect($fixtures->systemOptions([
+            'cropper_formatarray' => ['JPG', 'PNG'],
+            'cropper_allowed_extensions' => ['TIFF', 'JPG', 'PNG', 'GIF', 'BMP', 'PSD'],
+        ]))->toBeTrue();
+        $group = $fixtures->group('Contributors ' . generateRandomTestID(8), 's');
+        expect(set_usergroup_config_option($group, 'propose_changes', '1'))->toBeTrue();
         setTestConfiguration('$user_pref_appearance = "device";');
         $login = visit($this->browserUrl('/login.php'));
         $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
         $browser = new BrowserPage($page);
-        $link = '#CentralSpace .admin-page-link-grid a[href*="section=Setting_transform"]';
+        $link = '#CentralSpace .admin-page-link-grid a[href*="section=SystemConfigImageToolsSection"]';
         $browser->openAndWaitFor($this->browserUrl('/pages/admin/admin_system_config.php'), $link);
         foreach ([390, 1280] as $width) {
             $page->page()->setViewportSize($width, 900);
-            foreach (array_keys(SYSTEM_CONFIG_SHORTCUTS) as $setting) {
-                $page->assertVisible('#CentralSpace .admin-page-link-grid a[href*="section=Setting_' . $setting . '"]');
+            $page->assertNotPresent('#CentralSpace a[href*="section=Setting_"]');
+            foreach (array_unique(SYSTEM_CONFIG_OPTION_SECTIONS) as $section) {
+                $page->assertVisible('#CentralSpace .admin-page-link-grid a[href*="section=' . $section . '"]');
             }
         }
         $page->page()->locator($link)->focus();
         $page->page()->locator($link)->press('Enter');
-        $page->assertVisible('#cropper_transform_original')->assertNotChecked('#transform');
+        $page->assertVisible('#cropper_transform_original')->assertNotPresent('#transform');
+        foreach ([390 => 'cropper_formatarray', 1280 => 'cropper_allowed_extensions'] as $width => $name) {
+            $page->page()->setViewportSize($width, 900);
+            $selector = "#question_{$name} [data-formats]";
+            $page->assertVisible($selector)->assertScript('document.documentElement.scrollWidth <= innerWidth', true);
+            $input = $page->page()->locator("#{$name}-add");
+            $input->fill('webp');
+            $input->press('Enter');
+            $browser->waitForAjax();
+            $page->assertSeeIn($selector, 'WEBP');
+            $remove = $page->page()->locator($selector . ' button[aria-label$=" PNG"]');
+            $remove->hover();
+            $remove->focus();
+            $page->script('window.confirm = message => { window.formatPrompt = message; return false; }');
+            $remove->click();
+            $page->assertScript("window.formatPrompt.includes('PNG')", true)
+                ->assertScript("jQuery('#{$name}').val().includes('PNG')", true);
+            $page->script('window.confirm = () => true');
+            $remove->click();
+            $browser->waitForAjax();
+            $page->assertScript("jQuery('#{$name}').val().includes('PNG')", false);
+        }
         $browser->openAndWaitFor(
-            $this->browserUrl('/pages/admin/admin_group_config_edit.php?ref=' . $group),
-            '#UsergroupSystemConfigSection'
+            $this->browserUrl('/pages/admin/admin_system_config.php?filter=Image%20tools'),
+            '#cropper_transform_original'
         );
+        $page->assertScript("jQuery('#cropper_formatarray').val()", 'JPG,WEBP')
+            ->assertScript("jQuery('#cropper_allowed_extensions').val()", 'TIFF,JPG,GIF,BMP,PSD,WEBP');
+        $browser->openAndWaitFor(
+            $this->browserUrl('/pages/admin/admin_system_config.php?section=SystemConfigMetadataSection'),
+            '#propose_changes_always_allow'
+        );
+        $page->assertNotChecked('#propose_changes');
+        $browser->openAndWaitFor(
+            $this->browserUrl('/pages/admin/admin_system_config.php?section=SystemConfigDownloadsSection'),
+            '#question_conditional_terms .FormHelpInner'
+        );
+        foreach ([390, 1280] as $width) {
+            $page->page()->setViewportSize($width, 900);
+            $page->assertSeeIn('#question_conditional_terms .FormHelpInner', 'Editorial use only')
+                ->assertScript('document.documentElement.scrollWidth <= window.innerWidth', true);
+        }
+        $url = $this->browserUrl('/pages/admin/admin_group_config_edit.php?ref=' . $group);
+        $browser->openAndWaitFor($url, '#UsergroupConfig');
+        $page->assertNotPresent('#UsergroupSystemConfigSection');
+        $sections = [
+            'UsergroupConfigUserInterfaceSection' => ['cookies_notification'],
+            'SystemConfigSharingSection' => ['embeddocument', 'embedslideshow', 'embedvideo'],
+            'SystemConfigDownloadsSection' => ['conditional_terms'],
+            'SystemConfigMetadataSection' => ['propose_changes', 'track_field_history'],
+            'SystemConfigResourceViewSection' => ['video_timestamp_links'],
+        ];
+        foreach ($sections as $id => $settings) {
+            $heading = $page->page()->locator('.CollapsibleSectionHead:has(+ #' . $id . ')');
+            $heading->focus();
+            $heading->press('Enter');
+            foreach ($settings as $setting) {
+                $page->assertVisible("#{$id} #{$setting}");
+            }
+        }
         foreach ([1280, 390] as $width) {
             $page->page()->setViewportSize($width, 900);
             foreach (GROUP_CONFIG_SWITCHES as $setting) {
-                $page->assertVisible('#UsergroupSystemConfigSection #' . $setting);
+                $page->assertVisible('#UsergroupConfig #' . $setting);
+            }
+            foreach (array_diff(RETIRED_PLUGINS, GROUP_CONFIG_SWITCHES) as $name) {
+                $page->assertNotPresent('#UsergroupConfig #' . $name);
             }
         }
+        $browser->openAndWaitFor($url . '&filter=timestamp', '#video_timestamp_links');
+        $page->assertNotPresent('#embedvideo');
     } finally {
         $fixtures->cleanUp();
         setTestConfiguration($config, false);

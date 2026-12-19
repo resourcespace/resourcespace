@@ -63,3 +63,5 @@ $lang['image_banks_importing_resource'] = 'ਸਰੋਤ ਆਯਾਤ ਕਰ ਰ�
 $lang['image_banks_import_all'] = 'ਇਸ ਪੰਨੇ \'ਤੇ ਸਾਰੇ ਆਯਾਤ ਕਰੋ';
 $lang['image_banks_importing_page'] = 'ਚਿੱਤਰ %CURRENT% ਵਿੱਚੋਂ %TOTAL% ਆਯਾਤ ਕਰ ਰਿਹਾ ਹੈ';
 $lang['image_banks_import_summary'] = 'ਆਯਾਤ ਕੀਤਾ: %IMPORTED%. ਅਸਫਲ: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock ਨੂੰ ਇੱਕ ਵੈਧ ਐਕਸੈੱਸ ਟੋਕਨ ਦੀ ਲੋੜ ਹੈ।';

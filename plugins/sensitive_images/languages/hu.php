@@ -10,3 +10,5 @@ $lang["sensitive_images_show"] = 'Kattintson a kép megjelenítéséhez.';
 
 $lang['plugin-sensitive_images-title'] = 'Érzékeny képek elmosása';
 $lang['plugin-sensitive_images-desc'] = 'Elmosja az érzékenyként megjelölt képeket, a felhasználó pedig kattintással eltávolíthatja az elmosást.';
+
+$lang['sensitive_images_warning'] = 'Érzékeny kép';

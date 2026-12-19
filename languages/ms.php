@@ -2301,7 +2301,6 @@ $lang['maximise'] = 'Maksimumkan';
 $lang['actions-select'] = 'Tindakan...';
 $lang['actions'] = 'Tindakan';
 $lang['actions-total'] = 'Jumlah tindakan';
-$lang['actions-enable'] = 'Aktifkan fungsi tindakan untuk semua pengguna? Jika ini dinyahaktifkan, ia masih boleh diaktifkan berdasarkan kebenaran kumpulan';
 $lang['submit_review_prompt'] = 'Hantar untuk semakan';
 $lang['submit_dialog_text'] = 'Sumber yang dimuat naik kini berada dalam keadaan penyerahan yang menunggu. Hantar sumber untuk semakan atau teruskan penyuntingan?';
 $lang['action_submit_review'] = 'Hantar untuk semakan';
@@ -3246,7 +3245,6 @@ $lang["showwelcometext"] = 'Tunjukkan maklumat selamat datang';
 $lang["collection_category_blocked"] = 'Tidak boleh menambah sumber ke kategori koleksi pilihan, disekat oleh koleksi berikut: ';
 $lang["user_api_session_invalid_request"] = 'Permintaan akses tidak sah atau akses API tidak tersedia. Sila sambung semula dari sistem jauh.';
 $lang["create_new_collection"] = 'Cipta baru';
-$lang["systemconfig_downloads"] = 'Muat Turun';
 $lang["systemconfig_resource_share_expire_days"] = 'Tempoh tamat sah terkini yang ditawarkan untuk perkongsian luaran (hari)';
 $lang["systemconfig_user_account_auto_creation_usergroup"] = 'Kumpulan pengguna lalai untuk permintaan akaun baru';
 $lang["systemconfig_portrait_landscape_field"] = 'Medan metadata untuk orientasi imej';
@@ -3435,9 +3433,6 @@ $lang['mcp_redirect_host'] = 'Kembali ke:';
 $lang['mcp_consent_text'] = 'Benarkan %client mencari, melihat metadata dan memuat turun asal dan alternatif menggunakan kebenaran ResourceSpace anda?';
 
 $lang["conditional_terms_title"] = 'Terma bersyarat - konfigurasi';
-$lang["conditional_terms_description"] = 'Plugin ini membolehkan anda menetapkan syarat untuk terma muat turun muncul. Jika sumber mempunyai nilai yang ditetapkan untuk medan tersebut, maka halaman terma akan dipaparkan sebelum memuat turun.';
-$lang["conditional_terms_field"] = 'Medan metadata';
-$lang["conditional_terms_value"] = 'Nilai';
 $lang["conditional_terms_plugin_misconfigured"] = 'Plugin syarat bersyarat tidak dikonfigurasi dengan betul';
 $lang['systemconfig_switch_conditional_terms'] = 'Terma Bersyarat';
 
@@ -3445,12 +3440,10 @@ $lang["cookies_notification_configuration"] = 'Konfigurasi pemberitahuan kuki';
 $lang["cookies_notification_use_cookies_message"] = 'Aplikasi web ini menggunakan kuki dan teknologi penjejakan lain untuk memastikan anda mendapat pengalaman terbaik.';
 $lang["cookies_notification_accept"] = 'Terima';
 $lang["cookies_notification_do_not_accept"] = 'Jangan terima';
-$lang["cookies_notification_allow_using_site_on_no_feedback_label"] = 'Benarkan pengguna untuk terus menggunakan ResourceSpace walaupun mereka tidak memilih salah satu pilihan?';
 $lang["cookies_notification_cookies_use_title"] = 'Penggunaan Cookies';
 $lang["cookies_notification_cookies_use_error_msg"] = 'Anda telah memutuskan untuk tidak membenarkan Cookies digunakan oleh ResourceSpace. Kami terpaksa log keluar anda kerana ResourceSpace memerlukan cookies untuk berfungsi dengan baik.';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'Anda dikehendaki menerima penggunaan kuki sebelum mengakses sistem.';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'Pemilihan Kuki';
-$lang['systemconfig_switch_cookies_notification'] = 'Pemberitahuan Kuki';
 
 $lang["csv_upload_nav_link"] = 'Muat naik CSV';
 $lang["csv_upload_intro"] = 'Plugin ini membolehkan anda untuk mencipta atau mengemas kini sumber dengan memuat naik fail CSV. Format CSV adalah penting';
@@ -3538,7 +3531,6 @@ $lang["csv_upload_location"] = 'Pilih lajur yang mengandungi lokasi untuk sumber
 $lang["csv_upload_longitude"] = 'Pilih lajur untuk Longitud jika berasingan daripada lajur di atas';
 $lang["latitude"] = 'latitud';
 $lang["longitude"] = 'longitud';
-$lang['systemconfig_switch_csv_upload'] = 'Muat Naik CSV';
 
 $lang["embeddocument_embed"] = 'Sisipkan';
 $lang["embeddocument_embed_share"] = 'Sisipkan dokumen';
@@ -3552,7 +3544,6 @@ $lang["embeddocument_heading"] = 'Konfigurasi Pemandu Dokumen Jauh';
 $lang["embeddocument_specify_resourcetype"] = 'Sila nyatakan jenis sumber yang mana fungsi \'embed\' harus muncul.';
 $lang["embeddocument_document_resourcetype"] = 'Jenis Sumber Pemandu Dokumen Jauh';
 $lang["page-title_embeddocument_viewer"] = 'Sisipkan Penampil Dokumen';
-$lang['systemconfig_switch_embeddocument'] = 'Sisip Dokumen';
 
 $lang["embed"] = 'Sisipkan';
 $lang["embedslideshow_minimise"] = '&minus; kecilkan tayangan slaid';
@@ -3578,14 +3569,12 @@ $lang["embedslideshow_directlink"] = 'URL langsung tidak terbenam';
 $lang["embedslideshow_directlinkopen"] = 'Buka pautan terus (halaman baru)';
 $lang["embedslideshow_dynamic_size"] = 'Saiz pratonton yang dinamik berdasarkan saiz pemain?';
 $lang["page-title_embedslideshow_viewer"] = 'Sisipkan Tayangan Slideshow';
-$lang['systemconfig_switch_embedslideshow'] = 'Sisipkan Tayangan Slide';
 
 $lang["embedvideo_share"] = 'Sisipkan video';
 $lang["embed_help"] = 'Salin dan tampal HTML di bawah untuk menyematkan video ini di laman anda:';
 $lang["embed_video_configuration"] = 'Konfigurasi Video Terbenam';
 $lang["specify_resourcetype"] = 'Sila nyatakan jenis sumber yang mana fungsi \'embed\' harus muncul.';
 $lang["video_resourcetype"] = 'Jenis Sumber Video';
-$lang['systemconfig_switch_embedvideo'] = 'Sisip Video';
 
 $lang["propose_changes_configuration"] = 'Cadangkan perubahan - konfigurasi plugin - benarkan pengguna untuk mencadangkan perubahan metadata';
 $lang["propose_changes_notify_admin"] = 'Maklumkan pentadbir sumber apabila perubahan yang dicadangkan dihantar';
@@ -3610,23 +3599,18 @@ $lang["propose_changes_proposed_changes_accepted"] = 'Perubahan yang dicadangkan
 $lang["propose_changes_proposed_changes_rejected"] = 'Perubahan yang dicadangkan berikut telah ditolak.';
 $lang["propose_changes_proposed_changes_submitted"] = 'Perubahan yang dicadangkan telah dihantar.';
 $lang["propose_changes_proposed_changes_submitted_text"] = 'telah mencadangkan perubahan kepada id sumber #';
-$lang["propose_changes_always_allow"] = 'Membenarkan pengguna untuk mencadangkan perubahan kepada mana-mana sumber. Jika ditetapkan kepada false, koleksi mesti dikongsi dengan pengguna dan pilihan tambahan perlu ditandakan.';
-$lang["propose_changes_allow_open"] = 'Sentiasa membenarkan pengguna dengan akses terbuka kepada sumber untuk mencadangkan perubahan';
 $lang["propose_changes_no_changes_to_review"] = '<h1 style="text-align: center;">Tiada perubahan yang dicadangkan untuk disemak.</h1>';
 $lang["actions_type_proposed_change"] = 'Cadangan suntingan';
 $lang["actions_propose_changes"] = 'Tunjukkan kepada saya perubahan yang dicadangkan oleh pengguna dalam senarai tindakan saya';
 $lang["propose_changes_emailreviewed"] = '[img_headerlogo]<br />Perubahan yang dicadangkan telah disemak.<br/>[changesummary]<br/>Klik di bawah untuk menyemak perubahan<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"] = '[img_headerlogo]<br />Perubahan yang dicadangkan telah dihantar.<br/>[changesummary]<br/>Klik di bawah untuk menyemak perubahan<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'Cadangkan Perubahan';
-$lang['systemconfig_switch_propose_changes'] = 'Cadangkan Perubahan';
 
 $lang["search_notifications_watch_this_search"] = 'Tonton carian ini';
 $lang["search_notifications_watched_searches"] = 'Carian yang diperhatikan';
 $lang["search_notifications_no_watched_searches"] = 'Tiada carian yang dipantau ditemui';
 $lang["search_notifications_show_for_all_users"] = 'Tunjukkan carian yang ditonton untuk semua pengguna';
 $lang["search_notifications_config_heading"] = 'Tetapan pemberitahuan carian';
-$lang["search_notifications_config_thumbnail_count"] = 'Bilangan imej kecil pratonton untuk dipaparkan dalam pemberitahuan';
-$lang["search_notifications_config_only_changes"] = 'Hanya tunjukkan sumber yang telah ditambah atau dikeluarkan dari carian';
 $lang["search_notifications_new match_found"] = 'perlawanan baru ditemui';
 $lang["search_notifications_new matches_found"] = 'perlawanan baru ditemui';
 $lang["search_notifications_resource_no_longer_matches"] = 'sumber tidak lagi sepadan';
@@ -3656,7 +3640,6 @@ $lang["revert_log_note"] = 'kembalikan';
 $lang["revertmetadatatodatetime"] = 'Kembalikan kepada keadaan pada tarikh/waktu (YYYY-MM-DD HH:MM)';
 $lang["logdownloadearlierversion"] = 'Muat turun versi awal fail ini';
 $lang["rse_version_configuration"] = 'Konfigurasi Versi Sumber (rse_version)';
-$lang["rse_version_override_groups"] = 'Panggilan API oleh kumpulan pengguna berikut boleh mengabaikan pemeliharaan fail sedia ada semasa menggantikan sumber';
 $lang["rse_version_log_not_found"] = 'Rekod log tidak ditemui';
 $lang["rse_version_revert_state"] = 'Kembalikan keadaan';
 $lang["rse_version_rstate_changes"] = 'Mengembalikan keadaan untuk koleksi #%COLLECTION dengan memainkan semula acara sehingga, tetapi tidak termasuk rekod yang dipilih.';
@@ -3727,14 +3710,12 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'Edit Tindakan Aliran K
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'Edit Keadaan Aliran Kerja';
 $lang["page-title_rse_workflow_edit_workflow"] = 'Edit Aliran Kerja';
 $lang["rse_workflow_state_change_failed_permissions"] = 'Tidak dapat menukar keadaan arkib kepada %%ARCHIVE%%. Tiada akses untuk mengosongkan medan yang diperlukan.';
-$lang['systemconfig_switch_rse_workflow'] = 'Aliran Kerja Lanjutan';
 
 $lang["track_fields"] = 'Medan untuk jejak';
 $lang["track_field_history_field_history_page_title"] = '%fieldtitle% - Sejarah';
 $lang["track_field_history_change"] = 'Tukar';
 $lang["track_field_history_error_no_records"] = 'Tiada sejarah pengeditan ditemui untuk medan ini.';
 $lang["page-title_track_field_history_field_history_log"] = 'Sejarah Medan';
-$lang['systemconfig_switch_track_field_history'] = 'Jejak Sejarah Medan';
 
 $lang["transform"] = 'Transformasi';
 $lang["transformimage"] = 'Tukar Imej';
@@ -3791,7 +3772,6 @@ $lang["transform_preview_gen_error"] = 'Ralat menghasilkan pratonton transformas
 $lang["transform_configuration"] = 'Konfigurasi Transformasi';
 $lang["cropper_debug"] = 'Pemotong Debug';
 $lang["output_formats"] = 'Format Keluaran';
-$lang["input_formats"] = 'Format Input';
 $lang["custom_filename"] = 'Nama Fail Tersuai';
 $lang["allow_rotation"] = 'Benarkan Putaran';
 $lang["allow_transform_original"] = 'Benarkan Transformasi Asal';
@@ -3820,7 +3800,6 @@ $lang["error-resolution-zero"] = 'Ralat: Lebar / tinggi asal mempunyai nilai kos
 $lang["error-preview-missing"] = 'Ralat: Tidak dapat mencari imej pratonton';
 $lang['systemconfig_switch_transform'] = 'Alat Imej (transformasi)';
 
-$lang['systemconfig_switch_video_timestamp_links'] = 'Pautan Penanda Masa Video';
 
 $lang['sheet_bulk_count_changed'] = 'Bilangan sumber yang sepadan telah berubah. Muat semula helaian dan sahkan jumlah baru.';
 $lang['sheet_back_collection'] = 'Kembali ke koleksi';
@@ -3841,7 +3820,6 @@ $lang['sheet_grid_help'] = 'Gunakan kekunci anak panah untuk bergerak antara sel
 $lang['systemconfig_switch_use_system_default'] = 'Gunakan lalai sistem';
 $lang['systemconfig_switch_use_parent_default'] = 'Gunakan lalai kumpulan induk';
 $lang['systemconfig_configure_feature'] = 'Konfigurasikan %feature';
-$lang['systemconfig_switch_lightbox_preview'] = 'Pratonton lightbox';
 $lang['resource_embed_code'] = 'Kod sematan';
 $lang['embeddocument_embed_with_download'] = 'Kod sematan dengan muat turun PDF';
 $lang['systemconfig_switch_document_type'] = 'Jenis sumber untuk menyematkan imej dan dokumen';
@@ -3939,3 +3917,33 @@ $lang['maintenance_cli_only'] = 'Operasi penyelenggaraan ini hanya tersedia dari
 
 $lang['tile_style'] = 'Gaya jubin';
 $lang['restricted_document_page_previews'] = 'Benarkan pengguna dengan akses terhad untuk pratonton semua halaman dokumen (tidak termasuk perkongsian luaran)';
+
+$lang['nowriteaccesstohomeanim'] = ' ไม่ boleh ditulis. Semak kebenaran folder.';
+$lang['systemconfig_downloads'] = 'Muat turun';
+$lang['actions-enable'] = 'Dayakan fungsi tindakan';
+$lang['error_upload_duplicate_hidden'] = 'Muat naik fail pendua. Fail yang sepadan sudah wujud.';
+$lang['systemconfig_switch_group_override'] = 'Diaktifkan untuk satu atau lebih kumpulan pengguna. Tetapan ini terpakai kepada kumpulan tersebut walaupun tetapan lalai sistem dimatikan.';
+$lang['group_config_inherit_overrides'] = 'Kumpulan ini mewarisi konfigurasi daripada induknya. Anda boleh menggantikan tetapan individu di bawah.';
+$lang['systemconfig_switch_cookies_notification'] = 'Paparkan notis kuki';
+$lang['systemconfig_switch_embeddocument'] = 'Benarkan penyematan imej dan dokumen';
+$lang['systemconfig_switch_embedslideshow'] = 'Benarkan penyematan tayangan slaid koleksi';
+$lang['systemconfig_switch_embedvideo'] = 'Benarkan penyematan audio dan video';
+$lang['systemconfig_switch_propose_changes'] = 'Benarkan pengguna mencadangkan perubahan metadata';
+$lang['systemconfig_switch_rse_workflow'] = 'Aliran kerja';
+$lang['systemconfig_switch_track_field_history'] = 'Tunjukkan sejarah medan metadata kepada pentadbir';
+$lang['systemconfig_switch_video_timestamp_links'] = 'Jadikan cap masa video sebagai pautan';
+$lang['conditional_terms_description'] = 'Paparkan terma muat turun standard apabila medan yang dipilih sepadan dengan nilai yang anda masukkan. Contohnya, pilih “Lesen” dan masukkan “Penggunaan editorial sahaja”. Huruf besar kecil mesti sepadan.';
+$lang['conditional_terms_field'] = 'Medan untuk semak';
+$lang['conditional_terms_value'] = 'Nilai untuk sepadan';
+$lang['cookies_notification_allow_using_site_on_no_feedback_label'] = 'Benarkan pengguna terus menggunakan tanpa memberi maklum balas kepada notis kuki';
+$lang['propose_changes_always_allow'] = 'Benarkan pengguna mencadangkan perubahan kepada mana-mana sumber yang mereka boleh lihat';
+$lang['propose_changes_always_allow_help'] = 'Jika tidak ditandakan, pengguna boleh mencadangkan perubahan dalam koleksi yang dikongsi dengan mereka di mana cadangan diaktifkan. Pilihan seterusnya juga membenarkan cadangan pada sumber dengan akses terbuka.';
+$lang['propose_changes_allow_open'] = 'Benarkan pengguna mencadangkan perubahan kepada sumber dengan akses terbuka';
+$lang['search_notifications_config_thumbnail_count'] = 'Bilangan gambar kecil dalam notifikasi carian';
+$lang['search_notifications_config_only_changes'] = 'Paparkan hanya sumber yang ditambah atau dikeluarkan dalam notifikasi carian';
+$lang['rse_version_override_groups'] = 'Benarkan kumpulan ini memintas kawalan versi apabila menggantikan fail melalui API';
+$lang['systemconfig_add_format'] = 'Format baru';
+$lang['input_formats'] = 'Dayakan alat imej untuk format';
+$lang['systemconfig_remove_format_confirm'] = 'Adakah anda pasti mahu mengalih keluar %format daripada senarai ini?';
+$lang['slideshow_enable_image_tools'] = 'Untuk menambah atau menggantikan imej tayangan slaid, pilih Dayakan penggantian tayangan slaid dalam Konfigurasi Sistem di bawah Alat imej.';
+$lang['featured-hierarchy-empty'] = 'Tiada koleksi tersedia dalam hierarki ini. Koleksi Pilihan Pintar dipaparkan secara berasingan.';

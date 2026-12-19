@@ -7,3 +7,5 @@ $lang['page-title_sensitive_images_setup'] = 'உணர்வுப்பூர�
 $lang['sensitive_images_show'] = 'படத்தை காண கிளிக் செய்யவும்.';
 $lang['plugin-sensitive_images-title'] = 'உணர்வுப்பூர்வமான படங்களை மங்கலாக்குதல்';
 $lang['plugin-sensitive_images-desc'] = 'உணர்வுப்பூர்வமாக குறிக்கப்பட்ட படங்களை மங்கலாக்குகிறது, பயனர் கிளிக் செய்து மங்கலாக்கத்தை அகற்ற முடியும்.';
+
+$lang['sensitive_images_warning'] = 'உணர்ச்சிமிக்க படம்';

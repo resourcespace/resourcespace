@@ -55,3 +55,5 @@ $lang["simpleldap_userlimit_error"] = 'Ni ellir creu\'r defnyddiwr oherwydd bod 
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = 'Dilysu defnyddwyr trwy LDAP.';
+
+$lang['simpleldap_tls_required'] = 'Defnyddiwch LDAPS (port 636) neu LDAP gyda StartTLS. Rhaid bod y dystysgrif gweinydd wedi’i hyddysg a bod yn cyd-fynd â enw’r gweinydd.';

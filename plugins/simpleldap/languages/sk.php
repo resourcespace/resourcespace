@@ -54,3 +54,5 @@ $lang["plugin-simpleldap-desc"]='[Pokročilé] Jednoduchšia implementácia ldap
 $lang["page-title_simpleldap_ajax_test_auth"] = 'Testovanie LDAP autentifikácie';
 $lang["page-title_simpleldap_setup"] = 'Nastavenie jednoduchého LDAP pluginu';
 $lang["simpleldap_userlimit_error"] = 'Používateľa sa nepodarilo vytvoriť, pretože bol dosiahnutý limit používateľov. Kontaktujte svojho správcu.';
+
+$lang['simpleldap_tls_required'] = 'Použite LDAPS (port 636) alebo LDAP so StartTLS. Certifikát servera musí byť dôveryhodný a zodpovedať názvu servera.';

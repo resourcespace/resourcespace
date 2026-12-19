@@ -90,24 +90,22 @@ render_admin_page_header($lang['installationcheck'], [
         </tr>
 
         <?php
-        # Check write access to homeanim (when Image tools is enabled)
-        if ($GLOBALS['transform']) {
-            $success = is_writable(__DIR__ . "/../" . $homeanim_folder);
-            if ($success === false) {
-                $result = $lang["status-fail"] . ": " . $homeanim_folder . $lang["nowriteaccesstohomeanim"];
-            } else {
-                $result = $lang["status-ok"];
-            }
-            ?>
-            <tr>
-                <td><?php echo escape($lang['manage_slideshow']); ?></td>
-                <td><?php echo escape($lang['write_access_to'] . $homeanim_folder); ?></td>
-                <td>
-                    <b><?php echo escape($result); ?></b>
-                </td>
-            </tr>
-            <?php
+        # Check write access to homeanim
+        $success = is_writable(__DIR__ . "/../" . $homeanim_folder);
+        if ($success === false) {
+            $result = $lang["status-fail"] . ": " . $homeanim_folder . $lang["nowriteaccesstohomeanim"];
+        } else {
+            $result = $lang["status-ok"];
         }
+        ?>
+        <tr>
+            <td><?php echo escape($lang['manage_slideshow']); ?></td>
+            <td><?php echo escape($lang['write_access_to'] . $homeanim_folder); ?></td>
+            <td>
+                <b><?php echo escape($result); ?></b>
+            </td>
+        </tr>
+        <?php
 
         // Check write access to $facial_recognition_face_recognizer_models_location (if $facial_recognition is enabled)
         if ($facial_recognition) {

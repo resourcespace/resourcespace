@@ -302,9 +302,7 @@ if($resource_contact_link && ($k=="" || $internal_share_access))
         <?php
         }
 
-if ($GLOBALS['rse_workflow']) {
-    process_workflow_action();
-}
+process_workflow_action();
 hook("pageevaluation");
 
 # Load resource field data
@@ -562,7 +560,7 @@ if ($k!="" && !$internal_share_access) {$edit_access=0;}
                     hook("beforeviewtitle");
                     # Display title prefix based on workflow state.
                 if (
-                    !($GLOBALS['rse_workflow'] && render_workflow_state_prefix($resource['archive']))
+                    !render_workflow_state_prefix($resource['archive'])
                     && !hook('replacetitleprefix', '', [$resource['archive']])
                 ) {
                     switch ($resource['archive']) {
@@ -746,9 +744,7 @@ if ($k!="" && !$internal_share_access) {$edit_access=0;}
                     } /* End of replacerenderinnerresourcepreview hook and end of renderinnerresourcepreview hook */
 
                 $disable_flag = hook('disable_flag_for_renderbeforerecorddownload');
-                if ($GLOBALS['lightbox_preview']) {
-                    render_lightbox_preview($disable_flag);
-                }
+                render_lightbox_preview($disable_flag);
                 hook("renderbeforerecorddownload", '', array($disable_flag));
 
                 if (!hook("renderresourcedownloadspace"))
@@ -771,9 +767,7 @@ if ($k!="" && !$internal_share_access) {$edit_access=0;}
                                 </div>
                                 <?php
                                 }
-                            if ($GLOBALS['rse_workflow']) {
-                                render_workflow_buttons();
-                            }
+                            render_workflow_buttons();
                             hook("additionaldownloadtabbuttons"); ?>
                         </div>
                         <div class="RecordDownloadSpace" id="DownloadsTab">
@@ -1391,9 +1385,7 @@ if ($k!="" && !$internal_share_access) {$edit_access=0;}
 
                                             } /* End replaceresourceactions */ 
 
-                                        if ($GLOBALS['transform']) {
-                                            render_image_tools_link();
-                                        }
+                                        render_image_tools_link();
                                         if ($GLOBALS['propose_changes']) {
                                             render_proposal_actions();
                                         }
@@ -1414,9 +1406,7 @@ if ($k!="" && !$internal_share_access) {$edit_access=0;}
                             include "../include/download_summary.php";
                             }
 
-                        if ($GLOBALS['rse_workflow']) {
-                            render_workflow_tabs();
-                        }
+                        render_workflow_tabs();
                         hook("additionaldownloadtabs"); ?>
 
                         <div class="clearerleft"> </div>

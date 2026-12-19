@@ -53,3 +53,5 @@ $lang['simpleldap_test_title'] = 'පරීක්ෂාව';
 $lang['simpleldap_result'] = 'ප්‍රතිඵලය';
 $lang['simpleldap_retrieve_user'] = 'පරිශීලක විස්තර ලබා ගන්න';
 $lang['simpleldap_extension_required'] = 'මෙම ප්ලගිනය ක්‍රියාත්මක කිරීමට PHP LDAP මොඩියුලය සක්‍රීය කළ යුතුය';
+
+$lang['simpleldap_tls_required'] = 'LDAPS (පෝට් 636) හෝ StartTLS සමඟ LDAP භාවිතා කරන්න. සේවාදායක සහතිකය විශ්වාසනීය විය යුතු අතර සේවාදායක නාමයට ගැළපිය යුතුය.';

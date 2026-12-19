@@ -12,28 +12,25 @@ const RETIRED_PLUGINS = [
     'rse_workflow', 'track_field_history', 'transform', 'video_timestamp_links',
 ];
 
-// System Configuration shortcuts, grouped under the same categories as the settings they expose.
-const SYSTEM_CONFIG_SHORTCUTS = [
+// Use the same categories in System Configuration and user group overrides.
+const SYSTEM_CONFIG_OPTION_SECTIONS = [
     'conditional_terms' => 'SystemConfigDownloadsSection',
     'cookies_notification' => 'SystemConfigUserInterfaceSection',
-    'csv_upload' => 'SystemConfigUploadingSection',
     'embeddocument' => 'SystemConfigSharingSection',
     'embedslideshow' => 'SystemConfigSharingSection',
     'embedvideo' => 'SystemConfigSharingSection',
-    'lightbox_preview' => 'SystemConfigResourceViewSection',
     'propose_changes' => 'SystemConfigMetadataSection',
     'rse_search_notifications' => 'SystemConfigSearchSection',
     'rse_version' => 'SystemConfigMetadataSection',
     'rse_workflow' => 'SystemConfigActionsSection',
     'track_field_history' => 'SystemConfigMetadataSection',
-    'transform' => 'SystemConfigResourceViewSection',
+    'transform' => 'SystemConfigImageToolsSection',
     'video_timestamp_links' => 'SystemConfigResourceViewSection',
 ];
 // Boolean settings which allow explicit exceptions to inherited user group preferences.
 const GROUP_CONFIG_SWITCHES = [
-    'conditional_terms', 'csv_upload', 'embeddocument', 'embedslideshow', 'embedvideo',
-    'lightbox_preview', 'propose_changes', 'rse_search_notifications', 'track_field_history',
-    'transform', 'video_timestamp_links',
+    'conditional_terms', 'cookies_notification', 'embeddocument', 'embedslideshow',
+    'embedvideo', 'propose_changes', 'track_field_history', 'video_timestamp_links',
 ];
 
 const CONFIG_LIST_SETTINGS = [

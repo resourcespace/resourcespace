@@ -62,3 +62,5 @@ $lang['image_banks_importing_resource'] = 'Importazione della risorsa';
 $lang['image_banks_import_all'] = 'Importa tutto in questa pagina';
 $lang['image_banks_importing_page'] = 'Importazione immagine %CURRENT% di %TOTAL%';
 $lang['image_banks_import_summary'] = 'Importati: %IMPORTED%. Falliti: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock richiede un token di accesso valido.';

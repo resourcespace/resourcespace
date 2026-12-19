@@ -1045,7 +1045,7 @@ function api_replace_resource_file($ref, $file_location, $no_exif = false, $auto
         ];
     } else {
         if (!$keep_original) {
-            if ($GLOBALS['rse_version'] && (!isset($rse_version_override_groups) || !in_array($usergroup, $rse_version_override_groups))) {
+            if (!isset($rse_version_override_groups) || !in_array($usergroup, $rse_version_override_groups)) {
                 return array("Status" => "FAILED","Message" => "Invalid option 'keep_original=false'. Original file must be preserved because versioning is enabled.");
             }
             // Set flag that we want to override version control for this upload

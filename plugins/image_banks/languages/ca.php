@@ -62,3 +62,5 @@ $lang['image_banks_importing_resource'] = 'S\'està important el recurs';
 $lang['image_banks_import_all'] = 'Importa-ho tot en aquesta pàgina';
 $lang['image_banks_importing_page'] = 'S\'està important la imatge %CURRENT% de %TOTAL%';
 $lang['image_banks_import_summary'] = 'Importat: %IMPORTED%. Fallat: %FAILED%.';
+
+$lang['image_banks_shutterstock_token_required'] = 'Shutterstock requereix un token d\'accés vàlid.';

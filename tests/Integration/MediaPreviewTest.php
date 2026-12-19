@@ -533,7 +533,7 @@ it('limits restricted document pages to permitted viewers and watermarked previe
     $fixtures->onCleanup($server->close(...));
     $server->configure([
         'baseurl' => $server->url, 'storagedir' => $directory, 'hide_real_filepath' => true,
-        'lightbox_preview' => true, 'session_autologout' => false, 'terms_download' => false,
+        'session_autologout' => false, 'terms_download' => false,
         'watermark' => 'gfx/watermark.png', 'open_access_for_contributor' => false,
     ]);
     $id = generateRandomTestID(10);

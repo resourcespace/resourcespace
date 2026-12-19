@@ -55,3 +55,5 @@ $lang["page-title_simpleldap_setup"] = '設定 Simple LDAP 插件';
 
 $lang['plugin-simpleldap-title'] = 'LDAP';
 $lang['plugin-simpleldap-desc'] = '透過 LDAP 進行使用者驗證。';
+
+$lang['simpleldap_tls_required'] = '使用 LDAPS（連接埠 636）或搭配 StartTLS 的 LDAP。伺服器憑證必須受信任且與伺服器名稱相符。';

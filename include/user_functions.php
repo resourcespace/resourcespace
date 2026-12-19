@@ -255,9 +255,7 @@ function setup_user(array $userdata)
         $GLOBALS['hook_cache'] = [];
     }
     $plugins = $user_plugins;
-    if ($GLOBALS['rse_workflow']) {
-        setup_workflow_user();
-    }
+    setup_workflow_user();
     hook('after_setup_user');
     return true;
 }
@@ -1590,6 +1588,7 @@ function user_password_expired(array $user): bool
 
     return $password_expiry > 0
         && $allow_password_change
+        && $user['username'] !== ($GLOBALS['anonymous_login'] ?? '')
         && !checkperm('p')
         && trim((string) $user['origin']) === ''
         && trim((string) $user['password_last_change']) !== ''

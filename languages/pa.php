@@ -2273,7 +2273,6 @@ $lang['maximise'] = 'ਵੱਧ ਤੋਂ ਵੱਧ ਕਰੋ';
 $lang['actions-select'] = 'ਕਰਵਾਈਆਂ...';
 $lang['actions'] = 'ਕਾਰਵਾਈਆਂ';
 $lang['actions-total'] = 'ਕੁੱਲ ਕਾਰਵਾਈਆਂ';
-$lang['actions-enable'] = 'ਕੀ ਸਾਰੇ ਯੂਜ਼ਰਾਂ ਲਈ ਕਾਰਵਾਈਆਂ ਦੀ ਕਾਰਗੁਜ਼ਾਰੀ ਨੂੰ ਯੋਗ ਕੀਤਾ ਜਾਵੇ? ਜੇ ਇਹ ਅਯੋਗ ਕੀਤਾ ਗਿਆ ਹੈ ਤਾਂ ਵੀ ਇਸਨੂੰ ਗਰੁੱਪ ਅਧਿਕਾਰਾਂ ਦੇ ਆਧਾਰ \'ਤੇ ਯੋਗ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।';
 $lang['submit_review_prompt'] = 'ਸਮੀਖਿਆ ਲਈ ਜਮ੍ਹਾਂ ਕਰੋ';
 $lang['submit_dialog_text'] = 'ਅਪਲੋਡ ਕੀਤੇ ਗਏ ਸਰੋਤ ਹੁਣ ਪੈਂਡਿੰਗ ਸਬਮਿਸ਼ਨ ਸਥਿਤੀ ਵਿੱਚ ਹਨ। ਸਰੋਤਾਂ ਨੂੰ ਸਮੀਖਿਆ ਲਈ ਸਬਮਿਟ ਕਰੋ ਜਾਂ ਸੰਪਾਦਨ ਜਾਰੀ ਰੱਖੋ?';
 $lang['action_submit_review'] = 'ਸਮੀਖਿਆ ਲਈ ਜਮ੍ਹਾਂ ਕਰੋ';
@@ -3258,7 +3257,6 @@ $lang["showwelcometext"] = 'ਸਵਾਗਤ ਜਾਣਕਾਰੀ ਦਿਖਾ�
 $lang["collection_category_blocked"] = 'ਫੀਚਰ ਕੀਤੀ ਕਲੈਕਸ਼ਨ ਸ਼੍ਰੇਣੀ ਵਿੱਚ ਸਰੋਤ ਨਹੀਂ ਜੋੜੇ ਜਾ ਸਕਦੇ, ਹੇਠ ਲਿਖੀਆਂ ਕਲੈਕਸ਼ਨਾਂ ਵੱਲੋਂ ਰੋਕਿਆ ਗਿਆ: ';
 $lang["user_api_session_invalid_request"] = 'ਅਣਧਿਕਾਰਤ ਪਹੁੰਚ ਦੀ ਬੇਨਤੀ ਜਾਂ API ਪਹੁੰਚ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਦੂਰੇ ਸਿਸਟਮ ਤੋਂ ਮੁੜ ਜੁੜੋ।';
 $lang["create_new_collection"] = 'ਨਵਾਂ ਬਣਾਓ';
-$lang["systemconfig_downloads"] = 'ਡਾਊਨਲੋਡ';
 $lang["systemconfig_resource_share_expire_days"] = 'ਬਾਹਰੀ ਸਾਂਝਿਆਂ ਲਈ ਆਖਰੀ ਮਿਆਦ (ਦਿਨ)';
 $lang["systemconfig_user_account_auto_creation_usergroup"] = 'ਨਵੇਂ ਖਾਤਾ ਬੇਨਤੀਆਂ ਲਈ ਡਿਫਾਲਟ ਯੂਜ਼ਰ ਗਰੁੱਪ';
 $lang["systemconfig_portrait_landscape_field"] = 'ਚਿੱਤਰ ਦਿਸ਼ਾ ਲਈ ਮੈਟਾਡੇਟਾ ਫੀਲਡ';
@@ -3448,9 +3446,6 @@ $lang['mcp_redirect_host'] = 'ਵਾਪਸ ਜਾਓ:';
 $lang['mcp_consent_text'] = 'ਕੀ %client ਨੂੰ ਤੁਹਾਡੇ ResourceSpace ਅਧਿਕਾਰਾਂ ਨਾਲ ਖੋਜ ਕਰਨ, ਮੈਟਾਡੇਟਾ ਵੇਖਣ ਅਤੇ ਅਸਲ ਅਤੇ ਵਿਕਲਪ ਡਾਊਨਲੋਡ ਕਰਨ ਦੀ ਆਗਿਆ ਦੇਵੋ?';
 
 $lang["conditional_terms_title"] = 'ਸ਼ਰਤੀ ਸ਼ਰਤਾਂ - ਸੰਰਚਨਾ';
-$lang["conditional_terms_description"] = 'ਇਹ ਪਲੱਗਇਨ ਤੁਹਾਨੂੰ ਡਾਊਨਲੋਡ ਸ਼ਰਤਾਂ ਨੂੰ ਦਿਖਾਉਣ ਲਈ ਇੱਕ ਸ਼ਰਤ ਸੈੱਟ ਕਰਨ ਦੀ ਆਗਿਆ ਦਿੰਦਾ ਹੈ। ਜੇਕਰ ਕਿਸੇ ਸਰੋਤ ਲਈ ਖੇਤਰ ਵਿੱਚ ਨਿਰਧਾਰਿਤ ਮੁੱਲ ਸੈੱਟ ਕੀਤਾ ਗਿਆ ਹੈ, ਤਾਂ ਡਾਊਨਲੋਡ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਸ਼ਰਤਾਂ ਦਾ ਪੰਨਾ ਦਿਖਾਇਆ ਜਾਵੇਗਾ।';
-$lang["conditional_terms_field"] = 'ਮੈਟਾਡੇਟਾ ਫੀਲਡ';
-$lang["conditional_terms_value"] = 'ਮੁੱਲ';
 $lang["conditional_terms_plugin_misconfigured"] = 'ਸ਼ਰਤੀ ਸ਼ਰਤਾਂ ਪਲੱਗਇਨ ਗਲਤ ਕਨਫਿਗਰ ਕੀਤਾ ਗਿਆ ਹੈ';
 $lang['systemconfig_switch_conditional_terms'] = 'ਸ਼ਰਤੀ ਸ਼ਰਤਾਂ';
 
@@ -3458,12 +3453,10 @@ $lang["cookies_notification_configuration"] = 'ਕੁਕੀਜ਼ ਸੂਚਨ�
 $lang["cookies_notification_use_cookies_message"] = 'ਇਹ ਵੈੱਬ ਐਪਲੀਕੇਸ਼ਨ ਤੁਹਾਨੂੰ ਸਭ ਤੋਂ ਵਧੀਆ ਅਨੁਭਵ ਦੇਣ ਲਈ ਕੁਕੀਜ਼ ਅਤੇ ਹੋਰ ਟ੍ਰੈਕਿੰਗ ਤਕਨਾਲੋਜੀਆਂ ਦੀ ਵਰਤੋਂ ਕਰਦੀ ਹੈ।';
 $lang["cookies_notification_accept"] = 'ਸਵੀਕਾਰੋ';
 $lang["cookies_notification_do_not_accept"] = 'ਸਵੀਕਾਰ ਨਾ ਕਰੋ';
-$lang["cookies_notification_allow_using_site_on_no_feedback_label"] = 'ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ ResourceSpace ਵਰਤਣਾ ਜਾਰੀ ਰੱਖਣ ਦੀ ਆਗਿਆ ਦਿਓ ਭਾਵੇਂ ਉਹਨਾਂ ਨੇ ਵਿਕਲਪਾਂ ਵਿੱਚੋਂ ਕੋਈ ਇੱਕ ਨਹੀਂ ਚੁਣਿਆ?';
 $lang["cookies_notification_cookies_use_title"] = 'ਕੁਕੀਜ਼ ਦੀ ਵਰਤੋਂ';
 $lang["cookies_notification_cookies_use_error_msg"] = 'ਤੁਸੀਂ ResourceSpace ਦੁਆਰਾ ਕੁਕੀਜ਼ ਦੀ ਵਰਤੋਂ ਦੀ ਆਗਿਆ ਨਾ ਦੇਣ ਦਾ ਫੈਸਲਾ ਕੀਤਾ ਹੈ। ਸਾਨੂੰ ਤੁਹਾਨੂੰ ਲੌਗ ਆਉਟ ਕਰਨਾ ਪਿਆ ਕਿਉਂਕਿ ResourceSpace ਨੂੰ ਠੀਕ ਤਰੀਕੇ ਨਾਲ ਕੰਮ ਕਰਨ ਲਈ ਕੁਕੀਜ਼ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ।';
 $lang["cookies_notification_cookies_use_require_option_error_msg"] = 'ਤੁਹਾਨੂੰ ਸਿਸਟਮ ਤੱਕ ਪਹੁੰਚ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਕੁਕੀਜ਼ ਦੇ ਉਪਯੋਗ ਨੂੰ ਸਵੀਕਾਰਨਾ ਲਾਜ਼ਮੀ ਹੈ।';
 $lang["page-title_cookies_notification_cookies_user_feedback"] = 'ਕੁਕੀ ਚੋਣ';
-$lang['systemconfig_switch_cookies_notification'] = 'ਕੁਕੀਜ਼ ਸੂਚਨਾ';
 
 $lang["csv_upload_nav_link"] = 'CSV ਅਪਲੋਡ';
 $lang["csv_upload_intro"] = 'ਇਹ ਪਲੱਗਇਨ ਤੁਹਾਨੂੰ CSV ਫਾਈਲ ਅਪਲੋਡ ਕਰਕੇ ਸਰੋਤ ਬਣਾਉਣ ਜਾਂ ਅਪਡੇਟ ਕਰਨ ਦੀ ਆਗਿਆ ਦਿੰਦਾ ਹੈ। CSV ਦਾ ਫਾਰਮੈਟ ਮਹੱਤਵਪੂਰਨ ਹੈ।';
@@ -3551,7 +3544,6 @@ $lang["csv_upload_location"] = 'ਉਹ ਕਾਲਮ ਚੁਣੋ ਜਿਸ ਵ�
 $lang["csv_upload_longitude"] = 'ਜੇ ਵੱਖਰੇ ਹੋਣ ਤਾਂ ਲੰਬਾਈ ਲਈ ਕਾਲਮ ਚੁਣੋ, ਜੋ ਉਪਰਲੇ ਕਾਲਮ ਤੋਂ ਵੱਖਰਾ ਹੈ';
 $lang["latitude"] = 'ਅੱਖਾਂ';
 $lang["longitude"] = 'ਲੰਬਾਈ';
-$lang['systemconfig_switch_csv_upload'] = 'CSV ਅਪਲੋਡ';
 
 $lang["embeddocument_embed"] = 'ਐਂਬੈਡ';
 $lang["embeddocument_embed_share"] = 'ਦਸਤਾਵੇਜ਼ ਸੰਮਿਲਿਤ ਕਰੋ';
@@ -3565,7 +3557,6 @@ $lang["embeddocument_heading"] = 'ਰਿਮੋਟ ਦਸਤਾਵੇਜ਼ ਦ�
 $lang["embeddocument_specify_resourcetype"] = 'ਕਿਰਪਾ ਕਰਕੇ ਦਰਸਾਓ ਕਿ ਕਿਹੜੇ ਸਰੋਤ ਕਿਸਮ ਲਈ \'embed\' ਫੰਕਸ਼ਨਲਿਟੀ ਦਿਖਾਈ ਦੇਣੀ ਚਾਹੀਦੀ ਹੈ।';
 $lang["embeddocument_document_resourcetype"] = 'ਦੂਰਦਰਾਜ ਦਸਤਾਵੇਜ਼ ਦਰਸ਼ਕ ਸਰੋਤ ਕਿਸਮ:';
 $lang["page-title_embeddocument_viewer"] = 'ਦਸਤਾਵੇਜ਼ ਦਰਸ਼ਕ ਨੂੰ ਐਂਬੈਡ ਕਰੋ';
-$lang['systemconfig_switch_embeddocument'] = 'ਦਸਤਾਵੇਜ਼ ਐਂਬੈੱਡ ਕਰੋ';
 
 $lang["embed"] = 'ਐਂਬੈਡ';
 $lang["embedslideshow_minimise"] = '&minus; ਸਲਾਈਡਸ਼ੋ ਘਟਾਓ';
@@ -3591,14 +3582,12 @@ $lang["embedslideshow_directlink"] = 'ਗੈਰ-ਐਂਬੈਡਿਡ ਸਿੱ�
 $lang["embedslideshow_directlinkopen"] = 'ਸਿੱਧਾ ਲਿੰਕ ਖੋਲ੍ਹੋ (ਨਵੀਂ ਪੇਜ)';
 $lang["embedslideshow_dynamic_size"] = 'ਪਲੇਅਰ ਦੇ ਆਕਾਰ ਦੇ ਆਧਾਰ \'ਤੇ ਪੂਰਵ ਦਰਸ਼ਨ ਦਾ ਗਤੀਸ਼ੀਲ ਰੀਸਾਈਜ਼?';
 $lang["page-title_embedslideshow_viewer"] = 'ਸਲਾਈਡਸ਼ੋ ਨੂੰ ਐਮਬੈਡ ਕਰੋ';
-$lang['systemconfig_switch_embedslideshow'] = 'ਸਲਾਈਡਸ਼ੋ ਐਂਬੈੱਡ ਕਰੋ';
 
 $lang["embedvideo_share"] = 'ਵੀਡੀਓ ਸੰਮਿਲਿਤ ਕਰੋ';
 $lang["embed_help"] = 'ਹੇਠਾਂ ਦਿੱਤੇ HTML ਨੂੰ ਕਾਪੀ ਅਤੇ ਪੇਸਟ ਕਰੋ ਤਾਂ ਜੋ ਇਸ ਵੀਡੀਓ ਨੂੰ ਤੁਹਾਡੇ ਸਾਈਟ \'ਤੇ ਐਮਬੈਡ ਕੀਤਾ ਜਾ ਸਕੇ:';
 $lang["embed_video_configuration"] = 'ਵੀਡੀਓ ਸੰਯੋਜਨ ਸੰਰਚਨਾ';
 $lang["specify_resourcetype"] = 'ਕਿਰਪਾ ਕਰਕੇ ਦਰਸਾਓ ਕਿ ਕਿਹੜੇ ਸਰੋਤ ਕਿਸਮ ਲਈ \'embed\' ਫੰਕਸ਼ਨਲਿਟੀ ਦਿਖਾਈ ਦੇਣੀ ਚਾਹੀਦੀ ਹੈ।';
 $lang["video_resourcetype"] = 'ਵੀਡੀਓ ਸਰੋਤ ਕਿਸਮ';
-$lang['systemconfig_switch_embedvideo'] = 'ਵੀਡੀਓ ਐਂਬੈੱਡ ਕਰੋ';
 
 $lang["propose_changes_configuration"]='ਬਦਲਾਅਵਾਂ ਦਾ ਸੁਝਾਅ - ਪਲੱਗਇਨ ਸੰਰਚਨਾ - ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ ਮੈਟਾਡੇਟਾ ਬਦਲਾਅਵਾਂ ਦਾ ਸੁਝਾਅ ਦੇਣ ਦੀ ਆਗਿਆ ਦਿਓ';
 $lang["propose_changes_notify_admin"]='ਜਦੋਂ ਸੁਝਾਏ ਗਏ ਬਦਲਾਅ ਜਮ੍ਹਾਂ ਕੀਤੇ ਜਾਂਦੇ ਹਨ ਤਾਂ ਸਰੋਤ ਪ੍ਰਬੰਧਕਾਂ ਨੂੰ ਸੂਚਿਤ ਕਰੋ';
@@ -3623,23 +3612,18 @@ $lang["propose_changes_proposed_changes_accepted"]='ਹੇਠਾਂ ਦਿੱਤ
 $lang["propose_changes_proposed_changes_rejected"]='ਹੇਠਾਂ ਦਿੱਤੇ ਗਏ ਸੁਝਾਏ ਗਏ ਬਦਲਾਅ ਨੂੰ ਰੱਦ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ।';
 $lang["propose_changes_proposed_changes_submitted"]='ਪ੍ਰਸਤਾਵਿਤ ਬਦਲਾਅ ਜਮ੍ਹਾਂ ਕਰਵਾ ਦਿੱਤੇ ਗਏ ਹਨ।';
 $lang["propose_changes_proposed_changes_submitted_text"]='ਸੰਸਾਧਨ ID # ਲਈ ਤਬਦੀਲੀਆਂ ਦਾ ਸੁਝਾਅ ਦਿੱਤਾ ਹੈ';
-$lang["propose_changes_always_allow"]='ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ ਕਿਸੇ ਵੀ ਸਰੋਤ ਵਿੱਚ ਬਦਲਾਅ ਦਾ ਸੁਝਾਅ ਦੇਣ ਦੀ ਆਗਿਆ ਦਿੰਦਾ ਹੈ। ਜੇ false \'ਤੇ ਸੈੱਟ ਕੀਤਾ ਗਿਆ ਹੈ ਤਾਂ ਇੱਕ ਕਲੈਕਸ਼ਨ ਨੂੰ ਉਪਭੋਗਤਾਵਾਂ ਨਾਲ ਸਾਂਝਾ ਕੀਤਾ ਜਾਣਾ ਚਾਹੀਦਾ ਹੈ ਅਤੇ ਇੱਕ ਵਾਧੂ ਵਿਕਲਪ ਦੀ ਜਾਂਚ ਕੀਤੀ ਜਾਣੀ ਚਾਹੀਦੀ ਹੈ।';
-$lang["propose_changes_allow_open"]='ਸਭ ਤੋਂ ਪਹਿਲਾਂ ਉਹਨਾਂ ਯੂਜ਼ਰਾਂ ਨੂੰ ਸਦੈਵ ਇਜਾਜ਼ਤ ਦਿਓ ਜਿਨ੍ਹਾਂ ਕੋਲ ਕਿਸੇ ਸਰੋਤ ਲਈ ਖੁੱਲ੍ਹੀ ਪਹੁੰਚ ਹੈ, ਤਾਕਿ ਉਹ ਬਦਲਾਅ ਦਾ ਸੁਝਾਅ ਦੇ ਸਕਣ।';
 $lang["propose_changes_no_changes_to_review"]='<h1 style="text-align: center;">ਸਮੀਖਿਆ ਲਈ ਕੋਈ ਸੁਝਾਏ ਗਏ ਬਦਲਾਅ ਨਹੀਂ ਹਨ।</h1>';
 $lang["actions_type_proposed_change"]='ਪ੍ਰਸਤਾਵਿਤ ਸੋਧ';
 $lang["actions_propose_changes"]='ਮੇਰੇ ਕਾਰਵਾਈਆਂ ਸੂਚੀ ਵਿੱਚ ਉਪਭੋਗਤਾ ਦੁਆਰਾ ਸੁਝਾਏ ਗਏ ਬਦਲਾਅ ਦਿਖਾਓ';
 $lang["propose_changes_emailreviewed"]='[img_headerlogo]<br />ਤੁਹਾਡੇ ਸੁਝਾਏ ਗਏ ਬਦਲਾਅ ਦੀ ਸਮੀਖਿਆ ਕੀਤੀ ਗਈ ਹੈ।<br/>[changesummary]<br/>ਬਦਲਾਅ ਦੀ ਸਮੀਖਿਆ ਕਰਨ ਲਈ ਹੇਠਾਂ ਕਲਿੱਕ ਕਰੋ<br/><a href=\'[url]\'>[url]</a>';
 $lang["propose_changes_emailproposedchanges"]='[img_headerlogo]<br />ਪ੍ਰਸਤਾਵਿਤ ਬਦਲਾਅ ਜਮ੍ਹਾਂ ਕਰ ਦਿੱਤੇ ਗਏ ਹਨ।<br/>[changesummary]<br/>ਬਦਲਾਅ ਦੀ ਸਮੀਖਿਆ ਕਰਨ ਲਈ ਹੇਠਾਂ ਕਲਿੱਕ ਕਰੋ<br/><a href=\'[url]\'>[url]</a>';
 $lang["page-title_propose_changes_propose_changes"] = 'ਬਦਲਾਅ ਦੀ ਸੁਝਾਅ ਦਿਓ';
-$lang['systemconfig_switch_propose_changes'] = 'ਤਬਦੀਲੀਆਂ ਦਾ ਪ੍ਰਸਤਾਵ ਕਰੋ';
 
 $lang["search_notifications_watch_this_search"]='ਇਸ ਖੋਜ ਨੂੰ ਦੇਖੋ';
 $lang["search_notifications_watched_searches"]='ਦੇਖੀਆਂ ਗਈਆਂ ਖੋਜਾਂ';
 $lang["search_notifications_no_watched_searches"]='ਕੋਈ ਨਿਗਰਾਨੀ ਕੀਤੀਆਂ ਖੋਜਾਂ ਨਹੀਂ ਮਿਲੀਆਂ';
 $lang["search_notifications_show_for_all_users"]='ਸਾਰੇ ਯੂਜ਼ਰਾਂ ਲਈ ਦੇਖੀਆਂ ਗਈਆਂ ਖੋਜਾਂ ਦਿਖਾਓ';
 $lang["search_notifications_config_heading"]='ਖੋਜ ਸੂਚਨਾਵਾਂ ਸੈਟਅੱਪ';
-$lang["search_notifications_config_thumbnail_count"]='ਸੂਚਨਾ ਵਿੱਚ ਪ੍ਰੀਵਿਊ ਥੰਬਨੇਲ ਚਿੱਤਰਾਂ ਦੀ ਗਿਣਤੀ ਦਿਖਾਉਣ ਲਈ';
-$lang["search_notifications_config_only_changes"]='ਕੇਵਲ ਉਹ ਸਰੋਤ ਦਿਖਾਓ ਜੋ ਖੋਜਾਂ ਵਿੱਚੋਂ ਸ਼ਾਮਲ ਕੀਤੇ ਜਾਂ ਹਟਾਏ ਗਏ ਹਨ';
 $lang["search_notifications_new match_found"]='ਨਵਾਂ ਮੇਲ ਮਿਲਿਆ';
 $lang["search_notifications_new matches_found"]='ਨਵੇਂ ਮੇਲ ਮਿਲੇ';
 $lang["search_notifications_resource_no_longer_matches"]='ਸਰੋਤ ਹੁਣ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ';
@@ -3669,7 +3653,6 @@ $lang["revert_log_note"]='(ਵਾਪਸ ਕਰੋ)';
 $lang["revertmetadatatodatetime"]='ਮਿਤੀ/ਸਮਾਂ (YYYY-MM-DD HH:MM) ਦੇ ਰੂਪ ਵਿੱਚ ਸਥਿਤੀ \'ਤੇ ਵਾਪਸ ਜਾਓ';
 $lang["logdownloadearlierversion"]='ਫਾਈਲ ਦੇ ਇਸ ਪਿਛਲੇ ਵਰਜਨ ਨੂੰ ਡਾਊਨਲੋਡ ਕਰੋ';
 $lang["rse_version_configuration"]='ਰਿਸੋਰਸ ਵਰਜਨਿੰਗ (rse_version) ਸੰਰਚਨਾ';
-$lang["rse_version_override_groups"]='ਹੇਠਾਂ ਦਿੱਤੇ ਯੂਜ਼ਰ ਸਮੂਹਾਂ ਦੁਆਰਾ ਕੀਤੀਆਂ API ਕਾਲਾਂ ਇੱਕ ਸਰੋਤ ਨੂੰ ਬਦਲਦੇ ਸਮੇਂ ਮੌਜੂਦਾ ਫਾਈਲ ਦੇ ਸੰਰਕਸ਼ਣ ਨੂੰ ਬਾਈਪਾਸ ਕਰ ਸਕਦੀਆਂ ਹਨ।';
 $lang["rse_version_log_not_found"]='ਲੌਗ ਐਂਟਰੀ ਨਹੀਂ ਮਿਲੀ';
 $lang["rse_version_revert_state"]='ਰਾਜ ਨੂੰ ਵਾਪਸ ਕਰੋ';
 $lang["rse_version_rstate_changes"]='ਕਲੈਕਸ਼ਨ #%COLLECTION ਲਈ ਸਥਿਤੀ ਨੂੰ ਵਾਪਸ ਕਰਨਾ, ਚੁਣੇ ਗਏ ਰਿਕਾਰਡ ਨੂੰ ਛੱਡ ਕੇ, ਘਟਨਾਵਾਂ ਨੂੰ ਦੁਬਾਰਾ ਚਲਾਉਣ ਦੁਆਰਾ।';
@@ -3740,14 +3723,12 @@ $lang["page-title_rse_workflow_edit_workflow_actions"] = 'ਵਰਕਫਲੋ ਕ
 $lang["page-title_rse_workflow_edit_workflow_states"] = 'ਵਰਕਫਲੋ ਸਟੇਟਸ ਸੰਪਾਦਿਤ ਕਰੋ';
 $lang["page-title_rse_workflow_edit_workflow"] = 'ਵਰਕਫਲੋ ਸੰਪਾਦਿਤ ਕਰੋ';
 $lang["rse_workflow_state_change_failed_permissions"] = '%%ARCHIVE%% ਵਿੱਚ ਆਰਕਾਈਵ ਸਥਿਤੀ ਬਦਲਣ ਵਿੱਚ ਅਸਮਰੱਥ। ਲੋੜੀਂਦੇ ਖਾਲੀ ਖੇਤਰਾਂ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਹੈ।';
-$lang['systemconfig_switch_rse_workflow'] = 'ਉੱਨਤ ਵਰਕਫਲੋ';
 
 $lang["track_fields"]='ਟ੍ਰੈਕ ਕਰਨ ਲਈ ਫੀਲਡਸ';
 $lang["track_field_history_field_history_page_title"]='%fieldtitle% - ਇਤਿਹਾਸ';
 $lang["track_field_history_change"]='ਬਦਲੋ';
 $lang["track_field_history_error_no_records"]='ਇਸ ਫੀਲਡ ਲਈ ਕੋਈ ਸੰਪਾਦਨ ਇਤਿਹਾਸ ਨਹੀਂ ਮਿਲਿਆ।';
 $lang["page-title_track_field_history_field_history_log"] = 'ਫੀਲਡ ਇਤਿਹਾਸ';
-$lang['systemconfig_switch_track_field_history'] = 'ਫੀਲਡ ਇਤਿਹਾਸ ਟਰੈਕ ਕਰੋ';
 
 $lang["transform"]='ਰੂਪਾਂਤਰਿਤ ਕਰੋ';
 $lang["transformimage"]='ਚਿੱਤਰ ਰੂਪਾਂਤਰਿਤ ਕਰੋ';
@@ -3804,7 +3785,6 @@ $lang["transform_preview_gen_error"]='ਟ੍ਰਾਂਸਫਾਰਮ ਪ੍ਰ�
 $lang["transform_configuration"]='ਰੂਪਾਂਤਰਨ ਸੰਰਚਨਾ';
 $lang["cropper_debug"]='ਕ੍ਰੋਪਰ ਡੀਬੱਗ';
 $lang["output_formats"]='ਆਉਟਪੁੱਟ ਫਾਰਮੈਟਸ';
-$lang["input_formats"]='ਇਨਪੁਟ ਫਾਰਮੈਟਸ';
 $lang["custom_filename"]='ਕਸਟਮ ਫਾਈਲਨਾਮ';
 $lang["allow_rotation"]='ਘੁੰਮਾਉਣ ਦੀ ਆਗਿਆ ਦਿਓ';
 $lang["allow_transform_original"]='ਅਸਲ ਨੂੰ ਰੂਪਾਂਤਰਿਤ ਕਰਨ ਦੀ ਆਗਿਆ ਦਿਓ';
@@ -3833,9 +3813,7 @@ $lang["error-resolution-zero"] = 'ਗਲਤੀ: ਮੂਲ ਚਿੱਤਰ ਦੀ
 $lang["error-preview-missing"] = 'ਗਲਤੀ: ਪ੍ਰੀਵਿਊ ਚਿੱਤਰ ਨਹੀਂ ਲੱਭ ਸਕਿਆ';
 $lang['systemconfig_switch_transform'] = 'ਚਿੱਤਰ ਸੰਦ (ਬਦਲਾਅ)';
 
-$lang['systemconfig_switch_video_timestamp_links'] = 'ਵੀਡੀਓ ਟਾਈਮਸਟੈਂਪ ਲਿੰਕ';
 
-$lang['systemconfig_switch_lightbox_preview'] = 'ਲਾਈਟਬਾਕਸ ਪ੍ਰੀਵਿਊ';
 $lang['resource_embed_code'] = 'ਐਂਬੈੱਡ ਕੋਡ';
 $lang['embeddocument_embed_with_download'] = 'ਪੀਡੀਐਫ ਡਾਊਨਲੋਡ ਨਾਲ ਐਂਬੈੱਡ ਕੋਡ';
 $lang['systemconfig_switch_document_type'] = 'ਚਿੱਤਰਾਂ ਅਤੇ ਦਸਤਾਵੇਜ਼ਾਂ ਨੂੰ ਐਂਬੈੱਡ ਕਰਨ ਲਈ ਸਰੋਤ ਕਿਸਮ';
@@ -3953,3 +3931,34 @@ $lang['maintenance_cli_only'] = 'ਇਹ ਰਖ-ਰਖਾਅ ਕਾਰਵਾਈ �
 
 $lang['tile_style'] = 'ਟਾਈਲ ਸਟਾਈਲ';
 $lang['restricted_document_page_previews'] = 'ਸੀਮਿਤ ਪਹੁੰਚ ਵਾਲੇ ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ ਸਾਰੇ ਦਸਤਾਵੇਜ਼ ਪੰਨੇ ਦੇ ਪ੍ਰੀਵਿਊ ਦੀ ਆਗਿਆ ਦਿਓ (ਬਾਹਰੀ ਸਾਂਝਿਆਂ ਨੂੰ ਛੱਡ ਕੇ)';
+
+$lang['cookies_notification_allow_using_site_on_no_feedback_label'] = 'ਕੁਕੀ ਨੋਟਿਸ ਦਾ ਜਵਾਬ ਨਾ ਦੇਣ ਦੇ ਬਾਵਜੂਦ ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ ਜਾਰੀ ਰੱਖਣ ਦੀ ਆਗਿਆ ਦਿਓ';
+$lang['propose_changes_always_allow'] = 'ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ ਕਿਸੇ ਵੀ ਸਰੋਤ \'ਤੇ ਬਦਲਾਅ ਸੁਝਾਉਣ ਦੀ ਆਗਿਆ ਦਿਓ ਜੋ ਉਹ ਵੇਖ ਸਕਦੇ ਹਨ';
+$lang['propose_changes_always_allow_help'] = 'ਜੇ ਅਣਚੁਣਿਆ ਹੋਵੇ, ਤਾਂ ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ ਉਹਨਾਂ ਸੰਗ੍ਰਹਿ ਵਿੱਚ ਬਦਲਾਅ ਸੁਝਾਉਣ ਦੀ ਆਗਿਆ ਹੈ ਜੋ ਉਹਨਾਂ ਨਾਲ ਸਾਂਝੇ ਕੀਤੇ ਗਏ ਹਨ ਜਿੱਥੇ ਸੁਝਾਅ ਯੋਗ ਹਨ। ਅਗਲਾ ਵਿਕਲਪ ਖੁੱਲ੍ਹੇ ਪਹੁੰਚ ਵਾਲੇ ਸਰੋਤਾਂ \'ਤੇ ਵੀ ਸੁਝਾਅ ਦੀ ਆਗਿਆ ਦਿੰਦਾ ਹੈ।';
+$lang['propose_changes_allow_open'] = 'ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ ਖੁੱਲ੍ਹੇ ਪਹੁੰਚ ਵਾਲੇ ਸਰੋਤਾਂ \'ਤੇ ਬਦਲਾਅ ਸੁਝਾਉਣ ਦੀ ਆਗਿਆ ਦਿਓ';
+$lang['search_notifications_config_thumbnail_count'] = 'ਖੋਜ ਸੂਚਨਾਵਾਂ ਵਿੱਚ ਥੰਬਨੇਲ ਦੀ ਗਿਣਤੀ';
+$lang['search_notifications_config_only_changes'] = 'ਖੋਜ ਸੂਚਨਾਵਾਂ ਵਿੱਚ ਸਿਰਫ਼ ਜੋੜੇ ਜਾਂ ਹਟਾਏ ਗਏ ਸਰੋਤ ਦਿਖਾਓ';
+$lang['rse_version_override_groups'] = 'ਇਹ ਗਰੁੱਪ API ਰਾਹੀਂ ਫਾਈਲਾਂ ਬਦਲਣ ਸਮੇਂ ਵਰਜਨ ਕੰਟਰੋਲ ਨੂੰ ਬਾਈਪਾਸ ਕਰਨ ਦੀ ਆਗਿਆ ਦਿੰਦੇ ਹਨ';
+$lang['systemconfig_add_format'] = 'ਨਵਾਂ ਫਾਰਮੈਟ';
+$lang['input_formats'] = 'ਫਾਰਮੈਟਾਂ ਲਈ ਚਿੱਤਰ ਸੰਦ ਯੋਗ ਕਰੋ';
+$lang['systemconfig_remove_format_confirm'] = 'ਕੀ ਤੁਸੀਂ ਯਕੀਨਨ %format ਨੂੰ ਇਸ ਸੂਚੀ ਤੋਂ ਹਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?';
+$lang['slideshow_enable_image_tools'] = 'ਸਲਾਈਡਸ਼ੋ ਚਿੱਤਰ ਜੋੜਨ ਜਾਂ ਬਦਲਣ ਲਈ, ਸਿਸਟਮ ਸੰਰਚਨਾ ਵਿੱਚ ਚਿੱਤਰ ਸੰਦਾਂ ਹੇਠਾਂ ਸਲਾਈਡਸ਼ੋ ਬਦਲਣ ਨੂੰ ਯੋਗ ਕਰੋ ਚੁਣੋ।';
+$lang['featured-hierarchy-empty'] = 'ਇਸ ਹਾਇਰਾਰਕੀ ਵਿੱਚ ਕੋਈ ਸੰਗ੍ਰਹਿ ਉਪਲਬਧ ਨਹੀਂ ਹਨ। ਸਮਾਰਟ ਫੀਚਰਡ ਸੰਗ੍ਰਹਿ ਵੱਖਰੇ ਦਿਖਾਏ ਜਾਂਦੇ ਹਨ।';
+
+$lang['nowriteaccesstohomeanim'] = 'ਲਿਖਣ ਯੋਗ ਨਹੀਂ ਹੈ। ਫੋਲਡਰ ਦੀਆਂ ਅਨੁਮਤੀਆਂ ਦੀ ਜਾਂਚ ਕਰੋ।';
+$lang['systemconfig_downloads'] = 'ਡਾਊਨਲੋਡ ਕਰ ਰਿਹਾ ਹੈ';
+$lang['actions-enable'] = 'ਕਾਰਵਾਈਆਂ ਦੀ ਕਾਰਗੁਜ਼ਾਰੀ ਚਾਲੂ ਕਰੋ';
+$lang['error_upload_duplicate_hidden'] = 'ਡੁਪਲਿਕੇਟ ਫਾਈਲ ਅਪਲੋਡ। ਇੱਕ ਮਿਲਦੀ-ਜੁਲਦੀ ਫਾਈਲ ਪਹਿਲਾਂ ਹੀ ਮੌਜੂਦ ਹੈ।';
+$lang['systemconfig_switch_group_override'] = 'ਇੱਕ ਜਾਂ ਵੱਧ ਯੂਜ਼ਰ ਗਰੁੱਪਾਂ ਲਈ ਚਾਲੂ ਕੀਤਾ ਗਿਆ। ਇਹ ਸੈਟਿੰਗਜ਼ ਉਹਨਾਂ ਗਰੁੱਪਾਂ \'ਤੇ ਲਾਗੂ ਹੁੰਦੀਆਂ ਹਨ ਭਾਵੇਂ ਸਿਸਟਮ ਡਿਫਾਲਟ ਬੰਦ ਹੋਵੇ।';
+$lang['group_config_inherit_overrides'] = 'ਇਹ ਗਰੁੱਪ ਆਪਣੀ ਸੰਰਚਨਾ ਆਪਣੇ ਮਾਪੇ ਤੋਂ ਵਿਰਾਸਤ ਵਿੱਚ ਲੈਂਦਾ ਹੈ। ਤੁਸੀਂ ਹੇਠਾਂ ਵੱਖ-ਵੱਖ ਸੈਟਿੰਗਜ਼ ਨੂੰ ਓਵਰਰਾਈਡ ਕਰ ਸਕਦੇ ਹੋ।';
+$lang['systemconfig_switch_cookies_notification'] = 'ਕੁਕੀ ਨੋਟੀਸ ਦਿਖਾਓ';
+$lang['systemconfig_switch_embeddocument'] = 'ਚਿੱਤਰਾਂ ਅਤੇ ਦਸਤਾਵੇਜ਼ਾਂ ਨੂੰ ਐਂਬੈੱਡ ਕਰਨ ਦੀ ਆਗਿਆ ਦਿਓ';
+$lang['systemconfig_switch_embedslideshow'] = 'ਸੰਗ੍ਰਹਿ ਸਲਾਈਡਸ਼ੋਜ਼ ਨੂੰ ਐਂਬੈੱਡ ਕਰਨ ਦੀ ਆਗਿਆ ਦਿਓ';
+$lang['systemconfig_switch_embedvideo'] = 'ਆਡੀਓ ਅਤੇ ਵੀਡੀਓ ਨੂੰ ਐਂਬੈੱਡ ਕਰਨ ਦੀ ਆਗਿਆ ਦਿਓ';
+$lang['systemconfig_switch_propose_changes'] = 'ਯੂਜ਼ਰਾਂ ਨੂੰ ਮੈਟਾਡੇਟਾ ਬਦਲਾਅ ਸੁਝਾਉਣ ਦੀ ਆਗਿਆ ਦਿਓ';
+$lang['systemconfig_switch_rse_workflow'] = 'ਵਰਕਫਲੋ';
+$lang['systemconfig_switch_track_field_history'] = 'ਐਡਮਿਨਿਸਟ੍ਰੇਟਰਾਂ ਨੂੰ ਮੈਟਾਡੇਟਾ ਫੀਲਡ ਇਤਿਹਾਸ ਦਿਖਾਓ';
+$lang['systemconfig_switch_video_timestamp_links'] = 'ਵੀਡੀਓ ਟਾਈਮਸਟੈਂਪਾਂ ਨੂੰ ਲਿੰਕਾਂ ਵਿੱਚ ਬਦਲੋ';
+$lang['conditional_terms_description'] = 'ਜਦੋਂ ਚੁਣਿਆ ਗਿਆ ਫੀਲਡ ਤੁਹਾਡੇ ਦੁਆਰਾ ਦਰਜ ਕੀਤੇ ਮੁੱਲ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਹੈ ਤਾਂ ਮਿਆਰੀ ਡਾਊਨਲੋਡ ਸ਼ਰਤਾਂ ਦਿਖਾਓ। ਉਦਾਹਰਨ ਵਜੋਂ, “ਲਾਇਸੈਂਸ” ਚੁਣੋ ਅਤੇ “ਸਿਰਫ ਸੰਪਾਦਕੀ ਵਰਤੋਂ” ਦਰਜ ਕਰੋ। ਅੱਖਰਾਂ ਦੀ ਵੱਡੀ-ਛੋਟੀ ਬਰਾਬਰੀ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।';
+$lang['conditional_terms_field'] = 'ਜਾਂਚ ਕਰਨ ਲਈ ਫੀਲਡ';
+$lang['conditional_terms_value'] = 'ਮੈਚ ਕਰਨ ਲਈ ਮੁੱਲ';

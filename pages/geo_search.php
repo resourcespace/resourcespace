@@ -10,10 +10,6 @@ if ($repair_watch || $area !== '') {
     $initial_bounds = search_notification_geo_bounds($area);
 }
 if ($repair_watch) {
-    if (!$rse_search_notifications) {
-        http_response_code(403);
-        exit(escape($lang['error-permissiondenied']));
-    }
     $all_users = getval('allusers', '') === '1';
     $list_params = array_filter([
         'allusers' => (int) $all_users,

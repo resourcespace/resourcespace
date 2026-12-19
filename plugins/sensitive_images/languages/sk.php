@@ -9,3 +9,5 @@ $lang["plugin-sensitive_images-title"]='Zameglitev občutljive slike';
 $lang["plugin-sensitive_images-desc"]='Zamegli slike označene kot občutljive, uporabnik pa lahko klikne za odstranitev zameglitve.';
 $lang["page-title_sensitive_images_setup"] = 'Nastavenie pluginu pre citlivé obrázky';
 $lang["sensitive_images_show"] = 'Kliknite na obrázok, aby ste ho zobrazili.';
+
+$lang['sensitive_images_warning'] = 'Citlivý obrázok';

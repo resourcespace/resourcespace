@@ -5,10 +5,6 @@
 
 include '../../include/boot.php';
 include '../../include/authenticate.php'; if (!checkperm('a')) {exit ($lang['error-permissiondenied']);} 
-if (!$rse_workflow) {
-    http_response_code(403);
-    exit(escape($lang['error-permissiondenied']));
-}
 $actions_url = generateURL($baseurl_short . 'pages/rse_workflow/edit_workflow_actions.php');
 
 # Retrieve list of existing defined actions 
