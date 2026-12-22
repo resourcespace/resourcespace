@@ -3949,3 +3949,11 @@ $lang['input_formats'] = 'Уключыць інструменты для мал�
 $lang['systemconfig_remove_format_confirm'] = 'Вы ўпэўненыя, што хочаце выдаліць %format з гэтага спісу?';
 $lang['slideshow_enable_image_tools'] = 'Каб дадаць або замяніць выявы слайдшоў, выберыце Уключыць замену слайдшоў у сістэмнай канфігурацыі ў раздзеле Інструменты для малюнкаў.';
 $lang['featured-hierarchy-empty'] = 'У гэтай іерархіі няма калекцый. Смарт-выбраныя калекцыі паказваюцца асобна.';
+
+$lang['user_menu_profile'] = 'Профіль';
+$lang['user_menu_contributions'] = 'Вашы ўнёскі';
+$lang['user_menu_collections'] = 'Вашы калекцыі';
+$lang['user_menu_actions'] = 'Вашы дзеянні';
+$lang['user_menu_shares'] = 'Спасылкі, якімі вы падзяліліся';
+$lang['user_menu_dashboard_tiles'] = 'Вашы пліткі на панэлі кіравання';
+$lang['user_menu_watched_searches'] = 'Пошукавыя запыты, за якімі вы сочыце';

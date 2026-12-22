@@ -4021,3 +4021,11 @@ $lang['input_formats'] = '画像ツールを有効にするフォーマット';
 $lang['systemconfig_remove_format_confirm'] = '本当に %format をこのリストから削除しますか？';
 $lang['slideshow_enable_image_tools'] = 'スライドショー画像を追加または置換するには、システム設定の画像ツールで「スライドショーの置換を有効にする」を選択してください。';
 $lang['featured-hierarchy-empty'] = 'この階層にはコレクションがありません。スマート特集コレクションは別途表示されます。';
+
+$lang['user_menu_profile'] = 'プロフィール';
+$lang['user_menu_contributions'] = 'あなたの投稿';
+$lang['user_menu_collections'] = 'あなたのコレクション';
+$lang['user_menu_actions'] = 'あなたのアクション';
+$lang['user_menu_shares'] = 'あなたの共有リンク';
+$lang['user_menu_dashboard_tiles'] = 'あなたのダッシュボードのタイル';
+$lang['user_menu_watched_searches'] = 'ウォッチ中の検索';

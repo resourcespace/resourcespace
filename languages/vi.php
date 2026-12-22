@@ -3954,3 +3954,11 @@ $lang['input_formats'] = 'Bật công cụ hình ảnh cho các định dạng';
 $lang['systemconfig_remove_format_confirm'] = 'Bạn có chắc muốn xóa %format khỏi danh sách này không?';
 $lang['slideshow_enable_image_tools'] = 'Để thêm hoặc thay thế hình ảnh trình chiếu, chọn Bật thay thế trình chiếu trong Cấu hình hệ thống dưới phần Công cụ hình ảnh.';
 $lang['featured-hierarchy-empty'] = 'Không có bộ sưu tập nào trong cấu trúc này. Bộ sưu tập nổi bật thông minh được hiển thị riêng.';
+
+$lang['user_menu_profile'] = 'Hồ sơ';
+$lang['user_menu_contributions'] = 'Đóng góp của bạn';
+$lang['user_menu_collections'] = 'Bộ sưu tập của bạn';
+$lang['user_menu_actions'] = 'Hành động của bạn';
+$lang['user_menu_shares'] = 'Liên kết bạn đã chia sẻ';
+$lang['user_menu_dashboard_tiles'] = 'Các ô trên bảng điều khiển của bạn';
+$lang['user_menu_watched_searches'] = 'Tìm kiếm bạn đang theo dõi';

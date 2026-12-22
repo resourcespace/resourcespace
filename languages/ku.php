@@ -3947,3 +3947,11 @@ $lang['slideshow_enable_image_tools'] = 'بۆ زیادکردن یان گۆڕین
 $lang['featured-hierarchy-empty'] = 'هیچ کۆلەکشنی لە ئەم هیرارکیایەدا بەردەست نیە. کۆلەکشنە تایبەتیەکان بە جۆرێکی جیاواز نیشان دەدرێن.';
 
 $lang['nowriteaccesstohomeanim'] = 'ناتوانرێت نووسرێت. تکایە مافەکانی پەڕەکە چیک بکە.';
+
+$lang['user_menu_profile'] = 'پرۆفایل';
+$lang['user_menu_contributions'] = 'بەشدارییەکانت';
+$lang['user_menu_collections'] = 'کۆلەکشنەکانت';
+$lang['user_menu_actions'] = 'کردارەکانت';
+$lang['user_menu_shares'] = 'بەستەرە هاوبەشکراوەکانت';
+$lang['user_menu_dashboard_tiles'] = 'کاشییەکانی داشبۆردەکەت';
+$lang['user_menu_watched_searches'] = 'ئەو گەڕانانەی چاودێرییان دەکەیت';

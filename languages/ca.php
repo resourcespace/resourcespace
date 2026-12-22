@@ -4004,3 +4004,11 @@ $lang['systemconfig_downloads'] = 'Descarregant';
 $lang['actions-enable'] = 'Activa la funcionalitat d\'accions';
 $lang['error_upload_duplicate_hidden'] = 'Carrega de fitxer duplicat. Ja existeix un fitxer coincident.';
 $lang['systemconfig_switch_group_override'] = 'Activat per a un o més grups d\'usuaris. Aquestes configuracions s\'apliquen a aquests grups encara que la configuració predeterminada del sistema estigui desactivada.';
+
+$lang['user_menu_profile'] = 'Perfil';
+$lang['user_menu_contributions'] = 'Les teves contribucions';
+$lang['user_menu_collections'] = 'Les teves col·leccions';
+$lang['user_menu_actions'] = 'Les teves accions';
+$lang['user_menu_shares'] = 'Les teves comparticions';
+$lang['user_menu_dashboard_tiles'] = 'Els teus mosaics del tauler';
+$lang['user_menu_watched_searches'] = 'Les cerques que segueixes';

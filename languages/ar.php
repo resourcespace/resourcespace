@@ -4049,3 +4049,11 @@ $lang['input_formats'] = 'تمكين أدوات الصور للتنسيقات';
 $lang['systemconfig_remove_format_confirm'] = 'هل أنت متأكد من رغبتك في إزالة %format من هذه القائمة؟';
 $lang['slideshow_enable_image_tools'] = 'لإضافة أو استبدال صور العرض التقديمي، اختر تمكين استبدال العرض التقديمي في إعدادات النظام ضمن أدوات الصور.';
 $lang['featured-hierarchy-empty'] = 'لا توجد مجموعات متاحة في هذا التسلسل الهرمي. تُعرض المجموعات المميزة الذكية بشكل منفصل.';
+
+$lang['user_menu_profile'] = 'الملف الشخصي';
+$lang['user_menu_contributions'] = 'مساهماتك';
+$lang['user_menu_collections'] = 'مجموعاتك';
+$lang['user_menu_actions'] = 'إجراءاتك';
+$lang['user_menu_shares'] = 'مشاركاتك';
+$lang['user_menu_dashboard_tiles'] = 'مربعات لوحة التحكم الخاصة بك';
+$lang['user_menu_watched_searches'] = 'عمليات البحث التي تتابعها';

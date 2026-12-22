@@ -4010,3 +4010,11 @@ $lang['propose_changes_always_allow_help'] = 'Jos ei valittuna, käyttäjät voi
 $lang['propose_changes_allow_open'] = 'Salli käyttäjien ehdottaa muutoksia avoimen pääsyn resursseihin';
 $lang['search_notifications_config_thumbnail_count'] = 'Pikkukuvien määrä hakuilmoituksissa';
 $lang['search_notifications_config_only_changes'] = 'Näytä hakuilmoituksissa vain lisätyt tai poistot resurssit';
+
+$lang['user_menu_profile'] = 'Profiili';
+$lang['user_menu_contributions'] = 'Lisäyksesi';
+$lang['user_menu_collections'] = 'Kokoelmasi';
+$lang['user_menu_actions'] = 'Toimintosi';
+$lang['user_menu_shares'] = 'Jakosi';
+$lang['user_menu_dashboard_tiles'] = 'Kojelautasi ruudut';
+$lang['user_menu_watched_searches'] = 'Seuraamasi haut';

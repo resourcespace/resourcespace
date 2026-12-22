@@ -4020,3 +4020,11 @@ $lang['group_config_inherit_overrides'] = 'Este grupo herda a sua configuração
 $lang['systemconfig_switch_cookies_notification'] = 'Mostrar aviso de cookies';
 $lang['systemconfig_switch_embeddocument'] = 'Permitir incorporação de imagens e documentos';
 $lang['systemconfig_switch_embedslideshow'] = 'Permitir incorporação de apresentações de coleção';
+
+$lang['user_menu_profile'] = 'Perfil';
+$lang['user_menu_contributions'] = 'Os seus contributos';
+$lang['user_menu_collections'] = 'As suas coleções';
+$lang['user_menu_actions'] = 'As suas ações';
+$lang['user_menu_shares'] = 'As suas partilhas';
+$lang['user_menu_dashboard_tiles'] = 'Os seus mosaicos do painel';
+$lang['user_menu_watched_searches'] = 'As pesquisas que acompanha';

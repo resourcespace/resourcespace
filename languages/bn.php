@@ -3951,3 +3951,11 @@ $lang['input_formats'] = 'ফরম্যাটগুলির জন্য ই�
 $lang['systemconfig_remove_format_confirm'] = 'আপনি কি নিশ্চিত যে আপনি এই তালিকা থেকে %format মুছে ফেলতে চান?';
 $lang['slideshow_enable_image_tools'] = 'স্লাইডশোতে ছবি যোগ বা প্রতিস্থাপন করতে, সিস্টেম কনফিগারেশনের অধীনে ইমেজ টুলস-এ স্লাইডশো প্রতিস্থাপন সক্ষম করুন।';
 $lang['featured-hierarchy-empty'] = 'এই শ্রেণিবিন্যাসে কোনও সংগ্রহ উপলব্ধ নেই। স্মার্ট ফিচার্ড সংগ্রহগুলি আলাদাভাবে প্রদর্শিত হয়।';
+
+$lang['user_menu_profile'] = 'প্রোফাইল';
+$lang['user_menu_contributions'] = 'আপনার অবদান';
+$lang['user_menu_collections'] = 'আপনার সংগ্রহ';
+$lang['user_menu_actions'] = 'আপনার কার্যক্রম';
+$lang['user_menu_shares'] = 'আপনার শেয়ার করা লিংক';
+$lang['user_menu_dashboard_tiles'] = 'আপনার ড্যাশবোর্ডের টাইলগুলো';
+$lang['user_menu_watched_searches'] = 'আপনার নজরে রাখা অনুসন্ধানগুলো';

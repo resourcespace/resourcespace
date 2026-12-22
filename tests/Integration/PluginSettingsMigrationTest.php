@@ -8,7 +8,8 @@ it('preserves plugin settings and exact group access across migration and retry'
     string $name,
     bool $active,
     bool $restricted,
-    bool $site_enabled
+    bool $site_enabled,
+    bool $unsaved = false
 ): void {
     $fixtures = new IntegrationFixtures([
         'system_wide_config_options', 'usergroup_parent_for_inherit_flag', ...GROUP_CONFIG_SWITCHES,
@@ -51,11 +52,14 @@ it('preserves plugin settings and exact group access across migration and retry'
             'INSERT INTO plugins (name, inst_version, enabled_groups, priority, config, config_json) '
             . 'VALUES (?, ?, ?, ?, ?, ?)',
             ['s', $name, 'd', $active && !$site_enabled ? 1.0 : null, 's', $groups, 'i', 42,
-                's', base64_encode(serialize($options)),
-                's', $active ? json_encode($options, JSON_THROW_ON_ERROR) : null]
+                's', $unsaved ? null : base64_encode(serialize($options)),
+                's', !$unsaved && $active ? json_encode($options, JSON_THROW_ON_ERROR) : null]
         );
         migrate_plugin_settings($name, $site_enabled);
         expect(ps_query('SELECT name FROM plugins WHERE name = ?', ['s', $name]))->toBe([]);
+        if ($unsaved) {
+            $options = [$name . '_resourcetype' => $name === 'embeddocument' ? 2 : 3];
+        }
         foreach ($options as $key => $option) {
             $expected = is_array($option) ? implode(',', $option) : (is_bool($option) ? (int) $option : $option);
             expect(get_config_option([], $key, $stored))->toBeTrue()
@@ -104,6 +108,8 @@ it('preserves plugin settings and exact group access across migration and retry'
 })->with([
     ...array_map(static fn(string $name): array => [$name, true, true, false], RETIRED_PLUGINS),
     'active globally' => ['embedvideo', true, false, false],
+    'unsaved document defaults' => ['embeddocument', true, false, false, true],
+    'unsaved group video defaults' => ['embedvideo', true, true, false, true],
     'disabled with old scope' => ['embedvideo', false, true, false],
     'enabled in config' => ['conditional_terms', true, false, true],
     'active unrestricted' => ['transform', true, false, false],

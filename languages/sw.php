@@ -3960,3 +3960,11 @@ $lang['input_formats'] = 'Washa zana za picha kwa miundo';
 $lang['systemconfig_remove_format_confirm'] = 'Una uhakika unataka kuondoa %format kutoka kwenye orodha hii?';
 $lang['slideshow_enable_image_tools'] = 'Ili kuongeza au kubadilisha picha za slaidi, chagua Washa kubadilisha slaidi katika Mipangilio ya Mfumo chini ya Zana za picha.';
 $lang['featured-hierarchy-empty'] = 'Hakuna mikusanyiko inayopatikana katika muundo huu. Mikusanyiko Mahiri Iliyotangazwa inaonyeshwa tofauti.';
+
+$lang['user_menu_profile'] = 'Wasifu';
+$lang['user_menu_contributions'] = 'Michango yako';
+$lang['user_menu_collections'] = 'Mikusanyiko yako';
+$lang['user_menu_actions'] = 'Vitendo vyako';
+$lang['user_menu_shares'] = 'Viungo ulivyoshiriki';
+$lang['user_menu_dashboard_tiles'] = 'Vigae vya dashibodi yako';
+$lang['user_menu_watched_searches'] = 'Utafutaji unaofuatilia';

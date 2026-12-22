@@ -4018,3 +4018,11 @@ $lang['input_formats'] = 'Włącz narzędzia obrazów dla formatów';
 $lang['systemconfig_remove_format_confirm'] = 'Czy na pewno chcesz usunąć %format z tej listy?';
 $lang['slideshow_enable_image_tools'] = 'Aby dodać lub zastąpić obrazy w pokazie slajdów, wybierz Włącz zastępowanie pokazu slajdów w konfiguracji systemu w sekcji Narzędzia obrazów.';
 $lang['featured-hierarchy-empty'] = 'W tej hierarchii nie ma dostępnych kolekcji. Inteligentne kolekcje wyróżnione są wyświetlane osobno.';
+
+$lang['user_menu_profile'] = 'Profil';
+$lang['user_menu_contributions'] = 'Twój wkład';
+$lang['user_menu_collections'] = 'Twoje kolekcje';
+$lang['user_menu_actions'] = 'Twoje działania';
+$lang['user_menu_shares'] = 'Twoje udostępnienia';
+$lang['user_menu_dashboard_tiles'] = 'Twoje kafelki pulpitu';
+$lang['user_menu_watched_searches'] = 'Obserwowane przez Ciebie wyszukiwania';

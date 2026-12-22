@@ -4025,3 +4025,11 @@ $lang['input_formats'] = 'Habilitar herramientas de imagen para formatos';
 $lang['systemconfig_remove_format_confirm'] = '¿Está seguro de que desea eliminar %format de esta lista?';
 $lang['slideshow_enable_image_tools'] = 'Para añadir o reemplazar imágenes de la presentación, seleccione Habilitar reemplazo de la presentación en Configuración del sistema bajo Herramientas de imagen.';
 $lang['featured-hierarchy-empty'] = 'No hay colecciones disponibles en esta jerarquía. Las Colecciones Destacadas Inteligentes se muestran por separado.';
+
+$lang['user_menu_profile'] = 'Perfil';
+$lang['user_menu_contributions'] = 'Tus contribuciones';
+$lang['user_menu_collections'] = 'Tus colecciones';
+$lang['user_menu_actions'] = 'Tus acciones';
+$lang['user_menu_shares'] = 'Tus recursos compartidos';
+$lang['user_menu_dashboard_tiles'] = 'Tus mosaicos del panel de control';
+$lang['user_menu_watched_searches'] = 'Las búsquedas que sigues';

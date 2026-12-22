@@ -4021,3 +4021,11 @@ $lang['input_formats'] = 'Activer les outils d\'image pour les formats';
 $lang['systemconfig_remove_format_confirm'] = 'Êtes-vous sûr de vouloir supprimer %format de cette liste ?';
 $lang['slideshow_enable_image_tools'] = 'Pour ajouter ou remplacer des images de diaporama, sélectionnez Activer le remplacement du diaporama dans la Configuration système sous Outils d\'image.';
 $lang['featured-hierarchy-empty'] = 'Aucune collection n\'est disponible dans cette hiérarchie. Les collections intelligentes en vedette sont affichées séparément.';
+
+$lang['user_menu_profile'] = 'Profil';
+$lang['user_menu_contributions'] = 'Vos contributions';
+$lang['user_menu_collections'] = 'Vos collections';
+$lang['user_menu_actions'] = 'Vos actions';
+$lang['user_menu_shares'] = 'Vos partages';
+$lang['user_menu_dashboard_tiles'] = 'Vos tuiles du tableau de bord';
+$lang['user_menu_watched_searches'] = 'Vos recherches surveillées';

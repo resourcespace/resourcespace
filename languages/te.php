@@ -4009,3 +4009,11 @@ $lang['input_formats'] = 'ఫార్మాట్ల కోసం చిత్�
 $lang['systemconfig_remove_format_confirm'] = 'మీరు నిజంగా %format ను ఈ జాబితా నుండి తీసేయాలనుకుంటున్నారా?';
 $lang['slideshow_enable_image_tools'] = 'స్లైడ్షో చిత్రాలను జోడించడానికి లేదా మార్చడానికి, చిత్ర ఉపకరణాల క్రింద సిస్టమ్ కాన్ఫిగరేషన్‌లో స్లైడ్షోను మార్చడం ప్రారంభించండి.';
 $lang['featured-hierarchy-empty'] = 'ఈ వరుసలో ఏ సేకరణలు అందుబాటులో లేవు. స్మార్ట్ ఫీచర్ సేకరణలు వేరుగా చూపబడతాయి.';
+
+$lang['user_menu_profile'] = 'ప్రొఫైల్';
+$lang['user_menu_contributions'] = 'మీ సహకారాలు';
+$lang['user_menu_collections'] = 'మీ సేకరణలు';
+$lang['user_menu_actions'] = 'మీ చర్యలు';
+$lang['user_menu_shares'] = 'మీరు పంచుకున్న లింక్‌లు';
+$lang['user_menu_dashboard_tiles'] = 'మీ డ్యాష్‌బోర్డ్ టైల్స్';
+$lang['user_menu_watched_searches'] = 'మీరు పర్యవేక్షిస్తున్న శోధనలు';

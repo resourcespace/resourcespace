@@ -3962,3 +3962,11 @@ $lang['systemconfig_switch_embeddocument'] = 'Resim ve belge gömme izni ver';
 $lang['systemconfig_switch_embedslideshow'] = 'Koleksiyon slayt gösterilerini gömme izni ver';
 $lang['systemconfig_switch_embedvideo'] = 'Ses ve video gömme izni ver';
 $lang['systemconfig_switch_propose_changes'] = 'Kullanıcıların meta veri değişiklikleri önermesine izin verin';
+
+$lang['user_menu_profile'] = 'Profil';
+$lang['user_menu_contributions'] = 'Katkılarınız';
+$lang['user_menu_collections'] = 'Koleksiyonlarınız';
+$lang['user_menu_actions'] = 'Eylemleriniz';
+$lang['user_menu_shares'] = 'Paylaşımlarınız';
+$lang['user_menu_dashboard_tiles'] = 'Gösterge panelinizdeki kutucuklar';
+$lang['user_menu_watched_searches'] = 'Takip ettiğiniz aramalar';

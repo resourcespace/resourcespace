@@ -4017,3 +4017,11 @@ $lang['featured-hierarchy-empty'] = 'No hay colecciones disponibles en esta jera
 
 $lang['nowriteaccesstohomeanim'] = ' no es escribible. Verifique los permisos de la carpeta.';
 $lang['systemconfig_downloads'] = 'Descargando';
+
+$lang['user_menu_profile'] = 'Perfil';
+$lang['user_menu_contributions'] = 'Tus contribuciones';
+$lang['user_menu_collections'] = 'Tus colecciones';
+$lang['user_menu_actions'] = 'Tus acciones';
+$lang['user_menu_shares'] = 'Tus recursos compartidos';
+$lang['user_menu_dashboard_tiles'] = 'Tus mosaicos del panel de control';
+$lang['user_menu_watched_searches'] = 'Las búsquedas que seguís';

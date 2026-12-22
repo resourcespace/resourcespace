@@ -4018,3 +4018,11 @@ $lang['input_formats'] = 'Aktivér billedværktøjer for formater';
 $lang['systemconfig_remove_format_confirm'] = 'Er du sikker på, at du vil fjerne %format fra denne liste?';
 $lang['slideshow_enable_image_tools'] = 'For at tilføje eller erstatte slideshow-billeder skal du vælge Aktiver udskiftning af slideshow i Systemkonfiguration under Billedværktøjer.';
 $lang['featured-hierarchy-empty'] = 'Ingen samlinger er tilgængelige i denne hierarki. Smarte fremhævede samlinger vises separat.';
+
+$lang['user_menu_profile'] = 'Profil';
+$lang['user_menu_contributions'] = 'Dine bidrag';
+$lang['user_menu_collections'] = 'Dine samlinger';
+$lang['user_menu_actions'] = 'Dine handlinger';
+$lang['user_menu_shares'] = 'Dine delinger';
+$lang['user_menu_dashboard_tiles'] = 'Dine dashboardfliser';
+$lang['user_menu_watched_searches'] = 'Dine overvågede søgninger';

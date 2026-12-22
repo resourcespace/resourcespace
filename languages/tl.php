@@ -3951,3 +3951,11 @@ $lang['input_formats'] = 'Paganahin ang mga tool sa imahe para sa mga format';
 $lang['systemconfig_remove_format_confirm'] = 'Sigurado ka bang gusto mong alisin ang %format mula sa listahang ito?';
 $lang['slideshow_enable_image_tools'] = 'Upang magdagdag o palitan ang mga larawan sa slideshow, piliin ang Paganahin ang pagpapalit ng slideshow sa System Configuration sa ilalim ng Mga tool sa imahe.';
 $lang['featured-hierarchy-empty'] = 'Walang mga koleksyon na magagamit sa hierarchy na ito. Ang mga Smart Featured Collections ay ipinapakita nang hiwalay.';
+
+$lang['user_menu_profile'] = 'Profile';
+$lang['user_menu_contributions'] = 'Mga kontribusyon mo';
+$lang['user_menu_collections'] = 'Mga koleksyon mo';
+$lang['user_menu_actions'] = 'Mga aksyon mo';
+$lang['user_menu_shares'] = 'Mga link na ibinahagi mo';
+$lang['user_menu_dashboard_tiles'] = 'Mga tile sa dashboard mo';
+$lang['user_menu_watched_searches'] = 'Mga paghahanap na sinusubaybayan mo';

@@ -3945,3 +3945,11 @@ $lang['input_formats'] = 'Galluogi offer delwedd ar gyfer fformatau';
 $lang['systemconfig_remove_format_confirm'] = 'Ydych chi\'n siŵr eich bod am dynnu %format o\'r rhestr hon?';
 $lang['slideshow_enable_image_tools'] = 'I ychwanegu neu ddisodli delweddau sleidiau, dewiswch Alluogi disodli\'r sleidiau yn y Gosodiad System o dan Offer delwedd.';
 $lang['featured-hierarchy-empty'] = 'Nid oes casgliadau ar gael yn y hierarchaeth hon. Dengys Casgliadau Nodwedd Deallus yn ar wahân.';
+
+$lang['user_menu_profile'] = 'Proffil';
+$lang['user_menu_contributions'] = 'Eich cyfraniadau';
+$lang['user_menu_collections'] = 'Eich casgliadau';
+$lang['user_menu_actions'] = 'Eich camau gweithredu';
+$lang['user_menu_shares'] = 'Eich dolenni a rennir';
+$lang['user_menu_dashboard_tiles'] = 'Teils eich dangosfwrdd';
+$lang['user_menu_watched_searches'] = 'Y chwiliadau rydych yn eu dilyn';

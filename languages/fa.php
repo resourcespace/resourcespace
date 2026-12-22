@@ -3963,3 +3963,11 @@ $lang['input_formats'] = 'فعال کردن ابزارهای تصویر برای
 $lang['systemconfig_remove_format_confirm'] = 'آیا مطمئن هستید که می‌خواهید %format را از این فهرست حذف کنید؟';
 $lang['slideshow_enable_image_tools'] = 'برای افزودن یا جایگزینی تصاویر نمایش اسلاید، گزینه فعال‌سازی جایگزینی نمایش اسلاید را در پیکربندی سیستم زیر ابزارهای تصویر انتخاب کنید.';
 $lang['featured-hierarchy-empty'] = 'هیچ مجموعه‌ای در این سلسله‌مراتب موجود نیست. مجموعه‌های ویژه هوشمند به صورت جداگانه نمایش داده می‌شوند.';
+
+$lang['user_menu_profile'] = 'پروفایل';
+$lang['user_menu_contributions'] = 'مشارکت‌های شما';
+$lang['user_menu_collections'] = 'مجموعه‌های شما';
+$lang['user_menu_actions'] = 'اقدامات شما';
+$lang['user_menu_shares'] = 'پیوندهای اشتراکی شما';
+$lang['user_menu_dashboard_tiles'] = 'کاشی‌های داشبورد شما';
+$lang['user_menu_watched_searches'] = 'جستجوهایی که دنبال می‌کنید';

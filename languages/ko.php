@@ -3963,3 +3963,11 @@ $lang['input_formats'] = '형식별 이미지 도구 활성화';
 $lang['systemconfig_remove_format_confirm'] = '이 목록에서 %format 을(를) 제거하시겠습니까?';
 $lang['slideshow_enable_image_tools'] = '슬라이드쇼 이미지를 추가하거나 교체하려면 시스템 구성의 이미지 도구에서 슬라이드쇼 교체 활성화를 선택하세요.';
 $lang['featured-hierarchy-empty'] = '이 계층에 사용 가능한 컬렉션이 없습니다. 스마트 추천 컬렉션은 별도로 표시됩니다.';
+
+$lang['user_menu_profile'] = '프로필';
+$lang['user_menu_contributions'] = '내 기여 내역';
+$lang['user_menu_collections'] = '내 컬렉션';
+$lang['user_menu_actions'] = '내 작업';
+$lang['user_menu_shares'] = '내 공유 링크';
+$lang['user_menu_dashboard_tiles'] = '내 대시보드 타일';
+$lang['user_menu_watched_searches'] = '내가 구독한 검색';

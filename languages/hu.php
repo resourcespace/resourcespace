@@ -3954,3 +3954,11 @@ $lang['input_formats'] = 'Kép eszközök engedélyezése formátumokhoz';
 $lang['systemconfig_remove_format_confirm'] = 'Biztosan el szeretné távolítani a(z) %format formátumot erről a listáról?';
 $lang['slideshow_enable_image_tools'] = 'Diavetítés képek hozzáadásához vagy cseréjéhez válassza a Rendszerbeállításokban a Kép eszközök alatt a Diavetítés cseréjének engedélyezése lehetőséget.';
 $lang['featured-hierarchy-empty'] = 'Ebben a hierarchiában nincs elérhető gyűjtemény. Az okos kiemelt gyűjtemények külön jelennek meg.';
+
+$lang['user_menu_profile'] = 'Profil';
+$lang['user_menu_contributions'] = 'Hozzájárulásaid';
+$lang['user_menu_collections'] = 'Gyűjteményeid';
+$lang['user_menu_actions'] = 'Műveleteid';
+$lang['user_menu_shares'] = 'Megosztásaid';
+$lang['user_menu_dashboard_tiles'] = 'Az irányítópultod csempéi';
+$lang['user_menu_watched_searches'] = 'Az általad figyelt keresések';

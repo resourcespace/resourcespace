@@ -4018,3 +4018,11 @@ $lang['input_formats'] = 'Aktifkan alat gambar untuk format';
 $lang['systemconfig_remove_format_confirm'] = 'Apakah Anda yakin ingin menghapus %format dari daftar ini?';
 $lang['slideshow_enable_image_tools'] = 'Untuk menambah atau mengganti gambar slideshow, pilih Aktifkan penggantian slideshow di Konfigurasi Sistem pada bagian Alat gambar.';
 $lang['featured-hierarchy-empty'] = 'Tidak ada koleksi yang tersedia dalam hierarki ini. Koleksi Unggulan Pintar ditampilkan secara terpisah.';
+
+$lang['user_menu_profile'] = 'Profil';
+$lang['user_menu_contributions'] = 'Kontribusi Anda';
+$lang['user_menu_collections'] = 'Koleksi Anda';
+$lang['user_menu_actions'] = 'Tindakan Anda';
+$lang['user_menu_shares'] = 'Tautan yang Anda bagikan';
+$lang['user_menu_dashboard_tiles'] = 'Ubin dasbor Anda';
+$lang['user_menu_watched_searches'] = 'Pencarian yang Anda pantau';

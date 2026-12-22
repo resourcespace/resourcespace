@@ -4033,3 +4033,11 @@ $lang['input_formats'] = 'Включить инструменты для изо�
 $lang['systemconfig_remove_format_confirm'] = 'Вы уверены, что хотите удалить %format из этого списка?';
 $lang['slideshow_enable_image_tools'] = 'Чтобы добавить или заменить изображения в слайд-шоу, выберите «Включить замену слайд-шоу» в системной конфигурации в разделе «Инструменты для изображений».';
 $lang['featured-hierarchy-empty'] = 'В этой иерархии нет доступных коллекций. Умные избранные коллекции отображаются отдельно.';
+
+$lang['user_menu_profile'] = 'Профиль';
+$lang['user_menu_contributions'] = 'Ваш вклад';
+$lang['user_menu_collections'] = 'Ваши коллекции';
+$lang['user_menu_actions'] = 'Ваши действия';
+$lang['user_menu_shares'] = 'Ваши ссылки для общего доступа';
+$lang['user_menu_dashboard_tiles'] = 'Плитки вашей панели управления';
+$lang['user_menu_watched_searches'] = 'Ваши отслеживаемые запросы';

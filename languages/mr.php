@@ -4023,3 +4023,11 @@ $lang['systemconfig_switch_propose_changes'] = 'वापरकर्त्य�
 $lang['systemconfig_switch_rse_workflow'] = 'कार्यप्रवाह (Workflow)';
 
 $lang['nowriteaccesstohomeanim'] = 'लेखनासाठी उपलब्ध नाही. फोल्डरच्या परवानग्या तपासा.';
+
+$lang['user_menu_profile'] = 'प्रोफाइल';
+$lang['user_menu_contributions'] = 'तुमचे योगदान';
+$lang['user_menu_collections'] = 'तुमचे संग्रह';
+$lang['user_menu_actions'] = 'तुमच्या कृती';
+$lang['user_menu_shares'] = 'तुम्ही शेअर केलेल्या लिंक';
+$lang['user_menu_dashboard_tiles'] = 'तुमच्या डॅशबोर्डवरील टाइल्स';
+$lang['user_menu_watched_searches'] = 'तुम्ही लक्ष ठेवलेले शोध';

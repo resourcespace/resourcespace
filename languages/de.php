@@ -4028,3 +4028,11 @@ $lang['input_formats'] = 'Bildwerkzeuge für Formate aktivieren';
 $lang['systemconfig_remove_format_confirm'] = 'Sind Sie sicher, dass Sie %format aus dieser Liste entfernen möchten?';
 $lang['slideshow_enable_image_tools'] = 'Um Diashow-Bilder hinzuzufügen oder zu ersetzen, wählen Sie in der Systemkonfiguration unter Bildwerkzeuge \'Diashow ersetzen aktivieren\'.';
 $lang['featured-hierarchy-empty'] = 'In dieser Hierarchie sind keine Kollektionen verfügbar. Intelligente hervorgehobene Kollektionen werden separat angezeigt.';
+
+$lang['user_menu_profile'] = 'Profil';
+$lang['user_menu_contributions'] = 'Ihre Beiträge';
+$lang['user_menu_collections'] = 'Ihre Kollektionen';
+$lang['user_menu_actions'] = 'Ihre Aktionen';
+$lang['user_menu_shares'] = 'Ihre Freigaben';
+$lang['user_menu_dashboard_tiles'] = 'Ihre Dashboard-Kacheln';
+$lang['user_menu_watched_searches'] = 'Ihre beobachteten Suchen';

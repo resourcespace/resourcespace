@@ -3961,3 +3961,11 @@ $lang['input_formats'] = 'Активирайте инструментите за
 $lang['systemconfig_remove_format_confirm'] = 'Сигурни ли сте, че искате да премахнете %format от този списък?';
 $lang['slideshow_enable_image_tools'] = 'За да добавите или замените изображения в слайдшоуто, изберете Активиране на замяната на слайдшоуто в Системна конфигурация под Инструменти за изображения.';
 $lang['featured-hierarchy-empty'] = 'Няма налични колекции в тази йерархия. Умните представени колекции се показват отделно.';
+
+$lang['user_menu_profile'] = 'Профил';
+$lang['user_menu_contributions'] = 'Вашите приноси';
+$lang['user_menu_collections'] = 'Вашите колекции';
+$lang['user_menu_actions'] = 'Вашите действия';
+$lang['user_menu_shares'] = 'Вашите споделяния';
+$lang['user_menu_dashboard_tiles'] = 'Вашите плочки на таблото';
+$lang['user_menu_watched_searches'] = 'Търсенията, които следите';

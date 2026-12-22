@@ -4044,3 +4044,11 @@ $lang['systemconfig_switch_propose_changes'] = 'Povoliť používateľom navrhov
 $lang['systemconfig_switch_rse_workflow'] = 'Pracovný postup';
 $lang['systemconfig_switch_track_field_history'] = 'Zobraziť históriu polí metadát administrátorom';
 $lang['systemconfig_switch_video_timestamp_links'] = 'Premeniť časové značky videa na odkazy';
+
+$lang['user_menu_profile'] = 'Profil';
+$lang['user_menu_contributions'] = 'Vaše príspevky';
+$lang['user_menu_collections'] = 'Vaše zbierky';
+$lang['user_menu_actions'] = 'Vaše akcie';
+$lang['user_menu_shares'] = 'Vaše zdieľania';
+$lang['user_menu_dashboard_tiles'] = 'Vaše dlaždice na paneli';
+$lang['user_menu_watched_searches'] = 'Vaše sledované vyhľadávania';

@@ -4042,3 +4042,11 @@ $lang['input_formats'] = 'Aktivera bildverktyg för format';
 $lang['systemconfig_remove_format_confirm'] = 'Är du säker på att du vill ta bort %format från denna lista?';
 $lang['slideshow_enable_image_tools'] = 'För att lägga till eller ersätta bilder i bildspelet, välj Aktivera ersättning av bildspelet i Systemkonfiguration under Bildverktyg.';
 $lang['featured-hierarchy-empty'] = 'Inga samlingar finns i denna hierarki. Smart Featured Collections visas separat.';
+
+$lang['user_menu_profile'] = 'Profil';
+$lang['user_menu_contributions'] = 'Dina bidrag';
+$lang['user_menu_collections'] = 'Dina samlingar';
+$lang['user_menu_actions'] = 'Dina åtgärder';
+$lang['user_menu_shares'] = 'Dina delningar';
+$lang['user_menu_dashboard_tiles'] = 'Dina rutor på instrumentpanelen';
+$lang['user_menu_watched_searches'] = 'Sökningar du bevakar';

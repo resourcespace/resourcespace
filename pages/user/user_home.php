@@ -41,9 +41,9 @@ $render_link = static function (
         if ($show_account_links) {
             $render_link(
                 $baseurl_short . 'pages/user/user_profile_edit.php',
-                'icon-circle-user-round',
+                'icon-user-round',
                 'profile',
-                ['id' => 'profile_link']
+                ['id' => 'profile_link', 'title' => $lang['user_menu_profile']]
             );
             if ($allow_password_change && !checkperm('p') && $userorigin == '') {
                 $render_link($baseurl_short . 'pages/user/user_change_password.php', 'icon-key-round', 'password');
@@ -59,7 +59,7 @@ $render_link = static function (
             if ($user_preferences) {
                 $render_link(
                     $baseurl_short . 'pages/user/user_preferences.php',
-                    'icon-settings',
+                    'icon-sliders-horizontal',
                     'userpreferences',
                     ['id' => 'user_preferences_link']
                 );
@@ -72,9 +72,9 @@ $render_link = static function (
             if (checkperm('d') || (checkperm('c') && checkperm('e0'))) {
                 $render_link(
                     $baseurl_short . 'pages/contribute.php',
-                    'icon-user-round-plus',
+                    'icon-file-user',
                     'mycontributions',
-                    ['id' => 'contribute_link']
+                    ['id' => 'contribute_link', 'title' => $lang['user_menu_contributions']]
                 );
             }
             if (!checkperm('b')) {
@@ -82,7 +82,7 @@ $render_link = static function (
                     $baseurl_short . 'pages/collection_manage.php',
                     'icon-shopping-bag',
                     'mycollections',
-                    ['item_id' => 'MyCollectionsUserMenuItem']
+                    ['item_id' => 'MyCollectionsUserMenuItem', 'title' => $lang['user_menu_collections']]
                 );
             }
             if ($actions_on) {
@@ -90,7 +90,11 @@ $render_link = static function (
                     $baseurl_short . 'pages/user/user_actions.php',
                     'icon-square-check',
                     'actions_myactions',
-                    ['id' => 'user_actions_link', 'pill' => 'ActionCountPill']
+                    [
+                        'id' => 'user_actions_link',
+                        'title' => $lang['user_menu_actions'],
+                        'pill' => 'ActionCountPill',
+                    ]
                 );
             }
             if ($offline_job_queue) {
@@ -106,7 +110,7 @@ $render_link = static function (
                     generateURL($baseurl_short . 'pages/manage_external_shares.php', ['share_user' => $userref]),
                     'icon-share-2',
                     'my_shares',
-                    ['id' => 'manages_shares_link']
+                    ['id' => 'manages_shares_link', 'title' => $lang['user_menu_shares']]
                 );
             }
             if ($home_dash && checkPermission_dashmanage()) {
@@ -114,7 +118,7 @@ $render_link = static function (
                     $baseurl_short . 'pages/user/user_dash_admin.php',
                     'icon-layout-dashboard',
                     'dash',
-                    ['id' => 'user_dash_edit_link']
+                    ['id' => 'user_dash_edit_link', 'title' => $lang['user_menu_dashboard_tiles']]
                 );
             }
             if ($help_link) {

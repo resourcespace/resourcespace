@@ -4032,3 +4032,11 @@ $lang['systemconfig_switch_cookies_notification'] = 'Εμφάνιση ειδοπ
 $lang['systemconfig_switch_embeddocument'] = 'Επιτρέψτε την ενσωμάτωση εικόνων και εγγράφων';
 $lang['systemconfig_switch_embedslideshow'] = 'Επιτρέψτε την ενσωμάτωση παρουσιάσεων συλλογών';
 $lang['systemconfig_switch_embedvideo'] = 'Επιτρέψτε την ενσωμάτωση ήχου και βίντεο';
+
+$lang['user_menu_profile'] = 'Προφίλ';
+$lang['user_menu_contributions'] = 'Οι συνεισφορές σας';
+$lang['user_menu_collections'] = 'Οι συλλογές σας';
+$lang['user_menu_actions'] = 'Οι ενέργειές σας';
+$lang['user_menu_shares'] = 'Οι κοινοποιήσεις σας';
+$lang['user_menu_dashboard_tiles'] = 'Τα πλακίδια του πίνακα ελέγχου σας';
+$lang['user_menu_watched_searches'] = 'Οι αναζητήσεις που παρακολουθείτε';

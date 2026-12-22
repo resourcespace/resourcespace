@@ -635,6 +635,15 @@ function migrate_plugin_settings(string $name, bool $configured): void
     )[0] ?? [];
     $active = $configured || (isset($record['inst_version']) && $record['inst_version'] >= 0);
     $settings = [];
+    // In 11.0 these restrictions applied even if the plugin setup form was never saved.
+    // Saved options below take precedence. Leave new installations unrestricted.
+    if ($configured || $record !== []) {
+        $settings = match ($name) {
+            'embeddocument' => ['embeddocument_resourcetype' => '2'],
+            'embedvideo' => ['embedvideo_resourcetype' => '3'],
+            default => [],
+        };
+    }
     if (in_array($name, GROUP_CONFIG_SWITCHES, true)) {
         // Cookie notification disabled group selection in 11.0, regardless of any stored group list.
         $groups = $name === 'cookies_notification' ? '' : (string) ($record['enabled_groups'] ?? '');

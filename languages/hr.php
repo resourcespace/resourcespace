@@ -4026,3 +4026,11 @@ $lang['error_upload_duplicate_hidden'] = 'Duplikat datoteke. Datoteka s istim sa
 $lang['systemconfig_switch_group_override'] = 'Omogućeno za jednu ili više korisničkih grupa. Ove postavke vrijede za te grupe čak i kada je zadana postavka sustava isključena.';
 $lang['group_config_inherit_overrides'] = 'Ova grupa nasljeđuje konfiguraciju od svoje roditeljske grupe. Možete prebrisati pojedinačne postavke u nastavku.';
 $lang['systemconfig_switch_cookies_notification'] = 'Prikaži obavijest o kolačićima';
+
+$lang['user_menu_profile'] = 'Profil';
+$lang['user_menu_contributions'] = 'Vaši doprinosi';
+$lang['user_menu_collections'] = 'Vaše kolekcije';
+$lang['user_menu_actions'] = 'Vaše radnje';
+$lang['user_menu_shares'] = 'Vaša dijeljenja';
+$lang['user_menu_dashboard_tiles'] = 'Pločice vaše nadzorne ploče';
+$lang['user_menu_watched_searches'] = 'Pretraživanja koja pratite';

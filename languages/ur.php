@@ -3964,3 +3964,11 @@ $lang['featured-hierarchy-empty'] = 'اس ہائیرارکی میں کوئی م�
 $lang['nowriteaccesstohomeanim'] = ' قابل تحریر نہیں ہے۔ فولڈر کی اجازتیں چیک کریں۔';
 $lang['systemconfig_downloads'] = 'ڈاؤن لوڈ';
 $lang['actions-enable'] = 'عمل کی فعالیت کو فعال کریں';
+
+$lang['user_menu_profile'] = 'پروفائل';
+$lang['user_menu_contributions'] = 'آپ کی شراکتیں';
+$lang['user_menu_collections'] = 'آپ کے مجموعے';
+$lang['user_menu_actions'] = 'آپ کی کارروائیاں';
+$lang['user_menu_shares'] = 'آپ کے شیئر کردہ لنکس';
+$lang['user_menu_dashboard_tiles'] = 'آپ کے ڈیش بورڈ کی ٹائلز';
+$lang['user_menu_watched_searches'] = 'آپ کی زیرِ نگرانی تلاشیں';

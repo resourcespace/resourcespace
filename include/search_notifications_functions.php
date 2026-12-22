@@ -694,7 +694,7 @@ function render_watched_searches_link()
     render_admin_page_link(
         $watched_searches_url,
         'icon-eye',
-        $lang['search_notifications_watched_searches'],
+        $lang['user_menu_watched_searches'],
         $lang['search_notifications_watched_searches-tooltip'],
         ['compact' => getval('menu_only', '') === 'true']
     );

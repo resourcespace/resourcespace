@@ -3968,3 +3968,11 @@ $lang['input_formats'] = 'प्रारूपों के लिए छवि
 $lang['systemconfig_remove_format_confirm'] = 'क्या आप वाकई %format को इस सूची से हटाना चाहते हैं?';
 $lang['slideshow_enable_image_tools'] = 'स्लाइडशो छवियाँ जोड़ने या बदलने के लिए, सिस्टम कॉन्फ़िगरेशन में छवि उपकरण के तहत स्लाइडशो को बदलने को सक्षम करें चुनें।';
 $lang['featured-hierarchy-empty'] = 'इस पदानुक्रम में कोई संग्रह उपलब्ध नहीं हैं। स्मार्ट फीचर्ड संग्रह अलग से दिखाए जाते हैं।';
+
+$lang['user_menu_profile'] = 'प्रोफ़ाइल';
+$lang['user_menu_contributions'] = 'आपके योगदान';
+$lang['user_menu_collections'] = 'आपके संग्रह';
+$lang['user_menu_actions'] = 'आपकी कार्रवाइयाँ';
+$lang['user_menu_shares'] = 'आपके साझा किए गए लिंक';
+$lang['user_menu_dashboard_tiles'] = 'आपके डैशबोर्ड की टाइलें';
+$lang['user_menu_watched_searches'] = 'आपकी निगरानी वाली खोजें';

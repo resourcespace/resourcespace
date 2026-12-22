@@ -4031,3 +4031,11 @@ $lang['search_notifications_config_thumbnail_count'] = 'Antall miniatyrbilder i 
 $lang['search_notifications_config_only_changes'] = 'Vis kun lagt til eller fjernet ressurser i søkemeldinger';
 $lang['rse_version_override_groups'] = 'Tillat disse gruppene å omgå versjonskontroll ved filutskifting via API';
 $lang['systemconfig_add_format'] = 'Nytt format';
+
+$lang['user_menu_profile'] = 'Profil';
+$lang['user_menu_contributions'] = 'Dine bidrag';
+$lang['user_menu_collections'] = 'Dine lysbord';
+$lang['user_menu_actions'] = 'Dine handlinger';
+$lang['user_menu_shares'] = 'Dine delinger';
+$lang['user_menu_dashboard_tiles'] = 'Dine dashbordfliser';
+$lang['user_menu_watched_searches'] = 'Søk du følger';

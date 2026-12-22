@@ -4009,3 +4009,11 @@ $lang['input_formats'] = 'Schakel afbeeldingshulpmiddelen in voor formaten';
 $lang['systemconfig_remove_format_confirm'] = 'Weet u zeker dat u %format uit deze lijst wilt verwijderen?';
 $lang['slideshow_enable_image_tools'] = 'Om slideshow-afbeeldingen toe te voegen of te vervangen, selecteer Inschakelen voor het vervangen van de slideshow in Systeemconfiguratie onder Afbeeldingshulpmiddelen.';
 $lang['featured-hierarchy-empty'] = 'Er zijn geen collecties beschikbaar in deze hiërarchie. Slimme Uitgelichte Collecties worden apart weergegeven.';
+
+$lang['user_menu_profile'] = 'Profiel';
+$lang['user_menu_contributions'] = 'Uw bijdragen';
+$lang['user_menu_collections'] = 'Uw collecties';
+$lang['user_menu_actions'] = 'Uw acties';
+$lang['user_menu_shares'] = 'Uw gedeelde links';
+$lang['user_menu_dashboard_tiles'] = 'Uw dashboardtegels';
+$lang['user_menu_watched_searches'] = 'Uw gevolgde zoekopdrachten';

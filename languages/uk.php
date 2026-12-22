@@ -3953,3 +3953,11 @@ $lang['input_formats'] = 'Увімкнути інструменти зображ
 $lang['systemconfig_remove_format_confirm'] = 'Ви впевнені, що хочете видалити %format зі списку?';
 $lang['slideshow_enable_image_tools'] = 'Щоб додати або замінити зображення слайдшоу, виберіть Увімкнути заміну слайдшоу в Системній конфігурації в розділі Інструменти зображень.';
 $lang['featured-hierarchy-empty'] = 'У цій ієрархії немає колекцій. Розумні виділені колекції показуються окремо.';
+
+$lang['user_menu_profile'] = 'Профіль';
+$lang['user_menu_contributions'] = 'Ваші внески';
+$lang['user_menu_collections'] = 'Ваші колекції';
+$lang['user_menu_actions'] = 'Ваші дії';
+$lang['user_menu_shares'] = 'Ваші посилання для спільного доступу';
+$lang['user_menu_dashboard_tiles'] = 'Плитки вашої панелі керування';
+$lang['user_menu_watched_searches'] = 'Пошукові запити, за якими ви стежите';

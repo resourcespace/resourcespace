@@ -3986,3 +3986,11 @@ $lang['systemconfig_add_format'] = 'Nuovo formato';
 $lang['input_formats'] = 'Abilita strumenti immagine per formati';
 $lang['systemconfig_remove_format_confirm'] = 'Sei sicuro di voler rimuovere %format da questo elenco?';
 $lang['slideshow_enable_image_tools'] = 'Per aggiungere o sostituire immagini nella presentazione, seleziona Abilita sostituzione della presentazione in Configurazione di sistema sotto Strumenti immagine.';
+
+$lang['user_menu_profile'] = 'Profilo';
+$lang['user_menu_contributions'] = 'I tuoi contributi';
+$lang['user_menu_collections'] = 'Le tue collezioni';
+$lang['user_menu_actions'] = 'Le tue azioni';
+$lang['user_menu_shares'] = 'Le tue condivisioni';
+$lang['user_menu_dashboard_tiles'] = 'I tuoi riquadri della dashboard';
+$lang['user_menu_watched_searches'] = 'Le ricerche che segui';

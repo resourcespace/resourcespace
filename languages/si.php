@@ -4023,3 +4023,11 @@ $lang['input_formats'] = 'ඡායාරූප මෙවලම් සඳහා 
 $lang['systemconfig_remove_format_confirm'] = 'ඔබට %format මෙම ලැයිස්තුවෙන් ඉවත් කිරීමට විශ්වාසද?';
 $lang['slideshow_enable_image_tools'] = 'සෙල්ලම්පුවේ රූප එක් කිරීමට හෝ ප්‍රතිස්ථාපනය කිරීමට, පද්ධති වින්‍යාසයේ ඡායාරූප මෙවලම් යටතේ සෙල්ලම්පුව ප්‍රතිස්ථාපනය සක්‍රීය කරන්න තෝරන්න.';
 $lang['featured-hierarchy-empty'] = 'මෙම ව්‍යුහයේ කිසිදු සංග්‍රහයක් නොමැත. බුද්ධිමත් විශේෂිත සංග්‍රහ වෙනම පෙන්වයි.';
+
+$lang['user_menu_profile'] = 'පැතිකඩ';
+$lang['user_menu_contributions'] = 'ඔබේ දායකත්වයන්';
+$lang['user_menu_collections'] = 'ඔබේ සංග්‍රහ';
+$lang['user_menu_actions'] = 'ඔබේ ක්‍රියා';
+$lang['user_menu_shares'] = 'ඔබ බෙදාගත් සබැඳි';
+$lang['user_menu_dashboard_tiles'] = 'ඔබේ උපකරණ පුවරුවේ ටයිල්';
+$lang['user_menu_watched_searches'] = 'ඔබ නිරීක්ෂණය කරන සෙවුම්';

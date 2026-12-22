@@ -3947,3 +3947,11 @@ $lang['input_formats'] = 'Dayakan alat imej untuk format';
 $lang['systemconfig_remove_format_confirm'] = 'Adakah anda pasti mahu mengalih keluar %format daripada senarai ini?';
 $lang['slideshow_enable_image_tools'] = 'Untuk menambah atau menggantikan imej tayangan slaid, pilih Dayakan penggantian tayangan slaid dalam Konfigurasi Sistem di bawah Alat imej.';
 $lang['featured-hierarchy-empty'] = 'Tiada koleksi tersedia dalam hierarki ini. Koleksi Pilihan Pintar dipaparkan secara berasingan.';
+
+$lang['user_menu_profile'] = 'Profil';
+$lang['user_menu_contributions'] = 'Sumbangan anda';
+$lang['user_menu_collections'] = 'Koleksi anda';
+$lang['user_menu_actions'] = 'Tindakan anda';
+$lang['user_menu_shares'] = 'Perkongsian anda';
+$lang['user_menu_dashboard_tiles'] = 'Jubin papan pemuka anda';
+$lang['user_menu_watched_searches'] = 'Carian yang anda pantau';

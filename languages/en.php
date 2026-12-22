@@ -3622,6 +3622,15 @@ $lang["facial-recognition"] =  "Facial recognition";
 $lang['ui_removed_config_message'] = 'This must now be set in the configuration file as %variable';
 $lang["welcome_generic"] = "Welcome to %applicationname";
 
+// User menu links
+$lang['user_menu_profile'] = 'Profile';
+$lang['user_menu_contributions'] = 'Your contributions';
+$lang['user_menu_collections'] = 'Your collections';
+$lang['user_menu_actions'] = 'Your actions';
+$lang['user_menu_shares'] = 'Your shares';
+$lang['user_menu_dashboard_tiles'] = 'Your dashboard tiles';
+$lang['user_menu_watched_searches'] = 'Your watched searches';
+
 // User/System/Admin menu tool tips
 $lang["profile-tooltip"] = "Manage your profile details";
 $lang["password-tooltip"] = "Change your account password";

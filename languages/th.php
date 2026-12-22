@@ -3946,3 +3946,11 @@ $lang['input_formats'] = 'เปิดใช้งานเครื่องม
 $lang['systemconfig_remove_format_confirm'] = 'คุณแน่ใจหรือว่าต้องการลบ %format ออกจากรายการนี้?';
 $lang['slideshow_enable_image_tools'] = 'เพื่อเพิ่มหรือแทนที่ภาพสไลด์โชว์ ให้เลือก เปิดใช้งานการแทนที่สไลด์โชว์ ในการตั้งค่าระบบภายใต้เครื่องมือภาพ';
 $lang['featured-hierarchy-empty'] = 'ไม่มีคอลเลกชันในลำดับชั้นนี้ คอลเลกชันเด่นอัจฉริยะจะแสดงแยกต่างหาก';
+
+$lang['user_menu_profile'] = 'โปรไฟล์';
+$lang['user_menu_contributions'] = 'ผลงานของคุณ';
+$lang['user_menu_collections'] = 'คอลเลกชันของคุณ';
+$lang['user_menu_actions'] = 'การดำเนินการของคุณ';
+$lang['user_menu_shares'] = 'ลิงก์ที่คุณแชร์';
+$lang['user_menu_dashboard_tiles'] = 'ไทล์บนแดชบอร์ดของคุณ';
+$lang['user_menu_watched_searches'] = 'การค้นหาที่คุณติดตาม';

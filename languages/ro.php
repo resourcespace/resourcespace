@@ -4013,3 +4013,11 @@ $lang['input_formats'] = 'Activează instrumentele pentru imagini pentru formate
 $lang['systemconfig_remove_format_confirm'] = 'Sigur doriți să eliminați %format din această listă?';
 $lang['slideshow_enable_image_tools'] = 'Pentru a adăuga sau înlocui imagini în prezentare, selectați Activare înlocuire prezentare în Configurarea sistemului, la Instrumente imagine.';
 $lang['featured-hierarchy-empty'] = 'Nu există colecții disponibile în această ierarhie. Colecțiile recomandate inteligente sunt afișate separat.';
+
+$lang['user_menu_profile'] = 'Profil';
+$lang['user_menu_contributions'] = 'Contribuțiile tale';
+$lang['user_menu_collections'] = 'Colecțiile tale';
+$lang['user_menu_actions'] = 'Acțiunile tale';
+$lang['user_menu_shares'] = 'Partajările tale';
+$lang['user_menu_dashboard_tiles'] = 'Dalele de pe tabloul tău de bord';
+$lang['user_menu_watched_searches'] = 'Căutările pe care le urmărești';

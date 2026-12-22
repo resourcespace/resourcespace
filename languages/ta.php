@@ -4025,3 +4025,11 @@ $lang['rse_version_override_groups'] = 'API மூலம் கோப்பு�
 $lang['systemconfig_add_format'] = 'புதிய வடிவம்';
 $lang['input_formats'] = 'வடிவங்களுக்கு பட உபகரணங்களை இயக்கவும்';
 $lang['systemconfig_remove_format_confirm'] = 'இந்த பட்டியலில் இருந்து %format ஐ நீக்க விரும்புகிறீர்களா? ';
+
+$lang['user_menu_profile'] = 'சுயவிவரம்';
+$lang['user_menu_contributions'] = 'உங்கள் பங்களிப்புகள்';
+$lang['user_menu_collections'] = 'உங்கள் தொகுப்புகள்';
+$lang['user_menu_actions'] = 'உங்கள் செயல்கள்';
+$lang['user_menu_shares'] = 'உங்கள் பகிர்வுகள்';
+$lang['user_menu_dashboard_tiles'] = 'உங்கள் டாஷ்போர்டு டைல்கள்';
+$lang['user_menu_watched_searches'] = 'நீங்கள் கண்காணிக்கும் தேடல்கள்';

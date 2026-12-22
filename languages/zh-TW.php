@@ -3950,3 +3950,11 @@ $lang['systemconfig_switch_track_field_history'] = '向管理員顯示元資料�
 $lang['systemconfig_switch_video_timestamp_links'] = '將影片時間戳轉為連結';
 $lang['conditional_terms_description'] = '當所選欄位符合您輸入的值時，顯示標準下載條款。例如，選擇「Licence」並輸入「Editorial use only」。大小寫必須相符。';
 $lang['conditional_terms_field'] = '檢查欄位';
+
+$lang['user_menu_profile'] = '個人資料';
+$lang['user_menu_contributions'] = '您的貢獻';
+$lang['user_menu_collections'] = '您的收藏';
+$lang['user_menu_actions'] = '您的操作';
+$lang['user_menu_shares'] = '您的分享連結';
+$lang['user_menu_dashboard_tiles'] = '您的儀表板磚';
+$lang['user_menu_watched_searches'] = '您關注的搜尋';

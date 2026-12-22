@@ -4036,3 +4036,11 @@ $lang['input_formats'] = '为格式启用图像工具';
 $lang['systemconfig_remove_format_confirm'] = '您确定要从此列表中删除 %format 吗？';
 $lang['slideshow_enable_image_tools'] = '要添加或替换幻灯片图像，请在系统配置的图像工具下选择启用替换幻灯片。';
 $lang['featured-hierarchy-empty'] = '此层级中没有可用的收藏夹。智能精选收藏夹单独显示。';
+
+$lang['user_menu_profile'] = '个人资料';
+$lang['user_menu_contributions'] = '您的贡献';
+$lang['user_menu_collections'] = '您的收藏夹';
+$lang['user_menu_actions'] = '您的操作';
+$lang['user_menu_shares'] = '您的共享链接';
+$lang['user_menu_dashboard_tiles'] = '您的仪表板磁贴';
+$lang['user_menu_watched_searches'] = '您关注的搜索';

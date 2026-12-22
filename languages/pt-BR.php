@@ -4015,3 +4015,11 @@ $lang['input_formats'] = 'Ativar ferramentas de imagem para formatos';
 $lang['systemconfig_remove_format_confirm'] = 'Tem certeza de que deseja remover %format desta lista?';
 $lang['slideshow_enable_image_tools'] = 'Para adicionar ou substituir imagens do slideshow, selecione Ativar substituição do slideshow em Configuração do Sistema em Ferramentas de imagem.';
 $lang['featured-hierarchy-empty'] = 'Nenhuma coleção está disponível nesta hierarquia. Coleções em Destaque Inteligentes são exibidas separadamente.';
+
+$lang['user_menu_profile'] = 'Perfil';
+$lang['user_menu_contributions'] = 'Suas contribuições';
+$lang['user_menu_collections'] = 'Suas coleções';
+$lang['user_menu_actions'] = 'Suas ações';
+$lang['user_menu_shares'] = 'Seus compartilhamentos';
+$lang['user_menu_dashboard_tiles'] = 'Seus blocos do painel';
+$lang['user_menu_watched_searches'] = 'Pesquisas que você acompanha';

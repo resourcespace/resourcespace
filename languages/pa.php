@@ -3962,3 +3962,11 @@ $lang['systemconfig_switch_video_timestamp_links'] = 'ਵੀਡੀਓ ਟਾਈ�
 $lang['conditional_terms_description'] = 'ਜਦੋਂ ਚੁਣਿਆ ਗਿਆ ਫੀਲਡ ਤੁਹਾਡੇ ਦੁਆਰਾ ਦਰਜ ਕੀਤੇ ਮੁੱਲ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਹੈ ਤਾਂ ਮਿਆਰੀ ਡਾਊਨਲੋਡ ਸ਼ਰਤਾਂ ਦਿਖਾਓ। ਉਦਾਹਰਨ ਵਜੋਂ, “ਲਾਇਸੈਂਸ” ਚੁਣੋ ਅਤੇ “ਸਿਰਫ ਸੰਪਾਦਕੀ ਵਰਤੋਂ” ਦਰਜ ਕਰੋ। ਅੱਖਰਾਂ ਦੀ ਵੱਡੀ-ਛੋਟੀ ਬਰਾਬਰੀ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।';
 $lang['conditional_terms_field'] = 'ਜਾਂਚ ਕਰਨ ਲਈ ਫੀਲਡ';
 $lang['conditional_terms_value'] = 'ਮੈਚ ਕਰਨ ਲਈ ਮੁੱਲ';
+
+$lang['user_menu_profile'] = 'ਪ੍ਰੋਫਾਈਲ';
+$lang['user_menu_contributions'] = 'ਤੁਹਾਡੇ ਯੋਗਦਾਨ';
+$lang['user_menu_collections'] = 'ਤੁਹਾਡੇ ਸੰਗ੍ਰਹਿ';
+$lang['user_menu_actions'] = 'ਤੁਹਾਡੀਆਂ ਕਾਰਵਾਈਆਂ';
+$lang['user_menu_shares'] = 'ਤੁਹਾਡੇ ਸਾਂਝੇ ਕੀਤੇ ਲਿੰਕ';
+$lang['user_menu_dashboard_tiles'] = 'ਤੁਹਾਡੇ ਡੈਸ਼ਬੋਰਡ ਦੀਆਂ ਟਾਈਲਾਂ';
+$lang['user_menu_watched_searches'] = 'ਤੁਹਾਡੀ ਨਿਗਰਾਨੀ ਹੇਠਲੀਆਂ ਖੋਜਾਂ';

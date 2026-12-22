@@ -3954,3 +3954,11 @@ $lang['search_notifications_config_only_changes'] = 'Zobrazit pouze přidané ne
 $lang['rse_version_override_groups'] = 'Povolit těmto skupinám obejít správu verzí při nahrazování souborů přes API';
 $lang['systemconfig_add_format'] = 'Nový formát';
 $lang['input_formats'] = 'Povolit nástroje pro obrázky pro formáty';
+
+$lang['user_menu_profile'] = 'Profil';
+$lang['user_menu_contributions'] = 'Vaše příspěvky';
+$lang['user_menu_collections'] = 'Vaše kolekce';
+$lang['user_menu_actions'] = 'Vaše akce';
+$lang['user_menu_shares'] = 'Vaše sdílení';
+$lang['user_menu_dashboard_tiles'] = 'Vaše dlaždice na nástěnce';
+$lang['user_menu_watched_searches'] = 'Vaše sledovaná vyhledávání';
