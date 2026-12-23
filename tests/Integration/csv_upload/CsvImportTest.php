@@ -12,7 +12,8 @@ $directory = null;
 $import = null;
 beforeEach(function () use (&$fixtures, &$directory, &$import): void {
     $fixtures = new IntegrationFixtures([
-        'lang', 'tempdir', 'search_all_workflow_states', 'usercollection', 'use_error_exception',
+        'hook_cache', 'lang', 'tempdir', 'search_all_workflow_states', 'usercollection', 'userpermissions',
+        'use_error_exception',
     ]);
     $GLOBALS['use_error_exception'] = true;
 
@@ -65,6 +66,180 @@ beforeEach(function () use (&$fixtures, &$directory, &$import): void {
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
+
+$as_csv_editor = static function (string $field_permissions, ?int $resource = null) use (&$fixtures): void {
+    $id = generateRandomTestID(16);
+    $group = $fixtures->group('CSV editors ' . $id, 's,g,c,e0,f*,' . $field_permissions);
+    $user = get_user($fixtures->user('csv_editor_' . $id, $group));
+    expect($user)->toBeArray();
+    expect(setup_user($user))->toBeTrue()->and(checkperm('c'))->toBeTrue();
+    if ($resource !== null) {
+        expect(get_edit_access($resource))->toBeTrue();
+    }
+};
+
+$import_stages = ['validation' => false, 'processing' => true];
+
+it('checks edit access to each mapped text field during CSV updates', function (
+    bool $editable,
+    bool $hidden,
+    bool $apply,
+) use (&$fixtures, &$import, $as_csv_editor): void {
+    $resource = $fixtures->resource(1, 0);
+    $title = (int) $GLOBALS['view_title_field'];
+    $caption = $fixtures->field('CSV caption ' . generateRandomTestID(16), 1);
+    expect(update_field($resource, $title, 'Original title'))->toBeTrue()
+        ->and(update_field($resource, $caption, 'Original caption'))->toBeTrue();
+
+    $permissions = 'F*,F-' . $title;
+    if ($editable) {
+        $permissions .= ',F-' . $caption;
+    }
+    if ($hidden) {
+        $permissions .= ',f-' . $caption;
+    }
+    $as_csv_editor($permissions, $resource);
+    expect(metadata_field_edit_access($title))->toBeTrue()
+        ->and(metadata_field_view_access($caption))->toBe(!$hidden)
+        ->and(metadata_field_edit_access($caption))->toBe($editable);
+
+    [$ok, $messages, $log] = $import(
+        [['Resource ID', 'Title', 'Caption'], [$resource, 'New title', 'New caption']],
+        ['csv_mode' => 'update_existing', 'fieldmapping' => [1 => $title, 2 => $caption]],
+        $apply
+    );
+    $allowed = $editable && !$hidden;
+    expect(get_data_by_field($resource, $title))->toBe($allowed && $apply ? 'New title' : 'Original title')
+        ->and(get_data_by_field($resource, $caption))->toBe($allowed && $apply ? 'New caption' : 'Original caption')
+        ->and($ok)->toBe($allowed);
+    if (!$allowed) {
+        $error = $GLOBALS['lang']['csv_upload_error_field_mapping'];
+        expect($messages)->toContain($error)->and($log)->toContain($error);
+    }
+})->with([
+    'explicitly permitted' => [true, false],
+    'locked' => [false, false],
+    'hidden' => [true, true],
+    'hidden and locked' => [false, true],
+])->with($import_stages);
+
+it('rejects a locked mapping before creating resources and allows a corrected retry', function () use (
+    &$fixtures,
+    &$import,
+    $as_csv_editor,
+): void {
+    $id = generateRandomTestID(16);
+    $locked = $fixtures->field('CSV locked ' . $id, 1);
+    $title = (int) $GLOBALS['view_title_field'];
+    $as_csv_editor('F' . $locked);
+    $collection = $fixtures->collection((int) $GLOBALS['userref'], 'CSV retry ' . $id);
+    $GLOBALS['usercollection'] = $collection;
+    $rows = [['Title', 'Caption'], ['CSV ' . $id, 'Protected']];
+    $options = ['add_to_collection' => 1, 'fieldmapping' => [(string) $title, (string) $locked]];
+    $fixtures->onCleanup(static function () use ($fixtures, $collection): void {
+        foreach (get_collection_resources($collection) as $ref) {
+            $fixtures->trackResource($ref);
+        }
+    });
+    $GLOBALS['search_all_workflow_states'] = false;
+    [$ok] = $import($rows, $options, true);
+    expect(get_collection_resources($collection))->toBeEmpty()
+        ->and($ok)->toBeFalse()
+        ->and($GLOBALS['search_all_workflow_states'])->toBeFalse();
+
+    $options['fieldmapping'][1] = '-1';
+    [$ok] = $import($rows, $options, true);
+    $created = get_collection_resources($collection);
+    expect($ok)->toBeTrue()->and($created)->toHaveCount(1)
+        ->and(get_data_by_field($created[0], $title))->toBe('CSV ' . $id)
+        ->and(get_data_by_field($created[0], $locked))->toBe('');
+});
+
+it('rejects an invalid CSV mapping before looking up field options', function (mixed $mapping) use (&$import): void {
+    [$ok, $messages] = $import([['Metadata'], ['Test']], ['fieldmapping' => $mapping]);
+    expect($ok)->toBeFalse()->and($messages)->toContain($GLOBALS['lang']['csv_upload_error_field_mapping']);
+})->with([
+    'unknown field' => [[PHP_INT_MAX]],
+    'invalid field type' => [[[1]]],
+    'invalid mapping type' => ['invalid'],
+]);
+
+it('rechecks CSV field access if it changes after mapping validation', function (
+    int $type,
+) use (&$fixtures, &$import, $as_csv_editor): void {
+    $resource = $fixtures->resource(1, 0);
+    $field = $fixtures->field('CSV metadata ' . generateRandomTestID(16), 1, $type);
+    $as_csv_editor('F*,F-' . $field, $resource);
+    expect(metadata_field_edit_access($field))->toBeTrue();
+
+    // Resource matching runs after the importer has checked the column mappings.
+    $GLOBALS['hook_cache']['customediteaccess|' . $GLOBALS['pagename']] = [
+        static function () use ($field): void {
+            $GLOBALS['userpermissions'][] = 'F' . $field;
+        },
+    ];
+    [$ok] = $import(
+        [['Resource ID', 'Metadata'], [$resource, 'New value']],
+        ['csv_mode' => 'update_existing', 'fieldmapping' => [1 => $field]],
+        true
+    );
+    expect(metadata_field_edit_access($field))->toBeFalse()
+        ->and($ok)->toBeFalse()
+        ->and(get_resource_nodes($resource, $field))->toBeEmpty()
+        ->and(get_nodes($field))->toBeEmpty();
+})->with([
+    'text value' => FIELD_TYPE_TEXT_BOX_SINGLE_LINE,
+    'new keyword' => FIELD_TYPE_DYNAMIC_KEYWORDS_LIST,
+]);
+
+it('rejects CSV changes to locked keywords without creating or replacing nodes', function (
+    bool $apply,
+) use (&$fixtures, &$import, $as_csv_editor): void {
+    $resource = $fixtures->resource(1, 0);
+    $field = $fixtures->field('CSV keywords ' . generateRandomTestID(16), 1, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST);
+    $original = set_node(null, $field, 'Original', null, null);
+    $other = set_node(null, $field, 'Other', null, null);
+    expect($original)->toBeInt()->and($other)->toBeInt()
+        ->and(add_resource_nodes($resource, [$original]))->toBeTrue();
+    $as_csv_editor('F' . $field, $resource);
+    expect(metadata_field_edit_access($field))->toBeFalse();
+
+    [$ok] = $import(
+        [['Resource ID', 'Keywords'], [$resource, 'Other, New']],
+        ['csv_mode' => 'update_existing', 'fieldmapping' => [1 => $field]],
+        $apply
+    );
+    expect(get_resource_nodes($resource, $field))->toBe([$original])
+        ->and(array_column(get_nodes($field), 'ref'))->toEqualCanonicalizing([$original, $other])
+        ->and($ok)->toBeFalse();
+})->with($import_stages);
+
+it('requires permission for both a CSV date range and its linked text field', function (
+    bool $editable,
+    bool $apply,
+) use (&$fixtures, &$import, $as_csv_editor): void {
+    $id = generateRandomTestID(16);
+    $resource = $fixtures->resource(1, 0);
+    $linked = $fixtures->field('CSV raw date ' . $id, 1);
+    $range = $fixtures->field('CSV date range ' . $id, 1, FIELD_TYPE_DATE_RANGE);
+    $columns = ['linked_data_field' => get_resource_type_field_columns()['linked_data_field']];
+    expect(save_resource_type_field($range, $columns, ['linked_data_field' => $linked]))->toBeTrue()
+        ->and(update_field($resource, $linked, '2020/2021'))->toBeTrue();
+    $as_csv_editor('F*,F-' . $range . ($editable ? ',F-' . $linked : ''), $resource);
+    expect(metadata_field_edit_access($range))->toBeTrue()
+        ->and(metadata_field_edit_access($linked))->toBe($editable);
+
+    [$ok] = $import(
+        [['Resource ID', 'Date range'], [$resource, '2022/2023']],
+        ['csv_mode' => 'update_existing', 'fieldmapping' => [1 => $range]],
+        $apply
+    );
+    $updated = $editable && $apply;
+    expect(get_data_by_field($resource, $linked))->toBe($updated ? '2022/2023' : '2020/2021')
+        ->and(array_column(get_resource_nodes($resource, $range, true), 'name'))
+        ->toEqualCanonicalizing($updated ? ['2022', '2023'] : [])
+        ->and($ok)->toBe($editable);
+})->with(['locked linked field' => false, 'editable linked field' => true])->with($import_stages);
 
 it('rejects invalid UTF-8 and strips a BOM before reading the sample rows', function () use (&$directory): void {
     $file = $directory . '/encoding.csv';

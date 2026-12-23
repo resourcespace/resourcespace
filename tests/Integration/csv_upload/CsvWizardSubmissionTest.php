@@ -5,6 +5,78 @@ declare(strict_types=1);
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
+$mapping_fixtures = null;
+it('offers only permitted metadata targets in every Step 3 mapping list', function () use (&$mapping_fixtures): void {
+    $mapping_fixtures = new IntegrationFixtures();
+    $id = generateRandomTestID(16);
+    $visible = $mapping_fixtures->field('Caption ' . $id);
+    $hidden = $mapping_fixtures->field('Hidden ' . $id);
+    $locked = $mapping_fixtures->field('Locked ' . $id);
+    $range = $mapping_fixtures->field('Range ' . $id, 0, FIELD_TYPE_DATE_RANGE);
+    $columns = ['linked_data_field' => get_resource_type_field_columns()['linked_data_field']];
+    expect(save_resource_type_field($range, $columns, ['linked_data_field' => $locked]))->toBeTrue();
+    $group = $mapping_fixtures->group('CSV editors ' . $id, "s,g,c,e0,f*,f-{$hidden},F{$locked}");
+    $user = $mapping_fixtures->user('csvmapper' . $id, $group);
+
+    $temp = get_temp_dir(false, 'csv-mapping-' . $id);
+    $mapping_fixtures->onCleanup(static fn () => rcRmdir($temp));
+    $server = new LocalTestServer();
+    $mapping_fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'tempdir' => $temp]);
+    $headers = $server->signInFixtureUser($user);
+    $path = '/pages/csv_upload/csv_upload.php';
+    $form = '//form[@id="upload_csv_form"]';
+    $start = $server->request($path, headers: $headers);
+    $file = $temp . '/mapping.csv';
+    file_put_contents($file, "Caption {$id},Hidden {$id},Title,Title,Title,Caption {$id}\nExample,Test,A,B,C,D\n");
+    $defaults = $server->request($path, [
+        "user_{$user}_uploaded_meta" => new CURLFile($file),
+        'csv_mode' => 'create_new',
+    ] + LocalTestServer::hiddenFields($start['body'], $form), $headers);
+    $mapping = $server->request($path, [
+        'resource_type_default' => '1',
+        'saved_csv_options' => json_encode(['fieldmapping' => [
+            2 => $hidden,
+            3 => (string) $locked,
+            4 => '-1',
+            5 => (string) $GLOBALS['view_title_field'],
+        ]]),
+    ] + LocalTestServer::hiddenFields($defaults['body'], $form), $headers);
+    expect($mapping['status'])->toBe(200);
+    $document = new DOMDocument();
+    $document->loadHTML($mapping['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $lists = $xpath->query('//table[@id="csv_upload_table"]//select');
+    expect($lists)->toHaveCount(6);
+    foreach ($lists as $column => $list) {
+        $values = [];
+        foreach ($xpath->query('option', $list) as $option) {
+            $values[] = (int) $option->getAttribute('value');
+        }
+        expect($values)->toContain(-1, $visible, (int) $GLOBALS['view_title_field'])
+            ->and(array_intersect($values, [$hidden, $locked, $range]))->toBeEmpty();
+        if (in_array($column, [2, 3, 4], true)) {
+            expect($xpath->query('option[@selected]', $list))->toHaveCount(1)
+                ->and($xpath->evaluate('string(option[@selected]/@value)', $list))->toBe('-1');
+        }
+        if (in_array($column, [2, 3], true)) {
+            $warning = $list->getAttribute('aria-describedby');
+            expect($warning)->not->toBe('')
+                ->and($xpath->evaluate("normalize-space(../*[@id='{$warning}'])", $list))
+                ->toBe($GLOBALS['lang']['csv_upload_mapping_unavailable']);
+        } else {
+            expect($list->hasAttribute('aria-describedby'))->toBeFalse();
+        }
+    }
+    expect($xpath->evaluate('string(option[@selected]/@value)', $lists->item(0)))->toBe((string) $visible)
+        ->and($xpath->query('option[@selected and @value!="-1"]', $lists->item(1)))->toHaveCount(0)
+        ->and($xpath->query('option[@selected]', $lists->item(5)))->toHaveCount(1)
+        ->and($xpath->evaluate('string(option[@selected]/@value)', $lists->item(5)))
+        ->toBe((string) $GLOBALS['view_title_field']);
+})->after(function () use (&$mapping_fixtures): void {
+    $mapping_fixtures?->cleanUp();
+});
+
 it('validates and processes a CSV through the wizard without changing resources during the preview', function (
     bool $update
 ): void {

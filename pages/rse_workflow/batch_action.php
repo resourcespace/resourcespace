@@ -7,6 +7,10 @@ $modal = (getval("modal", "") == "true");
 $form_action_extra = array();
 $ajax = getval("ajax", "") == "true";
 $process_action = getval("process_action", "") == "true";
+if($ajax && $process_action)
+    {
+    enforcePostRequest(true);
+    }
 
 $action = getval("action", null, true);
 if(is_null($action))

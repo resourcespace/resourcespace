@@ -49,3 +49,23 @@ it('allows a missing token when CSRF protection is disabled', function (): void 
 
     expect(isValidCSRFToken('', bin2hex(random_bytes(32))))->toBeTrue();
 });
+
+it('requires a matching form when validating a form-specific token', function (): void {
+    $session = bin2hex(random_bytes(32));
+    $token = generateCSRFToken($session, 'test_mutation');
+    $without_form = rsEncrypt(json_encode(['session' => $session]), $session);
+
+    expect(rs_validate_token($token, $session, 'test_mutation'))->toBeTrue()
+        ->and(rs_validate_token($token, $session, 'other_form'))->toBeFalse()
+        ->and(rs_validate_token($without_form, $session, 'test_mutation'))->toBeFalse()
+        ->and(rs_validate_token($without_form, $session))->toBeTrue();
+});
+
+it('accepts a token for an upload share without a user session', function (): void {
+    $token = generateCSRFToken(null, 'share_keyword_test');
+    $without_session = rsEncrypt(json_encode(['form_id' => 'share_keyword_test']), null);
+
+    expect(rs_validate_token($token, null))->toBeTrue()
+        ->and(rs_validate_token($token, null, 'share_keyword_test'))->toBeTrue()
+        ->and(rs_validate_token($without_session, null))->toBeFalse();
+});

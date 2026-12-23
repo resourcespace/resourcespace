@@ -237,12 +237,13 @@ function resign_all_code($confirm = true, $output = true, $output_changes_only =
  * @uses rsDecrypt()
  *
  * @param string $token_data    Encrypted token data
- * @param string $id            Identifier
+ * @param string|null $id       Session identifier, or null for an anonymous share
+ * @param string|null $form_id  Expected form identifier, if required
  *
  * @return bool
  *
  */
-function rs_validate_token($token_data, $id)
+function rs_validate_token($token_data, $id, ?string $form_id = null)
 {
     if (trim($token_data) === "") {
         debug("rs_validate_token(): INVALID - no token data");
@@ -255,12 +256,16 @@ function rs_validate_token($token_data, $id)
         return false;
     }
     $csrf_data = json_decode($plaintext, true);
-    if (is_null($csrf_data)) {
+    if (!is_array($csrf_data)) {
         debug("rs_validate_token(): INVALID - unable to decode token data");
         return false;
     }
 
-    if ($csrf_data["session"] === $id) {
+    if (
+        array_key_exists('session', $csrf_data)
+        && $csrf_data['session'] === $id
+        && ($form_id === null || ($csrf_data['form_id'] ?? null) === $form_id)
+    ) {
         return true;
     }
 

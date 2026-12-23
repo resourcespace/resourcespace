@@ -4036,6 +4036,7 @@ $lang["csv_upload_upload_config_question"]      = "Upload CSV mapping file? Use 
 $lang["csv_upload_upload_config_set"]           = "CSV configuration set";
 $lang["csv_upload_upload_config_clear"]         = "Clear CSV mapping configuration";
 $lang["csv_upload_mapping_ignore"]              = "DO NOT USE";
+$lang["csv_upload_mapping_unavailable"]         = "The saved field is unavailable. Review this column and choose another field or skip it.";
 $lang["csv_upload_mapping_header"]              = "Column Header";
 $lang["csv_upload_mapping_csv_data"]            = "Sample data from CSV";
 $lang["csv_upload_using_config"]                = "Using existing CSV configuration";
@@ -4046,6 +4047,7 @@ $lang["csv_upload_oj_failed"]                   = "CSV upload job failed. Click 
 $lang["csv_upload_processing_x_meta_columns"]   = "Processing %count metadata columns";
 $lang["csv_upload_processing_complete"]         = "Processing completed at [time] ([hours] hours, [minutes] minutes, [seconds] seconds";
 $lang["csv_upload_error_in_progress"]           = "Processing aborted - this CSV file is already being processed";
+$lang["csv_upload_error_field_mapping"]         = "CSV import stopped. A mapped or linked metadata field is unavailable or you do not have permission to edit it.";
 $lang["csv_upload_error_file_missing"]          = "Error - CSV file missing: [file]";
 $lang["csv_upload_full_messages_link"]          = "Showing only the first 1000 lines, to download the full log file please click <a href='[log_url]' target='_blank'>here</a>";
 $lang["csv_upload_ignore_errors"]               = "Ignore errors and process file anyway";

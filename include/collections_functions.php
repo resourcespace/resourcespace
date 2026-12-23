@@ -8390,11 +8390,9 @@ function process_collection_download(array $dl_data): array
         }
     }
 
-    db_begin_transaction("collection_download"); // Ensure all log updates are committed at once
     foreach ($resources_for_log_update as $resource_to_log_update => $tmpfile) {
        collection_download_log_resource_ready($dl_data, $tmpfile, $resource_to_log_update);
     }
-    db_end_transaction("collection_download");
 
     if (0 < $count_data_only_types) {
         collection_download_process_data_only_types($dl_data, $zip);

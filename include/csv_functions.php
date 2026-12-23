@@ -45,6 +45,33 @@ function csv_matching_options(array $index, string $value): array
 }
 
 /**
+ * Check all metadata fields written by a CSV column, including the raw text for a date range.
+ *
+ * @param mixed $field Field reference from the CSV mapping.
+ * @param array $fields Active field definitions indexed by reference.
+ * @return bool Whether the current user can view and edit every target.
+ */
+function csv_field_mapping_allowed(mixed $field, array $fields): bool
+{
+    if ((!is_int($field) && !is_string($field)) || !isset($fields[$field])) {
+        return false;
+    }
+
+    $definition = $fields[$field];
+    $targets = [$definition['ref']];
+    if ($definition['type'] == FIELD_TYPE_DATE_RANGE && is_numeric($definition['linked_data_field'])) {
+        $targets[] = $definition['linked_data_field'];
+    }
+
+    foreach ($targets as $target) {
+        if (!isset($fields[$target]) || !metadata_field_view_access($target) || !metadata_field_edit_access($target)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/**
  * Process the uploaded CSV
  *
  * @param  string $filename         Path to CSV file
@@ -58,11 +85,7 @@ function csv_matching_options(array $index, string $value): array
  */
 function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv_set_options, $max_error_count = 100, $processcsv = false)
 {
-    global $DATE_FIELD_TYPES, $FIXED_LIST_FIELD_TYPES, $userref,$username, $category_tree_add_parents, $lang, $search_all_workflow_states, $banned_extensions;
-
-    // Ensure that the searchs are across all states
-    $search_all_workflow_states_cache = $search_all_workflow_states;
-    $search_all_workflow_states = true;
+    global $lang, $search_all_workflow_states;
 
     if (!file_exists($filename)) {
         array_push($messages, str_replace("[file]", $filename, $lang["csv_upload_error_file_missing"]));
@@ -78,6 +101,51 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
         }
         touch($flagpath);
     }
+
+    $search_all_workflow_states_cache = $search_all_workflow_states;
+    $search_all_workflow_states = true;
+    try {
+        return csv_upload_process_file(
+            $filename,
+            $meta,
+            $resource_types,
+            $messages,
+            $csv_set_options,
+            $max_error_count,
+            $processcsv
+        );
+    } finally {
+        $search_all_workflow_states = $search_all_workflow_states_cache;
+        if ($processcsv && file_exists($flagpath)) {
+            unlink($flagpath);
+        }
+        set_processing_message('');
+    }
+}
+
+/**
+ * Validate mappings and process rows within the scope set up by csv_upload_process().
+ *
+ * @param string $filename CSV file path.
+ * @param array $meta Metadata map by resource type.
+ * @param array $resource_types Resource types indexed by reference.
+ * @param array $messages Receives diagnostics for the caller.
+ * @param array $csv_set_options Import settings and column mappings.
+ * @param int $max_error_count Validation error limit, or zero for no limit.
+ * @param bool $processcsv Apply changes instead of only validating.
+ * @return bool False if the import is rejected or validation fails.
+ */
+function csv_upload_process_file(
+    string $filename,
+    array &$meta,
+    array $resource_types,
+    array &$messages,
+    array $csv_set_options,
+    int $max_error_count,
+    bool $processcsv
+): bool {
+    global $DATE_FIELD_TYPES, $FIXED_LIST_FIELD_TYPES, $category_tree_add_parents, $lang, $banned_extensions,
+        $userref, $username, $search_all_workflow_states;
 
     // Set up logging
     $log = "";
@@ -147,6 +215,22 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
     }
 
     if (in_array($csv_set_options["csv_mode"], ["create_new", "update_existing"])) {
+        $reject_mapping = static function () use (&$messages, $logfile, $lang): bool {
+            $messages[] = $lang['csv_upload_error_field_mapping'];
+            csv_upload_log($logfile, $lang['csv_upload_error_field_mapping']);
+            return false;
+        };
+
+        // Reject the whole mapping before reading options, creating resources or changing any rows.
+        if (!is_array($csv_set_options['fieldmapping'] ?? null)) {
+            return $reject_mapping();
+        }
+        foreach ($csv_set_options['fieldmapping'] as $fieldid) {
+            if ($fieldid !== -1 && $fieldid !== '-1' && !csv_field_mapping_allowed($fieldid, $allfields)) {
+                return $reject_mapping();
+            }
+        }
+
         array_push(
             $messages,
             "{$lang['csv_upload_process']} " . ($processcsv ? $lang['csv_upload_step5'] : $lang['csv_upload_step4']),
@@ -654,6 +738,9 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
                                 }
                                 // Update the field with the new option
                                 if ($processcsv) {
+                                    if (!csv_field_mapping_allowed($fieldid, $allfields)) {
+                                        return $reject_mapping();
+                                    }
                                     $new_node = set_node(null, $fieldid, $cell_value_item, null, null);
                                 } else {
                                     $new_node ??= ps_value("SELECT MAX(ref) AS value FROM node", [], 0);
@@ -742,6 +829,9 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
                         $nodes_to_add       = array();
                         $nodes_to_remove    = array();
                         if ($processcsv) {
+                            if (!csv_field_mapping_allowed($fieldid, $allfields)) {
+                                return $reject_mapping();
+                            }
                             $logtext = " - Updated field '" . $fieldid . "' (" . $field_def['title'] . ") with value '" . $cell_value . "'";
                             csv_upload_log($logfile, $logtext);
 
@@ -763,14 +853,15 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
                                     $rangedates = explode("/", $cell_value);
                                 }
 
-                                $daterangenodes     = array();
-                                $daterangestartnode = set_node(null, $fieldid, $rangedates[0], null, null);
-                                $daterangeendnode   = set_node(null, $fieldid, isset($rangedates[1]) ? $rangedates[1] : "", null, null);
-
-                                if ($daterangeendnode != "") {
-                                    $daterangenodes = array($daterangestartnode,$daterangeendnode);
-                                } else {
-                                    $daterangenodes = array($daterangestartnode);
+                                $daterangenodes = [];
+                                foreach (array_slice($rangedates, 0, 2) as $date) {
+                                    if (!csv_field_mapping_allowed($fieldid, $allfields)) {
+                                        return $reject_mapping();
+                                    }
+                                    $node = set_node(null, $fieldid, $date, null, null);
+                                    if ($node !== false) {
+                                        $daterangenodes[] = $node;
+                                    }
                                 }
 
                                 $nodes_to_add = array_diff($daterangenodes, $current_field_nodes);
@@ -787,21 +878,33 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
                             }
 
                             if (count($nodes_to_add) > 0 || count($nodes_to_remove) > 0) {
+                                if (!csv_field_mapping_allowed($fieldid, $allfields)) {
+                                    return $reject_mapping();
+                                }
                                 delete_resource_nodes($resource_id, $nodes_to_remove);
 
                                 if (count($nodes_to_add) > 0 && in_array($field_type, array(FIELD_TYPE_DROP_DOWN_LIST, FIELD_TYPE_RADIO_BUTTONS))) {
                                     # Make sure drop down has only one value. Any existing values e.g. Resource Default should be removed if the CSV specifies a value.
                                     $dropdown_nodes = array_column(get_nodes($fieldid), 'ref');
+                                    if (!csv_field_mapping_allowed($fieldid, $allfields)) {
+                                        return $reject_mapping();
+                                    }
                                     delete_resource_nodes($resource_id, $dropdown_nodes, false);
                                 }
 
                                 if (count($nodes_to_add)) {
+                                    if (!csv_field_mapping_allowed($fieldid, $allfields)) {
+                                        return $reject_mapping();
+                                    }
                                     add_resource_nodes($resource_id, $nodes_to_add, false);
                                 }
 
                                 // If this is a 'joined' field it still needs to add it to the resource column
                                 $joins = get_resource_table_joins();
                                 if (in_array($fieldid, $joins) && is_int_loose($fieldid)) {
+                                    if (!csv_field_mapping_allowed($fieldid, $allfields)) {
+                                        return $reject_mapping();
+                                    }
                                     $resnodes = get_resource_nodes($resource_id, $fieldid, true);
                                     $resvals = array_column($resnodes, "name");
                                     $resdata = implode(",", $resvals);
@@ -897,7 +1000,6 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
         }
     }  // end of loop through lines
 
-    set_processing_message('');
     fclose($file);
 
     // Add an error if there are no lines of data to process (i.e. just the header)
@@ -912,9 +1014,6 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
             $logtext = "Warning: Showing first {$max_error_count} data validation errors only - more may exist";
             csv_upload_log($logfile, $logtext);
             array_push($messages, $logtext);
-        }
-        if ($processcsv && file_exists($flagpath)) {
-            unlink($flagpath);
         }
         return false;
     }
@@ -936,13 +1035,6 @@ function csv_upload_process($filename, &$meta, $resource_types, &$messages, $csv
     csv_upload_log($logfile, $logtext);
 
     csv_upload_log($logfile, sprintf("Completed in %01.2f seconds.\n", microtime(true) - $processing_start_time));
-
-    if ($processcsv && file_exists($flagpath)) {
-        unlink($flagpath);
-    }
-
-    // reset $search_all_workflow_states as precaution
-    $search_all_workflow_states = $search_all_workflow_states_cache;
 
     return true;
 }

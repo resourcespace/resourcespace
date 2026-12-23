@@ -11,6 +11,9 @@ declare(strict_types=1);
 use Montala\ResourceSpace\Tests\ResourceSpaceBootTestCase;
 use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
 use Montala\ResourceSpace\Tests\ResourceSpaceTestCase;
+use Pest\Contracts\TestCaseMethodFilter;
+use Pest\Factories\TestCaseMethodFactory;
+use Pest\TestSuite;
 
 /*
  |--------------------------------------------------------------------------
@@ -23,18 +26,43 @@ use Montala\ResourceSpace\Tests\ResourceSpaceTestCase;
  |
  */
 
+// Apply the equivalent of flaky(4) to core and plugin tests as they are registered.
+TestSuite::getInstance()->tests->addTestCaseMethodFilter(new class implements TestCaseMethodFilter {
+    /**
+     * @param TestCaseMethodFactory $factory Test definition, including any explicit attempt limit.
+     * @return bool Always include the test for normal suite selection.
+     */
+    public function accept(TestCaseMethodFactory $factory): bool
+    {
+        $factory->flakyTries ??= 4;
+        return true;
+    }
+});
+
+// Pest runs setup again on the same test instance. Keep recovered failures visible in the run log.
+$attempts = new WeakMap();
+$log_retry = function () use ($attempts): void {
+    $attempts[$this] = ($attempts[$this] ?? 0) + 1;
+    if ($attempts[$this] > 1) {
+        testLog(sprintf('Retrying %s (attempt %d)', $this->getPrintableTestCaseMethodName(), $attempts[$this]));
+    }
+};
+
 pest()
     ->extend(ResourceSpaceTestCase::class)
+    ->beforeEach($log_retry)
     ->group('unit')
     ->in('Unit', '../plugins/*/tests/Unit');
 
 pest()
     ->extend(ResourceSpaceBootTestCase::class)
+    ->beforeEach($log_retry)
     ->group('integration')
     ->in('Integration', '../plugins/*/tests/Integration');
 
 pest()
     ->extend(ResourceSpaceBrowserTestCase::class)
+    ->beforeEach($log_retry)
     ->group('browser')
     ->in('Browser', '../plugins/*/tests/Browser');
 

@@ -889,6 +889,12 @@ include __DIR__ . "/../../include/header.php";
                 echo "<div class='PageInformal'>" . escape($offline_text) . "</div>";
             }
             if (is_array($csv_info)) {
+                $fields_by_ref = array_column($allfields, null, 'ref');
+                $mapping_fields = array_filter(
+                    $fields_by_ref,
+                    static fn (array $field): bool => csv_field_mapping_allowed($field['ref'], $fields_by_ref)
+                );
+                $saved_mappings = $csv_set_options['fieldmapping'];
                 echo "<p>" . escape($lang["csv_upload_map_fields_notes"]) . "</p>";
                 echo "<p>" . escape($lang["csv_upload_map_fields_auto_notes"]) . "</p>";
                 // Render each header with an option to map to a field
@@ -907,28 +913,37 @@ include __DIR__ . "/../../include/header.php";
 
                                 <?php
                                 foreach ($csv_info as $csv_column => $csv_field_data) {
-                                    // Used to stop selection process if a mapping found for particular resource type version of field
-                                    $csv_set_options_found = false;
-
                                     if (in_array($csv_column, $selected_columns)) {
                                         continue;
                                     }
 
+                                    // Never redirect a saved mapping to a different field based on the header.
+                                    $auto_match = is_array($saved_mappings) && !array_key_exists($csv_column, $saved_mappings);
+                                    $saved_field = is_array($saved_mappings) ? ($saved_mappings[$csv_column] ?? null) : null;
+                                    $available = (is_int($saved_field) || is_string($saved_field))
+                                        && isset($mapping_fields[$saved_field]);
+                                    $ignore = !$auto_match && !$available;
+                                    $warn = $ignore && !in_array($saved_field, [-1, '-1'], true);
+                                    $warning_id = 'csv-mapping-warning-' . $csv_column;
+                                    $header = mb_strtolower((string) $csv_field_data['header']);
+
                                     echo "<tr>";
                                     echo "<td><div class='fixed medwidth' >" . escape($csv_field_data["header"]) . "</div></td>\n";
-                                    echo "<td><select name='fieldmapping[" . $csv_column  . "]' class='stdwidth columnselect'>";
-                                    echo "<option value='-1' " . ((isset($csv_set_options["fieldmapping"][$csv_column]) && $csv_set_options["fieldmapping"][$csv_column] == -1) ? "selected" : "") . ">" . escape($lang["csv_upload_mapping_ignore"]) . "</option>";
+                                    echo "<td><select name='fieldmapping[" . $csv_column . "]' class='stdwidth columnselect'"
+                                        . ($warn ? " aria-describedby='" . escape($warning_id) . "'" : '') . ">";
+                                    echo "<option value='-1'" . ($ignore ? ' selected' : '') . ">"
+                                        . escape($lang['csv_upload_mapping_ignore']) . "</option>";
 
-                                    foreach ($allfields as $field) {
+                                    foreach ($mapping_fields as $field) {
                                         echo "<option value=\"" . $field["ref"] . "\" ";
 
-                                        if (isset($csv_set_options["fieldmapping"][$csv_column]) && $csv_set_options["fieldmapping"][$csv_column] == $field["ref"]) {
-                                            echo " selected ";
-                                            $csv_set_options_found = true;
-                                        } elseif (
-                                            !$csv_set_options_found && (in_array(mb_strtolower($csv_field_data["header"]), array(mb_strtolower((string) $field["name"]),mb_strtolower($field["title"]))) &&
-                                            !(isset($csv_set_options["fieldmapping"][$csv_column]) && $csv_set_options["fieldmapping"][$csv_column] == -1))
-                                        ) {
+                                        $selected = $auto_match
+                                            ? in_array($header, [
+                                                mb_strtolower((string) $field['name']),
+                                                mb_strtolower($field['title']),
+                                            ])
+                                            : $available && (int) $saved_field === (int) $field['ref'];
+                                        if ($selected) {
                                             echo " selected ";
                                         }
 
@@ -952,7 +967,12 @@ include __DIR__ . "/../../include/header.php";
                                         echo "</option>\n";
                                     }
 
-                                    echo "</select></td>";
+                                    echo "</select>";
+                                    if ($warn) {
+                                        echo "<div id='" . escape($warning_id) . "'><strong>"
+                                            . escape($lang['csv_upload_mapping_unavailable']) . "</strong></div>";
+                                    }
+                                    echo "</td>";
                                     echo "<td>";
 
                                     if (count($csv_field_data["values"]) > 0) {

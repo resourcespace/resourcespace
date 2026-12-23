@@ -5,7 +5,7 @@ include "../../../include/authenticate.php";
 
 require_once __DIR__ . '/../include/reset_functions.php';
 
-if (!in_array('system_reset', $plugins, true) || !checkperm('a') || empty($usersession)) {
+if (!system_reset_can_access()) {
     http_response_code(403);
     exit;
 }
