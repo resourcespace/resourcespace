@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Menambahkan kemampuan pemangkasan dan penyamb
 $lang["page-title_video_splice_setup"] = 'Atur Plugin Video Splice';
 $lang["page-title_video_splice_splice"] = 'Potong Video';
 $lang["page-title_video_splice_trim"] = 'Potong Video';
+
+$lang['video-trim-hint'] = 'Geser pegangan awal dan akhir untuk melihat pratinjau bagian yang akan disimpan.';
+$lang['video-trim-start'] = 'Mulai potong';
+$lang['video-trim-end'] = 'Akhir potong';

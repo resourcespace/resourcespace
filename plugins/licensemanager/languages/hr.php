@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Postavite dodatak za upravljanje lic
 $lang["page-title_licensemanager_unlink"] = 'Odveži licencu';
 
 $lang["collection_actiontype_80"] = 'Licenciranje';
+$lang['create_new_license'] = 'Stvori novu licencu';
+$lang['save_license'] = 'Spremi licencu';
+$lang['licensemanager_not_found'] = 'Licenca nije pronađena.';

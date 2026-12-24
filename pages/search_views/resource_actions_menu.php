@@ -154,8 +154,13 @@ if ($draw_menu) { ?>
             title="<?php echo escape($lang["action-editmetadata"] . (($resource_view_title != "") ? " - " . $resource_view_title : "")); ?>"
             role="menuitem"
             data-action="edit"
-            data-url="<?php echo str_replace("view.php", "edit.php", $url); ?>"
-            onclick='return <?php echo $resource_view_modal ? "Modal" : "CentralSpace"; ?>Load(this.dataset.url, true);'>
+            data-url="<?php
+                echo escape(generateURL(
+                    $baseurl_short . 'pages/view.php',
+                    $searchparams,
+                    ['ref' => $ref, 'content_page' => 'edit']
+                )); ?>"
+            onclick='return ViewOverlayLoad(this.dataset.url);'>
                 <i class="icon-pencil"></i>
                 <?php echo escape($lang["action-edit"]); ?>
         </div>

@@ -1,5 +1,8 @@
 <?php
 $lang['resource_usage'] = 'Resource usage';
+$lang['resource_usage_empty'] = 'No usage has been recorded for this resource.';
+$lang['create_new_usage'] = 'Create new usage';
+$lang['resource_usage_confirm_delete'] = 'Delete this usage record? This cannot be undone.';
 $lang['new_usage']      = 'New usage';
 $lang['usage_ref']      = 'Usage ID';
 $lang['usage_location'] = 'Usage';

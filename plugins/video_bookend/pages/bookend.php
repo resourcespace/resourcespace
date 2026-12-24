@@ -15,26 +15,26 @@ if (!in_array("video_bookend", $plugins)) {
 include_once "../../../include/image_processing.php";
 include_once "../../../include/video_functions.php";
 
-$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
 require_once __DIR__ . '/../include/bookend_functions.php';
-$resource = $ref > 0 ? get_resource_data($ref) : false;
-$source_pre = $resource ? video_bookend_preview($resource) : false;
-if (!$source_pre) {
-    http_response_code(403);
-    exit;
+
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
+$resource = get_resource_view_resource($ref);
+$source_pre = video_bookend_preview($resource, $bookend_status);
+if ($source_pre === false) {
+    http_response_code($bookend_status);
+    exit(escape($lang[$bookend_status === 404 ? 'downloadfile_nofile' : 'error-permissiondenied']));
 }
 
 $alternatives = array_column(array_filter(
     get_alternative_files($ref),
-    static fn($file) => in_array($file['file_extension'], ['jpg', 'png', 'gif'], true)
+    static fn(array $file): bool => in_array(strtolower($file['file_extension']), ['jpg', 'png', 'gif'], true)
         && resource_download_allowed($ref, '', $resource['resource_type'], $file['ref'])
 ), null, 'ref');
 $ffmpeg_fullpath = get_utility_path("ffmpeg");
 
 # Process submitted form
 
-if(getval("submit", "") != "" && enforcePostRequest(false))
-    {
+if (getval('submit', '') !== '' && enforcePostRequest(false)) {
     $selected = [];
     for ($n = 1; $n <= 2; $n++) {
         $alt = getval("image{$n}", '');
@@ -67,17 +67,19 @@ if(getval("submit", "") != "" && enforcePostRequest(false))
     foreach ($selected as $n => $alt) {
         $extension = $alternatives[$alt]['file_extension'];
         $image = get_resource_path($ref, true, '', false, $extension, true, 1, false, '', $alt);
-        $bookend_clips[$n] = "{$temp_dir}/video_bookend_temp_alt_{$alt}.mp4";
+        $bookend_clips[$n] = "{$temp_dir}/video_bookend_temp_{$n}.mp4";
 
-        # We need to know if the extension is jpg or gif as the code differs
-        # Each gif duration will differ; it will be the gif file duration, not 5 seconds set by ffmpeg
-        # $shell_exec_cmd .= " -f lavfi -i aevalsrc=0 -c:v libx264";
-        # Playback Issues for Quicktime/Other Codecs - FFMpeg suggests "-pix_fmt yuv420p"
-        # Please make sure to use images which have sizes divisible by 2. As required by libx264, the "divisible
-        # By 2" for width and height is needed for YUV 4:2:0 chroma subsampled outputs
-        # $shell_exec_cmd .= " -pix_fmt yuv420p -c:a mp3";
-
-        if ($extension === 'jpg' || $extension === 'png') {
+        // Animated GIFs keep their own duration. Still images use the configured duration.
+        if (strtolower($extension) === 'gif') {
+            run_command(
+                "{$ffmpeg_fullpath} -i image $framerate_params -filter:v \"$scaling_params\" path_n",
+                false,
+                [
+                    'image' => new CommandPlaceholderArg($image, 'is_valid_rs_path'),
+                    'path_n' => new CommandPlaceholderArg($bookend_clips[$n], 'is_safe_basename'),
+                ]
+            );
+        } else {
             run_command(
                 "{$ffmpeg_fullpath} -y -loop 1 -i image -t video_bookend_seconds $framerate_params"
                     . " -filter:v \"crop=trunc(iw/2)*2:trunc(ih/2)*2, $scaling_params\" path_n",
@@ -85,15 +87,6 @@ if(getval("submit", "") != "" && enforcePostRequest(false))
                 [
                     'image' => new CommandPlaceholderArg($image, 'is_valid_rs_path'),
                     'video_bookend_seconds' => new CommandPlaceholderArg($video_bookend_seconds, 'is_int_loose'),
-                    'path_n' => new CommandPlaceholderArg($bookend_clips[$n], 'is_safe_basename'),
-                ]
-            );
-        } else {
-            run_command(
-                "{$ffmpeg_fullpath} -i image $framerate_params -filter:v \"$scaling_params\" path_n",
-                false,
-                [
-                    'image' => new CommandPlaceholderArg($image, 'is_valid_rs_path'),
                     'path_n' => new CommandPlaceholderArg($bookend_clips[$n], 'is_safe_basename'),
                 ]
             );
@@ -114,7 +107,7 @@ if(getval("submit", "") != "" && enforcePostRequest(false))
 
     # ffmpeg join using text file (that stores all the files to be joined)
     run_command(
-        'ffmpeg -f concat -safe 0 -i bookend_videos -c copy final',
+        "{$ffmpeg_fullpath} -f concat -safe 0 -i bookend_videos -c copy final",
         false,
         [
             'bookend_videos' => new CommandPlaceholderArg("{$temp_dir}/bookend_videos.txt", 'is_valid_rs_path'),
@@ -124,83 +117,65 @@ if(getval("submit", "") != "" && enforcePostRequest(false))
 
     # Download the finished file to user...
 
-    $final_video_file_size = filesize_unlimited($final);
-
-    if(file_exists($final) && $final_video_file_size > 0)
-        {
-        $file_handle = fopen($final, 'rb');
-
-        if($file_handle === false)
-            {
-            $error = $lang["bookend-could-not-open-file"];
-            }
-
-        ob_end_clean();
-        header("Content-Disposition: attachment; filename=\"bookend_final_{$ref}.mp4\"");
-        header("Content-Type: video/mp4");
-        header("Content-Length: {$final_video_file_size}");
-
-        $sent = 0;
-
-        while($sent < $final_video_file_size)
-            {
-            echo fread($file_handle, $download_chunk_size);
-            ob_flush();
-            flush();
-            $sent += $download_chunk_size;
-            if(0 != connection_status()) { break; }
-            }
-
-        fclose($file_handle);
-
-        # Delete the tmp bookend files 
-
-        rcRmdir($temp_dir);
-
-        exit();
-
+    if (is_file($final) && ($size = filesize_unlimited($final)) > 0) {
+        $stream = fopen($final, 'rb');
+        if ($stream !== false) {
+            ob_end_clean();
+            header("Content-Disposition: attachment; filename=\"bookend_final_{$ref}.mp4\"");
+            header('Content-Type: video/mp4');
+            header("Content-Length: {$size}");
+            fpassthru($stream);
+            fclose($stream);
+            rcRmdir($temp_dir);
+            exit();
         }
-    else
-        {
-        $error = $lang["bookend-failed"];
-        }
+        $error = $lang['bookend-could-not-open-file'];
+    } else {
+        $error = $lang['bookend-failed'];
     }
+    rcRmdir($temp_dir);
+}
 
 # Display page
 
 include "../../../include/header.php";
 
-if(isset($error))
-    {
-    print '<div class="PageInformal">' . escape($error) . '</div>';
-    }
-
-print '<h1>' . escape($lang["bookend"]) . '</h1>';
-print '<p>' . escape($lang["bookend-intro"]) . '</p>';
-print '<form method="post">';
-
-generateFormToken("video_bookend");
-
-for($n = 1; $n <= 2; $n++)
-    {
-    print '<div class="Question">';
-    print '<label for="">' . $lang["bookend-image-" . $n] . '</label>';
-    print '<select name="image' . $n .'" id="image' . $n . '">';
-    print '<option value="">' . $lang["bookend-noimage-" . $n] . '</option>';
-    
-    foreach ($alternatives as $alternative)
-        {
-        print '<option value="' . $alternative["ref"] . '">' . escape($alternative["name"]) . '</option>';
-        }
-
-    print '</select>';
-    print '<div class="clearerleft"></div>';
-    print '</div>';
-    }
-
-print '<div class="QuestionSubmit">';
-print '<input type="submit"  name="submit" value="' . $lang["action-download"] .'" style="width:150px;">';
-print '</div>';
-print '</form>';
-
+?>
+<section class="resource-plugin-form" id="bookend-form">
+    <h1><?php echo escape($lang['bookend']); ?></h1>
+    <p><?php echo escape($lang['bookend-intro']); ?></p>
+    <?php if (isset($error)) { ?>
+        <p role="alert" class="PageInformal"><?php echo escape($error); ?></p>
+    <?php } ?>
+    <form method="post">
+        <?php generateFormToken('video_bookend'); ?>
+        <?php for ($n = 1; $n <= 2; ++$n) { ?>
+            <div class="field-input">
+                <label for="image<?php echo $n; ?>" id="bookend-label-<?php echo $n; ?>"><?php echo escape($lang['bookend-image-' . $n]); ?></label>
+                <select name="image<?php echo $n; ?>" id="image<?php echo $n; ?>">
+                    <option value="-1"><?php echo escape($lang['bookend-noimage-' . $n]); ?></option>
+                    <?php foreach ($alternatives as $alternative) { ?>
+                        <option value="<?php echo (int) $alternative['ref']; ?>"
+                            <?php if (getval("image{$n}", -1, true) == $alternative['ref']) { ?>selected<?php } ?>>
+                            <?php echo escape($alternative['name']); ?>
+                        </option>
+                    <?php } ?>
+                </select>
+            </div>
+        <?php } ?>
+        <div class="resource-form-actions">
+            <button type="submit" name="submit" value="1"><?php echo escape($lang['action-download']); ?></button>
+        </div>
+    </form>
+</section>
+<script>
+    jQuery(function () {
+        const panel = jQuery('#bookend-form');
+        panel.find('select').select2({width: '100%', dropdownParent: panel, minimumResultsForSearch: 10}).each(function () {
+            const control = jQuery(this).next('.select2').find('[role="combobox"]');
+            control.attr({'aria-describedby': control.attr('aria-labelledby'), 'aria-labelledby': this.labels[0].id});
+        });
+    });
+</script>
+<?php
 include "../../../include/footer.php";

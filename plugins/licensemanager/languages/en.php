@@ -8,11 +8,14 @@ $lang["license_usage-tv"]="TV";
 $lang["license_management"]="License management";
 $lang["licensor_licensee"]="Licensor / licensee";
 $lang["new_license"]="New license";
+$lang["create_new_license"] = "Create new license";
+$lang["save_license"] = "Save license";
 $lang["edit_license"]="Edit license";
 $lang["delete_license"]="Delete license";
 $lang["license_id"]="License ID";
 $lang["licensemanager_new"]="New license";
 $lang["managelicenses"]="Licenses";
+$lang['licensemanager_not_found'] = 'Licence not found.';
 $lang["license_status"] = "License status";
 
 $lang["outbound"]="Outbound";

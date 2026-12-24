@@ -17,17 +17,32 @@ $usagecomment = getval("usagecomment", '');
 
 $error = array();
 
+// The destination parameters override the form fields on redirect. Check the same file on GET and POST.
+parse_str((string) parse_url($url, PHP_URL_QUERY), $url_parts);
+
 if (-1 != $col) {
     $need_to_authenticate = !check_access_key_collection($col, $k);
 } else {
-    $need_to_authenticate = !check_access_key($ref, $k);
-    if ($ref != '') {
-        resource_type_config_override(get_resource_data($ref)['resource_type']);
+    $ref = $url_parts['ref'] ?? $ref;
+    $size = $url_parts['size'] ?? $size;
+    $alternative = $url_parts['alternative'] ?? $alternative;
+    if (!is_positive_int_loose($ref) || ($url_parts['k'] ?? $k) !== $k) {
+        http_response_code(400);
+        exit(escape($lang['error_invalid_input']));
     }
+    $need_to_authenticate = !check_access_key($ref, $k);
 }
 
 if ('' == $k || $need_to_authenticate) {
     include '../include/authenticate.php';
+}
+
+if ($col == -1) {
+    $resource = get_resource_view_resource((int) $ref);
+    if (!resource_download_allowed($ref, $size, $resource['resource_type'], $alternative)) {
+        http_response_code(403);
+        exit(escape($lang['error-permissiondenied']));
+    }
 }
 
 hook("pageevaluation");
@@ -71,13 +86,9 @@ if (getval("save", '') != '' && enforcePostRequest(false)) {
             ]
         );
 
-        $url_parts = [];
-        if (strpos($url, '?') !== false) {
-            parse_str(explode('?', $url)[1], $url_parts);
-        }
-
-        if (strpos($url, 'download.php') !== false && count($url_parts) > 0 && isset($url_parts['noattach']) && $url_parts['noattach'] == true) {
-            $redirect_url = $url;
+        if (str_ends_with((string) parse_url($url, PHP_URL_PATH), '/download.php') && !empty($url_parts['noattach'])) {
+            // generateURL adds the original query parameters below, together with the submitted usage.
+            $redirect_url = 'pages/download.php';
         } elseif (strpos($url, 'download.php') !== false && (strpos($url, $baseurl_short) !== false || strpos($url, $baseurl) !== false)) {
             $download_url_suffix_params['url'] = $url;
         }
@@ -85,25 +96,33 @@ if (getval("save", '') != '' && enforcePostRequest(false)) {
     }
 }
 
-include "../include/header.php";
+$files_panel = ($_SERVER['HTTP_X_RESOURCE_CONTENT'] ?? '') === '1' && $col == -1;
+if (!$files_panel) {
+    include "../include/header.php";
+}
 
 if (isset($download_usage_prevent_options)) { ?>
     <script>
-        function checkvalidusage() {
-            validoptions = new Array(<?php echo "'" . implode("','", $download_usage_prevent_options) . "'" ?>);
-            if (jQuery.inArray(jQuery('#usage').find(":selected").text(), validoptions ) !=- 1) {
-                jQuery('#submit').prop('disabled', true).css("filter", "opacity(0.25)");
-                alert("<?php echo escape($lang["download_usage_option_blocked"]); ?>");
-            } else {
-                jQuery('#submit').prop('disabled', false).css("filter", "opacity(1)");
+        function checkvalidusage(select) {
+            const blockedOptions = <?php echo encode_js_value(array_values($download_usage_prevent_options)); ?>;
+            const blocked = blockedOptions.includes(select.selectedOptions[0].text);
+            select.form.elements.namedItem('submit').disabled = blocked;
+            if (blocked) {
+                alert(<?php echo encode_js_value($lang['download_usage_option_blocked']); ?>);
             }
         }
     </script>   
     <?php
 } ?>
 
-<div class="BasicsBox">
-    <form method="post" action="<?php echo $baseurl_short?>pages/download_usage.php<?php echo $download_url_suffix ?>">
+<div class="<?php echo $files_panel ? 'resource-content resource-content-manager resource-plugin-form' : 'BasicsBox'; ?>">
+    <?php if ($files_panel) {
+        render_resource_files_back_link((int) $ref);
+    } ?>
+    <h1><?php echo escape($lang["usage"]); ?></h1>
+    <p><?php echo strip_tags_and_attributes($lang["indicateusage"], array('a'), array('href', 'target')); ?></p>
+    <form method="post" action="<?php echo escape($baseurl_short . 'pages/download_usage.php' . $download_url_suffix); ?>"
+        <?php if ($files_panel) { ?>data-resource-content-form<?php } ?>>
         <?php
         generateFormToken("download_usage");
 
@@ -120,25 +139,30 @@ if (isset($download_usage_prevent_options)) { ?>
         <input type="hidden" name="k" value="<?php echo escape($k) ?>" />
         <input type="hidden" name="save" value="true" />
         <input type="hidden" name="iaccept" value="<?php echo escape($iaccept) ?>" />
-        <h1><?php echo escape($lang["usage"]); ?></h1>
-        <p><?php echo strip_tags_and_attributes($lang["indicateusage"], array('a'), array('href', 'target')); ?></p>
 
         <?php if ($download_usage_email) { ?>
-            <div class="Question">
-                <label><?php echo escape($lang["emailaddress"]); ?></label>
-                <input name="email" type="text" class="stdwidth" value="<?php echo escape($email); ?>">
-                <span class="error"><?php echo isset($error['email']) ? $error["email"] : "" ?></span>
-                <div class="clearerleft"></div>
+            <div class="<?php echo $files_panel ? 'field-input' : 'Question'; ?>">
+                <label for="download-usage-email"><?php echo escape($lang['emailaddress']); ?></label>
+                <input name="email" id="download-usage-email" type="text" class="stdwidth" value="<?php echo escape($email); ?>"
+                    <?php if (isset($error['email'])) { ?>aria-invalid="true" aria-describedby="download-email-error"<?php } ?>>
+                <?php if (isset($error['email'])) { ?>
+                    <span class="<?php echo $files_panel ? 'FormIncorrect' : 'error'; ?>" role="alert" id="download-email-error">
+                        <?php echo escape($error['email']); ?>
+                    </span>
+                <?php } ?>
+                <?php if (!$files_panel) { ?><div class="clearerleft"></div><?php } ?>
             </div>
         <?php }
 
         if (!$remove_usage_textbox && !$usage_textbox_below) {
-            echo html_usagecomments($usagecomment, $error);
+            echo html_usagecomments($usagecomment, $error, $files_panel);
         } ?>
 
-        <div class="Question">
+        <div class="<?php echo $files_panel ? 'field-input' : 'Question'; ?>">
             <label for="usage"><?php echo escape($lang["indicateusagemedium"]); ?></label>
-            <select class="stdwidth" name="usage" id="usage" <?php echo (isset($download_usage_prevent_options)) ? 'onchange="checkvalidusage();"' : ''; ?>>
+            <select class="stdwidth" name="usage" id="usage"
+                <?php if (isset($error['usage'])) { ?>aria-invalid="true" aria-describedby="download-usage-error"<?php } ?>
+                <?php if (isset($download_usage_prevent_options)) { ?>onchange="checkvalidusage(this);"<?php } ?>>
                 <option value=""><?php echo escape($lang["select"]); ?></option>
                 <?php
                 foreach ($download_usage_options as $option_id => $option_label) {
@@ -150,50 +174,59 @@ if (isset($download_usage_prevent_options)) { ?>
                     <?php
                 } ?>
             </select>
-            <span class="error"><?php echo isset($error['usage']) ? $error["usage"] : "" ?></span>
-            <div class="clearerleft"></div>
+            <?php if (isset($error['usage'])) { ?>
+                <span class="<?php echo $files_panel ? 'FormIncorrect' : 'error'; ?>" role="alert" id="download-usage-error">
+                    <?php echo escape($error['usage']); ?>
+                </span>
+            <?php } ?>
+            <?php if (!$files_panel) { ?><div class="clearerleft"></div><?php } ?>
         </div>
 
         <?php if ($usage_textbox_below && !$remove_usage_textbox) {
-            echo html_usagecomments($usagecomment, $error);
+            echo html_usagecomments($usagecomment, $error, $files_panel);
         } ?>
 
-        <div class="QuestionSubmit">        
+        <div class="<?php echo $files_panel ? 'resource-form-actions' : 'QuestionSubmit'; ?>">
             <input name="submit" type="submit" id="submit" value="<?php echo escape($lang["action-download"]); ?>" />
         </div>
     </form>
 </div>
 
 <?php
-include "../include/footer.php";
+if (!$files_panel) {
+    include "../include/footer.php";
+}
 
 /**
  * HTML for usage comments input field
  *
  * @param string $usagecomment  - submitted value for field
  * @param array $error          - array of form field validation error messages
+ * @param bool $files_panel Use the resource overlay field layout.
  *
  * @return string $html         - HTML string to display
  */
 
-function html_usagecomments($usagecomment, $error)
+function html_usagecomments($usagecomment, $error, bool $files_panel = false)
 {
     global $lang;
 
-    $html = '<div class="Question"><label>{label}</label>
-            <textarea rows="5" name="usagecomment" id="usagecomment" type="text" class="stdwidth">{value}</textarea>
-            <span class="error">{error}</span>
-            <div class="clearerleft"></div></div>';
-
-    $replace = array(
-        "{label}"   => $lang["usagecomments"],
-        "{error}"   => isset($error["usagecomment"]) ?  $error["usagecomment"] : "",
-        "{value}"   => escape($usagecomment)
-    );
-
-    $html = str_replace(array_keys($replace), array_values($replace), $html);
-
-    return $html;
+    ob_start();
+    ?>
+    <div class="<?php echo $files_panel ? 'field-input' : 'Question'; ?>">
+        <label for="usagecomment"><?php echo escape($lang['usagecomments']); ?></label>
+        <textarea rows="5" name="usagecomment" id="usagecomment" class="stdwidth"
+            <?php if (isset($error['usagecomment'])) { ?>aria-invalid="true" aria-describedby="usagecomment-error"<?php } ?>
+        ><?php echo escape($usagecomment); ?></textarea>
+        <?php if (isset($error['usagecomment'])) { ?>
+            <span class="<?php echo $files_panel ? 'FormIncorrect' : 'error'; ?>" role="alert" id="usagecomment-error">
+                <?php echo escape($error['usagecomment']); ?>
+            </span>
+        <?php } ?>
+        <?php if (!$files_panel) { ?><div class="clearerleft"></div><?php } ?>
+    </div>
+    <?php
+    return ob_get_clean();
 }
 
 /**

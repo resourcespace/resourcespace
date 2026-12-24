@@ -525,31 +525,24 @@ function consentmanager_external_layout_mac(int $request, int $revision, string 
 }
 
 /**
- * Fetch a revision-bound document and record that it was presented by the PDF endpoint.
+ * Release only the completed signed copy, subject to the recipient download setting.
  * @param string $token Recipient capability.
- * @param bool $signed Select signed or unsigned document.
- * @param int $revision Required current revision, preventing stale-tab approval.
- * @return string Exact PDF bytes; never generated here.
+ * @param bool $signed Must be true. Drafts are never downloadable.
+ * @param int $revision Required current revision.
+ * @return string Verified PDF bytes. Throws if the copy is unavailable.
  */
 function consentmanager_external_document(string $token, bool $signed, int $revision): string
 {
     return consentmanager_external_transition($token, static function ($request, $response) use ($signed, $revision) {
-        $prefix = $signed ? 'signed' : 'unsigned';
-        $bytes = $response[$prefix . '_pdf'];
-        $hash = $response[$prefix . '_hash'];
         if (
-            (int) $response['revision'] !== $revision || !$bytes || !hash_equals($hash, hash('sha256', $bytes))
-            || ($request['status'] === 'completed' && !$GLOBALS['consentmanager_external_recipient_copy'])
+            !$signed || $request['status'] !== 'completed' || !$GLOBALS['consentmanager_external_recipient_copy']
+            || (int) $response['revision'] !== $revision || !$response['signed_pdf']
+            || !hash_equals($response['signed_hash'], hash('sha256', $response['signed_pdf']))
         ) {
-            throw new RuntimeException('cm_external_invalid');
+            throw new RuntimeException('cm_external_denied');
         }
-        // Field names are an internal two-value allowlist, never recipient input.
-        ps_query(
-            'UPDATE consent_request_response SET ' . $prefix . '_presented = ? WHERE request = ?',
-            ['s', $hash, 'i', $request['ref']]
-        );
-        consentmanager_external_event($request['ref'], $prefix . '_pdf_presented', $revision, $hash);
-        return $bytes;
+        consentmanager_external_event($request['ref'], 'signed_pdf_presented', $revision, $response['signed_hash']);
+        return $response['signed_pdf'];
     });
 }
 
@@ -581,10 +574,10 @@ function consentmanager_external_sign(string $token, array $data): void
 }
 
 /**
- * Submit the exact previously displayed signed PDF, creating standard Consent Manager data atomically.
+ * Store the signed PDF bound to the reviewed answers and create the consent record atomically.
  * @param string $token Recipient capability, checked again under lock.
  * @param int $revision Current signed revision.
- * @param string $hash SHA-256 shown on final approval form.
+ * @param string $hash SHA-256 bound to the final approval form.
  * @return int Existing-format consent reference; repeats are idempotent.
  */
 function consentmanager_external_submit(string $token, int $revision, string $hash): int
@@ -871,10 +864,15 @@ function consentmanager_external_cron(): void
  * @param array $request Already authorised request metadata.
  * @param int $resource Snapshot resource reference.
  * @param bool $original Request an original only when configured to allow it.
- * @return ?array Authorised preview path and MIME type, or null if unavailable.
+ * @param bool $poster Only return a JPEG preview for the video player.
+ * @return ?array Path, MIME type and, for video, poster availability. Null when unavailable.
  */
-function consentmanager_external_media(array $request, int $resource, bool $original = false): ?array
-{
+function consentmanager_external_media(
+    array $request,
+    int $resource,
+    bool $original = false,
+    bool $poster = false
+): ?array {
     $refs = array_column(consentmanager_external_resources($request['ref']), 'resource');
     if (!in_array($resource, $refs) || $request['status'] === 'completed') {
         throw new RuntimeException('cm_external_denied');
@@ -891,11 +889,15 @@ function consentmanager_external_media(array $request, int $resource, bool $orig
         return is_file($path) ? [$path, 'application/octet-stream',
             get_download_filename($resource, '', -1, $data['file_extension'])] : null;
     }
+    $poster_path = get_resource_path($resource, true, 'pre', false, 'jpg');
+    if ($poster) {
+        return is_file($poster_path) ? [$poster_path, 'image/jpeg'] : null;
+    }
     $extension = $GLOBALS['ffmpeg_preview_extension'];
     if (in_array($extension, ['mp4', 'webm'], true)) {
         $path = get_resource_path($resource, true, 'pre', false, $extension);
         if (is_file($path)) {
-            return [$path, 'video/' . $extension];
+            return [$path, 'video/' . $extension, 'poster' => is_file($poster_path)];
         }
     }
     // Empty-size MP3 can be a derivative for non-MP3 originals; never expose an original MP3 by default.
@@ -905,8 +907,7 @@ function consentmanager_external_media(array $request, int $resource, bool $orig
             return [$path, 'audio/mpeg'];
         }
     }
-    $path = get_resource_path($resource, true, 'pre', false, 'jpg');
-    return is_file($path) ? [$path, 'image/jpeg'] : null;
+    return is_file($poster_path) ? [$poster_path, 'image/jpeg'] : null;
 }
 
 /**
@@ -981,7 +982,7 @@ function consentmanager_external_response(int $ref): array
 }
 
 /**
- * Record the first visit and invalidate signed state when explicitly returning to corrections.
+ * Record the first visit or review and invalidate signed state when explicitly returning to corrections.
  * @param string $token Recipient bearer capability.
  * @param bool $correct Invalidate signature state for corrections.
  * @return void No return value; errors throw exceptions.
@@ -995,6 +996,20 @@ function consentmanager_external_visit(string $token, bool $correct = false): vo
                 ['s', 'viewed', 'i', $request['ref']]
             );
             consentmanager_external_event($request['ref'], 'request_viewed');
+        }
+        if (!$correct && $request['status'] === 'signed') {
+            // Bind the on-page review to the stored PDF without releasing the file before submission.
+            $hash = $response['signed_hash'];
+            if (!$hash || !hash_equals($hash, hash('sha256', $response['signed_pdf']))) {
+                throw new RuntimeException('cm_external_pdf_failed');
+            }
+            if ($response['signed_presented'] !== $hash) {
+                ps_query(
+                    'UPDATE consent_request_response SET signed_presented = ? WHERE request = ?',
+                    ['s', $hash, 'i', $request['ref']]
+                );
+                consentmanager_external_event($request['ref'], 'summary_presented', $response['revision'], $hash);
+            }
         }
         if ($correct) {
             consentmanager_external_require_incomplete($request);
@@ -1076,15 +1091,19 @@ function consentmanager_external_record(int $consent): array
  */
 function consentmanager_external_preview_document(int $request, bool $signed, int $revision): string
 {
-    consentmanager_external_manage_request($request);
-    $rows = ps_query('SELECT revision, unsigned_pdf, unsigned_hash, signed_pdf, signed_hash '
-        . 'FROM consent_request_response WHERE request = ?', ['i', $request]);
+    $metadata = consentmanager_external_manage_request($request);
+    if (!$signed || $metadata['status'] !== 'completed') {
+        throw new RuntimeException('cm_external_denied');
+    }
+    $rows = ps_query(
+        'SELECT revision, signed_pdf, signed_hash FROM consent_request_response WHERE request = ?',
+        ['i', $request]
+    );
     $response = $rows[0] ?? [];
-    $prefix = $signed ? 'signed' : 'unsigned';
-    $bytes = $response[$prefix . '_pdf'] ?? '';
+    $bytes = $response['signed_pdf'] ?? '';
     if (
         !$bytes || (int) $response['revision'] !== $revision
-        || !hash_equals($response[$prefix . '_hash'], hash('sha256', $bytes))
+        || !hash_equals($response['signed_hash'], hash('sha256', $bytes))
     ) {
         throw new RuntimeException('cm_external_invalid');
     }
@@ -1214,11 +1233,19 @@ function consentmanager_external_render_portal(
     bool $preview = false,
     ?array $preview_response = null
 ): void {
-    global $baseurl, $baseurl_short, $language, $lang, $applicationname,
+    global $baseurl, $baseurl_short, $language, $lang, $applicationname, $css_reload_key,
         $consentmanager_external_recipient_copy, $consentmanager_external_originals,
         $consentmanager_external_drawn;
-    if ($request !== null) {
-        get_resource_data_batch(array_column(consentmanager_external_resources($request['ref']), 'resource'));
+    $assets = [];
+    $has_video = false;
+    if ($request !== null && !$declined && !in_array($request['status'], ['signed', 'completed'], true)) {
+        $assets = consentmanager_external_resources($request['ref']);
+        get_resource_data_batch(array_column($assets, 'resource'));
+        foreach ($assets as $index => $asset) {
+            $media = consentmanager_external_media($request, (int) $asset['resource']);
+            $assets[$index]['media'] = $media;
+            $has_video = $has_video || ($media && str_starts_with($media[1], 'video/'));
+        }
     }
     include __DIR__ . '/external_portal.php';
 }
@@ -1382,7 +1409,7 @@ function consentmanager_external_apply_signature(array $request, array $response
 }
 
 /**
- * Prepare a signed draft for the second, explicit PDF review step. This never submits consent.
+ * Prepare a signed draft for on-page review. Only submission releases the PDF.
  * @param string $token Recipient capability.
  * @param array $data Completed form and captured signature.
  * @return void

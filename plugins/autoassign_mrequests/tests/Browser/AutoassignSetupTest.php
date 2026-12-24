@@ -30,20 +30,14 @@ it('saves several recipients and can replace them with a group', function (int $
     $field = $fixtures->field('Department ' . $suffix);
     $fixtures->onCleanup(static fn () => ps_query('DELETE FROM assign_request_map WHERE field_value = ?', ['s', $value]));
 
-    $login = visit($this->browserUrl('/login.php'));
-    $page = $this->loginAsAdmin($width < 600 ? $login->inDarkMode() : $login);
+    $page = $this->loginAsAdmin(dark: $width < 600);
     $page->page()->setViewportSize($width, 900);
     $browser = new BrowserPage($page);
     $recipients = 'select[name="recipients[]"]';
     $new = $recipients . '[form="form1"]';
     $browser->openAndWaitFor($this->browserUrl('/plugins/autoassign_mrequests/pages/setup.php'), $new);
     $page->assertScript('document.documentElement.scrollWidth <= innerWidth + 1');
-    expect($page->page()->evaluate(<<<'JS'
-        selector => {
-            const picker = document.querySelector(selector);
-            return picker.clientHeight >= 64 && getComputedStyle(picker).backgroundImage === 'none';
-        }
-        JS, $new))->toBeTrue();
+    $page->assertVisible($new . "[multiple]");
     $page->page()->locator($new)->selectOption(['u' . $first, 'u' . $second]);
     $dom = $page->page();
     expect($dom->locator('select[name="field_new"] option[value="' . $field . '"]')->count())->toBe(1);

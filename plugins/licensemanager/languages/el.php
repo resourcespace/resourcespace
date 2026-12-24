@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Ρύθμιση Πρόσθετου Δ
 $lang["page-title_licensemanager_unlink"] = 'Αποσύνδεση Άδειας';
 
 $lang["collection_actiontype_80"] = 'Αδειοδότηση';
+$lang['create_new_license'] = 'Δημιουργία νέας άδειας';
+$lang['save_license'] = 'Αποθήκευση άδειας';
+$lang['licensemanager_not_found'] = 'Η άδεια δεν βρέθηκε.';

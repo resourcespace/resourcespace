@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Atur Plugin Manajer Lisensi';
 $lang["page-title_licensemanager_unlink"] = 'Hapus Tautan Lisensi';
 
 $lang["collection_actiontype_80"] = 'Perizinan';
+$lang['create_new_license'] = 'Buat lisensi baru';
+$lang['save_license'] = 'Simpan lisensi';
+$lang['licensemanager_not_found'] = 'Lisensi tidak ditemukan.';

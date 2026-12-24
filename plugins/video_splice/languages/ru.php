@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Добавляет возможность о�
 $lang["page-title_video_splice_setup"] = 'Настройка плагина Video Splice';
 $lang["page-title_video_splice_splice"] = 'Склеить видео';
 $lang["page-title_video_splice_trim"] = 'Обрезать видео';
+
+$lang['video-trim-hint'] = 'Переместите начальные и конечные маркеры, чтобы просмотреть сохраняемый фрагмент.';
+$lang['video-trim-start'] = 'Начало обрезки';
+$lang['video-trim-end'] = 'Конец обрезки';

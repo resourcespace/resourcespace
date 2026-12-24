@@ -19,8 +19,7 @@ it('reorders the splice reel and submitted video sequence by dragging its thumbn
             $ref = $fixtures->resource(3, 0, $user, file_extension: 'mp4');
             expect(add_resource_to_collection($ref, $collection))->toBeTrue();
         }
-        $login = visit($this->browserUrl('/login.php'));
-        $tab = $this->loginAsAdmin($login);
+        $tab = $this->loginAsAdmin();
         $page = $tab->page();
         $page->goto($this->browserUrl('/plugins/video_splice/pages/splice.php?collection=' . $collection));
         $tab->assertPresent('#splice_reel_order')->assertPresent('#splice_reel img');
@@ -53,8 +52,7 @@ it('treats the supplied share key as JavaScript data', function (): void {
             expect(add_resource_to_collection($ref, $collection))->toBeTrue();
         }
 
-        $login = visit($this->browserUrl('/login.php'));
-        $tab = $this->loginAsAdmin($login);
+        $tab = $this->loginAsAdmin();
         $key = 'globalThis.rsSpliceKeyProbe=true';
         $tab->page()->goto($this->browserUrl(
             '/plugins/video_splice/pages/splice.php?collection=' . $collection . '&k=' . rawurlencode($key)

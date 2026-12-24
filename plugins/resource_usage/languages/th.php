@@ -18,3 +18,7 @@ $lang["page-title_resource_usage_setup"] = 'ตั้งค่าปลั๊ก
 
 $lang['plugin-resource_usage-title'] = 'การใช้งานทรัพยากร';
 $lang['plugin-resource_usage-desc'] = 'เพิ่มความสามารถในการบันทึกการใช้งานทรัพยากรผ่านหน้าดูทรัพยากร.';
+
+$lang['resource_usage_empty'] = 'ยังไม่มีการบันทึกการใช้งานสำหรับทรัพยากรนี้';
+$lang['create_new_usage'] = 'สร้างการใช้งานใหม่';
+$lang['resource_usage_confirm_delete'] = 'ลบระเบียนการใช้งานนี้หรือไม่? ไม่สามารถกู้คืนได้หลังจากลบแล้ว';

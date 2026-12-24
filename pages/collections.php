@@ -927,7 +927,7 @@ jQuery(function () {
 
                         <a
                             class="collection-bar-resource-card-link"
-                            onclick="return <?php echo $resource_view_modal ? 'Modal' : 'CentralSpace'; ?>Load(this,true);"
+                            onclick="return ViewOverlayLoad(this,true);"
                             href="<?php echo $resource_url; ?>"
                             aria-label="<?php echo escape(i18n_get_translated($result[$n]["field" . $view_title_field])); ?>"
                         ></a>

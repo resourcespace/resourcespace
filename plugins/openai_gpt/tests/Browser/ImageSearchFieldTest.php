@@ -13,8 +13,7 @@ it('offers offline image search only on enabled installations and saves the fiel
         $field = $fixtures->field('Image search description');
         $url = $this->browserUrl('/pages/admin/admin_resource_type_field_edit.php?ref=' . $field);
         setTestConfiguration('$offline_job_queue = false; $openai_gpt_allow_image_search = false;');
-        $login = visit($this->browserUrl('/login.php'));
-        $page = $this->loginAsAdmin($login);
+        $page = $this->loginAsAdmin();
         $browser = new BrowserPage($page);
         $control = '#field_edit_openai_gpt_image_search';
         $browser->openAndWaitFor($url, '#showhiddenfields');

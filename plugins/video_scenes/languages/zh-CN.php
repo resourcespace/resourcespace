@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = '视频场景处理完成';
 $lang["video_scene_job_failure"] = '视频场景处理失败。详情请查看作业日志。';
 $lang['plugin-video_scenes-title'] = '视频场景';
 $lang['plugin-video_scenes-desc'] = '使用 transnetv2-pytorch 本地检测视频场景，支持可选的 OpenAI 视听描述。';
+
+$lang['video_scene_partial'] = '部分完成（已保存 %done/%total 个描述）';
+$lang['video_scene_test'] = '测试 OpenAI 连接';
+$lang['video_scene_connected'] = 'OpenAI 已接受密钥、模型和实时会话设置。';
+$lang['video_scene_test_failed'] = 'OpenAI 连接失败。请检查密钥、模型和 Python 依赖项。';
+$lang['video_scene_field_failed'] = '请检查搜索字段权限和资源锁定。';
+$lang['video_scene_backfill'] = '离线任务将使用现有场景描述覆盖此字段。';
+$lang['video_scene_require_field'] = '选择一个无整体值索引的关键词索引文本字段。';
+$lang['video_scene_require_key'] = '输入 OpenAI API 密钥以测试连接。';

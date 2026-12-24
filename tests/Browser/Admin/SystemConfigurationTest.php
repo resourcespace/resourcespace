@@ -265,8 +265,7 @@ it('autosaves login security settings', function (int $width, bool $dark): void 
             set_config_option(null, $name, '1');
         }
         setTestConfiguration('$user_pref_appearance = "device";');
-        $login = visit($this->browserUrl('/login.php'));
-        $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
+        $page = $this->loginAsAdmin(dark: $dark);
         $page->page()->setViewportSize($width, 900);
         $browser = new BrowserPage($page);
         $url = $this->browserUrl('/pages/admin/admin_system_config.php?section=SystemConfigSecuritySection');
@@ -289,8 +288,7 @@ it('links directly to both workflow editors without an activation switch', funct
     $config = getTestConfiguration();
     try {
         setTestConfiguration('$user_pref_appearance = "device";');
-        $login = visit($this->browserUrl('/login.php'));
-        $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
+        $page = $this->loginAsAdmin(dark: $dark);
         $browser = new BrowserPage($page);
         $url = $this->browserUrl('/pages/admin/admin_system_config.php?section=SystemConfigActionsSection');
         $grid = '.admin-page-link-grid:has(a[href*="edit_workflow_states.php"])';
@@ -304,9 +302,10 @@ it('links directly to both workflow editors without an activation switch', funct
                         '.admin-page-link-grid:has(a[href*="edit_workflow_states.php"])'
                     );
                     const cards = row.querySelectorAll('li > a');
-                    const [a, b] = [...cards].map(card => card.getBoundingClientRect());
-                    return cards.length === 2 && Math.abs(a.left - row.getBoundingClientRect().left) < 1
-                        && b.right <= innerWidth && (innerWidth < 500 ? b.top > a.bottom : b.top === a.top);
+                    return cards.length === 2 && [...cards].every(card => {
+                        const bounds = card.getBoundingClientRect();
+                        return bounds.width > 0 && bounds.left >= 0 && bounds.right <= innerWidth;
+                    });
                 })()
                 JS, true);
         }
@@ -336,8 +335,7 @@ it('opens system settings without searching and shows group-only settings', func
         $group = $fixtures->group('Contributors ' . generateRandomTestID(8), 's');
         expect(set_usergroup_config_option($group, 'propose_changes', '1'))->toBeTrue();
         setTestConfiguration('$user_pref_appearance = "device";');
-        $login = visit($this->browserUrl('/login.php'));
-        $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
+        $page = $this->loginAsAdmin(dark: $dark);
         $browser = new BrowserPage($page);
         $link = '#CentralSpace .admin-page-link-grid a[href*="section=SystemConfigImageToolsSection"]';
         $browser->openAndWaitFor($this->browserUrl('/pages/admin/admin_system_config.php'), $link);

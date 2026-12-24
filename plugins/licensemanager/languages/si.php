@@ -55,3 +55,7 @@ $lang['page-title_licensemanager_unlink'] = 'අවසර සම්බන්ධ�
 $lang['collection_actiontype_80'] = 'අවසර';
 $lang['plugin-licensemanager-title'] = 'අවසර කළමනාකරු';
 $lang['plugin-licensemanager-desc'] = 'සම්පත් අවසර කළමනාකරණය කරන්න.';
+
+$lang['create_new_license'] = 'නව බලපත්‍රයක් සාදන්න';
+$lang['save_license'] = 'බලපත්‍රය සුරකින්න';
+$lang['licensemanager_not_found'] = 'බලපත්‍රය හමු නොවීය.';

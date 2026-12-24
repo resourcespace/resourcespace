@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='[Расширенный] Добавляет
 $lang["page-title_resource_usage_delete"] = 'Удалить использование ресурса';
 $lang["page-title_resource_usage_edit"] = 'Редактировать использование ресурса';
 $lang["page-title_resource_usage_setup"] = 'Настройка плагина использования ресурсов';
+
+$lang['resource_usage_empty'] = 'Для этого объекта не зафиксировано использование.';
+$lang['create_new_usage'] = 'Создать новое использование';
+$lang['resource_usage_confirm_delete'] = 'Удалить эту запись использования? Это действие нельзя отменить.';

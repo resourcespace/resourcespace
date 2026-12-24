@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
 use Montala\ResourceSpace\Tests\Support\Browser\BrowserPage;
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 
 test('dragging a geographic area selects its resources and its map marker opens the matching record', function (): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
     ResourceSpaceTestEnvironment::setUpDefaultTestUser();
     $fixtures = new IntegrationFixtures();
     try {
@@ -52,7 +54,11 @@ test('dragging a geographic area selects its resources and its map marker opens 
         $page->assertVisible($marker)
             ->assertNotPresent("#map_results .leaflet-marker-icon[title='ID# {$outside}']");
         $browser->click($marker)->waitForAjax();
-        $page->assertSeeIn('#modal', $title);
+        $page->assertSeeIn('#viewoverlay .single-resource-header-text', $title);
+        $page->assertScript(
+            "Boolean(document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('#viewoverlay'))",
+            true
+        );
     } finally {
         setTestConfiguration('');
         $fixtures->cleanUp();

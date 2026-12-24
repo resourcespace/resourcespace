@@ -29,3 +29,13 @@ $lang["video_scene_job_success"] = 'Zpracování video scény dokončeno';
 $lang["video_scene_job_failure"] = 'Zpracování video scény selhalo. Podrobnosti naleznete v protokolu úlohy.';
 $lang['plugin-video_scenes-title'] = 'Video scény';
 $lang['plugin-video_scenes-desc'] = 'Lokální detekce video scén pomocí transnetv2-pytorch, s volitelnými audiovizuálními popisy OpenAI.';
+
+$lang['video_scene_partial'] = 'Částečně dokončeno (%done z %total uložených popisů)';
+$lang['video_scene_test'] = 'Test připojení OpenAI';
+
+$lang['video_scene_connected'] = 'OpenAI akceptoval klíč, model a nastavení relace Realtime.';
+$lang['video_scene_test_failed'] = 'Připojení k OpenAI selhalo. Zkontrolujte klíč, model a závislosti Pythonu.';
+$lang['video_scene_field_failed'] = 'Zkontrolujte oprávnění k vyhledávacímu poli a zámek zdroje.';
+$lang['video_scene_backfill'] = 'Offline úloha přepíše toto pole existujícími popisy scén.';
+$lang['video_scene_require_field'] = 'Vyberte textové pole indexované podle klíčových slov bez indexování celých hodnot.';
+$lang['video_scene_require_key'] = 'Zadejte OpenAI API klíč pro testování připojení.';

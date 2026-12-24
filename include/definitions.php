@@ -34,6 +34,7 @@ const GROUP_CONFIG_SWITCHES = [
 ];
 
 const CONFIG_LIST_SETTINGS = [
+    'image_toolbar_allowed_extensions',
     'cropper_formatarray', 'cropper_allowed_extensions', 'cropper_resolutions', 'propose_changes_notify_addresses',
 ];
 const CONFIG_SEARCH_FIELD_LISTS = ['list_display_fields', 'thumbs_display_fields', 'sort_fields'];

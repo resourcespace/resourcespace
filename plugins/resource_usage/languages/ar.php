@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='[متقدم] يضيف القدرة على �
 $lang["page-title_resource_usage_delete"] = 'حذف استخدام المورد';
 $lang["page-title_resource_usage_edit"] = 'تحرير استخدام المورد';
 $lang["page-title_resource_usage_setup"] = 'إعداد ملحق استخدام الموارد';
+
+$lang['resource_usage_empty'] = 'لم يتم تسجيل أي استخدام لهذا المورد.';
+$lang['create_new_usage'] = 'إنشاء استخدام جديد';
+$lang['resource_usage_confirm_delete'] = 'هل تريد حذف سجل الاستخدام هذا؟ لا يمكن التراجع عن هذا الإجراء.';

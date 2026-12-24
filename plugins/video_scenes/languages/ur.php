@@ -29,3 +29,13 @@ $lang["video_scene_job_success"] = 'ویڈیو منظر کی پروسیسنگ م
 $lang["video_scene_job_failure"] = 'ویڈیو منظر کی پروسیسنگ ناکام ہو گئی۔ تفصیلات کے لیے جاب لاگ دیکھیں۔';
 $lang['plugin-video_scenes-title'] = 'ویڈیو مناظر';
 $lang['plugin-video_scenes-desc'] = 'transnetv2-pytorch کے ساتھ مقامی طور پر ویڈیو مناظر کا پتہ لگائیں، اختیاری OpenAI صوتی و بصری وضاحتوں کے ساتھ۔';
+
+$lang['video_scene_require_field'] = 'ایسا متن کا فیلڈ منتخب کریں جس میں کل ویلیو انڈیکسنگ نہ ہو اور جو کی ورڈ انڈیکسڈ ہو۔';
+$lang['video_scene_require_key'] = 'کنکشن کی جانچ کے لیے OpenAI API کلید درج کریں۔';
+
+$lang['video_scene_partial'] = 'جزوی طور پر مکمل (%done میں سے %total وضاحتیں محفوظ ہو چکی ہیں)';
+$lang['video_scene_test'] = 'OpenAI کنکشن کی جانچ کریں';
+$lang['video_scene_connected'] = 'OpenAI نے کلید، ماڈل اور ریئل ٹائم سیشن کی ترتیبات کو قبول کر لیا ہے۔';
+$lang['video_scene_test_failed'] = 'OpenAI کنکشن ناکام ہو گیا۔ کلید، ماڈل اور Python انحصارات چیک کریں۔';
+$lang['video_scene_field_failed'] = 'تلاش کے فیلڈ اجازت نامے اور وسائل کی لاکنگ چیک کریں۔';
+$lang['video_scene_backfill'] = 'ایک آف لائن کام اس فیلڈ کو موجودہ سین کی وضاحتوں سے اوور رائٹ کرے گا۔';

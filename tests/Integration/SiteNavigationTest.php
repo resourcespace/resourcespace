@@ -379,10 +379,10 @@ it('opens a public resource as an anonymous visitor and requires the Contact Adm
     $errors = [];
     expect(update_field($resource, $GLOBALS['view_title_field'], $title, $errors))->toBeTrue();
 
-    $server->configure(['anonymous_login' => $name, 'resource_contact_link' => true]);
+    $server->configure(['anonymous_login' => $name]);
     $headers = $server->sessionHeaders('');
-    $view = $server->request('/pages/view.php?ref=' . $resource, headers: $headers);
-    expect($view['status'])->toBe(200)->and($view['body'])->toContain($title, '/pages/ajax/contactadmin.php');
+    $view = $server->request('/pages/view.php?ref=' . $resource, headers: [...$headers, 'X-Modal-Request: 1']);
+    expect($view['status'])->toBe(200)->and($view['body'])->toContain($title);
 
     $path = '/pages/ajax/contactadmin.php?insert=true&ref=' . $resource;
     $response = $server->request($path, headers: $headers);

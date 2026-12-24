@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = 'Torri Fideo';
 
 $lang['plugin-video_splice-title'] = 'Cymysgu Fideo';
 $lang['plugin-video_splice-desc'] = 'Gallu torri a chymysgu fideo.';
+
+$lang['video-trim-hint'] = 'Symudwch y handlenni dechrau ac diwedd i ragweld yr adran i\'w chadw.';
+$lang['video-trim-start'] = 'Dechrau torri';
+$lang['video-trim-end'] = 'Diwedd torri';

@@ -1,13 +1,7 @@
 <?php
 // Map Search View Using Leaflet.js and Various Leaflet Plugins
 
-global $disable_geocoding, $lang;
-
-// Check if geolocation/maps have been disabled.
-if ($disable_geocoding) {
-    header('HTTP/1.1 403 Forbidden');
-    exit($lang['error-geocodingdisabled']);
-}
+global $lang;
 
 // Setup initial Leaflet map variables.
 global $baseurl, $mapsearch_height, $map_default, $geomarker, $preview_images;

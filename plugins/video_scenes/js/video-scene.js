@@ -1,11 +1,41 @@
 (function () {
     'use strict';
 
+    function preview(panel) {
+        const container = panel.closest('#modal') || document;
+        return container.querySelector('#' + CSS.escape(panel.dataset.playerId));
+    }
+
+    function refresh(panel) {
+        const element = preview(panel);
+        const video = element?.matches('video') ? element : element?.querySelector('video');
+        const duration = video?.duration;
+        panel.querySelectorAll('.video-scene-play').forEach(button => {
+            const available = Number.isFinite(duration) && Number(button.dataset.start) < duration;
+            button.hidden = button.disabled = !available;
+            if (button.matches('.video-scene-time')) {
+                button.previousElementSibling.hidden = available;
+            }
+        });
+        if (video && video.preload === 'none' && video.readyState === 0) {
+            video.preload = 'metadata';
+        }
+    }
+
+    document.querySelectorAll('.video-scene-panel').forEach(refresh);
+
     // ResourceSpace loads view.php repeatedly through AJAX and in modals.
     if (window.videoSceneClickHandler) {
         return;
     }
     window.videoSceneClickHandler = true;
+    ['loadedmetadata', 'durationchange', 'emptied'].forEach(name => {
+        document.addEventListener(name, event => {
+            if (event.target.matches?.('video')) {
+                document.querySelectorAll('.video-scene-panel').forEach(refresh);
+            }
+        }, true);
+    });
 
     document.addEventListener('submit', async function (event) {
         const form = event.target.closest('.video-scene-description-form');
@@ -68,7 +98,7 @@
             return;
         }
         const panel = button.closest('.video-scene-panel');
-        const playerElement = document.getElementById(panel.dataset.playerId);
+        const playerElement = preview(panel);
         const seconds = Number(button.dataset.start);
         const message = panel.querySelector('.video-scene-message');
         const player = playerElement && window.videojs && window.videojs.getPlayer(playerElement.id);

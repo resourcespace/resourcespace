@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'Diddymu Trwydded';
 $lang["collection_actiontype_80"] = 'Trwyddedu';
 $lang['plugin-licensemanager-title'] = 'Rheolwr Trwyddedau';
 $lang['plugin-licensemanager-desc'] = 'Rheoli trwyddedu adnoddau.';
+
+$lang['create_new_license'] = 'Creu trwydded newydd';
+$lang['save_license'] = 'Cadw trwydded';
+$lang['licensemanager_not_found'] = 'Heb ganfod trwydded.';

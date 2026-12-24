@@ -2,6 +2,19 @@
 
 use Montala\ResourceSpace\UserInterfaceComponents\Icon;
 
+// Validate deep-link identifiers before any header or page output is sent.
+// The presence check also accepts malformed arrays so validation can reject them.
+if (getval('open_resource', null, false, static fn($value): bool => true) !== null) {
+    if (
+        (int) getval('open_resource', 0, false, 'is_positive_int_loose') <= 0
+        || (resource_view_content_page(getval('open_content_page', '')) === 'alternative_file'
+            && (int) getval('open_alternative_ref', 0, false, 'is_positive_int_loose') <= 0)
+    ) {
+        http_response_code(404);
+        exit(escape($lang['resourcenotfound']));
+    }
+}
+
 hook("preheaderoutput");
 
 $k = getval("k", "");
@@ -101,7 +114,7 @@ $page_title = get_page_title($pagename, pluginname());
         </script>
 
         <script src="<?php echo $baseurl; ?>/js/ajax_collections.js?css_reload_key=<?php echo $css_reload_key; ?>" type="text/javascript"></script>
-        <script src="<?php echo $baseurl; ?>/lib/tinymce/tinymce.min.js" referrerpolicy="origin"></script>
+        <script src="<?php echo $baseurl; ?>/lib/tinymce/tinymce.min.js?css_reload_key=<?php echo $css_reload_key; ?>" referrerpolicy="origin"></script>
 
         <!--  UPPY -->
         <script type="text/javascript" src="<?php echo $baseurl_short;?>lib/js/uppy.js?<?php echo $css_reload_key; ?>"></script>
@@ -114,8 +127,8 @@ $page_title = get_page_title($pagename, pluginname());
         ?>
 
         <!-- Chart.js for graphs -->
-        <script language="javascript" type="module" src="<?php echo $baseurl_short; ?>lib/js/chartjs-4-4-0.js"></script>
-        <script language="javascript" type="module" src="<?php echo $baseurl_short; ?>lib/js/chartjs-adapter-date-fns.js"></script>
+        <script language="javascript" type="module" src="<?php echo $baseurl_short; ?>lib/js/chart.umd.js?css_reload_key=<?php echo $css_reload_key; ?>"></script>
+        <script language="javascript" type="module" src="<?php echo $baseurl_short; ?>lib/js/chartjs-adapter-date-fns.js?css_reload_key=<?php echo $css_reload_key; ?>"></script>
 
         <!-- jsTree -->
         <link rel="stylesheet" href="<?php echo $baseurl_short; ?>lib/jstree/themes/default-dark/style.min.css">
@@ -255,10 +268,18 @@ $page_title = get_page_title($pagename, pluginname());
         <script src="<?php echo $baseurl_short; ?>js/preview_images.js?css_reload_key=<?php echo (int) $css_reload_key; ?>"></script>
         <script src="<?php echo $baseurl_short; ?>js/header.js?css_reload_key=<?php echo (int) $css_reload_key; ?>" defer></script>
         <script src="<?php echo $baseurl_short; ?>js/menu_overlay.js?css_reload_key=<?php echo (int) $css_reload_key; ?>" defer></script>
+        <script src="<?php echo $baseurl_short; ?>js/view.js?css_reload_key=<?php echo (int) $css_reload_key; ?>" defer></script>
     </head>
 
     <body lang="<?php echo escape($language); ?>">
         <a href="#UICenter" class="skip-to-main-content"><?php echo escape($lang["skip-to-main-content"]); ?></a>
+        <?php
+        if (isset($shared_resource_view)) {
+            render_resource_view_loading($shared_resource_view, standalone: !internal_share_access());
+        } else {
+            render_resource_view_onload();
+        }
+        ?>
         <!-- Processing graphic -->
         <div id='ProcessingBox' style='display: none'>
             <i aria-hidden="true" class="icon-settings lucide--spin"></i>

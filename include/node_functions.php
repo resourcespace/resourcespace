@@ -263,7 +263,8 @@ function get_node($ref, array &$returned_node, $cache = true)
 * Use $offset and $rows only when returning a subset.
 *
 * @param  integer  $resource_type_field         ID of the metadata field
-* @param  integer  $parent                      ID of parent node
+* @param  integer|null $parent                  ID of parent node; NULL selects roots.
+*                                               Flat fixed lists also include legacy zero-parent roots.
 * @param  boolean  $recursive                   Set to true to get children nodes as well.
 *                                               IMPORTANT: this is normally used with category trees, but can also be used with
 *                                               other fixed field types which allow multiple values eg. dynamic keywords list and checkbox list.
@@ -365,7 +366,12 @@ function get_nodes(
         $use_count_sql = ",(SELECT count(resource) FROM resource_node WHERE resource_node.resource > 0 AND resource_node.node = node.ref) AS use_count";
     }
 
-    $parent_sql = is_null($parent) ? (($recursive || $all_parents) ? "TRUE" : "parent IS NULL") : ("parent = ?");
+    // Older flat-list options may use zero instead of NULL for their root parent.
+    $flat_options = isset($fieldinfo)
+        && in_array($fieldinfo['type'], $FIXED_LIST_FIELD_TYPES)
+        && $fieldinfo['type'] != FIELD_TYPE_CATEGORY_TREE;
+    $root_sql = $flat_options ? '(parent IS NULL OR parent = 0)' : 'parent IS NULL';
+    $parent_sql = is_null($parent) ? (($recursive || $all_parents) ? 'TRUE' : $root_sql) : 'parent = ?';
     if (strpos($parent_sql, "?") !== false) {
         $parameters[] = "i";
         $parameters[] = $parent;
@@ -1268,8 +1274,13 @@ function add_node_keyword_mappings(
             $translation = strip_tags($translation, '<a>');
         }
 
-        // Only index the first 500 characters
-        $translation = mb_substr($translation, 0, $node_keyword_index_chars);
+        // Plugins can opt individual fields into full word indexing.
+        if (
+            mb_strlen($translation) > $node_keyword_index_chars
+            && !hook('index_full_node_text', '', [(int) $node['resource_type_field']])
+        ) {
+            $translation = mb_substr($translation, 0, $node_keyword_index_chars);
+        }
 
         $keywords = split_keywords($translation, true, $partial_index, $is_date, $is_html);
 

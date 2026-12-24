@@ -18,3 +18,7 @@ $lang["page-title_resource_usage_setup"] = 'Gosod Plugin Defnydd Adnoddau';
 
 $lang['plugin-resource_usage-title'] = 'Defnydd Adnoddau';
 $lang['plugin-resource_usage-desc'] = 'Yn ychwanegu\'r gallu i gofnodi defnydd adnoddau trwy dudalen golwg adnodd.';
+
+$lang['resource_usage_empty'] = 'Nid oes defnydd wedi\'i gofnodi ar gyfer yr adnodd hwn.';
+$lang['create_new_usage'] = 'Creu defnydd newydd';
+$lang['resource_usage_confirm_delete'] = 'Dileu\'r cofnod defnydd hwn? Ni ellir dadwneud hyn.';

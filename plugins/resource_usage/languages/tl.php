@@ -18,3 +18,7 @@ $lang["page-title_resource_usage_setup"] = 'I-set up ang Plugin ng Paggamit ng R
 
 $lang['plugin-resource_usage-title'] = 'Paggamit ng Yaman';
 $lang['plugin-resource_usage-desc'] = 'Nagdaragdag ng kakayahang mag-log ng paggamit ng yaman sa pamamagitan ng pahina ng pagtingin ng yaman.';
+
+$lang['resource_usage_empty'] = 'Walang naitalang paggamit para sa yaman na ito.';
+$lang['create_new_usage'] = 'Lumikha ng bagong paggamit';
+$lang['resource_usage_confirm_delete'] = 'Tanggalin ba ang tala ng paggamit na ito? Hindi ito maaaring bawiin.';

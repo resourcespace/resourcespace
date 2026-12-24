@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Agrega capacidad de recorte y empalme de vide
 $lang["page-title_video_splice_setup"] = 'Configurar el complemento Video Splice';
 $lang["page-title_video_splice_splice"] = 'Unir Video';
 $lang["page-title_video_splice_trim"] = 'Recortar Video';
+
+$lang['video-trim-hint'] = 'Mueva los controles de inicio y fin para previsualizar la sección a conservar.';
+$lang['video-trim-start'] = 'Inicio del recorte';
+$lang['video-trim-end'] = 'Fin del recorte';

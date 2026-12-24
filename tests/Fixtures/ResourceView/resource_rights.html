@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Resource Rights segmented control regression</title>
+        <script src="../../../lib/js/jquery-4.1.0.min.js"></script>
+        <script>window.ResourceSpace = {Modules: {}};</script>
+        <script src="../../../js/view.js"></script>
+    </head>
+    <body>
+        <pre id="result">RUNNING</pre>
+        <script>
+            (() => {
+                const check = (condition, message) => {
+                    if (!condition) throw new Error(message);
+                };
+                const key = (element, value) => {
+                    element.dispatchEvent(new KeyboardEvent('keydown', {key: value, bubbles: true, cancelable: true}));
+                };
+                try {
+                    ResourceSpace.Modules.ResourceView.init();
+                    for (const context of ['Root', 'Modal']) {
+                        const root = document.createElement('div');
+                        root.className = 'single-resource';
+                        // The PHP regression checks this structure against render_segmented_control().
+                        const prefix = 'resource-rights-' + context;
+                        root.innerHTML = `
+                            <div class="tabs-container">
+                                <a class="tab" id="info" href="info.php?metadata_tab=4">Info</a>
+                                <a class="tab" id="rights" href="rights.php?ref=7">Rights</a>
+                            </div>
+                            <section class="resource-rights">
+                                <div role="tablist" aria-label="Rights">
+                                    <a href="rights.php?ref=7&amp;rights_panel=consents" role="tab" data-segmented-tab
+                                        id="${prefix}-consents-tab" aria-controls="${prefix}-consents"
+                                        aria-selected="true" tabindex="0">Consents</a>
+                                    <a href="rights.php?ref=7&amp;rights_panel=licenses" role="tab" data-segmented-tab
+                                        id="${prefix}-licenses-tab" aria-controls="${prefix}-licenses"
+                                        aria-selected="false" tabindex="-1">Licences</a>
+                                </div>
+                                <div id="${prefix}-consents" role="tabpanel" data-segmented-panel>Consent content</div>
+                                <div id="${prefix}-licenses" role="tabpanel" data-segmented-panel hidden>Licence content</div>
+                            </section>`;
+                        document.body.append(root);
+                        const tabs = root.querySelectorAll('[data-segmented-tab]');
+                        const panels = root.querySelectorAll('[data-segmented-panel]');
+                        const selected = index => {
+                            check(tabs[index].getAttribute('aria-selected') === 'true'
+                                && tabs[index].tabIndex === 0 && !panels[index].hidden,
+                                context + ': selected tab state is inconsistent');
+                            check(tabs[1 - index].getAttribute('aria-selected') === 'false'
+                                && tabs[1 - index].tabIndex === -1 && panels[1 - index].hidden,
+                                context + ': inactive panel is still visible or focusable');
+                        };
+                        tabs[1].click();
+                        selected(1);
+                        check(new URL(root.querySelector('#rights').href).searchParams.get('rights_panel') === 'licenses',
+                            'Rights link did not retain the licence segment after clicking');
+                        key(tabs[1], 'ArrowRight');
+                        selected(0);
+                        check(document.activeElement === tabs[0], 'Right arrow did not focus the selected tab');
+                        key(tabs[0], 'ArrowLeft');
+                        selected(1);
+                        key(tabs[1], 'Home');
+                        selected(0);
+                        check(new URL(root.querySelector('#rights').href).searchParams.get('rights_panel') === 'consents',
+                            'Rights link did not retain the consent segment after keyboard switching');
+                        key(tabs[0], 'End');
+                        selected(1);
+                        check(root.querySelector('#info').href.endsWith('info.php?metadata_tab=4'),
+                            'Rights switching changed the selected metadata tab');
+                        const rightsUrl = root.querySelector('#rights').href;
+                        root.insertAdjacentHTML('beforeend', `
+                            <div role="tablist" aria-label="Metadata">
+                                <a href="info.php?metadata_tab=5" role="tab" data-segmented-tab data-metadata-fixture
+                                    aria-controls="${prefix}-metadata" aria-selected="false" tabindex="-1">Metadata</a>
+                            </div>
+                            <div id="${prefix}-metadata" data-segmented-panel hidden>Metadata content</div>`);
+                        root.querySelector('[data-metadata-fixture]').click();
+                        check(root.querySelector('#info').href.endsWith('info.php?metadata_tab=5')
+                            && root.querySelector('#rights').href === rightsUrl,
+                            'Metadata selection lost its existing URL behaviour or overwrote Rights state');
+                        root.remove();
+                    }
+                    document.getElementById('result').textContent = 'PASS: Root/Modal Rights clicks, arrows, Home/End, focus, panel visibility and metadata state';
+                } catch (failure) {
+                    document.getElementById('result').textContent = 'FAIL: ' + failure.message;
+                }
+            })();
+        </script>
+    </body>
+</html>

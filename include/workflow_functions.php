@@ -405,33 +405,26 @@ function initialise_workflow()
     natsort($additional_archive_states);
 }
 
+/**
+ * Check the destination state's option for extra workflow notes.
+ *
+ * @param array $destination A workflow state or an action joined to its destination.
+ * @return bool Whether a user may add a note when entering this state.
+ */
+function workflow_allows_notes(array $destination): bool
+{
+    return (int) ($destination['more_notes_flag'] ?? 0) === 1;
+}
+
 function notify_workflow_contributors($resource, $archive, $existingstates)
 {
-    global  $baseurl, $lang, $userref, $wfstates, $applicationname, $use_phpmailer;
-
-    $workflowaction = getval('workflowaction', '');
-
-    // Set message text and URL to link to resources
-    // The field 'more_workflow_action' is a hidden field which carries input text on the action specific form
-    // A textarea named 'more_for_workflow_action' is effectively bound to and copies any keyboard input to 'more_workflow_action'
-    $message = $lang["rse_workflow_state_notify_message"] . $lang["status" . $archive];
-
-    if (getval('more_workflow_action_' . $workflowaction, '') != '') {
-        $message .= "\n\n" . $lang["rse_workflow_more_notes_title"];
-        $message .= "\n\n" . getval('more_workflow_action_' . $workflowaction, '');
-    }
-
-    if (count($resource) > 200) {
-        // Too many resources to link to directly
-        $linkurl = $baseurl . "/pages/search.php?search=archive" . $archive;
-    } else {
-        $linkurl = $baseurl . "/pages/search.php?search=!list" . implode(":", $resource);
-    }
-
-    /***** NOTIFY GROUP SUPPORT IS NOW HANDLED BY ACTIONS *****/
+    global $baseurl, $wfstates, $applicationname;
 
     /*****NOTIFY CONTRIBUTOR*****/
     if (isset($wfstates[$archive]['notify_user_flag']) && $wfstates[$archive]['notify_user_flag'] == 1) {
+        $action = getval('workflowaction', '', false, 'is_positive_int_loose');
+        $note = $action !== '' && workflow_allows_notes($wfstates[$archive])
+            ? getval('more_workflow_action_' . $action, '') : '';
         $cntrb_arr = array();
         foreach ($resource as $resourceref) {
             $resdata = get_resource_data($resourceref);
@@ -461,10 +454,10 @@ function notify_workflow_contributors($resource, $archive, $existingstates)
             $message->append_subject("lang_status" . $archive);
             $message->set_text("lang_userresources_status_change");
             $message->append_text("lang_status" . $archive);
-            if (getval('more_workflow_action_' . $workflowaction, '') != '') {
+            if ($note !== '') {
                 $message->append_text("<br/><br/>");
                 $message->append_text("lang_rse_workflow_more_notes_title");
-                $message->append_text("<br/>" . getval('more_workflow_action_' . $workflowaction, ''));
+                $message->append_text("<br/>" . escape($note));
             }
             if (count($cntrb_detail["resources"]) > 200) {
                 // Too many resources to link to directly
@@ -593,92 +586,136 @@ function render_workflow_menu_link()
     }
 }
 
-function process_workflow_action()
+/**
+ * Filter configured actions once per resource using the same rules for display and submission.
+ * Shared links cannot confer edit access. A delegated workflow permission is checked separately.
+ *
+ * @param array $resource Current resource after the resource view access checks.
+ * @param array $actions Translated actions, including actions with multiple source states.
+ * @return array Eligible actions indexed by their reference.
+ */
+function resource_workflow_actions(array $resource, array $actions): array
 {
+    if (!resource_view_can_use_workflow($resource)) {
+        return [];
+    }
+    $resource['edit_access'] = getval('k', '') === ''
+        && get_edit_access($resource['ref'], $resource['archive'], $resource);
+    return array_filter(
+        array_column($actions, null, 'ref'),
+        static fn(array $action): bool => rse_workflow_validate_action($action, $resource)
+    );
+}
 
+/**
+ * Apply one action from the authorised view. Recheck the state and required metadata
+ * before writing the log, notifying contributors and running the workflow hook.
+ *
+ * @param array $resource Current resource, refreshed after a successful change.
+ * @param array $actions All configured actions for this request.
+ * @return array{success: bool, message: string, close?: bool} Feedback and any loss of access.
+ */
+function submit_resource_workflow_action(array &$resource, array $actions): array
+{
     global $lang;
-    global $ref;
-    global $resource;
-    global $baseurl;
-    global $search;
-    global $offset;
-    global $order_by;
-    global $archive;
-    global $sort;
-    global $k;
-    global $userref;
-    # Retrieve list of existing defined actions
-    $workflowactions = rse_workflow_get_actions();
 
-    foreach ($workflowactions as $workflowaction) {
-        if (getval("rse_workflow_action_" . $workflowaction["ref"], "") != "" && enforcePostRequest(false)) {
-            // Check if resource status has already been changed between form being loaded and submitted
-            $resource_status_check_name = "resource_status_check_" . $workflowaction["ref"];
-            $resource_status_check = getval($resource_status_check_name, "");
-            if ($resource_status_check != "" && $resource_status_check != $resource["archive"]) {
-                $errors["status"] = $lang["status"] . ': ' . $lang["save-conflict-error"];
-                echo "<div class=\"PageInformal\">" . $lang["error"] . ": " . $lang["status"] . " - " . $lang["save-conflict-error"] . "</div>";
-            } else {
-                $validstates = explode(',', $workflowaction['statusfrom']);
-                $edit_access = get_edit_access($ref, $resource['archive'], $resource);
+    enforcePostRequest(true);
+    $selected = array_filter(
+        $actions,
+        static fn(array $action): bool => getval('rse_workflow_action_' . $action['ref'], '') !== ''
+    );
+    $id = getval('workflowaction', '', false, 'is_positive_int_loose');
+    if (
+        count($selected) !== 1
+        || (string) reset($selected)['ref'] !== $id
+        || getval('rse_workflow_action_' . $id, '') !== 'true'
+    ) {
+        return ['success' => false, 'message' => $lang['rse_workflow_err_invalid_action']];
+    }
 
-                if ('' != $k || ($resource["lock_user"] > 0 && $resource["lock_user"] != $userref)) {
-                    $edit_access = 0;
-                }
+    $from = (int) $resource['archive'];
+    $expected = getval('resource_status_check_' . $id, null, false, 'is_int_loose');
+    if ($expected === null || (int) $expected !== $from) {
+        return ['success' => false, 'message' => $lang['status'] . ' - ' . $lang['save-conflict-error']];
+    }
 
-                if (
-                    in_array($resource['archive'], $validstates)
-                    && (
-                            (
-                                $edit_access
-                                && checkperm("e{$workflowaction['statusto']}")
-                            )
-                            || checkperm("wf{$workflowaction['ref']}")
-                       )
-                ) {
-                    // Check whether More notes are present
-                    $more_notes_text = getval("more_workflow_action_" . $workflowaction["ref"], "");
-
-                    // Prevent workflow state change if required metadata fields are empty.
-                    $result = update_archive_required_fields_check($ref, $workflowaction["statusto"]);
-                    if (is_array($result) && count($result) > 0) {
-                        foreach ($result as $field) {
-                            if (!metadata_field_view_access($field['ref'])) {
-                                echo "<div class=\"PageInformal\">" . escape(str_replace('%%ARCHIVE%%', $lang["status" . $workflowaction["statusto"]], $lang["rse_workflow_state_change_failed_permissions"])) . "</div>";
-                                return;
-                            }
-                        }
-                        echo "<div class=\"PageInformal\">" . escape(str_replace(array('%%ARCHIVE%%', '%%FIELDS%%'), array($lang["status" . $workflowaction["statusto"]], implode(', ', array_column($result, 'title'))), $lang['rse_workflow_state_change_failed_required_fields'])) . "</div>";
-                        return;
-                    }
-
-                    update_archive_status($ref, $workflowaction["statusto"], $resource["archive"], 0, $more_notes_text);
-
-                    hook("rse_wf_archivechange", "", array($ref,$resource["archive"],$workflowaction["statusto"]));
-
-                    if (checkperm("z" . $workflowaction["statusto"])) {
-                        ?>
-                        <script type="text/javascript">
-                        styledalert('<?php echo escape($lang["success"]); ?>','<?php echo escape($lang["rse_workflow_saved"]) . "&nbsp;" . escape($lang["status" . $workflowaction["statusto"]]);?>');
-                        if(jQuery("#modal").is(":visible"))
-                            {
-                            ModalClose();
-                            }
-                        else
-                            {
-                            window.setTimeout(function(){CentralSpaceLoad(baseurl_short);},1000);
-                            }
-                        </script>
-                        <?php
-                        exit();
-                    } else {
-                        echo "<div class=\"PageInformal\">" . $lang["rse_workflow_saved"] . " " . $lang["status" . $workflowaction["statusto"]] . "</div>";
-                        $resource["archive"] = $workflowaction["statusto"];
-                    }
-                }
+    $action = resource_workflow_actions($resource, $selected)[$id] ?? null;
+    if ($action === null) {
+        return ['success' => false, 'message' => $lang['error-permissiondenied']];
+    }
+    $ref = (int) $resource['ref'];
+    $to = (int) $action['statusto'];
+    $label = $lang['status' . $to] ?? ($lang['status'] . ' ' . $to);
+    $missing = update_archive_required_fields_check($ref, $to);
+    if ($missing !== []) {
+        $access = get_resource_access($resource);
+        foreach ($missing as $field) {
+            if (!resource_metadata_field_visible((int) $field['ref'], $access)) {
+                return [
+                    'success' => false,
+                    'message' => str_replace(
+                        '%%ARCHIVE%%',
+                        $label,
+                        $lang['rse_workflow_state_change_failed_permissions']
+                    ),
+                ];
             }
         }
+        return [
+            'success' => false,
+            'message' => str_replace(
+                ['%%ARCHIVE%%', '%%FIELDS%%'],
+                [$label, implode(', ', array_column($missing, 'title'))],
+                $lang['rse_workflow_state_change_failed_required_fields']
+            ),
+        ];
     }
+
+    $note = workflow_allows_notes($action) ? getval('more_workflow_action_' . $id, '') : '';
+    update_archive_status($ref, $to, $from, 0, $note);
+    hook('rse_wf_archivechange', '', [$ref, $from, $to]);
+    unset($GLOBALS['resource_access_cache'][$ref]);
+    $updated = get_resource_data($ref, false);
+    if ($updated !== false) {
+        $resource = $updated;
+    }
+    return [
+        'success' => true,
+        'message' => $lang['rse_workflow_saved'] . ' ' . $label,
+        'close' => $updated === false || get_resource_access($resource) >= RESOURCE_ACCESS_CONFIDENTIAL,
+    ];
+}
+
+/**
+ * Process a workflow form submitted by a legacy resource view.
+ *
+ * @return void Outputs feedback or closes a view which is no longer accessible.
+ */
+function process_workflow_action()
+{
+    global $resource, $lang;
+
+    if (getval('workflowaction', '') === '') {
+        return;
+    }
+    $result = submit_resource_workflow_action($resource, rse_workflow_get_actions());
+    if (!empty($result['close'])) {
+        ?>
+        <script>
+            styledalert(
+                <?php echo encode_js_value($lang['success']); ?>,
+                <?php echo encode_js_value(escape($result['message'])); ?>
+            );
+            if (jQuery('#modal').is(':visible')) {
+                ModalClose();
+            } else {
+                CentralSpaceLoad(baseurl_short);
+            }
+        </script>
+        <?php
+        exit;
+    }
+    echo '<div class="PageInformal">' . escape($result['message']) . '</div>';
 }
 
 function render_workflow_tabs()
@@ -744,10 +781,7 @@ function render_workflow_tabs()
             <?php
 
             foreach ($validactions as $validaction) {
-                $show_more_link = false;
-                if (!empty($validaction['more_notes_flag']) && $validaction['more_notes_flag'] == 1) {
-                    $show_more_link = true;
-                }
+                $show_more_link = workflow_allows_notes($validaction);
                 ?>
              <tr class="DownloadDBlend">
                 <td><?php echo escape(i18n_get_translated($validaction["text"], "workflow-actions")); if ($show_more_link) {

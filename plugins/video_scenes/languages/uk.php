@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Обробка відеосцени заве
 $lang["video_scene_job_failure"] = 'Обробка відеосцени не вдалася. Деталі див. у журналі завдань.';
 $lang['plugin-video_scenes-title'] = 'Відеосцени';
 $lang['plugin-video_scenes-desc'] = 'Виявляйте відеосцени локально за допомогою transnetv2-pytorch, з додатковими аудіовізуальними описами OpenAI.';
+
+$lang['video_scene_partial'] = 'Частково завершено (%done з %total описів збережено)';
+$lang['video_scene_test'] = 'Перевірити підключення OpenAI';
+$lang['video_scene_connected'] = 'OpenAI прийняв ключ, модель та налаштування сеансу в реальному часі.';
+$lang['video_scene_test_failed'] = 'Підключення до OpenAI не вдалося. Перевірте ключ, модель та залежності Python.';
+$lang['video_scene_field_failed'] = 'Перевірте дозволи поля пошуку та блокування ресурсу.';
+$lang['video_scene_backfill'] = 'Офлайн-завдання перезапише це поле існуючими описами сцен.';
+$lang['video_scene_require_field'] = 'Виберіть текстове поле з індексацією ключових слів без індексації повного значення.';
+$lang['video_scene_require_key'] = 'Введіть ключ API OpenAI для перевірки підключення.';

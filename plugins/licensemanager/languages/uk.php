@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'Видалити зв\'язок з 
 $lang["collection_actiontype_80"] = 'Ліцензування';
 $lang['plugin-licensemanager-title'] = 'Менеджер ліцензій';
 $lang['plugin-licensemanager-desc'] = 'Управління ліцензуванням ресурсів.';
+
+$lang['create_new_license'] = 'Створити нову ліцензію';
+$lang['save_license'] = 'Зберегти ліцензію';
+$lang['licensemanager_not_found'] = 'Ліцензію не знайдено.';

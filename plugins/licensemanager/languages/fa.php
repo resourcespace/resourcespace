@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'حذف پیوند مجوز';
 $lang["collection_actiontype_80"] = 'مجوزدهی';
 $lang['plugin-licensemanager-title'] = 'مدیر مجوز';
 $lang['plugin-licensemanager-desc'] = 'مدیریت مجوز منابع.';
+
+$lang['create_new_license'] = 'ایجاد مجوز جدید';
+$lang['save_license'] = 'ذخیره مجوز';
+$lang['licensemanager_not_found'] = 'مجوز یافت نشد.';

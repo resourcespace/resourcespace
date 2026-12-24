@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Opsæt Licensmanager-plugin';
 $lang["page-title_licensemanager_unlink"] = 'Fjern link til licens';
 
 $lang["collection_actiontype_80"] = 'Licensiering';
+$lang['create_new_license'] = 'Opret ny licens';
+$lang['save_license'] = 'Gem licens';
+$lang['licensemanager_not_found'] = 'Licens ikke fundet.';

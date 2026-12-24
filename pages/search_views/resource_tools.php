@@ -17,8 +17,13 @@ if (
     ?>
     <a
         class="icon-pencil"
-        href="<?php echo str_replace("view.php", "edit.php", $url) ?>"  
-        onClick="return <?php echo $resource_view_modal ? "Modal" : "CentralSpace"; ?>Load(this, true);" 
+        href="<?php
+            echo escape(generateURL(
+                $baseurl_short . 'pages/view.php',
+                $searchparams,
+                ['ref' => $ref, 'content_page' => 'edit']
+            )); ?>"
+        onClick="return ViewOverlayLoad(this);"
         title="<?php echo escape($lang["action-editmetadata"] . (($resource_view_title != "") ? " - " . $resource_view_title : "")) ?>">
     </a>
     <?php

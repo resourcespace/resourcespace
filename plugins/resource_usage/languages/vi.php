@@ -18,3 +18,7 @@ $lang["page-title_resource_usage_setup"] = 'Cài đặt Plugin Sử dụng Tài 
 
 $lang['plugin-resource_usage-title'] = 'Sử dụng tài nguyên';
 $lang['plugin-resource_usage-desc'] = 'Thêm khả năng ghi lại việc sử dụng tài nguyên qua trang xem tài nguyên.';
+
+$lang['resource_usage_empty'] = 'Chưa ghi nhận việc sử dụng cho tài nguyên này.';
+$lang['create_new_usage'] = 'Tạo việc sử dụng mới';
+$lang['resource_usage_confirm_delete'] = 'Xóa bản ghi sử dụng này? Hành động này không thể hoàn tác.';

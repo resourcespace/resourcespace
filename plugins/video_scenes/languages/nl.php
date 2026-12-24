@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Verwerking van videoscène voltooid';
 $lang["video_scene_job_failure"] = 'Verwerking van videoscène mislukt. Zie het taaklogboek voor details.';
 $lang['plugin-video_scenes-title'] = 'Videoscènes';
 $lang['plugin-video_scenes-desc'] = 'Detecteer videoscènes lokaal met transnetv2-pytorch, met optionele OpenAI audiovisuele beschrijvingen.';
+
+$lang['video_scene_partial'] = 'Gedeeltelijk voltooid (%done van %total beschrijvingen opgeslagen)';
+$lang['video_scene_test'] = 'Test OpenAI-verbinding';
+$lang['video_scene_connected'] = 'OpenAI heeft de sleutel, het model en de realtime sessie-instellingen geaccepteerd.';
+$lang['video_scene_test_failed'] = 'OpenAI-verbinding mislukt. Controleer de sleutel, het model en Python-afhankelijkheden.';
+$lang['video_scene_field_failed'] = 'Controleer de machtigingen voor het zoekveld en de vergrendeling van de bron.';
+$lang['video_scene_backfill'] = 'Een offline taak zal dit veld overschrijven met bestaande scènebeschrijvingen.';
+$lang['video_scene_require_field'] = 'Kies een tekstveld met sleutelwoordindexering zonder volledige waarde-indexering.';
+$lang['video_scene_require_key'] = 'Voer een OpenAI API-sleutel in om de verbinding te testen.';

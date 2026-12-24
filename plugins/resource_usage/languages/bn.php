@@ -18,3 +18,7 @@ $lang["page-title_resource_usage_setup"] = 'রিসোর্স ব্যব�
 
 $lang['plugin-resource_usage-title'] = 'রিসোর্স ব্যবহারের তথ্য';
 $lang['plugin-resource_usage-desc'] = 'রিসোর্স ভিউ পৃষ্ঠার মাধ্যমে রিসোর্স ব্যবহারের লগ করার ক্ষমতা যোগ করে।';
+
+$lang['resource_usage_empty'] = 'এই রিসোর্সের জন্য কোনো ব্যবহার রেকর্ড করা হয়নি।';
+$lang['create_new_usage'] = 'নতুন ব্যবহার তৈরি করুন';
+$lang['resource_usage_confirm_delete'] = 'এই ব্যবহার রেকর্ডটি মুছে ফেলবেন? এটি পূর্বাবস্থায় ফেরানো যাবে না।';

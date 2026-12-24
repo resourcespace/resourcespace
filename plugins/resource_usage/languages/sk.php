@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='Dodaja možnost beleženja uporabe virov pr
 $lang["page-title_resource_usage_delete"] = 'Vymazať použitie zdroja';
 $lang["page-title_resource_usage_edit"] = 'Upraviť využitie zdroja';
 $lang["page-title_resource_usage_setup"] = 'Nastavenie pluginu pre využitie zdrojov';
+
+$lang['resource_usage_empty'] = 'Pre tento zdroj nebolo zaznamenané žiadne použitie.';
+$lang['create_new_usage'] = 'Vytvoriť nové použitie';
+$lang['resource_usage_confirm_delete'] = 'Vymazať tento záznam o použití? Toto sa nedá vrátiť späť.';

@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'অবৈধ চিত্র';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'অস্থায়ী ফাইল লেখার অক্ষমতা';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI ইমেজ সম্পাদনা';
 $lang['plugin-openai_image_edit-desc'] = 'একটি ছবির অংশ মুছে ফেলুন এবং GPT Image ব্যবহার করে সেগুলি পুনরায় তৈরি করুন।';
+
+$lang['openai_image_edit__mode'] = 'মোড';
+$lang['openai_image_edit__mode_edit'] = 'ছবি সম্পাদনা করুন (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'শুধুমাত্র স্বচ্ছ মাস্ক করা অংশ সম্পূর্ণ করুন। চিত্রের প্রতিটি অমাস্ক করা অংশ সঠিকভাবে সংরক্ষণ করুন, যার মধ্যে রয়েছে বিন্যাস, স্কেল, অবস্থান, আলো, রঙ, মুখ, টেক্সট, সীমানা এবং পটভূমি।';

@@ -17,13 +17,14 @@ function resource_embed_enabled(string $viewer_type, array $resource): bool
  * Find a playable, downloadable representation in the current access context.
  *
  * @param array $resource Resource metadata with the resource type configuration applied.
+ * @param string $page_context Watermark context when selecting media for another page.
  * @return array|null Size, extension and media player element, or null if no file is available.
  */
-function get_embed_media_source(array $resource): ?array
+function get_embed_media_source(array $resource, string $page_context = ''): ?array
 {
     global $video_preview_original, $ffmpeg_preview_extension, $ffmpeg_audio_extensions, $mp3_player;
 
-    if (!empty($resource['is_transcoding']) || check_use_watermark()) {
+    if (!empty($resource['is_transcoding']) || check_use_watermark(page_context: $page_context)) {
         return null;
     }
 
@@ -98,7 +99,7 @@ function get_resource_embed_viewer(array $resource): ?string
  */
 function render_resource_embed_code(int $ref, string $key, int $share_access): void
 {
-    global $baseurl, $lang, $scramble_key;
+    global $baseurl, $lang;
 
     $resource = get_resource_data($ref);
     if (!$resource || $key === '') {
@@ -113,26 +114,21 @@ function render_resource_embed_code(int $ref, string $key, int $share_access): v
     $width = 480;
     $height = $resource['thumb_width'] > 0 && $resource['thumb_height'] > 0
         ? (int) round($width * $resource['thumb_height'] / $resource['thumb_width']) : 270;
+    $title = $lang['resource_embed_code'];
     if ($viewer_type === 'embeddocument') {
         $height += 48;
+        $title = embeddocument_labels($resource)['title'];
     }
     $params = ['ref' => $ref, 'k' => $key, 'width' => $width];
     $variants = ['resource_embed_code' => $params];
     if (
         $viewer_type === 'embeddocument' && $share_access === RESOURCE_ACCESS_FULL
-        && resource_download_allowed($ref, '', $resource['resource_type'])
-        && is_file(get_resource_path($ref, true, '', false, 'pdf'))
+        && embeddocument_has_pdf($resource)
     ) {
-        $nonce = generateSecureKey(64);
-        $variants['embeddocument_embed_with_download'] = $params + [
-            'ak' => $nonce,
-            'dk' => rsEncrypt("{$nonce}:{$key}:{$ref}", $nonce . $scramble_key),
-        ];
+        $variants['embeddocument_embed_with_download'] = $params + get_embed_document_download_params($ref, $key);
     }
     foreach ($variants as $label => $parameters) {
-        $url = escape(generateURL($viewer, $parameters));
-        $title = escape($lang['resource_embed_code']);
-        $html = "<iframe src=\"{$url}\" title=\"{$title}\" "
+        $html = '<iframe src="' . escape(generateURL($viewer, $parameters)) . '" title="' . escape($title) . '" '
             . "width=\"{$width}\" height=\"{$height}\" allowfullscreen></iframe>";
         ?>
         <p><label for="<?php echo escape($label); ?>"><?php echo escape($lang[$label]); ?></label></p>
@@ -196,6 +192,202 @@ function get_embed_document_size(array $resource, int $page): ?string
         }
     }
     return null;
+}
+
+/**
+ * Check whether this viewer can create a permanent, passwordless, full-access embed share.
+ *
+ * @param array $resource Current resource with its resource type configuration applied.
+ * @return bool Whether the dedicated embed forms may create this share.
+ */
+function can_generate_embed_share(array $resource): bool
+{
+    global $usergroup, $user_dl_limit, $share_password_required;
+
+    return getval('k', '') === '' && !is_anonymous_user() && !checkperm('noex')
+        && ($user_dl_limit ?? 0) <= 0 && !$share_password_required
+        && resource_view_can_share($resource) && get_resource_access($resource) == RESOURCE_ACCESS_FULL
+        && resource_share_options_allowed(RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_FULL, '', (int) $usergroup);
+}
+
+/**
+ * Select a playable video for the dedicated embed form and toolbar.
+ *
+ * @param array $resource Resource with its type configuration applied.
+ * @param string|null $mime Original MIME type when already detected for the toolbar.
+ * @return array|null Download size and extension, or null when embedding is unavailable.
+ */
+function embedvideo_source(array $resource, ?string $mime = null): ?array
+{
+    global $ffmpeg_supported_extensions;
+
+    if (
+        !resource_embed_enabled('embedvideo', $resource)
+        || !can_generate_embed_share($resource)
+        || !image_toolbar_matches_file_type(
+            $resource,
+            $mime ?? resource_image_toolbar_mime($resource),
+            $ffmpeg_supported_extensions,
+            ['video/', 'application/mxf']
+        )
+    ) {
+        return null;
+    }
+
+    $source = get_embed_media_source($resource, 'preview');
+    return ($source['element'] ?? '') === 'video' ? ['size' => $source['size'], 'ext' => $source['ext']] : null;
+}
+
+/**
+ * Render portable Video.js markup for an authorised external share, including available subtitle tracks.
+ *
+ * @param array $resource Authorised video resource.
+ * @param array $source Download parameters selected by embedvideo_source().
+ * @param string $key External access key generated for this resource.
+ * @return string HTML to copy into the external site.
+ */
+function embedvideo_html(array $resource, array $source, string $key): string
+{
+    global $baseurl, $ffmpeg_preview_max_width, $ffmpeg_preview_max_height;
+
+    $ref = (int) $resource['ref'];
+    $download = $baseurl . '/pages/download.php';
+    $params = ['ref' => $ref, 'k' => $key, 'noattach' => 'true'];
+    $width = max(1, (int) $ffmpeg_preview_max_width);
+    $height = max(1, (int) $ffmpeg_preview_max_height);
+    $has_poster = is_file(get_resource_path($ref, true, 'pre', false, 'jpg'))
+        && resource_download_allowed($ref, 'pre', $resource['resource_type']);
+    ob_start();
+    ?>
+<link rel="stylesheet" href="<?php echo escape($baseurl . '/lib/videojs/video-js.css'); ?>">
+<video class="video-js vjs-default-skin vjs-big-play-centered" controls playsinline preload="metadata"
+    data-setup='{"html5":{"nativeTextTracks":false}}'
+    style="width:100%;max-width:<?php echo $width; ?>px;height:auto;aspect-ratio:<?php echo $width . '/' . $height; ?>"
+    <?php if ($has_poster) { ?>
+    poster="<?php echo escape(generateURL($download, $params + ['size' => 'pre', 'ext' => 'jpg'])); ?>"
+    <?php } ?>
+>
+    <source src="<?php echo escape(generateURL($download, $params + $source + ['embed_media' => 1])); ?>"
+        type="<?php echo escape(get_mime_types_by_extension($source['ext'])[0] ?? 'video/' . $source['ext']); ?>">
+    <?php foreach (get_alternative_files($ref) as $track) {
+        if (
+            strtolower($track['file_extension']) !== 'vtt'
+            || !resource_download_allowed($ref, '', $resource['resource_type'], $track['ref'])
+        ) {
+            continue;
+        }
+        $track_url = generateURL($download, $params + ['alternative' => $track['ref'], 'ext' => 'vtt']);
+        ?>
+    <track kind="subtitles" src="<?php echo escape($track_url); ?>"
+        label="<?php echo escape(i18n_get_translated($track['description'])); ?>">
+    <?php } ?>
+</video>
+<script src="<?php echo escape($baseurl . '/lib/videojs/video.min.js'); ?>"></script>
+    <?php
+    return trim(ob_get_clean());
+}
+
+/**
+ * Select the image or document wording for the shared preview viewer.
+ * The toolbar's list of editable formats does not restrict embedding.
+ *
+ * @param array $resource Resource with its original file extension.
+ * @param string|null $mime Original MIME type if already detected by the toolbar.
+ * @return array{title: string, generate_help: string, help: string} Localised title and instructions.
+ */
+function embeddocument_labels(array $resource, ?string $mime = null): array
+{
+    global $lang;
+
+    $mime = strtolower(trim(explode(';', $mime ?? resource_image_toolbar_mime($resource), 2)[0]));
+    $image = $mime === '' || $mime === 'application/octet-stream'
+        ? image_toolbar_is_image_extension($resource['file_extension'] ?? '')
+        : str_starts_with($mime, 'image/');
+
+    return [
+        'title' => $lang[$image ? 'embedimage_share' : 'embeddocument_embed_share'],
+        'generate_help' => $lang[$image ? 'embedimage_generate_help' : 'embeddocument_generate_help'],
+        'help' => $lang[$image ? 'embedimage_help' : 'embeddocument_help'],
+    ];
+}
+
+/**
+ * Check whether this viewer can create a persistent external share of the resource's previews.
+ *
+ * @param array $resource Current resource with its resource type configuration applied.
+ * @return bool Whether to offer and accept embed generation.
+ */
+function embeddocument_can_embed(array $resource): bool
+{
+    return resource_embed_enabled('embeddocument', $resource)
+        && $resource['thumb_width'] > 0 && $resource['thumb_height'] > 0
+        && can_generate_embed_share($resource)
+        && resource_download_allowed($resource['ref'], 'scr', $resource['resource_type'])
+        && is_file(get_resource_path(
+            (int) $resource['ref'],
+            true,
+            'scr',
+            false,
+            $resource['preview_extension'],
+            watermarked: resource_watermark_required((int) $resource['ref'], 'preview')
+        ));
+}
+
+/**
+ * Check whether the document has a PDF variant this user may download.
+ *
+ * @param array $resource Authorised document.
+ * @return bool Whether to offer the PDF download control.
+ */
+function embeddocument_has_pdf(array $resource): bool
+{
+    return resource_download_allowed($resource['ref'], '', $resource['resource_type'])
+        && is_file(get_resource_path((int) $resource['ref'], true, '', false, 'pdf'));
+}
+
+/**
+ * Sign the PDF download option for an authorised document share.
+ *
+ * @param int $ref Shared resource reference.
+ * @param string $key External key for this resource.
+ * @return array Nonce and signed download parameters for the document viewer.
+ */
+function get_embed_document_download_params(int $ref, string $key): array
+{
+    global $scramble_key;
+
+    $nonce = generateSecureKey(64);
+    return [
+        'ak' => $nonce,
+        'dk' => rsEncrypt("{$nonce}:{$key}:{$ref}", $nonce . $scramble_key),
+    ];
+}
+
+/**
+ * Generate a responsive iframe for the existing keyed, multi-page viewer.
+ *
+ * @param array $resource Authorised image or document with positive preview dimensions.
+ * @param string $key External share key for this resource.
+ * @param bool $download Include the viewer's signed PDF download control.
+ * @param string|null $title Localised title if the form has already selected it.
+ * @return string HTML ready to copy to another site.
+ */
+function embeddocument_html(array $resource, string $key, bool $download, ?string $title = null): string
+{
+    global $baseurl;
+
+    $ref = (int) $resource['ref'];
+    $width = $resource['thumb_width'] > $resource['thumb_height'] ? 478 : 358;
+    $height = (int) floor($width * $resource['thumb_height'] / $resource['thumb_width']) + 40;
+    $params = ['ref' => $ref, 'k' => $key, 'width' => $width];
+    if ($download) {
+        $params += get_embed_document_download_params($ref, $key);
+    }
+
+    return '<iframe title="' . escape($title ?? embeddocument_labels($resource)['title']) . '" src="'
+        . escape(generateURL($baseurl . '/pages/embeddocument/viewer.php', $params))
+        . '" width="' . ($width + 2) . '" height="' . $height
+        . '" style="max-width:100%;border:0" allowfullscreen></iframe>';
 }
 
 function is_document_viewer_request()

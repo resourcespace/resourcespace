@@ -2618,10 +2618,11 @@ function user_email_exists($email)
 * with 'key_required' sibling array preserving the intent of internal/external sharing
 *
 * @param array $user_list
+* @param bool $reject_invalid Return an empty list for an invalid recipient so the calling form can display its error.
 *
 * @return array
 */
-function resolve_user_emails($user_list)
+function resolve_user_emails($user_list, bool $reject_invalid = false)
 {
     global $lang, $user_select_internal;
 
@@ -2641,6 +2642,9 @@ function resolve_user_emails($user_list)
 
         // Not a recognised user, if @ sign present, assume e-mail address specified
         if (0 === count($email_details)) {
+            if ($reject_invalid && (!empty($user_select_internal) || !filter_var($user, FILTER_VALIDATE_EMAIL))) {
+                return [];
+            }
             if (false === strpos($user, '@') || (isset($user_select_internal) && $user_select_internal)) {
                 error_alert(escape("{$lang['couldnotmatchallusernames']}: {$user}"));
                 die();

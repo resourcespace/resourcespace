@@ -9,10 +9,42 @@ use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures();
+    $fixtures = new IntegrationFixtures(['lang']);
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
+});
+
+it('warns only on output for a read-only ImageMagick format in setup', function () use (&$fixtures): void {
+    /** @var ResourceSpaceBootTestCase $this */
+    $formats = get_imagemagick_formats();
+    $read_only = array_diff($formats['readable'], $formats['writable']);
+    if (!$read_only) {
+        $this->markTestSkipped('Requires an ImageMagick module with a reader but no writer.');
+    }
+    $format = reset($read_only);
+
+    $fixtures->plugin('format_chooser');
+    register_plugin_language('format_chooser');
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
+    $headers = $server->signInFixtureUser($fixtures->user('formatadmin' . generateRandomTestID(12), 3));
+    $path = '/plugins/format_chooser/pages/setup.php';
+    $page = $server->request($path, headers: $headers);
+    expect($page['status'])->toBe(200);
+    $fields = LocalTestServer::hiddenFields($page['body'], '//form[@id="form1"]');
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+    $saved = $server->request($path, $fields + [
+        'save' => '1',
+        'plugin_setup_version' => plugin_setup_version('format_chooser'),
+        'format_chooser_input_formats' => strtoupper($format),
+        'format_chooser_output_formats' => strtoupper($format),
+    ], $headers);
+    expect($saved['status'])->toBe(200);
+    $result = json_decode($saved['body'], true, flags: JSON_THROW_ON_ERROR);
+    expect($result['data']['message'])
+        ->toBe(strip_tags(sprintf($GLOBALS['lang']['format_chooser_blocked_outputs'], $format)));
 });
 
 it('converts image downloads to configured formats and preserves original JPEG bytes', function () use (&$fixtures): void {
@@ -56,7 +88,7 @@ it('converts image downloads to configured formats and preserves original JPEG b
     expect($with_plugin['status'])->toBe(200);
     expect(hash('sha256', $with_plugin['body']))->toBe(hash('sha256', $original_bytes));
 
-    $view_url = '/pages/view.php?ref=' . $ref;
+    $view_url = '/pages/view/files.php?ajax=true&modal=true&ref=' . $ref;
     $view = $server->request($view_url, headers: $headers);
     expect($view['status'])->toBe(200);
     $document = new DOMDocument();

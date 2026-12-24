@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'การประมวลผลฉาก�
 $lang["video_scene_job_failure"] = 'การประมวลผลฉากวิดีโอล้มเหลว ดูบันทึกงานสำหรับรายละเอียด';
 $lang['plugin-video_scenes-title'] = 'ฉากวิดีโอ';
 $lang['plugin-video_scenes-desc'] = 'ตรวจจับฉากวิดีโอในเครื่องด้วย transnetv2-pytorch พร้อมคำอธิบายภาพและเสียง OpenAI แบบเลือกได้.';
+
+$lang['video_scene_partial'] = 'เสร็จสมบูรณ์บางส่วน (%done จาก %total คำอธิบายที่บันทึกไว้)';
+$lang['video_scene_test'] = 'ทดสอบการเชื่อมต่อ OpenAI';
+$lang['video_scene_connected'] = 'OpenAI ยอมรับคีย์ โมเดล และการตั้งค่าการประชุมแบบเรียลไทม์แล้ว';
+$lang['video_scene_test_failed'] = 'การเชื่อมต่อ OpenAI ล้มเหลว โปรดตรวจสอบคีย์ โมเดล และการพึ่งพา Python';
+$lang['video_scene_field_failed'] = 'ตรวจสอบสิทธิ์ของช่องค้นหาและการล็อกทรัพยากร';
+$lang['video_scene_backfill'] = 'งานออฟไลน์จะเขียนทับช่องนี้ด้วยคำอธิบายฉากที่มีอยู่';
+$lang['video_scene_require_field'] = 'เลือกช่องข้อความที่มีการจัดทำดัชนีคำหลักโดยไม่มีการจัดทำดัชนีค่าทั้งหมด';
+$lang['video_scene_require_key'] = 'ป้อนคีย์ API ของ OpenAI เพื่อทดสอบการเชื่อมต่อ';

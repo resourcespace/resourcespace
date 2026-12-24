@@ -34,12 +34,14 @@ $manage_page = $baseurl_short . 'plugins/consentmanager/pages/requests.php';
                             <td><?php echo escape(nicedate($row['expires'], true)); ?></td>
                             <td>
                                 <div class="ListTools">
-                                    <a href="<?php echo escape(generateURL(
-                                        $baseurl_short . 'plugins/consentmanager/pages/recipient_preview.php',
-                                        ['request' => $row['ref']]
-                                    )); ?>" target="_blank" rel="noopener">
-                                        <i class="icon-eye" aria-hidden="true"></i>&nbsp;<?php echo escape($lang['cm_external_recipient_view']); ?>
-                                    </a>
+                                    <?php if ($row['status'] !== 'completed' && !$row['withdrawn']) { ?>
+                                        <a href="<?php echo escape(generateURL(
+                                            $baseurl_short . 'plugins/consentmanager/pages/recipient_preview.php',
+                                            ['request' => $row['ref']]
+                                        )); ?>" target="_blank" rel="noopener">
+                                            <i class="icon-eye" aria-hidden="true"></i>&nbsp;<?php echo escape($lang['cm_external_recipient_view']); ?>
+                                        </a>
+                                    <?php } ?>
                                     <a href="<?php echo escape(generateURL($manage_page, ['audit' => $row['ref']])); ?>"
                                         onclick="return CentralSpaceLoad(this, true);">
                                         <i class="icon-history" aria-hidden="true"></i>&nbsp;<?php echo escape($lang['cm_external_audit']); ?>

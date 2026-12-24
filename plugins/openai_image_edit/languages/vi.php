@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Hình ảnh không hợp lệ'
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Không thể ghi tệp tạm thời';
 $lang['plugin-openai_image_edit-title'] = 'Chỉnh sửa hình ảnh OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'Xóa các phần của hình ảnh và sử dụng GPT Image để tái tạo chúng.';
+
+$lang['openai_image_edit__mode'] = 'Chế độ';
+$lang['openai_image_edit__mode_edit'] = 'Chỉnh sửa hình ảnh (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Chỉ hoàn thành khu vực được đánh dấu trong suốt. Giữ nguyên chính xác mọi phần không được đánh dấu của hình ảnh, bao gồm bố cục, tỷ lệ, vị trí, ánh sáng, màu sắc, khuôn mặt, văn bản, viền và nền.';

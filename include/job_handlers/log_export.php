@@ -11,6 +11,11 @@ $previous_error_mode = $use_error_exception ?? false;
 $failure_message = $job_failure_text;
 try {
     $use_error_exception = true;
+    if ($filters['scope'] === 'resource') {
+        // A previous job in this worker may have used a different user or search filter.
+        $ref = $filters['ref'];
+        unset($GLOBALS['resource_access_cache'][$ref], $GLOBALS['get_resource_data_cache'][$ref]);
+    }
     $active_user = validate_user(new PreparedStatementQuery('u.ref = ?', ['i', $job['user']]), true);
     if (
         !$active_user || !setup_user($active_user[0]) || !log_export_allowed($filters)

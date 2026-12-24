@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Lisans Yöneticisi Eklentisini Kur';
 $lang["page-title_licensemanager_unlink"] = 'Lisansı Bağlantısını Kes';
 
 $lang["collection_actiontype_80"] = 'Lisanslama';
+$lang['create_new_license'] = 'Yeni lisans oluştur';
+$lang['save_license'] = 'Lisansı kaydet';
+$lang['licensemanager_not_found'] = 'Lisans bulunamadı.';

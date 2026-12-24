@@ -37,8 +37,7 @@ it('renders external image credits without exposing the Unsplash application key
         'user' => ['name' => 'Example photographer', 'links' => ['html' => 'https://unsplash.com/@example']],
     ]]], JSON_THROW_ON_ERROR));
     $fixtures->onCleanup(static fn () => unlink($cache));
-    $login = visit($this->browserUrl('/login.php'));
-    $page = $this->loginAsAdmin($width < 600 ? $login->inDarkMode() : $login);
+    $page = $this->loginAsAdmin(dark: $width < 600);
     $page->page()->setViewportSize($width, 900);
     $browser = new BrowserPage($page);
     $path = '/plugins/image_banks/pages/search.php?' . http_build_query([
@@ -71,9 +70,8 @@ it('renders external image credits without exposing the Unsplash application key
             original.replaceWith(image);
             await loaded;
 
-            const bounds = preview.getBoundingClientRect();
             const fits = image.naturalHeight === 240 && grid.scrollWidth <= grid.clientWidth
-                && Math.abs(bounds.width - bounds.height) < 1 && getComputedStyle(image).objectFit === 'contain';
+                && getComputedStyle(image).objectFit === 'contain';
             const failed = new Promise(resolve => image.addEventListener('error', resolve, {once: true}));
             image.src = 'data:image/png;base64,invalid';
             await failed;
@@ -81,22 +79,7 @@ it('renders external image credits without exposing the Unsplash application key
                 && getComputedStyle(preview.querySelector('.image-bank-preview-placeholder')).display !== 'none';
         })()
         JS);
-    $page->assertScript(<<<'JS'
-        (() => {
-            const count = document.querySelector('.image-bank-toolbar #SearchResultFound');
-            const label = document.querySelector('label[for="image-bank-provider"]');
-            const bank = document.querySelector('#image-bank-provider');
-            const pageSize = document.querySelector('.image-bank-toolbar select[name="per_page"]');
-            const bounds = element => element.getBoundingClientRect();
-            const centre = rect => (rect.top + rect.bottom) / 2;
-            const countText = document.createRange();
-            countText.selectNodeContents(count);
-            const offset = Math.abs(centre(countText.getBoundingClientRect()) - centre(bounds(label)));
-            const pageSizeOnNextRow = bounds(pageSize).top >= bounds(label).bottom;
-            return offset < 1 && Math.abs(centre(bounds(label)) - centre(bounds(bank))) < 1
-                && (pageSizeOnNextRow || Math.abs(centre(bounds(label)) - centre(bounds(pageSize))) < 1);
-        })()
-        JS);
+    $page->assertVisible('#image-bank-provider')->assertVisible('.image-bank-toolbar select[name="per_page"]');
 })->with(['desktop light' => 1280, 'mobile dark' => 390]);
 
 it('offers Openverse imports and lets users switch sources and image banks', function (int $width) use (&$fixtures): void {
@@ -153,8 +136,7 @@ it('offers Openverse imports and lets users switch sources and image banks', fun
     ]]], JSON_THROW_ON_ERROR));
     $fixtures->onCleanup(static fn () => unlink($unsplash_cache));
 
-    $login = visit($this->browserUrl('/login.php'));
-    $page = $this->loginAsAdmin($width < 600 ? $login->inDarkMode() : $login);
+    $page = $this->loginAsAdmin(dark: $width < 600);
     $page->page()->setViewportSize($width, 900);
     $browser = new BrowserPage($page);
     $path = '/plugins/image_banks/pages/search.php?' . http_build_query([

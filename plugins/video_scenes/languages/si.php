@@ -28,3 +28,12 @@ $lang['video_scene_description_missing'] = 'මෙම දර්ශනය දැ�
 $lang['video_scene_description_save_failed'] = 'විස්තරය සුරකින්න නොහැකි විය. නැවත උත්සාහ කරන්න හෝ සම්පත් දර්ශනය නැවත පූරණය කරන්න.';
 $lang['video_scene_description_saved'] = 'දර්ශන විස්තරය සුරකිණි.';
 $lang['video_scene_no_description'] = 'විස්තරයක් නොමැත';
+
+$lang['video_scene_partial'] = 'අර්ධයෙන් සම්පූර්ණයි (%done/%total විස්තර සුරකි ඇත)';
+$lang['video_scene_test'] = 'OpenAI සම්බන්ධතාවය පරීක්ෂා කරන්න';
+$lang['video_scene_connected'] = 'OpenAI යතුර, ආදර්ශය සහ Realtime සැසිය සැකසුම් පිළිගෙන ඇත.';
+$lang['video_scene_test_failed'] = 'OpenAI සම්බන්ධතාවය අසාර්ථක විය. යතුර, ආදර්ශය සහ Python අවශ්‍යතා පරීක්ෂා කරන්න.';
+$lang['video_scene_field_failed'] = 'සෙවුම් ක්ෂේත්‍ර අවසර සහ සම්පත් අගුළු පරීක්ෂා කරන්න.';
+$lang['video_scene_backfill'] = 'අන්තර්ජාලයෙන් පිටත කාර්යයක් මෙම ක්ෂේත්‍රය පවතින දර්ශන විස්තර සමඟ මාරු කරනු ඇත.';
+$lang['video_scene_require_field'] = 'සම්පූර්ණ අගය සූචිකරණය නොමැති යතුරුපද-සූචිකෘත පෙළ ක්ෂේත්‍රයක් තෝරන්න.';
+$lang['video_scene_require_key'] = 'සම්බන්ධතාවය පරීක්ෂා කිරීමට OpenAI API යතුරක් ඇතුළත් කරන්න.';

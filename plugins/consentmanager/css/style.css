@@ -37,6 +37,7 @@
 .consent-list-controls label { width: auto; margin: 0; }
 .consent-list-controls .TopInpageNavRight { margin-left: auto; white-space: nowrap; }
 .consent-table { margin-bottom: 0; }
+.consent-audit td:last-child { white-space: normal; overflow-wrap: anywhere; user-select: all; }
 .ListTools form[id^="consent-request-"] { display: none; }
 .consent-requests-heading { margin-top: var(--space-32); margin-bottom: var(--space-12); }
 .consent-template-field { float: left; max-width: 100%; }

@@ -216,15 +216,34 @@ it('polls only the current user’s existing progress files without creating any
         ->and($server->request($path . ($reader + 1), headers: $headers)['status'])->toBe(403);
 });
 
+/**
+ * Create a tracked JPEG with a readable original and previews for the editor.
+ *
+ * @param IntegrationFixtures $fixtures Fixtures for the current test.
+ * @return int Source resource reference.
+ */
+$create_image_source = static function (IntegrationFixtures $fixtures): int {
+    require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
+
+    $ref = $fixtures->resource(1, 0, file_extension: 'jpg');
+    $original = get_resource_path($ref, true, '', true, 'jpg');
+    expect(copy(testFixture('Images/image_1.jpg'), $original))->toBeTrue()
+        ->and(put_resource_data($ref, ['no_file' => 0]))->toBeTrue()
+        ->and(create_previews($ref, thumbonly: true, ingested: true, checksum_required: false))->toBeTrue()
+        ->and((int) get_resource_data($ref, false)['has_image'])->not->toBe(RESOURCE_PREVIEWS_NONE);
+    return $ref;
+};
+
 it('validates PNG masks before generation and applies editor permissions first', function () use (
     &$fixtures,
     &$server,
+    $create_image_source,
 ): void {
     $fixtures->plugin('openai_gpt');
     $fixtures->plugin('openai_image_edit');
     $server->configure(['baseurl' => $server->url]);
     $id = generateRandomTestID(12);
-    $ref = $fixtures->resource(1, 0);
+    $ref = $create_image_source($fixtures);
     $path = '/plugins/openai_image_edit/pages/edit.php?ref=' . $ref;
     foreach (['s,g,f*' => 403, 's,g,f*,e0' => 400] as $permissions => $status) {
         $group = $fixtures->group("Image {$status} {$id}", $permissions);
@@ -234,10 +253,14 @@ it('validates PNG masks before generation and applies editor permissions first',
             's', $session, 'i', $user,
         ]);
         $response = $server->request($path, [
+            'prompt' => 'Remove the background',
             'mask' => 'invalid',
             $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'openai_image_edit'),
         ], $server->sessionHeaders($session));
         expect($response['status'])->toBe($status);
+        if ($status === 400) {
+            expect(json_decode($response['body'], true)['error']['message'] ?? '')->not->toBeEmpty();
+        }
     }
     $prefix = 'data:image/png;base64,';
     expect(decode_edit_mask($prefix . str_repeat('A', 6 * 1024 * 1024 + 1)))->toBeFalse()
@@ -254,9 +277,10 @@ it('validates PNG masks before generation and applies editor permissions first',
 it('limits image edit save endpoints to authorised plugin users and target types', function () use (
     &$fixtures,
     &$server,
+    $create_image_source,
 ): void {
     $id = generateRandomTestID(12);
-    $source = $fixtures->resource(1, 0);
+    $source = $create_image_source($fixtures);
     $data = 'data:image/jpeg;base64,' . base64_encode(file_get_contents(testFixture('Images/image_1.jpg')));
     $alternative_path = '/plugins/openai_image_edit/pages/save_alternative.php?ref=' . $source;
     $new_path = '/plugins/openai_image_edit/pages/save_new.php?ref=' . $source;
@@ -464,12 +488,12 @@ it('requires POST for edits and limits form resets to the uploader’s own templ
 it('requires both edit and original access to prepare an image editing canvas', function () use (
     &$fixtures,
     &$server,
+    $create_image_source,
 ): void {
     $fixtures->plugin('openai_gpt');
     $fixtures->plugin('openai_image_edit');
     $server->configure(['baseurl' => $server->url]);
-    $ref = $fixtures->resource(1, 0, file_extension: 'jpg');
-    expect(copy(testFixture('Images/image_1.jpg'), get_resource_path($ref, true, '', true, 'jpg')))->toBeTrue();
+    $ref = $create_image_source($fixtures);
     $path = '/plugins/openai_image_edit/pages/get_png.php?ref=' . $ref;
     foreach (['s,g,f*', 's,g,f*,e0,c,X1_', 's,g,f*,e0,c'] as $permissions) {
         $id = generateRandomTestID(12);

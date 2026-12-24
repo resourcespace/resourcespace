@@ -99,6 +99,7 @@ if (isset($user_pref_appearance) && !(isset($high_contrast_mode) && $high_contra
             /* Link colours */
             --colour-link-primary-default: var(--colour-brand-primary-light);
             --colour-link-primary-hover: var(--colour-brand-primary-lightest);
+            --colour-link-metadata-pill: hsl(from var(--colour-brand-primary-default) h s 70%);
         }
 
         body, html {
@@ -122,6 +123,12 @@ if (isset($user_pref_appearance) && !(isset($high_contrast_mode) && $high_contra
         }
         .ListviewStyle tr:hover {
             background-color: #424242 !important;
+        }
+        .ListviewStyle tr[id^="ResourceShell"].Selected {
+            background-color: var(--colour-brand-primary-dark);
+        }
+        .ListviewStyle tr[id^="ResourceShell"].Selected:hover {
+            background-color: var(--colour-brand-primary-default) !important;
         }
         .tableRowEven {
             background-color: #545454 !important;
@@ -417,37 +424,37 @@ if (isset($user_pref_appearance) && !(isset($high_contrast_mode) && $high_contra
             background: var(--colour-surface-100);
         }
 
-        .resource-card-id, .resource-card-status.custom, .resource-card-annotations {
+        .resource-card-id, .resource-card-status:not(.single-resource-header-card-status), .resource-card-annotations {
             color: var(--colour-typography-900);
             background: var(--colour-surface-300);
         }
         
-        .resource-card-status.active {
-            color: var(--colour-colour-dark-alternates-green);
-            background: none;
-            border-radius: var(--space-16);
-            border: 1px solid var(--colour-colour-dark-alternates-green);
-        }
-
-        .resource-card-status.pending {
-            color: var(--colour-colour-dark-alternates-amber);
-            background: none;
-            border-radius: var(--space-16);
-            border: 1px solid var(--colour-colour-dark-alternates-amber);
-        }
-
-        .resource-card-status.archive {
-            color: var(--colour-colour-dark-alternates-blue);
-            background: none;
-            border-radius: var(--space-16);
-            border: 1px solid var(--colour-colour-dark-alternates-blue);
-        }
-
-        .resource-card-status.deleted {
-            color: var(--colour-colour-dark-alternates-red);
-            background: none;
-            border-radius: var(--space-16);
-            border: 1px solid var(--colour-colour-dark-alternates-red);
+        /* The status beside ID and Access keeps its light fill in both themes. */
+        .resource-card-status:not(.single-resource-header-card-status) {
+            &:is(.active, [data-archive-state="0"]) {
+                color: var(--colour-colour-dark-alternates-green);
+                background: none;
+                border-radius: var(--space-16);
+                border: 1px solid var(--colour-colour-dark-alternates-green);
+            }
+            &:is(.pending, [data-archive-state="-2"], [data-archive-state="-1"]) {
+                color: var(--colour-colour-dark-alternates-amber);
+                background: none;
+                border-radius: var(--space-16);
+                border: 1px solid var(--colour-colour-dark-alternates-amber);
+            }
+            &:is(.archive, [data-archive-state="1"], [data-archive-state="2"]) {
+                color: var(--colour-colour-dark-alternates-blue);
+                background: none;
+                border-radius: var(--space-16);
+                border: 1px solid var(--colour-colour-dark-alternates-blue);
+            }
+            &:is(.deleted, [data-archive-state="3"]) {
+                color: var(--colour-colour-dark-alternates-red);
+                background: none;
+                border-radius: var(--space-16);
+                border: 1px solid var(--colour-colour-dark-alternates-red);
+            }
         }
     
         .select2-selection.select2-selection--multiple,

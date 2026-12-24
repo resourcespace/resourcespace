@@ -64,8 +64,10 @@ if ($show_resource_title_in_titlebar) {
     }
     // place resource titles
     elseif (in_array($pagename, $resource_title_pages) && !isset($_GET['collection']) && !isset($_GET['java'])) { /* for edit page */
-        if (isset($ref)) {
-            $title =  str_replace('"', "''", i18n_get_translated(get_data_by_field($ref, $view_title_field)));
+        if (isset($shared_resource_view)) {
+            $title = resource_view_title($resource, $access);
+        } elseif (isset($ref)) {
+            $title = i18n_get_translated(get_data_by_field($ref, $view_title_field));
         }
         echo "<script type=\"text/javascript\" language='javascript'>\n";
 
@@ -73,7 +75,9 @@ if ($show_resource_title_in_titlebar) {
             $title = $lang['action-edit'] . " - " . $title;
         }
 
-        echo "document.title = \"$applicationname - $title\";\n";
+        echo 'document.title = '
+            . encode_js_value($title === '' ? $applicationname : "$applicationname - $title")
+            . ";\n";
         echo "</script>";
     }
 
@@ -238,52 +242,49 @@ if (getval("ajax", "") == "") {
     } ?>
     </script><?php
     if (!hook("replacecdivrender")) {
-        $col_on = !in_array($pagename, $omit_collectiondiv_load_pages) && !checkperm("b") && isset($usercollection);
+        $col_on = !in_array($pagename, $omit_collectiondiv_load_pages) && !checkperm("b")
+            && isset($usercollection) && (($k ?? '') === '' || ($internal_share_access ?? false));
         if ($col_on) {
             // Footer requires restypes as a string because it is urlencoding them
             if (isset($restypes) && is_array($restypes)) {
                 $restypes = implode(',', $restypes);
             }
+            $loading_state = match ($thumbs) {
+                'show' => 'state-thumbs',
+                'actions' => 'state-actions',
+                default => 'state-closed',
+            };
+            $loading_section = match ($loading_state) {
+                'state-thumbs' => 'collection-bar-thumbs-section',
+                'state-actions' => 'collection-bar-actions-section collection-bar-placeholder',
+                default => 'collection-bar-toggle-button collection-bar-placeholder',
+            };
             ?>
             <div id="CollectionDiv">
-                <?php if (($k ?? '') === '' || ($internal_share_access ?? false)) { ?>
-                    <?php
-                    $loading_state = match ($thumbs) {
-                        'show' => 'state-thumbs',
-                        'actions' => 'state-actions',
-                        default => 'state-closed',
-                    };
-                    $loading_section = match ($loading_state) {
-                        'state-thumbs' => 'collection-bar-thumbs-section',
-                        'state-actions' => 'collection-bar-actions-section collection-bar-placeholder',
-                        default => 'collection-bar-toggle-button collection-bar-placeholder',
-                    };
-                    ?>
-                    <div class="collection-bar-holder <?php echo escape($loading_state); ?>">
-                        <?php if ($loading_state !== 'state-closed') { ?>
-                            <div class="collection-bar-toggle-button collection-bar-placeholder" aria-hidden="true">
-                                <i class="icon-layout-dashboard"></i>
-                            </div>
-                        <?php } ?>
-                        <?php if ($loading_state === 'state-thumbs') { ?>
-                            <div class="collection-bar-actions-section collection-bar-placeholder" aria-hidden="true">
-                            </div>
-                        <?php } ?>
-                        <div class="<?php echo escape($loading_section); ?>">
-                            <div class="collection-bar-loading"
-                                role="status"
-                                data-load-error="<?php echo escape($lang['collection-bar-load-error']); ?>"
-                            >
-                                <span class="icon-loader-circle lucide--spin" aria-hidden="true"></span>
-                                <span<?php echo $loading_state === 'state-closed'
-                                    ? ' class="ui-helper-hidden-accessible"'
-                                    : ''; ?>>
-                                    <?php echo escape($lang['loading']); ?>
-                                </span>
-                            </div>
+                <div class="collection-bar-holder <?php echo escape($loading_state); ?>">
+                    <?php if ($loading_state !== 'state-closed') { ?>
+                        <div class="collection-bar-toggle-button collection-bar-placeholder" aria-hidden="true">
+                            <i class="icon-layout-dashboard"></i>
+                        </div>
+                    <?php } ?>
+                    <?php if ($loading_state === 'state-thumbs') { ?>
+                        <div class="collection-bar-actions-section collection-bar-placeholder" aria-hidden="true">
+                        </div>
+                    <?php } ?>
+                    <div class="<?php echo escape($loading_section); ?>">
+                        <div class="collection-bar-loading"
+                            role="status"
+                            data-load-error="<?php echo escape($lang['collection-bar-load-error']); ?>"
+                        >
+                            <span class="icon-loader-circle lucide--spin" aria-hidden="true"></span>
+                            <span<?php echo $loading_state === 'state-closed'
+                                ? ' class="ui-helper-hidden-accessible"'
+                                : ''; ?>>
+                                <?php echo escape($lang['loading']); ?>
+                            </span>
                         </div>
                     </div>
-                <?php } ?>
+                </div>
             </div>
 
             <script type="text/javascript">
@@ -309,6 +310,8 @@ if (getval("ajax", "") == "") {
 
     hook('afteruilayout');
     ?>
+    <div id="viewoverlay" tabindex="0"></div>
+
     <!-- Start of modal support -->
     <div id="modal_overlay" onClick="ModalClose();"></div>
     <div id="modal_outer">

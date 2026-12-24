@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = 'Videó vágása';
 
 $lang['plugin-video_splice-title'] = 'Videó összefűzés';
 $lang['plugin-video_splice-desc'] = 'Videóvágás és összefűzés lehetősége.';
+
+$lang['video-trim-hint'] = 'Mozgassa a kezdő és záró fogantyúkat a megtartandó szakasz előnézetéhez.';
+$lang['video-trim-start'] = 'Vágás kezdete';
+$lang['video-trim-end'] = 'Vágás vége';

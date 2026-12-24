@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='Dodaje możliwość rejestrowania użycia z
 $lang["page-title_resource_usage_delete"] = 'Usuń użycie zasobu';
 $lang["page-title_resource_usage_edit"] = 'Edytuj użycie zasobu';
 $lang["page-title_resource_usage_setup"] = 'Ustawienia wtyczki użycia zasobów';
+
+$lang['resource_usage_empty'] = 'Nie zarejestrowano żadnego użycia tego zasobu.';
+$lang['create_new_usage'] = 'Utwórz nowe użycie';
+$lang['resource_usage_confirm_delete'] = 'Usunąć ten rekord użycia? Operacji nie można cofnąć.';

@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Dodaja možnost obrezovanja in spajanja video
 $lang["page-title_video_splice_setup"] = 'Nastavenie pluginu Video Splice';
 $lang["page-title_video_splice_splice"] = 'Zostrih videa';
 $lang["page-title_video_splice_trim"] = 'Orezanie videa';
+
+$lang['video-trim-hint'] = 'Posuňte začiatok a koniec posuvníkov na náhľad časti, ktorú chcete zachovať.';
+$lang['video-trim-start'] = 'Začiatok orezania';
+$lang['video-trim-end'] = 'Koniec orezania';

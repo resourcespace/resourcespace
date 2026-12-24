@@ -18,3 +18,7 @@ $lang["page-title_resource_usage_setup"] = 'ਸਾਧਨ ਵਰਤੋਂ ਪਲ�
 
 $lang['plugin-resource_usage-title'] = 'ਸਰੋਤ ਵਰਤੋਂ';
 $lang['plugin-resource_usage-desc'] = 'ਸਰੋਤ ਵੇਖਣ ਵਾਲੇ ਪੰਨੇ ਰਾਹੀਂ ਸਰੋਤ ਵਰਤੋਂ ਨੂੰ ਲੌਗ ਕਰਨ ਦੀ ਸਮਰੱਥਾ ਜੋੜਦਾ ਹੈ।';
+
+$lang['resource_usage_empty'] = 'ਇਸ ਸਰੋਤ ਲਈ ਕੋਈ ਵਰਤੋਂ ਦਰਜ ਨਹੀਂ ਕੀਤੀ ਗਈ।';
+$lang['create_new_usage'] = 'ਨਵੀਂ ਵਰਤੋਂ ਬਣਾਓ';
+$lang['resource_usage_confirm_delete'] = 'ਕੀ ਇਸ ਵਰਤੋਂ ਦਾ ਰਿਕਾਰਡ ਮਿਟਾਉਣਾ ਹੈ? ਇਹ ਕਰਵਾਈ ਵਾਪਸ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕਦੀ।';

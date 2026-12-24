@@ -107,10 +107,15 @@ it('saves consent details and attachment bytes and filters by expiry', function 
     $page = $server->request($base . 'edit.php?ref=' . $active, headers: $headers);
     expect($page['status'])->toBe(200);
     $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-    $link = (new DOMXPath($document))->query('//*[@id="file"]//a')->item(0);
+    $link = (new DOMXPath($document))->query(
+        $form_xpath . '//a[starts-with(@href,"' . $base . 'download.php?")]'
+    )->item(0);
     expect($link)->toBeInstanceOf(DOMElement::class)
         ->and(trim($link->textContent))->toBe('Consent evidence.pdf');
-    $download = $server->request($base . $link->getAttribute('href'), headers: $headers);
+    $href = $link->getAttribute('href');
+    parse_str((string) parse_url($href, PHP_URL_QUERY), $params);
+    expect($params)->toMatchArray(['ref' => (string) $active, 'resource' => '']);
+    $download = $server->request($href, headers: $headers);
     expect($download['status'])->toBe(200)
         ->and($download['headers']['content-type'])->toBe('application/pdf')
         ->and($download['body'])->toBe($attachment);
@@ -288,14 +293,16 @@ it('prefills the resource on a new consent and carries a locked consent into the
     $server = new LocalTestServer();
     $fixtures->onCleanup($server->close(...));
     $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
-    $headers = $server->signInFixtureUser($user);
-    $view = $server->request('/pages/view.php?ref=' . $first, headers: $headers);
+    $headers = [...$server->signInFixtureUser($user), 'X-Modal-Request: 1', 'X-Resource-Content: 1'];
+    $view = $server->request('/pages/view/rights.php?ref=' . $first, headers: $headers);
+    expect($view['status'])->toBe(200);
     $document = new DOMDocument();
     $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-    $link = (new DOMXPath($document))->evaluate('string(//a[contains(@href,"/consentmanager/pages/edit.php?ref=new")]/@href)');
+    $link = (new DOMXPath($document))->evaluate('string(//a[@data-resource-rights-create="consents"]/@href)');
     expect($link)->not->toBeEmpty();
     $parsed = parse_url($link);
     $form = $server->request($parsed['path'] . '?' . $parsed['query'], headers: $headers);
+    expect($form['status'])->toBe(200);
     $document->loadHTML($form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
     expect((new DOMXPath($document))->evaluate('string(//textarea[@name="resources"])'))->toBe((string) $first);
 
@@ -456,15 +463,33 @@ it('shows consent actions only when the editor permits them', function () use (&
         ->and(consentmanager_link_consent($shared, $other))->toBeTrue();
     $server = new LocalTestServer();
     $fixtures->onCleanup($server->close(...));
-    $prefix = '/plugins/consentmanager/pages/edit.php?ref=';
-    foreach (['s,g,f*,e0', 's,g,f*,e0,t', 's,g,f*,cm'] as $i => $permissions) {
+    $cases = [
+        's,g,f*,e0' => [],
+        's,g,f*,e0,t' => ['new', (string) $local],
+        's,g,f*,cm' => ['new', (string) $local, (string) $shared],
+    ];
+    foreach ($cases as $permissions => $expected_edits) {
         $group = $fixtures->group('Consent tools ' . generateRandomTestID(10), $permissions);
         $headers = $server->signInFixtureUser($fixtures->user('tools_' . generateRandomTestID(10), $group));
-        $page = $server->request('/pages/view.php?ref=' . $ref, headers: $headers);
-        expect($page['body'])->toContain('Editable record')
-            ->and(str_contains($page['body'], $prefix . 'new'))->toBe($i > 0)
-            ->and(str_contains($page['body'], $prefix . $local . '&'))->toBe($i > 0)
-            ->and(str_contains($page['body'], $prefix . $shared . '&'))->toBe($i === 2);
+        $page = $server->request(
+            '/pages/view/rights.php?ref=' . $ref,
+            headers: [...$headers, 'X-Modal-Request: 1', 'X-Resource-Content: 1']
+        );
+        expect($page['status'])->toBe(200)
+            ->and($page['body'])->toContain('Editable record', 'Shared record');
+
+        $document = new DOMDocument();
+        $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $links = (new DOMXPath($document))->query('//a[contains(@href,"/plugins/consentmanager/pages/")]');
+        $actions = ['edit' => [], 'unlink' => []];
+        foreach ($links as $link) {
+            $url = parse_url($link->getAttribute('href'));
+            parse_str($url['query'], $params);
+            expect($params['resource'])->toBe((string) $ref);
+            $actions[basename($url['path'], '.php')][] = $params['ref'];
+        }
+        expect($actions['edit'])->toEqualCanonicalizing($expected_edits)
+            ->and($actions['unlink'])->toEqualCanonicalizing([(string) $local, (string) $shared]);
     }
 });
 

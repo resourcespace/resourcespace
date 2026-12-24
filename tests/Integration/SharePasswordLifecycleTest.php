@@ -51,7 +51,10 @@ it('opens the resource from its internal share link for a signed-in user', funct
     expect($redirect['status'])->toBe(302);
     $destination = parse_url($redirect['headers']['location']);
     expect($destination['path'])->toBe('/pages/view.php');
-    $view = $server->request($destination['path'] . '?' . $destination['query'], headers: $reader_headers);
+    $view = $server->request(
+        $destination['path'] . '?' . $destination['query'],
+        headers: [...$reader_headers, 'X-Modal-Request: 1']
+    );
     expect($view['status'])->toBe(200)->and($view['body'])->toContain($title);
 });
 
@@ -83,7 +86,7 @@ it('shows external sharing controls according to the user group and retains the 
     $document->loadHTML($form['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($document);
     expect($xpath->evaluate('count(//form[@id="resourceshareform"]//input[@class="URLDisplay"])'))->toBe(1.0);
-    expect($xpath->evaluate('count(//input[@name="generateurl" and @type="button"])'))
+    expect($xpath->evaluate('count(//button[@name="generateurl" and @type="submit"])'))
         ->toBe($can_share_externally ? 1.0 : 0.0);
     expect($xpath->evaluate('count(//select[@name="usergroup"])'))->toBe($can_choose_group ? 1.0 : 0.0);
 
@@ -101,7 +104,7 @@ it('shows external sharing controls according to the user group and retains the 
     $response = $server->request($path, array_replace($fields, [
         'generateurl' => 'yes', 'access' => RESOURCE_ACCESS_RESTRICTED, 'usergroup' => $selected_group,
     ]), $headers);
-    expect($response['status'])->toBe(200);
+    expect($response['status'])->toBe($can_share_externally ? 200 : 403);
     $shares = ps_query(
         'SELECT access, usergroup FROM external_access_keys WHERE resource = ? AND user = ?',
         ['i', $resource, 'i', $user]
@@ -109,6 +112,12 @@ it('shows external sharing controls according to the user group and retains the 
     expect($shares)->toBe($can_share_externally
         ? [['access' => RESOURCE_ACCESS_RESTRICTED, 'usergroup' => $selected_group]]
         : []);
+
+    $drawer = $server->request("/pages/view/share.php?ref=$resource", headers: [...$headers, 'X-Modal-Request: 1']);
+    expect($drawer['status'])->toBe(200);
+    $document->loadHTML($drawer['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    expect($document->getElementById('share-links-tab')?->getAttribute('aria-selected'))->toBe('true')
+        ->and($document->getElementById('share-external-tab') !== null)->toBe($can_share_externally);
 })->with([
     'standard sharing group' => ['', true, false],
     'allowed to choose an external group' => [',x', true, true],
@@ -197,6 +206,9 @@ it('opens a password-protected share only after the guest form accepts the passw
             : $header,
         $guest
     );
+    if (!$collection_share) {
+        $guest[] = 'X-Modal-Request: 1';
+    }
     $visible = $server->request($path, headers: $guest);
     expect($visible['status'])->toBe(200)->and($visible['body'])->toContain($title);
 

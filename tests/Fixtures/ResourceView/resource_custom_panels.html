@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Resource custom panel browser regression</title>
+        <script src="../../../lib/js/jquery-4.1.0.min.js"></script>
+        <script>
+            window.ResourceSpace = {Modules: {}};
+        </script>
+        <script src="../../../js/view.js"></script>
+        <script src="../../../plugins/video_scenes/js/video-scene.js"></script>
+    </head>
+    <body>
+        <pre id="result">RUNNING</pre>
+        <script>
+            (async () => {
+                const result = document.getElementById('result');
+                const check = (condition, message) => {
+                    if (!condition) throw new Error(message);
+                };
+                let response = '';
+                let reject = false;
+                let alerts = 0;
+                window.styledalert = () => { alerts++; };
+                jQuery.ajax = () => {
+                    const request = jQuery.Deferred();
+                    setTimeout(() => {
+                        if (reject) request.reject({statusText: 'Fixture failure'});
+                        else request.resolve(response, 'success', {getResponseHeader: () => 'text/html'});
+                    }, 0);
+                    return request.promise();
+                };
+                const load = (link, html) => new Promise(resolve => {
+                    response = html;
+                    ResourceSpace.Modules.ResourceView.LoadResourceContentPage(link, link.href, resolve);
+                });
+                try {
+                    for (const context of ['Root', 'Modal']) {
+                        const root = document.createElement('div');
+                        root.className = 'single-resource';
+                        const playerId = context + '_resource_preview_introvideo7';
+                        root.innerHTML = `
+                            <video id="${playerId}" tabindex="0"></video>
+                            <a class="tab" href="info.php">Info</a>
+                            <div class="single-resource-content">
+                                <div data-resource-custom-panels>
+                                    <button type="button" data-local-listener>Plugin control</button>
+                                    <div class="video-scene-panel" data-player-id="${playerId}">
+                                        <p class="video-scene-message" hidden></p>
+                                        <button type="button" class="video-scene-play" data-start="1">Play scene</button>
+                                    </div>
+                                </div>
+                            </div>`;
+                        document.body.append(root);
+                        const content = root.querySelector('.single-resource-content');
+                        const panels = root.querySelector('[data-resource-custom-panels]');
+                        const control = panels.querySelector('[data-local-listener]');
+                        let clicks = 0;
+                        let plays = 0;
+                        let seek = 0;
+                        control.addEventListener('click', () => { clicks++; });
+                        window.videojs = {getPlayer: id => id === playerId ? {
+                            readyState: () => 1,
+                            duration: () => 2,
+                            currentTime: seconds => { seek = seconds; },
+                            play: () => { plays++; return Promise.resolve(); }
+                        } : null};
+
+                        for (const html of ['<section>Info</section>', '<section>Files</section>', '', '<section>Info again</section>']) {
+                            await load(root.querySelector('.tab'), html);
+                            check(content.lastElementChild === panels, 'Plugin panels were replaced or moved before tab content');
+                            check(root.querySelectorAll('[data-resource-custom-panels]').length === 1, 'Plugin panels duplicated');
+                            control.click();
+                            panels.querySelector('.video-scene-play').click();
+                        }
+                        check(clicks === 4, 'Plugin event listener was removed or duplicated');
+                        check(plays === 4 && seek === 1, 'Scene control lost its preview player');
+                        reject = true;
+                        ResourceSpace.Modules.ResourceView.LoadResourceContentPage(root.querySelector('.tab'));
+                        await new Promise(resolve => setTimeout(resolve, 20));
+                        check(panels.isConnected && alerts > 0, 'Failed tab request lost the plugin panel');
+                        reject = false;
+                        root.remove();
+                    }
+                    const empty = document.createElement('div');
+                    empty.className = 'single-resource';
+                    empty.innerHTML = '<a href="info.php">Info</a><div class="single-resource-content"></div>';
+                    document.body.append(empty);
+                    await load(empty.querySelector('a'), '<section>No plugins</section>');
+                    check(!empty.querySelector('[data-resource-custom-panels]'), 'Disabled plugins gained a panel');
+                    empty.remove();
+                    result.textContent = 'PASS: Root/Modal tab replacement, empty/error responses, plugin listeners and scene playback';
+                } catch (failure) {
+                    result.textContent = 'FAIL: ' + failure.message;
+                }
+            })();
+        </script>
+    </body>
+</html>

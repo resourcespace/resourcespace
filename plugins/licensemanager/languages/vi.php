@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'Hủy liên kết Giấy phép';
 $lang["collection_actiontype_80"] = 'Cấp phép';
 $lang['plugin-licensemanager-title'] = 'Trình quản lý giấy phép';
 $lang['plugin-licensemanager-desc'] = 'Quản lý cấp phép tài nguyên.';
+
+$lang['create_new_license'] = 'Tạo giấy phép mới';
+$lang['save_license'] = 'Lưu giấy phép';
+$lang['licensemanager_not_found'] = 'Không tìm thấy giấy phép.';

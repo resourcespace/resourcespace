@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Sett opp lisensbehandler-plugin';
 $lang["page-title_licensemanager_unlink"] = 'Fjern lenke fra lisens';
 
 $lang["collection_actiontype_80"] = 'Lisensiering';
+$lang['create_new_license'] = 'Opprett ny lisens';
+$lang['save_license'] = 'Lagre lisens';
+$lang['licensemanager_not_found'] = 'Lisens ikke funnet.';

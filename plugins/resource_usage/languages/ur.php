@@ -18,3 +18,7 @@ $lang["page-title_resource_usage_setup"] = 'وسائل استعمال پلگ ا�
 
 $lang['plugin-resource_usage-title'] = 'وسیلہ کا استعمال';
 $lang['plugin-resource_usage-desc'] = 'وسیلہ دیکھنے والے صفحے کے ذریعے وسائل کے استعمال کو لاگ کرنے کی صلاحیت شامل کرتا ہے۔';
+
+$lang['resource_usage_empty'] = 'اس وسیلہ کے لیے کوئی استعمال ریکارڈ نہیں کیا گیا ہے۔';
+$lang['create_new_usage'] = 'نیا استعمال بنائیں';
+$lang['resource_usage_confirm_delete'] = 'کیا اس استعمال کا ریکارڈ حذف کیا جائے؟ اسے واپس نہیں کیا جا سکتا۔';

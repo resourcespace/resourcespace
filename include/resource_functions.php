@@ -724,6 +724,216 @@ function update_hitcount($ref)
 }
 
 /**
+ * Get the workflow and access choices available when editing a resource in the view.
+ *
+ * @param array $resource Resource data with its current archive and access values.
+ * @return array Workflow labels and access labels keyed by their stored values.
+ */
+function get_resource_edit_settings_options(array $resource): array
+{
+    global $custom_access, $lang;
+
+    $current_state = (int) $resource['archive'];
+    $states = get_workflow_state_names();
+    $states[$current_state] ??= $current_state;
+    $status = array_filter(
+        $states,
+        static fn(int $state): bool => $state === $current_state || checkperm('e' . $state),
+        ARRAY_FILTER_USE_KEY
+    );
+    $access = [];
+    foreach (RESOURCE_ACCESS_TYPES as $level) {
+        if (
+            !checkperm('ea' . $level)
+            && ($level !== RESOURCE_ACCESS_CONFIDENTIAL || checkperm('v'))
+            && ($level !== RESOURCE_ACCESS_CUSTOM_GROUP || $custom_access)
+        ) {
+            $access[$level] = $lang['access' . $level];
+        }
+    }
+    return ['status' => $status, 'access' => isset($access[$resource['access']]) ? $access : []];
+}
+
+/**
+ * Get the groups and access levels available to the overlay's custom access editor.
+ *
+ * @param int $ref Resource reference.
+ * @return array Group records keyed by reference, including the effective access and editability.
+ */
+function get_resource_edit_custom_groups(int $ref): array
+{
+    global $usergroup;
+
+    $groups = array_column(get_resource_custom_access($ref), null, 'ref');
+    foreach ($groups as $group_ref => &$group) {
+        $group['editable'] = $group_ref != $usergroup
+            && !in_array('v', explode(',', (string) $group['permissions']), true);
+        $group['access'] = $group['editable']
+            ? (int) ($group['access'] ?? RESOURCE_ACCESS_CONFIDENTIAL)
+            : RESOURCE_ACCESS_FULL;
+    }
+    return $groups;
+}
+
+/**
+ * Filter relationship targets to resources the current user can see and edit.
+ *
+ * @param array $refs Candidate resource IDs.
+ * @return list<int> Editable IDs in numeric order.
+ */
+function get_editable_relationship_targets(array $refs): array
+{
+    global $userref;
+
+    $targets = [];
+    foreach (get_resource_data_batch($refs) as $ref => $resource) {
+        if (
+            $ref > 0
+            && !resource_file_readonly($ref)
+            && ($resource['lock_user'] <= 0 || $resource['lock_user'] == $userref)
+            && get_resource_access($resource) != RESOURCE_ACCESS_CONFIDENTIAL
+            && get_edit_access($ref, $resource['archive'], $resource)
+        ) {
+            $targets[] = (int) $ref;
+        }
+    }
+    sort($targets, SORT_NUMERIC);
+    return $targets;
+}
+
+/**
+ * Check whether this viewer can create a record and relate it to the given resource.
+ *
+ * @param array $parent Resource to which the new record will be related.
+ * @return bool Whether both record creation and editing the relationship are permitted.
+ */
+function can_create_related_resource(array $parent): bool
+{
+    global $enable_related_resources, $upload_methods, $resource_type_config_override_last;
+
+    if (!is_authenticated() || is_anonymous_user() || upload_share_active() !== false
+        || (getval('k', '') !== '' && !internal_share_access())) {
+        return false;
+    }
+
+    // The editor starts outside the parent's resource-type context.
+    $type = (int) $parent['resource_type'];
+    $config = $resource_type_config_override_last == $type
+        ? '' : (get_resource_types((string) $type, false, true)[0]['config_options'] ?? '');
+    if ($config !== '') {
+        override_rs_variables_by_eval($GLOBALS, $config, 'related_parent');
+    }
+    try {
+        return $enable_related_resources && !empty($upload_methods['single_upload'])
+            && (checkperm('c') || checkperm('d'))
+            && get_editable_relationship_targets([(int) $parent['ref']]) !== [];
+    } finally {
+        if ($config !== '') {
+            override_rs_variables_by_eval($GLOBALS, '', 'related_parent');
+        }
+    }
+}
+
+/**
+ * Validate explicitly submitted overlay controls before the metadata save.
+ *
+ * @param array $resource Current resource data.
+ * @param array $settings Submitted settings and checksums.
+ * @param array $errors Validation errors to display on the edit form.
+ * @return array Validated changes, including relationship additions and removals.
+ */
+function validate_resource_edit_settings(array $resource, array $settings, array &$errors): array
+{
+    global $enable_related_resources, $lang;
+
+    $ref = (int) $resource['ref'];
+    if (resource_file_readonly($ref) || upload_share_active() !== false) {
+        $errors[] = $lang['error-permissiondenied'];
+        return [];
+    }
+
+    $changes = [];
+    $options = get_resource_edit_settings_options($resource);
+    foreach (['status' => 'archive', 'access' => 'access'] as $control => $column) {
+        if (!isset($settings[$control])) {
+            continue;
+        }
+        $value = $settings[$control];
+        $current = (int) $resource[$column];
+        if (!is_int_loose($value) || !isset($options[$control][(int) $value])) {
+            $errors[$control] = $lang[$control] . ': ' . $lang['error-permissiondenied'];
+        } elseif (!is_int_loose($settings[$control . '_checksum'] ?? '') || $settings[$control . '_checksum'] != $current) {
+            $errors[$control] = $lang[$control] . ': ' . $lang['save-conflict-error'];
+        } elseif ((int) $value !== $current) {
+            $changes[$control] = (int) $value;
+        }
+    }
+
+    if (isset($settings['access']) && is_int_loose($settings['access'])
+        && (int) $settings['access'] === RESOURCE_ACCESS_CUSTOM_GROUP && !isset($errors['access'])
+    ) {
+        $submitted = $settings['custom_access'] ?? [];
+        $groups = get_resource_edit_custom_groups($ref);
+        $entering_custom = (int) $resource['access'] !== RESOURCE_ACCESS_CUSTOM_GROUP;
+        if (!is_array($submitted) || array_diff_key($submitted, $groups) !== []) {
+            $errors['access'] = $lang['error_invalid_input'];
+        } else {
+            foreach ($groups as $group_ref => $group) {
+                if (!$group['editable'] && !$entering_custom) {
+                    continue;
+                }
+                $current = $group['access'];
+                $level = $group['editable'] ? ($submitted[$group_ref] ?? $current) : $current;
+                if (!is_int_loose($level) || !in_array((int) $level, [
+                    RESOURCE_ACCESS_FULL, RESOURCE_ACCESS_RESTRICTED, RESOURCE_ACCESS_CONFIDENTIAL,
+                ], true)) {
+                    $errors['access'] = $lang['error_invalid_input'];
+                    break;
+                }
+                if ($entering_custom || (int) $level !== $current) {
+                    $changes['custom_access'][$group_ref] = (int) $level;
+                }
+            }
+        }
+    }
+
+    if (isset($settings['related'])) {
+        if (!$enable_related_resources || !is_string($settings['related'])) {
+            $errors['related'] = $lang['error_invalid_input'];
+        } else {
+            $current = get_editable_relationship_targets(get_related_resources($ref));
+            $submitted = array_filter(
+                array_map('trim', explode(',', $settings['related'])),
+                static fn(string $value): bool => $value !== ''
+            );
+            if (($settings['related_checksum'] ?? null) !== md5(implode(',', $current))) {
+                $errors['related'] = $lang['relatedresources'] . ': ' . $lang['save-conflict-error'];
+            } elseif (array_filter($submitted, 'is_positive_int_loose') !== $submitted) {
+                $errors['related'] = $lang['relatedresources'] . ': ' . $lang['error_invalid_input'];
+            } else {
+                $targets = array_values(array_unique(array_map('intval', $submitted)));
+                $added = array_diff($targets, $current);
+                if (in_array($ref, $targets, true)
+                    || array_diff($added, get_editable_relationship_targets($added)) !== []
+                ) {
+                    $errors['related'] = $lang['relatedresources'] . ': ' . $lang['error_invalid_input'];
+                } else {
+                    $changes['related_add'] = $added;
+                    $changes['related_remove'] = array_diff($current, $targets);
+                }
+            }
+        }
+    }
+    if (array_intersect_key($changes, array_flip(['status', 'access', 'custom_access'])) !== []
+        && !isset($errors['status']) && !isset($errors['access'])
+        && hook('forbidsavearchive', '', [$errors])
+    ) {
+        $errors[] = $lang['error-permissiondenied'];
+    }
+    return $changes;
+}
+
+/**
  * Calculate the edit-conflict checksum used by metadata forms and autosaves.
  *
  * @param array $field Metadata field, including its type and unmodified value.
@@ -765,7 +975,7 @@ function upload_review_field_errors(array $resource): array
             if (
                 (!$field['required'] && $pattern === '')
                 || !is_field_displayed($field)
-                || !check_display_condition($index, $field, $fields, false, $ref, true)
+                || !check_display_condition($index, $field, $fields, false, $ref, use_submitted_values: false)
             ) {
                 continue;
             }
@@ -796,11 +1006,18 @@ function upload_review_field_errors(array $resource): array
  *
  * @param int $ref
  * @param bool $multi
- * @param string|int $autosave_field
+ * @param string|int|array $autosave_field Autosave field, or field references to save.
+ * @param array|null $edit_settings Explicit overlay controls. Null uses the legacy form controls.
  * @param bool $persisted_conditions Use saved dependencies when submitting a single sheet cell.
  * @return true|array List of errors if unsuccessful, true otherwise
  */
-function save_resource_data($ref, $multi, $autosave_field = "", bool $persisted_conditions = false)
+function save_resource_data(
+    $ref,
+    $multi,
+    $autosave_field = "",
+    ?array $edit_settings = null,
+    bool $persisted_conditions = false
+)
 {
     debug_function_call("save_resource_data", func_get_args());
     # Save all submitted data for resource $ref.
@@ -842,6 +1059,13 @@ function save_resource_data($ref, $multi, $autosave_field = "", bool $persisted_
 
     # Load the configuration for the selected resource type. Allows for alternative notification addresses, etc.
     resource_type_config_override($resource_data["resource_type"]);
+
+    if ($edit_settings !== null && $edit_settings !== []) {
+        $edit_settings = validate_resource_edit_settings($resource_data, $edit_settings, $errors);
+        if ($errors !== []) {
+            return $errors;
+        }
+    }
 
     # Set up arrays of node ids to add/remove. We can't remove all nodes as user may not have access
     $nodes_to_add               = [];
@@ -1301,7 +1525,7 @@ function save_resource_data($ref, $multi, $autosave_field = "", bool $persisted_
 
             if (
                 $fields[$n]['required'] == 1
-                && check_display_condition($n, $fields[$n], $fields, false, $ref, $persisted_conditions)
+                && check_display_condition($n, $fields[$n], $fields, false, $ref, use_submitted_values: !$persisted_conditions)
                 && (
                     // A required node field must retain at least one selection.
                     (in_array($fields[$n]['type'], $FIXED_LIST_FIELD_TYPES) && count($selected_field_nodes) == 0)
@@ -1400,7 +1624,7 @@ function save_resource_data($ref, $multi, $autosave_field = "", bool $persisted_
     }
 
    # Save related resource field if value for Related input field is autosaved, or if form has been submitted by user
-    if (($autosave_field == "" || $autosave_field == "Related") && isset($_POST["related"])) {
+    if ($edit_settings === null && ($autosave_field == "" || $autosave_field == "Related") && isset($_POST["related"])) {
         # save related resources field
         $related = explode(",", getval("related", ""));
         # Trim whitespace from each entry
@@ -1455,7 +1679,7 @@ function save_resource_data($ref, $multi, $autosave_field = "", bool $persisted_
     // Initialise an array of updates for the resource table
     $resource_update_sql = array();
     $resource_update_params = array();
-    if (acl_can_edit_contributed_by()) {
+    if ($edit_settings === null && acl_can_edit_contributed_by()) {
         $created_by = $resource_data['created_by'];
         $new_created_by = getval("created_by", 0, true);
         if ((getval("created_by", 0, true) > 0) && $new_created_by != $created_by) {
@@ -1479,9 +1703,36 @@ function save_resource_data($ref, $multi, $autosave_field = "", bool $persisted_
         $resource_update_sql[] = "expiry_notification_sent='0'";
     }
 
-    if (!hook('forbidsavearchive', '', array($errors))) {
+    $oldaccess = $resource_data['access'];
+    $access_change = null;
+    if ($edit_settings !== null) {
+        if (isset($edit_settings['status'])) {
+            $state = $edit_settings['status'];
+            $missing = update_archive_required_fields_check($ref, $state);
+            if ($missing !== []) {
+                $errors['status'] = str_replace(
+                    ['%%STATUS%%', '%%FIELDS%%'],
+                    [$lang['status' . $state] ?? $state, implode(', ', array_column($missing, 'title'))],
+                    $lang['requiredfields-status-required_fields']
+                );
+            }
+        }
+        if ($errors === []) {
+            foreach (['related_add' => true, 'related_remove' => false] as $control => $add) {
+                if (!empty($edit_settings[$control]) && !update_related_resource($ref, $edit_settings[$control], $add)) {
+                    $errors['related'] = $lang['relatedresources'] . ': ' . $lang['error-permissiondenied'];
+                    break;
+                }
+            }
+        }
+        if ($errors === []) {
+            $access_change = $edit_settings['access'] ?? null;
+            if (!empty($edit_settings['custom_access'])) {
+                save_resource_custom_access($ref, $edit_settings['custom_access']);
+            }
+        }
+    } elseif (!hook('forbidsavearchive', '', array($errors))) {
         # Also update archive status and access level
-        $oldaccess = $resource_data['access'];
         $access = getval("access", $oldaccess, true);
 
         $oldarchive = $resource_data['archive'];
@@ -1521,27 +1772,26 @@ function save_resource_data($ref, $multi, $autosave_field = "", bool $persisted_
             if (getval("access_checksum", "") != "" && getval("access_checksum", "") != $oldaccess) {
                 $errors["access"] = $lang["access"] . ': ' . $lang["save-conflict-error"];
             } else {
-                $resource_update_sql[] = "access= ?";
-                $resource_update_params[] = "i";
-                $resource_update_params[] = $access;
-                if ($access != $oldaccess && 0 < $ref) {
-                    $resource_update_log_sql[] = array(
-                        'ref'   => $ref,
-                        'type'  => 'a',
-                        'field' => 0,
-                        'notes' => '',
-                        'from'  => $oldaccess,
-                        'to'    => $access);
-                }
-
-                if ($oldaccess == 3 && $access != 3) {
-                    # Moving out of the custom state. Delete any usergroup specific access.
-                    # This can delete any 'manual' usergroup grants also as the user will have seen this as part of the custom access.
-                    delete_resource_custom_access_usergroups($ref);
-                }
-                $new_checksums["access"] = $access;
+                $access_change = $access;
             }
         }
+    }
+
+    if ($access_change !== null) {
+        $resource_update_sql[] = "access = ?";
+        $resource_update_params[] = "i";
+        $resource_update_params[] = $access_change;
+        if ($ref > 0) {
+            $resource_update_log_sql[] = [
+                'ref' => $ref,
+                'type' => LOG_CODE_ACCESS_CHANGED,
+                'field' => 0,
+                'notes' => '',
+                'from' => $oldaccess,
+                'to' => $access_change,
+            ];
+        }
+        $new_checksums['access'] = $access_change;
     }
 
     if (count($resource_update_sql) > 0) {
@@ -1550,12 +1800,25 @@ function save_resource_data($ref, $multi, $autosave_field = "", bool $persisted_
         ps_query($sql, $sqlparams);
     }
 
+    if (
+        $access_change !== null
+        && $oldaccess == RESOURCE_ACCESS_CUSTOM_GROUP
+        && $access_change != RESOURCE_ACCESS_CUSTOM_GROUP
+    ) {
+        delete_resource_custom_access_usergroups($ref);
+    }
+
     foreach ($resource_update_log_sql as $log_sql) {
         resource_log($log_sql["ref"], $log_sql["type"], $log_sql["field"], $log_sql["notes"], $log_sql["from"], $log_sql["to"]);
     }
 
+    if ($errors === [] && isset($edit_settings['status'])) {
+        update_archive_status($ref, $edit_settings['status'], [$resource_data['archive']]);
+        $new_checksums['status'] = $edit_settings['status'];
+    }
+
     # Save any custom permissions
-    if (getval("access", 0) == RESOURCE_ACCESS_CUSTOM_GROUP) {
+    if ($edit_settings === null && getval("access", 0) == RESOURCE_ACCESS_CUSTOM_GROUP) {
         save_resource_custom_access($ref);
     }
 
@@ -3106,7 +3369,7 @@ function email_resource($resource, $resourcename, $fromusername, $userlist, $mes
     $emails = array();
     $key_required = array();
 
-    $emails_keys = resolve_user_emails($ulist);
+    $emails_keys = resolve_user_emails($ulist, true);
 
     if (0 === count($emails_keys)) {
         return $lang['email_error_user_list_not_valid'];
@@ -3192,6 +3455,9 @@ function email_resource($resource, $resourcename, $fromusername, $userlist, $mes
         $body .= $templatevars['fromusername'] . " " . $lang["hasemailedyouaresource"] . "\n\n" . $templatevars['message'] . "\n\n" . $lang["clicktoviewresource"] . "\n\n" . $templatevars['url'];
         $send_result = send_mail($emails[$n], $subject, $body, $fromusername, $useremail, "emailresource", $templatevars, $from_name, $cc);
         if ($send_result !== true) {
+            if ($key_required[$n] && !empty($k)) {
+                delete_resource_access_key($resource, $k, true);
+            }
             return $send_result;
         }
 
@@ -3350,11 +3616,10 @@ function get_resource_type_field($field)
  * @param  bool $ord_by             Use field order_by setting. FALSE by default (order is by resource type first)
  * @param  bool $forcsv             Get data for CSV export (uses \ separator for category tree nodes). FALSE by default
  * @param  bool $translate_value    Field value will be translated with i18n_get_translated() unless FALSE supplied.
+ * @param  bool $include_visibility Include a boolean can_view flag for resource-type and field permissions.
  * @param array|null $selected_nodes Collect raw node IDs for internal editing before field filtering.
  *
- * @return array|boolean Each field includes a boolean can_view flag for resource-type and field permissions,
- *                       including when $use_permissions is false. Externally hidden fields remain excluded
- *                       when $external_access is true.
+ * @return array|boolean External-share field exclusions apply regardless of $use_permissions.
  */
 function get_resource_field_data(
     $ref,
@@ -3365,6 +3630,7 @@ function get_resource_field_data(
     $ord_by = false,
     $forcsv = false,
     $translate_value = true,
+    $include_visibility = true,
     ?array &$selected_nodes = null
 ) {
     # Returns field data and field properties (resource_type_field and resource_data tables)
@@ -3380,7 +3646,8 @@ function get_resource_field_data(
     $rtype = ps_value("SELECT resource_type value FROM resource WHERE ref=?", array("i",$originalref), 0);
     $rtype = ($rtype == "") ? 0 : $rtype;
 
-    $can_view_resource_type = !checkperm("T" . $rtype);
+    $check_visibility = $use_permissions || $include_visibility;
+    $can_view_resource_type = !$check_visibility || !checkperm("T" . $rtype);
     if ($use_permissions && !$can_view_resource_type) {
         return false;
     }
@@ -3519,14 +3786,15 @@ function get_resource_field_data(
     }
 
     for ($n = 0; $n < count($fields); $n++) {
-        $fields[$n]['can_view'] = $can_view_resource_type
-            && (($ref < 0 && checkperm("P" . $fields[$n]["fref"])) // Upload only edit access to this field
-                || metadata_field_view_access($fields[$n]["fref"]));
-        if (
-                (!$use_permissions || $fields[$n]['can_view'])
-            &&
-                (!($external_access && !$fields[$n]["external_user_access"]))
-        ) {
+        $can_view = !$check_visibility || (
+            $can_view_resource_type
+            && (($ref < 0 && checkperm("P" . $fields[$n]["fref"])) // Upload-only field access.
+                || metadata_field_view_access($fields[$n]["fref"]))
+        );
+        if ((!$use_permissions || $can_view) && (!$external_access || $fields[$n]['external_user_access'])) {
+            if ($include_visibility) {
+                $fields[$n]['can_view'] = $can_view;
+            }
             debug("field" . $fields[$n]["title"] . "=" . $fields[$n]["value"]);
             $fields[$n]["title"] = lang_or_i18n_get_translated($fields[$n]["title"], "fieldtitle-");
             // Add in associated resource types
@@ -4457,8 +4725,9 @@ function get_resource_custom_access_users_usergroups($resource)
 {
     # Returns only matching custom_access rows, with users and groups expanded
     return ps_query("
-                 SELECT g.name usergroup,
-                        u.username user,
+                 SELECT g.name AS usergroup,
+                        u.username AS user,
+                        c.user AS user_ref,
                         c.access,
                         c.user_expires AS expires
                    FROM resource_custom_access AS c
@@ -4472,21 +4741,32 @@ function get_resource_custom_access_users_usergroups($resource)
 /**
  * Saves custom access settings for a specific resource.
  *
- * This function retrieves custom access groups associated with the given resource,
- * deletes existing custom access records for that resource, and then inserts new
- * access settings based on user input.
- *
  * @param int $resource The resource reference ID for which custom access is being set.
+ * @param array<int, int>|null $group_access Validated changes keyed by group. Null reads the
+ *                                           legacy form and replaces all group grants.
  * @return void
  */
-function save_resource_custom_access($resource)
+function save_resource_custom_access($resource, ?array $group_access = null)
 {
-    $groups = get_resource_custom_access($resource);
-    ps_query("delete from resource_custom_access where resource=? and usergroup is not null", array("i",$resource));
-    for ($n = 0; $n < count($groups); $n++) {
-        $usergroup = $groups[$n]["ref"];
-        $access = getval("custom_" . $usergroup, 0);
-        ps_query("insert into resource_custom_access(resource,usergroup,access) values (?,?,?)", array("i",$resource,"i",$usergroup,"i",$access));
+    $legacy_form = $group_access === null;
+    if ($legacy_form) {
+        $group_access = [];
+        foreach (get_resource_custom_access($resource) as $group) {
+            $group_access[$group['ref']] = getval("custom_" . $group['ref'], 0);
+        }
+        delete_resource_custom_access_usergroups($resource);
+    }
+    foreach ($group_access as $usergroup => $access) {
+        if (!$legacy_form) {
+            ps_query(
+                'DELETE FROM resource_custom_access WHERE resource = ? AND usergroup = ?',
+                ['i', $resource, 'i', $usergroup]
+            );
+        }
+        ps_query(
+            'INSERT INTO resource_custom_access (resource, usergroup, access) VALUES (?, ?, ?)',
+            ['i', $resource, 'i', $usergroup, 'i', $access]
+        );
     }
 }
 
@@ -4528,14 +4808,25 @@ function get_custom_access($resource, $usergroup, $return_default = true)
 */
 function get_themes_by_resource($ref)
 {
-    global $lang;
+    global $lang, $public_collections_confine_group;
 
-    $sql = "SELECT c.ref, c.`name`, c.`type`, u.fullname FROM collection_resource AS cr
-            JOIN collection AS c ON cr.collection = c.ref AND cr.resource = ? AND c.`type` IN (?, ?)
-            LEFT OUTER JOIN user AS u ON c.user = u.ref
-            " . trim(featured_collections_permissions_filter_sql("WHERE", "c.ref", true)) . " # access control filter (ok if empty - it means we don't want permission checks or there's nothing to filter out)";
-
-    $results = ps_query($sql, ['i', $ref, 'i', COLLECTION_TYPE_FEATURED, 'i', COLLECTION_TYPE_PUBLIC]);
+    $filter = featured_collections_permissions_filter_sql('AND', 'c.ref');
+    [$featured_sql, $featured_params] = is_array($filter) ? $filter : ['', []];
+    $results = ps_query(
+        "   SELECT c.ref, c.`name`, c.`type`, u.fullname
+              FROM collection_resource AS cr
+              JOIN collection AS c ON c.ref = cr.collection
+         LEFT JOIN user AS u ON u.ref = c.user
+             WHERE cr.resource = ?
+               AND (c.`type` = ? OR (c.`type` = ? {$featured_sql}))",
+        array_merge(['i', $ref, 'i', COLLECTION_TYPE_PUBLIC, 'i', COLLECTION_TYPE_FEATURED], $featured_params)
+    );
+    if ($public_collections_confine_group && in_array(COLLECTION_TYPE_PUBLIC, array_column($results, 'type'))) {
+        $public_refs = array_column(search_public_collections(), 'ref');
+        $results = array_filter($results, static fn($collection) =>
+            $collection['type'] != COLLECTION_TYPE_PUBLIC || in_array($collection['ref'], $public_refs)
+        );
+    }
     $branch_path_fct = function ($carry, $item) {
         return sprintf("%s / %s", $carry, strip_prefix_chars(i18n_get_translated($item["name"]), "*"));
     };
@@ -5391,6 +5682,94 @@ function delete_alternative_file($resource, $ref): bool
 }
 
 /**
+ * Copy an alternative file within its resource, applying edit, lock and file permissions.
+ *
+ * Copies the original through ResourceSpace path helpers, logs creation and updates
+ * disk usage. Failed file copies are removed. Preview failures retain the copied
+ * original and are reported separately so callers can display a warning.
+ *
+ * @param int $resource Resource containing the source and destination alternative.
+ * @param int $ref Source alternative reference, which must belong to the resource.
+ * @param bool $preview_failed Set when preview generation or queueing fails.
+ * @return int|false New alternative reference, or false for denied access or a failed copy.
+ */
+function copy_alternative_file(int $resource, int $ref, bool &$preview_failed = false): int|false
+{
+    global $userref, $alternative_file_previews, $offline_job_queue, $enable_thumbnail_creation_on_upload, $lang;
+    global $use_error_exception;
+
+    $preview_failed = false;
+    if ($resource <= 0 || $ref <= 0) {
+        return false;
+    }
+    $data = get_resource_data($resource);
+    if (
+        $data === false
+        || get_resource_access($data) == RESOURCE_ACCESS_CONFIDENTIAL
+        || !get_edit_access($resource, $data['archive'], $data)
+        || checkperm('A')
+        || resource_file_readonly($resource)
+        || ($data['lock_user'] > 0 && $data['lock_user'] != $userref)
+    ) {
+        return false;
+    }
+
+    $source = get_alternative_file($resource, $ref);
+    if ($source === false) {
+        return false;
+    }
+    $path = get_resource_path($resource, true, '', false, $source['file_extension'], -1, 1, false, '', $ref);
+    if (!is_file($path) || !is_readable($path)) {
+        return false;
+    }
+
+    $copy = add_alternative_file(
+        $resource,
+        $source['name'],
+        $source['description'],
+        $source['file_name'],
+        $source['file_extension'],
+        $source['file_size'],
+        $source['alt_type']
+    );
+    if (!$copy) {
+        return false;
+    }
+    $copy_path = get_resource_path($resource, true, '', true, $source['file_extension'], -1, 1, false, '', $copy);
+    $saved_error_exception = $use_error_exception;
+    try {
+        $use_error_exception = true;
+        $copied = copy($path, $copy_path);
+    } catch (ErrorException $e) {
+        $copied = false;
+    } finally {
+        $use_error_exception = $saved_error_exception;
+    }
+    if (!$copied) {
+        delete_alternative_file($resource, $copy);
+        return false;
+    }
+
+    resource_log($resource, LOG_CODE_ALTERNATIVE_CREATED, '', $source['name'], '', '', -1, $copy);
+    update_disk_usage($resource);
+    clear_query_cache('stats');
+
+    if ($alternative_file_previews && $offline_job_queue) {
+        $job = job_queue_add('create_previews', [
+            'resource' => $resource,
+            'extension' => $source['file_extension'],
+            'alternative' => $copy,
+        ], '', '', '', str_replace('%ALTFILE', $copy, $lang['jq_create_alt_previews_failure_text']));
+        $preview_failed = !is_int_loose($job) || $job <= 0;
+    } elseif ($alternative_file_previews && $enable_thumbnail_creation_on_upload) {
+        include_once __DIR__ . '/image_processing.php';
+        $preview_failed = !create_previews($resource, false, $source['file_extension'], false, false, $copy);
+    }
+
+    return (int) $copy;
+}
+
+/**
  * Retrieves a specific alternative file associated with a given resource.
  *
  * @param int $resource The resource ID associated with the alternative file.
@@ -5891,10 +6270,19 @@ function get_custom_access_user($resource, $user)
  * @param string $expires The expiration date for the access key; optional.
  * @param string $group The user group to share with; defaults to the current user group if not specified.
  * @param string $sharepwd The password for accessing the resource; "(unchanged)" means no change.
+ * @param int|null $resource Limit a resource-share edit to this resource and exclude collection keys.
+ * @param int|null $owner Limit a scoped edit to shares created by this user.
  * @return bool Returns true if the operation was successful; false if the key is empty.
  */
-function edit_resource_external_access($key, $access = -1, $expires = "", $group = "", $sharepwd = "")
-{
+function edit_resource_external_access(
+    $key,
+    $access = -1,
+    $expires = "",
+    $group = "",
+    $sharepwd = "",
+    ?int $resource = null,
+    ?int $owner = null
+) {
     global $userref,$usergroup, $scramble_key;
     if ($group == "" || !checkperm("x")) {
         $group = $usergroup;
@@ -5909,13 +6297,13 @@ function edit_resource_external_access($key, $access = -1, $expires = "", $group
     if ($shared_resources === []) {
         return false;
     }
-    foreach ($shared_resources as $resource) {
-        if ($resource === null || !can_share_resource_access_level((int) $resource, (int) $access)) {
+    foreach ($shared_resources as $shared_resource) {
+        if ($shared_resource === null || !can_share_resource_access_level((int) $shared_resource, (int) $access)) {
             return false;
         }
     }
     if ($sharepwd != "(unchanged)") {
-        $sql = "password_hash= ?,";
+        $sql = "password_hash = ?, ";
         $params = ['s', (($sharepwd == "") ? "" : hash('sha256', $key . $sharepwd . $scramble_key))];
     } else {
         $sql = "";
@@ -5923,13 +6311,25 @@ function edit_resource_external_access($key, $access = -1, $expires = "", $group
     }
     # Update the expiration and acccess
     ps_query(
-        "UPDATE external_access_keys SET {$sql} access= ?, expires= ?,date=NOW(),usergroup= ? WHERE access_key = ?",
-        array_merge($params, [
-        'i', $access,
-        's', (($expires == "") ? null : $expires),
-        'i', $group,
-        's',$key,
-        ])
+        "UPDATE external_access_keys
+            SET {$sql}access = ?,
+                expires = ?,
+                date = NOW(),
+                usergroup = ?
+          WHERE access_key = ?"
+            . ($resource === null ? '' : ' AND resource = ? AND collection IS NULL')
+            . ($owner === null ? '' : ' AND user = ?'),
+        array_merge(
+            $params,
+            [
+                'i', $access,
+                's', (($expires == "") ? null : $expires),
+                'i', $group,
+                's', $key,
+            ],
+            $resource === null ? [] : ['i', $resource],
+            $owner === null ? [] : ['i', $owner]
+        )
     );
     hook('edit_resource_external_access', '', array($key,$access,$expires,$group));
     return true;
@@ -5969,7 +6369,7 @@ function resource_alternative_write_allowed(int $ref): bool
  * resource type and access may already be available in the case of search, so pass them along to get_resource_access to avoid extra queries
  * $resource can be a resource-specific search result array.
  *
- * @param  int     $resource        ID of resource
+ * @param  int|array $resource      Resource ID or search result row
  * @param  string  $size            ID of size
  * @param  int     $resource_type   ID of resource type
  * @param  int     $alternative     Use alternative?
@@ -5982,14 +6382,20 @@ function resource_download_allowed($resource, $size, $resource_type, $alternativ
     global $userref, $usergroup, $user_dl_limit, $user_dl_days, $sizes_always_allowed, $download_access_cache;
     global $download_alternative_membership_cache;
 
-    if (!is_string($size) || $size !== safe_file_name($size) || !is_int_loose($alternative)) {
+    $resource_ref = is_array($resource) ? ($resource['ref'] ?? null) : $resource;
+    if (
+        !is_int_loose($resource_ref)
+        || !is_string($size)
+        || $size !== safe_file_name($size)
+        || !is_int_loose($alternative)
+    ) {
         return false;
     }
+    $resource_ref = (int) $resource_ref;
     $alternative = (int) $alternative;
     if ($alternative <= 0) {
         $alternative = -1;
     } else {
-        $resource_ref = is_array($resource) ? (int) ($resource['ref'] ?? 0) : (int) $resource;
         if (!isset($download_alternative_membership_cache[$resource_ref][$alternative])) {
             $download_alternative_membership_cache[$resource_ref][$alternative] =
                 get_alternative_file($resource_ref, $alternative) !== false;
@@ -6002,12 +6408,12 @@ function resource_download_allowed($resource, $size, $resource_type, $alternativ
     // Snapshot frames have no watermarked variant, including individually named frames.
     if (
         ($size === 'snapshot' || str_starts_with($size, 'snapshot_'))
-        && resource_watermark_required((int) $resource, 'search')
+        && resource_watermark_required($resource_ref, 'search')
     ) {
         return false;
     }
 
-    $cacheid = $resource . "_" . $size . "_" . $alternative;
+    $cacheid = $resource_ref . "_" . $size . "_" . $alternative;
     if ($usecache && isset($download_access_cache[$cacheid])) {
         return $download_access_cache[$cacheid];
     }
@@ -6022,8 +6428,8 @@ function resource_download_allowed($resource, $size, $resource_type, $alternativ
     if (checkperm('X' . $resource_type . "_" . $size) && $alternative == -1) {
         # Block access to this resource type / size? Not if an alternative file
         # Only if no specific user access override (i.e. they have successfully requested this size).
-        $usercustomaccess = get_custom_access_user($resource, $userref);
-        $usergroupcustomaccess = get_custom_access($resource, $usergroup);
+        $usercustomaccess = get_custom_access_user($resource_ref, $userref);
+        $usergroupcustomaccess = get_custom_access($resource_ref, $usergroup);
         if (
             ($usercustomaccess === false || $usercustomaccess !== 0) &&
             ($usergroupcustomaccess === false || $usergroupcustomaccess !== 0)
@@ -6419,7 +6825,14 @@ function resource_watermark_required(int $ref, string $context): bool
  */
 function download_summary($resource)
 {
-    return ps_query("select usageoption,count(*) c from resource_log where resource=? and type='D' group by usageoption order by usageoption", array("i",$resource));
+    return ps_query(
+        'SELECT usageoption, COUNT(*) AS c
+           FROM resource_log
+          WHERE resource = ? AND type = ?
+       GROUP BY usageoption
+       ORDER BY usageoption',
+        ['i', $resource, 's', LOG_CODE_DOWNLOADED]
+    );
 }
 
 /*
@@ -6812,12 +7225,21 @@ function update_disk_usage_cron()
 /**
  * Returns the total disk space used by all resources on the system
  *
+ * @param bool $use_cache Whether to use the statistics cache.
  * @return int
  */
-function get_total_disk_usage()
+function get_total_disk_usage(bool $use_cache = true)
 {
     global $fstemplate_alt_threshold;
-    return ps_value("select ifnull(sum(disk_usage),0) value from resource where ref>?", array("i",$fstemplate_alt_threshold), 0, "stats");
+    $query = 'SELECT COALESCE(SUM(disk_usage), 0) value FROM resource WHERE ref > ?';
+    $parameters = ['i', $fstemplate_alt_threshold];
+    if ($use_cache) {
+        return ps_value($query, $parameters, 0, 'stats');
+    }
+
+    // Enforcement must see the last write even if reporting uses a read replica.
+    db_clear_connection_mode();
+    return ps_query($query, $parameters, logthis: 0)[0]['value'];
 }
 
 /**
@@ -6830,7 +7252,7 @@ function overquota()
     global $disksize;
     if (isset($disksize)) {
         $avail = $disksize * 1000 * 1000 * 1000;
-        $used = get_total_disk_usage();
+        $used = get_total_disk_usage(false);
 
         $free = $avail - $used;
         if ($free <= 0) {
@@ -6838,6 +7260,32 @@ function overquota()
         }
     }
     return false;
+}
+
+/**
+ * Acquire the database-wide lock used by quota-limited alternative finalisations.
+ *
+ * @return string|false Lock name on success, or false if it could not be acquired within ten seconds.
+ */
+function acquire_alternative_upload_quota_lock(): string|false
+{
+    global $mysql_db;
+    $name = hash('sha256', 'resourcespace:alternative-upload-quota:' . $mysql_db);
+    db_clear_connection_mode();
+    $rows = ps_query('SELECT GET_LOCK(?, ?) AS acquired', ['s', $name, 'i', 10], dbstruct: false, logthis: 0);
+    return (int) ($rows[0]['acquired'] ?? 0) === 1 ? $name : false;
+}
+
+/**
+ * Release a quota lock on the write connection that acquired it.
+ *
+ * @param string $name Lock name returned by acquire_alternative_upload_quota_lock().
+ * @return void
+ */
+function release_alternative_upload_quota_lock(string $name): void
+{
+    db_clear_connection_mode();
+    ps_query('SELECT RELEASE_LOCK(?)', ['s', $name], dbstruct: false, logthis: 0, reconnect: false);
 }
 
 /**
@@ -7026,21 +7474,26 @@ function generate_resource_access_key($resource, $userref, $access, $expires, $e
         return false;
     }
 
-        global $userref,$usergroup, $scramble_key;
+    global $userref, $usergroup, $scramble_key;
     if ($group == "" || !checkperm("x")) {
         $group = $usergroup;
     } # Default to sharing with the permission of the current usergroup if not specified OR no access to alternative group selection.
     do {
         $k = generateSecureKey(32);
         $existing = ps_value(
-            'SELECT 1 AS value FROM external_access_keys WHERE access_key = ? LIMIT 1',
+            'SELECT 1 AS value
+               FROM external_access_keys
+              WHERE access_key = ?
+              LIMIT 1',
             ['s', $k],
             false
         );
     } while ($existing !== false);
-        ps_query(
-            "insert into external_access_keys(resource,access_key,user,access,expires,email,date,usergroup,password_hash) values (?, ?, ?, ?, ?, ?,now(), ?, ?);",
-            [
+    ps_query(
+        "INSERT INTO external_access_keys
+                     (resource, access_key, user, access, expires, email, date, usergroup, password_hash)
+              VALUES (?, ?, ?, ?, ?, ?, NOW(), ?, ?)",
+        [
             'i', $resource,
             's', $k,
             'i', $userref,
@@ -7049,10 +7502,10 @@ function generate_resource_access_key($resource, $userref, $access, $expires, $e
             's', $email,
             'i', $group,
             's', (($sharepwd != "" && $sharepwd != "(unchanged)") ? hash('sha256', $k . $sharepwd . $scramble_key) : null)
-            ]
-        );
-        hook("generate_resource_access_key", "", array($resource,$k,$userref,$email,$access,$expires,$group));
-        return $k;
+        ]
+    );
+    hook("generate_resource_access_key", "", array($resource,$k,$userref,$email,$access,$expires,$group));
+    return $k;
 }
 
 /**
@@ -7080,12 +7533,29 @@ function get_resource_external_access($resource)
     # Restrict to only their shares unless they have the elevated 'v' permission
     $condition = "";
     if (!checkperm("v")) {
-        $condition = "AND user=?";
+        $condition = "AND user = ?";
         $params[] = "i";
         $params[] = $userref;
     }
 
-    return ps_query("select access_key,group_concat(DISTINCT user ORDER BY user SEPARATOR ', ') users,group_concat(DISTINCT email ORDER BY email SEPARATOR ', ') emails,max(date) maxdate,max(lastused) lastused,access,expires,collection,usergroup, password_hash from external_access_keys where resource=? $condition group by access_key,access,expires,collection,usergroup order by maxdate", $params);
+    return ps_query(
+        "  SELECT access_key,
+                  GROUP_CONCAT(DISTINCT user ORDER BY user SEPARATOR ', ') AS users,
+                  GROUP_CONCAT(DISTINCT email ORDER BY email SEPARATOR ', ') AS emails,
+                  MAX(date) AS maxdate,
+                  MAX(lastused) AS lastused,
+                  access,
+                  expires,
+                  collection,
+                  usergroup,
+                  password_hash,
+                  (expires IS NULL OR expires > NOW()) AS active
+             FROM external_access_keys
+            WHERE resource = ? {$condition}
+         GROUP BY access_key, access, expires, collection, usergroup
+         ORDER BY maxdate",
+        $params
+    );
 }
 
 /**
@@ -7095,9 +7565,10 @@ function get_resource_external_access($resource)
  * @param array $keys Access keys in selection order.
  * @param array $resources Corresponding resource IDs or "-" for collections.
  * @param array $collections Corresponding collection IDs or "-" for resources.
+ * @param bool $individual Limit the resource share form to visible direct shares.
  * @return bool False for missing shares, malformed selections or denied access.
  */
-function revoke_external_shares(array $keys, array $resources, array $collections): bool
+function revoke_external_shares(array $keys, array $resources, array $collections, bool $individual = false): bool
 {
     global $userref;
 
@@ -7117,16 +7588,26 @@ function revoke_external_shares(array $keys, array $resources, array $collection
         if (
             !is_string($key)
             || $key === ''
+            || ($individual && $is_collection)
             || ($all ? !($administrator || $never_manager) : !is_positive_int_loose($ref))
         ) {
             return false;
         }
 
-        $sql = 'SELECT DISTINCT user, expires FROM external_access_keys WHERE access_key = ?';
+        $sql = 'SELECT DISTINCT user, expires
+                  FROM external_access_keys
+                 WHERE access_key = ?';
         $params = ['s', $key];
         if (!$all) {
             $sql .= $is_collection ? ' AND collection = ?' : ' AND resource = ?';
             $params = array_merge($params, ['i', (int) $ref]);
+        }
+        if ($individual) {
+            $sql .= ' AND collection IS NULL';
+            if (!checkperm('v')) {
+                $sql .= ' AND user = ?';
+                $params = array_merge($params, ['i', $userref]);
+            }
         }
         $shares = ps_query($sql, $params);
         if (!$shares) {
@@ -7148,16 +7629,216 @@ function revoke_external_shares(array $keys, array $resources, array $collection
         if ($is_collection) {
             delete_collection_access_key($ref, $key);
         } else {
-            delete_resource_access_key($ref, $key);
+            delete_resource_access_key($ref, $key, $individual);
         }
     }
     return true;
 }
 
-function delete_resource_access_key($resource, $access_key)
+/**
+ * Check access, expiry and group selections from an external share form.
+ *
+ * @param int $minimum Effective access of the viewer.
+ * @param int $access Access level requested for the share.
+ * @param string $expires Selected date, or an empty string for no expiry.
+ * @param int $group Group whose permissions the share inherits.
+ * @return bool Whether the selections are available to this viewer.
+ */
+function resource_share_options_allowed(int $minimum, int $access, string $expires, int $group): bool
 {
-    global $lang;
-    ps_query("delete from external_access_keys where access_key=? and resource=?", array("s",$access_key,"i",$resource));
+    global $resource_share_expire_never, $resource_share_expire_days, $allowed_external_share_groups;
+
+    if ($access < $minimum || $access > RESOURCE_ACCESS_RESTRICTED) {
+        return false;
+    }
+    if ($expires === '' ? !$resource_share_expire_never : (
+        !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $expires) || !validateDatetime($expires, 'Y-m-d')
+        || $expires < date('Y-m-d') || $expires > date('Y-m-d', strtotime("+{$resource_share_expire_days} days"))
+    )) {
+        return false;
+    }
+    return !checkperm('x') || (in_array($group, array_column(get_usergroups(true), 'ref'))
+        && (!$allowed_external_share_groups || in_array($group, $allowed_external_share_groups)));
+}
+
+/**
+ * List recorded external recipients with current access among the viewer's visible shares.
+ *
+ * @param array $keys Authorised resource and collection shares from get_resource_external_access().
+ * @return array Distinct email addresses and their active shares, sorted by address.
+ */
+function resource_share_recipients(array $keys): array
+{
+    $recipients = [];
+    foreach ($keys as $key) {
+        if (!$key['active']) {
+            continue;
+        }
+        foreach (array_map('trim', explode(',', $key['emails'] ?? '')) as $address) {
+            if (filter_var($address, FILTER_VALIDATE_EMAIL)) {
+                $recipients[strtolower($address)]['address'] = $address;
+                $recipients[strtolower($address)]['shares'][] = $key;
+            }
+        }
+    }
+    ksort($recipients);
+    return $recipients;
+}
+
+/**
+ * Prepare the resource share form and apply its requested action after checking access.
+ *
+ * @param int $ref Resource already authorised for sharing.
+ * @param int $minaccess Viewer's effective resource access.
+ * @param bool $internal_only External sharing is disabled for this viewer.
+ * @param bool $drawer Use the drawer's resource share listing as the edit scope.
+ * @return array Form options, visible share rows and result URL, or an HTTP error and message.
+ */
+function resource_share_form_state(int $ref, int $minaccess, bool $internal_only, bool $drawer): array
+{
+    global $baseurl, $lang, $resource_share_filter_collections, $share_password_required, $usergroup, $userref;
+
+    $list_shares = !$internal_only && $minaccess === RESOURCE_ACCESS_FULL;
+    $visible_keys = static function () use ($list_shares, $ref, $resource_share_filter_collections, $userref): array {
+        $keys = $list_shares ? get_resource_external_access($ref) : [];
+        return $resource_share_filter_collections
+            ? array_filter($keys, static fn($key) => in_array($userref, explode(',', $key['users'])))
+            : $keys;
+    };
+    $edit = getval('editaccess', '');
+    $delete = getval('deleteaccess', '');
+    $save = getval('editexternalurl', '') !== '';
+    $generate = getval('generateurl', '') !== '';
+    $remove_button = getval('remove_user', '') !== '';
+    $legacy_remove = getval('deleteusercustomaccess', '') === 'yes';
+    $remove_user = $remove_button || $legacy_remove;
+    $actions = (int) $save + (int) $generate + (int) ($delete !== '') + (int) $remove_button + (int) $legacy_remove;
+    $denied = ['status' => 403, 'error' => $lang['error-permissiondenied']];
+    if ($actions > 0 && !enforcePostRequest(false)) {
+        return ['status' => 405, 'error' => $lang['error-405-method-not_allowed']];
+    }
+    if ($actions > 1 || ($save && $edit === '') || ($generate && $edit !== '')
+        || (is_anonymous_user() && ($edit !== '' || $delete !== '' || $remove_user))) {
+        return $denied;
+    }
+    $share = [];
+    if ($delete !== '' || ($edit !== '' && !$remove_user)) {
+        $target = $delete !== '' ? $delete : $edit;
+        foreach ($visible_keys() as $row) {
+            if ($row['access_key'] === $target && $row['collection'] === null) {
+                $share = $row;
+                break;
+            }
+        }
+        // The team share manager also supports delegated management of resource keys.
+        if (!$drawer && !$internal_only && !$share && $delete === '' && (checkperm('ex') || checkperm('a'))) {
+            $matches = get_external_shares([
+                'share_resource' => $ref,
+                'access_key' => $edit,
+                'share_user' => getval('share_user', 0, false, 'is_positive_int_loose'),
+            ]);
+            foreach ($matches as $row) {
+                if (!is_numeric($row['collection'])) {
+                    $share = $row;
+                    break;
+                }
+            }
+        }
+        if (!$share) {
+            return $denied;
+        }
+    }
+
+    $view_custom = checkperm('v') && !is_anonymous_user();
+    $custom = $view_custom ? get_resource_custom_access_users_usergroups($ref) : [];
+    $can_revoke_access = $custom !== [] && can_revoke_resource_custom_access($ref);
+    $result = '';
+    if ($remove_user) {
+        $user = (int) getval($legacy_remove ? 'user' : 'remove_user', 0, false, 'is_positive_int_loose');
+        if (!$user || !$can_revoke_access || !in_array($user, array_column($custom, 'user_ref'))) {
+            return $denied;
+        }
+        delete_resource_custom_user_access($ref, $user);
+        resource_log($ref, 'a', '', $lang['log-removedcustomuseraccess'] . $user);
+        $custom = get_resource_custom_access_users_usergroups($ref);
+    } elseif ($delete !== '') {
+        if (!revoke_external_shares([$delete], [$ref], ['-'], individual: true)) {
+            return $denied;
+        }
+    } elseif ($generate || $save) {
+        $access = (int) getval('access', -1, false, 'is_int_loose');
+        $expires = getval('expires', '');
+        $group = (int) getval('usergroup', $usergroup, false, 'is_positive_int_loose');
+        $password = getval('sharepassword', '');
+        $unchanged = $save && !empty($share['password_hash'])
+            && in_array($password, ['(unchanged)', $lang['password_unchanged']], true);
+        if (
+            $internal_only || !resource_share_options_allowed($minaccess, $access, $expires, $group)
+            || ($share_password_required && !$unchanged && trim($password) === '')
+            || ($password === '(unchanged)' && !$unchanged)
+        ) {
+            return $denied;
+        }
+        if ($save) {
+            $owner = checkperm('v') ? null : (int) ($share['user'] ?? $userref);
+            if (!edit_resource_external_access(
+                $edit,
+                $access,
+                $expires,
+                $group,
+                $unchanged ? '(unchanged)' : $password,
+                $ref,
+                $owner
+            )) {
+                return $denied;
+            }
+        } else {
+            $key = generate_resource_access_key($ref, $userref, $access, $expires, 'URL', $group, $password);
+            if ($key === false && !is_anonymous_user()) {
+                return ['status' => 400, 'error' => $lang['error_generating_access_key']];
+            }
+            $result = generateURL($baseurl . '/', $key === false ? ['r' => $ref] : ['r' => $ref, 'k' => $key]);
+        }
+    }
+    if ($actions) {
+        $share = [];
+    }
+    return [
+        'editing' => $actions === 0 && $edit !== '',
+        'options' => [
+            'password' => !empty($share['password_hash']),
+            'editaccesslevel' => $share['access'] ?? $minaccess,
+            'editexpiration' => $share['expires'] ?? '',
+            'editgroup' => $share['usergroup'] ?? $usergroup,
+        ],
+        'url' => $result,
+        'embed' => isset($key) && is_string($key) ? ['key' => $key, 'access' => $access] : null,
+        'list_external' => $list_shares,
+        'view_custom' => $view_custom && (!$custom || $can_revoke_access),
+        'keys' => $visible_keys(),
+        'custom' => $can_revoke_access ? $custom : [],
+    ];
+}
+
+/**
+ * Delete a resource access key and record its revocation in the resource log.
+ *
+ * @param int $resource Resource reference.
+ * @param string $access_key Key to revoke.
+ * @param bool $individual Restrict the share form to individual keys visible to the viewer.
+ */
+function delete_resource_access_key($resource, $access_key, bool $individual = false)
+{
+    global $lang, $userref;
+    $own_only = $individual && !checkperm('v');
+    ps_query(
+        'DELETE FROM external_access_keys
+               WHERE access_key = ?
+                 AND resource = ?'
+            . ($individual ? ' AND collection IS NULL' : '')
+            . ($own_only ? ' AND user = ?' : ''),
+        array_merge(['s', $access_key, 'i', $resource], $own_only ? ['i', $userref] : [])
+    );
     resource_log($resource, LOG_CODE_DELETED_ACCESS_KEY, '', '', str_replace('%access_key', $access_key, $lang['access_key_deleted']), '');
 }
 
@@ -8091,19 +8772,21 @@ function save_original_file_as_alternative($ref)
  *
  * @param int $ref Resource reference.
  * @param array|null $resource Loaded resource data, when already available.
- * @return bool Whether the target is editable, unlocked and not read-only.
+ * @return bool Whether the caller can upload a replacement to this editable, writable resource.
  */
 function resource_file_replace_allowed(int $ref, ?array $resource = null): bool
 {
-    global $userref;
+    global $userref, $data_only_resource_types;
 
     if (resource_file_readonly($ref)) {
         return false;
     }
     $resource ??= get_resource_data($ref);
     return is_array($resource)
+        && !in_array($resource['resource_type'], $data_only_resource_types)
         && get_edit_access($ref, $resource['archive'], $resource)
-        && ((int) $resource['lock_user'] <= 0 || (int) $resource['lock_user'] === (int) $userref);
+        && ((int) $resource['lock_user'] <= 0 || (int) $resource['lock_user'] === (int) $userref)
+        && (checkperm('c') || checkperm('d') || hook('upload_file_permission_check_override'));
 }
 
 /**
@@ -8118,12 +8801,12 @@ function resource_file_replace_allowed(int $ref, ?array $resource = null): bool
  */
 function replace_resource_file($ref, $file_location, $no_exif = false, $autorotate = false, $keep_original = true)
 {
-    global $replace_resource_preserve_option, $notify_on_resource_change_days, $lang, $userref;
+    global $replace_resource_preserve_option, $notify_on_resource_change_days;
     debug("replace_resource_file(ref=" . $ref . ", file_location=" . $file_location . ", no_exif=" . ($no_exif ? "TRUE" : "FALSE") . " , keep_original=" . ($keep_original ? "TRUE" : "FALSE"));
 
     $ref = (int) $ref;
     $resource = get_resource_data($ref);
-    if (!resource_file_replace_allowed($ref, is_array($resource) ? $resource : null)) {
+    if ($resource === false || !resource_file_replace_allowed($ref, $resource)) {
         return false;
     }
 
@@ -10025,23 +10708,28 @@ function update_resource_type_order($neworder)
 /**
  * Check if file can be rendered in browser via download.php
  *
- * @param  string $path Path to file
+ * @param string $path Path to the file.
+ * @param string|null $expected_mime Require a match with the type served for a Files row.
+ * @return bool Whether inline delivery is allowed.
  */
-function allow_in_browser($path): bool
+function allow_in_browser($path, ?string $expected_mime = null): bool
 {
-    if (!file_exists($path) || is_dir($path)) {
+    if (!is_file($path) || !is_readable($path)) {
         return false;
     }
-    // Permitted mime types can only be overridden by plugins
-    $permitted_mime[] = "application/pdf";
-    $permitted_mime[] = "image/jpeg";
-    $permitted_mime[] = "image/png";
-    $permitted_mime[] = "image/gif";
-    $permitted_mime[] = "image/webp";
-    $permitted_mime[] = "audio/mpeg";
-    $permitted_mime[] = "video/mp4";
-    $permitted_mime[] = "text/plain";
-    $permitted_mime[] = "text/csv";
+    $permitted_mime = [
+        'application/pdf', 'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+        'audio/mpeg', 'video/mp4', 'text/plain', 'text/csv',
+    ];
+    // Only extend inline support when both the served type and the file contents agree.
+    $served = get_mime_types_by_extension(parse_filename_extension($path))[0] ?? '';
+    $inline_media = [
+        'image/avif', 'image/bmp', 'image/apng', 'audio/ogg', 'audio/mp4', 'audio/webm',
+        'audio/aac', 'audio/x-wav', 'audio/x-flac', 'video/webm', 'video/ogg', 'video/x-m4v',
+    ];
+    if (in_array($served, $inline_media, true)) {
+        $permitted_mime[] = $served;
+    }
     if (($GLOBALS['pagename'] ?? '') === 'download' && $GLOBALS['embedvideo']) {
         $permitted_mime = get_embed_browser_types($permitted_mime) ?? $permitted_mime;
     }
@@ -10050,18 +10738,24 @@ function allow_in_browser($path): bool
         $permitted_mime = $allow;
     }
 
-    if (function_exists('mime_content_type')) {
-        $type = array_values(array_filter([mime_content_type($path)]));
-    } else {
-        $type = get_mime_type($path);
+    if ($expected_mime !== null && !in_array($expected_mime, $permitted_mime, true)) {
+        return false;
     }
 
-    // Unsure? Try and get mime type via exiftool if possible
-    if ($type === ['application/octet-stream']) {
+    $type = function_exists('mime_content_type')
+        ? array_values(array_filter([mime_content_type($path)]))
+        : get_mime_type($path, null, $expected_mime === null ? null : true);
+    // Use the existing ExifTool fallback and raw AAC normalisation.
+    if ($type === ['application/octet-stream'] || $type === ['audio/x-hx-aac-adts']) {
         $type = get_mime_type($path, null, true);
     }
+    if ($served === 'image/bmp' && $type === ['image/x-ms-bmp']) {
+        $type = ['image/bmp'];
+    }
 
-    return array_intersect($permitted_mime, $type) !== [];
+    return $expected_mime === null
+        ? array_intersect($permitted_mime, $type) !== []
+        : in_array($expected_mime, $type, true);
 }
 
 /**
@@ -10242,54 +10936,68 @@ function resource_has_access_denied_by_RT_size(int $resource_type, string $size)
  */
 function revert_resource_file($resource, $logentry, $createpreviews = true)
 {
-    global $lang;
-    // Find file extension of current resource.
-    $old_extension = ps_value("SELECT file_extension value FROM resource WHERE ref=?", array("i",$resource), "");
+    global $lang, $use_error_exception;
 
-    // Copy current file to alternative file.
-    $old_path = get_resource_path($resource, true, '', true, $old_extension);
-    if (!file_exists($old_path)) {
-        debug("Revert failed: Missing file: $old_path ($old_extension)");
+    // Validate the source before backing up the current original or recording a successful revert.
+    $revert_alt_ref = (int) ($logentry['previous_file_alt_ref'] ?? 0);
+    $source = $revert_alt_ref > 0 ? get_alternative_file($resource, $revert_alt_ref) : false;
+    if (!$source) {
+        return false;
+    }
+    $revert_ext = $source['file_extension'];
+    $revert_path = get_resource_path($resource, true, '', false, $revert_ext, alternative: $revert_alt_ref);
+    $old_extension = ps_value('SELECT file_extension AS value FROM resource WHERE ref = ?', ['i', $resource], '');
+    $old_path = get_resource_path($resource, true, '', false, $old_extension);
+    if (!is_file($revert_path) || !is_readable($revert_path) || !is_file($old_path) || !is_readable($old_path)) {
         return false;
     }
 
-    // Create a new alternative file based on the current resource
-    $alt_file = add_alternative_file($resource, '', '', '', $old_extension, 0, '');
-    $new_path = get_resource_path($resource, true, '', true, $old_extension, -1, 1, false, "", $alt_file);
-
-    copy($old_path, $new_path);
-
-    // Also copy thumbnail
-    $old_thumb = get_resource_path($resource, true, 'thm', true, "");
-    if (file_exists($old_thumb)) {
-        $new_thumb = get_resource_path($resource, true, 'thm', true, "", -1, 1, false, "", $alt_file);
-        copy($old_thumb, $new_thumb);
+    $old_size = filesize($old_path);
+    $alt_file = add_alternative_file($resource, '', '', '', $old_extension, $old_size);
+    if (!$alt_file) {
+        return false;
     }
-
-   // Update log so this has a pointer.
-    $log_ref = resource_log($resource, LOG_CODE_UPLOADED, 0, $lang["revert_log_note"]);
-    $parameters = array("i",$alt_file, "i",$log_ref);
-    ps_query("UPDATE resource_log SET previous_file_alt_ref=? WHERE ref=?", $parameters);
-
-    // Now perform the revert, copy and recreate previews.
-    $revert_alt_ref = $logentry["previous_file_alt_ref"] ?? -1;
-    $revert_ext = ps_value("SELECT file_extension value FROM resource_alt_files WHERE ref=?", array("i",$revert_alt_ref), "");
-
-    $revert_path = get_resource_path($resource, true, '', true, $revert_ext, -1, 1, false, "", $revert_alt_ref);
+    $new_path = get_resource_path($resource, true, '', true, $old_extension, alternative: $alt_file, for_write: true);
     $current_path = get_resource_path($resource, true, '', true, $revert_ext, for_write: true);
-    if (!file_exists($revert_path)) {
-        debug("Revert fail... $revert_path not found.");
+    $saved_error_exception = $use_error_exception;
+    $restored = false;
+    try {
+        $use_error_exception = true;
+        if (!store_resource_file($old_path, $new_path, expected_size: $old_size)) {
+            return false;
+        }
+        $old_thumb = get_resource_path($resource, true, 'thm', false);
+        if (is_file($old_thumb)) {
+            copy($old_thumb, get_resource_path($resource, true, 'thm', alternative: $alt_file));
+        }
+        $restored = store_resource_file($revert_path, $current_path, atomic: true);
+        if (!$restored) {
+            return false;
+        }
+    } catch (ErrorException $exception) {
+        debug('Revert failed: ' . $exception->getMessage());
         return false;
-    }
-
-    if (!store_resource_file($revert_path, $current_path)) {
-        return false;
+    } finally {
+        $use_error_exception = $saved_error_exception;
+        if (!$restored) {
+            delete_alternative_file($resource, $alt_file);
+        }
     }
     retire_legacy_svg($current_path, $revert_ext);
-    $parameters = array("s",$revert_ext, "i",$resource);
-    ps_query("UPDATE resource SET file_extension=?, has_image=0,no_file=0 WHERE ref=?", $parameters);
+    ps_query(
+        "UPDATE resource
+            SET file_extension = ?, preview_extension = 'jpg', file_modified = NOW(), has_image = 0,
+                no_file = 0, file_checksum = NULL, integrity_fail = 0, blurhash = NULL
+          WHERE ref = ?",
+        ['s', $revert_ext, 'i', $resource]
+    );
+    unset($GLOBALS['get_resource_data_cache'][$resource]);
+    ps_query('DELETE FROM resource_dimensions WHERE resource = ?', ['i', $resource]);
+    update_disk_usage($resource, $revert_ext);
+    $log_ref = resource_log($resource, LOG_CODE_UPLOADED, 0, $lang['revert_log_note']);
+    ps_query('UPDATE resource_log SET previous_file_alt_ref = ? WHERE ref = ?', ['i', $alt_file, 'i', $log_ref]);
     if ($createpreviews) {
-        create_previews($resource, false, $revert_ext);
+        start_previews($resource, $revert_ext);
     }
     return true;
 }
@@ -10321,11 +11029,10 @@ function apply_resource_default(int $old_resource_type, int $new_resource_type, 
 }
 
 /**
- * Get visible related resources that push metadata, skipping the search when none are configured.
- * Uses the existing resource-type cache; enabled searches retain do_search() access checks and ordering.
+ * Find visible related resources configured to push their metadata.
  *
- * @param int $ref Resource ID whose related metadata is requested
- * @return array Related resources with pushed metadata, or an empty array when disabled or unavailable
+ * @param int $ref Resource receiving the pushed metadata.
+ * @return array Search results in configured pushed-metadata order.
  */
 function get_pushed_metadata_resources(int $ref): array
 {
@@ -10333,7 +11040,8 @@ function get_pushed_metadata_resources(int $ref): array
         return [];
     }
 
-    return do_search('!relatedpushed' . $ref);
+    $results = do_search('!relatedpushed' . $ref);
+    return is_array($results) ? $results : [];
 }
 
 /**
@@ -10717,6 +11425,51 @@ function acl_can_edit_resource_of_type(int $ref): bool
             checkperm("XE{$ref}")
             || checkperm("XE") && !checkperm("XE-{$ref}")
         );
+}
+
+/**
+ * Load fresh parent data before applying the target type's upload permissions.
+ * Looking up a negative reference can create a personal upload template.
+ *
+ * @param mixed $ref Submitted or filename-matched resource reference.
+ * @return array|false Target data for can_upload_alternative_file(), or false if unavailable.
+ */
+function get_alternative_upload_target(mixed $ref): array|false
+{
+    if (!is_positive_int_loose($ref) && (!can_edit_upload_template($ref) || checkperm('A'))) {
+        return false;
+    }
+    return get_resource_data((int) $ref, false);
+}
+
+/**
+ * Check whether the current user may upload an alternative to a loaded resource.
+ *
+ * The caller must authenticate and apply the target resource-type configuration.
+ * Own upload templates remain writable; other users' templates are never targets.
+ *
+ * @param array $resource Current target resource data, including reference and lock.
+ * @return bool Whether upload/edit, visibility, share, file and lock policy permits a write.
+ */
+function can_upload_alternative_file(array $resource): bool
+{
+    global $userref;
+
+    $ref = (int) $resource['ref'];
+    if ($ref === 0 || ($ref < 0 && $ref !== -(int) $userref)) {
+        return false;
+    }
+    if (
+        (!checkperm('c') && !checkperm('d'))
+        || checkperm('A')
+        || ($ref > 0 && resource_file_readonly($ref))
+        || ($resource['lock_user'] > 0 && $resource['lock_user'] != $userref)
+        || (getval('k', '') !== '' && !internal_share_access() && upload_share_active() === false)
+    ) {
+        return false;
+    }
+    return get_edit_access($ref, $resource['archive'], $resource)
+        && ($ref < 0 || get_resource_access($resource) != RESOURCE_ACCESS_CONFIDENTIAL);
 }
 
 /**

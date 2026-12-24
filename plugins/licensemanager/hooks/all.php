@@ -125,6 +125,42 @@ function HookLicensemanagerAllAddspecialsearch($search, $select, $sql_join, $sql
     );
 }
 
+
+/**
+ * Add the Rights tab when this plugin is enabled for the current user.
+ *
+ * @param array $tabs Resource tab names, updated in place.
+ * @param array|null $resource Resource whose permitted content is being displayed; null registers routes only.
+ * @return void
+ */
+function HookLicensemanagerAllResource_view_tabs(array &$tabs, ?array $resource = null): void
+{
+    if ($resource === null || licensemanager_resource_rights_available($resource)) {
+        $tabs[] = 'rights';
+    }
+}
+
+/**
+ * Register this plugin's existing resource controls in the Rights content page.
+ *
+ * @param array $panels Label/render-callback definitions, updated in place.
+ * @param array $resource Resource whose permitted content is being displayed.
+ * @return void
+ */
+function HookLicensemanagerAllResource_view_rights_panels(array &$panels, array $resource): void
+{
+    global $lang;
+
+    if (!licensemanager_resource_rights_available($resource)) {
+        return;
+    }
+    $panels['licenses'] = [
+        'label' => $lang['license_management'],
+        'render' => 'render_licensemanager_resource_rights',
+    ];
+}
+
+
 function HookLicensemanagerAllMegamenu_admin_link()
 {
 global $lang,$baseurl_short;

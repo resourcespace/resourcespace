@@ -90,7 +90,14 @@ $df=array();
 $all_field_info=get_fields_for_search_display(array_unique(array_merge($sort_fields,$thumbs_display_fields,$list_display_fields)));
 
 # get display and normalize display specific variables
-$display=getval("display",$default_display);rs_setcookie('display', $display,0,"","",false,false);
+$display = getval('display', $default_display);
+if ($display === 'map' && $disable_geocoding) {
+    // A saved map preference must not block subsequent searches.
+    rs_setcookie('display', $default_display === 'map' ? 'thumbs' : $default_display, httponly: false);
+    http_response_code(403);
+    exit(escape($lang['maps-disabled']));
+}
+rs_setcookie('display', $display, httponly: false);
 
 switch ($display)
     {

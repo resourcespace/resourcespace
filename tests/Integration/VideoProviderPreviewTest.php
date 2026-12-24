@@ -36,16 +36,24 @@ it('renders the configured provider video on the resource view page', function (
     $saved = $server->request($setup, $hidden + ['save' => 'yes', $setting => $field], $headers);
     expect($saved['status'])->toBe(200);
 
+    $group = $fixtures->group('Hidden provider ' . generateRandomTestID(12), "s,g,f*,f-{$field}");
+    $reader = $fixtures->user('videoreader' . generateRandomTestID(12), $group);
+    $restricted = $server->signInFixtureUser($reader);
     $errors = [];
     foreach ([$url => true, '' => false] as $value => $has_player) {
         expect(update_field($resource, $field, $value, $errors))->toBeTrue();
-        $view = $server->request('/pages/view.php?ref=' . $resource, headers: $headers);
+        $view = $server->request('/pages/view.php?ref=' . $resource, headers: [...$headers, 'X-Modal-Request: 1']);
         expect($view['status'])->toBe(200);
         $document = new DOMDocument();
         $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
         $xpath = new DOMXPath($document);
         $iframes = $xpath->query('//*[@id="videoContainer"]//iframe');
         if ($has_player) {
+            $hidden = $server->request(
+                '/pages/view.php?ref=' . $resource,
+                headers: [...$restricted, 'X-Modal-Request: 1']
+            );
+            expect($hidden['status'])->toBe(200)->and($hidden['body'])->not->toContain($player);
             expect($iframes->length)->toBe(1)
                 ->and($iframes->item(0)->getAttribute('src'))->toBe($player);
         } else {

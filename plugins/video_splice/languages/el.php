@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Προσθέτει δυνατότητα κο�
 $lang["page-title_video_splice_setup"] = 'Ρύθμιση Πρόσθετου Video Splice';
 $lang["page-title_video_splice_splice"] = 'Σύνθεση Βίντεο';
 $lang["page-title_video_splice_trim"] = 'Αποκοπή Βίντεο';
+
+$lang['video-trim-hint'] = 'Μετακινήστε τις λαβές έναρξης και λήξης για να προεπισκοπήσετε το τμήμα που θέλετε να κρατήσετε.';
+$lang['video-trim-start'] = 'Έναρξη περικοπής';
+$lang['video-trim-end'] = 'Λήξη περικοπής';

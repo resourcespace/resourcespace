@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Montala\ResourceSpace\Tests;
 
+use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 use Pest\Browser\Api\AwaitableWebpage;
 use Pest\Browser\Api\PendingAwaitablePage;
 use Pest\Browser\Playwright\Playwright;
@@ -11,6 +12,8 @@ use PHPUnit\Framework\TestCase;
 
 abstract class ResourceSpaceBrowserTestCase extends TestCase
 {
+    private static string $admin_session = '';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -57,20 +60,66 @@ abstract class ResourceSpaceBrowserTestCase extends TestCase
             $browser->locator('#HomePanelContainer, #login-errors')->waitFor(['state' => 'visible']);
         });
 
+        return $this->assertHomePage($page);
+    }
+
+    /**
+     * Check that authentication reached the dashboard without an application error.
+     *
+     * @param PendingAwaitablePage $page Browser context used for authentication.
+     * @return AwaitableWebpage Dashboard ready for the test.
+     */
+    private function assertHomePage(PendingAwaitablePage $page): AwaitableWebpage
+    {
         return $page->assertPathIs('/pages/home.php')
             ->assertNotPresent('.error-panel-details')
             ->assertSee('ResourceSpace');
     }
 
     /**
-     * Log in as the provisioned test administrator.
+     * Open a fresh browser context with only this run's administrator session.
+     * Sign in normally on first use or if the application redirects back to login.
      *
-     * @param PendingAwaitablePage|null $login_page Login page returned by visit() in the test
+     * @param PendingAwaitablePage|null $login_page Custom login pages always use the form.
+     * @param bool|null $dark Optional device appearance for the default browser.
+     * @param bool $fresh Force a form submission for authentication tests.
      * @return AwaitableWebpage Authenticated browser page
      */
-    public function loginAsAdmin(?PendingAwaitablePage $login_page = null): AwaitableWebpage
-    {
-        return $this->loginAs('admin', 'admin123', $login_page);
+    public function loginAsAdmin(
+        ?PendingAwaitablePage $login_page = null,
+        ?bool $dark = null,
+        bool $fresh = false
+    ): AwaitableWebpage {
+        if ($login_page !== null) {
+            return $this->loginAs('admin', 'admin123', $login_page);
+        }
+
+        ResourceSpaceTestEnvironment::guardDatabaseName($GLOBALS['mysql_db']);
+        $options = $dark === null ? [] : ['colorScheme' => $dark ? 'dark' : 'light'];
+        if (!$fresh && self::$admin_session !== '') {
+            $home = visit($this->browserUrl('/pages/home.php'), $options + [
+                'storageState' => ['cookies' => [[
+                    'name' => 'user',
+                    'value' => self::$admin_session,
+                    'url' => $this->browserUrl('/'),
+                    'httpOnly' => true,
+                    'sameSite' => 'Lax',
+                ]]],
+            ])->withTimezone('Europe/London')->withLocale('en');
+            if (parse_url($home->page()->url(), PHP_URL_PATH) !== '/login.php') {
+                $home->assertVisible('#HomePanelContainer');
+                return $this->assertHomePage($home);
+            }
+        }
+
+        self::$admin_session = '';
+        $page = $this->loginAs('admin', 'admin123', visit($this->browserUrl('/login.php'), $options));
+        self::$admin_session = (string) ps_value(
+            'SELECT session AS value FROM user WHERE ref = ? AND username = ?',
+            ['i', 1, 's', 'admin'],
+            ''
+        );
+        return $page;
     }
 
     public function expectResourceIdByNodeName(string $name): int

@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Lägger till kapacitet för videoklippning oc
 $lang["page-title_video_splice_setup"] = 'Installera Video Splice-plugin';
 $lang["page-title_video_splice_splice"] = 'Klipp Video';
 $lang["page-title_video_splice_trim"] = 'Klipp video';
+
+$lang['video-trim-hint'] = 'Flytta start- och slutreglagen för att förhandsgranska den del som ska behållas.';
+$lang['video-trim-start'] = 'Början av trimning';
+$lang['video-trim-end'] = 'Slutet av trimning';

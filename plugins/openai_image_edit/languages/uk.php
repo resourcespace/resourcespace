@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Недійсне зображ�
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Не вдалося записати тимчасовий файл';
 $lang['plugin-openai_image_edit-title'] = 'Редагування зображень OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'Видаліть частини зображення та використовуйте GPT Image для їх відновлення.';
+
+$lang['openai_image_edit__mode'] = 'Режим';
+$lang['openai_image_edit__mode_edit'] = 'Редагувати зображення (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Заповнюйте лише прозору замасковану область. Зберігайте кожну незамасковану частину зображення точно, включно з композицією, масштабом, позицією, освітленням, кольорами, обличчями, текстом, межами та фоном.';

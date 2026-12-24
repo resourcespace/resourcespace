@@ -299,7 +299,7 @@ $selected_search_tab = getval("selected_search_tab", "search");
                                     at: 'left bottom+5',
                                     collision: 'none'
                                 },
-                                minLength: 3,
+                                minLength: 2,
                                 delay: 150,
                                 open: function () {
                                     const left = input.parentElement.getBoundingClientRect().left;

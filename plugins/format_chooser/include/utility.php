@@ -37,55 +37,6 @@ function supportsInputFormat($inputFormat)
     }
 
 /**
- * Fetch a list of formats that ImageMagick can support for input and output
- *
- * @return array{readable: string[], writeable: string[]}|bool
- */
-function imageMagickFormats():array|bool
-{
-    $identify = get_utility_path("im-convert");
-    $output = run_command("{$identify} -list format");
-
-    $lines = explode("\n", $output);
-    $readable = [];
-    $writable = [];
-    $pattern = '@^
-        \s*                          # Optional leading whitespace
-        (?<format>[\w-]+)               # Format name (letters/digits/underscore)
-        \*?                          # Optional asterisk for multi-extension formats
-        \s+                          # Required whitespace separator  
-        (?<identifier>[\w-]+)           # Format identifier (usually same as format)
-        \s+                          # Required whitespace separator
-        (?<permissions>[r-][w-][+-]) # Three-char permission string (r/w/multi)
-        \s+                          # Required whitespace separator
-        (?<description>.*)           # Everything else (format description)
-        $@x';
-    foreach ($lines as $line) {
-        // Skip header lines and empty lines
-        if (empty(trim($line)) || strpos($line, '---') !== false) {
-            continue;
-        }
-
-        // Parse the line - format is roughly: FORMAT MODULE MODE DESCRIPTION
-        if (preg_match($pattern, $line, $match)) {
-            if ($match['permissions'][0] === 'r') {
-                $readable[] = strtolower($match['identifier']);
-            }
-
-            if ($match['permissions'][1] === 'w') {
-                $writable[] = strtolower($match['identifier']);
-            }
-        }
-    }
-
-    return [
-        'readable' => array_unique($readable),
-        'writable' => array_unique($writable)
-    ];
-
-}
-
-/**
  * Parse the input string from format chooser setup page and convert into an array
  * Also normalize the spelling of extensions to be consistent with the output from ImageMagick
  *
@@ -368,6 +319,7 @@ function showProfileChooser(string $class = '', string $disabledtext = '', strin
     ?>
     <select
         name="profile"
+        aria-label="<?php echo escape($lang['format_chooser_choose_profile']); ?>"
         id="<?php echo escape($ns); ?>_downloadprofile"
         <?php if (!empty($class)) {
             echo ' class="' . escape($class) . '"';
@@ -393,7 +345,7 @@ function getProfileFileName($profile)
     if ($profile !== null && !empty($format_chooser_profiles))
         {
         $profiles = array_values($format_chooser_profiles);
-        return $profiles[intval($profile)];
+        return is_int_loose($profile) ? ($profiles[(int) $profile] ?? null) : null;
         }
     return null;
     }

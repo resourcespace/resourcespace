@@ -8,7 +8,7 @@ use Pest\Browser\Playwright\Playwright;
 
 test('user can log in', function (): void {
     /** @var ResourceSpaceBrowserTestCase $this */
-    $this->loginAsAdmin();
+    $this->loginAsAdmin(fresh: true)->assertScript("!document.cookie.includes('browser_check_cookie=')", true);
 });
 
 test('accepting cookies on the mobile login page opens the dashboard and remembers the choice', function (): void {
@@ -36,7 +36,7 @@ test('accepting cookies on the mobile login page opens the dashboard and remembe
 
         expect($fixtures->systemOptions([$option => true]))->toBeTrue();
         // A fresh browser context has no consent cookie and may sign in before choosing.
-        $page = $this->loginAsAdmin();
+        $page = $this->loginAsAdmin(fresh: true);
         $page->page()->setViewportSize(360, 780);
         $page->assertVisible('#CookiesUseWrapper')->assertScript($fits, true);
         $page->click('#CookiesUseActions input[onclick*="accept"]');

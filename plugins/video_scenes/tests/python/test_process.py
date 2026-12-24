@@ -166,6 +166,35 @@ class WorkerTests(unittest.TestCase):
             # A final one-frame scene must seek to its presentation time, never beyond EOF.
             worker.scene_images(request, 1, 0.9, 1.0, 0.9, True)
 
+    def test_connection_checks_session_without_sending_media(self):
+        socket = Socket(self.completion_events(False)[:2])
+        worker.realtime_description(dict(self.request(), mode="test"), None, None, lambda *a, **k: socket)
+        self.assertEqual([event["type"] for event in socket.sent], ["session.update"])
+        self.assertTrue(socket.closed)
+
+    def test_retries_transient_errors_with_bounded_backoff_and_no_private_details(self):
+        scene = {"shot_id": 5, "start_time": 1, "end_time": 2, "last_frame_time": 1.9}
+        rate_limit = worker.ProviderError({"error": {"code": "rate_limit_exceeded", "message": "private"}})
+        with patch.object(worker, "scene_collage", return_value=b"jpeg") as collage, \
+                patch.object(worker.time, "sleep") as sleep, patch.object(worker, "progress") as log, \
+                patch.object(worker, "realtime_description", side_effect=[TimeoutError("private"), rate_limit, "OK"]):
+            result = worker.describe_scenes(self.request(), [scene], False, 2)
+        self.assertEqual(result["description_errors"], 0)
+        self.assertEqual(scene["description"], "OK")
+        self.assertEqual(sleep.call_count, 2)
+        self.assertEqual(collage.call_count, 1)
+        self.assertNotIn("private", str(log.call_args_list))
+
+    def test_permanent_failure_identifies_shot_and_does_not_retry(self):
+        scene = {"shot_id": 7, "start_time": 1, "end_time": 2, "last_frame_time": 1.9}
+        error = worker.ProviderError({"error": {"code": "invalid_api_key", "message": "private"}})
+        with patch.object(worker, "scene_collage", return_value=b"jpeg"), \
+                patch.object(worker, "realtime_description", side_effect=error) as send:
+            result = worker.describe_scenes(self.request(), [scene], False, 2)
+        self.assertEqual(send.call_count, 1)
+        self.assertIn("Scene 7 (Realtime): OpenAI invalid_api_key", result["diagnostic"])
+        self.assertNotIn("private", str(result))
+
     def test_description_failure_keeps_local_scenes(self):
         with patch.object(worker, "media_info", return_value=([0, 0.04], True)), \
                 patch.object(worker, "detect_scenes", return_value=[{

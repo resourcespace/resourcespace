@@ -6,6 +6,8 @@ if (PHP_SAPI !== 'cli-server' || getenv('RS_TEST_MODE') !== '1') {
     return false;
 }
 
+// Skip the browser challenge before boot.php loads the test configuration.
+$disable_browser_check = true;
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
 // Mount the slideshow at a subdirectory as well as the server root for URL resolution tests.
 if (in_array($path, ['/rs/pages/embedslideshow/viewer.php', '/rs/plugins/embedslideshow/pages/viewer.php'], true)) {

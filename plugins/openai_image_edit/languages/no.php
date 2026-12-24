@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Ugyldig bilde';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Kan ikke skrive midlertidig fil';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI Bilde Redigering';
 $lang['plugin-openai_image_edit-desc'] = 'Slett deler av et bilde og bruk GPT Image til å regenerere dem.';
+
+$lang['openai_image_edit__mode'] = 'Modus';
+$lang['openai_image_edit__mode_edit'] = 'Rediger bilde (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Fullfør kun det gjennomsiktige maskerte området. Bevar alle umaskerte deler av bildet nøyaktig, inkludert komposisjon, skala, posisjon, belysning, farger, ansikter, tekst, kanter og bakgrunn.';

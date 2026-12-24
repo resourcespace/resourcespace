@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = 'ਵੀਡੀਓ ਕੱਟੋ';
 
 $lang['plugin-video_splice-title'] = 'ਵੀਡੀਓ ਜੋੜਨਾ';
 $lang['plugin-video_splice-desc'] = 'ਵੀਡੀਓ ਟ੍ਰਿਮਿੰਗ ਅਤੇ ਜੋੜਨ ਦੀ ਸਮਰੱਥਾ।';
+
+$lang['video-trim-hint'] = 'ਸ਼ੁਰੂ ਅਤੇ ਅੰਤ ਦੇ ਹੈਂਡਲ ਨੂੰ ਹਿਲਾਓ ਤਾਂ ਜੋ ਰੱਖਣ ਲਈ ਸੈਕਸ਼ਨ ਦਾ ਪ੍ਰੀਵਿਊ ਕਰ ਸਕੋ।';
+$lang['video-trim-start'] = 'ਟ੍ਰਿਮ ਸ਼ੁਰੂ';
+$lang['video-trim-end'] = 'ਟ੍ਰਿਮ ਅੰਤ';

@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='添加视频剪辑和拼接功能';
 $lang["page-title_video_splice_setup"] = '设置视频拼接插件';
 $lang["page-title_video_splice_splice"] = '拼接视频';
 $lang["page-title_video_splice_trim"] = '修剪视频';
+
+$lang['video-trim-hint'] = '移动开始和结束控制点以预览要保留的部分。';
+$lang['video-trim-start'] = '裁剪开始';
+$lang['video-trim-end'] = '裁剪结束';

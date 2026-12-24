@@ -24,20 +24,36 @@ $view_url = generateURL($baseurl_short . 'pages/view.php',$urlparams);
 // for_original exists when the plugin is used to create custom video formats on the fly for the original file ($video_tracks_allow_original_custom_formats)
 $for_original = filter_var(getval('for_original', false), FILTER_VALIDATE_BOOLEAN);
 
+$resource = get_resource_view_resource($ref);
 if (
     !in_array('video_tracks', $plugins, true)
+    || ($k !== '' && !$internal_share_access)
+    || resource_file_readonly($ref)
+    || (!empty($resource['lock_user']) && $resource['lock_user'] != $userref)
     || !resource_original_processing_allowed($ref)
-    || !($resource = get_resource_data($ref))
     || !in_array(strtolower($resource['file_extension']), $video_tracks_permitted_video_extensions, true)
     || ($for_original && !$video_tracks_allow_original_custom_formats)
 ) {
     http_response_code(403);
-    exit;
+    exit(escape($lang['error-permissiondenied']));
+}
+
+$mime = resource_image_toolbar_mime($resource);
+$altfiles = get_alternative_files($ref);
+if (
+    str_starts_with($mime, 'audio/')
+    || !image_toolbar_matches_file_type($resource, $mime, $video_tracks_permitted_video_extensions)
+    || (!$for_original && $altfiles === [])
+) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
 }
 
 $message = '';
+$alternative_created = false;
+$tool_frame = getval('resource_image_panel', '') === 'edit';
 $video_tracks_output_formats ??= $video_tracks_output_formats_default;
-$edit_access = resource_alternative_write_allowed($ref);
+$can_save_alternative = resource_alternative_write_allowed($ref);
 $offline                     = ($offline_job_queue && $resource['file_size'] >= ($video_tracks_process_size_limit * 1024 * 1024));
 $generate                    = (getval('generate', '') == 'yes' ? true : false);
 
@@ -48,26 +64,32 @@ if($generate && $offline && $transcode_now)
     $offline = false;
     }
 
-$altfiles = get_alternative_files($ref);
 $subtitle_alts = [];
 $audio_alts = [];
-foreach($altfiles as $altfile)
-    {
-    if(in_array(mb_strtolower($altfile["file_extension"]),$video_tracks_subtitle_extensions)){$subtitle_alts[]=$altfile;}
-    if(in_array(mb_strtolower($altfile["file_extension"]),$video_tracks_audio_extensions)){$audio_alts[]=$altfile;}
+foreach ($altfiles as $altfile) {
+    $track_extension = mb_strtolower($altfile['file_extension']);
+    if (in_array($track_extension, $video_tracks_subtitle_extensions, true)) {
+        $subtitle_alts[$altfile['ref']] = $altfile;
     }
+    if (in_array($track_extension, $video_tracks_audio_extensions, true)) {
+        $audio_alts[$altfile['ref']] = $altfile;
+    }
+}
 
 // Generate request processing
-if($generate && enforcePostRequest(false)) {
-    $video_track_format  = getval("video_track_format","");
-    $video_subtitle_file = getval("video_subtitle_file",0,true,"is_int_loose");
-    $video_audio_file    = getval("video_audio_file",0,true,"is_int_loose");
-    $track_save_alt      = (getval("video_track_save_alt", '') == "yes" ? true: false);
-    $track_download      = (getval("video_track_download", '') == "yes" ? true: false);
-    if ($track_save_alt && !$edit_access) {
+if ($generate && enforcePostRequest(false)) {
+    $track_save_alt = getval('video_track_save_alt', '') === 'yes';
+    $track_download = getval('video_track_download', '') === 'yes';
+    if ($track_save_alt && !$can_save_alternative) {
         http_response_code(403);
         exit;
     }
+
+    $video_track_format = getval('video_track_format', '');
+    $video_subtitle_file = (int) getval('video_subtitle_file', 0, false, 'is_positive_int_loose');
+    $video_audio_file = (int) getval('video_audio_file', 0, false, 'is_positive_int_loose');
+    $subtitle_info = $subtitle_alts[$video_subtitle_file] ?? null;
+    $audio_info = $audio_alts[$video_audio_file] ?? null;
     $continue = true;
 
     // Validate the user generate request
@@ -79,15 +101,12 @@ if($generate && enforcePostRequest(false)) {
         $message=$lang["video_tracks_select_generate_opt"];
         $continue=false;
     } 
-    if (
-        !$video_tracks_allow_original_custom_formats
-        && !in_array($video_audio_file, array_column($audio_alts, 'ref'))
-        && !in_array($video_subtitle_file, array_column($subtitle_alts, 'ref'))
-    ) {
+    if (!$video_tracks_allow_original_custom_formats && $audio_info === null && $subtitle_info === null) {
         http_response_code(403);
         exit;
     }
 
+    $download_sent = false;
     if($continue) {
         // Prepare file names and paths for the selected track format 
         $ffmpeg_fullpath = get_utility_path("ffmpeg");
@@ -110,22 +129,32 @@ if($generate && enforcePostRequest(false)) {
             $shell_exec_params["%%DURATION$placeholder_extra%%"] = $duration;
             }
 
-        if(in_array($video_audio_file,array_column($audio_alts,"ref")))
-            {
-            $audio_info=get_alternative_file($ref,$video_audio_file);
-            $audio_path=get_resource_path($ref,true,"",false,$audio_info["file_extension"],-1,1,false,"",$video_audio_file);
+        if ($audio_info !== null) {
+            $audio_path = get_resource_path(
+                $ref,
+                true,
+                '',
+                false,
+                $audio_info['file_extension'],
+                alternative: $video_audio_file
+            );
             $shell_exec_cmd .= " -i %%SOURCEAUDIO$placeholder_extra%%";
             $shell_exec_params["%%SOURCEAUDIO$placeholder_extra%%"] = $audio_path;
             $shell_exec_cmd .= " -map 0:v -map 1:a";
-            }
+        }
 
-        if(in_array($video_subtitle_file,array_column($subtitle_alts,"ref")))
-            {
-            $subtitle_info=get_alternative_file($ref,$video_subtitle_file);
-            $subtitle_path=get_resource_path($ref,true,"",false,$subtitle_info["file_extension"],-1,1,false,"",$video_subtitle_file);
+        if ($subtitle_info !== null) {
+            $subtitle_path = get_resource_path(
+                $ref,
+                true,
+                '',
+                false,
+                $subtitle_info['file_extension'],
+                alternative: $video_subtitle_file
+            );
             $shell_exec_cmd .= " -vf subtitles=%%SUBTITLES$placeholder_extra%%";
             $shell_exec_params["%%SUBTITLES$placeholder_extra%%"] = $subtitle_path;
-            }
+        }
         $shell_exec_cmd .= " " . $video_track_command["command"] . " %%TARGETFILE$placeholder_extra%%";
 
         // Alternative file save
@@ -203,6 +232,7 @@ if($generate && enforcePostRequest(false)) {
                     if ($alternative_file_previews) {
                         create_previews($ref,false,$video_track_command["extension"],false,false,$newaltfile);
                     }
+                    $alternative_created = true;
                     $message = $lang["alternative_file_created"];
                 }
                 elseif($track_download) {
@@ -225,7 +255,9 @@ if($generate && enforcePostRequest(false)) {
                         $sent += $download_chunk_size;
                         }
                     #Delete File:
+                    fclose($handle);
                     unlink($targetfile);
+                    $download_sent = true;
                 } 
             } else {
                 $message=$lang["error"];
@@ -236,22 +268,31 @@ if($generate && enforcePostRequest(false)) {
             }
         }
 
-    } // End continue 
-}?>
+    } // End continue
+    if ($download_sent) {
+        exit();
+    } 
+}
+if ($tool_frame) {
+    include __DIR__ . '/../../../include/header.php';
+}
+?>
 <script>
 var video_tracks_offline = <?php echo $offline ? 'true' : 'false'; ?>;
 </script>
 <div class="BasicsBox">
     <h1><?php echo escape($lang["video_tracks_create_video_link"]);?> </h1>
-    <?php
-    if ($message!="")
-        {
-        echo "<div class=\"PageInformal\">" . escape($message) . "</div>";
-        }
-    ?>
+    <?php if ($message !== '') { ?>
+        <div class="PageInformal"
+            <?php echo $tool_frame && $alternative_created ? 'data-resource-image-tool-saved' : ''; ?>>
+            <?php echo escape($message); ?>
+        </div>
+    <?php } ?>
     <form id="video_tracks_create_form" method="post" action="<?php echo $baseurl . "/plugins/video_tracks/pages/create_video.php" ;?>">
         <?php generateFormToken("video_tracks_create_form"); ?>
         <input name="ref" type="hidden" value="<?php echo $ref; ?>">
+        <?php if ($tool_frame) { ?><input type="hidden" name="resource_image_panel" value="edit"><?php } ?>
+        <?php if ($for_original) { ?><input type="hidden" name="for_original" value="true"><?php } ?>
         <input type="hidden" name="generate" value="yes" />
         <div class="Question" id="question_video_track_format">
             <label for="video_track_format"><?php echo escape($lang["video_tracks_select_output"]); ?></label>
@@ -320,7 +361,7 @@ var video_tracks_offline = <?php echo $offline ? 'true' : 'false'; ?>;
                 <tbody>
                     <tr>
                     <?php
-                    if($edit_access)
+                    if ($can_save_alternative)
                         {
                         ?>
                         <td>
@@ -404,9 +445,9 @@ var video_tracks_offline = <?php echo $offline ? 'true' : 'false'; ?>;
                    class="video_tracks_button"
                    value="<?php echo escape($lang["video_tracks_generate"]); ?>"
                    onClick="
-                        if(jQuery('#video_track_download').is(':checked') && !video_tracks_offline)
+                        if(<?php echo $tool_frame ? 'true' : 'false'; ?> || (jQuery('#video_track_download').is(':checked') && !video_tracks_offline))
                             {
-                            this.form.submit;
+                            return true;
                             }
                         else
                             {
@@ -416,9 +457,22 @@ var video_tracks_offline = <?php echo $offline ? 'true' : 'false'; ?>;
                             return false;
                             }
                     ">
-            <input type="submit" name="submit" class="video_tracks_button" value="<?php echo escape($lang["close"]); ?>" 
-                onclick="return CentralSpaceLoad('<?php echo $view_url; ?>', true);"/>
-
+            <input type="button" class="video_tracks_button" value="<?php echo escape($lang['close']); ?>"
+                   data-view-url="<?php echo escape($view_url); ?>"
+                   onclick="
+                        const panelClose = window.frameElement?.closest('[data-resource-image-panel=edit]')
+                            ?.querySelector('[data-resource-image-panel-close]');
+                        if (panelClose) {
+                            panelClose.click();
+                        } else if (typeof CentralSpaceLoad === 'function') {
+                            CentralSpaceLoad(this.dataset.viewUrl, true);
+                        } else {
+                            window.location.assign(this.dataset.viewUrl);
+                        }
+                   ">
         </div>
     </form>
 </div><!--End of BasicsBox -->
+<?php if ($tool_frame) {
+    include __DIR__ . '/../../../include/footer.php';
+}

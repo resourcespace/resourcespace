@@ -32,7 +32,7 @@ test('an administrator can switch to a TOTP-enabled account while its own login 
         $login->page()->locator('form[action*="totp.php"]')->waitFor(['state' => 'visible', 'timeout' => 15000]);
         expect($login->page()->url())->toContain('/plugins/totp/pages/totp.php');
 
-        $admin = $this->loginAsAdmin();
+        $admin = $this->loginAsAdmin(fresh: true);
         $browser = new BrowserPage($admin);
         $selector = 'a[href*="loginas=true"]';
         $browser->openAndWaitFor($this->browserUrl('/pages/team/team_user_edit.php?ref=' . $user), $selector);

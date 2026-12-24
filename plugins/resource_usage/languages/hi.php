@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='[उन्नत] संसाधन दृ
 $lang["page-title_resource_usage_delete"] = 'संसाधन उपयोग हटाएँ';
 $lang["page-title_resource_usage_edit"] = 'संसाधन उपयोग संपादित करें';
 $lang["page-title_resource_usage_setup"] = 'संसाधन उपयोग प्लगइन सेटअप करें';
+
+$lang['resource_usage_empty'] = 'इस संसाधन के लिए कोई उपयोग दर्ज नहीं किया गया है।';
+$lang['create_new_usage'] = 'नया उपयोग बनाएँ';
+$lang['resource_usage_confirm_delete'] = 'क्या आप इस उपयोग रिकॉर्ड को हटाना चाहते हैं? इसे पूर्ववत नहीं किया जा सकता।';

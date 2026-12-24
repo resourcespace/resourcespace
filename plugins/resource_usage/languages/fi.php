@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='Lisää mahdollisuuden kirjata resurssien k
 $lang["page-title_resource_usage_delete"] = 'Poista resurssin käyttö';
 $lang["page-title_resource_usage_edit"] = 'Muokkaa resurssin käyttöä';
 $lang["page-title_resource_usage_setup"] = 'Aseta resurssin käyttöliitännäinen';
+
+$lang['resource_usage_empty'] = 'Tälle resurssille ei ole kirjattu käyttöä.';
+$lang['create_new_usage'] = 'Luo uusi käyttö';
+$lang['resource_usage_confirm_delete'] = 'Poistetaanko tämä käyttömerkintä? Tätä ei voi peruuttaa.';

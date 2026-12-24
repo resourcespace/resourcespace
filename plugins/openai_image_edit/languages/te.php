@@ -27,3 +27,7 @@ $lang['openai_image_edit_error_invalid_image'] = 'చెల్లని చి�
 $lang['openai_image_edit_error_fail_write_tmp_file'] = 'తాత్కాలిక ఫైల్ రాయలేకపోయింది';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI చిత్రం సవరణ';
 $lang['plugin-openai_image_edit-desc'] = 'చిత్రంలోని భాగాలను తొలగించి GPT చిత్రం ద్వారా పునఃసృష్టించండి.';
+
+$lang['openai_image_edit__mode'] = 'మోడ్';
+$lang['openai_image_edit__mode_edit'] = 'చిత్రాన్ని సవరించండి (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'పారదర్శకంగా మాస్క్ చేసిన ప్రాంతాన్ని మాత్రమే పూర్తి చేయండి. చిత్రంలోని మాస్క్ చేయని ప్రతి భాగాన్ని ఖచ్చితంగా నిలుపుకోండి, అందులో నిర్మాణం, పరిమాణం, స్థానం, వెలుగు, రంగులు, ముఖాలు, వచనం, సరిహద్దులు మరియు నేపథ్యం ఉన్నాయి.';

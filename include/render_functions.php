@@ -1896,7 +1896,7 @@ function is_field_displayed($field)
  * errors from previous saves, and whether the field is being copied from another resource.
  *
  * @param int $n The index of the field in the form.
- * @param array $field The field configuration array containing settings and metadata for the field.
+ * @param array $field Field settings and metadata. Set field_input to true for the vertical input layout.
  * @param bool $newtab Indicates if the field should be displayed in a new tab.
  * @param bool $modal Indicates if the field is part of a modal dialog.
  */
@@ -2216,7 +2216,17 @@ function display_field($n, $field, $newtab=false,$modal=false)
           <?php
           }
           ?>
-      <div class="Question <?php if($upload_review_mode && in_array($field["ref"],$locked_fields)){echo " lockedQuestion ";} if($field_save_error) { echo 'FieldSaveError'; } ?>" id="question_<?php echo $n . ($multiple ? '' : '_' . $use); ?>"<?php
+      <div class="Question <?php
+        if (!empty($field['field_input'])) {
+            echo 'field-input ';
+        }
+        if ($upload_review_mode && in_array($field['ref'], $locked_fields)) {
+            echo 'lockedQuestion ';
+        }
+        if ($field_save_error) {
+            echo 'FieldSaveError';
+        }
+        ?>" id="question_<?php echo $n . ($multiple ? '' : '_' . $use); ?>"<?php
       if (($multiple && !$field_save_error) || !$displaycondition || $newtab)
         {?>style="border-top:none;<?php 
         if (($multiple && $value=="") || !$displaycondition)
@@ -2247,20 +2257,29 @@ function display_field($n, $field, $newtab=false,$modal=false)
       $labelname .= '_selector';
       }
 
-      // Add -d to label so it will keep working
-     if($field['type'] == 4)
-        {
-        $labelname .= '-d';
+        // Date-part controls use suffixed IDs instead of the base field name.
+        if (
+            $field['type'] == FIELD_TYPE_DATE_AND_OPTIONAL_TIME
+            || (!empty($field['field_input']) && ($field['type'] == FIELD_TYPE_EXPIRY_DATE
+                || ($field['type'] == FIELD_TYPE_DATE && !$GLOBALS['use_native_input_for_date_field'])))
+        ) {
+            $labelname .= '-d';
         }
         ?>
-     <label for="<?php echo escape($labelname)?>" <?php if($field['type']==FIELD_TYPE_DATE_RANGE) {echo " class='daterangelabel'";} ?> >
+     <?php if (!empty($field['field_input'])) { ?>
+         <div class="Label">
+     <?php } ?>
+     <label for="<?php echo escape($labelname); ?>" class="<?php
+        echo !empty($field['field_input']) ? 'form-input-label ' : '';
+        echo $field['type'] == FIELD_TYPE_DATE_RANGE ? 'daterangelabel' : ''; ?>">
      <?php 
      if (!$multiple) 
         {
         echo escape($field["title"]);
-        if (!$is_template && $field["required"]==1)
-            {
-            echo "<sup>*</sup>";
+            if (!$is_template && $field["required"] == 1) {
+                echo !empty($field['field_input'])
+                    ? '<span class="required">' . escape(ucfirst($lang['required'])) . '</span>'
+                    : '<sup>*</sup>';
             }
         } 
      if ($upload_review_mode)
@@ -2269,6 +2288,16 @@ function display_field($n, $field, $newtab=false,$modal=false)
         }
         ?>
      </label>
+     <?php if (!empty($field['field_input'])) { ?>
+         <?php if (trim((string) $field['help_text']) !== '') { ?>
+             <label class="form-input-help-text" for="<?php echo escape($labelname); ?>"
+                 id="help_<?php echo (int) $field['ref']; ?>">
+                 <?php echo strip_tags_and_attributes(nl2br(trim(i18n_get_translated($field['help_text'])))); ?>
+             </label>
+         <?php } ?>
+         </div>
+         <div class="field">
+     <?php } ?>
 
      <?php
     # Autosave display
@@ -2369,7 +2398,7 @@ function display_field($n, $field, $newtab=false,$modal=false)
 
         $is_search = false;
 
-        include "edit_fields/{$type}.php";
+        include __DIR__ . "/../pages/edit_fields/{$type}.php";
         $lastglobal = $field['global']==1;
         }
         
@@ -2383,7 +2412,7 @@ function display_field($n, $field, $newtab=false,$modal=false)
        <?php
       }
 
-    if (trim($field["help_text"]!=""))
+    if (empty($field['field_input']) && trim($field["help_text"]!=""))
      {
         # Show inline help for this field.
         # For certain field types that have no obvious focus, the help always appears
@@ -2438,6 +2467,9 @@ function display_field($n, $field, $newtab=false,$modal=false)
   }
   ?>
   <div class="clearerleft"> </div>
+  <?php if (!empty($field['field_input'])) { ?>
+      </div><!-- end of field -->
+  <?php } ?>
   </div><!-- end of question_<?php echo $n?> div -->
   <?php     
   
@@ -3539,6 +3571,7 @@ function calculate_image_display(array $imagedata, string $img_url, string $disp
  *                  "password" bool             Has a password been set for this share? (password will not actually be displayed)
  *                  "editaccesslevel" int       Current access level of share
  *                  "editexpiration" string     Current expiration date
+ *                  "id_prefix" string          Optional prefix when multiple share forms appear on one page
  *                  "editgroup" int             ID of existing share group
  * @return void
  */
@@ -3547,6 +3580,7 @@ function render_share_options($shareopts=array())
     global $lang, $usergroup,$minaccess,$allowed_external_share_groups,$resource_share_expire_never;
     global $resource_share_expire_days,$resource_share_expire_days_default;
 
+    $id_prefix = $shareopts['id_prefix'] ?? '';
     $password = $shareopts['password'] ?? getval('password', '');
     $editaccesslevel = $shareopts['editaccesslevel'] ?? getval('editaccesslevel', '');
     $editexpiration = $shareopts['editexpiration'] ?? getval('editexpiration', null);
@@ -3561,9 +3595,9 @@ function render_share_options($shareopts=array())
 
     if(!hook('replaceemailaccessselector'))
         {?>
-        <div class="Question" id="question_access">
-            <label for="archive"><?php echo escape($lang["access"]) ?></label>
-            <select class="stdwidth" name="access" id="access">
+        <div class="Question" id="<?php echo escape($id_prefix); ?>question_access">
+            <label for="<?php echo escape($id_prefix); ?>access"><?php echo escape($lang["access"]) ?></label>
+            <select class="stdwidth" name="access" id="<?php echo escape($id_prefix); ?>access">
             <?php
             # List available access levels. The highest level must be the minimum user access level.
             for ($n=$minaccess;$n<=1;$n++) 
@@ -3583,8 +3617,8 @@ function render_share_options($shareopts=array())
         {
         ?>
         <div class="Question">
-            <label><?php echo escape($lang["expires"]) ?></label>
-            <select name="expires" class="stdwidth">
+            <label for="<?php echo escape($id_prefix); ?>share-expiry"><?php echo escape($lang["expires"]) ?></label>
+            <select id="<?php echo escape($id_prefix); ?>share-expiry" name="expires" class="stdwidth">
             <?php
             if($resource_share_expire_never) 
                 { ?>
@@ -3617,8 +3651,8 @@ function render_share_options($shareopts=array())
         # for this share (the default is to use the current user's user group).
         ?>
         <div class="Question">
-            <label for="groupselect"><?php echo escape($lang["share_using_permissions_from_user_group"]); ?></label>
-            <select id="groupselect" name="usergroup" class="stdwidth">
+            <label for="<?php echo escape($id_prefix); ?>groupselect"><?php echo escape($lang["share_using_permissions_from_user_group"]); ?></label>
+            <select id="<?php echo escape($id_prefix); ?>groupselect" name="usergroup" class="stdwidth">
             <?php $grouplist = get_usergroups(true);
             foreach ($grouplist as $group)
                 {
@@ -3629,7 +3663,7 @@ function render_share_options($shareopts=array())
 
                 $selected = $editgroup == $group["ref"] || ($editgroup == "" && $usergroup == $group["ref"]);
                 ?>
-                <option value="<?php echo $group["ref"]; ?>" <?php if ($selected) {echo "selected";} ?>><?php echo $group["name"]; ?></option>
+                <option value="<?php echo $group["ref"]; ?>" <?php if ($selected) {echo "selected";} ?>><?php echo escape($group["name"]); ?></option>
                 <?php
                 }
                 ?>
@@ -3644,7 +3678,7 @@ function render_share_options($shareopts=array())
         <input type="hidden" name="usergroup" value="<?php echo $usergroup; ?>">
         <?php
         }
-        render_share_password_question(!$password);
+        render_share_password_question(!$password, $id_prefix);
         hook("additionalresourceshare");
         ?>
     <?php        
@@ -4245,11 +4279,11 @@ function render_csrf_data_attributes($ident)
 * @param  array     $fields         Resource field data and properties as returned by get_resource_field_data()
 * @param  boolean   $render_js      Set to TRUE to render the client side code for checking display conditions or FALSE otherwise
 * @param  integer   $resource_ref   Resource reference for which the display condition applies
+* @param  bool      $use_submitted_values Allow edit-form values to override stored selections.
 * 
-* @param bool $persisted_only Evaluate parent values from storage for a partial form or review.
 * @return boolean Returns TRUE if no display condition or if field should be displayed or FALSE if field should not be displayed.
 */
-function check_display_condition($n, array $field, array $fields, $render_js, int $resource_ref, bool $persisted_only = false)
+function check_display_condition($n, array $field, array $fields, $render_js, int $resource_ref, bool $use_submitted_values = true)
     {
     debug_function_call(__FUNCTION__, [$n, $field['ref'], ['ignored on purpose - too verbose'], $render_js]);
     global $required_fields_exempt, $blank_edit_template, $ref, $use, $FIXED_LIST_FIELD_TYPES;
@@ -4269,15 +4303,18 @@ function check_display_condition($n, array $field, array $fields, $render_js, in
     $scriptconditions = array();
     
     // Need all field data to check display conditions
-    global $display_check_data;
-    if(!is_array($display_check_data))
-        {
-        $display_check_data = get_resource_field_data($persisted_only ? $resource_ref : $use,false,false);
-        debug('Loaded $display_check_data');
+    if ($use_submitted_values) {
+        global $display_check_data;
+        if (!is_array($display_check_data)) {
+            $display_check_data = get_resource_field_data($use, false, false);
+            debug('Loaded $display_check_data');
         }
+    } else {
+        $display_check_data = $fields;
+    }
 
     // On upload, check against the posted nodes as save_resource_data() saves nodes after going through all the fields
-    $user_set_values = getval('nodes', [], false, 'is_array');
+    $user_set_values = $use_submitted_values ? getval('nodes', [], false, 'is_array') : [];
     debug(sprintf('$user_set_values = %s', json_encode($user_set_values)));
 
     foreach ($conditions as $condition) # Check each condition
@@ -4327,17 +4364,21 @@ function check_display_condition($n, array $field, array $fields, $render_js, in
                 $scriptconditions[$condref]['valid'] = array();
 
                 // Use submitted values if field was shown and user has edit access to it
-                if(!$persisted_only && getval("field_" . $fields[$n]['ref'] . "_displayed","") == "block" && metadata_field_edit_access($fields[$n]['ref']))
+                if($use_submitted_values && getval("field_" . $fields[$n]['ref'] . "_displayed","") == "block"
+                    && metadata_field_edit_access($fields[$n]['ref']))
                     {
                     $v = $ui_selected_node_values;
                     }
                 else
                     {
-                    $v = trim_array(get_resource_nodes($persisted_only ? $resource_ref : $ref, $display_check_data[$cf]['ref']));
+                    $v = trim_array(get_resource_nodes(
+                        $use_submitted_values ? $ref : $resource_ref,
+                        $display_check_data[$cf]['ref']
+                    ));
                     }
 
                 // If blank edit template is used, on upload form the dependent fields should be hidden
-                if($blank_edit_template && $ref < 0 && $use == $ref)
+                if($use_submitted_values && $blank_edit_template && $ref < 0 && $use == $ref)
                     {
                     $v = array();
                     }
@@ -4360,7 +4401,9 @@ function check_display_condition($n, array $field, array $fields, $render_js, in
                  if(!$displayconditioncheck)
                     {
                     $displaycondition = false;
-                    $required_fields_exempt[]=$field["ref"];
+                    if ($use_submitted_values) {
+                        $required_fields_exempt[] = $field['ref'];
+                    }
                     }
 
                 // Skip rendering the JS calls to checkDisplayCondition functions
@@ -4912,7 +4955,7 @@ function render_fixed_list_as_pills($nodes, bool $link = true): string
                 $search_url = generateURL($baseurl . '/pages/search.php', [
                     'search' => NODE_TOKEN_PREFIX . $nodedata['ref'],
                 ]);
-                $display_html .= '<a href="' . escape($search_url) . '" onclick="CentralSpaceLoad(this)">';
+                $display_html .= '<a href="' . escape($search_url) . '" onclick="return CentralSpaceLoad(this)">';
                 $display_html .= '<div class="fixedlistnodepill">' . escape($nodedata['name']) . '</div></a>';
             } else {
                 $display_html .= '<span class="fixedlistnodepill">' . escape($nodedata['name']) . '</span> ';
@@ -5988,11 +6031,14 @@ function render_audio_download_link($resource, $ref, $k, $ffmpeg_audio_extension
  * "defaulturl"     - Default URL to construct links
  * "modal"          - Open links in modal? (false by default)
  * "params"         - Current parameters to use in URL
+ * "actions"        - Optional trusted, server-rendered HTML controls to place beside the
+ *                    page-size counter in a table-actions div. Requires "pager".
  * "pager"          - Pager settings 
  *  - current page
  *  - total pages
  * "data"          - Array of data to display in table, using header identifers as indexes
  *  - If "rowid" is specified this will be used as the id attribute for the <tr> element
+ *  - "cell_links" maps header identifiers to URLs for linked plain text cells.
  *  - The "alerticon" can be used to specify a CSS class to use for a row status icon
  *  - An additional 'tools' element can be included to add custom action icons
  *  - "icon" - Lucide class to use for icon
@@ -6044,7 +6090,11 @@ function render_table($tabledata, ?string $empty_message = null)
             "url_params" => $tabledata["params"],
             );
         echo '<div class="TopInpageNav TableNav">';
-        echo '<div class="InpageNavLeftBlock">' . escape($lang["resultsdisplay"]) . ': ';
+        if (isset($tabledata['actions'])) {
+            echo '<div class="table-actions">';
+        }
+        echo '<div class="InpageNavLeftBlock' . (isset($tabledata['actions']) ? ' count' : '') . '">'
+            . escape($lang["resultsdisplay"]) . ': ';
         // Show per page options
         $list_display_array["all"] = 99999;
         $pplinks = array();
@@ -6068,6 +6118,9 @@ function render_table($tabledata, ?string $empty_message = null)
             }
         echo implode("&nbsp;|&nbsp;", $pplinks);
         echo "</div> <!-- End of InpageNavLeftBlock per page div -->";
+        if (isset($tabledata['actions'])) {
+            echo '<div class="responsive-controls">' . $tabledata['actions'] . '</div></div>';
+        }
         echo "<div class='TablePagerHolder'>";
         pager(false, true,$pageroptions);
         echo "</div></div>";
@@ -6132,8 +6185,10 @@ function render_table($tabledata, ?string $empty_message = null)
                     {
                     echo "<td>";
                     // Data is present
-                    if($header == "tools")
-                        {
+                    if (isset($rowdata['cell_links'][$header])) {
+                        echo '<a href="' . escape($rowdata['cell_links'][$header]) . '">'
+                            . escape($rowdata[$header]) . '</a>';
+                    } elseif ($header == "tools") {
                         echo "<div class='ListTools'>";
                         foreach($rowdata["tools"] as $toolitem)
                             {
@@ -6314,29 +6369,30 @@ function render_workflow_state_question($current=null, $checkaccess=true)
  * toggle password visibility and indicates if the password is required.
  *
  * @param bool $blank Indicates if the password field should be left blank (default is true).
+ * @param string $id_prefix Prefix used to distinguish simultaneously mounted share forms.
  */
-function render_share_password_question($blank=true)
+function render_share_password_question($blank=true, string $id_prefix = '')
     {
     global $lang, $share_password_required; 
     ?>
-    <div class="Question">
-    <label for="sharepassword"><?php echo strip_tags_and_attributes($lang["share-set-password"]); echo $share_password_required ? '<sup>*</sup>' : ''; ?></label>
-    <input type="password" <?php echo $share_password_required ? 'required' : ''; ?> id="sharepassword" name="sharepassword" autocomplete="new-password" maxlength="40" class="stdwidth" value="<?php echo $blank ? "" : escape($lang["password_unchanged"]); ?>">
-    <span class="icon-eye-off infield-icon" id="share-password-icon" onclick="togglePassword('sharepassword');"></span>
+    <div class="Question share-password-question">
+    <label for="<?php echo escape($id_prefix); ?>sharepassword"><?php echo strip_tags_and_attributes($lang["share-set-password"]); echo $share_password_required ? '<sup>*</sup>' : ''; ?></label>
+    <input type="password" <?php echo $share_password_required ? 'required' : ''; ?> id="<?php echo escape($id_prefix); ?>sharepassword" name="sharepassword" autocomplete="new-password" maxlength="40" class="stdwidth" value="<?php echo $blank ? "" : escape($lang["password_unchanged"]); ?>">
+    <span class="icon-eye-off infield-icon" id="<?php echo escape($id_prefix); ?>share-password-icon" onclick="togglePassword(this.previousElementSibling.id);"></span>
     <script>
 
     function togglePassword(pwdelement)
         {
-        input = jQuery('#' + pwdelement);
+        const input = jQuery(document.getElementById(pwdelement));
         if (input.attr("type") == "password")
             {
             input.attr("type", "text");
-            jQuery('#share-password-icon').removeClass('icon-eye-off').addClass('icon-eye');
+            input.next('.infield-icon').removeClass('icon-eye-off').addClass('icon-eye');
             }
         else
             {
             input.attr("type", "password");
-            jQuery('#share-password-icon').removeClass('icon-eye').addClass('icon-eye-off');
+            input.next('.infield-icon').removeClass('icon-eye').addClass('icon-eye-off');
             }
         }
     var passInput="";
@@ -7566,17 +7622,73 @@ function render_resource_type_selector_question(string $label, string $name, str
     }
 
 /**
+ * Output the attributes of an authorised file link, including the site's download forms and plugin overrides.
+ * The caller supplies the same resource and navigation globals as the Files tab.
+ *
+ * @param int $ref Resource reference.
+ * @param array $size_info File entry from get_image_sizes().
+ * @param bool $view_in_browser Whether to open the file inline.
+ * @return void
+ */
+function render_download_link_attributes(int $ref, array $size_info, bool $view_in_browser = false): void
+{
+    global $baseurl, $k, $urlparams, $terms_download, $save_as, $download_usage, $iOS_save, $lang;
+
+    $size = ['size' => $size_info['id'], 'ext' => $size_info['extension']];
+    if (isset($size_info['alternative'])) {
+        $size['alternative'] = $size_info['alternative'];
+    }
+    $params = ['ref' => $ref, 'k' => $k] + $size;
+    $terms = $terms_download || ($save_as && !$view_in_browser);
+    $args = [http_build_query($params)];
+    if ($view_in_browser || $terms || !$download_usage) {
+        $args[] = $view_in_browser;
+    }
+
+    $conditional = ($GLOBALS['pagename'] ?? '') === 'view' && $GLOBALS['conditional_terms'];
+    if (
+        !($conditional && render_conditional_download_link($params, $view_in_browser))
+        && !hook('downloadlink', '', $args)
+    ) {
+        if ($terms || $download_usage) {
+            $destination = $view_in_browser
+                ? generateURL($baseurl . '/pages/download.php', $urlparams, $size + ['direct' => 1, 'noattach' => true])
+                : generateURL($baseurl . '/pages/download_progress.php', $urlparams, $size);
+            $form = $terms ? '/pages/terms.php' : '/pages/download_usage.php';
+            ?>href="<?php echo escape(generateURL($baseurl . $form, $urlparams, ['url' => $destination])); ?>"<?php
+        } elseif ($view_in_browser) {
+            $url = generateURL($baseurl . '/pages/download.php', $params, ['direct' => 1, 'noattach' => true]);
+            ?>href="<?php echo escape($url); ?>"<?php
+        } else {
+            // Format Chooser recognises the single-quoted URL in this handler.
+            $url = generateURL($baseurl . '/pages/download_progress.php', ['ref' => $ref] + $size + ['k' => $k]);
+            ?>href="#" onclick="directDownload('<?php echo escape(str_replace("'", '%27', $url)); ?>', this);
+                toastNotification(<?php echo escape(encode_js_value($lang['action-download'])); ?>,
+                    <?php echo escape(encode_js_value($lang['downloadinprogress'])); ?>);
+                return false;"<?php
+        }
+    }
+
+    if ($view_in_browser) {
+        echo ' target="_blank" rel="noopener"';
+    } elseif ($terms || $download_usage) {
+        echo $iOS_save ? ' target="_blank"' : ' onclick="return CentralSpaceLoad(this,true);"';
+    }
+}
+
+/**
  * Render the Download info for the resource tool (on view page)
  *
  * @param int $ref Resource ref
  * @param array $size_info Preview size information
  * @param bool $downloadthissize Should the size be downloadable or requested?
  * @param bool $view_in_browser Allow the size to be viewed directly in the browser
+ * @return bool Whether the standard download button was rendered.
  */
-function add_download_column($ref, $size_info, $downloadthissize, $view_in_browser=false)
+function add_download_column($ref, $size_info, $downloadthissize, $view_in_browser=false): bool
     {
-    global $save_as, $terms_download, $order_by, $lang, $baseurl, $k, $search, $request_adds_to_collection, $offset, $archive, $sort, $internal_share_access, $urlparams, $resource, $iOS_save,$download_usage;
-    $view_in_browser_msg = $view_in_browser ? $lang["view_in_browser"] : $lang["action-download"];
+    global $lang, $baseurl, $k, $request_adds_to_collection, $internal_share_access, $urlparams;
+    $standard_download = false;
     if ($downloadthissize)
         {
         ?>
@@ -7584,105 +7696,16 @@ function add_download_column($ref, $size_info, $downloadthissize, $view_in_brows
             <?php
             global $size_info_array;
             $size_info_array = $size_info;
-            if(!hook("downloadbuttonreplace"))
-                {
-                $download_params = ['ref' => $ref, 'k' => $k, 'size' => $size_info['id'], 'ext' => $size_info['extension']];
-                $link_args = [http_build_query($download_params)];
-                if ($terms_download || $save_as || !$download_usage) {
-                    $link_args[] = $view_in_browser;
-                }
-                $conditional = ($GLOBALS['pagename'] ?? '') === 'view' && $GLOBALS['conditional_terms'];
-                if($terms_download || $save_as)
-                    {
-                    ?>
-                    <a id="downloadlink"
-                        <?php
-                        if (
-                            !($conditional && render_conditional_download_link($download_params, $view_in_browser))
-                            && !hook('downloadlink', '', $link_args)
-                        ) {
-                            if ($view_in_browser)
-                                {
-                                echo "href=\"" . generateURL($baseurl . "/pages/terms.php",$urlparams,array("url"=> generateURL($baseurl . "/pages/download.php",$urlparams,array("size"=>$size_info["id"],"ext"=> $size_info["extension"],"direct"=>1,"noattach"=>true)))) . "\"";
-                                }
-                            else
-                                {
-                                echo "href=\"" . generateURL($baseurl . "/pages/terms.php",$urlparams,array("url"=> generateURL($baseurl . "/pages/download_progress.php",$urlparams,array("size"=>$size_info["id"],"ext"=> $size_info["extension"])))) . "\"";
-                                }
-                            }
-
-                        if($iOS_save || $view_in_browser)
-                            {
-                            echo " target=\"_blank\"";
-                            }
-                        else
-                            {
-                            echo " onClick=\"return CentralSpaceLoad(this,true);\"";
-                            }
-                        ?>>
-                        <?php echo escape($view_in_browser_msg); ?>
-                    </a>
-                    <?php
-                    }
-                elseif ($download_usage)
-                    // download usage form displayed - load into main window
-                    { 
-                    ?>
-                    <a id="downloadlink"
-                        <?php
-                        if (
-                            !($conditional && render_conditional_download_link($download_params, $view_in_browser))
-                            && !hook('downloadlink', '', $link_args)
-                        ) {
-                            if ($view_in_browser)
-                                {
-                                echo "href=\"" . generateURL($baseurl . "/pages/download_usage.php",$urlparams,array("url"=> generateURL($baseurl . "/pages/download.php",$urlparams,array("size"=>$size_info["id"],"ext"=> $size_info["extension"],"direct"=>1,"noattach"=>true)))) . "\"";
-                                }
-                            else
-                                {
-                                echo "href=\"" . generateURL($baseurl . "/pages/download_usage.php",$urlparams,array("url"=> generateURL($baseurl . "/pages/download_progress.php",$urlparams,array("size"=>$size_info["id"],"ext"=> $size_info["extension"])))) . "\"";
-                                }
-                            }
-
-                        if($iOS_save || $view_in_browser)
-                            {
-                            echo " target=\"_blank\"";
-                            }
-                        else
-                            {
-                            echo " onClick=\"return CentralSpaceLoad(this,true);\"";
-                            }
-                        ?>>
-                        <?php echo escape($view_in_browser_msg); ?>
-                    </a>
-                    <?php
-                    }
-                else
-                    {
-                    ?>
-                    <a id="downloadlink"
-                        <?php
-                        if (
-                            !($conditional && render_conditional_download_link($download_params, $view_in_browser))
-                            && !hook('downloadlink', '', $link_args)
-                        ) {
-                            if ($view_in_browser)
-                                {
-                                echo 'href="' . $baseurl . "/pages/download.php?direct=1&noattach=true&ref=" . urlencode($ref) . "&ext=" . escape($size_info['extension']) . "&k=" . urlencode($k) . '" target="_blank"';
-                                }
-                            else
-                                {
-                                echo 'href="#" onclick="directDownload(' . '\'' . $baseurl . '/pages/download_progress.php?ref=' . urlencode($ref) . '&size=' . $size_info['id'] . '&ext=' . escape($size_info['extension']) . '&k=' . urlencode($k) . '\'' . ', this); toastNotification(\'Download\', \'' . escape($lang["downloadinprogress"]) . '\');"';
-                                }
-                            }
-                        ?>>
-                        <?php echo escape($view_in_browser_msg); ?>
-                    </a>
-                    <?php
-                    }
-
+            if (!hook('downloadbuttonreplace')) {
+                $standard_download = true;
+                ?>
+                <a id="downloadlink"
+                    <?php render_download_link_attributes((int) $ref, $size_info, $view_in_browser); ?>>
+                    <?php echo escape($view_in_browser ? $lang['view_in_browser'] : $lang['action-download']); ?>
+                </a>
+                <?php
                 unset($size_info_array);
-                }
+            }
             ?>
         </td>
         <?php
@@ -7720,6 +7743,7 @@ function add_download_column($ref, $size_info, $downloadthissize, $view_in_brows
         # No access to this size, and the request functionality has been disabled. Show just 'restricted'.
         ?><td class="DownloadButton DownloadDisabled"><?php echo escape($lang["access1"])?></td><?php
         }
+    return $standard_download;
     }
 
 /**
@@ -8175,6 +8199,7 @@ function render_resource_tools_size_download_options(array $resource, array $ctx
         }
 
         // Fake $size key entry used in JS land
+        $size['download_allowed'] = $downloadthissize;
         $size['html'] = [
             // to display the preview size info to the user when selecting a size
             'size_info' => get_size_info($size),
@@ -8199,7 +8224,7 @@ function render_resource_tools_size_download_options(array $resource, array $ctx
                 'href' => generateURL(
                         "{$GLOBALS['baseurl']}/pages/preview.php",
                         $urlparams,
-                        ['ext' => $resource['file_extension']]
+                        ['ext' => $resource['file_extension'], 'size' => $size['id']]
                     )
                     . '&' . hook('previewextraurl'),
             ];
@@ -8217,32 +8242,73 @@ function render_resource_tools_size_download_options(array $resource, array $ctx
     }
 
     $use_selector = count($allowed_sizes) > 1;
-    $render = function(bool $show_selector) use ($ns, $allowed_sizes, $resource): void {
+    $files_tab = !empty($ctx['files_tab']);
+    $render = function(bool $show_selector) use ($ns, $allowed_sizes, $resource, $files_tab): void {
+        $first_size = $allowed_sizes[array_key_first($allowed_sizes)];
         if ($show_selector) {
             ?>
-            <select id="<?php echo escape($ns); ?>size">
+            <select id="<?php echo escape($ns); ?>size" aria-label="<?php echo escape($GLOBALS['lang']['size']); ?>">
                 <?php
                 foreach ($allowed_sizes as $allowed_size) {
                     echo render_dropdown_option($allowed_size['id'], $allowed_size['name']);
                 }
                 ?>
             </select>
-            <?php hook('append_to_download_filename_td', '', [$resource, $ns]); ?>
-            <div id="<?php echo escape($ns); ?>sizeInfo"><?php
-                echo $allowed_sizes[array_key_first($allowed_sizes)]['html']['size_info'];
-            ?></div>
             <?php
-            return;
+        } else {
+            ?>
+            <h2><?php echo escape($first_size['name']); ?></h2>
+            <?php
         }
-
-        // If only one size is available, render in the same way as the original file (ie not as a drop down selector).
-        $allowed_size = $allowed_sizes[array_key_first($allowed_sizes)];
+        hook('append_to_download_filename_td', '', [$resource, $ns]);
         ?>
-        <h2><?php echo escape($allowed_size['name']); ?></h2>
-        <?php hook('append_to_download_filename_td', '', [$resource, $ns]); ?>
-        <div id="<?php echo escape($ns); ?>sizeInfo"><?php echo $allowed_size['html']['size_info']; ?></div>
+        <div id="<?php echo escape($ns); ?>sizeInfo"<?php if ($files_tab) { ?> class="resource-content-meta"<?php } ?>>
+            <?php echo $first_size['html']['size_info']; ?>
+        </div>
         <?php
     };
+    if ($files_tab) {
+        ?>
+        <div class="resource-content-row" id="<?php echo escape($ns); ?>Picker">
+            <div class="resource-content-details field-input"><?php $render($use_selector); ?></div>
+            <?php foreach ($allowed_sizes as $id => $size) { ?>
+                <div class="resource-content-actions" data-picker-size="<?php echo escape($id); ?>"
+                    <?php if ($id !== array_key_first($allowed_sizes)) { ?>hidden<?php } ?>>
+                    <?php if (isset($size['html']['view_btn'])) { ?>
+                        <a class="resource-content-button icon-eye"
+                            href="<?php echo escape($size['html']['view_btn']['href']); ?>"
+                            onclick="return ModalLoad(this, true);"
+                            title="<?php echo escape($GLOBALS['lang']['preview']); ?>"
+                            aria-label="<?php echo escape($GLOBALS['lang']['preview']); ?>"></a>
+                    <?php } ?>
+                    <table class="resource-content-download" data-download-allowed="<?php echo (int) $size['download_allowed']; ?>"><tr>
+                        <?php echo str_replace('id="downloadlink"', 'data-picker-download', $size['html']['download_column']); ?>
+                    </tr></table>
+                </div>
+            <?php } ?>
+        </div>
+        <script>
+        (() => {
+            const ns = <?php echo encode_js_value($ns); ?>;
+            const picker = document.getElementById(ns + 'Picker');
+            const sizes = <?php echo encode_js_value(array_map(static fn($s) => $s['html']['size_info'], $allowed_sizes)); ?>;
+            const update = () => {
+                const id = picker.querySelector('select[id="' + ns + 'size"]')?.value ?? Object.keys(sizes)[0];
+                document.getElementById(ns + 'sizeInfo').innerHTML = DOMPurify.sanitize(sizes[id], {ALLOWED_TAGS: ['p']});
+                const actions = Array.from(picker.querySelectorAll('[data-picker-size]'));
+                actions.forEach(row => row.hidden = row.dataset.pickerSize !== id);
+                const download_btn = jQuery(actions.find(row => !row.hidden)).find('[data-picker-download]');
+                if (download_btn.length) {
+                    <?php hook('append_to_updateDownloadLink_js', 'view', [$resource]); ?>
+                }
+            };
+            picker.addEventListener('change', update);
+            update();
+        })();
+        </script>
+        <?php
+        return;
+    }
     $render_js_picker = function(bool $show_selector) use ($ns, $allowed_sizes) {
         if ($show_selector) {
             ?>
@@ -8584,6 +8650,36 @@ function get_smart_fc_branch_trail(int $node, int $tree_node_level, array $field
     }
     return $branch_trail;
 }
+
+/**
+ * Output accessible tabs for resource content panels. Outputs nothing for fewer than two tabs.
+ *
+ * @param array $tabs Panel IDs mapped to translated labels.
+ * @param string $label Accessible label for the tab list.
+ * @param string|null $selected Selected panel ID; defaults to the first valid panel.
+ * @param array $urls Optional panel IDs mapped to navigation URLs; defaults to fragment links.
+ * @return void
+ */
+function render_segmented_control(array $tabs, string $label, ?string $selected = null, array $urls = []): void
+{
+    if (count($tabs) < 2) {
+        return;
+    }
+    $selected = isset($tabs[$selected]) ? $selected : (string) array_key_first($tabs);
+    ?>
+    <div class="segmented-control-container">
+        <div class="segmented-control" role="tablist" aria-label="<?php echo escape($label); ?>">
+            <?php foreach ($tabs as $panel => $name) { $active = (string) $panel === $selected; ?>
+                <a href="<?php echo escape($urls[$panel] ?? '#' . $panel); ?>" role="tab" data-segmented-tab
+                    id="<?php echo escape($panel . '-tab'); ?>" aria-controls="<?php echo escape($panel); ?>"
+                    aria-selected="<?php echo $active ? 'true' : 'false'; ?>" tabindex="<?php echo $active ? '0' : '-1'; ?>"
+                ><?php echo escape($name); ?></a>
+            <?php } ?>
+        </div>
+    </div>
+    <?php
+}
+
 
 /**
  * Render the CSV download form with the filters of the current log view.

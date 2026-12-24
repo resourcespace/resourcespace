@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Configurar el complemento del Gestor
 $lang["page-title_licensemanager_unlink"] = 'Desvincular Licencia';
 
 $lang["collection_actiontype_80"] = 'Licenciamiento';
+$lang['create_new_license'] = 'Crear nueva licencia';
+$lang['save_license'] = 'Guardar licencia';
+$lang['licensemanager_not_found'] = 'Licencia no encontrada.';

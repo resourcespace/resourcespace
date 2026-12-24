@@ -105,7 +105,7 @@ it('creates a fileless record from the resource administration menu', function (
     $route = parse_url($result['redirecturl']);
     parse_str($route['query'], $parameters);
     expect($route['path'])->toEndWith('/pages/view.php')->and((int) $parameters['ref'])->toBe($ref);
-    $view = $server->request($route['path'] . '?' . $route['query'], headers: $headers);
+    $view = $server->request($route['path'] . '?' . $route['query'], headers: [...$headers, 'X-Modal-Request: 1']);
     $record = get_resource_data($ref, false);
     expect($view['status'])->toBe(200)->and($view['body'])->toContain($title)
         ->and((int) $record['has_image'])->toBe(RESOURCE_PREVIEWS_NONE)

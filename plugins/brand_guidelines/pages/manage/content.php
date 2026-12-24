@@ -300,6 +300,7 @@ tinymce.init({
     width: 900,
     height: 400,
     license_key: 'gpl',
+    cache_suffix: '?css_reload_key=<?php echo $css_reload_key; ?>',
     promotion: false,
     branding: false,
     plugins: 'lists, link',

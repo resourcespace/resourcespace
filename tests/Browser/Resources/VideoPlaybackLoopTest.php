@@ -14,8 +14,7 @@ it('restarts video playback with looping enabled and stops at the end after togg
             expect(copy(testFixture('Videos/short_5seconds.mp4'), get_resource_path($ref, true, $size, true, 'mp4')))
                 ->toBeTrue();
         }
-        $login = visit($this->browserUrl('/login.php'));
-        $tab = $this->loginAsAdmin($login);
+        $tab = $this->loginAsAdmin();
         $page = $tab->page();
         $page->goto($this->browserUrl('/pages/view.php?ref=' . $ref));
         $page->locator('.vjs-loop-button')->waitFor(['state' => 'attached']);
@@ -102,7 +101,7 @@ it('scrubs uploaded videos on search results and switches the rendered preview r
             $videojs_resolution_selection = [['label' => 'Main', 'name' => ''], ['label' => 'Low', 'name' => 'Low resolution']];
             $videojs_resolution_selection_default_res = 'Main';
             PHP);
-        $tab = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+        $tab = $this->loginAsAdmin();
         $page = $tab->page();
         $results = $this->browserUrl('/pages/search.php?') . http_build_query([
             'search' => '!list' . implode(':', $resources), 'display' => 'thumbs',

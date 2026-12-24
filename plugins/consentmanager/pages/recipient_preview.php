@@ -9,6 +9,9 @@ header('X-Content-Type-Options: nosniff');
 
 try {
     $request = consentmanager_external_manage_request((int) getval('request', 0));
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && $request['status'] === 'completed' && getval('action', '') === '') {
+        redirect(generateURL($baseurl_short . 'plugins/consentmanager/pages/edit.php', ['ref' => $request['consent']]));
+    }
     $preview_response = null;
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && enforcePostRequest(false)) {
         if (getval('action', '') === 'form') {
@@ -35,7 +38,12 @@ try {
         exit;
     }
     if (getval('action', '') === 'media') {
-        $media = consentmanager_external_media($request, (int) getval('resource', 0), getval('original', '') === '1');
+        $media = consentmanager_external_media(
+            $request,
+            (int) getval('resource', 0),
+            getval('original', '') === '1',
+            getval('poster', '') === '1'
+        );
         if (!$media) {
             http_response_code(404);
             exit;

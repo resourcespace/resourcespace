@@ -105,9 +105,14 @@ it('renders search, resource, edit, upload and administration in the chosen lang
     get_config_option([], $setting, $readback);
     expect((bool) $readback)->toBe($value);
     $search = generateURL('/pages/search.php', ['search' => $title, 'display' => 'thumbs']);
+    $view = '/pages/view.php?ref=' . $ref;
+    $redirect = $this->server->request($view, headers: $headers);
+    expect($redirect['status'])->toBe(302)
+        ->and($redirect['headers']['location'])->toContain('open_resource=' . $ref);
+    $landing = parse_url($redirect['headers']['location']);
     $pages = [
         [$search, '//*[@id="ResourceShell' . $ref . '"]'],
-        ['/pages/view.php?ref=' . $ref, '//*[@id="ResourceDownloadOptions"]'],
+        [$landing['path'] . '?' . $landing['query'], '//*[@id="viewoverlay"]'],
         ['/pages/edit.php?ref=' . $ref, '//form[@id="mainform"]'],
         ['/pages/upload_batch.php', '//*[@id="uploader"]'],
         ['/pages/admin/admin_system_config.php', '//a[contains(@href,"section=SystemConfig")]'],
@@ -122,4 +127,12 @@ it('renders search, resource, edit, upload and administration in the chosen lang
         expect($xpath->evaluate('string(/html/@lang)'))->toBe('fr')
             ->and($xpath->query($selector)->length)->toBeGreaterThan(0, $path);
     }
+
+    $overlay = $this->server->request($view, headers: [...$headers, 'X-Modal-Request: 1']);
+    expect($overlay['status'])->toBe(200);
+    $document = new DOMDocument();
+    $document->loadHTML($overlay['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    expect($xpath->evaluate('string(//button[@data-resource-close]/@aria-label)'))->toBe('Fermer')
+        ->and($xpath->query('//a[@data-download-size=""]')->length)->toBe(1);
 });

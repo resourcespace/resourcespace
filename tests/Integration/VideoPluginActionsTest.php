@@ -15,6 +15,7 @@ beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'watermark_open', 'terms_download', 'watermark', 'ffmpeg_preview_extension',
         'resource', 'ref', 'access', 'lang', 'urlparams', 'userpermissions', 'videosplice_allowed_extensions',
+        'ffmpeg_preview', 'ffmpeg_snapshot_seconds', 'ffmpeg_supported_extensions',
         'video_tracks_allow_original_custom_formats', 'video_tracks_permitted_video_extensions', 'usercollection',
     ]);
 });
@@ -154,16 +155,19 @@ it('generates both video containers as downloads and named alternative files', f
     }
     expect(get_alternative_files($ref))->toHaveCount(2)
         ->and(hash_file('sha256', $original))->toBe(hash_file('sha256', $source));
-    $view = $server->request('/pages/view.php?ref=' . $ref, headers: $headers);
-    expect($view['status'])->toBe(200);
+    $manager = $server->request(
+        '/pages/view/alternative_files.php?ref=' . $ref,
+        headers: [...$headers, 'X-Modal-Request: 1']
+    );
+    expect($manager['status'])->toBe(200);
     $document = new DOMDocument();
-    $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $document->loadHTML($manager['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($document);
     foreach (get_alternative_files($ref) as $alternative) {
-        $row = '//tr[@id="alt_file_preview_' . (int) $alternative['ref'] . '"]';
-        $text = $row . '//div[@class="AlternativeFileText"]';
-        expect($xpath->evaluate('string(' . $text . '/h2)'))->toBe($alternative['name'])
-            ->and($xpath->evaluate('string(' . $text . '/p[1])'))->toBe($alternative['description']);
+        $row = '//div[@data-alternative-row="' . (int) $alternative['ref'] . '"]';
+        $details = $row . '/div[@class="resource-content-details"]';
+        expect($xpath->evaluate('string(' . $details . '/h3)'))->toBe($alternative['name'])
+            ->and($xpath->evaluate('string(' . $details . '/p[1])'))->toBe($alternative['description']);
     }
 });
 
@@ -185,6 +189,8 @@ it('uses the selected alternative images for the opening and closing frames of a
     &$fixtures,
     $dominant_channel,
 ): void {
+    require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
+
     $fixtures->plugin('video_bookend');
     expect(set_plugin_config('video_bookend', ['video_bookend_seconds' => 1]))->toBeTrue();
     $user = $fixtures->user('bookends' . generateRandomTestID(12), 3);
@@ -194,7 +200,13 @@ it('uses the selected alternative images for the opening and closing frames of a
         'ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'color=blue:s=128x96:r=25:d=1',
         '-c:v', 'libx264', '-pix_fmt', 'yuv420p', $original,
     ]))->mustRun();
-    expect(copy($original, get_resource_path($ref, true, 'pre', true, 'mp4')))->toBeTrue();
+    // Take the thumbnail at the start of the one-second clip and keep its MP4 preview frame-accurate.
+    $GLOBALS['ffmpeg_snapshot_seconds'] = 0;
+    $GLOBALS['ffmpeg_preview'] = false;
+    expect(put_resource_data($ref, ['no_file' => 0]))->toBeTrue()
+        ->and(create_previews($ref, extension: 'mp4', ingested: true, checksum_required: false, onlysizes: ['thm']))
+        ->toBeTrue()
+        ->and(copy($original, get_resource_path($ref, true, 'pre', true, 'mp4')))->toBeTrue();
     $images = [];
     foreach (['opening' => [255, 0, 0], 'closing' => [0, 255, 0]] as $name => $rgb) {
         $alt = add_alternative_file($ref, $name, '', $name . '.jpg', 'jpg');
@@ -209,15 +221,18 @@ it('uses the selected alternative images for the opening and closing frames of a
     $fixtures->onCleanup($server->close(...));
     $server->configure([
         'baseurl' => $server->url, 'tempdir' => $directory, 'ffmpeg_preview_extension' => 'mp4',
+        'CSRF_enabled' => true,
     ]);
     $headers = $server->signInFixtureUser($user);
     $path = '/plugins/video_bookend/pages/bookend.php?ref=' . $ref;
     $form = $server->request($path, headers: $headers);
+    expect($form['status'])->toBe(200);
     $fields = LocalTestServer::hiddenFields($form['body'], '//form[.//select[@name="image1"]]');
+    expect($fields[$GLOBALS['CSRF_token_identifier']] ?? '')->not->toBeEmpty();
     $other = $fixtures->resource(3, 0, $user, file_extension: 'mp4');
     $foreign = add_alternative_file($other, 'Foreign', '', 'foreign.jpg', 'jpg');
     $invalid = $server->request($path, ['image2' => $foreign, 'submit' => '1'] + $fields, $headers);
-    expect($invalid['status'])->toBe(403);
+    expect($invalid['status'])->toBe(403)->and($invalid['headers']['content-disposition'] ?? '')->toBe('');
     $video = $server->request($path, ['image1' => $images[0], 'image2' => $images[1], 'submit' => '1'] + $fields, $headers);
     expect($video['status'])->toBe(200)->and($video['headers']['content-type'] ?? '')->toBe('video/mp4');
     $download = $directory . '/result.mp4';
@@ -287,7 +302,7 @@ it('trims the selected source interval into a new resource or downloadable alter
     expect($result_ref)->toBeGreaterThan(0);
     if ($output === 'new') {
         $fixtures->trackResource($result_ref);
-        $view = $server->request('/pages/view.php?ref=' . $result_ref, headers: $headers);
+        $view = $server->request('/pages/view.php?ref=' . $result_ref, headers: [...$headers, 'X-Modal-Request: 1']);
         expect($view['status'])->toBe(200);
         $document = new DOMDocument();
         $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
@@ -457,30 +472,56 @@ it('checks original download and alternative permissions before processing or qu
     $fixtures->plugin('video_tracks');
     $fixtures->plugin('vimeo_publish');
     $fixtures->plugin('youtube_publish');
-    expect(set_plugin_config('video_tracks', ['video_tracks_allow_original_custom_formats' => true]))->toBeTrue();
+    expect(set_plugin_config('video_tracks', [
+        'video_tracks_allow_original_custom_formats' => true,
+        'video_tracks_process_size_limit' => 0,
+    ]))->toBeTrue();
     expect(set_plugin_config('vimeo_publish', ['vimeo_publish_restypes' => [3]]))->toBeTrue();
     $server = new LocalTestServer();
     $fixtures->onCleanup($server->close(...));
     $server->configure(['baseurl' => $server->url, 'offline_job_queue' => true]);
     $ref = $fixtures->resource(3, 0, file_extension: 'mp4');
-    $path = '/plugins/video_tracks/pages/create_video.php?ref=' . $ref;
-    foreach (['s,g,f*', 's,g,f*,e0,A', 's,g,f*,e0,X3_'] as $index => $permissions) {
+    $original = get_resource_path($ref, true, '', true, 'mp4');
+    expect(copy(testFixture('Videos/short_5seconds.mp4'), $original))->toBeTrue();
+    expect(put_resource_data($ref, ['no_file' => 0]))->toBeTrue();
+    expect(update_disk_usage($ref, 'mp4'))->toBeTrue();
+
+    $path = '/plugins/video_tracks/pages/create_video.php?ref=' . $ref . '&for_original=true';
+    $job_types = 'create_alt_file,create_download_file';
+    $cases = [
+        's,g,f*,e0' => [true, true],
+        's,g,f*' => [true, false],
+        's,g,f*,e0,A' => [true, false],
+        's,g,f*,e0,X3_' => [false, false],
+    ];
+    foreach ($cases as $permissions => [$can_download, $can_save]) {
         $id = generateRandomTestID(10);
         $group = $fixtures->group('Video ' . $id, $permissions);
         $user = $fixtures->user('video_' . $id, $group);
-        $session = generateSecureKey(32);
-        ps_query('UPDATE user SET approved = 1, session = ?, last_active = NOW() WHERE ref = ?', [
-            's', $session, 'i', $user,
-        ]);
-        $headers = $server->sessionHeaders($session);
+        $headers = $server->signInFixtureUser($user);
+        $form = $server->request($path, headers: $headers);
+        expect($form['status'])->toBe($can_download ? 200 : 403);
+        if ($can_download) {
+            expect($form['body'])->toContain('id="video_track_download"', 'id="transcode_now"')
+                ->and(str_contains($form['body'], 'id="video_track_save_alt"'))->toBe($can_save);
+        }
+        if ($can_save) {
+            continue;
+        }
+
+        $fixtures->onCleanup(static function () use ($job_types, $user): void {
+            foreach (job_queue_get_jobs($job_types, -1, $user) as $job) {
+                job_queue_delete($job['ref']);
+            }
+        });
+        $session = (string) ps_value('SELECT session AS value FROM user WHERE ref = ?', ['i', $user], '');
         $payload = [
             'generate' => 'yes', 'video_track_format' => 'mp4',
             $GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'video_tracks_create_form'),
         ];
         $save = $server->request($path, ['video_track_save_alt' => 'yes'] + $payload, $headers);
-        expect($save['status'])->toBe(403)->and(get_alternative_files($ref))->toBeEmpty()
-            ->and(job_queue_get_jobs('create_alt_file', STATUS_ACTIVE, $user))->toBeEmpty();
-        if ($index === 2) {
+        expect($save['status'])->toBe(403);
+        if (!$can_download) {
             $download = $server->request($path, ['video_track_download' => 'yes'] + $payload, $headers);
             expect($download['status'])->toBe(403);
             foreach (['youtube_publish/pages/youtube_upload', 'vimeo_publish/pages/vimeo_api'] as $page) {
@@ -488,6 +529,8 @@ it('checks original download and alternative permissions before processing or qu
                 expect($result['status'])->toBe(403);
             }
         }
+        expect(get_alternative_files($ref))->toBeEmpty()
+            ->and(job_queue_get_jobs($job_types, STATUS_ACTIVE, $user))->toBeEmpty();
     }
 });
 

@@ -27,3 +27,9 @@ $lang["page-title_openai_image_edit_save_new"]          = "OpenAI Save New";
 $lang['openai_image_edit_error_invalid_image_data'] = 'Invalid image data';
 $lang['openai_image_edit_error_invalid_image'] = 'Invalid image';
 $lang['openai_image_edit_error_fail_write_tmp_file'] = 'Unable to write the temporary file';
+
+$lang['openai_image_edit__mode'] = 'Mode';
+$lang['openai_image_edit__mode_edit'] = 'Edit image (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Complete only the transparent masked area. '
+    . 'Preserve every unmasked part of the image exactly, including composition, scale, position, lighting, '
+    . 'colours, faces, text, borders and background.';

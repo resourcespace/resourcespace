@@ -13,7 +13,7 @@ $strip_height = $thumbnail !== false ? (int) $thumbnail["height"] : 150;
     id="ResourceStrip<?php echo $ref ?>"
     class="ImageStripLink"
     href="<?php echo $url; ?>"  
-    onClick="return <?php echo $resource_view_modal ? 'Modal' : 'CentralSpace'; ?>Load(this, true);" 
+    onClick="return ViewOverlayLoad(this, true);" 
     title=""
     style="--width: <?php echo escape($strip_width); ?>; --height: <?php echo escape($strip_height); ?>;"
     >

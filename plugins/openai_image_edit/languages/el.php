@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Μη έγκυρη εικόνα
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Αδυναμία εγγραφής προσωρινού αρχείου';
 $lang['plugin-openai_image_edit-title'] = 'Επεξεργασία εικόνας OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'Διαγράψτε μέρη μιας εικόνας και χρησιμοποιήστε το GPT Image για να τα αναδημιουργήσετε.';
+
+$lang['openai_image_edit__mode'] = 'Λειτουργία';
+$lang['openai_image_edit__mode_edit'] = 'Επεξεργασία εικόνας (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Ολοκληρώστε μόνο την διαφανή περιοχή με μάσκα. Διατηρήστε κάθε μη καλυμμένο μέρος της εικόνας ακριβώς, συμπεριλαμβανομένης της σύνθεσης, κλίμακας, θέσης, φωτισμού, χρωμάτων, προσώπων, κειμένου, περιθωρίων και φόντου.';

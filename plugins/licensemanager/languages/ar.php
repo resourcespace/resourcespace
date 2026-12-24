@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'إعداد مكون إدارة ال�
 $lang["page-title_licensemanager_unlink"] = 'إلغاء ربط الترخيص';
 
 $lang["collection_actiontype_80"] = 'الترخيص';
+$lang['create_new_license'] = 'إنشاء ترخيص جديد';
+$lang['save_license'] = 'حفظ الترخيص';
+$lang['licensemanager_not_found'] = 'الترخيص غير موجود.';

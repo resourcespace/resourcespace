@@ -140,7 +140,9 @@ test('uploading an alternative file creates its previews without changing the or
         expect(getimagesize($path))->not->toBeFalse();
     }
     $thumbnail = get_resource_path($alternative_fixture->resource, true, 'col', false, 'jpg', alternative: $alternative);
-    $page->assertImageMatchesFile("#alt_file_preview_{$alternative} img.AltThumb", $thumbnail);
+    $row = "#viewoverlay .resource-content-row:has(a.icon-download[href*=\"alternative=$alternative\"])";
+    $page->assertImageMatchesFile($row . ' img.resource-content-thumbnail', $thumbnail)
+        ->assertNotPresent($row . ' img[data-preview-placeholder]');
     expect(hash_file('sha256', $alternative_fixture->originalPath))
         ->toBe($alternative_fixture->originalHash)
         ->and(hash_file('sha256', $alternative_fixture->originalPreviewPath))
@@ -200,8 +202,8 @@ test('the alternative download button returns the alternative bytes rather than 
     $alternative_hash = hash_file('sha256', testFixture($fixture));
     expect($alternative_hash)->not->toBe($alternative_fixture->originalHash);
     $downloads = [
-        '#ResourceDownloadOptions a[onclick*="&size=&ext="]' => $alternative_fixture->originalHash,
-        "#alt_file_preview_{$alternative} .DownloadButton a:text-is(\"Download\")" => $alternative_hash,
+        '#viewoverlay #resource-download-original' => $alternative_fixture->originalHash,
+        "#viewoverlay a.icon-download[href*=\"alternative=$alternative\"]" => $alternative_hash,
     ];
     $page = new AlternativeFilesPage($this->loginAsAdmin());
     foreach ([390, 1280] as $width) {
@@ -244,13 +246,12 @@ test('Use as preview image replaces the resource preview with the selected alter
     $alternative = $alternative_fixture->addAlternative($fixture);
     $preview = get_resource_path($alternative_fixture->resource, true, 'pre', false, 'jpg');
     $previous_hash = hash_file('sha256', $preview);
+    $image = '#viewoverlay .preview-image-container > img';
     $page
         ->manage($alternative_fixture->resource)
         ->click("#altlistrow{$alternative} a:text-is(\"Use as preview image\")")
         ->waitForAjax()
-        // CentralSpacePost retains the form action in history after an HTTP redirect.
-        ->assertPresent('#ResourceDownloadOptions')
-        ->assertVisible('#previewimage');
+        ->assertVisible($image);
 
     expect(hash_file('sha256', $preview))->not->toBe($previous_hash);
 
@@ -282,9 +283,9 @@ test('Use as preview image replaces the resource preview with the selected alter
     expect($difference / count($expected))->toBeLessThan(15);
     [$width, $height] = getimagesize($preview);
     expect(abs(($width / $height) - (4 / 3)))->toBeLessThan(0.02);
-    $page->assertImageMatchesFile('#previewimage', $preview);
+    $page->assertImageMatchesFile($image, $preview);
     $page->view($alternative_fixture->resource);
-    $page->assertImageMatchesFile('#previewimage', $preview);
+    $page->assertImageMatchesFile($image, $preview);
     expect(hash_file('sha256', $alternative_fixture->originalPath))->toBe($alternative_fixture->originalHash);
 });
 

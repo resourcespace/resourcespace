@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'लाइसेंस प्रब�
 $lang["page-title_licensemanager_unlink"] = 'लाइसेंस अंसलिंक करें';
 
 $lang["collection_actiontype_80"] = 'लाइसेंसिंग';
+$lang['create_new_license'] = 'नई लाइसेंस बनाएँ';
+$lang['save_license'] = 'लाइसेंस सहेजें';
+$lang['licensemanager_not_found'] = 'लाइसेंस नहीं मिला।';

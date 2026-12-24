@@ -30,7 +30,8 @@ final class AlternativeFilesPage extends BrowserPage
      */
     public function view(int $resource): self
     {
-        return $this->openResourcePage('view.php', $resource, '#ResourceDownloadOptions');
+        $panel = '#viewoverlay .resource-content-overview';
+        return $this->openResourcePage('view.php', $resource, $panel, ['tab' => 'files']);
     }
 
     /**
@@ -39,12 +40,13 @@ final class AlternativeFilesPage extends BrowserPage
      * @param string $filename ResourceSpace page filename.
      * @param int $resource Resource reference.
      * @param string $selector Expected element on the destination page.
+     * @param array $params Additional navigation parameters.
      * @return self The current browser wrapper.
      */
-    private function openResourcePage(string $filename, int $resource, string $selector): self
+    private function openResourcePage(string $filename, int $resource, string $selector, array $params = []): self
     {
         $origin = $this->page->script('window.location.origin');
-        $url = generateURL("{$origin}/pages/{$filename}", ['ref' => $resource]);
+        $url = generateURL("{$origin}/pages/{$filename}", ['ref' => $resource] + $params);
         $this->page->page()->goto($url, ['waitUntil' => 'domcontentloaded', 'timeout' => 15_000]);
 
         return $this->waitForAjax()->assertPresent($selector);
@@ -82,10 +84,10 @@ final class AlternativeFilesPage extends BrowserPage
             $this->addFileToUppy($path);
         }
 
-        return $this
-            ->uploadAndWaitFor('#ResourceDownloadOptions')
-            ->assertPathIs('/pages/view.php')
-            ->assertQueryStringHas('ref', (string) $resource);
+        $workspace = '#viewoverlay [data-resource-view-url]';
+        return $this->uploadAndWaitFor('#viewoverlay .preview-image-container > img')
+            ->assertAttributeContains($workspace, 'data-resource-view-url', 'ref=' . $resource)
+            ->view($resource);
     }
 
     /**

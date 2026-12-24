@@ -51,7 +51,7 @@ it('submits crop coordinates in preview pixels after rotate, flip and reset', fu
             ->click('[onclick*="toggleCropper()"]')->assertScript('cropper?.ready', true);
         $select_area();
         $aspect = (float) $page->value('#width') / (float) $page->value('#height');
-        $browser->click('input[name="preview"]')->waitForAjax(30_000)->assertVisible('#ResourceDownloadOptions');
+        $page->click('input[name="preview"]')->assertVisible('.single-resource-content .info-global-detail');
         // Docking and undocking developer tools resizes the window after the AJAX return.
         $page->page()->setViewportSize(390, 800);
         $page->script("window.dispatchEvent(new Event('resize'))");

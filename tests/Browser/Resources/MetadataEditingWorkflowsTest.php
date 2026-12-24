@@ -22,7 +22,7 @@ test('tabbing out of TinyMCE saves the edited formatted metadata', function () u
     setTestConfiguration('$edit_autosave = true;');
     $field = $metadata_fixtures->field('Formatted copy', 0, FIELD_TYPE_TEXT_BOX_FORMATTED_AND_TINYMCE);
     $resource = $metadata_fixtures->resource(1, 0);
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     $editor = "CentralSpace_field_{$field}";
     $browser->openAndWaitFor($this->browserUrl("/pages/edit.php?ref={$resource}"), "#{$editor}_ifr")
@@ -61,7 +61,7 @@ test('creating a dynamic keyword on Edit shows the saved value on View and Manag
     $field = $metadata_fixtures->field('New keyword', 0, FIELD_TYPE_DYNAMIC_KEYWORDS_LIST, '', true);
     $resource = $metadata_fixtures->resource(1, 0);
     $value = 'Keyword' . generateRandomTestID(12);
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     $input = "#mainform input[name='field_{$field}_selector']";
     $browser->openAndWaitFor($this->browserUrl("/pages/edit.php?ref={$resource}"), $input)
@@ -124,7 +124,7 @@ test('preselected dynamic keywords display literal names on Edit', function () u
         $nodes[] = set_node(null, $field, $value, null, count($nodes));
     }
     add_resource_nodes($resource, $nodes);
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     $browser->openAndWaitFor($this->browserUrl("/pages/edit.php?ref={$resource}"), "#nodeselected{$nodes[0]}");
     foreach ($nodes as $index => $node) {
@@ -137,7 +137,7 @@ test('creating an empty related resource returns to the original resource with t
     setTestConfiguration('$enable_related_resources = true; $view_panels = false;');
     $original = $metadata_fixtures->resource(1, 0);
     $title = 'Related ' . generateRandomTestID(6);
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new EditPage($page);
     $link = "#RelatedResources a[href*='relateto={$original}']";
     $browser->openAndWaitFor($this->browserUrl("/pages/view.php?ref={$original}"), $link)
@@ -223,7 +223,7 @@ test('changing the governing search option shows and hides the conditional metad
     if ($simple) {
         setTestConfiguration('$simple_search_display_condition = [' . $child . '];');
     }
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new SimpleSearchPage($page);
     if ($simple) {
         $browser->toggleSearchFilterPanel();
@@ -284,7 +284,7 @@ test('a bulk edit removes former matches from the search selection before anothe
         expect(update_field($ref, $title, $word))->toBeTrue();
         $refs[] = $ref;
     }
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     $url = generateURL($this->browserUrl('/pages/search.php'), ['search' => $word, 'display' => 'thumbs']);
     $browser->openAndWaitFor($url, '#CentralSpace #ResourceShell' . $refs[0]);
@@ -313,7 +313,7 @@ test('delete selected resources archives and logs the selected records and can t
     for ($i = 0; $i < 3; $i++) {
         $refs[] = $metadata_fixtures->resource(1, 0);
     }
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     foreach ([0 => LOG_CODE_DELETED, 3 => LOG_CODE_DELETED_PERMANENTLY] as $state => $log_code) {
         $url = generateURL($this->browserUrl('/pages/search.php'), [
@@ -410,7 +410,7 @@ test('saving a pin placed on the map displays its coordinates on the resource vi
     $first = $metadata_fixtures->resource(1, 0);
     $other = $metadata_fixtures->resource(1, 0);
     $view = $this->browserUrl("/pages/view.php?ref={$first}");
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     if ($bulk) {
         // Centre near the date line so the click lands in the adjacent copy of the world map.

@@ -140,3 +140,144 @@ input[type=range]::-webkit-slider-thumb {
 	margin: auto;
 	width: 100px;
 }
+
+/* The trim frame shares the resource view's player and keeps its form beside the tool rail. */
+html:has(.resource-video-trim-panel),
+body:has(.resource-video-trim-panel),
+#CentralSpace:has(.resource-video-trim-panel) {
+    background: var(--colour-surface-300);
+}
+
+.resource-video-trim-panel {
+    display: block;
+    max-width: 447px;
+    padding-block-start: var(--space-12);
+    color: var(--colour-typography-900);
+}
+
+.resource-video-trim-panel h2 {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    line-height: 22px;
+}
+
+.resource-video-trim-panel .resource-image-panel-hint {
+    margin: 0;
+}
+
+.resource-video-trim-panel .Question {
+    border: 0;
+    padding-bottom: var(--space-24);
+}
+
+.resource-video-trim-panel .Question .Fixed {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    font-weight: normal;
+}
+
+.resource-video-trim-panel #question_collectionadd label {
+    display: inline;
+    margin-inline-end: var(--space-8);
+}
+
+.resource-video-trim-panel .video-trim-tool {
+    --trim-time-width: 9ch;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--space-36);
+    padding: var(--space-8) var(--trim-time-width) 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.resource-video-trim-panel .video-trim-slider {
+    height: var(--space-8);
+    margin: 0;
+}
+
+.resource-video-trim-panel .bar {
+    background: var(--colour-surface-400);
+}
+
+.resource-video-trim-panel :is(.selected, .handle) {
+    background: var(--colour-brand-primary-default);
+}
+
+.resource-video-trim-panel .video-trim-slider .handle {
+    width: var(--space-24);
+    height: var(--space-24);
+    border-radius: 50%;
+    box-shadow: none;
+    transform: translate(-50%, -8px);
+}
+
+.resource-video-trim-panel .video-trim-slider .handle.end {
+    transform: translate(50%, -8px);
+}
+
+.resource-video-trim-panel .video-trim-tool input[type="range"] {
+    left: calc(var(--trim-time-width) - var(--space-12));
+    top: 0;
+    width: calc(100% - 2 * var(--trim-time-width) + var(--space-24));
+    height: var(--space-24);
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.resource-video-trim-panel input[type="range"]::-webkit-slider-thumb {
+    width: var(--space-24);
+    height: var(--space-24);
+}
+
+.resource-video-trim-panel input[type="range"]::-moz-range-thumb {
+    width: var(--space-24);
+    height: var(--space-24);
+    border: 0;
+}
+
+.video-trim-tool:has(#input-start:focus-visible) .handle.start,
+.video-trim-tool:has(#input-end:focus-visible) .handle.end {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.resource-video-trim-panel .video-trim-slider p {
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
+}
+
+.resource-video-trim-panel #start-timestamp {
+    left: calc(0px - var(--trim-time-width));
+    transform: translateY(-30%);
+}
+
+.resource-video-trim-panel #end-timestamp {
+    right: calc(0px - var(--trim-time-width));
+    transform: translateY(-30%);
+}
+
+.resource-video-trim-panel .selected > #duration-timestamp {
+    position: absolute;
+    top: var(--space-16);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+@media (max-width: 20rem) {
+    .resource-video-trim-panel .video-trim-tool {
+        --trim-time-width: var(--space-12);
+        height: var(--space-60);
+    }
+
+    .resource-video-trim-panel :is(#start-timestamp, #end-timestamp) {
+        top: var(--space-36);
+        transform: none;
+    }
+}

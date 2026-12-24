@@ -428,13 +428,18 @@ if ($section === 'SystemConfigMetadataSection') {
 }
 
 if ($section === 'SystemConfigResourceViewSection') {
+    $page_def[] = config_add_text_input(
+        'image_toolbar_allowed_extensions',
+        $lang['image_toolbar_allowed_extensions'],
+        width: 280,
+        autosave: true
+    ) + ['current' => implode(', ', $system_wide_config_options['image_toolbar_allowed_extensions'])];
     $page_def[] = config_add_boolean_select('show_resourceid', $lang['systemconfig_show_resourceid'], autosave: true, checkbox: true);
     $page_def[] = config_add_boolean_select('show_resource_type', $lang['systemconfig_show_resource_type'], autosave: true, checkbox: true);
     $page_def[] = config_add_boolean_select('show_access_field', $lang['systemconfig_show_access_field'], autosave: true, checkbox: true);
     $page_def[] = config_add_boolean_select('show_contributed_by', $lang['systemconfig_show_contributed_by'], autosave: true, checkbox: true);
     $page_def[] = config_add_boolean_select('show_related_themes', $lang['systemconfig_show_related_themes'], autosave: true, checkbox: true);
     $page_def[] = config_add_boolean_select('metadata_download', $lang['systemconfig_metadata_download'], autosave: true, checkbox: true);
-    $page_def[] = config_add_boolean_select('resource_view_modal', $lang['userpreference_resource_view_modal_label'], autosave: true, checkbox: true);
     $page_def[] = config_add_boolean_select(
         'restricted_document_page_previews',
         $lang['restricted_document_page_previews'],

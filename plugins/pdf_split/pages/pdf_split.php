@@ -5,22 +5,12 @@ include_once '../../../include/image_processing.php';
 
 use Montala\ResourceSpace\CommandPlaceholderArg;
 
-$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
-$method = getval('method', '');
-if (
-    !in_array('pdf_split', $plugins, true)
-    || !$ref
-    || resource_file_readonly($ref)
-    || !resource_original_processing_allowed($ref)
-    || !($resource = get_resource_data($ref))
-    || strtolower($resource['file_extension']) !== 'pdf'
-) {
-    http_response_code(403);
-    exit;
-}
+require_once __DIR__ . '/../include/pdf_split_functions.php';
 
-$can_add = resource_alternative_write_allowed($ref);
-$can_copy = can_copy_resource($ref);
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
+$resource = get_resource_view_resource($ref);
+[$can_add, $can_copy] = pdf_split_permissions($resource, $k);
+$method = getval('method', '');
 if (
     (!$can_add && !$can_copy)
     || ($method !== '' && !match ($method) {
@@ -30,14 +20,31 @@ if (
     })
 ) {
     http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
+
+if ($method !== '' && !enforcePostRequest(getval('ajax', false))) {
     exit;
+}
+if (strtolower((string) $resource['file_extension']) !== 'pdf') {
+    http_response_code(404);
+    exit(escape($lang['downloadfile_nofile']));
 }
 
 # Decide which size we are looking for
 $size=$resource_view_use_pre?"pre":"scr";
 
 # Original file path
-$file=get_resource_path($ref,true,"",true,"pdf");
+$file = get_resource_path($ref, true, '', false, $resource['file_extension']);
+if (!is_file($file) || !is_readable($file)) {
+    http_response_code(404);
+    exit(escape($lang['downloadfile_nofile']));
+}
+$mime = function_exists('mime_content_type') ? (mime_content_type($file) ?: '') : get_mime_type($file, null, true)[0];
+if (!image_toolbar_matches_file_type($resource, $mime, ['pdf'], ['application/pdf'])) {
+    http_response_code(404);
+    exit(escape($lang['downloadfile_nofile']));
+}
 
 # Extract PDF file information
 $pdfinfocommand = "pdfinfo " . escapeshellarg($file);
@@ -59,14 +66,11 @@ if(count($pdfpagesvaluepair) > 0) {
 }
 
 # Split action
-if ($method!="" && enforcePostRequest(false))
+if ($method !== '')
     {
     // The ranges format is a CSV of page ranges like X:Y, for example: 1:1,2:2,4:6 or just 1:3
     $ranges=getval("ranges","", false, static fn($V) => preg_match('/(\d:\d)+(, )?/', $V) === 1);
     $rs=array_filter(explode(",",$ranges));
-
-    # Original file path
-    $file=get_resource_path($ref,true,"",true,"pdf");
 
     foreach ($rs as $r)
         {
@@ -75,7 +79,7 @@ if ($method!="" && enforcePostRequest(false))
         $from = (int) $s[0];
         $to = (int) $s[1];
 
-        if ($method == "alternativefile") {
+        if ($method === 'alternativefile') {
             $aref = add_alternative_file($ref,$lang["pages"] . " " . $from . " - " . $to,"","","pdf");
             $copy_path=get_resource_path($ref,true,"",true,"pdf",-1,1,false,"",$aref);
         } else {
@@ -100,7 +104,7 @@ if ($method!="" && enforcePostRequest(false))
         ];
         $output = run_command($gscommand, false, $cmdparams);
 
-        if ($method=="alternativefile")
+        if ($method === 'alternativefile')
             {
             # Preview creation for alternative files (enabled via config)
             global $alternative_file_previews;
@@ -205,6 +209,7 @@ function UpdateRanges()
 <form method="post" action="pdf_split.php">
 <?php generateFormToken("pdf_split"); ?>
 <input type="hidden" name="ref" value="<?php echo escape($ref); ?>">
+<input type="hidden" name="k" value="<?php echo escape($k); ?>">
 <input type="hidden" name="ranges" id="ranges" value="<?php echo escape(getval("ranges","1:$page")); ?>">
 <div id="ranges_html">
 </div>

@@ -22,6 +22,13 @@ function video_scene_valid_config(array $settings): bool
     ) {
         return false;
     }
+    $field = $settings['video_scene_search_field'] ?? '';
+    if (
+        !in_array($field, ['', '0', 0], true)
+        && (filter_var($field, FILTER_VALIDATE_INT) === false || !video_scene_searchable_field((int) $field))
+    ) {
+        return false;
+    }
     $python = (string) $video_scene_python;
     return is_file($python)
         && is_executable($python)
@@ -270,6 +277,85 @@ function video_scene_serve_thumbnail(): void
 }
 
 /**
+ * Check that a configured destination supports ordinary keyword searches.
+ *
+ * @param int $field Metadata field reference.
+ * @return bool Whether this user can write the indexed text field.
+ */
+function video_scene_searchable_field(int $field): bool
+{
+    $info = get_resource_type_field($field);
+    return $info && in_array($info['type'], $GLOBALS['TEXT_FIELD_TYPES'])
+        && !empty($info['keywords_index']) && empty($info['complete_index'])
+        && metadata_field_edit_access($field);
+}
+
+/**
+ * Rebuild the dedicated field from current descriptions in playback order.
+ *
+ * @param int $ref Resource reference.
+ * @param bool $backfill Refresh unchanged values previously indexed with a character limit.
+ * @return bool Whether the field was synchronised or disabled.
+ */
+function video_scene_sync_field(int $ref, bool $backfill = false): bool
+{
+    $field = (int) $GLOBALS['video_scene_search_field'];
+    if (!$field) {
+        return true;
+    }
+    if (!video_scene_searchable_field($field) || !get_edit_access($ref)) {
+        return false;
+    }
+    $text = trim(implode("\n", ps_array(
+        "SELECT description AS value FROM resource_scene
+         WHERE resource = ? AND description <> '' ORDER BY start_frame, ref",
+        ['i', $ref]
+    )));
+    if ($backfill && $text !== '') {
+        $node = get_resource_nodes($ref, $field, true)[0] ?? null;
+        if ($node && $node['name'] === $text && mb_strlen($text) > $GLOBALS['node_keyword_index_chars']) {
+            check_node_indexed($node, null);
+            return true;
+        }
+    }
+    return update_field($ref, $field, $text);
+}
+
+/**
+ * Populate the selected field without processing media or calling OpenAI.
+ *
+ * @param int $field Destination at the time of scheduling.
+ * @return void Throws if any eligible resource could not be synchronised.
+ */
+function video_scene_backfill(int $field): void
+{
+    if ($field <= 0 || $field !== (int) $GLOBALS['video_scene_search_field']) {
+        return;
+    }
+    if (!checkperm('a') || !video_scene_searchable_field($field)) {
+        throw new RuntimeException('Scene field unavailable or access denied.');
+    }
+    $after = $failed = 0;
+    do {
+        $refs = ps_array(
+            "SELECT DISTINCT resource AS value FROM resource_scene
+             WHERE resource > ? AND description <> '' ORDER BY resource LIMIT 100",
+            ['i', $after]
+        );
+        foreach ($refs as $ref) {
+            $after = (int) $ref;
+            if (!video_scene_sync_field($after, true)) {
+                video_scene_log("Could not update field #{$field} on resource #{$after}.");
+                $failed++;
+            }
+        }
+    } while (count($refs) === 100);
+    if ($failed) {
+        throw new RuntimeException("Could not update field #{$field} on {$failed} resources.");
+    }
+}
+
+/**
  * Validate and save a scene description submitted by an authorised resource editor.
  *
  * @return void Emits a JSON response and appropriate HTTP status.
@@ -296,18 +382,28 @@ function video_scene_update_description_endpoint(): void
     if (!$scene || !is_string($description) || strlen($description) > 16000 || preg_match('//u', $description) !== 1) {
         ajax_send_response(400, ajax_response_fail(ajax_build_message($lang['video_scene_invalid_description'])));
     }
+    // Resolve schema upgrades before locking the row against concurrent preview recreation.
+    ps_query('SELECT manual_description FROM resource_scene LIMIT 0');
+    if (!db_begin_transaction('scene_edit', true)) {
+        ajax_send_response(500, ajax_response_fail(ajax_build_message($lang['video_scene_description_save_failed'])));
+    }
     $rows = ps_query(
-        'SELECT description, start_time FROM resource_scene WHERE ref = ? AND resource = ?',
+        'SELECT description, start_time FROM resource_scene WHERE ref = ? AND resource = ? FOR UPDATE',
         ['i', $scene, 'i', $ref]
     );
     if ($rows === []) {
+        db_rollback_transaction('scene_edit', true);
         ajax_send_response(404, ajax_response_fail(ajax_build_message($lang['video_scene_description_missing'])));
     }
     if ($description !== (string) $rows[0]['description']) {
         ps_query(
-            'UPDATE resource_scene SET description = ? WHERE ref = ? AND resource = ?',
+            'UPDATE resource_scene SET description = ?, manual_description = 1 WHERE ref = ? AND resource = ?',
             ['s', $description, 'i', $scene, 'i', $ref]
         );
+        if (!video_scene_sync_field($ref)) {
+            db_rollback_transaction('scene_edit', true);
+            ajax_send_response(400, ajax_response_fail(ajax_build_message($lang['video_scene_field_failed'])));
+        }
         resource_log(
             $ref,
             '',
@@ -316,6 +412,9 @@ function video_scene_update_description_endpoint(): void
             (string) $rows[0]['description'],
             $description
         );
+    }
+    if (!db_end_transaction('scene_edit', true)) {
+        ajax_send_response(500, ajax_response_fail(ajax_build_message($lang['video_scene_description_save_failed'])));
     }
     ajax_send_response(200, ajax_response_ok(['description' => $description]));
 }
@@ -383,7 +482,6 @@ function video_scene_worker(array $request, string $dir, $job_log = null): array
     }
     $error_pipe = $pipes[2];
     stream_set_blocking($error_pipe, false);
-    $error_log = fopen($dir . '/worker.log', 'wb');
     $pending_log_line = '';
     video_scene_log('Starting Python scene worker.', $job_log);
     try {
@@ -397,11 +495,10 @@ function video_scene_worker(array $request, string $dir, $job_log = null): array
             $written += $bytes;
         }
         fclose($pipes[0]);
-        $deadline = microtime(true) + (int) $video_scene_timeout;
+        $deadline = microtime(true) + ($request['mode'] === 'test' ? 25 : (int) $video_scene_timeout);
         do {
             $worker_output = stream_get_contents($error_pipe);
             if ($worker_output !== false && $worker_output !== '') {
-                fwrite($error_log, $worker_output);
                 $pending_log_line .= $worker_output;
                 while (($newline = strpos($pending_log_line, "\n")) !== false) {
                     $line = trim(substr($pending_log_line, 0, $newline));
@@ -423,7 +520,6 @@ function video_scene_worker(array $request, string $dir, $job_log = null): array
     } finally {
         $worker_output = stream_get_contents($error_pipe);
         if ($worker_output !== false && $worker_output !== '') {
-            fwrite($error_log, $worker_output);
             $pending_log_line .= $worker_output;
         }
         if (trim($pending_log_line) !== '') {
@@ -433,7 +529,6 @@ function video_scene_worker(array $request, string $dir, $job_log = null): array
             fclose($pipes[0]);
         }
         fclose($error_pipe);
-        fclose($error_log);
         if (proc_get_status($process)['running']) {
             proc_terminate($process);
         }
@@ -465,13 +560,150 @@ function video_scene_log(string $message, $job_log = null): void
 }
 
 /**
+ * Match existing captions to the new shot with the largest shared frame range.
+ * Prefer manual edits, including intentional blanks, when shots merge.
+ *
+ * @param array $scenes New shots in frame order.
+ * @param array $old Previous shots in frame order.
+ * @return array Shots with preserved captions and edit flags.
+ */
+function video_scene_keep_descriptions(array $scenes, array $old): array
+{
+    $first = 0;
+    foreach ($scenes as &$scene) {
+        $scene['manual_description'] = 0;
+    }
+    unset($scene);
+    foreach ($old as $row) {
+        if (!$row['manual_description'] && trim((string) $row['description']) === '') {
+            continue;
+        }
+        while (isset($scenes[$first]) && $scenes[$first]['end_frame'] < $row['start_frame']) {
+            $first++;
+        }
+        $best = 0;
+        $match = $first;
+        for ($i = $first; isset($scenes[$i]) && $scenes[$i]['start_frame'] <= $row['end_frame']; $i++) {
+            $shared = min($row['end_frame'], $scenes[$i]['end_frame'])
+                - max($row['start_frame'], $scenes[$i]['start_frame']) + 1;
+            if ($shared > $best) {
+                $best = $shared;
+                $match = $i;
+            }
+        }
+        if ($best === 0 || $scenes[$match]['manual_description'] > $row['manual_description']) {
+            continue;
+        }
+        $scene = &$scenes[$match];
+        if ($scene['manual_description'] < $row['manual_description']) {
+            $scene['description'] = '';
+        }
+        $scene['manual_description'] = (int) $row['manual_description'];
+        $scene['description'] = $scene['description'] === '' ? (string) $row['description']
+            : $scene['description'] . "\n" . $row['description'];
+        if (strlen($scene['description']) > 65535) {
+            throw new RuntimeException('Merged captions exceed storage capacity. Previous scenes retained.');
+        }
+        unset($scene);
+    }
+    return $scenes;
+}
+
+/**
+ * Detect and publish thumbnails, retaining descriptions from the same original.
+ *
+ * @param int $ref Resource reference.
+ * @param array $source Checked original.
+ * @param array $worker_request Worker configuration.
+ * @param string $dir Private workspace.
+ * @param mixed $job_log Optional log stream.
+ * @return array Detector result or an empty array if the source changed.
+ */
+function video_scene_publish(int $ref, array $source, array $worker_request, string $dir, $job_log): array
+{
+    $worker_request['mode'] = 'thumbnails';
+    unset($worker_request['api_key']);
+    $result = video_scene_worker($worker_request, $dir, $job_log);
+    video_scene_log('Detector returned ' . count($result['scenes']) . ' scenes; validating results.', $job_log);
+    $scenes = video_scene_validate_scenes($result['scenes'], $dir);
+    $current = video_scene_source($ref);
+    if ($current === [] || !hash_equals($source['signature'], $current['signature'])) {
+        video_scene_queue($ref);
+        return []; // Do not publish results from a deleted/replaced original.
+    }
+    // Schema upgrades can issue DDL, which commits transactions; finish them before replacing old rows.
+    ps_query('SELECT shot_id, probability, manual_description FROM resource_scene LIMIT 0');
+    $created_files = [];
+    video_scene_log('Publishing ' . count($scenes) . ' scene rows and thumbnails.', $job_log);
+    if (!db_begin_transaction('video_scene', true)) {
+        throw new RuntimeException('Unable to start scene publication.');
+    }
+    try {
+        $old_scene_rows = ps_query(
+            'SELECT ref, start_frame, end_frame, description, manual_description FROM resource_scene
+             WHERE resource = ? ORDER BY start_frame FOR UPDATE',
+            ['i', $ref]
+        );
+        $scenes = video_scene_keep_descriptions($scenes, $old_scene_rows);
+        ps_query('DELETE FROM resource_scene WHERE resource = ?', ['i', $ref]);
+        foreach ($scenes as $scene) {
+            ps_query(
+                'INSERT INTO resource_scene '
+                . '(resource, shot_id, probability, start_frame, end_frame, '
+                . 'start_time, end_time, description, manual_description) '
+                . 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                ['i', $ref, 'i', $scene['shot_id'], 'd', $scene['probability'],
+                'i', $scene['start_frame'], 'i', $scene['end_frame'],
+                'd', $scene['start_time'], 'd', $scene['end_time'],
+                's', $scene['description'], 'i', $scene['manual_description']]
+            );
+            $scene_ref = (int) sql_insert_id();
+            $thumbnail_path = video_scene_thumbnail_path($ref, $scene_ref, true);
+            $thumbnail_directory = dirname($thumbnail_path);
+            $temporary_path = tempnam($thumbnail_directory, '.video_scene_');
+            try {
+                if (
+                    $temporary_path === false
+                    || dirname($temporary_path) !== realpath($thumbnail_directory)
+                    || !copy($scene['thumbnail_path'], $temporary_path)
+                    || !chmod($temporary_path, 0644)
+                    || !rename($temporary_path, $thumbnail_path)
+                ) {
+                    throw new RuntimeException('Unable to save scene thumbnail.');
+                }
+            } finally {
+                if ($temporary_path !== false && is_file($temporary_path)) {
+                    unlink($temporary_path);
+                }
+            }
+            $created_files[] = $thumbnail_path;
+        }
+        if (!db_end_transaction('video_scene', true)) {
+            throw new RuntimeException('Unable to commit scene publication.');
+        }
+    } catch (Throwable $error) {
+        db_rollback_transaction('video_scene', true);
+        foreach ($created_files as $path) {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+        throw $error;
+    }
+    video_scene_remove_scene_files($ref, $source['resource']['file_extension'], $old_scene_rows);
+    video_scene_log('Saved ' . count($scenes) . ' scenes and thumbnails for resource ' . $ref . '.', $job_log);
+    return $result;
+}
+
+/**
  * Process an original video and replace its scenes only after the pipeline succeeds.
  *
  * @param array $job_data Resource and original-version signature from the queue.
  * @param mixed $job_log  Writable offline job log resource, when available.
+ * @param array $summary Retry state and safe diagnostics for the queue.
  * @return bool False when detection succeeded but optional descriptions failed. Throws on other failures.
  */
-function video_scene_process(array $job_data, $job_log = null): bool
+function video_scene_process(array $job_data, $job_log = null, array &$summary = []): bool
 {
     global $video_scene_python, $video_scene_threshold,
         $video_scene_api_key, $video_scene_model, $video_scene_audio, $video_scene_timeout,
@@ -508,17 +740,14 @@ function video_scene_process(array $job_data, $job_log = null): bool
     if (!video_scene_valid_config($settings)) {
         throw new RuntimeException('Invalid video scene configuration.');
     }
-    video_scene_log('Preparing scene detection for resource ' . $ref . '.', $job_log);
+    video_scene_log('Preparing scene job for resource ' . $ref . '.', $job_log);
     // Utility helpers return shell-quoted commands; subprocess argument arrays need the raw checked path.
     $ffmpeg = $ffprobe = null;
     if (get_utility_path('ffmpeg', $ffmpeg) === false || get_utility_path('ffprobe', $ffprobe) === false) {
         throw new RuntimeException('FFmpeg and FFprobe must be configured.');
     }
     // OS temporary storage keeps intermediate originals, audio and collages outside the web filestore.
-    $dir = sys_get_temp_dir() . '/rs_video_scene_' . bin2hex(random_bytes(16));
-    if (!mkdir($dir, 0700)) {
-        throw new RuntimeException('Unable to create private scene workspace.');
-    }
+    $dir = video_scene_workspace();
     try {
         $worker_request = [
             'video' => $source['path'],
@@ -533,117 +762,86 @@ function video_scene_process(array $job_data, $job_log = null): bool
             'prompt' => $video_scene_prompt,
             'audio_overlap' => (int) $video_scene_audio_overlap,
         ];
-        $worker_request['mode'] = 'thumbnails';
-        $result = video_scene_worker($worker_request, $dir, $job_log);
-        video_scene_log('Detector returned ' . count($result['scenes']) . ' scenes; validating results.', $job_log);
-        $scenes = video_scene_validate_scenes($result['scenes'], $dir);
-        $current = video_scene_source($ref);
-        if ($current === [] || !hash_equals($source['signature'], $current['signature'])) {
-            video_scene_queue($ref);
-            return true; // Do not publish results from a deleted/replaced original.
-        }
-        // Schema upgrades can issue DDL, which commits transactions; finish them before replacing old rows.
-        ps_query('SELECT shot_id, probability FROM resource_scene LIMIT 0');
-        $old_scene_rows = ps_query('SELECT ref FROM resource_scene WHERE resource = ?', ['i', $ref]);
-        $created_files = [];
-        $scene_refs = [];
-        video_scene_log('Publishing ' . count($scenes) . ' scene rows and thumbnails.', $job_log);
-        db_begin_transaction('video_scene');
-        try {
-            ps_query('DELETE FROM resource_scene WHERE resource = ?', ['i', $ref]);
-            foreach ($scenes as $scene) {
-                ps_query(
-                    'INSERT INTO resource_scene '
-                    . '(resource, shot_id, probability, start_frame, end_frame, '
-                    . 'start_time, end_time, description) '
-                    . 'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-                    ['i', $ref, 'i', $scene['shot_id'], 'd', $scene['probability'],
-                    'i', $scene['start_frame'], 'i', $scene['end_frame'],
-                    'd', $scene['start_time'], 'd', $scene['end_time'],
-                    's', $scene['description']]
-                );
-                $scene_ref = (int) sql_insert_id();
-                $scene_refs[] = $scene_ref;
-                $thumbnail_path = video_scene_thumbnail_path($ref, $scene_ref, true);
-                $thumbnail_directory = dirname($thumbnail_path);
-                $temporary_path = tempnam($thumbnail_directory, '.video_scene_');
-                try {
-                    if (
-                        $temporary_path === false
-                        || dirname($temporary_path) !== realpath($thumbnail_directory)
-                        || !copy($scene['thumbnail_path'], $temporary_path)
-                        || !chmod($temporary_path, 0644)
-                        || !rename($temporary_path, $thumbnail_path)
-                    ) {
-                        throw new RuntimeException('Unable to save scene thumbnail.');
-                    }
-                } finally {
-                    if ($temporary_path !== false && is_file($temporary_path)) {
-                        unlink($temporary_path);
-                    }
-                }
-                $created_files[] = $thumbnail_path;
+        if (empty($job_data['retry_descriptions'])) {
+            $result = video_scene_publish($ref, $source, $worker_request, $dir, $job_log);
+            if ($result === []) {
+                return true;
             }
-            db_end_transaction('video_scene');
-        } catch (Throwable $error) {
-            db_rollback_transaction('video_scene');
-            foreach ($created_files as $path) {
-                if (is_file($path)) {
-                    unlink($path);
-                }
-            }
-            throw $error;
         }
-        video_scene_remove_scene_files($ref, $source['resource']['file_extension'], $old_scene_rows);
-        video_scene_log('Saved ' . count($scenes) . ' scenes and thumbnails for resource ' . $ref . '.', $job_log);
-
-        $description_errors = 0;
-        if ($video_scene_api_key !== '') {
-            video_scene_log('Starting OpenAI description pass after thumbnail publication.', $job_log);
+        $rows = ps_query(
+            'SELECT ref, shot_id, start_time, end_time, end_frame, description, manual_description
+             FROM resource_scene WHERE resource = ? ORDER BY start_frame',
+            ['i', $ref]
+        );
+        $pending = [];
+        foreach ($rows as $index => $row) {
+            if (!$row['manual_description'] && (string) $row['description'] === '') {
+                $pending[] = [
+                    'ref' => (int) $row['ref'],
+                    'shot_id' => $index + 1,
+                    'start_time' => (float) $row['start_time'],
+                    'end_time' => (float) $row['end_time'],
+                    'end_frame' => (int) $row['end_frame'],
+                    'thumbnail_index' => $index,
+                ];
+            }
+        }
+        $summary['retry_descriptions'] = true;
+        if ($video_scene_api_key === '' && !empty($job_data['retry_descriptions']) && $pending !== []) {
+            throw new RuntimeException('Configure an OpenAI key before retrying missing descriptions.');
+        }
+        if ($video_scene_api_key !== '' && $pending !== []) {
             $worker_request['mode'] = 'descriptions';
-            $worker_request['scenes'] = $scenes;
-            $worker_request['has_audio'] = (bool) ($result['has_audio'] ?? false);
-            $worker_request['duration'] = (float) ($result['duration'] ?? 0);
-            $description_result = video_scene_worker($worker_request, $dir, $job_log);
-            $scenes = $description_result['scenes'];
-            $description_errors = (int) ($description_result['description_errors'] ?? 0);
-            foreach ($scenes as $index => $scene) {
-                ps_query(
-                    'UPDATE resource_scene SET description = ? WHERE ref = ? AND resource = ?',
-                    ['s', $scene['description'], 'i', $scene_refs[$index], 'i', $ref]
+            $worker_request['scenes'] = $pending;
+            if (isset($result)) {
+                $worker_request['has_audio'] = $result['has_audio'];
+                $worker_request['duration'] = $result['duration'];
+                foreach ($pending as $i => $shot) {
+                    $worker_request['scenes'][$i]['last_frame_time']
+                        = $result['scenes'][$shot['thumbnail_index']]['last_frame_time'];
+                }
+            }
+            $response = video_scene_worker($worker_request, $dir, $job_log);
+            foreach ($pending as $i => $shot) {
+                $answer = $response['scenes'][$i] ?? [];
+                $text = $answer['description'] ?? null;
+                if (($answer['ref'] ?? null) !== $shot['ref'] || !is_string($text) || strlen($text) > 16000) {
+                    throw new RuntimeException('Invalid description response.');
+                }
+                if ($text !== '') {
+                    ps_query(
+                        "UPDATE resource_scene SET description = ? WHERE ref = ? AND resource = ?
+                         AND manual_description = 0 AND COALESCE(description, '') = ''",
+                        ['s', $text, 'i', $shot['ref'], 'i', $ref]
+                    );
+                }
+            }
+            $missing = (int) ps_value(
+                "SELECT COUNT(*) AS value FROM resource_scene WHERE resource = ?
+                 AND manual_description = 0 AND COALESCE(description, '') = ''",
+                ['i', $ref],
+                0
+            );
+            if ($missing > 0) {
+                $summary['missing'] = $missing;
+                $summary['total'] = count($rows);
+                $summary['diagnostic'] = $response['diagnostic'] ?? 'Description generation failed.';
+                video_scene_log(
+                    "Missing {$missing} of " . count($rows) . " descriptions. " . $summary['diagnostic'],
+                    $job_log
                 );
             }
-            video_scene_log('Saved descriptions returned by OpenAI.', $job_log);
         }
-        if ((int) $video_scene_search_field > 0) {
-            $descriptions = array_filter(
-                array_column($scenes, 'description'),
-                static fn($description) => $description !== ''
-            );
-            $errors = [];
-            if (!update_field($ref, (int) $video_scene_search_field, implode("\n", $descriptions), $errors)) {
-                debug('video_scenes: Could not update searchable scene descriptions: ' . implode('; ', $errors));
-                video_scene_log('Could not update the searchable scene descriptions field.', $job_log);
-                return false;
-            }
-            video_scene_log('Updated the searchable scene descriptions field.', $job_log);
+        if (!video_scene_sync_field($ref)) {
+            throw new RuntimeException('Could not synchronise the scene field. Check access, type and resource locks.');
         }
-        if ($description_errors > 0) {
-            video_scene_log(
-                $description_errors . ' scene description request(s) failed.',
-                $job_log
-            );
+        if (isset($summary['missing'])) {
             return false;
         }
         video_scene_log('Scene processing completed successfully for resource ' . $ref . '.', $job_log);
         return true;
     } finally {
-        foreach (glob($dir . '/*') as $file) {
-            if (is_file($file)) {
-                unlink($file);
-            }
-        }
-        rmdir($dir);
+        rcRmdir($dir, allowed_root: sys_get_temp_dir());
     }
 }
 
@@ -698,4 +896,62 @@ function video_scene_validate_scenes(array $scenes, string $dir): array
     }
     unset($scene);
     return $scenes;
+}
+
+/**
+ * Validate the submitted Realtime configuration without sending resource media.
+ *
+ * @param array $settings Current setup form values.
+ * @return void Ends the request with a JSON response.
+ */
+function video_scene_test_connection(array $settings): void
+{
+    global $lang, $CSRF_token_identifier, $usersession;
+
+    enforcePostRequest(true);
+    if (!isValidCSRFToken(getval($CSRF_token_identifier, ''), $usersession)) {
+        ajax_send_response(400, ajax_response_fail(ajax_build_message($lang['error-csrf-verification-failed'])));
+    }
+    unset($settings['video_scene_search_field']);
+    if (!video_scene_valid_config($settings) || $settings['video_scene_api_key'] === '') {
+        $key = $settings['video_scene_api_key'] === '' ? 'video_scene_require_key' : 'video_scene_invalid_config';
+        ajax_send_response(400, ajax_response_fail(ajax_build_message($lang[$key])));
+    }
+
+    $message = $lang['video_scene_test_failed'];
+    $ok = false;
+    try {
+        $dir = video_scene_workspace();
+        video_scene_worker([
+            'mode' => 'test',
+            'api_key' => $settings['video_scene_api_key'],
+            'model' => $settings['video_scene_model'],
+        ], $dir);
+        $ok = true;
+    } catch (RuntimeException $error) {
+        $message .= ' ' . $error->getMessage();
+        video_scene_log($message);
+    } finally {
+        if (isset($dir)) {
+            rcRmdir($dir, allowed_root: sys_get_temp_dir());
+        }
+    }
+    if (!$ok) {
+        ajax_send_response(400, ajax_response_fail(ajax_build_message($message)));
+    }
+    ajax_send_response(200, ajax_response_ok(ajax_build_message($lang['video_scene_connected'])));
+}
+
+/**
+ * Create a private directory outside web storage, removed by the caller.
+ *
+ * @return string Directory path. Throws on creation failure.
+ */
+function video_scene_workspace(): string
+{
+    $dir = sys_get_temp_dir() . '/rs_video_scene_' . bin2hex(random_bytes(16));
+    if (!mkdir($dir, 0700)) {
+        throw new RuntimeException('Unable to create private scene workspace.');
+    }
+    return $dir;
 }

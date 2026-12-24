@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Lizenzmanager-Plugin einrichten';
 $lang["page-title_licensemanager_unlink"] = 'Lizenz trennen';
 
 $lang["collection_actiontype_80"] = 'Lizenzierung';
+$lang['create_new_license'] = 'Neue Lizenz erstellen';
+$lang['save_license'] = 'Lizenz speichern';
+$lang['licensemanager_not_found'] = 'Lizenz nicht gefunden.';

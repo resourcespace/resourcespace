@@ -440,17 +440,17 @@ function leaflet_mapbox_basemaps() // Mapbox basemaps.
 }
 
 /**
- * Generates Mapbox basemaps for use in a Leaflet map.
+ * Resolve the resource's stored zoom or the existing geolocation default.
  *
- * This function initializes a Mapbox tile layer, requiring an API ID and access token.
- * It also allows configuration for caching, retina display support, and attribution.
- *
- * @return string JavaScript code that initializes the Mapbox basemap for Leaflet.
+ * @param mixed $map_zoom Stored map zoom.
+ * @param array|null $coordinates Resource data, or null to use the legacy view's resource.
+ * @return int|string The map zoom.
  */
-function leaflet_map_zoom($map_zoom)
+function leaflet_map_zoom($map_zoom, ?array $coordinates = null)
 {
     global $resource, $geolocation_default_bounds;
 
+    $coordinates ??= $resource;
     // If no zoom level is set or is non-numeric, define as 0 to enable automatic zoom assignment below.
     $zoom = trim((string) $map_zoom);
     if (!is_int_loose($zoom)) {
@@ -463,8 +463,8 @@ function leaflet_map_zoom($map_zoom)
 
     if (!($zoom >= 2 && $zoom <= 21)) {
         $zoom = 16;
-        $siglon = round(100000 * abs($resource['geo_long'])) % 100000;
-        $siglat = round(100000 * abs($resource['geo_lat'])) % 100000;
+        $siglon = round(100000 * abs($coordinates['geo_long'])) % 100000;
+        $siglat = round(100000 * abs($coordinates['geo_lat'])) % 100000;
         if ($siglon % 100000 == 0 && $siglat % 100000 == 0) {
             $zoom = 3;
         } elseif ($siglon % 10000 == 0 && $siglat % 10000 == 0) {
@@ -476,6 +476,203 @@ function leaflet_map_zoom($map_zoom)
         }
     }
     return $zoom;
+}
+
+/**
+ * Describe the configured Leaflet layers for a resource view.
+ *
+ * @param int $ref Authorised resource reference for the tile cache.
+ * @param bool $editing Whether to include configured bundled providers for the editor.
+ * @return array Provider names, display names and any resource-scoped cache URLs.
+ */
+function get_resource_location_map_layers(int $ref, bool $editing = false): array
+{
+    global $geo_leaflet_maps_sources, $geo_leaflet_sources, $geo_tile_caching, $baseurl_short, $map_default;
+
+    if ($geo_leaflet_maps_sources) {
+        return $editing ? get_resource_location_bundled_layers() : [];
+    }
+
+    $layers = [];
+    $params = ['resource' => $ref, 'k' => getval('k', '')];
+    foreach ($geo_leaflet_sources as $source) {
+        $group = i18n_get_translated($source['name']);
+        $code = $source['code'];
+        $variants = $source['variants'] ?? [];
+        if ($variants === [] || $code === $map_default) {
+            $variants = ['' => []] + $variants;
+        }
+        foreach ($variants as $variant => $options) {
+            $provider = $code . ($variant === '' ? '' : '.' . $variant);
+            $layers[] = [
+                'provider' => $provider,
+                'label' => $options['name'] ?? $group,
+                'group' => $group,
+                'url' => $geo_tile_caching
+                    ? generateURL($baseurl_short . 'pages/ajax/tiles.php', $params, [
+                        'provider' => $code,
+                        'variant' => $variant,
+                    ]) . '&x={x}&y={y}&z={z}'
+                    : null,
+            ];
+        }
+    }
+    return $layers;
+}
+
+/**
+ * Read the legacy editor's enabled bundled basemap groups.
+ *
+ * @return array Provider descriptors for the inline editor.
+ */
+function get_resource_location_bundled_layers(): array
+{
+    global $lang, $map_layer_cache, $map_tfapi, $map_mapboxid, $map_mapboxtoken, $map_mapboxattribution;
+
+    $configured = [
+        'map_osm_group' => [
+            'map_osm' => 'OpenStreetMap.Mapnik',
+            'map_osmde' => 'OpenStreetMap.DE',
+            'map_osmfr' => 'OpenStreetMap.France',
+            'map_osmbzh' => 'OpenStreetMap.BZH',
+            'map_osmhot' => 'OpenStreetMap.HOT',
+            'map_osmmtb' => 'MtbMap',
+            'map_osmhikebike' => 'HikeBike.HikeBike',
+            'map_otm' => 'OpenTopoMap',
+        ],
+        'map_usgs_group' => [
+            'map_usgstopo' => 'USGSTNM.USTopo',
+            'map_usgsimagery' => 'USGSTNM.USImagery',
+            'map_usgsimagerytopo' => 'USGSTNM.USImageryTopo',
+        ],
+        'map_esri_group' => [
+            'map_esristreet' => 'Esri.WorldStreetMap',
+            'map_esridelorme' => 'Esri.DeLorme',
+            'map_esritopo' => 'Esri.WorldTopoMap',
+            'map_esriimagery' => 'Esri.WorldImagery',
+            'map_esriterrain' => 'Esri.WorldTerrain',
+            'map_esrirelief' => 'Esri.WorldShadedRelief',
+            'map_esriphysical' => 'Esri.WorldPhysical',
+            'map_esriocean' => 'Esri.OceanBasemap',
+            'map_esrinatgeo' => 'Esri.NatGeoWorldMap',
+            'map_esrigray' => 'Esri.WorldGrayCanvas',
+        ],
+        'map_stamen_group' => [
+            'map_stamentoner' => 'Stamen.Toner',
+            'map_stamentonerlt' => 'Stamen.TonerLite',
+            'map_stamentonerback' => 'Stamen.TonerBackground',
+            'map_stamenterrain' => 'Stamen.Terrain',
+            'map_stamenterrainback' => 'Stamen.TerrainBackground',
+            'map_stamenrelief' => 'Stamen.TopOSMRelief',
+            'map_stamenwatercolor' => 'Stamen.Watercolor',
+        ],
+        'map_hydda_group' => [
+            'map_hyddafull' => 'Hydda.Full',
+            'map_hyddabase' => 'Hydda.Base',
+        ],
+        'map_nasagibs_group' => [
+            'map_nasagibscolor' => 'NASAGIBS.ModisTerraTrueColorCR',
+            'map_nasagibsfalsecolor' => 'NASAGIBS.ModisTerraBands367CR',
+            'map_nasagibsnight' => 'NASAGIBS.ViirsEarthAtNight2012',
+        ],
+        'map_tf_group' => [
+            'map_tfocm' => 'Thunderforest.OpenCycleMap',
+            'map_tftransport' => 'Thunderforest.Transport',
+            'map_tftransportdark' => 'Thunderforest.TransportDark',
+            'map_tflandscape' => 'Thunderforest.Landscape',
+            'map_tfoutdoors' => 'Thunderforest.Outdoors',
+            'map_tfpioneer' => 'Thunderforest.Pioneer',
+            'map_tfmobileatlas' => 'Thunderforest.MobileAtlas',
+            'map_tfneighbourhood' => 'Thunderforest.Neighbourhood',
+        ],
+        'map_mapbox_group' => [
+            'map_mapbox' => 'MapBox',
+        ],
+    ];
+    $layers = [];
+    foreach ($configured as $group => $providers) {
+        foreach ($providers as $label => $provider) {
+            if (empty($GLOBALS[$label])) {
+                continue;
+            }
+            $options = ['useCache' => (bool) $map_layer_cache];
+            if (str_starts_with($provider, 'Thunderforest.')) {
+                $options['apikey'] = (string) ($map_tfapi ?? '');
+            } elseif ($provider === 'MapBox') {
+                $options += [
+                    'id' => (string) ($map_mapboxid ?? ''),
+                    'accessToken' => (string) ($map_mapboxtoken ?? ''),
+                    'attribution' => (string) ($map_mapboxattribution ?? ''),
+                ];
+            }
+            $layers[] = [
+                'provider' => $provider,
+                'label' => $lang[$label],
+                'group' => $lang[$group],
+                'options' => $options,
+            ];
+        }
+    }
+    return $layers;
+}
+
+/**
+ * Save or clear a resource's coordinates, mapped metadata and location log.
+ *
+ * @param array $resource Resource already authorised for editing.
+ * @param string|null $location Submitted latitude and longitude, or an empty string to clear.
+ * @param string $zoom Submitted Leaflet zoom.
+ * @return bool Whether the submitted location was valid and saved.
+ */
+function save_resource_location(array $resource, ?string $location, string $zoom): bool
+{
+    if ($location === null) {
+        return false;
+    }
+    $coordinates = $location === '' ? [] : array_map('trim', explode(',', $location));
+    if ($location !== '' && (
+        count($coordinates) !== 2
+        || !is_numeric($coordinates[0]) || abs((float) $coordinates[0]) > 90
+        || !is_numeric($coordinates[1]) || abs((float) $coordinates[1]) > 180
+    )) {
+        return false;
+    }
+
+    $ref = (int) $resource['ref'];
+    $map_zoom = $coordinates !== [] && is_int_loose($zoom) && (int) $zoom >= 2 && (int) $zoom <= 21
+        ? (int) $zoom : null;
+    $old_location = isset($resource['geo_lat'], $resource['geo_long'])
+        ? $resource['geo_lat'] . ', ' . $resource['geo_long'] : '';
+    $transaction = db_begin_transaction('save_resource_location');
+    try {
+        ps_query(
+            'UPDATE resource SET geo_lat = ?, geo_long = ?, mapzoom = ? WHERE ref = ?',
+            [
+                'd', $coordinates[0] ?? null,
+                'd', $coordinates[1] ?? null,
+                'i', $map_zoom,
+                'i', $ref,
+            ]
+        );
+        update_geolocation_fields($ref, $coordinates === [] ? '' : $coordinates);
+        resource_log(
+            $ref,
+            LOG_CODE_EDITED_RESOURCE,
+            null,
+            $coordinates === [] ? 'Removed Location' : 'Edited Location',
+            $old_location,
+            implode(', ', $coordinates)
+        );
+        if ($transaction) {
+            db_end_transaction('save_resource_location');
+        }
+    } catch (Throwable $error) {
+        if ($transaction) {
+            db_rollback_transaction('save_resource_location');
+        }
+        throw $error;
+    }
+    return true;
 }
 
 /**
@@ -745,18 +942,8 @@ function header_add_map_providers()
  */
 function get_geolibraries()
 {
-    global $baseurl, $pagename, $map_default_cache, $map_layer_cache, $geo_leaflet_maps_sources,
-    $map_zoomnavbar, $map_kml;
-    $map_pages = array(
-        "geo_edit",
-        "geo_search",
-        "search",
-        "view",
-        "edit",
-        );
-    if (!in_array($pagename, $map_pages)) {
-        return false;
-    }?>
+    global $baseurl;
+    ?>
 
     <!--Leaflet Control Geocoder 1.10.0 plugin files-->
     <link rel="stylesheet" href="<?php echo $baseurl?>/lib/leaflet_plugins/leaflet-control-geocoder-1.10.0/dist/Control.Geocoder.css"/>

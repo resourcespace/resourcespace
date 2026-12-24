@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = '라이센스 관리자 플러그인 
 $lang["page-title_licensemanager_unlink"] = '라이센스 연결 해제';
 
 $lang["collection_actiontype_80"] = '라이선스';
+$lang['create_new_license'] = '새 라이선스 생성';
+$lang['save_license'] = '라이선스 저장';
+$lang['licensemanager_not_found'] = '라이선스를 찾을 수 없습니다.';

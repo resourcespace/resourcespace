@@ -34,14 +34,14 @@ it('assigns a restricted resource request using the configured metadata value', 
         $resource = $fixtures->resource(1, 0);
         expect(put_resource_data($resource, ['access' => RESOURCE_ACCESS_RESTRICTED]))->toBeTrue();
         add_resource_nodes($resource, [$node]);
-        $fixtures->onCleanup(static function () use ($field, $requester): void {
+        $fixtures->onCleanup(static function () use ($fixtures, $field, $requester): void {
             ps_query('DELETE FROM assign_request_map WHERE field_id = ?', ['i', $field]);
             $requests = ps_query('SELECT ref, collection FROM request WHERE user = ?', ['i', $requester]);
             ps_query('DELETE FROM request WHERE user = ?', ['i', $requester]);
             foreach ($requests as $request) {
                 message_remove_related(MANAGED_REQUEST, $request['ref']);
                 ps_query('DELETE FROM autoassign_request_recipient WHERE request = ?', ['i', $request['ref']]);
-                delete_collection($request['collection']);
+                $fixtures->trackCollection((int) $request['collection']);
             }
         });
 

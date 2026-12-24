@@ -81,7 +81,7 @@ ResourceSpace.Modules.Header = (() => {
         jQuery('#modal')?.on('CentralSpaceLoaded', closeAdminMenu);
 
         jQuery('#CentralSpace')?.on('CentralSpaceLoaded', closeSearchPanel);
-        jQuery('#modal')?.on('CentralSpaceLoaded', closeSearchPanel);
+        jQuery('#modal, #viewoverlay')?.on('CentralSpaceLoaded', closeSearchPanel);
 
         // Overflow primary navigation links on smaller desktop sizes (e.g. 1366 - 1500px) since there won't be enough
         // space for maximum six links (see render_header_links()).

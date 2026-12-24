@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Ungültiges Bild';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Temporäre Datei konnte nicht geschrieben werden';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI Bildbearbeitung';
 $lang['plugin-openai_image_edit-desc'] = 'Löschen Sie Teile eines Bildes und verwenden Sie GPT Image, um diese neu zu generieren.';
+
+$lang['openai_image_edit__mode'] = 'Modus';
+$lang['openai_image_edit__mode_edit'] = 'Bild bearbeiten (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Füllen Sie nur den transparent maskierten Bereich aus. Bewahren Sie jeden unmaskierten Teil des Bildes exakt, einschließlich Komposition, Maßstab, Position, Beleuchtung, Farben, Gesichter, Text, Ränder und Hintergrund.';

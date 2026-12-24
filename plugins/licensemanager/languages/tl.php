@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'Alisin ang Ugnayan ng Lisensya';
 $lang["collection_actiontype_80"] = 'Paglilisensya';
 $lang['plugin-licensemanager-title'] = 'Tagapamahala ng Lisensya';
 $lang['plugin-licensemanager-desc'] = 'Pamahalaan ang paglisensya ng yaman.';
+
+$lang['create_new_license'] = 'Lumikha ng bagong lisensya';
+$lang['save_license'] = 'I-save ang lisensya';
+$lang['licensemanager_not_found'] = 'Hindi matagpuan ang lisensya.';

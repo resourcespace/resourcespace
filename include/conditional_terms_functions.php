@@ -84,7 +84,8 @@ function render_conditional_download_link(array $link_params, bool $view_in_brow
             );
     }
 
-    if ($download_usage) {
+    // For inline files, terms.php forwards the download URL to Usage after acceptance.
+    if ($download_usage && !$view_in_browser) {
         $redirect = "pages/download_usage.php";
     }
 

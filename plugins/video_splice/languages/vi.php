@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = 'Cắt video';
 
 $lang['plugin-video_splice-title'] = 'Ghép video';
 $lang['plugin-video_splice-desc'] = 'Khả năng cắt và ghép video.';
+
+$lang['video-trim-hint'] = 'Di chuyển tay cầm bắt đầu và kết thúc để xem trước phần cần giữ lại.';
+$lang['video-trim-start'] = 'Bắt đầu cắt';
+$lang['video-trim-end'] = 'Kết thúc cắt';

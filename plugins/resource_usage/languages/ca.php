@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='[Avençat] Afegeix la capacitat de registra
 $lang["page-title_resource_usage_delete"] = 'Eliminar l\'ús del recurs';
 $lang["page-title_resource_usage_edit"] = 'Editar l\'ús del recurs';
 $lang["page-title_resource_usage_setup"] = 'Configura el complement d\'ús de recursos';
+
+$lang['resource_usage_empty'] = 'No s\'ha registrat cap ús per a aquest recurs.';
+$lang['create_new_usage'] = 'Crear un nou ús';
+$lang['resource_usage_confirm_delete'] = 'Eliminar aquest registre d\'ús? Aquesta acció no es pot desfer.';

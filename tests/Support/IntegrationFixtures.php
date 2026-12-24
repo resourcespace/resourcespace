@@ -374,9 +374,18 @@ final class IntegrationFixtures
                 }
             }
             foreach (array_reverse($this->collections) as $ref) {
-                if (get_collection($ref)) {
-                    delete_collection($ref);
+                $collection = get_collection($ref);
+                if (!$collection) {
+                    continue;
                 }
+                // Release protection only on tracked fixtures, including users' default collections.
+                if ($collection['type'] == COLLECTION_TYPE_REQUEST) {
+                    update_collection_type($ref, COLLECTION_TYPE_STANDARD);
+                }
+                if ($collection['cant_delete']) {
+                    save_collection($ref, ['cant_delete' => 0]);
+                }
+                delete_collection($ref);
             }
             foreach (array_reverse($this->fields) as $ref) {
                 if (get_resource_type_field($ref)) {

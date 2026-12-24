@@ -28,3 +28,7 @@ $lang['openai_image_edit__introtext'] = 'පින්තූරයට සිද�
 $lang['page-title_openai_image_edit_edit'] = 'OpenAI සංස්කරණය';
 $lang['page-title_openai_image_edit_get_png'] = 'OpenAI PNG ලබා ගන්න';
 $lang['page-title_openai_image_edit_save_alternative'] = 'OpenAI විකල්ප සුරකින්න';
+
+$lang['openai_image_edit__mode'] = 'මෝඩිය';
+$lang['openai_image_edit__mode_edit'] = 'පින්තූරය සංස්කරණය කරන්න (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'පැහැදිලිව ආවරණය කළ ප්‍රදේශය පමණක් පුරවන්න. රූපයේ ආවරණය නොකළ සියලු කොටස් නිවැරදිව රඳවා තබන්න, ඒ අතර සංයෝජනය, පරිමාණය, ස්ථානය, ආලෝකය, වර්ණ, මුහුණු, පෙළ, සීමා සහ පසුබැසීම ඇතුළත් වේ.';

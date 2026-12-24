@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = 'برش ویدیو';
 
 $lang['plugin-video_splice-title'] = 'ترکیب ویدئو';
 $lang['plugin-video_splice-desc'] = 'قابلیت برش و ترکیب ویدئو.';
+
+$lang['video-trim-hint'] = 'دسته‌های شروع و پایان را حرکت دهید تا بخش مورد نظر برای نگهداری را پیش‌نمایش کنید.';
+$lang['video-trim-start'] = 'شروع برش';
+$lang['video-trim-end'] = 'پایان برش';

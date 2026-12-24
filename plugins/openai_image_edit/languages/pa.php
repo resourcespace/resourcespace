@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'ਅਵੈਧ ਚਿੱਤਰ';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'ਅਸਥਾਈ ਫਾਈਲ ਲਿਖਣ ਵਿੱਚ ਅਸਮਰੱਥ';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI ਚਿੱਤਰ ਸੰਪਾਦਨ';
 $lang['plugin-openai_image_edit-desc'] = 'ਚਿੱਤਰ ਦੇ ਹਿੱਸਿਆਂ ਨੂੰ ਮਿਟਾਓ ਅਤੇ ਉਹਨਾਂ ਨੂੰ ਮੁੜ ਬਣਾਉਣ ਲਈ GPT Image ਦੀ ਵਰਤੋਂ ਕਰੋ।';
+
+$lang['openai_image_edit__mode'] = 'ਮੋਡ';
+$lang['openai_image_edit__mode_edit'] = 'ਚਿੱਤਰ ਸੋਧੋ (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'ਸਿਰਫ਼ ਪਾਰਦਰਸ਼ੀ ਮਾਸਕ ਕੀਤੇ ਖੇਤਰ ਨੂੰ ਪੂਰਾ ਕਰੋ। ਚਿੱਤਰ ਦੇ ਹਰ ਗੈਰ-ਮਾਸਕ ਕੀਤੇ ਹਿੱਸੇ ਨੂੰ ਬਿਲਕੁਲ ਬਰਕਰਾਰ ਰੱਖੋ, ਜਿਸ ਵਿੱਚ ਰਚਨਾ, ਪੈਮਾਨਾ, ਸਥਿਤੀ, ਰੋਸ਼ਨੀ, ਰੰਗ, ਚਿਹਰੇ, ਲਿਖਤ, ਸਰਹੱਦਾਂ ਅਤੇ ਪਿਛੋਕੜ ਸ਼ਾਮਲ ਹਨ।';

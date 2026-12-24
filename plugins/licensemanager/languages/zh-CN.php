@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = '设置许可证管理插件';
 $lang["page-title_licensemanager_unlink"] = '解除许可证链接';
 
 $lang["collection_actiontype_80"] = '许可';
+$lang['create_new_license'] = '创建新许可证';
+$lang['save_license'] = '保存许可证';
+$lang['licensemanager_not_found'] = '未找到许可证。';

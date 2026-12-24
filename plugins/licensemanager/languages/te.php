@@ -55,3 +55,7 @@ $lang['page-title_licensemanager_delete'] = 'లైసెన్స్ తొల�
 $lang['page-title_licensemanager_download'] = 'లైసెన్స్ డౌన్లోడ్';
 $lang['page-title_licensemanager_edit'] = 'లైసెన్స్ సవరించండి';
 $lang['page-title_licensemanager_list'] = 'లైసెన్సుల జాబితా';
+
+$lang['create_new_license'] = 'కొత్త లైసెన్స్ సృష్టించండి';
+$lang['save_license'] = 'లైసెన్స్ సేవ్ చేయి';
+$lang['licensemanager_not_found'] = 'లైసెన్స్ కనుగొనబడలేదు.';

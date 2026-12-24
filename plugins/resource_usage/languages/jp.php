@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='[高度] リソースビュー ページを
 $lang["page-title_resource_usage_delete"] = 'リソース使用を削除';
 $lang["page-title_resource_usage_edit"] = 'リソース使用の編集';
 $lang["page-title_resource_usage_setup"] = 'リソース使用プラグインの設定';
+
+$lang['resource_usage_empty'] = 'このリソースの使用履歴は記録されていません。';
+$lang['create_new_usage'] = '新しい使用履歴を作成';
+$lang['resource_usage_confirm_delete'] = 'この使用履歴を削除しますか？この操作は元に戻せません。';

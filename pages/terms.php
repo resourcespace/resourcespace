@@ -83,23 +83,31 @@ if (
     redirect($url);
 }
 
+$files_panel = ($_SERVER['HTTP_X_RESOURCE_CONTENT'] ?? '') === '1' && !$upload;
 global $useracceptedterms;
 if ($useracceptedterms || trim($k) !== '') {
-    $decline_link = "window.history.go(-1)";
+    $decline_link = $files_panel
+        ? "this.closest('.single-resource').querySelector('.tabs-container #files').click();"
+        : "window.history.go(-1)";
 } else {
     $decline_link = "window.location='" . generateURL($baseurl . '/login.php', ['logout' => true, 'nc' => time()]) . "'";
 }
 
-include "../include/header.php";
+if (!$files_panel) {
+    include "../include/header.php";
+}
 ?>
 
-<div class="BasicsBox"> 
+<div class="<?php echo $files_panel ? 'resource-content resource-content-manager resource-plugin-form' : 'BasicsBox'; ?>">
+    <?php if ($files_panel) {
+        render_resource_files_back_link((int) $ref);
+    } ?>
     <h1><?php echo escape($lang["termsandconditions"]); ?></h1>
     <p><?php echo escape(text("introtext")); ?></p>
   
-    <div class="Question">
-        <label><?php echo escape($lang["termsandconditions"]); ?></label>
-        <div class="Terms">
+    <div class="<?php echo $files_panel ? 'field-text-only' : 'Question'; ?>">
+        <?php if (!$files_panel) { ?><label><?php echo escape($lang["termsandconditions"]); ?></label><?php } ?>
+        <div class="<?php echo $files_panel ? 'resource-form-value' : 'Terms'; ?>">
             <?php
             $termstext = text(($upload ? "upload_terms" : "terms"));
             $modified_termstext = hook('modified_termstext');
@@ -115,40 +123,57 @@ include "../include/header.php";
             }
             ?>
         </div>
-        <div class="clearerleft"></div>
+        <?php if (!$files_panel) { ?><div class="clearerleft"></div><?php } ?>
     </div>
     
     <form method="post" action="<?php echo $baseurl_short?>pages/terms.php?k=<?php echo urlencode($k); ?>&collection=<?php echo urlencode($k_shares_collection); ?>" 
-        onsubmit="if (!document.getElementById('iaccept').checked) {alert('<?php echo escape($lang["mustaccept"]); ?>');return false;}">
+        <?php if ($files_panel) { ?>data-resource-content-form<?php } ?>
+        onsubmit="if (!this.elements.iaccept.checked) {alert(<?php echo escape(encode_js_value($lang['mustaccept'])); ?>);return false;}">
         <?php generateFormToken("terms"); ?>
+        <?php if ($files_panel) { ?>
+            <input type="hidden" name="save" value="true">
+        <?php } ?>
         <input type=hidden name="url" value="<?php echo escape($url)?>">
         <input type=hidden name="ref" value="<?php echo escape($ref)?>">
         <?php if ($upload) { ?>
             <input type="hidden" name="upload" value="1">
         <?php } ?>
         
-        <div class="Question">
-            <label for="iaccept"><?php echo escape($lang["iaccept"]); ?></label>
-            <input type="checkbox" name="iaccept" id="iaccept" />
-            <div class="clearerleft"></div>
-        </div>
+        <?php if ($files_panel) { ?>
+            <div class="field-input">
+                <label class="resource-form-choice">
+                    <input type="checkbox" class="form-checkbox" name="iaccept" id="iaccept" required>
+                    <?php echo escape($lang['iaccept']); ?>
+                </label>
+            </div>
+        <?php } else { ?>
+            <div class="Question">
+                <label for="iaccept"><?php echo escape($lang['iaccept']); ?></label>
+                <input type="checkbox" name="iaccept" id="iaccept">
+                <div class="clearerleft"></div>
+            </div>
+        <?php } ?>
         
-        <div class="QuestionSubmit">
+        <div class="<?php echo $files_panel ? 'resource-form-actions' : 'QuestionSubmit'; ?>">
             <input
-                name="save"
+                <?php if (!$files_panel) { ?>name="save"<?php } ?>
                 type="submit"
                 value="<?php echo escape($lang["proceed"]); ?>"
             />
-            <input
-                type="button"
-                name="decline"
-                onclick="<?php echo $decline_link; ?>"
-                value="<?php echo escape($lang["idecline"]); ?>"
-            />
+            <?php if ($files_panel) { ?>
+                <button type="button" name="decline" onclick="<?php echo escape($decline_link); ?>">
+                    <?php echo escape($lang['idecline']); ?>
+                </button>
+            <?php } else { ?>
+                <input type="button" name="decline" onclick="<?php echo escape($decline_link); ?>"
+                    value="<?php echo escape($lang['idecline']); ?>">
+            <?php } ?>
         </div>
     </form>
 </div>
 
 <?php
-include "../include/footer.php";
+if (!$files_panel) {
+    include "../include/footer.php";
+}
 ?>

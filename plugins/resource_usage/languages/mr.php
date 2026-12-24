@@ -15,3 +15,7 @@ $lang['page-title_resource_usage_edit'] = 'संसाधन वापर स�
 $lang['page-title_resource_usage_setup'] = 'संसाधन वापर प्लगइन सेटअप करा';
 $lang['plugin-resource_usage-title'] = 'संसाधन वापर';
 $lang['plugin-resource_usage-desc'] = 'संसाधन दृश्य पृष्ठाद्वारे संसाधन वापर लॉग करण्याची क्षमता वाढवते.';
+
+$lang['resource_usage_empty'] = 'या संसाधनासाठी कोणताही वापर नोंदवलेला नाही.';
+$lang['create_new_usage'] = 'नवीन वापर तयार करा';
+$lang['resource_usage_confirm_delete'] = 'हा वापर नोंद हटवायचा? हे पूर्ववत करता येणार नाही.';

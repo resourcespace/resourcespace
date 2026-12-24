@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'Разделяне на лицен�
 $lang["collection_actiontype_80"] = 'Лицензиране';
 $lang['plugin-licensemanager-title'] = 'Мениджър на лицензи';
 $lang['plugin-licensemanager-desc'] = 'Управление на лицензите за ресурси.';
+
+$lang['create_new_license'] = 'Създаване на нов лиценз';
+$lang['save_license'] = 'Запази лиценза';
+$lang['licensemanager_not_found'] = 'Лицензът не е намерен.';

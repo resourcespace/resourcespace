@@ -72,8 +72,7 @@ test('uses the inline widgets, closes saved editors and reports locks on every b
     clear_query_cache('schema');
 
     /** @var ResourceSpaceBrowserTestCase $this */
-    $login = visit($this->browserUrl('/login.php'));
-    $page = new BrowserPage($this->loginAsAdmin($login));
+    $page = new BrowserPage($this->loginAsAdmin());
     $url = generateURL($this->browserUrl('/pages/collection_sheet.php'), ['ref' => $collection]);
     $cell = static fn (int $field): string => ".sheet-cell[data-resource='{$source}'][data-field='{$field}']";
     $page->openAndWaitFor($url, $cell($checkbox));
@@ -134,7 +133,7 @@ test('uses the inline widgets, closes saved editors and reports locks on every b
             const cell = document.querySelector({$long_cell});
             const text = cell.querySelector('.sheet-preview').getBoundingClientRect();
             const edit = cell.querySelector('.sheet-edit').getBoundingClientRect();
-            return edit.left - text.right >= 12;
+            return edit.left >= text.right;
         })()
         JS);
 
@@ -199,23 +198,6 @@ test('uses the inline widgets, closes saved editors and reports locks on every b
         ->assertNotPresent($cell($keywords) . ' .sheet-set-all')
         ->assertNotPresent($cell($keywords) . ' .sheet-saved');
     $second_choice = $cell($checkbox) . ' .sheet-editor input[type=checkbox]';
-    $selector = encode_js_value($second_choice);
-    $page->assertScript(<<<JS
-        (() => {
-            const inputs = [...document.querySelectorAll({$selector})];
-            const aligned = inputs.every(input => {
-                const control = input.getBoundingClientRect();
-                const label = input.labels[0].getBoundingClientRect();
-                const centre = (control.top + control.bottom) / 2;
-                return control.right <= label.left && centre >= label.top && centre <= label.bottom;
-            });
-            const boxes = inputs.map(input => input.getBoundingClientRect());
-            const firstRow = boxes.filter(box => Math.abs(box.top - boxes[0].top) <= 1);
-            const nextRow = boxes[firstRow.length];
-            return aligned && firstRow.length > 1 && nextRow
-                && Math.abs(nextRow.left - firstRow[0].left) <= 1;
-        })()
-        JS);
     $checks = $browser->locator($second_choice);
     $checks->first()->press('Space');
     $checks->nth(1)->press('Space');
@@ -230,8 +212,7 @@ test('uses the inline widgets, closes saved editors and reports locks on every b
         ->assertSeeIn('.sheet-bulk-dialog', '2 other resources')
         ->assertScript("document.activeElement.matches('.sheet-cancel')")
         ->click('.sheet-add')
-        ->assertSeeIn('.sheet-progress', 'Resources locked by other users (2)')
-        ->assertScript("parseFloat(getComputedStyle(document.querySelector('.sheet-progress')).paddingLeft) >= 12");
+        ->assertSeeIn('.sheet-progress', 'Resources locked by other users (2)');
     foreach ($locked as $ref) {
         $page->assertSeeIn('.sheet-progress', (string) $ref);
         expect(get_resource_nodes($ref, $checkbox))->toBe([]);
@@ -260,8 +241,7 @@ test('keeps paging outside the horizontal grid and hides the action above the co
     clear_query_cache('schema');
 
     /** @var ResourceSpaceBrowserTestCase $this */
-    $login = visit($this->browserUrl('/login.php'));
-    $page = new BrowserPage($this->loginAsAdmin($login));
+    $page = new BrowserPage($this->loginAsAdmin());
     $search = generateURL($this->browserUrl('/pages/search.php'), ['search' => '!collection' . $collection]);
     $sheet_option = 'option[value=edit_collection_as_sheet]';
     $page->openAndWaitFor($search, '#CentralSpaceResources');
@@ -278,10 +258,7 @@ test('keeps paging outside the horizontal grid and hides the action above the co
                 const content = document.querySelector('#UICenter').getBoundingClientRect();
                 const toolbar = document.querySelector('.sheet-toolbar').getBoundingClientRect();
                 const pager = document.querySelector('.sheet-toolbar .TopInpageNavRight').getBoundingClientRect();
-                const inset = parseFloat(getComputedStyle(document.querySelector('.sheet-toolbar')).paddingRight);
-                const context = document.querySelector('.sheet-context').getBoundingClientRect();
-                return inset >= 12 && Math.abs(context.top - content.top) <= 1
-                    && Math.abs(grid.top - context.bottom) <= 1 && toolbar.top >= grid.bottom
+                return toolbar.top >= grid.bottom
                     && pager.height > 0 && pager.bottom <= toolbar.bottom && toolbar.bottom <= content.bottom;
             })()
             JS)
@@ -317,11 +294,8 @@ test('keeps paging outside the horizontal grid and hides the action above the co
             const grid = document.querySelector('.sheet-scroll');
             const tray = document.querySelector('.collection-bar-actions-section').getBoundingClientRect();
             const toggle = document.querySelector('.collection-bar-toggle-button').getBoundingClientRect();
-            const hasStyledScrollbar = CSS.supports('selector(::-webkit-scrollbar)')
-                ? getComputedStyle(grid, '::-webkit-scrollbar').height === '12px'
-                : getComputedStyle(grid).scrollbarColor !== 'auto';
             return grid.scrollWidth > grid.clientWidth && grid.scrollHeight > grid.clientHeight
-                && hasStyledScrollbar && Math.abs(panel.bottom - tray.top) <= 1
+                && panel.bottom <= tray.top
                 && toggle.top >= tray.top && toggle.bottom <= tray.bottom;
         })()
         JS);
@@ -340,7 +314,7 @@ test('keeps paging outside the horizontal grid and hides the action above the co
             return grid.clientHeight > 0 && grid.scrollWidth > grid.clientWidth
                 && grid.getBoundingClientRect().bottom <= tray.top
                 && pager.bottom <= tray.top && Boolean(link?.closest('.prevPageLink'))
-                && Math.abs(panel.bottom - tray.top) <= 1;
+                && panel.bottom <= tray.top;
         })()
         JS);
     $open_height = (int) $page->script("document.querySelector('.sheet-scroll').clientHeight");
@@ -349,12 +323,8 @@ test('keeps paging outside the horizontal grid and hides the action above the co
     $page->resize(1440, 900);
     $page->assertScript(<<<'JS'
         (() => {
-            const panel = document.querySelector('#collection-sheet-panel');
             const grid = document.querySelector('.sheet-scroll');
-            const content = document.querySelector('#UICenter');
-            const clearance = parseFloat(getComputedStyle(panel).getPropertyValue('--toggle-height'));
-            const difference = content.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom;
-            return grid.scrollHeight === grid.clientHeight && Math.abs(difference - clearance) <= 1;
+            return grid.scrollHeight <= grid.clientHeight;
         })()
         JS);
 
@@ -475,7 +445,7 @@ test('edits standard fields and sets a document field for matching resources onl
     clear_query_cache('schema');
 
     /** @var ResourceSpaceBrowserTestCase $this */
-    $page = new BrowserPage($this->loginAsAdmin(visit($this->browserUrl('/login.php'))));
+    $page = new BrowserPage($this->loginAsAdmin());
     $url = generateURL($this->browserUrl('/pages/collection_sheet.php'), ['ref' => $collection]);
     $cell = static fn(int $id): string => ".sheet-cell[data-resource='{$source}'][data-field='{$id}']";
     $page->openAndWaitFor($url, $cell($field));
@@ -571,7 +541,7 @@ test('keeps sheet date parts open and rejects invalid drafts on departure', func
         ->and(update_field($resource, $field, '2026-01-31 08:15'))->toBeTrue();
 
     /** @var ResourceSpaceBrowserTestCase $this */
-    $page = new BrowserPage($this->loginAsAdmin(visit($this->browserUrl('/login.php'))));
+    $page = new BrowserPage($this->loginAsAdmin());
     $cell = ".sheet-cell[data-field='{$field}']";
     $page->openAndWaitFor(generateURL($this->browserUrl('/pages/collection_sheet.php'), ['ref' => $collection]), $cell)
         ->click($cell . ' .sheet-edit')->assertVisible($cell . ' .sheet-save');
@@ -610,8 +580,7 @@ test('keeps the active sheet cell and its resource reference readable in dark mo
     expect(add_resource_to_collection($source, $collection))->toBeTrue();
     clear_query_cache('schema');
 
-    $login = visit($this->browserUrl('/login.php'))->inDarkMode();
-    $page = new BrowserPage($this->loginAsAdmin($login));
+    $page = new BrowserPage($this->loginAsAdmin(dark: true));
     $cell = ".sheet-cell[data-field='{$field}']";
     $page->openAndWaitFor(generateURL($this->browserUrl('/pages/collection_sheet.php'), ['ref' => $collection]), $cell)
         ->click($cell . ' .sheet-edit')

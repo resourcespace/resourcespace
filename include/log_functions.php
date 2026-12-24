@@ -675,6 +675,25 @@ function daily_stat_past_month_by_activity(string $activity_type): int
 }
 
 /**
+ * Check access to a resource log for both the log page and CSV exports.
+ *
+ * @param int $ref Target resource.
+ * @param string $type Requested event filter, or an empty string for all events.
+ * @return bool Whether the current user may view the requested history.
+ */
+function can_view_resource_log(int $ref, string $type): bool
+{
+    global $usersearchfilter;
+
+    if (!checkperm('v')) {
+        return can_view_download_log($ref, $type);
+    }
+
+    return trim((string) $usersearchfilter) === ''
+        || get_resource_access($ref) < RESOURCE_ACCESS_CONFIDENTIAL;
+}
+
+/**
  * Determine whether the download-only resource history is available.
  *
  * @param int $ref Target resource.
@@ -815,4 +834,179 @@ function get_field_history(int $resource, int $field): ?array
        ORDER BY l.date DESC, l.ref DESC",
         ['i', $resource, 'i', $field]
     );
+}
+
+/**
+ * Apply Log's user display hook outside the table, discarding any replacement markup.
+ *
+ * @param array $entry Log entry being displayed.
+ * @return bool Whether a plugin masks the actor.
+ */
+function resource_log_user_hidden(array $entry): bool
+{
+    global $pagename, $plugins;
+
+    $page = $pagename;
+    ob_start();
+    try {
+        $pagename = 'log';
+        foreach ($plugins as $plugin) {
+            register_plugin($plugin);
+        }
+        return (bool) hook('userdisplay', 'log', [$entry]);
+    } finally {
+        $pagename = $page;
+        ob_end_clean();
+    }
+}
+
+/**
+ * Check access to an individual event. Download-only lists never grant access to detail.
+ *
+ * @param int $log_ref Log reference.
+ * @param array|null $resource Already authorised resource in the overlay, or null on the standalone page.
+ * @return array Log entry and proposed revert. Exits for missing or inaccessible entries.
+ */
+function get_resource_log_entry(int $log_ref, ?array $resource = null): array
+{
+    global $lang;
+
+    if (!checkperm('v') || !is_authenticated() || getval('k', '') !== '') {
+        http_response_code(403);
+        exit(escape($lang['log-adminpermissionsrequired']));
+    }
+    $entry = get_resource_log($resource['ref'] ?? null, 1, ['r.ref' => $log_ref])['data'][0] ?? null;
+    if (!$entry) {
+        http_response_code(404);
+        exit(escape($lang['rse_version_log_not_found']));
+    }
+    $resource ??= get_resource_view_resource((int) $entry['resource'], 'log');
+    if (!resource_log_entry_visible($entry, get_resource_access($resource))) {
+        http_response_code(403);
+        exit(escape($lang['error-permissiondenied']));
+    }
+    return [$entry, resource_log_revert($resource, $entry)];
+}
+
+/**
+ * Keep hidden field history out of the available detail links and the corresponding response.
+ *
+ * @param array $entry Resource log row with field ID and event type.
+ * @param int $access Effective resource access.
+ * @return bool Whether the field (if any) permits opening this event.
+ */
+function resource_log_entry_visible(array $entry, int $access): bool
+{
+    if ($entry['field'] > 0) {
+        return resource_metadata_field_visible((int) $entry['field'], $access);
+    }
+    // A deleted field cannot be checked against the viewer's field permissions.
+    return !in_array($entry['type'], [LOG_CODE_EDITED, LOG_CODE_MULTI_EDITED, LOG_CODE_NODE_REVERT], true);
+}
+
+/**
+ * Show a log entry's data with the same translations and plugin handling in both views.
+ *
+ * @param array $entry Authorised log entry.
+ * @param bool $show_revert Include the link to the standalone confirmation page.
+ * @return void
+ */
+function render_resource_log_entry_rows(array $entry, bool $show_revert): void
+{
+    global $lang, $download_usage_options, $download_usage_options_retired, $FIXED_LIST_FIELD_TYPES;
+
+    $external = $entry['access_key'] !== '';
+    $download = $entry['type'] === LOG_CODE_DOWNLOADED;
+    $masked = resource_log_user_hidden($entry);
+    $labels = [
+        'date' => $lang['date'],
+        'type' => $lang['action'],
+        'resource' => $lang['resourceid'],
+        'resource_type_field' => $lang['field'],
+        'username' => $lang['username'],
+        'fullname' => $lang['fullname'],
+        'shared_by' => $lang['sharedby'],
+        'usageoption' => $lang['indicateusagemedium'],
+        'notes' => $download ? $lang['usage'] : $lang['fieldtitle-notes'],
+        'diff' => $lang['difference'],
+        'alt_ref' => $lang['alternativefiles'],
+    ];
+    foreach ($entry as $column => $value) {
+        if ($column === 'revert_enabled') {
+            if ($show_revert) {
+                render_version_log_entry($column, true, $entry);
+            }
+            continue;
+        }
+        if ($masked && in_array($column, ['username', 'fullname', 'shared_by'], true)) {
+            continue;
+        }
+        if (
+            render_version_log_entry($column, $value, $entry)
+            || hook('log_entry_processing', '', [$column, $value, $entry])
+        ) {
+            continue;
+        }
+        switch ($column) {
+            case 'ref':
+            case 'title':
+            case 'field':
+            case 'access_key':
+            case 'previous_value':
+            case 'previous_file_alt_ref':
+                continue 2;
+            case 'type':
+                $value = $lang['log-' . $value] ?? $lang['log_code_' . $value] ?? $value;
+                break;
+            case 'date':
+                $value = nicedate($value, true, true, true);
+                break;
+            case 'username':
+                $value = $external
+                    ? $lang['externalusersharing']
+                    : (trim((string) $value) ?: $lang['system_user_default']);
+                break;
+            case 'fullname':
+                if ($external) {
+                    continue 2;
+                }
+                break;
+            case 'resource_type_field':
+                $value = $entry['title'];
+                break;
+            case 'usageoption':
+                if ($value < 0) {
+                    continue 2;
+                }
+                $label = $download_usage_options[$value] ?? $download_usage_options_retired[$value] ?? null;
+                if ($label !== null) {
+                    $value = i18n_get_translated($label);
+                }
+                break;
+            case 'diff':
+                if ($download) {
+                    continue 2;
+                }
+                if (in_array($entry['resource_type_field'], $FIXED_LIST_FIELD_TYPES)) {
+                    $lines = explode("\n", (string) $value);
+                    foreach ($lines as $key => $line) {
+                        $text = substr($line, 2);
+                        $lines[$key] = substr($line, 0, 2) . ($entry['resource_type_field'] == FIELD_TYPE_CATEGORY_TREE
+                            ? implode('/', array_map('i18n_get_translated', explode('/', $text)))
+                            : i18n_get_translated($text));
+                    }
+                    $value = implode("\n", $lines);
+                }
+                break;
+        }
+        if ($value === null || $value === '') {
+            continue;
+        }
+        ?>
+        <tr>
+            <td><?php echo escape($labels[$column] ?? $column); ?></td>
+            <td><?php echo nl2br(escape((string) $value)); ?></td>
+        </tr>
+        <?php
+    }
 }

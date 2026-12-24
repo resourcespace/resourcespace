@@ -78,46 +78,97 @@ if (
     $di = date('i');
 }
 
-if ($date_d_m_y) {
+$date_parts_layout = !empty($field['field_input']);
+$date_parts = [
+    'd' => [$lang['day'], 1, 31, $dd],
+    'm' => [$lang['month'], 1, 12, $dm],
+    'y' => [$lang['year'], -9999, 9999, $dy],
+    'h' => [$lang['hour'], 0, 23, $dh],
+    'i' => [$lang['date_minute'], 0, 59, $di],
+];
+$part_order = $date_d_m_y ? ['d', 'm', 'y'] : ['m', 'd', 'y'];
+if ($field['type'] != FIELD_TYPE_DATE) {
+    $part_order = array_merge($part_order, ['h', 'i']);
+}
+if ($date_parts_layout) {
+    $required = !$is_template && (int) $field['required'] === 1;
+    $patterns = [
+        'd' => '0?[1-9]|[12][0-9]|3[01]',
+        'm' => '0?[1-9]|1[0-2]',
+        'h' => '[01]?[0-9]|2[0-3]',
+        'i' => '[0-5]?[0-9]',
+    ];
     ?>
-    <select id="<?php echo $name; ?>-d" name="<?php echo $name?>-d">
-        <option value=""><?php echo escape($lang["day"]); ?></option>
-        <?php for ($d = 1; $d <= 31; $d++) { ?>
-            <option value="<?php echo sprintf("%02d", $d)?>" <?php echo ($d == $dd) ? " selected" : ''; ?>>
-                <?php echo sprintf("%02d", $d)?>
-            </option>
+    <div class="resource-date-parts" data-resource-date-parts="<?php echo escape($name); ?>"
+        <?php echo $required ? 'data-resource-date-required' : ''; ?>>
+        <?php foreach ($part_order as $part) {
+            [$label, $minimum, $maximum, $part_value] = $date_parts[$part];
+            $year = $part === 'y';
+            if (!$year && $part_value !== '' && $part_value >= $minimum && $part_value <= $maximum) {
+                $part_value = sprintf('%02d', $part_value);
+            } elseif (!$year && (int) $part_value < $minimum) {
+                $part_value = '';
+            }
+            ?>
+            <label class="resource-date-part<?php echo $year ? ' resource-date-year' : ''; ?>">
+                <span><?php echo escape($label); ?></span>
+                <input type="text" id="<?php echo escape($name . '-' . $part); ?>"
+                    name="<?php echo escape($name . '-' . $part); ?>"
+                    value="<?php echo escape((string) $part_value); ?>"
+                    <?php if ($year) { ?>
+                        pattern="-?[0-9]{1,4}" maxlength="5"
+                    <?php } else { ?>
+                        inputmode="numeric" pattern="<?php echo escape($patterns[$part]); ?>" maxlength="2"
+                    <?php } ?>>
+            </label>
+            <?php if ($year) { ?>
+                <div class="resource-date-calendar">
+                    <button type="button" class="resource-date-calendar-button">
+                        <i class="icon-calendar" aria-hidden="true"></i>
+                        <?php echo escape($lang['show_calendar']); ?>
+                    </button>
+                    <input type="date" class="resource-date-picker" tabindex="-1"
+                        aria-label="<?php echo escape($lang['show_calendar']); ?>">
+                </div>
+            <?php } ?>
         <?php } ?>
-    </select>
-        
-    <select id="<?php echo $name; ?>-m" name="<?php echo $name?>-m">
-        <option value=""><?php echo escape($lang["month"]); ?></option>
-        <?php for ($m = 1; $m <= 12; $m++) { ?>
-            <option <?php echo ($m == $dm) ? " selected" : ''; ?> value="<?php echo sprintf("%02d", $m)?>">
-                <?php echo escape($lang["months_list"][$m - 1]); ?>
-            </option>
-        <?php } ?>
-    </select>
+    </div>
     <?php
 } else {
-    ?>
-    <select id="<?php echo $name; ?>-m" name="<?php echo $name?>-m">
-        <option value=""><?php echo escape($lang["month"]); ?></option>
-        <?php for ($m = 1; $m <= 12; $m++) { ?>
-            <option <?php echo ($m == $dm) ? " selected" : ''; ?> value="<?php echo sprintf("%02d", $m)?>">
-                <?php echo escape($lang["months_list"][$m - 1]); ?>
-            </option>
-        <?php } ?>
-    </select>
-
-    <select id="<?php echo $name; ?>-d" name="<?php echo $name?>-d">
-        <option value=""><?php echo escape($lang["day"]); ?></option>
-        <?php for ($d = 1; $d <= 31; $d++) { ?>
-            <option value="<?php echo sprintf("%02d", $d)?>"<?php echo ($d == $dd) ? " selected" : ''; ?>>
-                <?php echo sprintf("%02d", $d)?>
-            </option>
-        <?php } ?>
-    </select>
-    <?php
+    foreach ($part_order as $part) {
+        [$label, $minimum, $maximum, $part_value] = $date_parts[$part];
+        if ($part === 'y') {
+            ?>
+            <label class="accessibility-hidden" for="<?php echo escape($name); ?>-y">
+                <?php echo escape($label); ?>
+            </label>
+            <input type="text" id="<?php echo escape($name); ?>-y" name="<?php echo escape($name); ?>-y"
+                value="<?php echo escape($dy); ?>" size="5">
+            <?php
+            continue;
+        }
+        if ($part === 'h') {
+            echo '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
+        }
+        $label = match ($part) {
+            'h' => $lang['hour-abbreviated'],
+            'i' => $lang['minute-abbreviated'],
+            default => $label,
+        };
+        ?>
+        <select id="<?php echo escape($name . '-' . $part); ?>" name="<?php echo escape($name . '-' . $part); ?>">
+            <option value=""><?php echo escape($label); ?></option>
+            <?php for ($option = $minimum; $option <= $maximum; $option++) {
+                $option_value = sprintf('%02d', $option);
+                ?>
+                <option value="<?php echo escape($option_value); ?>"
+                    <?php echo $option == $part_value ? 'selected' : ''; ?>>
+                    <?php echo escape($part === 'm' ? $lang['months_list'][$option - 1] : $option_value); ?>
+                </option>
+            <?php } ?>
+        </select>
+        <?php
+    }
 }
 ?>
 
@@ -129,7 +180,9 @@ if ($date_d_m_y) {
         let lastValidValues = dateValues();
         parts.on('change', function() {
             // The sheet validates the complete draft on Save or departure.
-            if (this.closest('.sheet-editor') || !sufficientDateParts(field)) {
+            const required = this.closest('[data-resource-date-required]');
+            if (this.closest('.sheet-editor') || !sufficientDateParts(field)
+                || (required && required.querySelector('.resource-date-year input').value === '')) {
                 return;
             }
             if (!validate_date_field(field)) {
@@ -252,7 +305,7 @@ if ($date_d_m_y) {
                 // BCE dates are accepted as-is because this technique does not work for them due to known limitations of the Date class
                 if (year>=0) {
                     // Construct an ISO date string formatted as yyyy-mm-dd (or -yyyy-mm-dd for BCE date)
-                    let date_entered_iso = year + '-' + month + '-' + day;
+                    let date_entered_iso = year + '-' + month.padStart(2, '0') + '-' + day.padStart(2, '0');
                     // When the whole date is entered then date object creation allows the presence of additional days 
                     let date_entered_obj = new Date(date_entered_iso);
                     if (Number.isNaN(date_entered_obj.getTime())) {
@@ -273,29 +326,3 @@ if ($date_d_m_y) {
     }
     ?>
 </script>
-
-<label class="accessibility-hidden" for="<?php echo $name; ?>-y"><?php echo escape($lang["year"]); ?></label>
-<input id="<?php echo $name; ?>-y" type=text size=5 name="<?php echo $name?>-y" value="<?php echo escape($dy); ?>">
-
-<?php if ($field["type"] != 10) { ?>
-<!-- Time (optional) -->
-    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    <select id="<?php echo $name; ?>-h" name="<?php echo $name?>-h">
-        <option value=""><?php echo escape($lang["hour-abbreviated"]); ?></option>
-        <?php for ($m = 0; $m <= 23; $m++) { ?>
-            <option <?php echo ($m == $dh) ? " selected" : '';?>>
-                <?php echo sprintf("%02d", $m)?>
-            </option>
-        <?php } ?>
-    </select>
-
-    <select id="<?php echo $name; ?>-i" name="<?php echo $name?>-i">
-        <option value=""><?php echo escape($lang["minute-abbreviated"]); ?></option>
-        <?php for ($m = 0; $m <= 59; $m++) { ?>
-            <option <?php echo ($m == $di) ? " selected" : ''; ?>>
-                <?php echo sprintf("%02d", $m)?>
-            </option>
-        <?php } ?>
-    </select>
-<?php }
-

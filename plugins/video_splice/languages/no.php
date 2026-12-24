@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Legger til mulighet for trimming og sammenfø
 $lang["page-title_video_splice_setup"] = 'Sett opp Video Splice-plugin';
 $lang["page-title_video_splice_splice"] = 'Klippe video';
 $lang["page-title_video_splice_trim"] = 'Klipp video';
+
+$lang['video-trim-hint'] = 'Flytt start- og sluttgrepene for å forhåndsvise delen som skal beholdes.';
+$lang['video-trim-start'] = 'Trim start';
+$lang['video-trim-end'] = 'Trim slutt';

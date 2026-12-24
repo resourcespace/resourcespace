@@ -167,11 +167,19 @@ function consentmanager_external_pdf(array $request, array $answers, int $revisi
     if ($answers['guardian'] !== '') {
         $rows[] = [$lang['cm_external_guardian'], $answers['guardian']];
     }
-    $requester = $terms['requester'] ?? ['include' => $GLOBALS['consentmanager_external_include_requester'],
-        'name' => (get_user($request['owner'])['fullname'] ?? '') ?: '#' . $request['owner'],
-        'user' => $request['owner'], 'initiated' => $request['created']];
+    $requester = $terms['requester'] ?? null;
+    if ($requester === null) {
+        $owner = get_user($request['owner']);
+        $requester = [
+            'include' => $GLOBALS['consentmanager_external_include_requester'],
+            'name' => ($owner['fullname'] ?? '') ?: ($owner['username'] ?? ''),
+            'initiated' => $request['created'],
+        ];
+    }
     if ($requester['include']) {
-        $rows[] = [$lang['cm_external_requested_by'], $requester['name'] . ' (#' . $requester['user'] . ')'];
+        if ($requester['name'] !== '') {
+            $rows[] = [$lang['cm_external_requested_by'], $requester['name']];
+        }
         $rows[] = [$lang['cm_external_requested_at'], $requester['initiated']];
     }
     consentmanager_external_pdf_table($pdf, $rows);

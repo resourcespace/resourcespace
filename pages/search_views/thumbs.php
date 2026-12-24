@@ -48,7 +48,7 @@ if ($use_selection_collection && isset($selection_collection_resource_set[$ref])
     <a
         class="resource-card-image <?php echo $display == "xlthumbs" ? "xl" : "normal" ?>"
         href="<?php echo $url; ?>"  
-        onclick="return <?php echo $resource_view_modal ? 'Modal' : 'CentralSpace'; ?>Load(this,true);" 
+        onclick="return ModalLoad(this,true,true);" 
         title="<?php echo str_replace(array("\"","'"), "", escape($resource_view_title)); ?>"
     >
         <?php hook("resourcethumbtop"); ?>
@@ -157,7 +157,7 @@ if ($use_selection_collection && isset($selection_collection_resource_set[$ref])
                 if ($first_displayed_field) { // add link if necessary ?>
                     <a 
                         href="<?php echo $url; ?>"  
-                        onClick="return <?php echo $resource_view_modal ? "Modal" : "CentralSpace"; ?>Load(this,true);" 
+                        onClick="return ViewOverlayLoad(this,true);" 
                     >
                     <?php
                 } //end link

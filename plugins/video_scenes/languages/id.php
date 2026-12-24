@@ -30,3 +30,12 @@ $lang["video_scene_job_failure"] = 'Pemrosesan adegan video gagal. Lihat log pek
 
 $lang['plugin-video_scenes-title'] = 'Adegan video';
 $lang['plugin-video_scenes-desc'] = 'Deteksi adegan video secara lokal dengan transnetv2-pytorch, dengan deskripsi audiovisual OpenAI opsional.';
+
+$lang['video_scene_partial'] = 'Sebagian selesai (%done dari %total deskripsi disimpan)';
+$lang['video_scene_test'] = 'Uji koneksi OpenAI';
+$lang['video_scene_connected'] = 'OpenAI menerima kunci, model, dan pengaturan sesi Realtime.';
+$lang['video_scene_test_failed'] = 'Koneksi OpenAI gagal. Periksa kunci, model, dan dependensi Python.';
+$lang['video_scene_field_failed'] = 'Periksa izin bidang pencarian dan kunci sumber daya.';
+$lang['video_scene_backfill'] = 'Pekerjaan offline akan menimpa bidang ini dengan deskripsi adegan yang ada.';
+$lang['video_scene_require_field'] = 'Pilih bidang teks yang diindeks kata kunci tanpa pengindeksan nilai penuh.';
+$lang['video_scene_require_key'] = 'Masukkan kunci API OpenAI untuk menguji koneksi.';

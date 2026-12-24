@@ -60,15 +60,18 @@ it('groups related resource links by extension or resource type on View', functi
         $server->configure([
             'sort_relations_by_filetype' => $mode === 'extension', 'sort_relations_by_restype' => $mode === 'type',
         ]);
-        $view = $server->request('/pages/view.php?ref=' . $source, headers: $headers);
+        $view = $server->request(
+            '/pages/view/relations.php?ref=' . $source,
+            headers: [...$headers, 'X-Modal-Request: 1']
+        );
         expect($view['status'])->toBe(200);
         $document = new DOMDocument();
         $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
         $xpath = new DOMXPath($document);
-        $panel = '//*[@id="RelatedResources"]';
+        $panel = '//ul[@class="resource-related-grid"]';
         $actual = [];
-        foreach ($xpath->query($panel . '//div[contains(@class, "CollectionPanelInfo")]/a') as $link) {
-            $heading = $xpath->evaluate('normalize-space(ancestor::div[contains(@class, "CollectionPanelShell")]/preceding-sibling::h4[1])', $link);
+        foreach ($xpath->query($panel . '//a[@data-resource-navigation]') as $link) {
+            $heading = $xpath->evaluate('normalize-space(ancestor::ul/preceding-sibling::h6[1])', $link);
             parse_str(parse_url($link->getAttribute('href'), PHP_URL_QUERY) ?? '', $url_params);
             expect($url_params['search'])->toBe('!related' . $source);
             $actual[$heading][] = (int) $url_params['ref'];
@@ -219,11 +222,11 @@ it('uses a related preview only for a resource type configured to pull an availa
     ]);
     $headers = $server->signInFixtureUser($fixtures->user('relatedviewer' . generateRandomTestID(10), 3));
     $view_image = static function (int $ref) use ($server, $headers): string {
-        $view = $server->request('/pages/view.php?ref=' . $ref, headers: $headers);
+        $view = $server->request('/pages/view.php?ref=' . $ref, headers: [...$headers, 'X-Modal-Request: 1']);
         expect($view['status'])->toBe(200);
         $doc = new DOMDocument();
         $doc->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-        return (new DOMXPath($doc))->evaluate('string(//img[@id="previewimage"]/@src)');
+        return (new DOMXPath($doc))->evaluate('string(//div[@class="preview-image-container"]//img/@src)');
     };
     $image = parse_url($view_image($document));
     expect($image['path'] ?? null)->toBe('/pages/download.php');

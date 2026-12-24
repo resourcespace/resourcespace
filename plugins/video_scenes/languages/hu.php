@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'A videójelenet feldolgozása befejeződött
 $lang["video_scene_job_failure"] = 'A videójelenet feldolgozása sikertelen volt. Részletekért tekintse meg a feladat naplóját.';
 $lang['plugin-video_scenes-title'] = 'Videójelenetek';
 $lang['plugin-video_scenes-desc'] = 'Videójelenetek helyi felismerése transnetv2-pytorch segítségével, opcionális OpenAI audiovizuális leírásokkal.';
+
+$lang['video_scene_partial'] = 'Részben kész (%done a %total leírásból mentve)';
+$lang['video_scene_test'] = 'OpenAI kapcsolat tesztelése';
+$lang['video_scene_connected'] = 'Az OpenAI elfogadta a kulcsot, a modellt és a valós idejű munkamenet beállításait.';
+$lang['video_scene_test_failed'] = 'OpenAI kapcsolat sikertelen. Ellenőrizze a kulcsot, a modellt és a Python függőségeket.';
+$lang['video_scene_field_failed'] = 'Ellenőrizze a keresőmező jogosultságait és az erőforrás zárolását.';
+$lang['video_scene_backfill'] = 'Egy offline feladat felülírja ezt a mezőt a meglévő jelenetleírásokkal.';
+$lang['video_scene_require_field'] = 'Válasszon kulcsszóval indexelt szövegmezőt egész érték indexelés nélkül.';
+$lang['video_scene_require_key'] = 'Adjon meg egy OpenAI API kulcsot a kapcsolat teszteléséhez.';

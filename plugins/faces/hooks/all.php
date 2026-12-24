@@ -170,3 +170,28 @@ function HookFacesAllAddtriggerablejob(): array
 
     return array_merge($existing_scripts, $scripts);
 }
+
+/**
+ * Register the detected-faces panel and its preview toolbar button for an eligible resource.
+ *
+ * @param array $panels Preview panels, updated in place.
+ * @param array $buttons Preview toolbar buttons, updated in place.
+ * @param array $resource Current resource.
+ * @param array $params Resource navigation context.
+ * @return void
+ */
+function HookFacesAllImage_toolbar_panels(array &$panels, array &$buttons, array $resource, array $params): void
+{
+    if (!faces_edit_tool_available($resource, (string) ($params['k'] ?? ''))) {
+        return;
+    }
+
+    $label = $GLOBALS['lang']['faces-detected-faces'];
+    $panels['faces'] = ['label' => $label, 'mode' => 'inline'];
+    $buttons[] = [
+        'icon' => 'icon-scan-face',
+        'label' => $label,
+        'panel' => 'faces',
+        'href' => generateURL($GLOBALS['baseurl_short'] . 'plugins/faces/pages/tag.php', $params),
+    ];
+}

@@ -7,7 +7,49 @@ use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
 $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
-    $fixtures = new IntegrationFixtures(['userpermissions', 'upload_share_active', 'edit_access_for_contributor']);
+    $fixtures = new IntegrationFixtures([
+        'userpermissions', 'upload_share_active', 'edit_access_for_contributor', 'rs_session', 'k',
+    ]);
+});
+
+it('discards only the temporary review list of the active upload session', function () use (&$fixtures): void {
+    $owner = (int) $GLOBALS['userref'];
+    $id = generateRandomTestID(16);
+    $other_owner = $fixtures->user('other_' . $id);
+    $destination = $fixtures->collection($owner, 'Destination ' . $id);
+    $resource = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($resource, $destination))->toBeTrue();
+
+    $GLOBALS['upload_share_active'] = $destination;
+    $session = random_int(1, 1000000000);
+    $GLOBALS['rs_session'] = $session;
+    $review = $fixtures->collection(
+        $owner,
+        'Review ' . $id,
+        cant_delete: 1,
+        extraparams: ['type' => COLLECTION_TYPE_SHARE_UPLOAD]
+    );
+    $ordinary = $fixtures->collection($owner, 'Ordinary ' . $id);
+    $other = $fixtures->collection(
+        $other_owner,
+        'Other review ' . $id,
+        cant_delete: 1,
+        extraparams: ['type' => COLLECTION_TYPE_SHARE_UPLOAD]
+    );
+    expect(add_resource_to_collection($resource, $review))->toBeTrue();
+    $GLOBALS['k'] = generateSecureKey(16);
+    $GLOBALS['rs_session'] = $session + 1;
+    expect(cleanup_upload_review_collection($review))->toBeFalse();
+    $GLOBALS['rs_session'] = $session;
+    expect(delete_collection($review))->toBeFalse()
+        ->and(cleanup_upload_review_collection($destination))->toBeFalse()
+        ->and(cleanup_upload_review_collection($ordinary))->toBeFalse()
+        ->and(cleanup_upload_review_collection($other))->toBeFalse()
+        ->and(cleanup_upload_review_collection($review))->toBeTrue()
+        ->and(get_collection($review))->toBeFalse()
+        ->and(get_collection_resources($review))->toBeEmpty()
+        ->and(get_collection_resources($destination))->toBe([$resource])
+        ->and(get_collection($ordinary))->not->toBeFalse();
 });
 
 it('confines contributor edits and original replacement to the upload collection', function () use (&$fixtures): void {

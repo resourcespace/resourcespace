@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Настройка плагина м
 $lang["page-title_licensemanager_unlink"] = 'Отменить связь с лицензией';
 
 $lang["collection_actiontype_80"] = 'Лицензирование';
+$lang['create_new_license'] = 'Создать новую лицензию';
+$lang['save_license'] = 'Сохранить лицензию';
+$lang['licensemanager_not_found'] = 'Лицензия не найдена.';

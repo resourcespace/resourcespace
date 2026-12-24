@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = 'ভিডিও কেটে ফেল�
 
 $lang['plugin-video_splice-title'] = 'ভিডিও সংযোজন';
 $lang['plugin-video_splice-desc'] = 'ভিডিও ট্রিমিং এবং সংযোজনের ক্ষমতা।';
+
+$lang['video-trim-hint'] = 'রাখার অংশটি দেখতে শুরু এবং শেষ হ্যান্ডেলগুলি সরান।';
+$lang['video-trim-start'] = 'ট্রিম শুরু';
+$lang['video-trim-end'] = 'ট্রিম শেষ';

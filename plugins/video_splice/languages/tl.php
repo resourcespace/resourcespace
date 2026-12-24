@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = 'I-trim ang Video';
 
 $lang['plugin-video_splice-title'] = 'Pagsasama ng Video';
 $lang['plugin-video_splice-desc'] = 'Kakayahan sa pag-trim at pagsasama ng video.';
+
+$lang['video-trim-hint'] = 'Ilipat ang mga panimulang at panghuling hawakan upang makita ang seksyong itatago.';
+$lang['video-trim-start'] = 'Simula ng pag-trim';
+$lang['video-trim-end'] = 'Wakas ng pag-trim';

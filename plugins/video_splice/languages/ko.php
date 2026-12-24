@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='비디오 자르기 및 연결 기능 추가'
 $lang["page-title_video_splice_setup"] = '비디오 스플라이스 플러그인 설정';
 $lang["page-title_video_splice_splice"] = '비디오 자르기';
 $lang["page-title_video_splice_trim"] = '비디오 자르기';
+
+$lang['video-trim-hint'] = '시작 및 끝 핸들을 이동하여 유지할 구간을 미리보기 하세요.';
+$lang['video-trim-start'] = '트림 시작';
+$lang['video-trim-end'] = '트림 종료';

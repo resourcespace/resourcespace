@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Adiciona capacidade de corte e emenda de víd
 $lang["page-title_video_splice_setup"] = 'Configurar Plugin de Corte de Vídeo';
 $lang["page-title_video_splice_splice"] = 'Juntar Vídeo';
 $lang["page-title_video_splice_trim"] = 'Cortar Vídeo';
+
+$lang['video-trim-hint'] = 'Mova as alças de início e fim para visualizar a seção a ser mantida.';
+$lang['video-trim-start'] = 'Início do corte';
+$lang['video-trim-end'] = 'Fim do corte';

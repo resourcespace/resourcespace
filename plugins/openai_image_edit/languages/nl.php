@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Ongeldige afbeelding';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Kan tijdelijke bestand niet schrijven';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI Afbeelding Bewerken';
 $lang['plugin-openai_image_edit-desc'] = 'Wis delen van een afbeelding uit en gebruik GPT Image om deze te regenereren.';
+
+$lang['openai_image_edit__mode'] = 'Modus';
+$lang['openai_image_edit__mode_edit'] = 'Afbeelding bewerken (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Vul alleen het transparante gemaskeerde gebied in. Behoud elk niet-gemaskeerd deel van de afbeelding exact, inclusief compositie, schaal, positie, verlichting, kleuren, gezichten, tekst, randen en achtergrond.';

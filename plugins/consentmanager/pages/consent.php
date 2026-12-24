@@ -7,7 +7,7 @@ header('Cache-Control: no-store, private');
 header('Referrer-Policy: strict-origin');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; "
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self'; "
     . "script-src 'self'; frame-src 'self'; object-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'");
 
 if (!function_exists('consentmanager_external_enabled') || !consentmanager_external_enabled()) {
@@ -89,7 +89,12 @@ try {
         echo $bytes;
         exit;
     } elseif ($action === 'media') {
-        $media = consentmanager_external_media($request, (int) getval('resource', 0), getval('original', '') === '1');
+        $media = consentmanager_external_media(
+            $request,
+            (int) getval('resource', 0),
+            getval('original', '') === '1',
+            getval('poster', '') === '1'
+        );
         if (!$media) {
             http_response_code(404);
             exit;
@@ -101,6 +106,10 @@ try {
     }
 } catch (Throwable $e) {
     $error = array_key_exists($e->getMessage(), $lang) ? $lang[$e->getMessage()] : $lang['cm_external_failed'];
+    if (isset($request) && $_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'pdf') {
+        http_response_code(403);
+        exit;
+    }
     if (!isset($request)) {
         http_response_code(404);
     }

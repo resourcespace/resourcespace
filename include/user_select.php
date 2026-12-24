@@ -18,23 +18,26 @@ if (!isset($autocomplete_user_scope)) {
 ?>
 <table class="user_select_table" cellpadding="0" cellspacing="0">
     <!-- autocomplete -->
-    <?php if (isset($user_select_internal) && $user_select_internal) { ?>
-        <tr>
+    <tr>
+        <td>
+            <input type="text" class="<?php echo !empty($user_select_internal) ? 'stdwidth' : 'medwidth'; ?>"
+                id="<?php echo escape($autocomplete_user_scope); ?>autocomplete" name="autocomplete_parameter"
+                <?php if (isset($user_select_placeholder)) { ?>
+                    placeholder="<?php echo escape($user_select_placeholder); ?>"
+                <?php } else { ?>
+                    value="<?php echo escape($lang['starttypingusername']); ?>" onpaste="return false;"
+                    onfocus="if (this.value === this.defaultValue) this.value = '';"
+                    onblur="if (this.value === '') this.value = this.defaultValue;"
+                <?php } ?> />
+        </td>
+        <?php if (empty($user_select_internal)) { ?>
             <td>
-                <input type="text" onpaste="return false;" class="stdwidth" value="<?php echo escape($lang["starttypingusername"]); ?>" id="<?php echo escape($autocomplete_user_scope); ?>autocomplete" name="autocomplete_parameter" onFocus="if(this.value == '<?php echo escape($lang['starttypingusername']); ?>') {this.value = ''}" onBlur="if(this.value == '') {this.value = '<?php echo escape($lang['starttypingusername']); ?>';}" />
-            </td>           
-        </tr>
-    <?php } else { ?>
-        <tr>
-            <td>
-                <input type="text" onpaste="return false;" class="medwidth" value="<?php echo escape($lang["starttypingusername"]); ?>" id="<?php echo escape($autocomplete_user_scope); ?>autocomplete" name="autocomplete_parameter" onFocus="if(this.value == '<?php echo escape($lang['starttypingusername']); ?>') {this.value = ''}" onBlur="if(this.value == '') {this.value = '<?php echo escape($lang['starttypingusername']); ?>';}" />
+                <input id="<?php echo escape($autocomplete_user_scope); ?>adduserbutton" type="button" value="+"
+                    aria-label="<?php echo escape($lang['add']); ?>" class="medcomplementwidth"
+                    onclick="<?php echo escape($autocomplete_user_scope); ?>addUser();" />
             </td>
-            <td>
-                <input id="<?php echo escape($autocomplete_user_scope); ?>adduserbutton" type=button value="+" class="medcomplementwidth" onClick="<?php echo escape($autocomplete_user_scope); ?>addUser();" />
-            </td>
-        </tr>
-        <?php
-    } ?>
+        <?php } ?>
+    </tr>
 
     <?php if (isset($single_user_select_field_id)) { ?>
         <tr>
@@ -61,6 +64,7 @@ if (!isset($autocomplete_user_scope)) {
         <tr>
             <td colspan="2" align="left">
                 <textarea
+                    aria-label="<?php echo escape($lang['share-selected-recipients']); ?>"
                     rows=6
                     class="stdwidth"
                     name="<?php echo escape($autocomplete_user_scope); ?>users"
@@ -149,6 +153,9 @@ if (!isset($autocomplete_user_scope)) {
 
     jQuery(document).ready(function () {
         jQuery('#<?php echo escape($autocomplete_user_scope); ?>autocomplete').autocomplete({
+            <?php if (isset($user_select_placeholder)) { ?>
+            appendTo: jQuery('#<?php echo escape($autocomplete_user_scope); ?>autocomplete').closest('.Question'),
+            <?php } ?>
             source: "<?php echo $baseurl; ?>/pages/ajax/autocomplete_user.php<?php echo escape($limit_results); ?>",
             select: <?php echo escape($autocomplete_user_scope); ?>addUser,
             classes: {

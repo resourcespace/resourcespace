@@ -21,6 +21,7 @@ $usage = getval("usage", "-1");
 $usagecomment = getval("usagecomment", "");
 $email = getval('email', '');
 $url = getval('url', '');
+$files_panel = ($_SERVER['HTTP_X_RESOURCE_CONTENT'] ?? '') === '1';
 
 if ($url == '') {
     $download_url_suffix = "?ref=" . urlencode($ref)  . "&size=" . urlencode($size) . "&ext=" . urlencode($ext)
@@ -32,7 +33,7 @@ if ($url == '') {
         resource_type_config_override($resource_data['resource_type']);
     }
 
-    if ($download_usage && getval("usage", "") == "" && $terms_download) {
+    if ($download_usage && getval("usage", "") === "" && ($terms_download || $files_panel)) {
         redirect($baseurl_short . "pages/download_usage.php" . $download_url_suffix);
     }
 
@@ -53,33 +54,49 @@ if ($url == '') {
     }
 }
 
-include "../include/header.php";
+if (!$files_panel) {
+    include "../include/header.php";
+}
 
 if (!$save_as) {
     ?>
     <script type="text/javascript">
+        <?php if ($files_panel) { ?>
+        directDownload(<?php echo encode_js_value($url); ?>);
+        <?php } else { ?>
         window.setTimeout(function () {
             document.location = <?php echo encode_js_value($url); ?>;
         }, 1000);
+        <?php } ?>
     </script>
     <?php
 }
 ?>
 
-<div class="BasicsBox">
+<div class="<?php echo $files_panel ? 'resource-content resource-content-manager resource-plugin-form' : 'BasicsBox'; ?>">
     <?php if ($save_as) {
         # $save_as set or Opera browser? Provide a download link instead. Opera blocks any attempt to send it a download (meta/js redirect) ?>
         <h1><?php echo escape($lang["downloadresource"]); ?></h1>
-        <p style="font-weight:bold;">
-            <?php echo LINK_CARET ?>
+        <p<?php if (!$files_panel) { ?> style="font-weight:bold;"<?php } ?>>
+            <?php if (!$files_panel) { echo LINK_CARET; } ?>
             <a href="<?php echo escape($url); ?>"><?php echo escape($lang["rightclicktodownload"]); ?></a>
         </p>
     <?php } else {
         # Any other browser - standard 'your download will start shortly' text.
         ?>
         <h1><?php echo escape($lang["downloadinprogress"]); ?></h1>
-        <p><?php echo escape(text("introtext")); ?></p>
+        <p><?php echo escape(text($files_panel ? 'files_introtext' : 'introtext')); ?></p>
     <?php }
+
+    if ($files_panel) { ?>
+        <div class="resource-form-actions">
+            <button type="button" onclick="this.closest('.single-resource').querySelector('.tabs-container #files').click();">
+                <?php echo escape($lang['backtofilesoverview']); ?>
+            </button>
+        </div>
+        </div>
+        <?php return;
+    }
 
     $offset = getval("saved_offset", getval("offset", 0, true));
     $order_by = getval("saved_order_by", getval("order_by", ""));

@@ -48,3 +48,7 @@ $lang['page-title_video_splice_splice'] = 'व्हिडिओ स्प्ल
 $lang['page-title_video_splice_trim'] = 'व्हिडिओ कापणी';
 $lang['plugin-video_splice-title'] = 'व्हिडिओ स्प्लाइस';
 $lang['plugin-video_splice-desc'] = 'व्हिडिओ कापणी आणि स्प्लाइस करण्याची क्षमता.';
+
+$lang['video-trim-hint'] = 'सुरूवात आणि शेवटचे हँडल हलवा आणि ठेवायच्या विभागाचा पूर्वावलोकन करा.';
+$lang['video-trim-start'] = 'ट्रिम सुरूवात';
+$lang['video-trim-end'] = 'ट्रिम समाप्ती';

@@ -115,6 +115,7 @@ it('saves system configuration through the admin form and applies typed override
         'user_account_auto_creation_usergroup',
         'portrait_landscape_field',
         'download_filename_format',
+        'image_toolbar_allowed_extensions',
         'download_usage_options',
         ...CONFIG_SEARCH_FIELD_LISTS,
     ];
@@ -237,7 +238,7 @@ it('saves system configuration through the admin form and applies typed override
             'embedvideo', 'embedvideo_groups' => 'Sharing',
             'resource_share_expire_never', 'external_share_view_as_internal', 'resource_share_expire_days', 'resource_share_expire_days_default' => 'Sharing',
             'searchbyday', 'list_view_status_column' => 'Search',
-            'view_resource_collections', 'disable_geocoding' => 'ResourceView',
+            'view_resource_collections', 'disable_geocoding', 'image_toolbar_allowed_extensions' => 'ResourceView',
             'tabs_on_edit', 'portrait_landscape_field' => 'Metadata',
             'public_collections_top_nav', 'mycontributions_link' => 'Navigation',
             'colour_theme' => 'UserInterface',
@@ -374,6 +375,11 @@ it('saves system configuration through the admin form and applies typed override
         ->and($save('resource_share_expire_days', '30.5'))->toBeFalse()
         ->and($save('portrait_landscape_field', (string) $date))->toBeFalse()
         ->and($save('portrait_landscape_field', '2147483647'))->toBeFalse();
+
+    expect($save('image_toolbar_allowed_extensions', 'jpg, MP4'))->toBeFalse()
+        ->and($save('image_toolbar_allowed_extensions', 'jpg, DNG'))->toBeTrue();
+    process_config_options([]);
+    expect($GLOBALS['image_toolbar_allowed_extensions'])->toBe(['jpg', 'DNG']);
 
     // Enable each parent before saving its dependent options.
     $values = array_map(static fn(bool $default): bool => !$default, $booleans);

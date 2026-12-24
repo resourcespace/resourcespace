@@ -13,8 +13,13 @@ function faces_panel_image(int $ref): array|false
         return false;
     }
 
-    $watermarked = check_use_watermark();
-    foreach ([['scr', 'jpg'], ['', 'jpg'], ['', 'jpeg']] as [$size, $extension]) {
+    // The dedicated tagging page displays the same resource as the view page.
+    $watermarked = check_use_watermark(page_context: 'view');
+    $images = is_jpeg_extension((string) $resource['file_extension'])
+        ? [['scr', 'jpg'], ['', 'jpg'], ['', 'jpeg']]
+        : [['scr', 'jpg'], ['pre', 'jpg']];
+
+    foreach ($images as [$size, $extension]) {
         if (
             ($watermarked && $size === '')
             || !resource_download_allowed($ref, $size, (int) $resource['resource_type'])
@@ -24,6 +29,10 @@ function faces_panel_image(int $ref): array|false
         $path = get_resource_path($ref, true, $size, false, $extension, watermarked: $watermarked);
         if (!file_exists($path)) {
             continue;
+        }
+        // faces_detect() uses pre coordinates only when there is no screen image.
+        if ($size === 'pre' && file_exists(get_resource_path($ref, true, 'scr', false, 'jpg'))) {
+            return false;
         }
         return [
             'path' => $path,
@@ -278,40 +287,39 @@ function faces_tag(int $resource): bool
 }
 
 /**
- * API function to update the named person tag for a specific face using the provided node value.
- *
- * Typically triggered when selecting a name from a dropdown, this function assigns a metadata node
- * (e.g. representing a person) to a face record in the `resource_face` table by updating the `node` field.
+ * Assign or clear a face tag and remove the previous name after its last use on this resource.
  *
  * @param int $resource Resource containing the face.
- * @param int $face  The unique reference ID of the face to update (from `resource_face.ref`).
- * @param int $node  Node in the configured face tag field, or zero to clear the face tag.
- *
- * @return bool  Returns true on successful update.
- *
- * @uses ps_query()
- * @uses debug()
+ * @param int $face Detected face reference.
+ * @param int $node Node in the configured face tag field, or zero to clear the face tag.
+ * @return bool Whether the requested tag was saved or already in place.
  */
 function api_faces_set_node(int $resource, int $face, int $node): bool
 {
-    global $faces_tag_field;
+    global $faces_tag_field, $userref;
 
-    $assert_post = assert_post_request(defined('API_AUTHMODE_NATIVE'));
-    if ($assert_post !== []) {
+    if (defined('API_AUTHMODE_NATIVE') && assert_post_request(true) !== []) {
+        return false;
+    }
+    if ($resource <= 0 || $face <= 0 || $node < 0 || checkperm('faces-v') || !empty($GLOBALS['k'])) {
         return false;
     }
 
     $field = get_resource_type_field($faces_tag_field);
     if (
-        $resource <= 0 || $face <= 0 || $node < 0
-        || !$field || (int) $field['type'] !== FIELD_TYPE_DYNAMIC_KEYWORDS_LIST
+        !$field || (int) $field['type'] !== FIELD_TYPE_DYNAMIC_KEYWORDS_LIST
+        || !metadata_field_view_access($faces_tag_field)
         || !metadata_field_edit_access($faces_tag_field)
-        || !get_edit_access($resource)
-        || (int) ps_value(
-            'SELECT resource AS value FROM resource_face WHERE ref = ?',
-            ['i', $face],
-            0
-        ) !== $resource
+    ) {
+        return false;
+    }
+
+    $data = get_resource_data($resource);
+    if (
+        !$data || get_resource_access($data) !== RESOURCE_ACCESS_FULL
+        || !get_edit_access($resource, $data['archive'], $data)
+        || resource_file_readonly($resource)
+        || (!empty($data['lock_user']) && $data['lock_user'] != $userref)
     ) {
         return false;
     }
@@ -321,17 +329,54 @@ function api_faces_set_node(int $resource, int $face, int $node): bool
         if (
             !get_node($node, $node_data)
             || (int) $node_data['resource_type_field'] !== (int) $faces_tag_field
-            || !add_resource_nodes($resource, [$node])
         ) {
             return false;
         }
     }
 
-    ps_query(
-        'UPDATE resource_face SET node = ? WHERE ref = ? AND resource = ?',
-        ['i', $node, 'i', $face, 'i', $resource]
-    );
-    return true;
+    if (!db_begin_transaction(__FUNCTION__, true)) {
+        return false;
+    }
+    $committed = false;
+    try {
+        // Lock all faces on this resource before checking ownership and shared names.
+        $faces = array_column(ps_query(
+            'SELECT ref, node FROM resource_face WHERE resource = ? ORDER BY ref FOR UPDATE',
+            ['i', $resource]
+        ), 'node', 'ref');
+        if (!array_key_exists($face, $faces)) {
+            return false;
+        }
+
+        $previous = (int) $faces[$face];
+        if ($previous !== $node) {
+            if ($node > 0 && !add_resource_nodes($resource, [$node])) {
+                return false;
+            }
+            ps_query(
+                'UPDATE resource_face SET node = ? WHERE ref = ? AND resource = ?',
+                ['i', $node, 'i', $face, 'i', $resource]
+            );
+
+            // A previous tag may belong to a different field after a configuration change.
+            unset($faces[$face]);
+            $previous_node = [];
+            if (
+                $previous > 0 && !in_array($previous, $faces)
+                && get_node($previous, $previous_node)
+                && (int) $previous_node['resource_type_field'] === (int) $faces_tag_field
+            ) {
+                delete_resource_nodes($resource, [$previous]);
+            }
+        }
+
+        $committed = db_end_transaction(__FUNCTION__, true);
+        return $committed;
+    } finally {
+        if (!$committed) {
+            db_rollback_transaction(__FUNCTION__, true);
+        }
+    }
 }
 
 /**
@@ -379,4 +424,20 @@ function faces_count_missing()
 function faces_count_faces()
 {
     return ps_value("SELECT count(*) value FROM resource_face", [], 0);
+}
+
+/**
+ * Check whether this resource's detected faces can be displayed with the annotation editor.
+ *
+ * @param array $resource Resource record.
+ * @param string $key Share key.
+ * @return bool
+ */
+function faces_edit_tool_available(array $resource, string $key): bool
+{
+    return in_array('faces', $GLOBALS['plugins'], true) && !checkperm('faces-v')
+        && get_resource_access($resource) === RESOURCE_ACCESS_FULL
+        && metadata_field_view_access($GLOBALS['faces_tag_field'])
+        && resource_annotation_edit_preview($resource, $key) !== false
+        && (bool) ps_value('SELECT 1 AS value FROM resource_face WHERE resource = ? LIMIT 1', ['i', $resource['ref']], false);
 }

@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'بەستنی مۆڵەت';
 $lang["collection_actiontype_80"] = 'مۆڵەتی';
 $lang['plugin-licensemanager-title'] = 'بەڕێوەبەری مافنامەکان';
 $lang['plugin-licensemanager-desc'] = 'بەڕێوەبردنی مافنامەی سەرچاوەکان.';
+
+$lang['create_new_license'] = 'لایسەنی نوێ دروست بکە';
+$lang['save_license'] = 'لایسەن پاشەکەوت بکە';
+$lang['licensemanager_not_found'] = 'لایسەن نەدۆزرایەوە.';

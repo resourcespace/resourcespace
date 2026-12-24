@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Resource editor request lifecycle regression</title>
+        <link rel="stylesheet" href="../../../css/global.css">
+        <style>
+            .editor-fixture { height: 360px; }
+            .editor-fixture .single-resource { position: static; height: 100%; }
+            .editor-fixture-spacer { height: 600px; }
+        </style>
+        <script src="../../../lib/js/jquery-4.1.0.min.js"></script>
+        <script>window.ResourceSpace = {Modules: {}};</script>
+        <script src="../../../js/view.js"></script>
+    </head>
+    <body>
+        <pre id="result">RUNNING</pre>
+        <script>
+            (async () => {
+                const check = (condition, message) => {
+                    if (!condition) throw new Error(message);
+                };
+                const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+                const requests = [];
+                let lastGet = '';
+                const markup = `
+                    <section class="resource-content resource-edit">
+                        <div class="resource-edit-scroll">
+                            <form id="resource-edit-form-7" class="resource-edit-form" action="edit.php?ref=7"
+                                method="post" data-resource-content-form data-autosave="1" data-ctrls-to-save="1"
+                                data-saving-text="Saving" data-saved-text="Saved" data-save-error-text="Save failed">
+                                <input name="submitted" value="true" type="hidden">
+                                <div class="Question field-input">
+                                    <div class="Label">
+                                        <label class="form-input-label" for="test-field-1">First field<span>Required</span></label>
+                                    </div>
+                                    <input id="test-field-1" name="field_1" value="First">
+                                    <input name="field_1_displayed" type="hidden" value="block">
+                                </div>
+                                <input name="field_1_checksum" value="old-first" type="hidden">
+                                <div class="editor-fixture-spacer"></div>
+                                <div class="Question field-input">
+                                    <div class="Label">
+                                        <label class="form-input-label" for="test-field-2">Second field</label>
+                                    </div>
+                                    <input id="test-field-2" name="field_2" value="Second">
+                                    <input name="field_2_displayed" type="hidden" value="block">
+                                </div>
+                                <input name="field_2_checksum" value="old-second" type="hidden">
+                            </form>
+                        </div>
+                        <div class="resource-edit-save">
+                            <input type="submit" form="resource-edit-form-7" value="Save">
+                            <span class="resource-edit-status" role="status"></span>
+                        </div>
+                    </section>`;
+                const originalAjax = jQuery.ajax;
+                jQuery.ajax = (options) => {
+                    const deferred = jQuery.Deferred();
+                    const request = {options, deferred, data: new URLSearchParams(options.data || '')};
+                    if (options.method === 'GET') {
+                        lastGet = options.url;
+                        setTimeout(() => deferred.resolve(markup, 'success', {
+                            getResponseHeader: () => 'text/html'
+                        }), 0);
+                    } else {
+                        requests.push(request);
+                    }
+                    return deferred.promise();
+                };
+                const mount = async (context) => {
+                    const container = document.createElement('div');
+                    container.id = context;
+                    container.className = 'editor-fixture';
+                    container.innerHTML = `<div class="single-resource">
+                        <a data-resource-content-link href="edit.php?ref=7">Edit</a>
+                        <div class="preview-content-container">
+                            <div class="single-resource-content">
+                                <div data-resource-custom-panels>Plugin panel</div>
+                            </div>
+                        </div></div>`;
+                    document.body.append(container);
+                    jQuery(document).trigger('CentralSpaceLoaded');
+                    const root = container.firstElementChild;
+                    LoadResourceContentPage(root.querySelector('a'));
+                    await tick();
+                    await tick();
+                    const form = root.querySelector('form');
+                    check(typeof form.resourceEditFlush === 'function', 'AJAX editor was not initialized');
+                    return {container, root, form};
+                };
+                const saved = (request, field, checksum) => request.deferred.resolve({
+                    result: 'SAVED', errors: [], checksums: {[field]: checksum}
+                });
+                try {
+                    ResourceSpace.Modules.ResourceView.init();
+                    for (const context of ['Root', 'Modal']) {
+                        requests.length = 0;
+                        const {container, form} = await mount(context);
+                        const scroll = container.querySelector('.resource-edit-scroll');
+                        const footer = container.querySelector('.resource-edit-save');
+                        const submit = footer.querySelector('input');
+                        const status = footer.querySelector('[role="status"]');
+                        const panel = scroll.querySelector('[data-resource-custom-panels]');
+                        const content = footer.closest('.single-resource-content');
+                        const footerTop = footer.getBoundingClientRect().top;
+                        check(submit.form === form && scroll.scrollHeight > scroll.clientHeight && panel
+                            && footer.getBoundingClientRect().bottom === content.getBoundingClientRect().bottom,
+                            'Editor form, scroll region or plugin panel is missing');
+                        scroll.scrollTop = scroll.scrollHeight;
+                        check(scroll.scrollTop > 0 && footer.getBoundingClientRect().top === footerTop
+                            && form.elements.field_2.getBoundingClientRect().bottom <= footerTop
+                            && panel.getBoundingClientRect().bottom <= footerTop + 1,
+                            'Save footer moved or obscured content at the end of the editor');
+                        form.resourceEditAutosave('1');
+                        form.resourceEditAutosave('2');
+                        const flush = form.resourceEditFlush();
+                        check(status.textContent === 'First field: Saving' && requests.length === 1
+                            && requests[0].data.get('autosave_field') === '1',
+                            'Autosave did not serialize the first field');
+                        saved(requests[0], '1', 'new-first');
+                        await tick();
+                        check(requests.length === 2 && requests[1].data.get('autosave_field') === '2'
+                            && requests[1].data.get('field_1_checksum') === 'new-first',
+                            'Second autosave did not wait for the first checksum');
+                        saved(requests[1], '2', 'new-second');
+                        await flush;
+                        check(status.textContent === 'First field: Saved\nSecond field: Saved'
+                            && form.elements.field_2_checksum.value === 'new-second',
+                            'Save status or checksum was not updated');
+
+                        form.resourceEditAutosave('1');
+                        const pending = form.resourceEditFlush();
+                        submit.click();
+                        form.requestSubmit();
+                        await tick();
+                        check(requests.length === 3, 'Manual save raced an autosave or duplicated submission');
+                        saved(requests[2], '1', 'latest-first');
+                        await pending;
+                        await tick();
+                        check(requests.length === 4 && !requests[3].data.has('autosave')
+                            && requests[3].data.get('field_1_checksum') === 'latest-first' && submit.disabled,
+                            'Manual save did not wait for autosave and use its checksum');
+                        requests[3].deferred.resolve(markup, 'success', {getResponseHeader: () => 'text/html'});
+                        await tick();
+                        const replacement = container.querySelector('form');
+                        check(replacement !== form && typeof replacement.resourceEditFlush === 'function',
+                            'Repeated AJAX load did not initialize the replacement editor');
+                        check(replacement.parentElement.contains(panel) && replacement.parentElement.scrollTop === 0,
+                            'AJAX replacement lost the plugin panel or retained the previous scroll position');
+                        replacement.resourceEditAutosave('1');
+                        replacement.resourceEditAutosave('2');
+                        replacement.elements.field_1.value = 'Unsaved first field';
+                        const rejected = replacement.resourceEditFlush();
+                        requests[4].deferred.resolve({result: 'ERROR', errors: {1: '<unsafe> conflict'}, checksums: []});
+                        await tick();
+                        check(requests[5]?.data.get('autosave_field') === '2',
+                            'A failed field stopped another field saving');
+                        const replacementStatus = container.querySelector('.resource-edit-status');
+                        check(replacementStatus.textContent === 'Second field: Saving\nFirst field: <unsafe> conflict',
+                            'Saving another field hid the existing failure');
+                        saved(requests[5], '2', 'other-field-saved');
+                        check(await rejected === false
+                            && replacementStatus.textContent === 'Second field: Saved\nFirst field: <unsafe> conflict'
+                            && !container.querySelector('.resource-edit-status unsafe')
+                            && replacement.elements.field_1.value === 'Unsaved first field'
+                            && replacement.elements.field_1_checksum.value === 'old-first'
+                            && replacement.elements.field_2_checksum.value === 'other-field-saved',
+                            'The successful field was not confirmed alongside the failed field');
+                        await new Promise(resolve => setTimeout(resolve, 2100));
+                        check(replacementStatus.textContent === 'First field: <unsafe> conflict',
+                            'The failure did not outlast the success confirmation');
+                        replacement.elements.field_1.value = 'Corrected first field';
+                        replacement.resourceEditAutosave('1');
+                        const corrected = replacement.resourceEditFlush();
+                        saved(requests[6], '1', 'corrected-first');
+                        check(await corrected && requests[6].data.get('field_1') === 'Corrected first field',
+                            'Correcting a failed field did not resume autosave');
+
+                        replacement.resourceEditAutosave('1');
+                        const interrupted = replacement.resourceEditFlush();
+                        requests[7].deferred.resolve({
+                            result: 'ERROR', errors: ['Plugin follow-up failed'], checksums: {1: 'written-first'}
+                        });
+                        check(await interrupted === false
+                            && replacementStatus.textContent === 'First field: Plugin follow-up failed'
+                            && replacement.elements.field_1_checksum.value === 'written-first',
+                            'The plugin error did not retain the checksum of the saved value');
+                        replacement.requestSubmit();
+                        await tick();
+                        check(requests.length === 9 && requests[8].data.get('autosave_field') === '1'
+                            && requests[8].data.get('field_1_checksum') === 'written-first',
+                            'Manual Save did not retry the failed field first');
+                        requests[8].deferred.reject();
+                        await tick();
+                        check(requests.length === 9 && replacement.isConnected && !replacement.dataset.submitting,
+                            'Manual Save replaced the editor after the field retry failed');
+                        replacement.requestSubmit();
+                        await tick();
+                        saved(requests[9], '1', 'manual-retry');
+                        await tick();
+                        check(requests.length === 11 && !requests[10].data.has('autosave')
+                            && requests[10].data.get('field_1_checksum') === 'manual-retry',
+                            'Manual Save did not continue after a successful field retry');
+                        requests[10].deferred.resolve(markup, 'success', {getResponseHeader: () => 'text/html'});
+                        await tick();
+                        container.remove();
+
+                        const detached = await mount(context);
+                        const beforeDetached = requests.length;
+                        detached.form.resourceEditAutosave('1');
+                        const detachedFlush = detached.form.resourceEditFlush();
+                        detached.container.remove();
+                        saved(requests[beforeDetached], '1', 'detached-update');
+                        await detachedFlush;
+                        check(detached.form.elements.field_1_checksum.value === 'old-first',
+                            'A detached editor consumed a late response');
+
+                        const navigation = await mount(context);
+                        const beforeNavigation = requests.length;
+                        navigation.form.resourceEditAutosave('1');
+                        navigation.root.querySelector('a').click();
+                        const latestLink = navigation.root.querySelector('a').cloneNode(true);
+                        latestLink.href = 'edit.php?ref=7&latest=true';
+                        navigation.root.append(latestLink);
+                        latestLink.click();
+                        await tick();
+                        await tick();
+                        check(requests.length === beforeNavigation + 1 && navigation.form.isConnected,
+                            'Navigation replaced the editor before flushing its queued autosave');
+                        saved(requests[beforeNavigation], '1', 'navigation-first');
+                        await tick();
+                        await tick();
+                        await tick();
+                        check(!navigation.form.isConnected && lastGet.includes('latest=true'),
+                            'Latest navigation did not resume after saving');
+                        const failedNavigation = navigation.root.querySelector('form');
+                        const beforeFailure = requests.length;
+                        failedNavigation.resourceEditAutosave('1');
+                        navigation.root.querySelector('a').click();
+                        await tick();
+                        requests[beforeFailure].deferred.resolve({
+                            result: 'ERROR', errors: {1: 'Conflict'}, checksums: []
+                        });
+                        await tick();
+                        await tick();
+                        check(failedNavigation.isConnected, 'Navigation discarded an autosave error');
+                        navigation.container.remove();
+
+                        for (const action of ['navigation', 'close']) {
+                            const outerNavigation = await mount(context);
+                            let navigated = false;
+                            window.ViewOverlayLoad = window.ViewOverlayClose = () => { navigated = true; };
+                            const control = document.createElement('button');
+                            control.setAttribute('data-resource-' + action, '');
+                            outerNavigation.root.append(control);
+                            const beforeOuterNavigation = requests.length;
+                            outerNavigation.form.resourceEditAutosave('1');
+                            control.click();
+                            await tick();
+                            check(!navigated && requests.length === beforeOuterNavigation + 1,
+                                'Resource ' + action + ' did not wait for autosave');
+                            saved(requests[beforeOuterNavigation], '1', 'outer-navigation');
+                            await tick();
+                            check(navigated, 'Resource ' + action + ' did not resume after saving');
+                            outerNavigation.container.remove();
+                        }
+                    }
+                    document.getElementById('result').textContent =
+                        'PASS: Root/Modal save footer, last field, plugin panels, autosave status, checksums, '
+                        + 'mixed field outcomes, failed field retry, manual-save waiting and pending-save navigation';
+                } catch (failure) {
+                    document.getElementById('result').textContent = 'FAIL: ' + failure.message;
+                } finally {
+                    jQuery.ajax = originalAjax;
+                }
+            })();
+        </script>
+    </body>
+</html>

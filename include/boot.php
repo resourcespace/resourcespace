@@ -52,6 +52,7 @@ include_once __DIR__ . '/search_notifications_functions.php';
 include_once __DIR__ . '/transform_functions.php';
 include_once __DIR__ . '/version_control_functions.php';
 include_once __DIR__ . '/video_functions.php';
+include_once __DIR__ . '/view_functions.php';
 include_once __DIR__ . '/workflow_functions.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
@@ -100,6 +101,21 @@ if (!(file_exists(__DIR__ . "/config.php") && filesize(__DIR__ . "/config.php") 
     die(0);
 }
 include __DIR__ . "/config.php";
+
+// Allow automated HTTP tests to use isolated test configuration.
+if (defined("RS_TEST_MODE")) {
+    if (isset($rs_test_mysql_db)) {
+        $mysql_db = $rs_test_mysql_db;
+        // HTTP fixtures select their own storage after boot. Keep test queries out of the installation cache.
+        $query_cache_enabled = false;
+        // Load active plugins from the test database without importing the installation's legacy plugin list.
+        $plugins = [];
+    }
+
+    if (isset($rs_test_api_scramble_key)) {
+        $api_scramble_key = $rs_test_api_scramble_key;
+    }
+}
 
 // Set exception_ignore_args so that if $log_error_messages_url is set it receives all the necessary
 // information to perform troubleshooting

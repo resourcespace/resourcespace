@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'صورة غير صالحة';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'غير قادر على كتابة الملف المؤقت';
 $lang['plugin-openai_image_edit-title'] = 'تحرير صورة OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'امسح أجزاء من الصورة واستخدم GPT Image لإعادة توليدها.';
+
+$lang['openai_image_edit__mode'] = 'الوضع';
+$lang['openai_image_edit__mode_edit'] = 'تحرير الصورة (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'أكمل فقط المنطقة الشفافة المقنعة. حافظ على كل جزء غير مقنع من الصورة بدقة، بما في ذلك التكوين، المقياس، الموضع، الإضاءة، الألوان، الوجوه، النص، الحدود والخلفية.';

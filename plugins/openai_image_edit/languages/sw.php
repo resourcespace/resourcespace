@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Picha si halali';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Haiwezi kuandika faili la muda';
 $lang['plugin-openai_image_edit-title'] = 'Uhariri wa Picha wa OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'Futa sehemu za picha na tumia GPT Image kuzirejesha.';
+
+$lang['openai_image_edit__mode'] = 'Hali';
+$lang['openai_image_edit__mode_edit'] = 'Hariri picha (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Kamilisha sehemu iliyofunikwa kwa uwazi tu. Hifadhi kila sehemu isiyofunikwa ya picha kwa usahihi, ikiwa ni pamoja na muundo, ukubwa, nafasi, mwanga, rangi, nyuso, maandishi, mipaka na mandhari.';

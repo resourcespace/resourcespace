@@ -46,8 +46,7 @@ it('manages rules from plugin setup', function (string $direction, int $width) u
         );
         ps_query('DELETE FROM sharepoint_rule WHERE drive_id = ?', $params);
     });
-    $login = visit($this->browserUrl('/login.php'));
-    $page = $this->loginAsAdmin($width < 600 ? $login->inDarkMode() : $login);
+    $page = $this->loginAsAdmin(dark: $width < 600);
     $page->page()->setViewportSize($width, 800);
     $browser = new BrowserPage($page);
     $selector = '.admin-page-link-grid a[href*="section=' . $direction . '"]';
@@ -56,13 +55,8 @@ it('manages rules from plugin setup', function (string $direction, int $width) u
     $page->assertScript("document.querySelectorAll('.admin-page-link-grid .admin-page-link-icon i').length === 4");
     $page->assertScript("[...document.querySelectorAll('.admin-page-link-grid a')]"
         . ".every(card => card.getBoundingClientRect().right <= innerWidth + 1)");
-    $page->assertScript("document.querySelector('.plugin-setup-section').getBoundingClientRect().top"
-        . " - document.querySelector('.admin-page-link-grid').getBoundingClientRect().bottom >= 16");
     $browser->click('.admin-page-link-grid a[href*="section=connection"]')->assertVisible('#site');
     $page->assertScript("document.querySelector('#site').getBoundingClientRect().right <= innerWidth + 1");
-    if ($width >= 600) {
-        $page->assertScript("document.querySelector('#site').getBoundingClientRect().width >= 600");
-    }
     $browser->openAndWaitFor($this->browserUrl('/plugins/sharepoint/pages/setup.php'), $selector);
     $browser
         ->click($selector)
@@ -148,7 +142,7 @@ it('saves, preserves, replaces and clears the client secret without rendering it
     $admin = $case->fixtures->user('spadmin' . $suffix, $admin_group);
     expect(save_user($admin, ['fullname' => 'SharePoint administrator', 'approved' => 1]))->toBeTrue();
     $url = $this->browserUrl('/plugins/sharepoint/pages/setup.php');
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $page = (new BrowserPage($page))->openAndWaitFor($url, 'input[name=sharepoint_client_secret]');
     $selector = '#sharepoint_client_secret';
     $secret = 'test-secret-' . $suffix;

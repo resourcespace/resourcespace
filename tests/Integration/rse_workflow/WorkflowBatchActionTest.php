@@ -77,41 +77,131 @@ it('offers a configured workflow action and moves only eligible search or collec
         });
 
         if ($scope === 'single resource') {
-            $eligible = '/pages/view.php?ref=' . $open;
-            $view = $server->request($eligible, headers: $headers);
-            expect($view['status'])->toBe(200);
-            $selector = '//form[@id="resource_' . $open . '_workflowaction' . $action . '"]';
+            $state_path = $root . 'edit_state.php?code=-1';
+            $state = $server->request($state_path, headers: $headers);
+            $settings = LocalTestServer::hiddenFields($state['body'], '//form[@id="form_workflow_state"]');
+            $settings['icon'] = WORKFLOW_DEFAULT_ICONS[-1];
+            expect($xpath_for($state)->query('//input[@id="more_notes" and @checked]')->length)->toBe(0);
+            $fixtures->onCleanup(static fn () => $server->request($state_path, $settings, $headers));
+            $notify = $settings + ['notify_user' => '1'];
+            $enabled = $server->request($state_path, $notify + ['more_notes' => '1'], $headers);
+            expect($xpath_for($enabled)->query('//input[@id="more_notes" and @checked]')->length)->toBe(1);
+
+            $headers[] = 'X-Modal-Request: 1';
+            $shell = $xpath_for($server->request('/pages/view.php?ref=' . $open, headers: $headers));
+            $tab = '//a[@id="workflow" and contains(concat(" ", normalize-space(@class), " "), " tab ")]';
+            $heading = $GLOBALS['lang']['rse_workflow_manage_workflow'];
+            expect($shell->evaluate('normalize-space(' . $tab . ')'))->toBe($heading);
+            $route = parse_url($shell->evaluate('string(' . $tab . '/@href)'));
+            parse_str($route['query'] ?? '', $params);
+            expect($route['path'])->toBe('/pages/view/workflow.php')->and($params['ref'])->toBe((string) $open);
+
+            $view = $server->request($route['path'] . '?' . $route['query'], headers: $headers);
             $actions = $xpath_for($view);
-            $panel = '//*[@id="ResourceWorkflowActions"]';
-            expect($actions->evaluate('normalize-space(//*[@id="ResourceWorkflowActionsButton"]/a)'))
-                ->toBe($GLOBALS['lang']['rse_workflow_actions_heading']);
-            $row = $panel . $selector . '/ancestor::tr[1]';
-            expect($actions->evaluate('normalize-space(' . $row . '/td[1])'))->toBe($description);
-            $submit = $actions->evaluate('string(' . $row . '//input[@type="submit"]/@value)');
-            expect(trim(str_replace("\u{00A0}", ' ', $submit)))->toBe($button_text);
-            $alternatives = static function (DOMXPath $page) use ($panel): array {
+            $panel = '//*[contains(concat(" ", normalize-space(@class), " "), " resource-workflow ")]';
+            $radios = $panel . '//input[@type="radio" and @name="workflowaction"]';
+            $radio = $radios . '[@value="' . $action . '"]';
+            $hint = $radio . '/ancestor::label[1]//*[contains(@class,"resource-workflow-description")]';
+            expect($actions->evaluate('normalize-space(' . $panel . '//h2)'))->toBe($heading)
+                ->and($actions->evaluate('normalize-space(' . $hint . ')'))->toBe($description)
+                ->and($actions->evaluate('string(' . $radio . '/@data-workflow-label)'))->toBe($button_text)
+                ->and($actions->query($panel . '//button[@data-workflow-submit and @disabled]')->length)->toBe(1)
+                ->and($actions->query($radios . '[@checked]')->length)->toBe(0);
+            $alternatives = static function (DOMXPath $page) use ($radios): array {
                 $values = [];
-                foreach ($page->query($panel . '//input[@type="submit"]') as $input) {
-                    $values[] = trim(str_replace("\u{00A0}", ' ', $input->getAttribute('value')));
+                foreach ($page->query($radios) as $input) {
+                    $values[] = $input->getAttribute('data-workflow-label');
                 }
                 return $values;
             };
             expect($alternatives($actions))->toContain('Archive', 'Return to review', 'Return to user review')
                 ->not->toContain('Publish');
+            $other = $xpath_for($server->request(
+                '/pages/view/workflow.php?ref=' . $different_state,
+                headers: $headers
+            ));
+            expect($alternatives($other))->toContain('Archive')
+                ->not->toContain($button_text)
+                ->not->toContain('Return to review')
+                ->not->toContain('Return to user review')
+                ->not->toContain('Publish');
+
+            $selector = '//form[@id="resource_' . $open . '_workflowaction' . $action . '"]';
+            $note_field = 'more_workflow_action_' . $action;
+            $textarea = $selector . '//textarea[@name="' . $note_field . '" and not(@required)]';
+            expect($actions->query($textarea)->length)->toBe(1);
+            $submit = parse_url($actions->evaluate('string(' . $selector . '/@action)'));
+            parse_str($submit['query'] ?? '', $params);
+            expect($submit['path'])->toBe('/pages/view.php')
+                ->and($params['ref'])->toBe((string) $open)
+                ->and($params['tab'])->toBe('workflow');
+            $path = $submit['path'] . '?' . $submit['query'];
             $fields = LocalTestServer::hiddenFields($view['body'], $selector);
-            expect($fields)->toHaveKeys([$GLOBALS['CSRF_token_identifier'], 'rse_workflow_action_' . $action]);
-            $other = $server->request('/pages/view.php?ref=' . $different_state, headers: $headers);
-            expect($other['status'])->toBe(200)
-                ->and($other['body'])->not->toContain('id="rse_workflow_action_submit_' . $action . '"');
-            expect($alternatives($xpath_for($other)))->toContain('Archive')
-                ->not->toContain('Return to review', 'Return to user review', 'Publish');
-            $moved = $server->request($eligible, $fields, $headers);
-            expect($moved['status'])->toBe(200)
+            $csrf = $GLOBALS['CSRF_token_identifier'];
+            expect($fields[$csrf])->not->toBeEmpty()
+                ->and($fields['workflowaction'])->toBe((string) $action)
+                ->and($fields['rse_workflow_action_' . $action])->toBe('true')
+                ->and($fields['resource_status_check_' . $action])->toBe('0');
+
+            $without_token = array_diff_key($fields, [$csrf => true]);
+            $get = $server->request($path . '&' . http_build_query($without_token), headers: $headers);
+            expect($get['status'])->toBe(200)
+                ->and((int) get_resource_data($open, false)['archive'])->toBe(0);
+            $headers[] = 'X-Resource-Content: 1';
+            foreach ([$without_token, [$csrf => 'invalid'] + $fields] as $invalid) {
+                expect($server->request($path, $invalid, $headers)['status'])->toBe(400)
+                    ->and((int) get_resource_data($open, false)['archive'])->toBe(0);
+            }
+            $status = 'resource_status_check_' . $action;
+            $archive = $actions->evaluate('string(' . $radios . '[@data-workflow-label="Archive"]/@value)');
+            $invalid_actions = [
+                'missing status' => array_diff_key($fields, [$status => true]),
+                'stale status' => [$status => '1'] + $fields,
+                'multiple actions' => ['rse_workflow_action_' . $archive => 'true'] + $fields,
+            ];
+            foreach ($invalid_actions as $case => $invalid) {
+                $error = $xpath_for($server->request($path, $invalid, $headers));
+                expect($error->query('//*[@data-workflow-feedback and @role="alert"]')->length)->toBe(1, $case)
+                    ->and((int) get_resource_data($open, false)['archive'])->toBe(0, $case);
+            }
+
+            $note = 'Reviewed ' . $id;
+            $fields[$note_field] = $note;
+            $moved = $xpath_for($server->request($path, $fields, $headers));
+            expect($moved->evaluate('normalize-space(//*[@data-workflow-feedback])'))->not->toBeEmpty()
+                ->and($moved->evaluate('string(//*[@data-archive-state]/@data-archive-state)'))->toBe('-1')
                 ->and((int) get_resource_data($open, false)['archive'])->toBe(-1)
-                ->and((int) get_resource_data($different_state, false)['archive'])->toBe(1)
-                ->and($moved['body'])->not->toContain('id="rse_workflow_action_submit_' . $action . '"');
-            expect($alternatives($xpath_for($moved)))->toContain('Publish', 'Return to user review', 'Archive')
+                ->and((int) get_resource_data($different_state, false)['archive'])->toBe(1);
+            expect($alternatives($moved))->toContain('Publish', 'Return to user review', 'Archive')
+                ->not->toContain($button_text)
                 ->not->toContain('Return to review');
+            $log = get_resource_log($open, 1, ['r.type' => LOG_CODE_STATUS_CHANGED]);
+            $messages = [];
+            message_get($messages, $admin);
+            expect($log['data'][0]['notes'])->toBe($note)
+                ->and($messages)->toHaveCount(1)
+                ->and($messages[0]['message'])->toContain($note);
+
+            // Disable notes after another form was opened. The action can still run without the stale note.
+            $tab_path = '/pages/view/workflow.php?ref=' . $restricted;
+            $next = $server->request($tab_path, headers: $headers);
+            $form = '//form[@id="resource_' . $restricted . '_workflowaction' . $action . '"]';
+            $post = LocalTestServer::hiddenFields($next['body'], $form);
+            $server->request($state_path, $notify, $headers);
+            $disabled = $xpath_for($server->request($tab_path, headers: $headers));
+            expect($disabled->query($form)->length)->toBe(1)
+                ->and($disabled->query($panel . '//textarea[@data-workflow-note]')->length)->toBe(0);
+            $blocked = 'Discard ' . $id;
+            $next_path = '/pages/view.php?ref=' . $restricted . '&tab=workflow';
+            $result = $xpath_for($server->request($next_path, $post + [$note_field => $blocked], $headers));
+            expect($result->query('//*[@data-workflow-feedback and @role="status"]')->length)->toBe(1);
+            $log = get_resource_log($restricted, 1, ['r.type' => LOG_CODE_STATUS_CHANGED]);
+            $messages = [];
+            message_get($messages, $admin);
+            expect((int) get_resource_data($restricted, false)['archive'])->toBe(-1)
+                ->and($log['data'][0]['notes'])->toBe('')
+                ->and($messages)->toHaveCount(2)
+                ->and(array_column($messages, 'message'))->each->not->toContain($blocked);
             return;
         }
         $params = ['search' => $term, 'archive' => '0,1'];
@@ -181,6 +271,56 @@ it('offers a configured workflow action and moves only eligible search or collec
         $fixtures->cleanUp();
     }
 })->with(['search', 'restricted search', 'collection', 'single resource']);
+
+$delegated = null;
+it('rechecks delegated workflow actions and protects log details', function () use (&$delegated): void {
+    $delegated = new IntegrationFixtures(['lang']);
+    $id = generateRandomTestID(16);
+    $actions = array_column(rse_workflow_get_actions(), 'ref', 'buttontext');
+    $review = $actions['Return to review'];
+    $archive_only = 's,g,f*,wf' . $actions['Archive'];
+    $permissions = $archive_only . ',wf' . $review;
+    $group = $delegated->group('Workflow delegates ' . $id, $permissions);
+    $username = 'reviewer' . $id;
+    $user = $delegated->user($username, $group);
+    $ref = $delegated->resource(1, 0);
+    $errors = [];
+    expect(update_field($ref, $GLOBALS['view_title_field'], 'Delegated review ' . $id, $errors))->toBeTrue();
+
+    $server = new LocalTestServer();
+    $delegated->onCleanup($server->close(...));
+    $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'disable_daily_stat' => true]);
+    $headers = $server->signInFixtureUser($user);
+    $headers[] = 'X-Modal-Request: 1';
+    $tab = '/pages/view/workflow.php?ref=' . $ref;
+    $view = $server->request($tab, headers: $headers);
+    expect($view['status'])->toBe(200);
+    $form = '//form[@id="resource_' . $ref . '_workflowaction' . $review . '"]';
+    $fields = LocalTestServer::hiddenFields($view['body'], $form);
+    expect($fields)->toHaveKey($GLOBALS['CSRF_token_identifier']);
+
+    // Keep Archive available while revoking the action in the open form.
+    $path = '/pages/view.php?ref=' . $ref . '&tab=workflow';
+    $post_headers = [...$headers, 'X-Resource-Content: 1'];
+    expect(save_usergroup($group, ['permissions' => $archive_only]))->toBeTrue();
+    $denied = $server->request($path, $fields, $post_headers);
+    expect($denied['status'])->toBe(200)
+        ->and($denied['body'])->toContain('role="alert"', escape($GLOBALS['lang']['error-permissiondenied']))
+        ->and((int) get_resource_data($ref, false)['archive'])->toBe(0);
+
+    expect(save_usergroup($group, ['permissions' => $permissions]))->toBeTrue();
+    $moved = $server->request($path, $fields, $post_headers);
+    expect($moved['status'])->toBe(200)
+        ->and((int) get_resource_data($ref, false)['archive'])->toBe(-1)
+        ->and($moved['body'])->not->toContain($username);
+    $without_log = $server->request($tab, headers: $headers);
+    expect($without_log['status'])->toBe(200)->and($without_log['body'])->not->toContain($username);
+    expect(save_usergroup($group, ['permissions' => $permissions . ',v']))->toBeTrue();
+    $with_log = $server->request($tab, headers: $headers);
+    expect($with_log['status'])->toBe(200)->and($with_log['body'])->toContain($username);
+})->after(function () use (&$delegated): void {
+    $delegated?->cleanUp();
+});
 
 it('creates a workflow state and applies its edited icon to contributions and search thumbnails', function (): void {
     $fixtures = new IntegrationFixtures([

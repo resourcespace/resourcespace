@@ -3,47 +3,46 @@
 include "../../include/boot.php";
 include "../../include/authenticate.php";
 
-if (!$metadata_report) {
-    exit("This function is not enabled.");
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
+$resource = $ref > 0 ? get_resource_data($ref) : false;
+if (!$resource) {
+    exit(escape(text('nometadatareport')));
+}
+resource_type_config_override($resource['resource_type']);
+// Internal viewers request the report with their own session. A share key never grants original file access here.
+if (!resource_metadata_report_allowed($ref, getval('k', '') !== '')) {
+    debug("[WARN] User #{$userref} requested an unavailable metadata report for resource #{$ref}");
+    exit(escape(text('nometadatareport')));
 }
 
 $exiftool_fullpath = get_utility_path("exiftool");
 if (!$exiftool_fullpath) {
     echo escape($lang["exiftoolnotfound"]);
 } else {
-    $ref = getval("ref", 0, false, is_int_loose(...));
-    $resource = get_resource_data($ref);
-
-    // Respond simply with nometadatareport to avoid leaking any extra information to an outsider (e.g resource exists)
-    if ($resource === false) {
-        debug('Could not fetch resource data.');
-        exit(escape(text('nometadatareport')));
-    } elseif (!resource_original_processing_allowed((int) $ref)) {
-        debug("[WARN] User #{$userref} requested the metadata report for a non-full access resource #{$ref}");
-        exit(escape(text('nometadatareport')));
-    }
-
     $ext = $resource['file_extension'];
     if ($ext == "") {
-        die($lang['nometadatareport']);
+        exit(escape($lang['nometadatareport']));
     }
     $resource_type = $resource['resource_type'];
-    $type_name = get_resource_type_name($resource_type);
 
     $image = get_resource_path($ref, true, "", false, $ext);
     if (!file_exists($image)) {
-        die($lang['error']);
+        exit(escape($lang['error']));
     }
 
     #test if filetype is supported by exiftool
     $command = $exiftool_fullpath . " -listf";
     $formats = run_command($command);
     $ext = strtoupper($ext);
-    if (strlen(strstr($formats, $ext)) < 2) {
-        die(str_replace_formatted_placeholder("%extension", $ext, $lang['filetypenotsupported']));
+    if (!in_array($ext, preg_split('/\s+/', strtoupper($formats)), true)) {
+        exit(escape(str_replace_formatted_placeholder("%extension", $ext, $lang['filetypenotsupported'])));
     }
     if (in_array(strtolower($ext), $exiftool_no_process)) {
-        die(str_replace_formatted_placeholder("%extension", $ext, $lang['exiftoolprocessingdisabledforfiletype']));
+        exit(escape(str_replace_formatted_placeholder(
+            "%extension",
+            $ext,
+            $lang['exiftoolprocessingdisabledforfiletype']
+        )));
     }
 
     #build array of writable tags
@@ -141,10 +140,19 @@ if (!$exiftool_fullpath) {
     }
     ($exiftool_write && $file_writability) ? $write_status = $lang['metadatatobewritten'] . " " . $writability_comment : $write_status = $lang['nowritewillbeattempted'];
 
-    echo "<table class=\"InfoTable\">";
-    echo "<tr><td colspan=\"5\">" . escape("{$lang['resourcetype']}: {$type_name}") . "</td></tr>";
+    $headings = [
+        $lang['admin_resource_type_field'],
+        $lang['group'],
+        $lang['exiftooltag'],
+        $lang['embeddedvalue'],
+        $write_status,
+    ];
+    echo '<table class="InfoTable ListviewStyle">';
     echo "<tr><td colspan=\"5\">" . escape($lang['existing_tags']) . "</td></tr>";
-    echo "<tr><td width=\"150\">" . escape($applicationname) . "</td><td width=\"50\">" . escape($lang['group']) . "</td><td width=\"150\">" . escape($lang['exiftooltag']) . "</td><td>" . escape($lang['embeddedvalue']) . "</td><td>" . escape($write_status) . "</td>";
+    echo '<tr class="ListviewTitleStyle">';
+    foreach ($headings as $heading) {
+        echo '<th scope="col">' . escape($heading) . '</th>';
+    }
 
     hook('more_metadata_report_headings');
 
@@ -241,11 +249,9 @@ if (!$exiftool_fullpath) {
         <?php
 
         foreach ($rs_fields_to_read_for as $rs_field) {
-            $fits_fields = explode(',', (string)$rs_field['fits_field']);
+            // Empty entries and legacy "0" placeholders are not FITS paths.
+            $fits_fields = array_filter(array_map('trim', explode(',', (string) $rs_field['fits_field'])));
 
-            ?>
-            <tr>
-            <?php
             foreach ($fits_fields as $fits_field) {
                 if ($fits_xml !== false) {
                     $fits_field_value = getFitsMetadataFieldValue($fits_xml, $fits_field);
@@ -257,6 +263,7 @@ if (!$exiftool_fullpath) {
                     continue;
                 }
                 ?>
+                <tr>
                     <td>
                     <?php echo escape(str_replace(
                         array('%ref%', '%name%'),
@@ -277,7 +284,11 @@ if (!$exiftool_fullpath) {
     # Add tags which don't exist in the original file?
     if ($exiftool_write && $file_writability) {
         echo "<tr><td colspan=\"5\">" . escape($lang['new_tags']) . "</td></tr>";
-        echo "<tr><td width=\"150\">" . escape($applicationname) . "</td><td width=\"50\">" . escape($lang['group']) . "</td><td width=\"150\">" . escape($lang['exiftooltag']) . "</td><td>" . escape($lang['embeddedvalue']) . "</td><td>" . escape($write_status) . "</td></tr>";
+        echo '<tr class="ListviewTitleStyle">';
+        foreach ($headings as $heading) {
+            echo '<th scope="col">' . escape($heading) . '</th>';
+        }
+        echo '</tr>';
 
         # Process the report of the original file.
         foreach ($results_simulated as $result_simulated) {

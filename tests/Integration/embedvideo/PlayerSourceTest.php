@@ -28,7 +28,7 @@ it('embeds a supported resource through a revocable external share', function (
             expect(create_previews($ref, extension: $extension, ingested: true, checksum_required: false))->toBeTrue();
         }
 
-        $view = $server->request('/pages/view.php?ref=' . $ref, headers: $headers);
+        $view = $server->request('/pages/view.php?ajax=true&modal=true&ref=' . $ref, headers: $headers);
         expect($view['status'])->toBe(200)
             ->and(get_resource_external_access($ref))->toBe([]);
         $share = '/pages/resource_share.php?ref=' . $ref;
@@ -41,7 +41,11 @@ it('embeds a supported resource through a revocable external share', function (
         $code = (new DOMXPath($document))->evaluate('string(//textarea[@id="resource_embed_code"])');
         expect($code)->not->toBeEmpty();
         $document->loadHTML($code, LIBXML_NOERROR | LIBXML_NOWARNING);
-        $url = parse_url((new DOMXPath($document))->evaluate('string(//iframe/@src)'));
+        $iframe = $document->getElementsByTagName('iframe')->item(0);
+        if ($element === 'img') {
+            expect($iframe->getAttribute('title'))->toBe('Embed image');
+        }
+        $url = parse_url($iframe->getAttribute('src'));
         $external = $server->sessionHeaders('');
         $path = $url['path'] . '?' . $url['query'];
         $viewer = $server->request($path, headers: $external);

@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Spracovanie video scény bolo dokončené';
 $lang["video_scene_job_failure"] = 'Spracovanie video scény zlyhalo. Podrobnosti nájdete v protokole úlohy.';
 $lang['plugin-video_scenes-title'] = 'Video scény';
 $lang['plugin-video_scenes-desc'] = 'Detekujte video scény lokálne pomocou transnetv2-pytorch, s voliteľnými audiovizuálnymi popismi OpenAI.';
+
+$lang['video_scene_partial'] = 'Čiastočne dokončené (%done z %total uložených popisov)';
+$lang['video_scene_test'] = 'Otestovať pripojenie k OpenAI';
+$lang['video_scene_connected'] = 'OpenAI akceptoval kľúč, model a nastavenia relácie v reálnom čase.';
+$lang['video_scene_test_failed'] = 'Pripojenie k OpenAI zlyhalo. Skontrolujte kľúč, model a závislosti Pythonu.';
+$lang['video_scene_field_failed'] = 'Skontrolujte povolenia vyhľadávacieho poľa a zámok zdroja.';
+$lang['video_scene_backfill'] = 'Offline úloha prepíše toto pole existujúcimi popismi scén.';
+$lang['video_scene_require_field'] = 'Vyberte textové pole indexované podľa kľúčových slov bez indexovania celej hodnoty.';
+$lang['video_scene_require_key'] = 'Zadajte OpenAI API kľúč na otestovanie pripojenia.';

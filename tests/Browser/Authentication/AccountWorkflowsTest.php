@@ -76,7 +76,7 @@ test('changing group permissions hides the denied resource type and metadata fie
     expect($reader->page()->url())->toContain('ref=' . $hidden);
     $reader->assertVisible('#ResourceDownloadOptions');
 
-    $admin = $this->loginAsAdmin();
+    $admin = $this->loginAsAdmin(fresh: true);
     $admin_browser = new BrowserPage($admin);
     $group_url = generateURL($this->browserUrl('/pages/admin/admin_group_management_edit.php'), ['ref' => $group]);
     $permissions_input = '#mainform textarea[name=permissions]';

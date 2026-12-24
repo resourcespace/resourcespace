@@ -27,3 +27,7 @@ $lang['openai_image_edit_error_invalid_image'] = 'अवैध प्रति�
 $lang['openai_image_edit_error_fail_write_tmp_file'] = 'तात्पुरती फाइल लिहिण्यात अयशस्वी';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI प्रतिमा संपादन';
 $lang['plugin-openai_image_edit-desc'] = 'प्रतिमेच्या भागांना मिटवा आणि GPT प्रतिमा वापरून त्यांची पुनर्निर्मिती करा.';
+
+$lang['openai_image_edit__mode'] = 'मोड';
+$lang['openai_image_edit__mode_edit'] = 'प्रतिमा संपादित करा (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'फक्त पारदर्शक मास्क केलेल्या भागाला पूर्ण करा. रचना, प्रमाण, स्थान, प्रकाश, रंग, चेहरे, मजकूर, सीमा आणि पार्श्वभूमीसह मास्क न केलेला प्रत्येक भाग अचूक राखा.';

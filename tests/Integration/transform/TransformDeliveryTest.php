@@ -96,14 +96,16 @@ it('delivers the cropped image to the selected destination', function (
             $alts = get_alternative_files($ref);
             expect($alts)->toHaveCount(1)->and($alts[0]['name'])->toBe('Catalogue crop')
                 ->and($alts[0]['description'])->toContain('Cropped detail', '60 x 40');
-            $view = $server->request('/pages/view.php?ref=' . $ref, headers: $headers);
+            $view = $server->request('/pages/view/files.php?ajax=true&modal=true&ref=' . $ref, headers: $headers);
+            expect($view['status'])->toBe(200);
             $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-            $row = '//tr[@id="alt_file_preview_' . $alts[0]['ref'] . '"]';
             $xpath = new DOMXPath($document);
-            expect($xpath->evaluate('string(' . $row . ')'))->toContain('Catalogue crop');
-            $click = $xpath->evaluate('string(' . $row . '//td[contains(@class,"DownloadButton")]/a/@onclick)');
-            expect(preg_match("/directDownload\('([^']+)'/", $click, $match))->toBe(1);
-            $progress = parse_url($match[1]);
+            $row = '//div[@class="resource-content-row"][.//h3[normalize-space(.)="Catalogue crop"]]';
+            $link = $row . '//a[contains(@class, "icon-download")]';
+            expect($xpath->evaluate('string(' . $link . '/@onclick)'))->toContain('directDownload(this.href');
+            $progress = parse_url($xpath->evaluate('string(' . $link . '/@href)'));
+            parse_str($progress['query'], $params);
+            expect((int) $params['alternative'])->toBe((int) $alts[0]['ref']);
             expect($progress['path'])->toBe('/pages/download_progress.php');
             $loading = $server->request($progress['path'] . '?' . $progress['query'], headers: $headers);
             expect(preg_match('~document\.location\s*=\s*("[^"]+")~', $loading['body'], $match))->toBe(1);
@@ -161,6 +163,7 @@ it('rejects original-derived downloads and writes beyond the caller\'s rights', 
     $fixtures->preserveSystemOptions(array_column(config_option_fields('transform'), 1));
     expect($fixtures->systemOptions([
         'cropper_enable_alternative_files' => true,
+        'cropper_transform_original' => true,
         'cropper_formatarray' => ['JPG'],
     ]))->toBeTrue();
     $id = generateRandomTestID(10);
@@ -172,6 +175,10 @@ it('rejects original-derived downloads and writes beyond the caller\'s rights', 
         'cropviewer' . $id,
         $fixtures->group('Crop viewer ' . $id, 's,g,f*')
     );
+    $editor_without_upload = $fixtures->user(
+        'cropedit' . $id,
+        $fixtures->group('Crop editor without upload ' . $id, 's,g,e0,f*')
+    );
     $alternative_denied = $fixtures->user(
         'cropalted' . $id,
         $fixtures->group('Crop alternative denied ' . $id, 's,g,e0,f*,A')
@@ -181,8 +188,10 @@ it('rejects original-derived downloads and writes beyond the caller\'s rights', 
         $fixtures->group('Crop watermark ' . $id, 's,g,f*,w')
     );
     $ref = $fixtures->resource(1, 0, file_extension: 'jpg');
-    expect(copy(testFixture('Images/image_1.jpg'), get_resource_path($ref, true, '', true, 'jpg')))->toBeTrue()
+    $original = get_resource_path($ref, true, '', true, 'jpg');
+    expect(copy(testFixture('Images/image_1.jpg'), $original))->toBeTrue()
         ->and(create_previews($ref, extension: 'jpg', ingested: true, checksum_required: false))->toBeTrue();
+    $original_hash = hash_file('sha256', $original);
     $preview = get_resource_path($ref, true, 'pre', false, 'jpg');
     $preview_hash = hash_file('sha256', $preview);
     $server = new LocalTestServer();
@@ -208,6 +217,8 @@ it('rejects original-derived downloads and writes beyond the caller\'s rights', 
         ->and(get_alternative_files($ref))->toBe([]);
     expect($save($viewer, 'preview')['status'])->toBe(403)
         ->and(hash_file('sha256', $preview))->toBe($preview_hash);
+    expect($save($editor_without_upload, 'original')['status'])->toBe(403)
+        ->and(hash_file('sha256', $original))->toBe($original_hash);
     expect($save($alternative_denied, 'alternative')['status'])->toBe(403)
         ->and(get_alternative_files($ref))->toBe([]);
     $server->configure([
@@ -229,7 +240,7 @@ it('initially hides Transform download controls when only edit actions are avail
         'cropper_transform_original' => true,
     ]))->toBeTrue();
     $id = generateRandomTestID(10);
-    $group = $fixtures->group('Watermarked crop editor ' . $id, 's,g,e0,f*,w');
+    $group = $fixtures->group('Watermarked crop editor ' . $id, 's,g,e0,f*,w,c');
     $editor = $fixtures->user('cropmarked' . $id, $group);
     $ref = $fixtures->resource(1, 0, $editor, file_extension: 'jpg');
     expect(copy(testFixture('Images/image_1.jpg'), get_resource_path($ref, true, '', true, 'jpg')))->toBeTrue();

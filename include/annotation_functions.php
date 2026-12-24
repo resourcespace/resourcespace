@@ -189,6 +189,24 @@ function getResourceAnnotations($resource, $page = 0)
 }
 
 /**
+ * Get the annotation fields visible at the resource's effective access level.
+ * Field zero represents a text comment.
+ *
+ * @param int $access Access returned by get_resource_access().
+ * @return array Allowed field references, including zero when comments are enabled.
+ */
+function get_visible_annotation_fields(int $access): array
+{
+    if ($access >= RESOURCE_ACCESS_CONFIDENTIAL) {
+        return [];
+    }
+    return array_filter(
+        canSeeAnnotationsFields(),
+        static fn ($field): bool => (int) $field === 0 || resource_metadata_field_visible((int) $field, $access)
+    );
+}
+
+/**
 * Create an array of Annotorious annotation objects which can be JSON encoded and passed
 * directly to Annotorious
 *
@@ -203,14 +221,11 @@ function getAnnotoriousResourceAnnotations($resource, $page = 0, array $ctx = []
     global $baseurl, $annotate_text_adds_comment, $annotate_show_author;
 
     $access = is_positive_int_loose($resource) ? get_resource_access($resource) : RESOURCE_ACCESS_INVALID_REQUEST;
-    if ($access >= RESOURCE_ACCESS_CONFIDENTIAL) {
+    $can_view_fields = get_visible_annotation_fields($access);
+    if ($can_view_fields === []) {
         return [];
     }
     $annotations = [];
-    $can_view_fields = array_filter(
-        canSeeAnnotationsFields(),
-        static fn ($field): bool => (int) $field === 0 || resource_metadata_field_visible((int) $field, $access)
-    );
 
     /*
     Build an annotations array of Annotorious annotation objects
@@ -748,74 +763,59 @@ function get_annotate_file_path($ref, $getfilepath, $extension): string
  * @param bool $is_collection
  * @param string $size
  * @param bool $cleanup
- * @param bool $preview
+ * @param bool $preview Generate the legacy JPEG preview.
+ * @param ?bool $inline Stream the PDF inline or as a download. Null uses the legacy temporary-file workflow.
  */
-function create_annotated_pdf($ref, $is_collection = false, $size = "letter", $cleanup = false, $preview = false)
-{
+function create_annotated_pdf(
+    $ref,
+    $is_collection = false,
+    $size = "letter",
+    $cleanup = false,
+    $preview = false,
+    ?bool $inline = null
+) {
     # function to create annotated pdf of resources or collections.
     # This leaves the pdfs and jpg previews in filestore/annotate so that they can be grabbed later.
     # $cleanup will result in a slightly different path that is not cleaned up afterwards.
 
-    global $contact_sheet_preview_size,$lang,$userfullname,$view_title_field,$baseurl,$imagemagick_path,$imagemagick_colorspace,$previewpage,$access;
+    global $contact_sheet_preview_size, $lang, $userfullname, $baseurl, $previewpage, $access;
+    global $imagemagick_path, $imagemagick_colorspace;
     $date = date("m-d-Y h:i a");
 
     include_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
 
-    $pdfstoragepath = get_annotate_file_path($ref, true, "pdf");
-    $jpgstoragepath = get_annotate_file_path($ref, true, "jpg");
-    $pdfhttppath = get_annotate_file_path($ref, false, "pdf");
+    if ($inline === null) {
+        $pdfstoragepath = get_annotate_file_path($ref, true, "pdf");
+        $jpgstoragepath = get_annotate_file_path($ref, true, "jpg");
+        $pdfhttppath = get_annotate_file_path($ref, false, "pdf");
+    }
 
     if ($is_collection) {
         $collectiondata = get_collection($ref);
         $resources = do_search("!collection$ref");
     } else {
-        $resourcedata = get_resource_data($ref);
         $resources = do_search("!list$ref");
     }
-    search_add_annotation_count($resources);
-
-    $size = mb_strtolower($size);
     if (count($resources) == 0) {
         echo "nothing";
         exit();
     }
-    if ($size == "a4") {
-        $width = 210 / 25.4;
-        $height = 297 / 25.4;
-    } // convert to inches
-    if ($size == "a3") {
-        $width = 297 / 25.4;
-        $height = 420 / 25.4;
+    search_add_annotation_count($resources);
+    $fields_by_access = [];
+    $title_visibility = [];
+    $document_title = $is_collection ? i18n_get_collection_name($collectiondata) : '';
+    // Configured custom paper sizes are expressed in millimetres. TCPDF uses inches here.
+    if (preg_match('/^([1-9][0-9]{0,3})x([1-9][0-9]{0,3})$/iD', $size, $dimensions)) {
+        $size = [$dimensions[1] / 25.4, $dimensions[2] / 25.4];
     }
-    if ($size == "letter") {
-        $width = 8.5;
-        $height = 11;
-    }
-    if ($size == "legal") {
-        $width = 8.5;
-        $height = 14;
-    }
-    if ($size == "tabloid") {
-        $width = 11;
-        $height = 17;
-    }
-    #configuring the sheet:
-    $pagesize[0] = $width;
-    $pagesize[1] = $height;
-    debug("width = {$width}");
-    debug("height = {$height}");
-
     $mypdf = annotation_pdf_class();
     $pdf = new $mypdf("portrait", "in", $size, true, 'UTF-8', false);
+    $width = $pdf->getPageWidth();
+    $height = $pdf->getPageHeight();
     $pdf->SetFont('helvetica', '', 8);
     // set document information
     $pdf->SetCreator(PDF_CREATOR);
     $pdf->SetAuthor($userfullname);
-    if ($is_collection) {
-        $pdf->SetTitle(i18n_get_collection_name($collectiondata) . ' ' . $date);
-    } else {
-        $pdf->SetTitle(i18n_get_translated($resourcedata['field' . $view_title_field]) . ' ' . $date);
-    }
     $pdf->SetSubject($lang['annotate_annotations_label']);
     $pdf->setPrintHeader(false);
     $pdf->setPrintFooter(false);
@@ -833,45 +833,44 @@ function create_annotated_pdf($ref, $is_collection = false, $size = "letter", $c
             $ref = $resources[$n]['ref'];
             debug("ref = {$ref}");
             debug("currentpdfpage = {$currentpdfpage}");
-            $access = get_resource_access($resources[$n]['ref']); // feed get_resource_access the resource array rather than the ref, since access is included.
+            $access = get_resource_access($resourcedata);
+            $page_title = resource_view_title($resourcedata, $access, $title_visibility);
+            if (!$is_collection) {
+                $document_title = $page_title;
+            }
             $use_watermark = check_use_watermark();
-
-            $imgpath = get_resource_path($ref, true, "hpr", false, "jpg", -1, $page, $use_watermark);
-            if (!file_exists($imgpath)) {
-                $imgpath = get_resource_path($ref, true, "lpr", false, "jpg", -1, $page, $use_watermark);
-            }
-            if (!file_exists($imgpath)) {
-                $imgpath = get_resource_path($ref, true, "scr", false, "jpg", -1, $page, $use_watermark);
-            }
-            if (!file_exists($imgpath)) {
-                $imgpath = get_resource_path($ref, true, "", false, "jpg", -1, $page, $use_watermark);
-            }
-            if (!file_exists($imgpath)) {
-                $imgpath = get_resource_path($ref, true, "pre", false, "jpg", -1, $page, $use_watermark);
-            }
-            if (!file_exists($imgpath)) {
+            // The PDF embeds a local JPEG. Search hooks may also supply remote thumbnails.
+            $image_resource = $resourcedata;
+            unset($image_resource['thm_url']);
+            $image_resource['preview_extension'] = 'jpg';
+            $image = get_resource_preview(
+                $image_resource,
+                ['hpr', 'lpr', 'scr', '', 'pre'],
+                $access,
+                $use_watermark,
+                $page,
+                false
+            );
+            if ($image === false) {
                 continue;
             }
-            $imagesize = getimagesize($imgpath);
-
-            $whratio = $imagesize[0] / $imagesize[1];
+            $imgpath = $image['path'];
+            $whratio = $image['width'] / $image['height'];
 
             if ($whratio < 1) {
                 $imageheight = $height - 4; // vertical images can take up half the page
-                $whratio = $imagesize[0] / $imagesize[1];
                 $imagewidth = $imageheight * $whratio;
             }
 
             if ($whratio >= 1 || $imagewidth > $width + 1) {
                 $imagewidth = $width - 1; // horizontal images are scaled to width - 1 in
-                $hwratio = $imagesize[1] / $imagesize[0];
-                $imageheight = $imagewidth * $hwratio;
+                $imageheight = $imagewidth / $whratio;
             }
 
             $image_x = (($width - 1) / 2) - (($imagewidth - 1) / 2); # Center image horizontally
             $image_y = 1;
 
-            $pdf->Text(.5, .5, i18n_get_translated($resourcedata['field' . $view_title_field]) . ' ' . $date);
+            $pdf->Text(.5, .5, trim($page_title . ' ' . $date));
             $pdf->Image($imgpath, $image_x, $image_y, $imagewidth, $imageheight, 'jpg', "{$baseurl}/?r={$ref}");
 
             // set color for background
@@ -883,16 +882,17 @@ function create_annotated_pdf($ref, $is_collection = false, $size = "letter", $c
             $pdf->SetY($ypos);
             unset($notes);
             if ($resources[$n]['annotation_count'] != 0) {
+                $fields_by_access[$access] ??= get_visible_annotation_fields($access);
+                if ($fields_by_access[$access] === []) {
+                    continue;
+                }
                 $notes = getResourceAnnotations(
                     $ref,
                     $page > 1 ? $page : 0 # Supporting legacy logic (from annotate plugin). See upgrade script #28
                 );
-                $notepages = 1; // Normally notes will all fit on one page, but may not
                 foreach ($notes as $note) {
-                    // If the notes took us to a new page, return to the image page before marking annotation
-                    if ($notepages > 1) {
-                        debug('Return to the image page');
-                        $pdf->setPage($currentpdfpage);
+                    if (!in_array($note['resource_type_field'], $fields_by_access[$access])) {
+                        continue;
                     }
 
                     $note['value'] = $note['text'] == ''
@@ -905,43 +905,26 @@ function create_annotated_pdf($ref, $is_collection = false, $size = "letter", $c
                     $note_width = $note['width'] * $imagewidth;
                     $note_height = $note['height'] * $imageheight;
 
+                    // Mark the image, then resume the table where the previous row ended.
+                    $notes_page = $pdf->getPage();
+                    $notes_y = $pdf->GetY();
+                    $pdf->setPage($currentpdfpage);
                     $pdf->SetLineStyle($style1);
                     $pdf->Rect($image_x + $note_x, $image_y + $note_y, $note_width, $note_height);
                     $pdf->Rect($image_x + $note_x, $image_y + $note_y, .1, .1, 'DF', $style1, array(255,255,0));
-                    $ypos = $pdf->GetY();
                     $pdf->Text($image_x + $note_x - .01, $image_y + $note_y - .01, $m, false, false, true, 0, 0, 'L');
 
-                    $pdf->SetY($ypos);
-                    $note_user = get_user($note['user']);
+                    $pdf->setPage($notes_page);
+                    $pdf->SetY($notes_y);
                     $pdf->SetLineStyle($style);
-
-                    // If the notes went over the page, we  went back to image for annotation, so we need to return to the page with the last row of the table before adding next row
-                    if ($notepages > 1) {
-                        $pdf->setPage($currentpdfpage + ($notepages - 1));
-                    }
-
-                    $pdf->multiRow($m, trim($note['value']) . " @" . $note_user['fullname']);
-                    // Check if this new table row has moved us to a new page, in which case we need to record this and go back to image page before the next annotation
-                    if (isset($notepos)) {
-                        debug('The new (notes) table row moved us to a new page');
-                        $lastnotepos = $notepos;
-                        debug("lastnotepos = {$lastnotepos}");
-                    }
-                    $notepos = $pdf->GetY();
-                    if (isset($lastnotepos) && $notepos < $lastnotepos) {
-                        unset($lastnotepos);
-                        $notepages++;
-                        debug('$notepages++');
-                    }
-                    $ypos = $ypos + .5;
+                    $author = $GLOBALS['annotate_show_author'] ? get_user($note['user']) : false;
+                    $pdf->multiRow($m, trim($note['value']) . ($author ? ' @' . $author['fullname'] : ''));
                     $m++;
                 }
             }
         }
         // Check if there is another page?
         if (file_exists(get_resource_path($ref, true, "scr", false, "jpg", -1, $page + 1, $use_watermark, ""))) {
-            unset($notepos);
-            unset($lastnotepos);
             $totalpages++;
             debug('$totalpages++');
         }
@@ -950,11 +933,12 @@ function create_annotated_pdf($ref, $is_collection = false, $size = "letter", $c
         debug('$page++');
     } while ($page <= $totalpages);
 
+    $pdf->SetTitle(trim($document_title . ' ' . $date));
     // reset pointer to the last page
     $pdf->lastPage();
 
     #Make AJAX preview?:
-    if ($preview && isset($imagemagick_path)) {
+    if ($inline === null && $preview && isset($imagemagick_path)) {
         if (file_exists($jpgstoragepath)) {
             unlink($jpgstoragepath);
         }
@@ -998,13 +982,11 @@ function create_annotated_pdf($ref, $is_collection = false, $size = "letter", $c
         return true;
     }
 
-    if (!$is_collection) {
-        $filename = $lang['annotate_annotations_label'] . "-" . i18n_get_translated($resourcedata["field" . $view_title_field]);
-    } else {
-        $filename = $lang['annotate_annotations_label'] . "-" . i18n_get_collection_name($collectiondata);
-    }
+    $filename = $lang['annotate_annotations_label'] . ($document_title !== '' ? '-' . $document_title : '');
 
-    if ($cleanup) {
+    if ($inline !== null) {
+        $pdf->Output($filename . ".pdf", $inline ? 'I' : 'D');
+    } elseif ($cleanup) {
         // cleanup
         if (file_exists($pdfstoragepath)) {
             unlink($pdfstoragepath);
@@ -1080,4 +1062,97 @@ function resource_can_be_annotated(int $ref): bool
 function resource_type_applicable_for_annotations(int $ref): bool
 {
     return !in_array($ref, $GLOBALS['annotate_exclude_restypes']);
+}
+
+/**
+ * Can the current viewer export a single-resource annotation sheet?
+ *
+ * @param array $resource Resource with its type configuration applied.
+ * @return bool Whether both the toolbar and the export page may offer the sheet.
+ */
+function resource_can_export_annotations_pdf(array $resource): bool
+{
+    return $GLOBALS['annotate_enabled']
+        && getval('k', '') === ''
+        && resource_type_applicable_for_annotations($resource['resource_type'])
+        && get_visible_annotation_fields(get_resource_access($resource)) !== [];
+}
+
+/**
+ * Check the selected paper size against the installation's configured option values.
+ *
+ * @param string $size Submitted paper size.
+ * @return bool Whether the size is available on the annotations PDF form.
+ */
+function annotation_pdf_size_allowed(string $size): bool
+{
+    $options = new DOMDocument();
+    $options->loadHTML('<select>' . $GLOBALS['papersize_select'] . '</select>', LIBXML_NONET);
+    foreach ($options->getElementsByTagName('option') as $option) {
+        if ($size !== '' && $option->getAttribute('value') === $size) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Select a page for an authorised annotation editor using the resource view's watermark policy.
+ *
+ * @param array $resource Current resource with its type configuration applied.
+ * @param int $page One-based document page.
+ * @param bool $display_bounds Use the ordinary preview to size the canvas.
+ * @return array|false The permitted preview, or false if unavailable.
+ */
+function resource_annotation_page_preview(array $resource, int $page, bool $display_bounds = false): array|false
+{
+    global $access, $pagename;
+
+    $previous_access = $access;
+    $previous_pagename = $pagename;
+    try {
+        $access = get_resource_access($resource);
+        $pagename = 'view';
+        if ($display_bounds) {
+            return get_resource_view_preview_image($resource, $page);
+        }
+        return get_resource_preview($resource, ['lpr', 'scr', 'pre'], $access, page: $page, try_pulled_resource: false);
+    } finally {
+        $access = $previous_access;
+        $pagename = $previous_pagename;
+    }
+}
+
+/**
+ * Find an authorised preview for the annotation editor if the user can add an annotation.
+ * Both the tool rail and its pages use this check.
+ *
+ * @param array $resource Current resource with resource-type overrides applied.
+ * @param string $key Share key from the navigation context.
+ * @param string|null $mime Original MIME if already known.
+ * @param int $page Document page to display.
+ * @return array|false Permitted preview, or false if annotations are unavailable.
+ */
+function resource_annotation_edit_preview(array $resource, string $key, ?string $mime = null, int $page = 1): array|false
+{
+    if (!$GLOBALS['annotate_enabled'] || $key !== '' || empty($resource['has_image'])
+        || !resource_type_applicable_for_annotations($resource['resource_type'])
+        || resource_file_readonly($resource['ref'])
+        || (!empty($resource['lock_user']) && $resource['lock_user'] != $GLOBALS['userref'])) {
+        return false;
+    }
+    $mime ??= resource_image_toolbar_mime($resource);
+    if (
+        !image_toolbar_supports_image($resource, $mime)
+        && !image_toolbar_matches_file_type($resource, $mime, ['pdf'], ['application/pdf'])
+        && get_resource_view_preview_type($resource) !== 'document'
+    ) {
+        return false;
+    }
+    foreach (canSeeAnnotationsFields() as $field) {
+        if (annotationEditable(['resource' => $resource['ref'], 'resource_type_field' => $field], ['k' => $key])) {
+            return resource_annotation_page_preview($resource, $page);
+        }
+    }
+    return false;
 }

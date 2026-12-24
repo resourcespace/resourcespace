@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Aseta lisensinhallintalisäosa';
 $lang["page-title_licensemanager_unlink"] = 'Poista linkitys lisenssistä';
 
 $lang["collection_actiontype_80"] = 'Lisensointi';
+$lang['create_new_license'] = 'Luo uusi lisenssi';
+$lang['save_license'] = 'Tallenna lisenssi';
+$lang['licensemanager_not_found'] = 'Lisenssiä ei löytynyt.';

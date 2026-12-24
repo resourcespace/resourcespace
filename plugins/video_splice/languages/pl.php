@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Dodaje możliwość przycinania i łączenia 
 $lang["page-title_video_splice_setup"] = 'Ustawienia wtyczki Video Splice';
 $lang["page-title_video_splice_splice"] = 'Złącz wideo';
 $lang["page-title_video_splice_trim"] = 'Przytnij wideo';
+
+$lang['video-trim-hint'] = 'Przesuń uchwyty początku i końca, aby zobaczyć podgląd sekcji do zachowania.';
+$lang['video-trim-start'] = 'Początek przycinania';
+$lang['video-trim-end'] = 'Koniec przycinania';

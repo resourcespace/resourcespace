@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Afegeix la capacitat de retallar i unir víde
 $lang["page-title_video_splice_setup"] = 'Configura el complement de Video Splice';
 $lang["page-title_video_splice_splice"] = 'Cortar vídeo';
 $lang["page-title_video_splice_trim"] = 'Retallar vídeo';
+
+$lang['video-trim-hint'] = 'Mou els controls d\'inici i final per previsualitzar la secció que es conservarà.';
+$lang['video-trim-start'] = 'Inici del tall';
+$lang['video-trim-end'] = 'Final del tall';

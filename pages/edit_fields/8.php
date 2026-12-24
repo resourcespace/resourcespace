@@ -1,6 +1,6 @@
 <?php /* -------- Text Box (formatted / TinyMCE) ---------------- */ 
 
-global $tinymce_plugins, $tinymce_toolbar, $user_pref_appearance;
+global $tinymce_plugins, $tinymce_toolbar, $user_pref_appearance, $css_reload_key;
 
 ?>
 
@@ -65,7 +65,7 @@ global $tinymce_plugins, $tinymce_toolbar, $user_pref_appearance;
                 ?>
             });
         },
-        cache_suffix: '?v=<?php echo time(); ?>'
+        cache_suffix: '?css_reload_key=<?php echo $css_reload_key; ?>'
     });
 
 </script>

@@ -160,7 +160,7 @@ it('creates nested featured categories from the plus tile and publishes a collec
     $selected = $server->request('/pages/collections.php?collection=' . $leaf, headers: $headers);
     unset($GLOBALS['udata_cache'][$user]);
     expect($selected['status'])->toBe(200)->and((int) get_user($user)['current_collection'])->toBe($leaf);
-    $view = $xpath($server->request('/pages/view.php?ref=' . $ref, headers: $headers));
+    $view = $xpath($server->request('/pages/search.php?display=thumbs&search=!list' . $ref, headers: $headers));
     $link = '//a[contains(@class,"addToCollection") and @data-resource-ref="' . $ref . '"]';
     $csrf = $view->evaluate('string(' . $link . '/@data-api-native-csrf)');
     expect($csrf)->not->toBeEmpty();

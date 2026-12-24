@@ -18,3 +18,7 @@ $lang["page-title_resource_usage_setup"] = 'Наладка плагіна вык
 
 $lang['plugin-resource_usage-title'] = 'Выкарыстанне рэсурсаў';
 $lang['plugin-resource_usage-desc'] = 'Дадае магчымасць рэгістраваць выкарыстанне рэсурсаў праз старонку прагляду рэсурсу.';
+
+$lang['resource_usage_empty'] = 'Для гэтага рэсурсу не было зафіксавана выкарыстання.';
+$lang['create_new_usage'] = 'Стварыць новае выкарыстанне';
+$lang['resource_usage_confirm_delete'] = 'Выдаліць гэты запіс выкарыстання? Гэта нельга адмяніць.';

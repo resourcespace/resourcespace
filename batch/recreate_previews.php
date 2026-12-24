@@ -73,37 +73,47 @@ unset($GLOBALS['portrait_landscape_field']);
 
 function update_preview($ref, $previewbased, $sizes, $delete_existing)
 {
-    $resourceinfo = ps_query("select file_path, file_extension from resource where ref = ? and no_file = 0;", array("i", (int) $ref));
-    if (count($resourceinfo) > 0 && !hook("replaceupdatepreview", '', array($ref, $resourceinfo[0]))) {
-        if (!empty($resourceinfo[0]['file_path'])) {
-            $ingested = false;
-        } else {
-            $ingested = true;
-        }
+    $resourceinfo = ps_query(
+        'SELECT file_path, file_extension, resource_type FROM resource WHERE ref = ? AND no_file = 0',
+        ['i', (int) $ref]
+    );
+    if (!$resourceinfo) {
+        return false;
+    }
+    $resource = $resourceinfo[0];
+    $type = $resource['resource_type'];
+    unset($resource['resource_type']);
+    if (hook('replaceupdatepreview', '', [$ref, $resource])) {
+        return false;
+    }
+
+    // Match the upload settings for this resource, even in a mixed collection.
+    $previous_type = $GLOBALS['resource_type_config_override_last'] ?? 0;
+    try {
+        resource_type_config_override($type, false);
+        $extension = $resource['file_extension'];
         if ($delete_existing) {
-            if (resource_has_preview_source($ref, $resourceinfo[0]['file_extension'])) {
+            if (resource_has_preview_source($ref, $extension)) {
                 delete_previews($ref);
             } else {
                 $previewbased = true;
             }
         }
-        create_previews(
-            $ref, 
-            false, 
-            ($previewbased || in_array($resourceinfo[0]["file_extension"], NON_PREVIEW_EXTENSIONS) ? "jpg" : $resourceinfo[0]["file_extension"]), 
-            false, 
-            $previewbased || in_array($resourceinfo[0]["file_extension"], NON_PREVIEW_EXTENSIONS), 
-            -1, 
-            true, 
-            $ingested, 
-            true, 
-            $sizes
+        $previewbased = $previewbased || in_array($extension, NON_PREVIEW_EXTENSIONS);
+        $created = create_previews(
+            $ref,
+            extension: $previewbased ? 'jpg' : $extension,
+            previewbased: $previewbased,
+            ignoremaxsize: true,
+            ingested: empty($resource['file_path']),
+            onlysizes: $sizes
         );
-        hook("afterupdatepreview", "", array($ref));
+        hook('afterupdatepreview', '', [$ref]);
         update_disk_usage($ref);
-        return true;
+        return $created;
+    } finally {
+        resource_type_config_override($previous_type, false);
     }
-    return false;
 }
 
 if (!isset($collectionid)) {

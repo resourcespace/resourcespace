@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = 'Изрязване на видео';
 
 $lang['plugin-video_splice-title'] = 'Видео свързване';
 $lang['plugin-video_splice-desc'] = 'Възможност за изрязване и свързване на видео.';
+
+$lang['video-trim-hint'] = 'Преместете началните и крайните дръжки, за да прегледате секцията, която искате да запазите.';
+$lang['video-trim-start'] = 'Начало на изрязване';
+$lang['video-trim-end'] = 'Край на изрязване';

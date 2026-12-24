@@ -121,7 +121,7 @@ it('shows a saved JPEG avatar and biography on the profile and honours avatar vi
             static fn (array $message): bool => str_contains($message['message'], $comment)
         ));
         expect($tag_messages)->toHaveCount(1);
-        expect(parse_url($tag_messages[0]['url'], PHP_URL_QUERY))->toBe('r=' . $resource);
+        expect(parse_url($tag_messages[0]['url'], PHP_URL_QUERY))->toBe('ref=' . $resource . '&comments=1');
 
         $reply_page = $server->request($comment_path, headers: $viewer_headers);
         $reply_fields = LocalTestServer::hiddenFields($reply_page['body'], $comment_form);
@@ -133,7 +133,7 @@ it('shows a saved JPEG avatar and biography on the profile and honours avatar vi
         expect($xpath->evaluate('normalize-space(' . $parent_selector . '/following-sibling::div[1]//div[@class="CommentBody"])'))
             ->toBe($reply)
             ->and($xpath->evaluate('string(' . $parent_selector . '/following-sibling::div[1]/@style)'))
-            ->toContain('margin-left: 50px');
+            ->toContain('--comment-indent: 50px');
 
         $anonymous = $server->request($comment_path, headers: $server->sessionHeaders(''));
         expect($anonymous['status'])->toBe(200)->and($anonymous['body'])->toContain($reply);

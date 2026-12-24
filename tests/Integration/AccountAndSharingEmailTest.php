@@ -289,6 +289,7 @@ it('delivers internal share emails and access grants only to eligible recipient 
     }
     $reason = 'Review this selection ' . $this->id;
     $sent = $this->server->request($path, $fields + [
+        'access' => RESOURCE_ACCESS_FULL,
         'save' => 'yes', 'users' => implode(',', $recipients), 'message' => $reason, 'grant_internal_access' => 'on',
     ], $headers);
     if ($collection_share) {

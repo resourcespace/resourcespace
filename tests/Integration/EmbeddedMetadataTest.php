@@ -210,7 +210,7 @@ it('honours upload rotation and removes original EXIF metadata from generated th
     $server->configure([
         'baseurl' => $server->url, 'session_autologout' => false, 'camera_autorotation' => true,
         'camera_autorotation_checked' => !$rotate, 'icc_extraction' => $extract_icc,
-        'imagemagick_mpr' => false, 'upload_then_edit' => true, 'offline_job_queue' => false,
+        'upload_then_edit' => true, 'offline_job_queue' => false,
         'upload_then_process' => false, 'enable_thumbnail_creation_on_upload' => true,
     ]);
     $user = $fixtures->user('imageuploader' . generateRandomTestID(12), 3);

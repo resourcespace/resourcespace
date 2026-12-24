@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='Tilføjer muligheden for at logge ressource
 $lang["page-title_resource_usage_delete"] = 'Slet ressourcebrug';
 $lang["page-title_resource_usage_edit"] = 'Rediger ressourcebrug';
 $lang["page-title_resource_usage_setup"] = 'Opsætning af Resource Usage Plugin';
+
+$lang['resource_usage_empty'] = 'Der er ikke registreret nogen brug for denne ressource.';
+$lang['create_new_usage'] = 'Opret ny brug';
+$lang['resource_usage_confirm_delete'] = 'Slet denne brugsregistrering? Dette kan ikke fortrydes.';

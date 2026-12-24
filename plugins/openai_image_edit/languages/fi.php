@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Virheellinen kuva';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Väliaikaistiedoston kirjoittaminen epäonnistui';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI-kuvankäsittely';
 $lang['plugin-openai_image_edit-desc'] = 'Poista osia kuvasta ja käytä GPT Imageä niiden uudelleenluomiseen.';
+
+$lang['openai_image_edit__mode'] = 'Tila';
+$lang['openai_image_edit__mode_edit'] = 'Muokkaa kuvaa (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Täydennä vain läpinäkyvä maskattu alue. Säilytä tarkasti kaikki maskaamattomat osat kuvasta, mukaan lukien sommittelu, mittakaava, sijainti, valaistus, värit, kasvot, teksti, reunat ja tausta.';

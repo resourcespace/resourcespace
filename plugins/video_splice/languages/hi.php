@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='वीडियो ट्रिमिंग �
 $lang["page-title_video_splice_setup"] = 'वीडियो स्प्लाइस प्लगइन सेटअप करें';
 $lang["page-title_video_splice_splice"] = 'वीडियो जोड़ें';
 $lang["page-title_video_splice_trim"] = 'वीडियो काटें';
+
+$lang['video-trim-hint'] = 'शुरुआत और अंत हैंडल को खिसकाकर रखने वाले हिस्से का पूर्वावलोकन करें।';
+$lang['video-trim-start'] = 'ट्रिम शुरू';
+$lang['video-trim-end'] = 'ट्रिम समाप्त';

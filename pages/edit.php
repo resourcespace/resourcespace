@@ -113,6 +113,16 @@ $upload_here = (getval('upload_here', '') != '' ? true : false);
 
 $uploadparams = array();
 $uploadparams["relateto"] = getval("relateto","");
+if ($ref < 0 && getval('noupload', '') !== '' && $uploadparams['relateto'] !== '') {
+    if ($submitted !== '' && !enforcePostRequest($ajax)) {
+        exit();
+    }
+    $parent = is_positive_int_loose($uploadparams['relateto']) ? get_resource_data((int) $uploadparams['relateto']) : false;
+    if ($parent === false || !can_create_related_resource($parent)) {
+        http_response_code(403);
+        exit(escape($lang['error-permissiondenied']));
+    }
+}
 $uploadparams["collection_add"] =  $collection_add;
 $uploadparams["metadatatemplate"] = getval("metadatatemplate","");
 $uploadparams["no_exif"] = $no_exif;
@@ -182,7 +192,7 @@ if ($upload_review_mode)
             {
             debug("external upload - no resources to review");
             // Delete the temporary upload_collection
-            delete_collection($collection);
+            cleanup_upload_review_collection($collection);
             external_upload_notify($external_upload, $k, $collection);
             $url = generateURL($baseurl . "/pages/done.php",array("text" => "upload_share_complete", "k"=> $k, "collection"=>$external_upload));
             }
@@ -795,7 +805,7 @@ if ($autosave || (getval('tweak', '') === '' && $submitted !== '' && !$resetform
                                 {
                                 debug("external upload - finished reviewing resources");
                                 // Delete the temporary upload_collection
-                                delete_collection($collection);
+                                cleanup_upload_review_collection($collection);
                                 // Send notification to creator of upload 
                                 external_upload_notify($external_upload, $k, $collection);
                                 $url = generateURL($baseurl . "/pages/done.php",array("text" => "upload_share_complete", "k"=> $k,"collection"=>$external_upload));
@@ -833,11 +843,20 @@ if ($autosave || (getval('tweak', '') === '' && $submitted !== '' && !$resetform
                         exit();
                         }
                   }
-                if (!hook('redirectaftersave'))
-                  {
-                  $urlparams["modal"] = $modal ? "true" : "false";
-                  redirect(generateURL($baseurl_short . "pages/view.php",$urlparams, array("refreshcollectionframe"=>"true")));
-                  }
+                if (!hook('redirectaftersave')) {
+                    $urlparams["modal"] = $modal ? "true" : "false";
+                    $saved_view_url = generateURL(
+                        $baseurl_short . "pages/view.php",
+                        $urlparams,
+                        ["refreshcollectionframe" => "true"]
+                    );
+                    if ($modal && $ajax) {
+                        // Let the client close the editor instead of redirecting inside the modal.
+                        header('Content-Type: application/json');
+                        exit(json_encode(['redirecturl' => $saved_view_url]));
+                    }
+                    redirect($saved_view_url);
+                }
                 }
             else
                 {

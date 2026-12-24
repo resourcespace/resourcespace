@@ -55,3 +55,7 @@ $lang['license_status_expiring'] = 'காலாவதி ஆகும் அன
 $lang['license_status_expired'] = 'காலாவதி ஆன அனுமதிகள்';
 $lang['license_view_linked_resources_short'] = 'பார்வை';
 $lang['license_no_archiving'] = 'மாற்றம் இல்லை';
+
+$lang['create_new_license'] = 'புதிய உரிமத்தை உருவாக்கவும்';
+$lang['save_license'] = 'உரிமத்தை சேமி';
+$lang['licensemanager_not_found'] = 'உரிமம் காணப்படவில்லை.';

@@ -33,8 +33,7 @@ it('makes the subtitle produced by the Whisper worker selectable in the video pl
 
         expect(process_recorded_whisper_response($ref, $fixtures))->toBeTrue();
         expect(array_column(get_alternative_files($ref), 'file_extension'))->toEqualCanonicalizing(['srt', 'vtt']);
-        $login = visit($this->browserUrl('/login.php'));
-        $tab = $this->loginAsAdmin($login);
+        $tab = $this->loginAsAdmin();
         $page = $tab->page();
         $page->goto($this->browserUrl('/pages/view.php?ref=' . $ref), [
             'waitUntil' => 'domcontentloaded', 'timeout' => 15000,

@@ -53,11 +53,11 @@ it('routes downloads through terms only when a resource has the configured metad
         }
 
         $download_link = static function (int $ref) use ($server, $headers): DOMElement {
-            $response = $server->request('/pages/view.php?ref=' . $ref, headers: $headers);
+            $response = $server->request('/pages/view/files.php?ajax=true&modal=true&ref=' . $ref, headers: $headers);
             expect($response['status'])->toBe(200);
             $document = new DOMDocument();
             $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-            $links = (new DOMXPath($document))->query('//td[contains(@class, "DownloadButton")]/a[@id="downloadlink"]');
+            $links = (new DOMXPath($document))->query('//a[@id="resource-download-original"]');
             $link = $links->item(0);
             expect($link)->toBeInstanceOf(DOMElement::class);
 

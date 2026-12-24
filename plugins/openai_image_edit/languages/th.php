@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'รูปภาพไม่ถ
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'ไม่สามารถเขียนไฟล์ชั่วคราวได้';
 $lang['plugin-openai_image_edit-title'] = 'แก้ไขภาพ OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'ลบส่วนของภาพและใช้ GPT Image สร้างใหม่.';
+
+$lang['openai_image_edit__mode'] = 'โหมด';
+$lang['openai_image_edit__mode_edit'] = 'แก้ไขภาพ (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'เติมเฉพาะพื้นที่ที่ถูกมาสก์โปร่งใสเท่านั้น รักษาทุกส่วนของภาพที่ไม่ได้ถูกมาสก์ไว้ให้เหมือนเดิมอย่างแม่นยำ รวมถึงองค์ประกอบ ขนาด ตำแหน่ง แสง สี ใบหน้า ข้อความ ขอบ และพื้นหลังด้วย';

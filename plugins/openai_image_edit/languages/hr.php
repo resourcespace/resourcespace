@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Nevažeća slika';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Nije moguće zapisati privremenu datoteku';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI Uređivanje Slika';
 $lang['plugin-openai_image_edit-desc'] = 'Izbrišite dijelove slike i koristite GPT Image za njihovu regeneraciju.';
+
+$lang['openai_image_edit__mode'] = 'Način';
+$lang['openai_image_edit__mode_edit'] = 'Uredi sliku (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Dovršite samo prozirno maskirano područje. Sačuvajte svaki nemaskirani dio slike točno, uključujući kompoziciju, mjerilo, položaj, osvjetljenje, boje, lica, tekst, okvire i pozadinu.';

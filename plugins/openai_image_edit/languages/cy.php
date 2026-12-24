@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Delwedd annilys';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Methu ysgrifennu\'r ffeil dros dro';
 $lang['plugin-openai_image_edit-title'] = 'Golygu Delwedd OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'Dileu rhannau o ddelwedd a defnyddiwch GPT Image i\'w hailgynhyrchu.';
+
+$lang['openai_image_edit__mode'] = 'Modd';
+$lang['openai_image_edit__mode_edit'] = 'Golygu delwedd (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Cwblhewch yr ardal dryloyw wedi’i farcio â masg yn unig. Cadwch bob rhan o’r ddelwedd nad yw wedi’i marcio â masg yn union, gan gynnwys cyfansoddiad, graddfa, lleoliad, goleuo, lliwiau, wynebau, testun, ffiniau a chefndir.';

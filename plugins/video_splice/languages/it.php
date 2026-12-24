@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Aggiunge la capacità di tagliare e unire vid
 $lang["page-title_video_splice_setup"] = 'Imposta il plugin Video Splice';
 $lang["page-title_video_splice_splice"] = 'Unisci Video';
 $lang["page-title_video_splice_trim"] = 'Taglia Video';
+
+$lang['video-trim-hint'] = 'Sposta i cursori di inizio e fine per visualizzare l\'anteprima della sezione da mantenere.';
+$lang['video-trim-start'] = 'Inizio ritaglio';
+$lang['video-trim-end'] = 'Fine ritaglio';

@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Imposta il plugin License Manager';
 $lang["page-title_licensemanager_unlink"] = 'Scollega Licenza';
 
 $lang["collection_actiontype_80"] = 'Licenza';
+$lang['create_new_license'] = 'Crea nuova licenza';
+$lang['save_license'] = 'Salva licenza';
+$lang['licensemanager_not_found'] = 'Licenza non trovata.';

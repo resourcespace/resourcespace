@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = 'بەشکردنەوەی ڤیدیۆ';
 
 $lang['plugin-video_splice-title'] = 'تێکەڵکردنی ڤیدیۆ';
 $lang['plugin-video_splice-desc'] = 'توانای بڕین و تێکەڵکردنی ڤیدیۆ.';
+
+$lang['video-trim-hint'] = 'دەستگێڕەکانی دەستپێکردن و کۆتایی بگەڕێنەوە بۆ پێشبینی بەشەکەی کە دەتەوێت پارێزراو بێت.';
+$lang['video-trim-start'] = 'دەستپێکردنی تراشکردن';
+$lang['video-trim-end'] = 'کۆتایی تراشکردن';

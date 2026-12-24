@@ -140,15 +140,31 @@ if($resource['has_image'] === 0)
         }
     }
 
-$allow_pages = can_preview_document_pages($access, $alternative);
+$requested_size = $alternative == -1 ? getval('size', '') : '';
+$allow_pages = can_preview_document_pages($access, $alternative, $requested_size === '' ? null : $requested_size);
 if (!$allow_pages) {
     $page = 1;
+}
+
+// A download-size preview must refer to an existing, permitted preview size.
+$previewsizes = ['scr', 'pre'];
+if ($requested_size !== '') {
+    $matching_sizes = array_filter(
+        get_image_sizes((int) $ref, false, $resource['file_extension']),
+        fn($size) => $size['id'] === $requested_size && $size['allow_preview'] == 1
+            && resource_download_allowed($ref, $size['id'], $resource['resource_type'])
+    );
+    if ($matching_sizes === []) {
+        http_response_code(403);
+        exit(escape($lang['error-permissiondenied']));
+    }
+    $previewsizes = [$requested_size];
 }
 
 // Resolve the displayed image and page controls using the same permitted, watermarked sizes.
 $page_preview = static fn(int $number) => get_resource_preview(
     $resource,
-    ['scr', 'pre'],
+    $previewsizes,
     $access,
     $use_watermark,
     $number,
@@ -179,6 +195,9 @@ $urlparams = array(
     "sort"          => $sort,
     "archive"       => $archive
 );
+if ($requested_size !== '') {
+    $urlparams['size'] = $requested_size;
+}
 if ($saved_thumbs_state === "show") {
     $urlparams["thumbs"] = "show";
 }
@@ -208,7 +227,7 @@ include "../include/header.php";
 if (!hook("fullpreviewresultnav")) {
     if (!hook("replacepreviewbacktoview")) { ?>
         <p style="margin:7px 0 7px 0;padding:0;">
-            <a class="enterLink"
+            <a class="enterLink" onclick="if (this.closest('#modal')) { ModalClose(); return false; }"
                 href="<?php echo $baseurl_short?>pages/view.php?ref=<?php echo urlencode($ref) ?>&search=<?php echo urlencode($search)?>&offset=<?php echo urlencode($offset)?>&order_by=<?php echo urlencode($order_by)?>&sort=<?php echo urlencode($sort)?>&archive=<?php echo urlencode($archive)?><?php if($saved_thumbs_state=="show"){?>&thumbs=show<?php } ?>&k=<?php echo urlencode($k)?>&<?php echo hook("viewextraurl") ?>">
                 <?php echo LINK_CARET_BACK . escape($lang["backtoresourceview"]); ?>
             </a>
@@ -426,123 +445,7 @@ if ($show_resource_title_in_titlebar){
 
 if(count(canSeeAnnotationsFields()) > 0 && isset($imagepre['height']) && isset($imagepre['width']))
     {
-    ?>
-    <!-- Annotorious -->
-    <link type="text/css" rel="stylesheet" href="<?php echo generateURL("{$baseurl}/lib/annotorious_0.6.4/css/theme-dark/annotorious-dark.css", ['v' => $css_reload_key]); ?>" />
-    <script src="<?php echo generateURL("{$baseurl}/lib/annotorious_0.6.4/annotorious.min.js", ['v' => $css_reload_key]); ?>"></script>
-
-    <!-- Annotorious plugin(s) -->
-    <link type="text/css" rel="stylesheet" href="<?php echo generateURL("{$baseurl}/lib/annotorious_0.6.4/plugins/RSTagging/rs_tagging.css", ['v' => $css_reload_key]); ?>" />
-    <script src="<?php echo generateURL("{$baseurl}/lib/annotorious_0.6.4/plugins/RSTagging/rs_tagging.js", ['v' => $css_reload_key]); ?>"></script>
-    <?php
-    if ($facial_recognition_active) {
-        ?>
-        <script src="<?php echo $baseurl_short; ?>lib/annotorious_0.6.4/plugins/RSFaceRecognition/rs_facial_recognition.js"></script>
-        <?php
-    } ?>
-    <!-- End of Annotorious -->
-
-    <script>
-    var rs_tagging_plugin_added = false;
-
-    function toggleAnnotationsOption(element)
-        {
-        var option             = jQuery(element);
-        var preview_image      = jQuery('#PreviewImageLarge');
-        var preview_image_link = preview_image.parent();
-        var img_copy_id        = 'previewimagecopy';
-        var img_src            = preview_image.attr('src');
-
-        // Setup Annotorious (has to be done only once)
-        if(!rs_tagging_plugin_added)
-            {
-            anno.addPlugin('RSTagging',
-                {
-                annotations_endpoint: '<?php echo $baseurl; ?>/pages/ajax/annotations.php',
-                nodes_endpoint      : '<?php echo $baseurl; ?>/pages/ajax/get_nodes.php',
-                resource            : <?php echo (int) $ref; ?>,
-                read_only           : false,
-                lang: <?php echo json_encode(get_annotorious_lang($lang)); ?>,
-                rs_config: <?php echo json_encode(get_annotorious_resourcespace_config()); ?>,
-                // First page of a document is exactly the same as the preview
-                page                : <?php echo 1 >= $page ? 0 : (int) $page; ?>,
-                // We pass CSRF token identifier separately in order to know what to get in the Annotorious plugin file
-                csrf_identifier: '<?php echo $CSRF_token_identifier; ?>',
-                <?php echo generateAjaxToken('RSTagging'); ?>
-                });
-
-    <?php
-    if($facial_recognition)
-        {
-        ?>
-            anno.addPlugin('RSFaceRecognition',
-                {
-                facial_recognition_endpoint: '<?php echo $baseurl; ?>/pages/ajax/facial_recognition.php',
-                resource                   : <?php echo (int) $ref; ?>,
-                // We pass CSRF token identifier separately in order to know what to get in the Annotorious plugin file
-                fr_csrf_identifier: '<?php echo $CSRF_token_identifier; ?>',
-                <?php echo generateAjaxToken('RSFaceRecognition'); ?>
-                });
-        <?php
-        }
-        ?>
-
-            rs_tagging_plugin_added = true;
-
-            // We have to wait for initialisation process to finish as this does ajax calls
-            // in order to set itself up
-            setTimeout(function ()
-                {
-                toggleAnnotationsOption(element);
-                }, 
-                1000);
-
-            return false;
-            }
-
-        // Feature enabled? Then disable it.
-        if(option.hasClass('Enabled'))
-            {
-            anno.destroy(img_src);
-
-            // Remove the copy and show the linked image again
-            jQuery('#' + img_copy_id).remove();
-            preview_image_link.show();
-
-            toggleMode(element);
-
-            return false;
-            }
-
-        // Enable feature
-        // Hide the linked image for now and use a copy of it to annotate
-        var preview_image_copy = preview_image.clone(true);
-        preview_image_copy.prop('id', img_copy_id);
-        preview_image_copy.prop('src', img_src);
-
-        // Set the width and height of the image otherwise if the source of the file
-        // is fetched from download.php, Annotorious will not be able to determine its
-        // size
-        preview_image_copy.width(<?php echo (int) $imagepre['width'] ?? 0; ?>);
-        preview_image_copy.height(<?php echo (int) $imagepre['height'] ?? 0; ?>);
-
-        preview_image_copy.prependTo(preview_image_link.parent());
-        preview_image_link.hide();
-
-        anno.makeAnnotatable(document.getElementById(img_copy_id));
-
-        toggleMode(element);
-
-        return false;
-        }
-
-
-    function toggleMode(element)
-        {
-        jQuery(element).toggleClass('Enabled');
-        }
-    </script>
-    <?php
+    include __DIR__ . '/../include/preview_annotations.php';
     }
 
 include "../include/footer.php";

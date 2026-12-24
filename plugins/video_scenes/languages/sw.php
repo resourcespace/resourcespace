@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Uchakataji wa tukio la video umekamilika';
 $lang["video_scene_job_failure"] = 'Uchakataji wa tukio la video umefeli. Angalia kumbukumbu ya kazi kwa maelezo.';
 $lang['plugin-video_scenes-title'] = 'Mazingira ya video';
 $lang['plugin-video_scenes-desc'] = 'Gundua mazingira ya video kwa ndani kwa kutumia transnetv2-pytorch, na maelezo ya sauti na picha ya hiari ya OpenAI.';
+
+$lang['video_scene_partial'] = 'Imekamilika sehemu (%done ya maelezo %total yaliyohifadhiwa)';
+$lang['video_scene_test'] = 'Jaribu muunganisho wa OpenAI';
+$lang['video_scene_connected'] = 'OpenAI ilikubali ufunguo, mfano na mipangilio ya kikao cha Wakati Halisi.';
+$lang['video_scene_test_failed'] = 'Muunganisho wa OpenAI umefeli. Angalia ufunguo, mfano na utegemezi wa Python.';
+$lang['video_scene_field_failed'] = 'Angalia ruhusa za uwanja wa utafutaji na kufungwa kwa rasilimali.';
+$lang['video_scene_backfill'] = 'Kazi isiyo mtandaoni itaandika tena uwanja huu na maelezo ya matukio yaliyopo.';
+$lang['video_scene_require_field'] = 'Chagua uwanja wa maandishi uliotambulishwa kwa maneno muhimu bila kuorodhesha thamani nzima.';
+$lang['video_scene_require_key'] = 'Ingiza ufunguo wa API wa OpenAI kujaribu muunganisho.';

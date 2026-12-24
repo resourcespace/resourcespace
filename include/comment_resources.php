@@ -45,18 +45,14 @@
         </div>  
     </div>
 </div>
-<?php if (!$view_panels) { ?>
-    <script type="text/javascript">
-        jQuery(document).ready(function () {        
-            jQuery("#CommentsContainer").load(
-                baseurl_short + "pages/ajax/comments_handler.php?ref=<?php echo $ref;?>", 
-                function() {
-                document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
-                }                       
-            );  
-        });         
-    </script>   
-    <?php
-}
-?>
+<script type="text/javascript">
+    jQuery(document).ready(function () {        
+        jQuery("#CommentsContainer").load(
+            baseurl_short + "pages/ajax/comments_handler.php?ref=<?php echo $ref;?>", 
+            function() {
+            document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+            }                       
+        );  
+    });         
+</script>   
 <!-- End Resource Comments -->

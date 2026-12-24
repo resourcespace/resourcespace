@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Nastavte plugin správcu licencií';
 $lang["page-title_licensemanager_unlink"] = 'Odpojiť licenciu';
 
 $lang["collection_actiontype_80"] = 'Licencovanie';
+$lang['create_new_license'] = 'Vytvoriť novú licenciu';
+$lang['save_license'] = 'Uložiť licenciu';
+$lang['licensemanager_not_found'] = 'Licencia nenájdená.';

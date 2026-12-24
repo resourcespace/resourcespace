@@ -32,6 +32,9 @@ jQuery(document).ready(function() {
             <?php hook("addhotkeys"); //this comes first so overriding the below is possible ?>
             // Left arrow
             case <?php echo $keyboard_navigation_prev; ?>:
+                if (window.ResourceSpace?.Modules.ResourceView?.navigate('previous', e)) {
+                    break;
+                }
                 if (jQuery('.prevLink').length > 0) {
                     jQuery('.prevLink').click();
                     break;
@@ -44,6 +47,9 @@ jQuery(document).ready(function() {
                 }
             // Right arrow
             case <?php echo $keyboard_navigation_next; ?>:
+                if (window.ResourceSpace?.Modules.ResourceView?.navigate('next', e)) {
+                    break;
+                }
                 if (jQuery('.nextLink').length > 0) {
                     jQuery('.nextLink').click();
                     break;
@@ -64,8 +70,11 @@ jQuery(document).ready(function() {
                      break;
             case <?php echo $keyboard_navigation_zoom; ?>: if (jQuery('.enterLink').length > 0) window.location=jQuery('.enterLink').attr("href");
                      break;
-            case <?php echo $keyboard_navigation_close; ?>: ModalClose();
-                     break;
+            case <?php echo $keyboard_navigation_close; ?>:
+                if (jQuery('#modal').is(':visible')) {
+                    ModalClose();
+                }
+                break;
             case <?php echo $keyboard_navigation_view_all; ?>: if(!modOn){CentralSpaceLoad('<?php echo $baseurl;?>/pages/search.php?search=!collection'+document.getElementById("currentusercollection").innerHTML+'&k='+share,true)};
                      break;
             <?php if (($pagename == 'search' && $keyboard_navigation_video_search) || ($pagename == 'view' && $keyboard_navigation_video_view) || ($pagename == 'preview' && $keyboard_navigation_video_preview)) {?>

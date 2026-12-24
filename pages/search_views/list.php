@@ -39,7 +39,7 @@ $resource_view_title = i18n_get_translated($result[$n]["field" . $view_title_fie
     $ref_watermark = check_use_watermark($ref);
     ?>
     <td width="40px">
-        <a href="<?php echo $url; ?>" onClick="return <?php echo $resource_view_modal ? "Modal" : "CentralSpace"; ?>Load(this,true);">
+        <a href="<?php echo $url; ?>" onClick="return ViewOverlayLoad(this,true);">
             <?php
             $thumbnail = get_resource_preview(
                 $result[$n],
@@ -112,7 +112,7 @@ $resource_view_title = i18n_get_translated($result[$n]["field" . $view_title_fie
                         if ($x == 0) { // add link to first item only ?>
                             <a
                                 href="<?php echo $url; ?>" 
-                                onClick="return <?php echo $resource_view_modal ? "Modal" : "CentralSpace"; ?>Load(this,true);"
+                                onClick="return ViewOverlayLoad(this,true);"
                             >
                         <?php } 
 

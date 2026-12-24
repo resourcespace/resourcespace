@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Image invalide';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Impossible d\'écrire le fichier temporaire';
 $lang['plugin-openai_image_edit-title'] = 'Édition d\'image OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'Effacez des parties d\'une image et utilisez GPT Image pour les régénérer.';
+
+$lang['openai_image_edit__mode'] = 'Mode';
+$lang['openai_image_edit__mode_edit'] = 'Modifier l’image (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Complétez uniquement la zone masquée transparente. Conservez exactement chaque partie non masquée de l’image, y compris la composition, l’échelle, la position, l’éclairage, les couleurs, les visages, le texte, les bordures et l’arrière-plan.';

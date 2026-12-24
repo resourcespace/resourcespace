@@ -41,11 +41,8 @@ it('navigates an embedded slideshow and preserves image proportions when its hos
         file_put_contents($directory . '/empty.html', '<!doctype html><main>' . $embed . '</main>');
         file_put_contents($directory . '/sidebar.html', '<!doctype html><style>body{display:flex}aside{width:160px;flex:none}'
             . 'main{flex:1;min-width:0}iframe{max-width:100%}</style><aside>Sidebar</aside><main>' . $embed . '</main>');
-        // Establish the ordinary visitor's browser-check cookie before opening the embedded application.
-        $tab = visit($server->url . '/login.php');
+        $tab = visit($url . '/empty.html');
         $page = $tab->page();
-        $page->locator('#username')->waitFor(['state' => 'attached', 'timeout' => 10000]);
-        $page->goto($url . '/empty.html');
         $tab->assertScript(<<<'JS'
             () => document.querySelector('iframe')?.contentDocument
                 ?.querySelectorAll('.embedslideshow_preview_inner img').length === 2

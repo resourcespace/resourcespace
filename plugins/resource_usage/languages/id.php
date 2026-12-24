@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='Menambahkan kemampuan untuk mencatat penggu
 $lang["page-title_resource_usage_delete"] = 'Hapus Penggunaan Sumber Daya';
 $lang["page-title_resource_usage_edit"] = 'Edit Penggunaan Sumber Daya';
 $lang["page-title_resource_usage_setup"] = 'Atur Plugin Penggunaan Sumber Daya';
+
+$lang['resource_usage_empty'] = 'Belum ada penggunaan yang tercatat untuk aset ini.';
+$lang['create_new_usage'] = 'Buat penggunaan baru';
+$lang['resource_usage_confirm_delete'] = 'Hapus catatan penggunaan ini? Tindakan ini tidak dapat dibatalkan.';

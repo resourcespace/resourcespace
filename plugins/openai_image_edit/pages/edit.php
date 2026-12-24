@@ -1,38 +1,30 @@
 <?php
 
-use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\prepare_edit_images;
 use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\can_save_alternative;
 use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\can_save_new;
+use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\editable_source;
+use function Montala\ResourceSpace\Plugins\OpenAiImageEdit\prepare_edit_images;
 
-include "../../../include/boot.php";
-include "../../../include/authenticate.php";
-
-if (!in_array("openai_gpt" ,$plugins) || !in_array("openai_image_edit", $plugins)) {
-    exit("The OpenAI/Ollama metadata processing and OpenAI Image Editing plugins must be enabled and configured.");
-}
-
+include __DIR__ . '/../../../include/boot.php';
+include __DIR__ . '/../../../include/authenticate.php';
 require_once __DIR__ . '/../include/openai_image_edit_functions.php';
 
 $ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
-if (
-    !$ref
-    || get_resource_access($ref) !== RESOURCE_ACCESS_FULL
-    || !get_edit_access($ref)
-    || resource_file_readonly($ref)
-) {
+$resource = get_resource_view_resource($ref);
+if (editable_source($resource, $k) === null) {
     http_response_code(403);
-    exit;
+    exit(escape($lang['error-permissiondenied']));
 }
 
 $curlprogress = static function ($resource, $download_size, $downloaded, $upload_size, $uploaded) {
-    // Give an estimate of completion based on the % of upload. There is also the DALL-E 2 processing time but the bulk of the time seems to be the upload due to using PNG for images.
+    // Estimate progress from the PNG upload while allowing time for image generation.
     global $lang;
     if ($uploaded > 0) {
         $percent = floor(($uploaded / $upload_size) * 100);
         // It lags behind a lot, after experimentation, this gives a more reasonable estimate of completion time.
         $percent *= 7;
         $percent += 10;
-        if ($percent>=100) {
+        if ($percent >= 100) {
             set_processing_message($lang["openai_image_edit__completing"]);
         } else {
             set_processing_message($lang["openai_image_edit__sending"] . " (" . $percent . "%)");
@@ -41,21 +33,21 @@ $curlprogress = static function ($resource, $download_size, $downloaded, $upload
 };
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $images = prepare_edit_images(getval('mask', ''));
-    if (!$images) {
+    enforcePostRequest(true);
+    $prompt = trim(getval('prompt', ''));
+    $images = $prompt !== '' ? prepare_edit_images(getval('mask', '')) : false;
+    if ($images === false) {
         http_response_code(400);
         header('Content-Type: application/json');
-        echo json_encode(['error' => $lang['openai_image_edit_error_invalid_image']]);
-        exit;
+        exit(json_encode(['error' => ['message' => $lang['openai_image_edit_error_invalid_image_data']]]));
     }
 
-    set_processing_message($lang["openai_image_edit__preparing_images"]);
-    $prompt = getval('prompt', '');
+    set_processing_message($lang['openai_image_edit__preparing_images']);
     // Prepare the OpenAI API request using multipart/form-data
     $url = 'https://api.openai.com/v1/images/edits';
     $model = "gpt-image-2";
     $content_type = "multipart/form-data";
-        
+
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 20);
     curl_setopt($ch, CURLOPT_TIMEOUT, 300);
@@ -72,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Attach the form data
     curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-    
+
     // Execute the request and get the response
     $response = curl_exec($ch);
 
@@ -114,80 +106,97 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit();
 }
 
-include "../../../include/header.php";
+// Check Save New with the destination settings used by save_new.php.
+$target_type = 1;
+try {
+    resource_type_config_override($target_type);
+    $show_save_new = can_save_new($ref, $target_type, get_default_archive_state());
+} finally {
+    resource_type_config_override($resource['resource_type']);
+}
+
+$panel = getval('resource_image_panel', '') === 'edit';
+$params = resource_view_context();
+unset($params['go']);
+$params['ref'] = $ref;
+$plugin_url = $baseurl_short . 'plugins/openai_image_edit/';
+$config = [
+    'submit' => generateURL($plugin_url . 'pages/edit.php', $params),
+    'alternative' => generateURL($plugin_url . 'pages/save_alternative.php', $params),
+    'new' => generateURL($plugin_url . 'pages/save_new.php', $params),
+    'view' => generateURL($baseurl_short . 'pages/view.php', $params),
+    'csrf' => json_decode(generate_csrf_js_object('openai_image_edit'), true),
+    'loading' => $lang['openai_image_edit__preparing_image_for_editing'],
+    'generating' => $lang['openai_image_edit__completing'],
+    'error' => $lang['openai_image_edit_error_invalid_image'],
+];
+if (!$panel) {
+    include __DIR__ . '/../../../include/header.php';
+}
 ?>
-
-<div class="BasicsBox">
-    <?php
-    renderBreadcrumbs([
-        [
-            "title" => $lang["backtoview"],
-            "href"  => generateURL($baseurl_short . "pages/view.php", ["ref" => $ref])
-        ], 
-        [
-            "title" => $lang["openai_image_edit__edit_with_ai"],
-            "help"  => "plugins/openai_image_edit"
-        ]
-    ]);
-    ?>
-    <p class="PageIntroText"><?php echo escape($lang["openai_image_edit__introtext"]); ?></p>
-    <img id="image" src="get_png.php?ref=<?php echo (int) $ref ?>" alt="" hidden>
-    <div id="canvas-container" class="canvas-container" style="position: relative;visibility:hidden;">
-        <canvas id="canvas"></canvas>
-        <canvas id="overlayCanvas" style="position: absolute; top: 0; left: 0; pointer-events: none;"></canvas>
-    </div>
-
-    <div id="toolbox" class="toolbox openai-image-edit" style="visibility:hidden;">
-        <div id="tools">    
-            <label for="penSize"><?php echo escape($lang["openai_image_edit__pensize"]); ?></label>
-            <br>
-            <input type="range" id="penSize" min="10" max="200" value="75">
-            <br>
-            <br>
-            <label for="prompt"><?php echo escape($lang["openai_image_edit__prompt"]); ?></label>
-            <br>
-            <textarea id="prompt" rows="5" required placeholder="Prompt for regeneration">Complete only the transparent masked area. Preserve every unmasked part of the image exactly, including composition, scale, position, lighting, colours, faces, text, borders and background.</textarea>
-            <br>
-            <button id="clearBtn" onclick="window.location.reload();"><?php echo escape($lang["openai_image_edit__reset"]); ?></button>
-            <button id="submitBtn"><?php echo escape($lang["openai_image_edit__generate"]); ?></button>
-            <br>
-            <br>
-            <br>
-            <div id="downloadOptions" style="visibility: hidden;">
-                <label for="downloadType"><?php echo escape($lang["openai_image_edit__exportoptions"]); ?></label><br>
-                <select id="downloadType">
-                    <option value="image/jpeg">JPEG</option>
-                    <option value="image/png">PNG</option>
-                    <option value="image/webp">WEBP</option>
-                </select>
-                <br>
-                <select id="downloadAction">
-                    <option value="download"><?php echo escape($lang["openai_image_edit__download"]); ?></option>
-                    <?php if (can_save_alternative($ref)) { ?>
-                    <option value="alternative"><?php echo escape($lang["openai_image_edit__alternative"]); ?></option>
-                    <?php } ?>
-                    <?php if (can_save_new($ref, 1, get_default_archive_state())) { ?>
-                        <option value="new"><?php echo escape($lang["openai_image_edit__new"]); ?></option>
-                    <?php } ?>
-                </select>
-                <br>
-                <button id="downloadBtn"><?php echo escape($lang["openai_image_edit__export"]); ?></button>
-            </div>
+<div class="<?php echo $panel ? 'resource-ai-editor' : 'BasicsBox standalone-ai-editor'; ?>"
+    data-openai-editor="<?php echo escape(json_encode($config)); ?>">
+    <?php if (!$panel) {
+        renderBreadcrumbs([
+            ['title' => $lang['backtoview'], 'href' => $config['view']],
+            ['title' => $lang['openai_image_edit__edit_with_ai'], 'help' => 'plugins/openai_image_edit'],
+        ]);
+    } ?>
+    <div class="ai-editor-preview"<?php echo $panel ? ' data-resource-image-preview' : ''; ?>>
+        <div class="ai-editor-canvases">
+            <canvas data-mask></canvas>
+            <canvas data-brush aria-hidden="true"></canvas>
         </div>
     </div>
+    <div class="ai-editor-controls">
+        <div>
+            <label for="ai-editor-mode"><?php echo escape($lang['openai_image_edit__mode']); ?></label>
+            <select id="ai-editor-mode">
+                <option><?php echo escape($lang['openai_image_edit__mode_edit']); ?></option>
+            </select>
+        </div>
+        <div>
+            <label for="ai-editor-brush"><?php echo escape($lang['openai_image_edit__pensize']); ?></label>
+            <input id="ai-editor-brush" data-pen type="range" min="10" max="200" value="75">
+        </div>
+        <div>
+            <label for="ai-editor-prompt"><?php echo escape($lang['openai_image_edit__prompt']); ?></label>
+            <textarea id="ai-editor-prompt" data-prompt required rows="5"><?php
+                echo escape($lang['openai_image_edit__default_prompt']);
+            ?></textarea>
+        </div>
+        <div class="ai-editor-buttons">
+            <button type="button" class="resource-content-button" data-generate disabled><?php
+                echo escape($lang['openai_image_edit__generate']);
+            ?></button>
+            <button type="button" data-reset hidden><?php echo escape($lang['openai_image_edit__reset']); ?></button>
+        </div>
+        <div data-export-options hidden>
+            <label for="ai-editor-format"><?php echo escape($lang['openai_image_edit__exportoptions']); ?></label>
+            <select data-format id="ai-editor-format">
+                <option value="image/jpeg">JPEG</option>
+                <option value="image/png">PNG</option>
+                <option value="image/webp">WebP</option>
+            </select>
+            <select data-action aria-label="<?php echo escape($lang['action']); ?>">
+                <option value="download"><?php echo escape($lang['openai_image_edit__download']); ?></option>
+                <?php if (can_save_alternative($ref)) { ?>
+                    <option value="alternative"><?php echo escape($lang['openai_image_edit__alternative']); ?></option>
+                <?php } ?>
+                <?php if ($show_save_new) { ?>
+                    <option value="new"><?php echo escape($lang['openai_image_edit__new']); ?></option>
+                <?php } ?>
+            </select>
+            <button type="button" data-export><?php echo escape($lang['openai_image_edit__export']); ?></button>
+        </div>
+        <div role="status" aria-live="polite"></div>
+        <img hidden data-source alt="" src="<?php
+            echo escape(generateURL($plugin_url . 'pages/get_png.php', $params));
+        ?>">
+    </div>
 </div>
-
-<script>
-CentralSpaceShowProcessing();
-submit_url='<?php echo generateURL($baseurl . "/plugins/openai_image_edit/pages/edit.php",[],["ref"=>$ref]); ?>';
-alternative_url='<?php echo generateURL($baseurl . "/plugins/openai_image_edit/pages/save_alternative.php",[],["ref"=>$ref]); ?>';
-save_new_url='<?php echo generateURL($baseurl . "/plugins/openai_image_edit/pages/save_new.php",[] ,["ref"=>$ref]); ?>';
-view_url='<?php echo generateURL($baseurl . "/pages/view.php",[],["ref"=>$ref]); ?>';
-view_new_url='<?php echo $baseurl ?>/pages/view.php?ref=';
-csrf_pair={<?php echo generateAjaxToken("openai_image_edit"); ?>};
-defaultLoadingMessage=<?php echo json_encode($lang["openai_image_edit__preparing_images"]) ?>;
-</script>
-<script src="../js/edit.js"></script>
+<script src="<?php echo escape(generateURL($plugin_url . 'js/edit.js', ['v' => $css_reload_key])); ?>"></script>
 <?php
-include "../../../include/footer.php";
-
+if (!$panel) {
+    include __DIR__ . '/../../../include/footer.php';
+}

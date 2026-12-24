@@ -1,12 +1,12 @@
 <?php
 $suppress_headers = true; # Suppress headers including the XFRAME limitation so that this page can be remotely embedded.
 
-include "../../include/boot.php";
+include_once dirname(__DIR__, 2) . '/include/boot.php';
 
 include_once dirname(__DIR__, 2) . '/include/embed_functions.php';
 
 # Get variables and check key is valid.
-$ref = (int) getval('ref', 0, true);
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
 $k = getval("k", "");
 $downloadkey = getval("dk", "");
 $ak = getval("ak", ""); // nonce
@@ -69,8 +69,10 @@ $use_watermark = check_use_watermark();
                         if (file_exists($pdf_file_path)) {
                             $pdf_url_path = generateURL($baseurl . '/pages/download.php', ['ref' => $ref, 'k' => $k, 'ext' => 'pdf']);
                             ?>
-                            <li class="embeddocument_download" style="cursor: pointer;" onclick="top.location.href=<?php echo escape(encode_js_value($pdf_url_path)); ?>;">
-                                <?php echo escape($lang["embeddocument_download_pdf"]); ?>
+                            <li class="embeddocument_download">
+                                <a href="<?php echo escape($pdf_url_path); ?>" target="_top">
+                                    <?php echo escape($lang["embeddocument_download_pdf"]); ?>
+                                </a>
                             </li>
                             <?php
                         }

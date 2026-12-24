@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Videoscensbearbetning slutförd';
 $lang["video_scene_job_failure"] = 'Videoscensbearbetning misslyckades. Se jobbloggen för detaljer.';
 $lang['plugin-video_scenes-title'] = 'Videoscener';
 $lang['plugin-video_scenes-desc'] = 'Detektera videoscener lokalt med transnetv2-pytorch, med valfria OpenAI audiovisuella beskrivningar.';
+
+$lang['video_scene_partial'] = 'Delvis klar (%done av %total beskrivningar sparade)';
+$lang['video_scene_test'] = 'Testa OpenAI-anslutning';
+$lang['video_scene_connected'] = 'OpenAI accepterade nyckeln, modellen och inställningarna för Realtidssessionen.';
+$lang['video_scene_test_failed'] = 'OpenAI-anslutningen misslyckades. Kontrollera nyckeln, modellen och Python-beroenden.';
+$lang['video_scene_field_failed'] = 'Kontrollera behörigheter för sökfältet och resurslåset.';
+$lang['video_scene_backfill'] = 'Ett offlinejobb kommer att skriva över detta fält med befintliga scenbeskrivningar.';
+$lang['video_scene_require_field'] = 'Välj ett textfält indexerat med nyckelord utan indexering av hela värdet.';
+$lang['video_scene_require_key'] = 'Ange en OpenAI API-nyckel för att testa anslutningen.';

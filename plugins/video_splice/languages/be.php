@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = 'Абрэзці відэа';
 
 $lang['plugin-video_splice-title'] = 'Злучэнне відэа';
 $lang['plugin-video_splice-desc'] = 'Магчымасць абразання і злучэння відэа.';
+
+$lang['video-trim-hint'] = 'Перамяшчайце пачатковыя і канчатковыя ручкі, каб праглядзець раздзел для захавання.';
+$lang['video-trim-start'] = 'Пачатак абразання';
+$lang['video-trim-end'] = 'Канец абразання';

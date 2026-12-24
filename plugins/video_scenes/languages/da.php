@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Videoscene behandling fuldført';
 $lang["video_scene_job_failure"] = 'Videoscene behandling mislykkedes. Se jobloggen for detaljer.';
 $lang['plugin-video_scenes-title'] = 'Videoscener';
 $lang['plugin-video_scenes-desc'] = 'Registrer videoscener lokalt med transnetv2-pytorch, med valgfrie OpenAI audiovisuelle beskrivelser.';
+
+$lang['video_scene_partial'] = 'Delvist fuldført (%done af %total beskrivelser gemt)';
+$lang['video_scene_test'] = 'Test OpenAI-forbindelse';
+$lang['video_scene_connected'] = 'OpenAI accepterede nøglen, modellen og Realtime-sessionens indstillinger.';
+$lang['video_scene_test_failed'] = 'OpenAI-forbindelse mislykkedes. Kontroller nøglen, modellen og Python-afhængighederne.';
+$lang['video_scene_field_failed'] = 'Kontroller søgefeltets tilladelser og ressource-lås.';
+$lang['video_scene_backfill'] = 'Et offlinejob vil overskrive dette felt med eksisterende scenebeskrivelser.';
+$lang['video_scene_require_field'] = 'Vælg et tekstfelt indekseret efter nøgleord uden indeksering af hele værdier.';
+$lang['video_scene_require_key'] = 'Indtast en OpenAI API-nøgle for at teste forbindelsen.';

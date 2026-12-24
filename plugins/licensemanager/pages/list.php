@@ -89,7 +89,7 @@ $url="list.php?findtext=".urlencode($findtext)."&offset=". $offset;
     <p><?php echo escape($lang['no_results_found']); ?></p>
 <?php } else { ?>
 <div class="Listview">
-<table class="ListviewStyle">
+<table class="ListviewStyle rights-table">
 <tr class="ListviewTitleStyle">
 <th><?php echo escape($lang["license_id"]); ?></a></th>
 <th><?php echo escape($lang["type"]); ?></a></th>
@@ -112,8 +112,8 @@ for ($n=$offset;(($n<count($licenses)) && ($n<($offset+$per_page)));$n++)
     <td>
             <?php echo $license["ref"]; ?></td>
             <td><?php echo escape($license["outbound"] ? $lang["outbound"] : $lang["inbound"]); ?></td>
-            <td><?php echo escape($license["holder"]); ?></td>
-            <td><?php
+            <td class="rights-table-text"><?php echo escape($license["holder"]); ?></td>
+            <td class="rights-table-text"><?php
                 foreach ($license_usage_mediums as $medium)
                     {
                     $translated_mediums = $translated_mediums . lang_or_i18n_get_translated($medium, "license_usage-") . ", ";
@@ -122,7 +122,7 @@ for ($n=$offset;(($n<count($licenses)) && ($n<($offset+$per_page)));$n++)
                 echo escape($translated_mediums);
                 ?>
             </td>
-            <td><?php echo escape($license["description"]); ?></td>
+            <td class="rights-table-text"><?php echo escape($license["description"]); ?></td>
             <td><?php echo escape($license["expires"] == "" ? $lang["no_expiry_date"] : nicedate($license["expires"])); ?></td>
         
             <td>

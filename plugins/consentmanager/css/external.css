@@ -8,8 +8,8 @@ label { display: block; margin: 1rem 0 .35rem; font-weight: 600; }
 input:not([type=checkbox]), textarea, select { box-sizing: border-box; max-width: 100%; padding: .65rem; font: inherit; }
 select { height: auto; min-height: 2.75rem; line-height: 1.4; }
 textarea { width: 100%; min-height: 8rem; }
-button, .cm-link { display: inline-block; font: inherit; padding: .7rem 1rem; margin: .6rem .5rem .6rem 0; cursor: pointer; }
-button { border-radius: var(--space-4); }
+main form button, .cm-link { display: inline-block; font: inherit; padding: .7rem 1rem; margin: .6rem .5rem .6rem 0; cursor: pointer; }
+main form button { border-radius: var(--space-4); }
 main h2 { margin: var(--space-24) 0 var(--space-12); }
 :focus-visible { outline: 3px solid #a34400; outline-offset: 3px; }
 fieldset { margin: 1rem 0; padding: 1rem; }
@@ -17,13 +17,24 @@ fieldset { margin: 1rem 0; padding: 1rem; }
 .cm-assets { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
 .cm-assets figure { margin: 0; border: 1px solid #ccd4dc; padding: .7rem; }
 .cm-assets img, video, audio { max-width: 100%; }
-.cm-document { width: 100%; height: 75vh; border: 1px solid #ccd4dc; }
 .cm-signature { width: 100%; height: 10rem; border: 2px solid #182638; touch-action: none; }
 .cm-error { border: 2px solid #a12323; padding: 1rem; }
 .cm-success { border: 2px solid #25653e; padding: 1rem; }
 .cm-inline { display: inline; }
 .cm-step-actions { display: flex; justify-content: flex-end; }
 .cm-decline { background-color: var(--colour-feedback-error-default); color: #fff; }
-.cm-decline:hover { background-color: var(--colour-feedback-error-dark); }
-.cm-decline:disabled { opacity: .5; cursor: not-allowed; }
+.cm-decline:enabled:hover { background-color: var(--colour-feedback-error-dark); }
+main form button:disabled { opacity: .5; cursor: not-allowed; }
 @media (max-width: 40rem) { main { padding: 1rem; margin: 0; box-shadow: none; } .cm-assets { grid-template-columns: 1fr; } }
+main form label[for] { margin-bottom: var(--space-8); }
+main form input:not([type=checkbox]):not([type=hidden]), main form select, main form textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+main form select { padding-right: 2.5rem; }
+main form textarea { resize: vertical; }
+main fieldset, .cm-assets figure { min-width: 0; }
+.cm-review { overflow-wrap: anywhere; }
+.cm-review dt { font-weight: 600; }
+.cm-review dd { margin: var(--space-4) 0 var(--space-12); }

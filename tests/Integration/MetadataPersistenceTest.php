@@ -263,7 +263,7 @@ it('saves both date range endpoints and replaces them on the next form save', fu
     $fixtures->onCleanup($server->close(...));
     $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
     $headers = $server->signInFixtureUser($fixtures->user('rangeviewer' . generateRandomTestID(10), 3));
-    $response = $server->request('/pages/view.php?ref=' . $resource, headers: $headers);
+    $response = $server->request('/pages/view/info.php?ajax=true&modal=true&ref=' . $resource, headers: $headers);
     expect($response['status'])->toBe(200);
     $doc = new DOMDocument();
     $doc->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
@@ -302,9 +302,12 @@ it('omits disabled fields and excludes private metadata from the external view',
     $fixtures->onCleanup($server->close(...));
     $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
     $reader = $fixtures->user('metadataaudience' . generateRandomTestID(10), 3);
-    $member = $server->request('/pages/view.php?ref=' . $ref, headers: $server->signInFixtureUser($reader));
+    $member = $server->request(
+        '/pages/view/info.php?ajax=true&modal=true&ref=' . $ref,
+        headers: $server->signInFixtureUser($reader)
+    );
     $guest = $server->request(
-        generateURL('/pages/view.php', ['ref' => $ref, 'k' => $key]),
+        generateURL('/pages/view/info.php', ['ref' => $ref, 'k' => $key, 'ajax' => 'true', 'modal' => 'true']),
         headers: $server->sessionHeaders('')
     );
     expect($member['status'])->toBe(200)->and($member['body'])->toContain($internal[$private], $internal[$visible])
@@ -339,10 +342,11 @@ it('links each displayed metadata pill to the matching resource search', functio
     $fixtures->onCleanup($server->close(...));
     $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
     $headers = $server->sessionHeaders($session);
-    $view = $server->request('/pages/view.php?ref=' . $both, headers: $headers);
+    $view = $server->request('/pages/view/info.php?ajax=true&modal=true&ref=' . $both, headers: $headers);
     expect($view['status'])->toBe(200);
     $document = new DOMDocument();
-    $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    // The info panel is an HTML fragment without the page's UTF-8 declaration.
+    $document->loadHTML('<meta charset="UTF-8">' . $view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($document);
     $links = $xpath->query('//a[div[@class="fixedlistnodepill"]]');
     $pills = [];
@@ -519,6 +523,9 @@ it('applies field order and full-width text to the assigned tab in edit and view
     $fixtures->onCleanup(static fn () => delete_tabs([$tab]));
     $heading = 'Short title ' . $id;
     $caption = 'Long description ' . $id;
+    // The view offers a tab selector only when at least two panels have content.
+    $summary = $fixtures->field('Summary ' . $id, 1, FIELD_TYPE_TEXT_BOX_SINGLE_LINE);
+    expect(update_field($ref, $summary, 'Summary on the default tab'))->toBeTrue();
     $first = $fixtures->field($heading, 1, FIELD_TYPE_TEXT_BOX_SINGLE_LINE);
     $second = $fixtures->field($caption, 1, FIELD_TYPE_TEXT_BOX_MULTI_LINE);
     $long = str_repeat('An illustrated catalogue description. ', 30) . 'End of description.';
@@ -537,13 +544,23 @@ it('applies field order and full-width text to the assigned tab in edit and view
         }
         $expected = $swap ? [$caption, $heading] : [$heading, $caption];
         foreach (['edit', 'view'] as $page_name) {
-            $page = $server->request('/pages/' . $page_name . '.php?ref=' . $ref, headers: $headers);
+            $path = $page_name === 'edit' ? '/pages/edit.php?ref=' : '/pages/view/info.php?ajax=true&modal=true&ref=';
+            $page = $server->request($path . $ref, headers: $headers);
+            expect($page['status'])->toBe(200);
             $document = new DOMDocument();
             $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
             $xpath = new DOMXPath($document);
-            $tab_id = $xpath->evaluate("string(//div[a[normalize-space(.)='{$name}']]/@id)");
-            expect($tab_id)->toStartWith('tabswitch');
-            $panel = "//*[@id='" . str_replace('tabswitch', 'tab', $tab_id) . "']";
+            if ($page_name === 'edit') {
+                $tab_id = $xpath->evaluate("string(//div[a[normalize-space(.)='{$name}']]/@id)");
+                expect($tab_id)->toStartWith('tabswitch');
+                $panel_id = str_replace('tabswitch', 'tab', $tab_id);
+            } else {
+                $panel_id = $xpath->evaluate(
+                    "string(//a[@role='tab' and normalize-space(.)='{$name}']/@aria-controls)"
+                );
+                expect($panel_id)->toBe("resource-metadata-{$ref}-{$tab}");
+            }
+            $panel = "//*[@id='{$panel_id}']";
             $titles = $page_name === 'edit'
                 ? $xpath->query($panel . "//label[@for='field_{$first}' or @for='field_{$second}']")
                 : $xpath->query($panel . "//h3[normalize-space(.)='{$heading}' or normalize-space(.)='{$caption}']");
@@ -646,7 +663,7 @@ it('offers newly managed fixed list options on Edit and removes deleted options 
         ->and(json_decode($save['body'], true, flags: JSON_THROW_ON_ERROR)['result'])->toBe('SAVED')
         ->and(get_resource_nodes($resource, $field))->toBe([$added]);
 
-    $view_path = '/pages/view.php?ref=' . $resource;
+    $view_path = '/pages/view/info.php?ajax=true&modal=true&ref=' . $resource;
     $pill = '//a[div[@class="fixedlistnodepill" and normalize-space(.)="Metal"]]';
     expect($xpath($get($view_path))->evaluate('count(' . $pill . ')'))->toBe(1.0);
     $remove = $server->request($manage_path, [
@@ -742,7 +759,7 @@ it('saves every metadata field type from Edit and shows the field values on View
     $result = json_decode($saved['body'], true, flags: JSON_THROW_ON_ERROR);
     expect($result['errors'] ?? [])->toBeEmpty()->and($result['result'])->toBe('SAVED');
 
-    $view = $server->request('/pages/view.php?ref=' . $resource, headers: $headers);
+    $view = $server->request('/pages/view/info.php?ajax=true&modal=true&ref=' . $resource, headers: $headers);
     expect($view['status'])->toBe(200);
     $document = new DOMDocument();
     $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);

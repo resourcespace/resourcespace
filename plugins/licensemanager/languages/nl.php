@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Instellen Licentiebeheer Plugin';
 $lang["page-title_licensemanager_unlink"] = 'Koppel Licentie los';
 
 $lang["collection_actiontype_80"] = 'Licentiëring';
+$lang['create_new_license'] = 'Nieuwe licentie aanmaken';
+$lang['save_license'] = 'Licentie opslaan';
+$lang['licensemanager_not_found'] = 'Licentie niet gevonden.';

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Montala\ResourceSpace\Tests\ResourceSpaceBootTestCase;
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
@@ -199,22 +200,83 @@ it('limits original metadata reports to authorised downloads and visible fields'
     &$fixtures,
     &$server,
 ): void {
+    /** @var ResourceSpaceBootTestCase $this */
     if (!get_utility_path('exiftool')) {
         $this->markTestSkipped('The original metadata report requires ExifTool.');
     }
     $id = generateRandomTestID(10);
-    $field = $fixtures->field('Image width ' . $id);
-    ps_query('UPDATE resource_type_field SET exiftool_field = ? WHERE ref = ?', ['s', 'ImageWidth', 'i', $field]);
+    $field_title = 'Image width ' . $id;
+    $field = $fixtures->field($field_title);
+    $columns = array_intersect_key(get_resource_type_field_columns(), ['exiftool_field' => true]);
+    expect(save_resource_type_field($field, $columns, ['exiftool_field' => 'ImageWidth']))->toBeTrue();
     clear_query_cache('schema');
     $ref = $fixtures->resource(1, 0, file_extension: 'jpg');
     expect(copy(testFixture('Images/image_1.jpg'), get_resource_path($ref, true, '', true, 'jpg')))->toBeTrue();
-    $server->configure(['metadata_report' => true, 'exiftool_write' => false]);
+    $server->configure([
+        'metadata_report' => true, 'exiftool_write' => false, 'disable_geocoding' => false,
+        'external_share_view_as_internal' => false,
+    ]);
     $route = '/pages/ajax/metadata_report.php?ref=' . $ref;
-    foreach (['s,g,f*', 's,g,f*,X1_', 's,g,f*,f-' . $field] as $index => $permissions) {
-        $group = $fixtures->group('Report ' . $id . $index, $permissions);
-        $user = $fixtures->user('report' . $id . $index, $group);
-        $result = $server->request($route, headers: $server->signInFixtureUser($user));
-        expect(str_contains($result['body'], 'imagewidth'))->toBe($index === 0)
-            ->and(str_contains($result['body'], 'imageheight'))->toBe($index !== 1);
-    }
+    $info = static function (array $headers, string $key = '') use ($server, $ref): DOMXPath {
+        $path = '/pages/view/info.php?ref=' . $ref . ($key === '' ? '' : '&k=' . urlencode($key));
+        $response = $server->request($path, headers: [...$headers, 'X-Modal-Request: 1']);
+        expect($response['status'])->toBe(200)->and($response['body'])->toContain('resource-metadata-section');
+        $document = new DOMDocument();
+        $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        return new DOMXPath($document);
+    };
+    $sign_in = static function (string $name, string $permissions) use ($fixtures, $server, $id): array {
+        $group = $fixtures->group('Report ' . $name . $id, $permissions);
+        return $server->signInFixtureUser($fixtures->user($name . $id, $group));
+    };
+    $report = '//details[contains(@class, "resource-metadata-report")]';
+    $location = '//details[contains(@class, "resource-view-location")]';
+    $editor = $sign_in('editor', 's,g,f*,e0');
+    $xpath = $info($editor);
+    $section = $xpath->query($report)->item(0);
+    expect($xpath->query($report)->length)->toBe(1)
+        ->and($xpath->query($location . '/following-sibling::*[1]')->item(0))->toBe($section)
+        ->and($section->hasAttribute('open'))->toBeFalse()
+        ->and($section->getAttribute('data-metadata-report-url'))->toContain($route);
+
+    $document = new DOMDocument();
+    $body = $server->request($route, headers: $editor)['body'];
+    $document->loadHTML($body, LIBXML_NOERROR | LIBXML_NOWARNING);
+    $table = new DOMXPath($document);
+    expect($body)->toContain('imagewidth', 'imageheight')
+        ->and($table->evaluate('string((//tr)[1]/td)'))->toBe($GLOBALS['lang']['existing_tags'])
+        ->and($table->evaluate('string(//th[1])'))->toBe($GLOBALS['lang']['admin_resource_type_field'])
+        ->and($table->evaluate('string(//tr[td[3][starts-with(., "imagewidth")]]/td[1])'))
+        ->toBe(str_replace(['%ref%', '%name%'], [$field, $field_title], $GLOBALS['lang']['field_ref_and_name']));
+
+    $denied = $sign_in('denied', 's,g,f*,X1_');
+    expect($info($denied)->query($report)->length)->toBe(0)
+        ->and($server->request($route, headers: $denied)['body'])
+        ->not->toContain('imagewidth')->not->toContain('imageheight');
+
+    $filtered = $sign_in('filtered', 's,g,f*,f-' . $field);
+    $xpath = $info($filtered);
+    $body = $server->request($route, headers: $filtered)['body'];
+    expect($xpath->query($location)->length)->toBe(0)
+        ->and($xpath->query($report)->length)->toBe(1)
+        ->and($body)->toContain('imageheight')->not->toContain('imagewidth')->not->toContain($field_title);
+
+    $key = generate_resource_access_key($ref, (int) $GLOBALS['userref'], RESOURCE_ACCESS_FULL, '', '');
+    $fixtures->onCleanup(static fn () => delete_resource_access_key($ref, $key));
+    $shared_route = $route . '&k=' . urlencode($key);
+    expect($info($server->sessionHeaders(''), $key)->query($report)->length)->toBe(0)
+        ->and($info($editor, $key)->query($report)->length)->toBe(0)
+        ->and($server->request($shared_route, headers: $editor)['body'])
+        ->not->toContain('imagewidth')->not->toContain('imageheight');
+
+    $server->configure(['external_share_view_as_internal' => true]);
+    $internal = $info($editor, $key)->query($report)->item(0);
+    $url = $internal->getAttribute('data-metadata-report-url');
+    expect($url)->toContain($route)->not->toContain($key)
+        ->and($server->request($url, headers: $editor)['body'])->toContain('imagewidth', 'imageheight');
+
+    $server->configure(['metadata_report' => false]);
+    expect($info($editor)->query($report)->length)->toBe(0)
+        ->and($server->request($route, headers: $editor)['body'])
+        ->not->toContain('imagewidth')->not->toContain('imageheight');
 });

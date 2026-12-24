@@ -3090,6 +3090,21 @@ function config_add_percent_range($config_var, $label, $width = 380, $title = nu
  */
 function config_check_valid_option(array $def, mixed $value): bool
 {
+    if (($def[1] ?? '') === 'image_toolbar_allowed_extensions') {
+        if (!is_string($value)) {
+            return false;
+        }
+        if (trim($value) === '') {
+            return true;
+        }
+        foreach (explode(',', $value) as $extension) {
+            if (!image_toolbar_is_image_extension($extension)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     $result = false;
     switch ($def[0]) {
         case 'integer_input':

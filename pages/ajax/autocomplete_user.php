@@ -23,9 +23,8 @@ $allowed_groups = get_share_recipient_usergroups();
 $ignoregroups = (getval("nogroups", "") != "") ? true : false;
 $ignoresmartgroups = (getval("nosmartgroups", "") != "") ? true : false;
 
-$first = true;
+$matches = [];
 header('Content-Type: application/json');
-?> [ <?php
 
 if (!$ignoregroups) {
     $groups = get_usergroups(true, $find);
@@ -43,14 +42,12 @@ if (!$ignoregroups) {
             }
 
             if ($ulist != "") {
-                if (!$first) {
-                    ?>, <?php
+                $label = $lang['group'] . ': ' . $groups[$n]['name'];
+                $match = ['label' => $label, 'value' => $label];
+                if ($getrefs) {
+                    $match['ref'] = (string) $groups[$n]['ref'];
                 }
-                $first = false;
-
-                ?>{ "label": "<?php echo escape($lang["group"]); ?>: <?php echo $groups[$n]["name"]; ?>", "value": "<?php echo escape($lang["group"]); ?>: <?php echo $groups[$n]["name"]; ?>" <?php if ($getrefs) {
-    ?>,  "ref": "<?php echo $groups[$n]["ref"]; ?>"<?php
-                }?> }<?php
+                $matches[] = $match;
             }
         }
     }
@@ -73,32 +70,26 @@ if (!$ignoregroups && !$ignoresmartgroups) {
             }
 
             if ($ulist != "") {
-                if (!$first) {
-                    ?>, <?php
+                $label = $lang['groupsmart'] . ': ' . $groups[$n]['name'];
+                $match = ['label' => $label, 'value' => $label];
+                if ($getrefs) {
+                    $match['ref'] = (string) $groups[$n]['ref'];
                 }
-                $first = false;
-
-                ?>{ "label": "<?php echo escape($lang["groupsmart"]); ?>: <?php echo $groups[$n]["name"]; ?>", "value": "<?php echo escape($lang["groupsmart"]); ?>: <?php echo $groups[$n]["name"]; ?>" <?php if ($getrefs) {
-    ?>,  "ref": "<?php echo $groups[$n]["ref"]; ?>"<?php
-                }?> }<?php
+                $matches[] = $match;
             }
         }
     }
 }
 
-    $users = get_users(0, $find);
+$users = get_users(0, $find);
 for ($n = 0; $n < count($users) && $n <= 20; $n++) {
     if ($allowed_groups === null || in_array((int) $users[$n]['groupref'], $allowed_groups, true)) {
-        if (!$first) {
-            ?>, <?php
+        $match = ['label' => $users[$n]['fullname'], 'value' => $users[$n]['username']];
+        if ($getrefs) {
+            $match['ref'] = (string) $users[$n]['ref'];
         }
-        $first = false;
-
-        ?>{ "label": "<?php echo $users[$n]["fullname"]; ?>", "value": "<?php echo $users[$n]["username"]; ?>" <?php if ($getrefs) {
-    ?>,  "ref": "<?php echo $users[$n]["ref"]; ?>"<?php
-        }?> } <?php
+        $matches[] = $match;
     }
 }
 
-
-?> ]
+echo json_encode($matches, JSON_INVALID_UTF8_SUBSTITUTE);

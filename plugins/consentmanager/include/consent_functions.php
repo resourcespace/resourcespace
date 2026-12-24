@@ -940,3 +940,25 @@ function consentmanager_process_expired_auto_archive(): bool {
 
     return true;
 }
+
+/**
+ * Check whether this plugin has permitted resource content or creation controls for Rights.
+ *
+ * @param array $resource Resource data for the current view.
+ * @return bool True when a permitted record or creation action can be rendered.
+ */
+function consentmanager_resource_rights_available(array $resource): bool
+{
+    $ref = (int) $resource['ref'];
+    if (
+        getval('k', '') !== '' || get_resource_access($resource) == RESOURCE_ACCESS_CONFIDENTIAL
+        || !consentmanager_check_read($ref)
+    ) {
+        return false;
+    }
+    if (consentmanager_check_write() && consentmanager_check_write($ref)) {
+        return true;
+    }
+    $records = consentmanager_get_consents($ref);
+    return $records !== false && $records !== [];
+}

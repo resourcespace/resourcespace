@@ -24,8 +24,10 @@ test('general users can upload resources via Contributions and submit them for r
     $gen_user = new_user($username, 2);
 
     expect($gen_user)->toBeInt();
-    expect(
-        bypass_permissions(['u'], save_user(...), [$gen_user, ['fullname' => "Test {$test_id}", 'password' => $test_id]]
+    expect(bypass_permissions(
+        ['t', 'u'],
+        save_user(...),
+        [$gen_user, ['fullname' => "Test {$test_id}", 'password' => $test_id]]
     ))->toBeTrue();
 
     $resource_title = "UploadWorkflow - {$test_id}";
@@ -55,7 +57,10 @@ test('admins can review pending resources and change their status using the Edit
     $resource_title = "UploadWorkflow - {$test_id}";
     $resource = $this->expectResourceIdByNodeName($resource_title);
     $edit_action_selector = "#CentralSpace_resource_actions tr:has(td:nth-child(3) a[href*='ref={$resource}&']) a[title='Edit']";
-    $archive_workflow_selector = 'input[type="submit"][name^="rse_workflow_action_submit_"][value*="Archive"]';
+    $badge = '#viewoverlay .single-resource-header-card-status';
+    $workflow = '#viewoverlay .resource-workflow';
+    $archive = 'input[name="workflowaction"][data-workflow-label="Archive"]';
+    $submit = $workflow . ' button[data-workflow-submit]';
 
     (new EditPage($this->loginAsAdmin()))
         ->click('a.get-menu-content[title="My account"]')
@@ -66,13 +71,37 @@ test('admins can review pending resources and change their status using the Edit
         ->waitForAjax()
         ->select('status', 'Active')
         ->waitForAjax()
-        // Now use workflow (action) buttons on the resource View page
-        ->navigate($this->browserUrl("/pages/view.php?ref={$resource}"))
+        ->openAndWaitFor($this->browserUrl("/pages/view.php?ref={$resource}"), $badge . '[data-archive-state="0"]')
+        ->assertSeeIn($badge, 'Active')
+        ->click('#viewoverlay a.tab#workflow')
         ->waitForAjax()
-        ->assertNotPresent('.RecordHeader span.ResourcePendingReviewTitle')
-        ->click('#ResourceWorkflowActionsButton')
-        ->assertPresent($archive_workflow_selector)
-        ->click($archive_workflow_selector)
+        ->assertVisible($workflow)
+        ->assertNotPresent($workflow . ' input[name="workflowaction"]:checked')
+        ->assertDisabled($submit)
+        ->assertSeeIn("{$workflow} label:has({$archive}) .resource-workflow-description", 'Archived')
+        ->resize(1366, 768)
+        ->assertScript(<<<'JS'
+            document.querySelector('.single-resource-preview').getBoundingClientRect().right ===
+                document.querySelector('.single-resource-content').getBoundingClientRect().left
+            JS)
+        ->resize(768, 1024)
+        ->assertScript(<<<'JS'
+            document.querySelector('.preview-image-toolbar').getBoundingClientRect().top >=
+                document.querySelector('.preview-image-container > img').getBoundingClientRect().bottom &&
+            document.querySelector('.single-resource-content').getBoundingClientRect().top >=
+                document.querySelector('.single-resource-preview').getBoundingClientRect().bottom
+            JS)
+        ->resize(390, 844)
+        ->assertScript(<<<'JS'
+            document.querySelector('[data-workflow-submit]').offsetWidth ===
+                document.querySelector('.resource-workflow').clientWidth
+            JS)
+        ->click("{$workflow} label:has({$archive})")
+        ->assertChecked("{$workflow} {$archive}")
+        ->assertEnabled($submit)
+        ->click($submit)
         ->waitForAjax()
-        ->assertPresent('.RecordHeader span.ArchiveResourceTitle');
+        ->assertVisible($badge . '[data-archive-state="2"]')
+        ->assertSeeIn($badge, 'Archived');
+    expect((int) get_resource_data($resource, false)['archive'])->toBe(2);
 });

@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = '无效的图像';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = '无法写入临时文件';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI 图像编辑';
 $lang['plugin-openai_image_edit-desc'] = '擦除图像的部分区域并使用 GPT Image 重新生成它们。';
+
+$lang['openai_image_edit__mode'] = '模式';
+$lang['openai_image_edit__mode_edit'] = '编辑图像（GPT Image 2）';
+$lang['openai_image_edit__default_prompt'] = '仅完成透明遮罩区域。准确保留图像中未遮罩的每个部分，包括构图、比例、位置、光线、颜色、面部、文本、边框和背景。';

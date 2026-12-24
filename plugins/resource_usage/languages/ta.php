@@ -15,3 +15,7 @@ $lang['page-title_resource_usage_edit'] = 'வள பயன்பாட்டை
 $lang['page-title_resource_usage_setup'] = 'வள பயன்பாடு பிளக்கின் அமைப்பு';
 $lang['plugin-resource_usage-title'] = 'வள பயன்பாடு';
 $lang['plugin-resource_usage-desc'] = 'வள பார்வை பக்கத்தின் மூலம் வள பயன்பாட்டை பதிவு செய்யும் திறனை சேர்க்கிறது.';
+
+$lang['resource_usage_empty'] = 'இந்த வளத்திற்கு எந்த பயன்பாடும் பதிவாகவில்லை.';
+$lang['create_new_usage'] = 'புதிய பயன்பாட்டை உருவாக்கவும்';
+$lang['resource_usage_confirm_delete'] = 'இந்த பயன்பாட்டு பதிவை நீக்கவா? இது மீட்க முடியாது.';

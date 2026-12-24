@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='[고급] 리소스 보기 페이지를 통�
 $lang["page-title_resource_usage_delete"] = '리소스 사용 삭제';
 $lang["page-title_resource_usage_edit"] = '리소스 사용 편집';
 $lang["page-title_resource_usage_setup"] = '리소스 사용 플러그인 설정';
+
+$lang['resource_usage_empty'] = '이 리소스에 대한 사용 기록이 없습니다.';
+$lang['create_new_usage'] = '새 사용 기록 생성';
+$lang['resource_usage_confirm_delete'] = '이 사용 기록을 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.';

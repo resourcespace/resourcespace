@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Neplatný obrázek';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Nelze zapsat do dočasného souboru';
 $lang['plugin-openai_image_edit-title'] = 'Úprava obrázků OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'Vymažte části obrázku a použijte GPT Image k jejich obnovení.';
+
+$lang['openai_image_edit__mode'] = 'Režim';
+$lang['openai_image_edit__mode_edit'] = 'Upravit obrázek (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Doplňte pouze průhlednou maskovanou oblast. Zachovejte přesně všechny nemaskované části obrázku, včetně kompozice, měřítka, pozice, osvětlení, barev, obličejů, textu, okrajů a pozadí.';

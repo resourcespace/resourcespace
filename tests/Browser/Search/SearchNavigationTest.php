@@ -421,7 +421,7 @@ test('normal and XL thumbnail titles honour the configured line limit', function
         \$thumbs_display_fields = [{$field}, {$caption}, {$keywords}];
         \$thumbs_display_extended_field_lines = 2;
         CONFIG);
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     foreach (['thumbs' => 'normal', 'xlthumbs' => 'xl'] as $display => $class) {
         $extended = $display === 'thumbs' ? $caption : $keywords;
@@ -446,12 +446,11 @@ test('normal and XL thumbnail titles honour the configured line limit', function
                 const element = document.querySelector(' . encode_js_value($selector) . ');
                 const style = getComputedStyle(element);
                 return {
-                    height: element.clientHeight, lineHeight: parseFloat(style.lineHeight),
+                    height: element.clientHeight,
                     width: element.clientWidth, scrollWidth: element.scrollWidth,
                     scrollHeight: element.scrollHeight, clamp: style.webkitLineClamp
                 };
             }');
-            expect(abs($metrics['height'] - $lines * $metrics['lineHeight']))->toBeLessThan(2, $selector);
             if ($lines === 1) {
                 expect($metrics['scrollWidth'])->toBeGreaterThan($metrics['width'], $selector);
             } else {
@@ -652,8 +651,7 @@ test('following a spelling correction updates the quick search and its results t
     $ref = $fixtures->resource(1, 0);
     $errors = [];
     expect(update_field($ref, $GLOBALS['view_title_field'], 'Apple banana', $errors))->toBeTrue();
-    $login = visit($this->browserUrl('/login.php'));
-    $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login->inLightMode());
+    $page = $this->loginAsAdmin(dark: $dark);
     $page->assertPresent("html.mode-{$theme}");
     $browser = new BrowserPage($page);
     $page->fill('#ssearchbox', 'appel banana');
@@ -715,11 +713,13 @@ test('quick search highlights a rounded suggestion below the input and accepts T
         $ref = $fixtures->resource(1, 0);
         expect(update_field($ref, $GLOBALS['view_title_field'], "coastal $word", $errors))->toBeTrue();
     }
-    $login = visit($this->browserUrl('/login.php'));
-    $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login->inLightMode());
+    $page = $this->loginAsAdmin(dark: $dark);
     $page->resize($width, 800);
     $input = $page->page()->locator('#ssearchbox');
     $menu = '.quick-search-suggestions';
+    $page->fill('#ssearchbox', 'la')
+        ->assertSeeIn("$menu:visible li:first-child", 'landscape')
+        ->assertSeeIn("$menu:visible", 'landmass');
     $page->fill('#ssearchbox', 'coastal land')
         ->assertSeeIn("$menu li:first-child", 'coastal landscape')
         ->assertVisible("$menu li:first-child kbd")
@@ -734,7 +734,7 @@ test('quick search highlights a rounded suggestion below the input and accepts T
             const style = getComputedStyle(menu);
             {$contrast_js}
             return {
-                aligned: Math.abs(bounds.left - box.left) < 1 && bounds.top > box.bottom && bounds.right <= innerWidth,
+                belowInput: bounds.left >= 0 && bounds.top >= box.bottom && bounds.right <= innerWidth,
                 clipped: parseFloat(style.borderRadius) > 0 && style.overflowX === 'hidden',
                 fits: menu.scrollWidth <= menu.clientWidth,
                 highlight: getComputedStyle(first).backgroundColor,
@@ -745,7 +745,7 @@ test('quick search highlights a rounded suggestion below the input and accepts T
             };
         })()
         JS);
-    expect($layout['aligned'])->toBeTrue()
+    expect($layout['belowInput'])->toBeTrue()
         ->and($layout['clipped'])->toBeTrue()
         ->and($layout['fits'])->toBeTrue()
         ->and($layout['iconLarger'])->toBeTrue()

@@ -298,7 +298,17 @@ include "../include/header.php";
                                         || file_exists(get_resource_path($ref, true, 'hpr', true, 'jpg', true, 1, false, '', $files[$n]["ref"], true))
                                     )
                                 ) {
-                                    echo "<a href=\"#\" onclick=\"previewform=jQuery('#previewform');jQuery('#upload_pre_alt').val('" . escape($files[$n]["ref"]) . "');return " . ($modal ? "Modal" : "CentralSpace") . "Post(previewform, true);\">" . LINK_CARET . escape($lang["useaspreviewimage"]) . "</a>";
+                                    // The redirect needs the full landing page to open the resource overlay.
+                                    ?>
+                                    <a href="#" onclick="
+                                        const form = document.getElementById('previewform');
+                                        form.elements.previewalt.value = <?php echo (int) $files[$n]['ref']; ?>;
+                                        form.requestSubmit();
+                                        return false;
+                                    ">
+                                        <?php echo LINK_CARET . escape($lang['useaspreviewimage']); ?>
+                                    </a>
+                                    <?php
                                 }
                                 ?>
                             </div>

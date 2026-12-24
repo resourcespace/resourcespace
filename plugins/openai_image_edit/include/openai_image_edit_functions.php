@@ -8,6 +8,46 @@ use finfo;
 use Throwable;
 
 /**
+ * Select a JPEG the current user may use for AI editing, or null when the editor is unavailable.
+ *
+ * @param array $resource Resource record with type configuration applied.
+ * @param string $key External share key from the current view.
+ * @param string|null $mime Original MIME type if already detected by the toolbar.
+ * @return string|null Permitted original or screen preview path.
+ */
+function editable_source(array $resource, string $key, ?string $mime = null): ?string
+{
+    global $userref;
+    $ref = (int) $resource['ref'];
+    // The screen JPEG is a format fallback and still requires original processing permission.
+    if (
+        ($key !== '' && !internal_share_access())
+        || (int) $resource['has_image'] === RESOURCE_PREVIEWS_NONE
+        || ((int) $resource['lock_user'] > 0 && (int) $resource['lock_user'] !== (int) $userref)
+        || !can_edit_source($ref)
+        || !resource_original_processing_allowed($ref)
+    ) {
+        return null;
+    }
+    $mime ??= resource_image_toolbar_mime($resource);
+    if (!image_toolbar_supports_image($resource, $mime)) {
+        return null;
+    }
+
+    $extension = strtolower((string) $resource['file_extension']);
+    if (in_array($extension, ['jpg', 'jpeg'], true)) {
+        $original = get_resource_path($ref, true, '', false, $extension);
+        if (is_readable($original) && (try_getimagesize($original)[2] ?? null) === IMAGETYPE_JPEG) {
+            return $original;
+        }
+    }
+    $screen = get_resource_path($ref, true, 'scr', false, 'jpg');
+    return resource_download_allowed($ref, 'scr', $resource['resource_type'])
+        && is_readable($screen) && (try_getimagesize($screen)[2] ?? null) === IMAGETYPE_JPEG
+        ? $screen : null;
+}
+
+/**
  * Check whether the current user may use the image editor on this source.
  *
  * @param int $ref Source resource reference.

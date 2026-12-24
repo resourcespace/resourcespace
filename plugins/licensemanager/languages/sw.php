@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'Ondoa Leseni';
 $lang["collection_actiontype_80"] = 'Utoaji Leseni';
 $lang['plugin-licensemanager-title'] = 'Msimamizi wa Leseni';
 $lang['plugin-licensemanager-desc'] = 'Simamia leseni za rasilimali.';
+
+$lang['create_new_license'] = 'Unda leseni mpya';
+$lang['save_license'] = 'Hifadhi leseni';
+$lang['licensemanager_not_found'] = 'Leseni haikupatikana.';

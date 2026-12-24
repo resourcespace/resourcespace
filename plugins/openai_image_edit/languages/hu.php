@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Érvénytelen kép';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Nem sikerült írni az ideiglenes fájlt';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI Kép Szerkesztés';
 $lang['plugin-openai_image_edit-desc'] = 'Töröljön részeket egy képről, és használja a GPT Kép-et azok újragenerálásához.';
+
+$lang['openai_image_edit__mode'] = 'Mód';
+$lang['openai_image_edit__mode_edit'] = 'Kép szerkesztése (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Csak az átlátszó maszkolt területet egészítse ki. Az összes maszkolatlan képrészletet pontosan őrizze meg, beleértve a kompozíciót, méretarányt, pozíciót, világítást, színeket, arcokat, szöveget, kereteket és hátteret.';

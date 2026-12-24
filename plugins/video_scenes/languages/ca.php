@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Processament de l\'escena de vídeo completa
 $lang["video_scene_job_failure"] = 'El processament de l\'escena de vídeo ha fallat. Consulta el registre de la feina per a més detalls.';
 $lang['plugin-video_scenes-title'] = 'Escenes de vídeo';
 $lang['plugin-video_scenes-desc'] = 'Detecta escenes de vídeo localment amb transnetv2-pytorch, amb descripcions audiovisuals opcionals d\'OpenAI.';
+
+$lang['video_scene_partial'] = 'Parcialment completat (%done de %total descripcions desades)';
+$lang['video_scene_test'] = 'Prova de connexió OpenAI';
+$lang['video_scene_connected'] = 'OpenAI ha acceptat la clau, el model i la configuració de la sessió en temps real.';
+$lang['video_scene_test_failed'] = 'La connexió amb OpenAI ha fallat. Comprova la clau, el model i les dependències de Python.';
+$lang['video_scene_field_failed'] = 'Comprova els permisos del camp de cerca i el bloqueig del recurs.';
+$lang['video_scene_backfill'] = 'Una tasca fora de línia sobreescriurà aquest camp amb descripcions de escena existents.';
+$lang['video_scene_require_field'] = 'Tria un camp de text indexat per paraules clau sense indexació de valor complet.';
+$lang['video_scene_require_key'] = 'Introdueix una clau API d\'OpenAI per provar la connexió.';

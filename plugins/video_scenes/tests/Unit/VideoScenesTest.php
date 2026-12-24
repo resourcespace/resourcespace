@@ -63,3 +63,17 @@ test('rejects invalid worker scene manifests', function (array $changes): void {
     'out-of-range probability' => [['probability' => 1.5]],
     'invalid shot reference' => [['shot_id' => 0]],
 ]);
+
+test('preserves edits on shifted, split and merged shots including intentional blanks', function (): void {
+    $shot = static fn(int $start, int $end, string $text = '', int $manual = 0): array => [
+        'start_frame' => $start, 'end_frame' => $end, 'description' => $text, 'manual_description' => $manual,
+    ];
+    $new = [$shot(0, 4), $shot(5, 18), $shot(19, 42), $shot(43, 49)];
+    $old = [
+        $shot(0, 19, 'First edit', 1), $shot(20, 29, 'Automatic'),
+        $shot(30, 34, 'Second edit', 1), $shot(35, 39, 'Third edit', 1), $shot(40, 49, '', 1),
+    ];
+    $result = video_scene_keep_descriptions($new, $old);
+    expect(array_column($result, 'description'))->toBe(['', 'First edit', "Second edit\nThird edit", ''])
+        ->and(array_column($result, 'manual_description'))->toBe([0, 1, 1, 1]);
+});

@@ -14,8 +14,7 @@ it('shows verified LDAP connection requirements beside the server settings', fun
     &$fixtures
 ): void {
     $fixtures = new IntegrationFixtures();
-    $login = visit($this->browserUrl('/login.php'));
-    $page = new BrowserPage($this->loginAsAdmin($width < 600 ? $login->inDarkMode() : $login));
+    $page = new BrowserPage($this->loginAsAdmin(dark: $width < 600));
     $fixtures->plugin('simpleldap');
     $page->page()->setViewportSize($width, 900);
     $page->openAndWaitFor($this->browserUrl('/plugins/simpleldap/pages/setup.php'), '#form1 .PageInformal')

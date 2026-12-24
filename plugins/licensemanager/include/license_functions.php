@@ -10,6 +10,9 @@
  */
 function licensemanager_can_access_license(int $license, int $resource, bool $write): bool
 {
+    if ($write && $license !== 0) {
+        return licensemanager_edit_permissions([$license], $resource)[$license] ?? false;
+    }
     if (checkperm('a') || checkperm('lm')) {
         return true;
     }
@@ -21,17 +24,55 @@ function licensemanager_can_access_license(int $license, int $resource, bool $wr
     }
 
     $linked = ps_array('SELECT DISTINCT resource AS value FROM resource_license WHERE license = ?', ['i', $license]);
-    if (!in_array($resource, $linked)) {
-        return false;
+    return in_array($resource, $linked);
+}
+
+/**
+ * Check existing licence edits for the editor and the resource Rights panel.
+ *
+ * @param int[] $ids Licence references.
+ * @param int $resource Resource supplying the editing context, or zero for management.
+ * @return array<int, bool> Edit access by licence reference. Missing entries deny access.
+ */
+function licensemanager_edit_permissions(array $ids, int $resource): array
+{
+    if (!$ids) {
+        return [];
     }
-    if ($write) {
-        foreach ($linked as $ref) {
-            if ($ref <= 0 || !licensemanager_check_write((int) $ref)) {
-                return false;
+    if (checkperm('a') || checkperm('lm')) {
+        return array_fill_keys($ids, true);
+    }
+    if ($resource <= 0 || !licensemanager_check_write($resource)) {
+        return [];
+    }
+
+    $rows = ps_query(
+        'SELECT license, resource FROM resource_license WHERE license IN (' . ps_param_insert(count($ids)) . ')',
+        ps_param_fill($ids, 'i')
+    );
+    $linked = [];
+    foreach ($rows as $row) {
+        $linked[$row['license']][] = (int) $row['resource'];
+    }
+
+    $refs = array_diff(array_unique(array_column($rows, 'resource')), [$resource]);
+    $data = get_resource_data_batch($refs);
+    $can_edit = [$resource => true];
+    foreach ($refs as $ref) {
+        $can_edit[$ref] = $ref > 0 && isset($data[$ref]) && licensemanager_check_write((int) $ref);
+    }
+
+    $editable = [];
+    foreach ($linked as $id => $resources) {
+        $editable[$id] = in_array($resource, $resources, true);
+        foreach ($resources as $ref) {
+            if (!($can_edit[$ref] ?? false)) {
+                $editable[$id] = false;
+                break;
             }
         }
     }
-    return true;
+    return $editable;
 }
 
 /**
@@ -545,4 +586,29 @@ function licensemanager_process_expired_auto_archive(): bool {
     logScript("License Manager: automatic archiving job complete");
 
     return true;
+}
+
+/**
+ * Check whether this plugin has permitted resource content or creation controls for Rights.
+ *
+ * Applies the established migration if this installation has legacy licence mappings.
+ *
+ * @param array $resource Resource data for the current view.
+ * @return bool True when a permitted record or creation action can be rendered.
+ */
+function licensemanager_resource_rights_available(array $resource): bool
+{
+    $ref = (int) $resource['ref'];
+    if (
+        getval('k', '') !== '' || get_resource_access($resource) == RESOURCE_ACCESS_CONFIDENTIAL
+        || !licensemanager_check_read($ref)
+    ) {
+        return false;
+    }
+    include_once __DIR__ . '/../upgrade/upgrade.php';
+    if (licensemanager_check_write($ref)) {
+        return true;
+    }
+    $records = licensemanager_get_licenses($ref);
+    return $records !== false && $records !== [];
 }

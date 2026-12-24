@@ -37,8 +37,7 @@ test('the collection bar shows its loading status in the current display mode', 
     expect(add_resource_to_collection($resource, $collection))->toBeTrue();
     set_user_collection($user, $collection);
 
-    $login = visit($this->browserUrl('/login.php'));
-    $page = $this->loginAsAdmin($dark_mode ? $login->inDarkMode() : $login->inLightMode());
+    $page = $this->loginAsAdmin(dark: $dark_mode);
     $page->resize($width, 800);
 
     // Hold the collection request so the loading state can be inspected before it completes.
@@ -195,7 +194,7 @@ test('the collection bar can view, empty and delete collections', function () us
         ->and(add_resource_to_collection($outside, $other))->toBeTrue();
     set_user_collection($user, $target);
 
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     $menu = "#CollectionDiv #collections_action_selection_bottom_{$target}";
     $browser->select($menu, 'view_all_resources_in_collection')->waitForAjax();
@@ -240,7 +239,7 @@ test('the collection bar deletes only the confirmed collection members', functio
         ->and(add_resource_to_collection($second, $target))->toBeTrue();
     set_user_collection($user, $target);
 
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     $menu = "#CollectionDiv #collections_action_selection_bottom_{$target}";
     $page->script('window.confirm = message => { window.collectionPrompt = message; return false; }');
@@ -480,7 +479,7 @@ test('collection bar creates a named collection with Enter or the tick and resto
     $user = (int) $GLOBALS['userref'];
     $previous = (int) get_user($user)['current_collection'];
     $fixtures->onCleanup(static fn () => set_user_collection($user, $previous));
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     if ($page->page()->locator('.collection-bar-holder.state-closed')->count()) {
         $browser->click('.collection-bar-toggle-button');
@@ -557,7 +556,7 @@ test('collection manager trash deletes a single checked collection and then mult
     }
     $resource = $fixtures->resource(1, 0);
     expect(add_resource_to_collection($resource, $ids[0]))->toBeTrue();
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     $control = $fixtures->collection($user, 'Unrelated ' . generateRandomTestID(12));
     $browser->openAndWaitFor($this->browserUrl('/pages/collection_manage.php'), '#find');
@@ -662,7 +661,7 @@ test('collection manager public and shared links list collections with the corre
     $private = $fixtures->collection($user, 'Private ' . $id);
     $recipient = $fixtures->user('recipient' . $id);
     expect(add_collection($recipient, $shared))->toBeTrue();
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     $manage = $this->browserUrl('/pages/collection_manage.php');
     $public_link = '#CentralSpace a[href$="/pages/collection_public.php"]';
@@ -721,7 +720,7 @@ test('collection preview actions rotate and brighten the image and recreate thum
     $dimensions = array_slice(getimagesize($preview), 0, 2);
     $brightness = static fn () => imagecolorat(imagecreatefromjpeg($preview), 0, 0) & 255;
     $initial = $brightness();
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     $check_corrections = static function () use ($browser, $preview, $dimensions, $brightness, $initial, $original, $hash): void {
         $browser->select('#tweak', 'rotateclock')->waitForAjax();
@@ -781,7 +780,7 @@ test('collection contact sheet action generates a PDF containing the collection 
             expect(add_resource_to_collection($resource, $collection))->toBeTrue();
         }
     }
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     chooseManagedCollectionAction($browser, generateURL($this->browserUrl('/pages/collection_manage.php'), ['find' => $name]), $collection, 'contact_sheet');
     $page->assertSeeIn('#contact-sheet--collectionname', $name);
@@ -857,7 +856,7 @@ test('search selection download action delivers an archive containing only the c
         imagefill($image, 0, 0, imagecolorallocate($image, $colour, 0, 0));
         expect(imagejpeg($image, $path))->toBeTrue();
     }
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     $browser->openAndWaitFor(generateURL($this->browserUrl('/pages/search.php'), [
         'search' => '!list' . implode(':', $refs), 'display' => 'thumbs',

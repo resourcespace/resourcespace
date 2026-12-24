@@ -108,14 +108,6 @@ $page_def[] = config_add_single_select(
     true
 );
 
-$page_def[] = config_add_boolean_select(
-    'resource_view_modal',
-    $lang['userpreference_resource_view_modal_label'],
-    title: '',
-    autosave: true,
-    checkbox: true
-);
-
 // User interface section
 $page_def[] = 'UserPreferenceUserInterfaceSection';
 $page_def[] = config_add_single_select(

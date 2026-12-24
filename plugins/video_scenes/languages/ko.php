@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = '비디오 장면 처리가 완료되었습�
 $lang["video_scene_job_failure"] = '비디오 장면 처리에 실패했습니다. 자세한 내용은 작업 로그를 확인하세요.';
 $lang['plugin-video_scenes-title'] = '비디오 장면';
 $lang['plugin-video_scenes-desc'] = 'transnetv2-pytorch를 사용하여 로컬에서 비디오 장면을 감지하며, 선택적으로 OpenAI 시청각 설명을 제공합니다.';
+
+$lang['video_scene_partial'] = '부분 완료 (%done 중 %total 설명 저장됨)';
+$lang['video_scene_test'] = 'OpenAI 연결 테스트';
+$lang['video_scene_connected'] = 'OpenAI가 키, 모델 및 실시간 세션 설정을 승인했습니다.';
+$lang['video_scene_test_failed'] = 'OpenAI 연결 실패. 키, 모델 및 Python 종속성을 확인하세요.';
+$lang['video_scene_field_failed'] = '검색 필드 권한 및 리소스 잠금을 확인하세요.';
+$lang['video_scene_backfill'] = '오프라인 작업이 기존 장면 설명으로 이 필드를 덮어씁니다.';
+$lang['video_scene_require_field'] = '전체 값 인덱싱 없이 키워드 인덱싱된 텍스트 필드를 선택하세요.';
+$lang['video_scene_require_key'] = '연결을 테스트하려면 OpenAI API 키를 입력하세요.';

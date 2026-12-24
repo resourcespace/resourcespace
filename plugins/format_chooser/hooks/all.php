@@ -29,7 +29,7 @@ function HookFormat_chooserAllGetdownloadurl($ref, $size, $ext, $page = 1, $alte
         {return false;}
     
     $profile = getval('profile' , null);
-    if (!empty($profile)) {
+    if ($profile !== null && $profile !== '') {
         $url_qs['profile'] = $profile;
     } else {
         $path = get_resource_path($ref, true, $size, false, $ext, -1, $page, $size=="scr" && checkperm("w") && $alternative == -1, '', $alternative);

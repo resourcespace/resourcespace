@@ -28,71 +28,99 @@ function safe_file_name(string $name, bool $extended = false) : string
 }
 
 /**
- * Check that a completed upload has the expected size.
+ * Return the configured Uppy sources available on this installation, in display order.
  *
- * @param string $path               Path to the completed upload.
- * @param string $expected_file_size Expected size in bytes from the upload client.
- * @param int|false|null $actual_file_size Receives the actual size, or false on failure.
- *
- * @return bool True when the expected size is valid and matches the uploaded file.
+ * @return list<string> Supported plugin names, including remote providers when Companion is configured.
  */
-function completed_upload_size_matches(
-    string $path,
-    string $expected_file_size,
-    &$actual_file_size = null
-): bool
+function get_uploader_plugins(): array
 {
-    // Return the measured value to the caller so validation and diagnostic logging
-    // do not require separate filesystem size lookups.
-    $actual_file_size = filesize_unlimited($path);
-
-    // The browser supplies the original File.size as an unsigned decimal value.
-    if (preg_match('/^[0-9]+$/', $expected_file_size) !== 1) {
-        return false;
+    $upload_plugins = [];
+    $supported = [
+        'Webcam', 'Url', 'GoogleDrive', 'Facebook', 'Dropbox',
+        'OneDrive', 'Box', 'Instagram', 'Zoom', 'Unsplash',
+    ];
+    foreach ($GLOBALS['uploader_plugins'] as $plugin) {
+        $plugin = $plugin === 'Onedrive' ? 'OneDrive' : $plugin;
+        if (in_array($plugin, $supported, true) && ($plugin === 'Webcam' || trim($GLOBALS['uppy_companion_url']) !== '')) {
+            $upload_plugins[] = $plugin;
+        }
     }
-
-    // Normalise harmless leading zeroes before performing an exact byte comparison.
-    $expected_file_size = ltrim($expected_file_size, '0');
-    $expected_file_size = $expected_file_size === '' ? '0' : $expected_file_size;
-
-    return $actual_file_size !== false && (string) $actual_file_size === $expected_file_size;
+    return array_values(array_unique($upload_plugins));
 }
 
 /**
- * Build the temporary filename used for a TUS upload.
+ * Get the localised lifecycle messages used by CreateUploadLog().
  *
- * @param string $filename       Original filename supplied by the browser.
- * @param string $upload_temp_id Optional lowercase UUID v4 for the upload.
- * @param int    $legacy_key     Legacy duplicate-filename prefix.
- *
- * @return string|false Temporary filename, or false for an invalid upload identifier.
+ * @return array<string,string> Messages for selection, upload start, transfer completion and processing completion.
  */
-function get_tus_upload_filename(
-    string $filename,
-    string $upload_temp_id = '',
-    int $legacy_key = 0
-): string|false
+function get_upload_log_messages(): array
+{
+    global $lang;
+    return [
+        'selected' => $lang['upload_log_selected'],
+        'started' => $lang['upload_log_started'],
+        'processing' => $lang['upload_complete_processing'],
+        'completed' => $lang['upload_log_processing_complete'],
+    ];
+}
+
+/**
+ * Locate the TUS staging directory for a server-issued upload session.
+ *
+ * @param string $session Upload session identifier.
+ * @param string|false|null $tus_temp_dir Receives the staging root for the upload path allowlist.
+ * @return string|false Session directory, or false if no staging root outside the web root is available.
+ */
+function get_tus_upload_directory(string $session, string|false|null &$tus_temp_dir = null): string|false
+{
+    $tus_temp_dir = get_tus_temp_dir();
+    if ($tus_temp_dir === false) {
+        return false;
+    }
+
+    return $tus_temp_dir . DIRECTORY_SEPARATOR . 'tus' . DIRECTORY_SEPARATOR
+        . 'upload_' . hash('sha256', $session . $GLOBALS['scramble_key']);
+}
+
+/**
+ * Build the staging filename for a completed TUS upload.
+ *
+ * @param string $filename Original filename provided by Uppy.
+ * @param string $upload_temp_id Lowercase UUID v4, or an empty string for a legacy upload.
+ * @param int $legacy_key Numeric prefix used for duplicate names by older uploaders.
+ * @return string|false Staged basename, or false for invalid input.
+ */
+function get_tus_upload_filename(string $filename, string $upload_temp_id = '', int $legacy_key = 0): string|false
 {
     if ($upload_temp_id !== '' && preg_match('/\A' . TUS_UPLOAD_UUID_V4_PATTERN . '\z/', $upload_temp_id) !== 1) {
         return false;
     }
 
-    // Preserve the existing encoded and truncated filename format so the browser
-    // and PHP continue to resolve the same physical temporary file.
     $extension = parse_filename_extension($filename);
-    $filename_only = basename($filename, ".{$extension}");
-    $encoded_name = str_replace('/', 'RS_FORWARD_SLASH', base64_encode($filename_only));
-    $encoded_name .= $extension !== '' ? ".{$extension}" : '';
-    $encoded_name = substr($encoded_name, -30);
+    $stem = $extension === '' ? basename($filename) : basename($filename, '.' . $extension);
+    $encoded_name = str_replace('/', 'RS_FORWARD_SLASH', base64_encode($stem));
+    $encoded_name .= $extension === '' ? '' : '.' . $extension;
+    $prefix = $upload_temp_id !== '' ? $upload_temp_id . '-' : ($legacy_key > 0 ? $legacy_key . '-' : '');
+    $staged_name = $prefix . substr($encoded_name, -30);
+    return $staged_name !== '' && strpbrk($staged_name, "/\\\0") === false ? $staged_name : false;
+}
 
-    if ($upload_temp_id !== '') {
-        // The random prefix prevents two uploads with the same logical filename
-        // from sharing a physical temporary file.
-        return "{$upload_temp_id}-{$encoded_name}";
+/**
+ * Check the raw byte count before processing a completed TUS upload.
+ *
+ * @param string $path Completed upload path.
+ * @param string $expected_size Decimal size reported by the client.
+ * @param int|false|null $actual_file_size Receives the measured byte count or false on failure.
+ * @return bool Whether the size is valid and matches the staged file.
+ */
+function completed_upload_size_matches(string $path, string $expected_size, &$actual_file_size = null): bool
+{
+    $actual_file_size = filesize_unlimited($path);
+    if (preg_match('/\A[0-9]+\z/', $expected_size) !== 1) {
+        return false;
     }
-
-    // Support uploads that were created before unique identifiers were introduced.
-    return ($legacy_key > 0 ? "{$legacy_key}-" : '') . $encoded_name;
+    $expected_size = ltrim($expected_size, '0');
+    return $actual_file_size !== false && (string) $actual_file_size === ($expected_size === '' ? '0' : $expected_size);
 }
 
 /**
@@ -390,6 +418,27 @@ function tus_quota_reconcile(string $root): void
 {
     tus_quota_update($root, static function (array &$state): void {
         $state['reconcile'] = true;
+    });
+}
+
+/**
+ * Recount staged bytes after upload processing, including early exits.
+ *
+ * @param string $root TUS staging root containing the upload session directories.
+ * @return void
+ */
+function schedule_tus_quota_reconciliation(string $root): void
+{
+    if (!isset($GLOBALS['disksize'])) {
+        return;
+    }
+
+    register_shutdown_function(static function () use ($root): void {
+        try {
+            tus_quota_reconcile($root);
+        } catch (Throwable $error) {
+            log_error('upload_batch', 'TUS quota reconciliation failed: ' . $error->getMessage());
+        }
     });
 }
 
@@ -1069,26 +1118,29 @@ function remove_replaced_file(string $path): void
 }
 
 /**
- * Publish managed SVG files only after the entire transfer succeeds.
+ * Publish managed SVG files and other atomic replacements only after the entire transfer succeeds.
  * For local moves, retain the source until publication and log any subsequent cleanup failure.
  *
  * @param string $source Validated source path.
  * @param string $destination Final filestore path.
  * @param string $operation Transfer method, one of copy, rename or move_uploaded_file.
  * @param int|null $expected_size Verify this byte count for batch copies. SVG transfers always verify the size.
+ * @param bool $atomic Stage and verify the replacement before overwriting an existing file.
  * @return bool False on transfer, size validation or publication failure.
  */
 function store_resource_file(
     string $source,
     string $destination,
     string $operation = 'copy',
-    ?int $expected_size = null
+    ?int $expected_size = null,
+    bool $atomic = false
 ): bool {
     if (!in_array($operation, ['copy', 'rename', 'move_uploaded_file'], true)) {
         return false;
     }
     $suffix = strrchr(basename($destination), '_');
-    if (!$suffix || !str_ends_with($suffix, '.bin') || !in_array(substr($suffix, 1, -4), SVG_EXTENSIONS, true)) {
+    $svg = $suffix && str_ends_with($suffix, '.bin') && in_array(substr($suffix, 1, -4), SVG_EXTENSIONS, true);
+    if (!$atomic && !$svg) {
         return $operation($source, $destination)
             && ($expected_size === null || completed_upload_size_matches($destination, (string) $expected_size));
     }
@@ -1117,7 +1169,7 @@ function store_resource_file(
         }
         return true;
     } catch (Exception $e) {
-        debug('SVG transfer failed: ' . $e->getMessage());
+        debug('File transfer failed: ' . $e->getMessage());
         return false;
     } finally {
         $GLOBALS['use_error_exception'] = $previous;
@@ -1535,4 +1587,43 @@ function check_symlink(string $checkpath): bool
     } else {
         return is_link($checkpath);
     }
+}
+
+/**
+ * Check TUS upload ownership and resumable offsets before the library handles a request.
+ *
+ * Covers existing-upload operations and every part of a final concatenation. Missing
+ * cache entries remain the TUS server's responsibility. Uses existing file paths so
+ * authorised in-progress uploads do not need cache migration or a new metadata format.
+ *
+ * PATCH offsets must match even when the requested offset is zero. The installed
+ * library skips its comparison for zero, allowing a resumed file to be overwritten.
+ * This check leaves cached uploads and staged files unchanged.
+ *
+ * @param \TusPhp\Tus\Server $server TUS server after transport-token validation.
+ * @param string $directory Staging directory derived from the validated upload session.
+ * @return int|null HTTP error status, or null to continue through normal TUS handling.
+ */
+function tus_request_error_status(\TusPhp\Tus\Server $server, string $directory): ?int
+{
+    $request = $server->getRequest();
+    $keys = $request->isFinal() ? $request->extractPartials() : [];
+    if (in_array($request->method(), ['HEAD', 'PATCH', 'DELETE'], true)) {
+        $keys[] = $request->key();
+    }
+    $prefix = rtrim(str_replace('\\', '/', $directory), '/') . '/';
+    foreach (array_unique($keys) as $key) {
+        $metadata = $server->getCache()->get($key);
+        if (!is_array($metadata)) {
+            continue;
+        }
+        $path = $metadata['file_path'] ?? null;
+        if (!is_string($path) || !str_starts_with(str_replace('\\', '/', $path), $prefix)) {
+            return 404;
+        }
+        if ($request->method() === 'PATCH' && $request->header('Upload-Offset') !== (string) $metadata['offset']) {
+            return 409;
+        }
+    }
+    return null;
 }

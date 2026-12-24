@@ -459,80 +459,380 @@ function get_prior_archive_state($resource_ref, $old_archive)
     return $old_archive;
 }
 
-function render_version_log_entry($column, $value, $logentry)
+/**
+ * Resolve the inverse of the logged node changes without dropping subsequent choices.
+ *
+ * @param array $field Current field definition.
+ * @param array $entry Authorised metadata log entry.
+ * @return array|null Proposed changes, an empty array for no change, or null for an unsafe change.
+ */
+function resource_log_node_revert(array $field, array $entry): ?array
 {
-    global $lang, $baseurl;
-    if ($logentry["type"] == LOG_CODE_UPLOADED && $column == "diff") {
-        // For images, display the uploaded image in the "Difference" section of the log.
-        $name = $lang["difference"];
-        $resource = $logentry["resource"];
-        $image = "";
-
-        # Attempt to find the image. For the latest upload, this is the current file.
-        $parameters = array("i",$resource, "i",$logentry["ref"]);
-        $latest = ps_query("SELECT previous_file_alt_ref from resource_log
-                where resource=? and type='u' and ref>?
-                order by ref limit 1", $parameters);
-
-        if (count($latest) == 0 || !isset($latest[0]["previous_file_alt_ref"])) {
-            # There are no subsequent uploads. The current file is the latest one.
-            $image_path = get_resource_path($resource, true, "thm");
-            if (file_exists($image_path)) {
-                $image = get_resource_path($resource, false, "thm");
-            } else {
-                $image = $baseurl . '/gfx/no_preview/default.png';
-            }
-        } else {
-            # We've found a more recent upload; the upload therefore is represented in the alternative file for this.
-            $alt_file = $latest[0]["previous_file_alt_ref"];
-
-            if ($alt_file) {
-                $alter_data = get_alternative_file($resource, $alt_file);
-            }
-
-            $image_path = get_resource_path($resource, true, 'thm', true, "", -1, 1, false, "", $alt_file);
-            if (file_exists($image_path)) {
-                $image = get_resource_path($resource, false, 'thm', true, "", -1, 1, false, "", $alt_file);
-            } else {
-                // If an image does not exist, get a nopreview image by looking at the extension of the alternative file
-                $image = $baseurl . '/gfx/no_preview/default.png';
-            }
+    $tree = $field['type'] == FIELD_TYPE_CATEGORY_TREE;
+    $keys = $tree ? ['path', 'translated_path', 'name', 'translated_name'] : ['name', 'translated_name'];
+    preg_match_all('/^([+-]) (.+)$/m', $entry['diff'], $matches, PREG_SET_ORDER);
+    $wanted = [];
+    foreach ($matches as $match) {
+        $wanted[mb_strtolower(trim($match[2]))] = true;
+    }
+    $options = $parents = $labels = [];
+    foreach (get_nodes($field['ref'], null, $tree) as $node) {
+        if ($tree) {
+            $parents[$node['ref']] = $node['parent'];
         }
-
-        echo "<tr><td>" . $name . "</td><td>";
-        echo "<img src='" . $image . "' />";
-        if (isset($alt_file)) {
-            //Only add the download link if this is an alternative file
-            $altdlparams = array(
-                "ref" => $resource,
-                "url" =>  generateURL($baseurl . "/pages/download_progress.php", array("ref" => $resource,
-                        "alternative" => $alt_file,
-                        "ext" => $alter_data['file_extension']
-                        ))
-                );
-
-            $altdl_link = generateURL($baseurl . "/pages/terms.php", $altdlparams);
-            echo "<br/><a href='" . $altdl_link . "'  onClick='return CentralSpaceLoad(this,true);'>" . LINK_CARET . $lang['logdownloadearlierversion'] . "</a>";
-        }
-        echo "</td></tr>";
-        return true;
-    } elseif ($column == "revert_enabled" && $value > 0) {
-        $show_revert_link = false;
-        if ($logentry["type"] == LOG_CODE_UPLOADED) { // Show revert link for Replace file.
-            $show_revert_link = true;
-        } elseif (isset($logentry["field"])) {
-            $field_info = get_resource_type_field($logentry["field"]);
-            if ((bool)$field_info["required"] === false || trim($logentry["previous_value"]) != "") {
-                $show_revert_link = true;
+        foreach ($keys as $priority => $key) {
+            $name = mb_strtolower(trim($node[$key]));
+            if (isset($wanted[$name])) {
+                $options[$priority][$name][$node['ref']] = $node['active'];
+                $labels[$node['ref']] = $node[$tree ? 'translated_path' : 'translated_name'];
             }
-        }
-        if ($show_revert_link) {
-            ?>
-            <td><?php echo escape($lang["actions"]); ?></td>
-            <td><a href="<?php echo $baseurl; ?>/pages/rse_version/revert.php?ref=<?php echo $logentry["ref"]; ?>" onClick="CentralSpaceLoad(this,true);return false;"><?php echo LINK_CARET . $lang["revert"]; ?></a></td>
-            <?php
-            return true;
         }
     }
-    return false;
+    // A bare name can refer to more than one branch. Prefer the full logged path.
+    ksort($options);
+    $current = get_resource_nodes($entry['resource'], $field['ref']);
+    $add = $remove = [];
+    foreach ($matches as $match) {
+        $name = mb_strtolower(trim($match[2]));
+        foreach ($options as $index) {
+            if (isset($index[$name])) {
+                if (count($index[$name]) !== 1) {
+                    return null;
+                }
+                $id = array_key_first($index[$name]);
+                if ($match[1] === '-' && !in_array($id, $current)) {
+                    if (!$index[$name][$id]) {
+                        return null;
+                    }
+                    $add[$id] = $labels[$id];
+                } elseif ($match[1] === '+' && in_array($id, $current)) {
+                    $remove[$id] = $labels[$id];
+                }
+                continue 2;
+            }
+        }
+        // Never apply just half a change if a logged option has since disappeared.
+        return null;
+    }
+    if ($tree && $GLOBALS['category_tree_add_parents']) {
+        // A later choice may still need a parent added by this event.
+        foreach (array_merge(array_diff($current, array_keys($remove)), array_keys($add)) as $id) {
+            while (!empty($parents[$id])) {
+                $parent = $parents[$id];
+                unset($remove[$parent], $parents[$id]);
+                $id = $parent;
+            }
+        }
+    }
+    $count = count($current) + count($add) - count($remove);
+    if (
+        ($field['required'] && !$count)
+        || ($count > 1 && in_array($field['type'], [FIELD_TYPE_RADIO_BUTTONS, FIELD_TYPE_DROP_DOWN_LIST]))
+        || ($count > 2 && $field['type'] == FIELD_TYPE_DATE_RANGE)
+    ) {
+        return null;
+    }
+    return ($add || $remove) ? compact('current', 'add', 'remove') : [];
+}
+
+/**
+ * Prepare the same preview for the standalone and resource panel confirmation forms.
+ *
+ * @param array $resource Current authorised resource.
+ * @param array $entry Its authorised log entry.
+ * @return array|null Proposed change, an empty array for no change, or null when not permitted.
+ */
+function resource_log_revert(array $resource, array $entry): ?array
+{
+    global $system_read_only, $userref, $FIXED_LIST_FIELD_TYPES;
+
+    $ref = (int) $resource['ref'];
+    if (
+        !$entry['revert_enabled'] || $entry['resource'] != $ref || !checkperm('v')
+        || $system_read_only || resource_file_readonly($ref) || is_anonymous_user()
+        || getval('k', '') !== '' || upload_share_active() !== false
+        || ($resource['lock_user'] > 0 && $resource['lock_user'] != $userref)
+    ) {
+        return null;
+    }
+
+    if ($entry['type'] === LOG_CODE_UPLOADED) {
+        $alt = (int) $entry['previous_file_alt_ref'];
+        if ($alt <= 0 || !resource_file_replace_allowed($ref, $resource)) {
+            return null;
+        }
+        $file = get_alternative_file($ref, $alt);
+        if (!$file) {
+            return null;
+        }
+        $previous = get_resource_path($ref, true, '', false, $file['file_extension'], alternative: $alt);
+        $current = get_resource_path($ref, true, '', false, $resource['file_extension']);
+        if (!is_file($previous) || !is_readable($previous) || !is_file($current) || !is_readable($current)) {
+            return null;
+        }
+        // Include the latest upload even for same-size files replaced within the same second.
+        $latest = ps_value(
+            'SELECT MAX(ref) AS value FROM resource_log WHERE resource = ? AND BINARY type = ?',
+            ['i', $ref, 's', LOG_CODE_UPLOADED],
+            0
+        );
+        return ['alternative' => $alt, 'current' => [$latest, filemtime($current), filemtime($previous)]];
+    }
+
+    $id = (int) $entry['field'];
+    if (
+        !in_array($entry['type'], [LOG_CODE_EDITED, LOG_CODE_MULTI_EDITED, LOG_CODE_NODE_REVERT], true)
+        || $id <= 0 || $entry['previous_value'] === null || !metadata_field_edit_access($id)
+        || !get_edit_access($ref, $resource['archive'], $resource)
+    ) {
+        return null;
+    }
+    $field = get_resource_type_field($id);
+    if (
+        !$field || !$field['active']
+        || (!$field['global'] && !in_array($resource['resource_type'], explode(',', (string) $field['resource_types'])))
+    ) {
+        return null;
+    }
+    if (in_array($field['type'], $FIXED_LIST_FIELD_TYPES) || $field['type'] == FIELD_TYPE_DATE_RANGE) {
+        return resource_log_node_revert($field, $entry);
+    }
+
+    $previous = (string) $entry['previous_value'];
+    if ($field['required'] && trim($previous) === '') {
+        return null;
+    }
+    $current = get_data_by_field($ref, $id);
+    return $current === $previous ? [] : compact('current', 'previous');
+}
+
+/**
+ * Identify the displayed proposal to detect stale confirmations. Permissions are checked separately.
+ *
+ * @param array $entry Selected log entry.
+ * @param array $change Proposed change calculated from current data.
+ * @return string Fingerprint for the confirmation form.
+ */
+function resource_log_revert_state(array $entry, array $change): string
+{
+    return hash('sha256', serialize([$entry['ref'], $entry['resource'], $entry['field'], $change]));
+}
+
+/**
+ * Confirm a single log change using a fresh server-side preview. Never accept values from the form.
+ *
+ * @param array $entry Authorised log entry.
+ * @param array|null $change Fresh result of resource_log_revert().
+ * @param string $return_url Internal destination to refresh on success.
+ * @return void Exits with an error or redirects after writing the new version.
+ */
+function submit_resource_log_revert(array $entry, ?array $change, string $return_url): void
+{
+    global $lang;
+
+    if (!enforcePostRequest(false)) {
+        exit(escape($lang['error-405-method-not_allowed']));
+    }
+    if ($change === null || getval('revert_action', '') !== 'revert') {
+        http_response_code(403);
+        exit(escape($lang['error-permissiondenied']));
+    }
+    if (!$change || getval('revert_state', '') !== resource_log_revert_state($entry, $change)) {
+        http_response_code(409);
+        exit(escape($lang['log-revert-stale']));
+    }
+
+    $ref = (int) $entry['resource'];
+    $field = (int) $entry['field'];
+    $errors = [];
+    if (isset($change['alternative'])) {
+        include_once __DIR__ . '/image_processing.php';
+        $saved = revert_resource_file($ref, $entry);
+    } elseif (isset($change['add'])) {
+        $add = array_keys($change['add']);
+        $remove = array_keys($change['remove']);
+        $saved = !$add || add_resource_nodes($ref, $add, false, false);
+        if ($saved) {
+            delete_resource_nodes($ref, $remove, false);
+            if (in_array($field, get_resource_table_joins(true))) {
+                refresh_resource_search_field_columns($ref, [get_resource_type_field($field)]);
+            }
+            log_node_changes($ref, $add, $remove, $lang['revert_log_note']);
+        }
+    } else {
+        $saved = update_field($ref, $field, $change['previous'], $errors, false);
+        if ($saved) {
+            resource_log(
+                $ref,
+                LOG_CODE_EDITED,
+                $field,
+                $lang['revert_log_note'],
+                $change['current'],
+                $change['previous']
+            );
+        }
+    }
+    if (!$saved) {
+        http_response_code(422);
+        exit(escape($errors ? implode("\n", $errors) : $lang['log-revert-failed']));
+    }
+    redirect($return_url);
+}
+
+/**
+ * Render the preview and POST confirmation in the resource panel or standalone version page.
+ *
+ * @param array $entry Authorised entry to restore.
+ * @param array $change Proposed change calculated by resource_log_revert().
+ * @param string $url Form action including the resource and log context.
+ * @param bool $panel Whether the form submits in the resource overlay.
+ * @return void
+ */
+function render_resource_log_revert(array $entry, array $change, string $url, bool $panel): void
+{
+    global $lang;
+
+    ?>
+    <form method="post" id="rse_revert_form" action="<?php echo escape($url); ?>"
+        <?php if ($panel) { ?>
+            data-resource-content-form data-log-revert
+        <?php } else { ?>
+            onsubmit="return CentralSpacePost(this, true);"
+        <?php } ?>
+    >
+        <?php generateFormToken('rse_revert_form'); ?>
+        <input type="hidden" name="revert_action" value="revert">
+        <input type="hidden" name="revert_state"
+            value="<?php echo escape(resource_log_revert_state($entry, $change)); ?>">
+        <?php if (isset($change['alternative'])) { ?>
+            <p><?php echo escape($lang['revertingwillreplace']); ?></p>
+            <?php render_log_version_preview((int) $entry['resource'], $change['alternative']); ?>
+        <?php } elseif (isset($change['add'])) { ?>
+            <?php foreach (['add' => 'revertingwilladd', 'remove' => 'revertingwillremove'] as $action => $label) {
+                if ($change[$action]) { ?>
+                    <p><?php echo escape($lang[$label]); ?></p>
+                    <ul>
+                        <?php foreach ($change[$action] as $option) { ?>
+                            <li><?php echo escape($option); ?></li>
+                        <?php } ?>
+                    </ul>
+                <?php }
+            } ?>
+        <?php } else { ?>
+            <p><?php echo escape($lang['revertingwillapply']); ?></p>
+            <div class="resource-log-diff">
+                <?php if ($change['current'] !== '') { ?>
+                    <div><?php echo nl2br(escape('- ' . $change['current'])); ?></div>
+                <?php } ?>
+                <?php if ($change['previous'] !== '') { ?>
+                    <div><?php echo nl2br(escape('+ ' . $change['previous'])); ?></div>
+                <?php } ?>
+            </div>
+        <?php } ?>
+        <div class="resource-form-actions">
+            <button type="submit"><?php echo escape($lang['log-confirm-revert']); ?></button>
+        </div>
+    </form>
+    <?php
+}
+
+/**
+ * Render a thumbnail for the original or for an authorised previous version.
+ *
+ * @param int $ref Resource reference.
+ * @param int $alternative Backup file reference, or -1 for the current original.
+ * @return void
+ */
+function render_log_version_preview(int $ref, int $alternative): void
+{
+    global $baseurl_short, $lang;
+
+    $image = $baseurl_short . 'gfx/no_preview/default.png';
+    $resource = get_resource_data($ref);
+    $watermark = resource_watermark_required($ref, 'view');
+    if (
+        resource_download_allowed($resource, 'thm', $resource['resource_type'], $alternative)
+        && is_file(get_resource_path($ref, true, 'thm', false, watermarked: $watermark, alternative: $alternative))
+    ) {
+        $image = get_resource_path($ref, false, 'thm', false, watermarked: $watermark, alternative: $alternative);
+    }
+    ?>
+    <img src="<?php echo escape($image); ?>" alt="<?php echo escape($lang['preview']); ?>">
+    <?php
+}
+
+/**
+ * Render the uploaded version represented by this event or the standalone revert link.
+ *
+ * @param string $column Log column.
+ * @param mixed $value Column value.
+ * @param array $logentry Authorised entry with its effective revert permission.
+ * @return bool Whether the version column was handled.
+ */
+function render_version_log_entry($column, $value, $logentry)
+{
+    global $lang, $baseurl_short;
+
+    if ($column === 'revert_enabled' && $value) {
+        $url = generateURL($baseurl_short . 'pages/rse_version/revert.php', ['ref' => $logentry['ref']]);
+        ?>
+        <tr>
+            <td><?php echo escape($lang['actions']); ?></td>
+            <td>
+                <a href="<?php echo escape($url); ?>" onclick="return CentralSpaceLoad(this, true);">
+                    <?php echo LINK_CARET . escape($lang['revert']); ?>
+                </a>
+            </td>
+        </tr>
+        <?php
+        return true;
+    }
+    if ($logentry['type'] !== LOG_CODE_UPLOADED || $column !== 'diff') {
+        return false;
+    }
+
+    // The next replacement backed up the file uploaded by this entry.
+    $ref = (int) $logentry['resource'];
+    $next = ps_query(
+        'SELECT previous_file_alt_ref
+           FROM resource_log
+          WHERE resource = ? AND BINARY type = ? AND ref > ?
+          ORDER BY ref
+          LIMIT 1',
+        ['i', $ref, 's', LOG_CODE_UPLOADED, 'i', $logentry['ref']]
+    );
+    $alternative = -1;
+    if ($next) {
+        $alternative = (int) $next[0]['previous_file_alt_ref'];
+        $file = $alternative > 0 ? get_alternative_file($ref, $alternative) : false;
+        if (
+            !$file
+            || !is_file(get_resource_path($ref, true, '', false, $file['file_extension'], alternative: $alternative))
+        ) {
+            return true;
+        }
+        $resource = get_resource_data($ref);
+        if (resource_download_allowed($resource, '', $resource['resource_type'], $alternative)) {
+            $download = generateURL($baseurl_short . 'pages/download_progress.php', [
+                'ref' => $ref,
+                'alternative' => $alternative,
+                'ext' => $file['file_extension'],
+            ]);
+            $url = generateURL($baseurl_short . 'pages/terms.php', ['ref' => $ref, 'url' => $download]);
+        }
+    }
+    ?>
+    <tr>
+        <td><?php echo escape($lang['difference']); ?></td>
+        <td>
+            <?php render_log_version_preview($ref, $alternative); ?>
+            <?php if (isset($url)) { ?>
+                <a href="<?php echo escape($url); ?>" onclick="return CentralSpaceLoad(this, true);">
+                    <?php echo escape($lang['logdownloadearlierversion']); ?>
+                </a>
+            <?php } ?>
+        </td>
+    </tr>
+    <?php
+    return true;
 }

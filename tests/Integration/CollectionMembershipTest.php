@@ -782,7 +782,7 @@ it('lets another user edit members only when the collection owner allows changes
         [$existing, 'removeFromCollection', 'remove_resource_from_collection'],
     ];
     foreach ($actions as [$ref, $control, $action]) {
-        $view = '/pages/view.php?' . http_build_query(['ref' => $ref, 'search' => '!collection' . $collection]);
+        $view = '/pages/search.php?' . http_build_query(['search' => '!list' . $ref, 'display' => 'thumbs']);
         $resource = $server->request($view, headers: $editor_headers);
         $link = "//a[contains(concat(' ',normalize-space(@class),' '),' {$control} ') and @data-resource-ref='{$ref}']";
         $token = $xpath($resource)->evaluate('string(' . $link . '/@data-api-native-csrf)');

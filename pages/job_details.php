@@ -248,8 +248,8 @@ if (file_exists($log_file_path)) {
                 </tr>
                 <?php
 
-                $job_status = $job_details["status"];
-                $job_details["status"] = isset($lang["job_status_" . $job_status]) ? $lang["job_status_" . $job_status] : $job_status;
+                $job_details["status"] = hook('job_status_label', '', [$job_details])
+                    ?: ($lang['job_status_' . $job_details['status']] ?? $job_details['status']);
 
                 $job_user = $job_details["user"];
                 $job_username = $job_details["username"];

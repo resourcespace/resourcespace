@@ -59,6 +59,13 @@ if ($pagename == "search" || $pagename == "view") {
     }
 
     global $ffmpeg_preview_extension,$css_reload_key,$context;
+    $audio_player_options = $play_on_hover
+        ? ['loadingSpinner' => false, 'children' => ['bigPlayButton' => false]]
+        : new stdClass();
+    if (isset($audio_only_mode)) {
+        $audio_player_options = (array) $audio_player_options;
+        $audio_player_options['audioOnlyMode'] = $audio_only_mode;
+    }
     ?>
     
     <link href="<?php echo $baseurl_short?>lib/videojs/video-js.min.css?r=<?php echo $css_reload_key?>" rel="stylesheet">
@@ -68,24 +75,18 @@ if ($pagename == "search" || $pagename == "view") {
         <audio 
             id="<?php echo $context ?>_<?php echo $display ?>_introaudio<?php echo $ref?>"
             controls
-            data-setup='{<?php
-            if ($play_on_hover) {
-                // Unlike video we are leaving the controls showing for audio, otherwise we don't get to see the poster image
-                ?>
-                "loadingSpinner":false, "children": {"bigPlayButton":false}}
-                <?php
-            } ?>}'
+            data-setup="<?php echo escape(json_encode($audio_player_options)); ?>"
             preload="<?php echo $preload?>"
             width="<?php echo $width?>" 
             height="<?php echo $height?>" 
             class="video-js vjs-default-skin vjs-big-play-centered <?php echo ($pagename == 'search') ? "video-$display" : ''; ?>" 
-            poster="<?php echo $thumb_url?>"
+            poster="<?php echo escape($thumb_url); ?>"
             <?php if ($play_on_hover) { ?>
                 onmouseout="videojs_<?php echo $context ?>_<?php echo $display ?>_introaudio<?php echo $ref ?>[0].pause();"
                 onmouseover="videojs_<?php echo $context ?>_<?php echo $display ?>_introaudio<?php echo $ref ?>[0].play();"
             <?php } ?>
         >
-            <source src="<?php echo $mp3path?>" type="audio/mp3" >
+            <source src="<?php echo escape($mp3path); ?>" type="audio/mp3" >
             <p class="vjs-no-js">To hear this audio please enable JavaScript, and consider upgrading to a web browser that <a href="http://videojs.com/html5-video-support/" target="_blank">supports HTML5 audio</a></p>
 
             <?php display_video_subtitles($ref, $GLOBALS['access']); ?>

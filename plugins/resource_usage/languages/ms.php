@@ -18,3 +18,7 @@ $lang["page-title_resource_usage_setup"] = 'Tetapkan Plugin Penggunaan Sumber';
 
 $lang['plugin-resource_usage-title'] = 'Penggunaan Sumber';
 $lang['plugin-resource_usage-desc'] = 'Menambah keupayaan untuk merekod penggunaan sumber melalui halaman pandangan sumber.';
+
+$lang['resource_usage_empty'] = 'Tiada penggunaan direkodkan untuk sumber ini.';
+$lang['create_new_usage'] = 'Cipta penggunaan baru';
+$lang['resource_usage_confirm_delete'] = 'Padam rekod penggunaan ini? Tindakan ini tidak boleh dibatalkan.';

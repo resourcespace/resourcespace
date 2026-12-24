@@ -15,3 +15,7 @@ $lang['page-title_resource_usage_edit'] = 'සම්පත් භාවිතය
 $lang['page-title_resource_usage_setup'] = 'සම්පත් භාවිතා ප්ලගීනය සැකසීම';
 $lang['plugin-resource_usage-title'] = 'සම්පත් භාවිතය';
 $lang['plugin-resource_usage-desc'] = 'සම්පත් දර්ශන පිටුව හරහා සම්පත් භාවිතය ලොග් කිරීමේ හැකියාව එක් කරයි.';
+
+$lang['resource_usage_empty'] = 'මෙම සම්පත් සඳහා භාවිතය වාර්තා කර නොමැත.';
+$lang['create_new_usage'] = 'නව භාවිතයක් සාදන්න';
+$lang['resource_usage_confirm_delete'] = 'මෙම භාවිත වාර්තාව මකන්නද? මෙය ආපසු ගත නොහැක.';

@@ -26,7 +26,6 @@ function video_scene_render_panel()
     ?>
     <link rel="stylesheet"
           href="<?php echo escape(generateURL($asset_url . 'css/video-scene.css', ['v' => '1.3'])); ?>">
-    <script src="<?php echo escape(generateURL($asset_url . 'js/video-scene.js', ['v' => '1.3'])); ?>"></script>
     <div class="RecordBox video-scene-panel"
          data-player-id="<?php echo escape($context . '_' . $display . '_introvideo' . $ref); ?>"
          data-unavailable="<?php echo escape($lang['video_scene_play_unavailable']); ?>"
@@ -62,7 +61,8 @@ function video_scene_render_panel()
                                     ]);
                                     ?>
                                     <td>
-                                        <button type="button" class="video-scene-play video-scene-thumbnail-button"
+                                        <button type="button" hidden disabled
+                                                class="video-scene-play video-scene-thumbnail-button"
                                                 data-start="<?php echo escape((string) $scene['start_time']); ?>"
                                                 aria-label="<?php echo escape($play_label); ?>">
                                             <img class="video-scene-thumbnail" loading="lazy" width="96" height="54"
@@ -71,7 +71,8 @@ function video_scene_render_panel()
                                     </td>
                                 <?php } ?>
                                 <td>
-                                    <button type="button" class="video-scene-play video-scene-time"
+                                    <span class="video-scene-static-time"><?php echo escape($timestamp); ?></span>
+                                    <button type="button" hidden disabled class="video-scene-play video-scene-time"
                                             data-start="<?php echo escape((string) $scene['start_time']); ?>"
                                             aria-label="<?php echo escape($play_label); ?>">
                                         <i class="fas fa-play" aria-hidden="true"></i>
@@ -115,6 +116,7 @@ function video_scene_render_panel()
             </div>
         </div>
     </div>
+    <script src="<?php echo escape(generateURL($asset_url . 'js/video-scene.js', ['v' => '1.4'])); ?>"></script>
     <?php
     return false;
 }

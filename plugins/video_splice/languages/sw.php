@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = 'Punguza Video';
 
 $lang['plugin-video_splice-title'] = 'Kuunganisha Video';
 $lang['plugin-video_splice-desc'] = 'Uwezo wa kukata na kuunganisha video.';
+
+$lang['video-trim-hint'] = 'Sogeza vidhibiti vya mwanzo na mwisho ili kuangalia sehemu itakayohifadhiwa.';
+$lang['video-trim-start'] = 'Anza kukata';
+$lang['video-trim-end'] = 'Maliza kukata';

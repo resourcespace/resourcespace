@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Obrada video scene je završena';
 $lang["video_scene_job_failure"] = 'Obrada video scene nije uspjela. Pogledajte zapisnik zadatka za detalje.';
 $lang['plugin-video_scenes-title'] = 'Video scene';
 $lang['plugin-video_scenes-desc'] = 'Lokalno otkrivanje video scena pomoću transnetv2-pytorch, uz opcionalne OpenAI audiovizualne opise.';
+
+$lang['video_scene_partial'] = 'Djelomično dovršeno (%done od %total opisa spremljeno)';
+$lang['video_scene_test'] = 'Testiraj OpenAI vezu';
+$lang['video_scene_connected'] = 'OpenAI je prihvatio ključ, model i postavke Realtime sesije.';
+$lang['video_scene_test_failed'] = 'Veza s OpenAI nije uspjela. Provjerite ključ, model i Python ovisnosti.';
+$lang['video_scene_field_failed'] = 'Provjerite dozvole polja za pretraživanje i zaključavanje resursa.';
+$lang['video_scene_backfill'] = 'Offline zadatak će prebrisati ovo polje postojećim opisima scena.';
+$lang['video_scene_require_field'] = 'Odaberite tekstualno polje indeksirano ključnim riječima bez indeksiranja cijele vrijednosti.';
+$lang['video_scene_require_key'] = 'Unesite OpenAI API ključ za testiranje veze.';

@@ -30,3 +30,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Невалидно изобр�
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Не може да се запише временният файл';
 $lang['plugin-openai_image_edit-title'] = 'Редактиране на изображение с OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'Изтрийте части от изображението и използвайте GPT Image за тяхното възстановяване.';
+
+$lang['openai_image_edit__mode'] = 'Режим';
+$lang['openai_image_edit__mode_edit'] = 'Редактиране на изображение (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Попълнете само прозрачната маскирана зона. Запазете всяка немаскирана част от изображението точно, включително композиция, мащаб, позиция, осветление, цветове, лица, текст, рамки и фон.';

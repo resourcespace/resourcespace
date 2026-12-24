@@ -22,10 +22,21 @@ function isValidURL($url)
         }
     }
 
-function Hookyt2rsViewrenderinnerresourcepreview()
+/**
+ * Render a provider preview when the URL field is visible in the resource overlay.
+ *
+ * @param int $ref Resource reference.
+ * @param int $access Effective resource access.
+ * @return bool Whether the player replaced the standard preview.
+ */
+function Hookyt2rsViewResource_view_media(int $ref, int $access): bool
 {
     // Replace preview if it's a valid Youtube URL
-    global $ref, $ffmpeg_preview_max_width, $ffmpeg_preview_max_height, $yt2rs_field_id, $ytid;
+    global $ffmpeg_preview_max_width, $ffmpeg_preview_max_height, $yt2rs_field_id, $ytid;
+
+    if (!resource_view_field_visible((int) $yt2rs_field_id, $access)) {
+        return false;
+    }
 
     $width = $ffmpeg_preview_max_width;
     $height = $ffmpeg_preview_max_height;

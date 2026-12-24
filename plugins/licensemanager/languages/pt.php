@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Configurar o Plugin do Gerenciador d
 $lang["page-title_licensemanager_unlink"] = 'Desvincular Licença';
 
 $lang["collection_actiontype_80"] = 'Licenciamento';
+$lang['create_new_license'] = 'Criar nova licença';
+$lang['save_license'] = 'Salvar licença';
+$lang['licensemanager_not_found'] = 'Licença não encontrada.';

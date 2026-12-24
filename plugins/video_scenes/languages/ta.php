@@ -27,3 +27,13 @@ $lang['video_scene_job_success'] = 'வீடியோ காட்சி செ
 $lang['video_scene_job_failure'] = 'வீடியோ காட்சி செயலாக்கம் தோல்வியடைந்தது. விவரங்களுக்கு வேலை பதிவு பார்க்கவும்.';
 $lang['plugin-video_scenes-title'] = 'வீடியோ காட்சிகள்';
 $lang['plugin-video_scenes-desc'] = 'transnetv2-pytorch உடன் உள்ளூரில் வீடியோ காட்சிகளை கண்டறியவும், விருப்பமான OpenAI காட்சி-ஒலி விளக்கங்களுடன்.';
+
+$lang['video_scene_field_failed'] = 'தேடல் புல அனுமதிகள் மற்றும் வள பூட்டலை சரிபார்க்கவும்.';
+$lang['video_scene_backfill'] = 'ஒரு ஆஃப்லைன் வேலை இந்த புலத்தை உள்ளடக்கப்பட்ட காட்சி விளக்கங்களால் மீண்டும் எழுதும்.';
+$lang['video_scene_require_field'] = 'முழு மதிப்பு குறியீடு இல்லாத முக்கிய வார்த்தை-குறியிடப்பட்ட உரை புலத்தை தேர்ந்தெடுக்கவும்.';
+$lang['video_scene_require_key'] = 'இணைப்பை சோதிக்க OpenAI API விசையை உள்ளிடவும்.';
+
+$lang['video_scene_partial'] = 'பகுதியாக முடிந்தது (%done/%total விளக்கங்கள் சேமிக்கப்பட்டன)';
+$lang['video_scene_test'] = 'OpenAI இணைப்பை சோதிக்கவும்';
+$lang['video_scene_connected'] = 'OpenAI விசை, மாதிரி மற்றும் நேரடி அமர்வு அமைப்புகளை ஏற்றுக்கொண்டது.';
+$lang['video_scene_test_failed'] = 'OpenAI இணைப்பு தோல்வியடைந்தது. விசை, மாதிரி மற்றும் Python சார்புகளை சரிபார்க்கவும்.';

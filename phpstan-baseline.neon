@@ -51,11 +51,6 @@ parameters:
 			path: include/general_functions.php
 
 		-
-			message: "#^Variable \\$map_container_obj on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: include/geocoding_view.php
-
-		-
 			message: "#^Variable \\$height in isset\\(\\) always exists and is not nullable\\.$#"
 			count: 1
 			path: include/image_processing.php
@@ -149,11 +144,6 @@ parameters:
 			message: "#^Variable \\$internal_share_access in isset\\(\\) always exists and is not nullable\\.$#"
 			count: 1
 			path: pages/resource_request.php
-
-		-
-			message: "#^Variable \\$allowed_external_share_groups in empty\\(\\) always exists and is not falsy\\.$#"
-			count: 2
-			path: pages/resource_share.php
 
 		-
 			message: "#^Variable \\$collectiondata in isset\\(\\) always exists and is not nullable\\.$#"

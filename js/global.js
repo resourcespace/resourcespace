@@ -134,8 +134,15 @@ function pageScrolltop(element)
     }
 
 /* AJAX loading of central space contents given a link */
-function CentralSpaceLoad (anchor,scrolltop,modal,keep_fragment = true)
+function CentralSpaceLoad (anchor,scrolltop,modal,keep_fragment = true, container_id = 'modal')
     {
+    // Resource links always use their own overlay, including links from legacy pages.
+    if (container_id !== 'viewoverlay' && jQuery('#viewoverlay').length
+        && new URL(typeof anchor === 'string' ? anchor : anchor.href, window.location.href).pathname.endsWith('/pages/view.php'))
+        {
+        return ViewOverlayLoad(anchor, scrolltop);
+        }
+
     ajaxinprogress=true;
     var CentralSpace=jQuery('#CentralSpace');
 
@@ -147,15 +154,19 @@ function CentralSpaceLoad (anchor,scrolltop,modal,keep_fragment = true)
         modal = false;
         }
 
+    // Keep the resource visible until a linked metadata search can replace it.
+    const searchView = !modal && anchor?.origin === window.location.origin
+        && anchor.pathname.endsWith('/pages/search.php')
+        && anchor.closest('#viewoverlay .single-resource');
     if (!modal)
         {
-        // If what we're loading isn't a modal, close any modal. Ensures the modal closes if a link on it is clicked.
         ModalClose();
+        if (!searchView) { ViewOverlayClose(); }
         }
     else
         {
         // Targeting a modal. Set the target to be the modal, not CentralSpace.
-        CentralSpace=jQuery('#modal');
+        CentralSpace=jQuery('#' + container_id);
         }
 
     // Handle straight urls:
@@ -266,13 +277,17 @@ function CentralSpaceLoad (anchor,scrolltop,modal,keep_fragment = true)
     // Fade out the link temporarily while loading. Helps to give the user feedback that their click is having an effect.
     // if (!modal) {jQuery(anchor).fadeTo(0,0.6);}
 
-    // Start the timer for the loading box.
-    CentralSpaceShowProcessing();
+    if (searchView) {
+        searchView.setAttribute('aria-busy', 'true');
+    } else {
+        CentralSpaceShowProcessing();
+    }
 
     // Only the latest request for this container may replace its content.
     var load_request = {};
     CentralSpace.data('load-request', load_request);
-    if (modal) {
+    const loadingModal = modal && container_id !== 'viewoverlay';
+    if (loadingModal) {
         // Open before requesting the content, after ModalLoad has established the calling context.
         CentralSpace.toggleClass('modal-loading-full', !modalfit && !modalalign)
             .attr('aria-busy', 'true').html(jQuery('#modal-loading-template').html());
@@ -294,36 +309,47 @@ function CentralSpaceLoad (anchor,scrolltop,modal,keep_fragment = true)
         {
         if (CentralSpace.data('load-request') !== load_request) { return; }
         CentralSpace.removeData('load-request');
-        if (modal) { CentralSpace.removeClass('modal-loading-full').removeAttr('aria-busy'); }
+        if (searchView) { searchView.removeAttribute('aria-busy'); }
+        if (loadingModal) { CentralSpace.removeClass('modal-loading-full').removeAttr('aria-busy'); }
         var response = xhr.responseText;
         if(xhr.status == 403)
             {
             CentralSpaceHideProcessing();
-            if (modal) { ModalClose(); }
+            if (loadingModal) { ModalClose(); }
             styledalert(errortext,xhr.responseText);
             }
         else if (xhr.status == 205)
             {
             console.debug("Full page reload required " + response);
             CentralSpaceHideProcessing();
-            if (modal) { ModalClose(); }
+            if (loadingModal) { ModalClose(); }
             window.location.href = anchor.href;
             }
         else if (status=="error")
             {
             CentralSpaceHideProcessing();
-            CentralSpace.html(errorpageload  + xhr.status + " " + xhr.statusText + "<br/>" + response);
-            if (modal) { ModalCentre(); }
+            if (searchView) {
+                styledalert(errortext, errorpageload + xhr.status);
+            } else {
+                CentralSpace.html(errorpageload + xhr.status + " " + xhr.statusText + "<br/>" + response);
+            }
+            if (loadingModal) { ModalCentre(); }
             jQuery(anchor).fadeTo(0,1);
             }
         else
             {
             // Load completed
+            if (searchView && searchView.isConnected) { ViewOverlayClose(); }
             CentralSpace.html(response);
             CentralSpaceHideProcessing();
-            if (modal)
+            if (modal && container_id === 'viewoverlay')
                 {
-                // Recalculate dimensions now that the modal has its content.
+                CentralSpace.css('display', 'flex').focus();
+                UpdateViewOverlayAddress(CentralSpace[0]);
+                }
+            else if (modal)
+                {
+                // Show the modal
                 ModalCentre();
                 jQuery('#modal').focus();
                 }
@@ -363,7 +389,7 @@ function CentralSpaceLoad (anchor,scrolltop,modal,keep_fragment = true)
                 {
                 if (modal)
                     {
-                    pageScrolltop(scrolltopElementModal);
+                    pageScrolltop(container_id === 'viewoverlay' ? '#viewoverlay' : scrolltopElementModal);
                     }
                 else
                     {
@@ -392,6 +418,15 @@ function CentralSpaceLoad (anchor,scrolltop,modal,keep_fragment = true)
 top.window.onpopstate = function(event)
     {
 
+    if (event.state?.resourceView) {
+        // Re-authorise the resource without discarding the results underneath it.
+        ViewOverlayLoad(event.state.resourceView);
+        return;
+    }
+    if (document.getElementById('viewoverlay')?.dataset.returnUrl === location.href) {
+        ViewOverlayClose();
+        return;
+    }
     if (!event.state) {return true;} // No state
 
    page=window.history.state;
@@ -417,6 +452,7 @@ top.window.onpopstate = function(event)
         return true;
     }
     ModalClose();
+    ViewOverlayClose();
     jQuery('#CentralSpace').html(page);
 
     }
@@ -438,6 +474,7 @@ function CentralSpacePost (form, scrolltop, modal, update_history, container_id)
         {
         // If what we're loading isn't a modal, close any modal. Ensures the modal closes if a link on it is clicked.
         ModalClose();
+        ViewOverlayClose();
         }
     else
         {
@@ -479,6 +516,19 @@ function CentralSpacePost (form, scrolltop, modal, update_history, container_id)
             jsonresponse = JSON.parse(data);
             if(typeof jsonresponse.redirecturl !== "undefined")
                 {
+                const redirectUrl = new URL(jsonresponse.redirecturl, window.location.href);
+                const infoLink = document.querySelector('#viewoverlay .tabs-container .tab[id="info"]');
+                if (modal && infoLink
+                    && redirectUrl.pathname.endsWith('/pages/view.php')
+                    && (redirectUrl.searchParams.get('tab') || 'info') === 'info'
+                    && new URL(form.action, window.location.href).pathname.endsWith('/pages/edit.php')
+                    && new URL(infoLink.href, window.location.href).searchParams.get('ref') === redirectUrl.searchParams.get('ref'))
+                    {
+                    CentralSpaceHideProcessing();
+                    // ModalClosed refreshes the existing info panel through AJAX.
+                    ModalClose();
+                    return;
+                    }
                 CentralSpaceLoad(jsonresponse.redirecturl);
                 }
             return;
@@ -636,26 +686,29 @@ function CollectionDivLoad (anchor, scrolltop = false, pulse = false, postData =
 function directDownload(url, element = undefined)
     {
     console.debug('directDownload(url = %o, element = %o)', url, element);
-    dlIFrma = document.getElementById('dlIFrm');
+    let downloadFrame = document.getElementById('dlIFrm');
+    if (!downloadFrame) {
+        downloadFrame = document.createElement('iframe');
+        downloadFrame.id = 'dlIFrm';
+        downloadFrame.title = 'Download';
+        downloadFrame.hidden = true;
+        document.body.appendChild(downloadFrame);
+    }
 
-    if(typeof dlIFrma != "undefined")
-        {
-        dlIFrma.src = url;
-        if (element != undefined){
-            // Lock width of download options column to prevent it resizeing due to smaller download button
-            let options_td = jQuery(element).parents('tbody').children('tr:first').children('td:last');
-            options_td.attr('style', 'width: ' + options_td.width() + 'px;');
-
-            let el = jQuery(element);
-            let el_txt = el.text();
-            el.html('<i id="download_spinner" class="icon-loader-circle lucide--spin" style="font-size: 100%"></i>');
-            jQuery(dlIFrma).one('load', () => el.text(el_txt));
+    if (element) {
+        const button = jQuery(element);
+        const originalHtml = button.html();
+        button.attr('aria-busy', 'true');
+        // Keep Files icons and the size menu's file details intact while downloading.
+        if (!element.matches('.resource-content-button, .resource-content-download a, [data-download-size]')) {
+            button.html('<i class="icon-loader-circle lucide--spin" style="font-size: 100%"></i>');
         }
-        }
-    else
-        {
-        window.open(url, '_blank').focus();
-        }
+        jQuery(downloadFrame).one('load', () => {
+            button.html(originalHtml);
+            button.removeAttr('aria-busy');
+        });
+    }
+    downloadFrame.src = url;
     }
 
 function relateresources(ref,related,action, ctx)
@@ -851,9 +904,90 @@ function get_query_strings(url)
     return query_strings;
 }
 
+/** Load resource views independently so a modal can open above them. */
+function ViewOverlayLoad(url, jump)
+{
+    if (!jQuery('#viewoverlay').length) return CentralSpaceLoad(url, jump);
+    ModalClose();
+    return CentralSpaceLoad(SetContext(url), jump, true, true, 'viewoverlay');
+}
+
+// Use the existing resource landing parameters so copied links and refreshes open the same result.
+function ViewOverlayReturnUrl()
+{
+    if (history.state?.resourceReturn) return history.state.resourceReturn;
+    const url = new URL(location.href);
+    if (!url.searchParams.has('open_resource')) return url.href;
+    const panel = ['open_resource', 'open_tab', 'open_share', 'open_comments',
+        'open_content_page', 'open_alternative_ref', 'open_rights_create'];
+    for (const name of [...url.searchParams.keys()]) {
+        if (panel.includes(name) || name.startsWith('open_resource_')) url.searchParams.delete(name);
+    }
+    return url.href;
+}
+
+function UpdateViewOverlayAddress(overlay)
+{
+    const target = overlay.querySelector('[data-resource-view-url]')?.dataset.resourceViewUrl;
+    if (!target || location.pathname.endsWith('/pages/view.php')) return;
+    const view = new URL(target, location.href);
+    const params = view.searchParams;
+    const ref = params.get('ref');
+    if (!ref) return;
+    const current = new URL(location.href);
+    const previous = current.searchParams.get('open_resource');
+    const base = ViewOverlayReturnUrl();
+    overlay.dataset.returnUrl = base;
+    if (previous === ref) return;
+
+    const url = new URL(base);
+    url.searchParams.set('open_resource', ref);
+    for (const [key, value] of params) {
+        if (key !== 'ref') url.searchParams.set('open_resource_' + key, value);
+    }
+    const tab = overlay.querySelector('[data-resource-tab]')?.dataset.resourceTab;
+    if (tab && tab !== 'info') {
+        url.searchParams.set('open_tab', tab);
+        params.set('tab', tab);
+    }
+    const state = {resourceReturn: base, resourceView: view.href};
+    if (previous) {
+        history.replaceState(history.state?.resourceReturn ? state : history.state, '', url);
+    } else {
+        history.pushState(state, '', url);
+    }
+}
+
+function ViewOverlayClose(returnToResults = false)
+{
+    const overlay = document.getElementById('viewoverlay');
+    if (returnToResults && history.state?.resourceReturn && overlay?.dataset.returnUrl) {
+        history.back();
+        return;
+    }
+    if (overlay?.contains(window.lightbox?.$triggerElement?.[0])) {
+        lightbox.end();
+    }
+    if (overlay?.dataset.returnUrl) {
+        if (new URL(location.href).searchParams.has('open_resource')) {
+            history.replaceState(history.state?.resourceReturn ? null : history.state, '', overlay.dataset.returnUrl);
+        }
+        delete overlay.dataset.returnUrl;
+    }
+    jQuery('#viewoverlay').removeData('load-request').hide().empty();
+    const page = document.querySelector('meta[name="pagename"]');
+    const plugin = document.querySelector('meta[name="pluginname"]');
+    if (page && plugin) updatePageTitle(page.content, plugin.content);
+}
+
 function ModalLoad(url,jump,fittosize,align)
     {
     // Load to a modal rather than CentralSpace. "url" can be an anchor object.
+
+    // Keep existing resource links and plugin calls targeting the view overlay.
+    if (new URL(typeof url === 'string' ? url : url.href, window.location.href).pathname.endsWith('/pages/view.php')) {
+        return ViewOverlayLoad(url, jump);
+    }
 
     // No modal? Don't launch a modal. Go to CentralSpaceLoad
     if (!jQuery('#modal').length) {return CentralSpaceLoad(url,jump);}
@@ -864,8 +998,8 @@ function ModalLoad(url,jump,fittosize,align)
         return CentralSpaceLoad(url,jump);
         }
 
-    // Window smaller than the modal? No point showing a modal as it wouldn't appear over the background.
-    if (jQuery(window).width() <= 1235) 
+    // Keep dialogs above an open resource view, including on smaller screens.
+    if (jQuery(window).width() <= 1235 && !jQuery('#viewoverlay').is(':visible'))
         {
         return CentralSpaceLoad(url,jump);
         }
@@ -921,7 +1055,8 @@ function ModalPost(form,jump,fittosize)
 
 function ModalCentre()
 {
-    // Centre the modal and overlay on the screen. Called automatically when opened and also when the browser is resized, but can also be called manually.
+    // Centre the modal and overlay on the screen.
+    // Called automatically when opened and also when the browser is resized, but can also be called manually.
 
     // If modalfit is not specified default to the full modal dimensions
     if (modalalign == 'right') {
@@ -956,7 +1091,6 @@ function ModalCentre()
         top: topmargin + jQuery(window).scrollTop(),
         left: left + jQuery(window).scrollLeft()
     });
-
     // Resize knowledge base iframe to correct size if present
     if (jQuery('#knowledge_base').length) {
         jQuery('#knowledge_base').css('height', modalmaxheight);
@@ -968,7 +1102,6 @@ function ModalCentre()
             overflowY: !modalfit && !modalalign ? 'scroll' : 'auto'
         });
     }
-
 }
 
 function ModalClose()
@@ -978,7 +1111,7 @@ function ModalClose()
     jQuery('#modal_overlay').stop(true, true).hide();
     jQuery('#modal').stop(true, true).hide();
     jQuery('#modal').html('');
-    jQuery('.toastify').hide();
+    jQuery('.toastify:not(.toastify-keep-on-modal-close)').hide();
 
     // Trigger an event so we can detect when a modal is closed
     if (typeof modalurl != 'undefined') {
@@ -988,7 +1121,8 @@ function ModalClose()
 
     let pagename = document.querySelector('meta[name="pagename"]').getAttribute('content');
     let pluginname = document.querySelector('meta[name="pluginname"]').getAttribute('content');
-    updatePageTitle(pagename, pluginname);
+    updatePageTitle(jQuery('#viewoverlay').is(':visible') ? 'view' : pagename, pluginname);
+    if (jQuery('#viewoverlay').is(':visible')) jQuery('#viewoverlay').focus();
 }
 
 // For modals, set what context the modal was called from and insert if missing
@@ -1039,9 +1173,14 @@ function isJson(str) {
 }
 
 // Display toast notification on screen
-function toastNotification(type, text) {
-    let displayTime = 3000;
-    let closeButton = false;
+function toastNotification(type, text, {
+    dismissible = false,
+    plainText = false,
+    keepOnModalClose = false,
+    pauseOnHover = true
+} = {}) {
+    let displayTime = dismissible ? 5000 : 3000;
+    let closeButton = dismissible;
     let icon = "check";
 
     if (type == "Download") {
@@ -1053,12 +1192,14 @@ function toastNotification(type, text) {
     }
 
     Toastify({
-        text: '<i class="icon-' + icon + '"></i>&nbsp;&nbsp;' + text,
-        className: "toastify-" + type,
+        text: '<i class="icon-' + icon + '"></i>&nbsp;&nbsp;'
+            + (plainText ? jQuery('<span>').text(text).html() : text),
+        className: "toastify-" + type + (keepOnModalClose ? " toastify-keep-on-modal-close" : ""),
         close: closeButton,
         gravity: "bottom",
         position: "center",
         duration: displayTime,
+        stopOnFocus: pauseOnHover,
         escapeMarkup: false,
         offset: {
             y: 10
@@ -1116,6 +1257,11 @@ jQuery(document).ready(function()
     });
 
 // Date controls and metadata keys can supply either a number or a numeric string.
+function isNumericValue(value) {
+    return (typeof value === 'number' || (typeof value === 'string' && value.trim() !== ''))
+        && Number.isFinite(Number(value));
+}
+
 function isNumericValue(value) {
     return (typeof value === 'number' || (typeof value === 'string' && value.trim() !== ''))
         && Number.isFinite(Number(value));
@@ -1530,6 +1676,7 @@ function api(name, params, callback, post_data_extra = {}, options = {})
 
     const onStart = (options && typeof options.onStart === "function") ? options.onStart : null;
     const onEnd   = (options && typeof options.onEnd === "function")   ? options.onEnd   : null;
+    const onError = (options && typeof options.onError === "function") ? options.onError : null;
 
     if (onStart) onStart();
 
@@ -1564,6 +1711,7 @@ function api(name, params, callback, post_data_extra = {}, options = {})
             {
             let response = jqXHR.responseJSON?.data?.message ?? textStatus;
             console.error("API Error: %s - %s", errorThrown, response);
+            if (onError) onError();
             })
         .always(function() {
             if (onEnd) onEnd();
@@ -2076,6 +2224,110 @@ function updatePageTitle(pagename, pluginname = '') {
 function getPluginName(url) {
     const match = url.match(/\/(?:plugins|features)\/([^/]+)\//);
     return match ? match[1] : '';
+}
+
+/**
+ * Record upload events and server results in the current uploader's read-only log.
+ * @param {Object} uploader Uppy instance that owns the files.
+ * @param {HTMLTextAreaElement} field Log for this instance.
+ * @param {Object} messages Lifecycle labels returned by get_upload_log_messages().
+ * @returns {Object} Writers for individual messages and processing responses.
+ */
+function CreateUploadLog(uploader, field, messages)
+{
+    const latest = field?.closest('details')?.querySelector('[data-upload-log-latest]');
+    const write = (file, message) => {
+        if (!field?.isConnected) return;
+        const line = [new Date().toLocaleTimeString(), file?.name, message].filter(Boolean).join(' - ');
+        const follow = field.scrollTop + field.clientHeight >= field.scrollHeight - 1;
+        field.value += '\n' + line;
+        if (follow) field.scrollTop = field.scrollHeight;
+        if (latest) latest.textContent = line;
+    };
+    uploader.on('file-added', file => write(file, messages.selected));
+    uploader.on('upload', (_uploadId, files) => files.forEach(file => write(file, messages.started)));
+    uploader.on('upload-success', file => write(file, messages.processing));
+    uploader.on('restriction-failed', (file, error) => write(file, error.message));
+    return {
+        write,
+        result(file, response) {
+            const outcome = [response.message, response.id].filter(Boolean).join(' ');
+            if (response.status === true) {
+                write(file, [messages.completed, outcome].filter(Boolean).join(' - '));
+            } else {
+                write(file, [outcome, response.error && '[' + response.error + ']'].filter(Boolean).join(' '));
+            }
+        }
+    };
+}
+
+/**
+ * Share staging names and local resume handling between the two Uppy uploaders.
+ * @param {Function} getUploader Returns the Uppy instance after it is initialised.
+ * @returns {Object} Callbacks for preparing, resuming and completing uploads.
+ */
+function CreateTusUploadHandlers(getUploader)
+{
+    const resumed = new Map();
+    const createId = () => {
+        // getRandomValues also works when the installation is served over HTTP.
+        const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+        return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+    };
+
+    return {
+        prepare(files) {
+            const updated = {};
+            for (const [id, file] of Object.entries(files)) {
+                const uploadTempId = file.meta.uploadTempId ?? createId();
+                const dot = file.name.lastIndexOf('.');
+                const hasExtension = dot > 0 && dot < file.name.length - 1;
+                const stem = hasExtension ? file.name.slice(0, dot) : file.name;
+                const extension = hasExtension ? file.name.slice(dot) : '';
+                const bytes = new TextEncoder().encode(stem);
+                const encoded = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
+                const name = (encoded.replace(/\//g, 'RS_FORWARD_SLASH') + extension).slice(-30);
+                updated[id] = {...file, meta: {...file.meta, uploadTempId, name: uploadTempId + '-' + name}};
+            }
+            return updated;
+        },
+        async onBeforeRequest(request, file) {
+            if (file?.meta?.uploadTempId) {
+                request.setHeader('Upload-Key', file.meta.uploadTempId);
+            }
+            if (!file || file.isRemote || request.getMethod() !== 'HEAD') {
+                return;
+            }
+            // Use the stored staging metadata when a reload resumes an older transfer.
+            const uploadUrl = request.getURL();
+            try {
+                const uploader = getUploader().getPlugin('Tus').uploaders[file.id];
+                const uploads = await uploader.findPreviousUploads();
+                const metadata = uploads.find(upload => upload.uploadUrl === uploadUrl)?.metadata;
+                if (metadata) {
+                    resumed.set(file.id, {uploadUrl, uploadTempId: metadata.uploadTempId ?? '', key: metadata.key ?? ''});
+                }
+            } catch (error) {
+                console.debug('Unable to read previous TUS upload metadata', error);
+            }
+        },
+        completed(file, response) {
+            const previous = resumed.get(file.id);
+            resumed.delete(file.id);
+            // A rejected resume can fall back to a new transfer with a different URL.
+            if (previous && previous.uploadUrl === response?.uploadURL) {
+                const {uploadTempId, key} = previous;
+                return {...file, meta: {...file.meta, uploadTempId, key}};
+            }
+            return file;
+        },
+        forget(file) {
+            if (file) resumed.delete(file.id);
+        },
+    };
 }
 
 const tile_graph_legend = {

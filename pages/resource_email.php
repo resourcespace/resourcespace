@@ -1,6 +1,8 @@
 <?php
-include "../include/boot.php";
-include "../include/authenticate.php";
+require_once __DIR__ . '/../include/boot.php';
+require_once __DIR__ . '/../include/authenticate.php';
+
+$share_drawer = $share_drawer ?? false;
 
 $ref = getval("ref", "", true);
 // Fetch resource data
@@ -32,8 +34,9 @@ $sort = getval("sort", $default_sort_direction);
 $minaccess = get_resource_access($ref);
 
 // Check if sharing permitted
-if (!can_share_resource($ref, $minaccess) || is_anonymous_user()) {
-    exit($lang["error-permissiondenied"]);
+if (!$email_sharing || !can_share_resource($ref, $minaccess) || is_anonymous_user()) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
 }
 
 $user_select_internal = checkperm("noex") ||  intval($user_dl_limit) > 0;
@@ -41,20 +44,15 @@ $errors = "";
 
 if (getval("save", "") != "" && enforcePostRequest(getval("ajax", false))) {
     // Build a new list and insert
-    $users = getval("users", "");
+    $users = getval($share_drawer ? 'shareEmailusers' : 'users', '');
     $message = getval("message", "");
-    $access = getval("access", "");
-    $add_internal_access = (getval("grant_internal_access", "") != "");
+    $access = (int) getval('access', $user_select_internal ? $minaccess : -1, false, 'is_int_loose');
+    $add_internal_access = getval('grant_internal_access', '') !== ''
+        && $minaccess == RESOURCE_ACCESS_FULL && get_edit_access($ref, $resource['archive'], $resource);
     $expires = getval("expires", "");
-    $group = getval("usergroup", "");
+    $group = (int) getval('usergroup', $usergroup, false, 'is_positive_int_loose');
     $sharepwd = getval('sharepassword', '');
-    $list_recipients = getval("list_recipients", "");
-
-    if ($list_recipients == "") {
-        $list_recipients = false;
-    } else {
-        $list_recipients = true;
-    }
+    $include_recipients = getval('list_recipients', '') !== '';
 
     $user_email = "";
     $from_name = $userfullname;
@@ -65,15 +63,24 @@ if (getval("save", "") != "" && enforcePostRequest(getval("ajax", false))) {
         $cc = "";
     }
 
-    enforceSharePassword($sharepwd);
+    if (!$user_select_internal) {
+        if (!resource_share_options_allowed($minaccess, $access, $expires, $group) || $sharepwd === '(unchanged)') {
+            http_response_code(403);
+            exit(escape($lang['error-permissiondenied']));
+        }
+        enforceSharePassword($sharepwd);
+    }
 
     // Email single resource
-    $errors = email_resource($ref, i18n_get_translated($resource["field" . $view_title_field]), $userfullname, $users, $message, $access, $expires, $sharepwd, $user_email, $from_name, $cc, $list_recipients, $add_internal_access, $minaccess, $group);
+    $errors = email_resource($ref, i18n_get_translated($resource["field" . $view_title_field]), $userfullname, $users, $message, $access, $expires, $sharepwd, $user_email, $from_name, $cc, $include_recipients, $add_internal_access, $minaccess, $group);
 
-    if ($errors == "") {
+    if ($errors === false) {
+        $errors = $lang['share-email-failed'];
+    }
+    if ($errors === '') {
         // Log this
         daily_stat("E-mailed resource", $ref);
-        if (!hook("replaceresourceemailredirect")) {
+        if (!hook("replaceresourceemailredirect") && !$share_drawer) {
             $params = get_search_params();
             $params["text"]     = "resource_email";
             $params["resource"] = $ref;
@@ -90,7 +97,10 @@ $default_url_qs = [
     'archive' => $archive,
 ];
 
-include "../include/header.php";
+$prefix = $share_drawer ? 'share-email-' : '';
+$action = generateURL($baseurl_short . ($share_drawer ? 'pages/view/share.php' : 'pages/resource_email.php'), $default_url_qs, ['ref' => $ref]);
+if (!$share_drawer) {
+    include __DIR__ . '/../include/header.php';
 ?>
 
 <div class="BasicsBox">
@@ -111,7 +121,12 @@ include "../include/header.php";
         ?>
     </p>
 
-    <form method=post id="resourceform" action="<?php echo generateURL("{$baseurl_short}pages/resource_email.php", $default_url_qs); ?>">
+    <?php } ?>
+    <form method="post" id="<?php echo $share_drawer ? 'resource-view-email-form' : 'resourceform'; ?>"
+        <?php if ($share_drawer) { ?>data-resource-share-form<?php } ?> action="<?php echo escape($action); ?>">
+        <?php if ($share_drawer && getval('save', '') !== '' && $errors === '') { ?>
+            <p role="status"><?php echo escape($lang['done__resource_email']); ?></p>
+        <?php } ?>
         <input type=hidden name=ref value="<?php echo escape($ref)?>">
         <?php generateFormToken("resourceform"); ?>
 
@@ -128,39 +143,53 @@ include "../include/header.php";
         </div>
 
         <div class="Question">
-            <label for="message"><?php echo escape($lang["message"])?></label>
-            <textarea class="stdwidth" rows=6 cols=50 name="message" id="message"></textarea>
+            <label for="<?php echo $prefix; ?>message"><?php echo escape($lang["message"])?></label>
+            <textarea class="stdwidth" rows=6 cols=50 name="message" id="<?php echo $prefix; ?>message"><?php echo $errors !== '' ? escape(getval('message', '')) : ''; ?></textarea>
             <div class="clearerleft"></div>
         </div>
 
         <div class="Question">
-            <label for="users">
-                <?php echo strip_tags_and_attributes($user_select_internal ? $lang["emailtousers_internal"] : $lang["emailtousers"]); ?>
+            <label for="<?php echo $share_drawer ? 'shareEmailautocomplete' : 'autocomplete'; ?>">
+                <?php echo $share_drawer ? escape($lang['share-email-to-users'])
+                    : strip_tags_and_attributes($user_select_internal ? $lang['emailtousers_internal'] : $lang['emailtousers']); ?>
             </label>
-            <?php include "../include/user_select.php"; ?>
+            <?php
+            if ($share_drawer) { ?>
+                <p class="share-field-hint"><?php echo escape($lang[$user_select_internal
+                    ? 'share-search-internal-hint' : 'share-search-hint']); ?></p>
+            <?php }
+            $autocomplete_user_scope = $share_drawer ? 'shareEmail' : '';
+            if ($share_drawer) {
+                $user_select_placeholder = $lang['share-recipient-search'];
+            }
+            $userstring = $errors !== '' ? $users : '';
+            include __DIR__ . '/../include/user_select.php';
+            ?>
             <div class="clearerleft"></div>
-            <?php if ($errors != "") { ?>
-                <div class="FormError">!! <?php echo escape($errors)?> !!</div>
+            <?php if ($errors !== '') { ?>
+                <div class="FormError" role="alert"><?php echo escape($errors); ?></div>
             <?php } ?>
         </div>
 
         <?php if ($list_recipients) { ?>
             <div class="Question">
-                <label for="list_recipients"><?php echo escape($lang["list-recipients-label"]); ?></label>
-                <input type=checkbox id="list_recipients" name="list_recipients">
+                <label for="<?php echo $prefix; ?>list_recipients"><?php echo escape($lang["list-recipients-label"]); ?></label>
+                <input type=checkbox id="<?php echo $prefix; ?>list_recipients" name="list_recipients">
                 <div class="clearerleft"></div>
             </div>
         <?php } ?>
 
         <?php
         if ($minaccess == 0) {
-            $resourcedata = get_resource_data($ref, true);
 
             if (get_edit_access($ref, $resource['archive'], $resource)) { ?>
-                <div class="Question">
-                    <label for="grant_internal_access"><?php echo escape($lang["internal_share_grant_access"]) ?></label>
-                    <input type=checkbox id="grant_internal_access" name="grant_internal_access" onclick="if(this.checked){jQuery('#question_internal_access').slideDown();}else{jQuery('#question_internal_access').slideUp()};">
-                    <div class="clearerleft"></div>
+                <div class="Question share-grant-access">
+                    <?php if ($share_drawer) { ?><strong><?php echo escape($lang['share-open-access']); ?></strong><?php } ?>
+                    <label for="<?php echo $prefix; ?>grant_internal_access"><?php echo escape($lang["internal_share_grant_access"]) ?></label>
+                    <input type="checkbox" id="<?php echo $prefix; ?>grant_internal_access" name="grant_internal_access"
+                        <?php if ($share_drawer) { ?>class="form-checkbox"<?php } ?>
+                        onclick="if(this.checked){jQuery('#question_internal_access').slideDown();}else{jQuery('#question_internal_access').slideUp()};">
+                    <?php if (!$share_drawer) { ?><div class="clearerleft"></div><?php } ?>
                 </div>
                 <?php
             }
@@ -168,10 +197,10 @@ include "../include/header.php";
 
         if (!$user_select_internal) {
             ?>
-            <h2 class="CollapsibleSectionHead collapsed"><?php echo escape($lang['external_shares_options']);?></h2>
-            <div class="CollapsibleSection" id="ExternalShareOptionsSection">
+            <h2 class="<?php echo $share_drawer ? 'share-email-heading' : 'CollapsibleSectionHead collapsed'; ?>"><?php echo escape($lang['external_shares_options']);?></h2>
+            <div class="<?php echo $share_drawer ? 'share-email-options' : 'CollapsibleSection'; ?>" id="<?php echo $prefix; ?>ExternalShareOptionsSection">
                 <p><?php echo escape($lang['email_shares_options_summary']);?></p>
-                <?php render_share_options(); ?>
+                <?php render_share_options(['id_prefix' => $prefix]); ?>
             </div>
             <?php
         }
@@ -179,8 +208,8 @@ include "../include/header.php";
         if ($cc_me && $useremail != "") {
             ?>
             <div class="Question">
-                <label for="ccme"><?php echo escape(str_replace("%emailaddress", $useremail, $lang["cc-emailaddress"])); ?></label>
-                <input type=checkbox checked id="ccme" name="ccme">
+                <label for="<?php echo $prefix; ?>ccme"><?php echo escape(str_replace("%emailaddress", $useremail, $lang["cc-emailaddress"])); ?></label>
+                <input type=checkbox checked id="<?php echo $prefix; ?>ccme" name="ccme">
                 <div class="clearerleft"></div>
             </div>
             <?php
@@ -194,13 +223,14 @@ include "../include/header.php";
                 name="save"
                 type="submit"
                 onclick="<?php
-                if ($share_password_required) {
+                if (!$share_drawer && !$user_select_internal && $share_password_required) {
                     echo 'if (!enforceSharePassword(\'' . escape($lang['share-password-not-set']) . '\')) { return false; }; ';
                 } ?>"
                 value="<?php echo escape($lang["emailresourcetitle"])?>"
             />
         </div>
     </form>
+<?php if (!$share_drawer) { ?>
 </div>
 
 <script>
@@ -210,4 +240,5 @@ include "../include/header.php";
 </script>
 
 <?php
-include "../include/footer.php";
+include __DIR__ . '/../include/footer.php';
+}

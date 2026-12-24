@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Configura el complement del gestor d
 $lang["page-title_licensemanager_unlink"] = 'Desvincular llicència';
 
 $lang["collection_actiontype_80"] = 'Llicenciament';
+$lang['create_new_license'] = 'Crear nova llicència';
+$lang['save_license'] = 'Desa la llicència';
+$lang['licensemanager_not_found'] = 'Llicència no trobada.';

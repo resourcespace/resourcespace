@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='Voegt de mogelijkheid toe om het gebruik va
 $lang["page-title_resource_usage_delete"] = 'Verwijder Hulpbron Gebruik';
 $lang["page-title_resource_usage_edit"] = 'Bewerk Hulpbron Gebruik';
 $lang["page-title_resource_usage_setup"] = 'Instellen van de Resource Usage Plugin';
+
+$lang['resource_usage_empty'] = 'Er is geen gebruik geregistreerd voor dit materiaal.';
+$lang['create_new_usage'] = 'Nieuw gebruik aanmaken';
+$lang['resource_usage_confirm_delete'] = 'Dit gebruiksrecord verwijderen? Dit kan niet ongedaan worden gemaakt.';

@@ -58,3 +58,38 @@ function HookPanoramic_viewerViewRenderinnerresourcepreview()
     }
     return false;
 }
+
+/**
+ * Add VR preview for supported media meeting the configured VR conditions.
+ *
+ * @param array $buttons Toolbar definitions, updated in place.
+ * @param array $data Resource data for type and access checks.
+ * @param array $params Resource and navigation context.
+ * @param string $mime Detected original-file MIME type, if available.
+ * @return void
+ */
+function HookPanoramic_viewerViewImage_toolbar_buttons(array &$buttons, array $data, array $params, string $mime): void
+{
+    global $baseurl_short, $lang, $ffmpeg_supported_extensions;
+
+    if (
+        (!image_toolbar_supports_image($data, $mime)
+            && !image_toolbar_matches_file_type($data, $mime, $ffmpeg_supported_extensions, ['video/']))
+        || get_resource_access($data) != RESOURCE_ACCESS_FULL
+        || (int) $data['has_image'] === RESOURCE_PREVIEWS_NONE
+        || !panoramic_viewer_enabled($data)
+    ) {
+        return;
+    }
+
+    $buttons[] = [
+        'icon' => 'icon-rectangle-goggles',
+        'label' => $lang['panoramic_viewer_title'],
+        'href' => generateURL(
+            $baseurl_short . 'pages/preview.php',
+            $params,
+            ['ext' => $data['preview_extension']]
+        ),
+        'onclick' => 'return ModalLoad(this, false, true, top);',
+    ];
+}

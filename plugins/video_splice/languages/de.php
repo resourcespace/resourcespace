@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Fügt die Möglichkeit zum Zuschneiden und Zu
 $lang["page-title_video_splice_setup"] = 'Video Splice Plugin einrichten';
 $lang["page-title_video_splice_splice"] = 'Video schneiden';
 $lang["page-title_video_splice_trim"] = 'Video zuschneiden';
+
+$lang['video-trim-hint'] = 'Bewegen Sie die Start- und Endgriffe, um den zu behaltenden Abschnitt vorzuschauen.';
+$lang['video-trim-start'] = 'Trimmbeginn';
+$lang['video-trim-end'] = 'Trimmen Ende';

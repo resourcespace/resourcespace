@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = 'Обрізати відео';
 
 $lang['plugin-video_splice-title'] = 'З’єднання відео';
 $lang['plugin-video_splice-desc'] = 'Можливість обрізки та з’єднання відео.';
+
+$lang['video-trim-hint'] = 'Перемістіть початкові та кінцеві маркери, щоб переглянути частину для збереження.';
+$lang['video-trim-start'] = 'Початок обрізки';
+$lang['video-trim-end'] = 'Кінець обрізки';

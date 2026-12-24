@@ -49,3 +49,7 @@ $lang['page-title_video_splice_splice'] = 'වීඩියෝ සෙයිස්
 $lang['page-title_video_splice_trim'] = 'වීඩියෝ කපා හැරීම';
 $lang['plugin-video_splice-title'] = 'වීඩියෝ සෙයිස්';
 $lang['plugin-video_splice-desc'] = 'වීඩියෝ කපා හැරීම සහ සෙයිස් කිරීමේ හැකියාව.';
+
+$lang['video-trim-hint'] = 'ආරම්භ සහ අවසන් අත්හැරීම් ගොනු කොටස පෙරදසුනට ගෙන යන්න.';
+$lang['video-trim-start'] = 'අරඹන්න අත්හැරීම';
+$lang['video-trim-end'] = 'අවසන් අත්හැරීම';

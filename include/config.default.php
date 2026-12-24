@@ -479,9 +479,6 @@ $keyboard_navigation_pages_use_alt = false;
 // How long until the Loading popup appears during an ajax request (milliseconds)
 $ajax_loading_timer = 500;
 
-// Show the resource view in a modal when accessed from search results?
-$resource_view_modal = true;
-
 // Option to show other standard pages e.g. resource requests in a modal
 $modal_default = false;
 
@@ -908,9 +905,9 @@ $autocomplete_search = true;
 // Maximum number of suggestions returned by search auto-completion.
 $autocomplete_search_items = 15;
 
-// Minimum number of resources containing a word for first-word autocomplete.
-// Later words need only one visible match for the previous search terms.
-$autocomplete_search_min_hitcount = 10;
+// Minimum number of visible resources for first-word autocomplete.
+// More frequent matches appear first. Later words always need just one visible match.
+$autocomplete_search_min_hitcount = 1;
 
 // Default resource types to use for searching (leave empty for all)
 $default_res_types = "";
@@ -1618,15 +1615,8 @@ $request_adds_to_collection = false;
 // If set, which field will cause warnings to appear when approving requests containing these resources?
 // $warn_field_request_approval=115;
 
-// Display link to request log on view page
-$display_request_log_link = false;
-
 // Remove 'never' option for resource request access expiration and sets default expiry date to 7 days
 $removenever = false;
-
-// Option to add a link to the resource view page and notify (message/email) all users in groups with t and e0
-// permissions.
-$resource_contact_link = false;
 
 // Optional setting to override the default $email_notify address for resource request email notifications, applies to
 // specified resource types e.g. for photo (resource type 1 by default)
@@ -1962,7 +1952,7 @@ $tabs_on_edit = false;
 // custom pages or hooks and need to have more manageable content,
 $site_text_custom_create = false;
 
-// Automatically save the edit form after making changes?
+// Automatically save metadata fields after making changes (including the resource view editor)?
 $edit_autosave = true;
 
 // Option to use CTRL + S on edit page to save data
@@ -2165,6 +2155,12 @@ $log_export_offline_limit = 100000;
 // Resource view, related resources and ratings
 // =============================================================================
 
+// Original image extensions offered by the resource toolbar. Each tool also checks its own input requirements.
+// Use extensions from include/mime_types.php. An empty list disables image actions. Documents and videos are separate.
+$image_toolbar_allowed_extensions = [
+    'JPG', 'JPEG', 'PNG', 'GIF', 'TIF', 'TIFF', 'WEBP', 'BMP', 'PSD', 'HEIC', 'HEIF', 'AVIF', 'SVG',
+];
+
 $cropper_default_target_format = 'JPG';
 $cropper_allowed_extensions = ['TIF', 'TIFF', 'JPG', 'JPEG', 'PNG', 'GIF', 'BMP', 'PSD'];
 $cropper_formatarray = ['TIF', 'JPEG', 'JPG', 'PNG'];
@@ -2305,10 +2301,6 @@ $use_order_by_tab_view = false;
 // Display fields with display templates in their ordered position instead of at the end of the metadata on the view
 // page.
 $force_display_template_orderby = false;
-
-// Show tabbed panels in view. Metadata, Location, Comments are grouped in tabs, Related Collection, Related Galleries
-// and Related Resources, Search for Similar are grouped too
-$view_panels = false;
 
 // Option to show related resources of specified resource types in a table alongside resource data. Thes resource types
 // will not then be shown in the usual related resources area.
@@ -3152,9 +3144,6 @@ $comments_policy_enable = false;
 
 // if specified, will popup a new window fulfilled by URL (when clicking on "comment policy" link)
 $comments_policy_external_url = "";
-
-// show an asterisk by the comment view panel title if comments exist
-$comments_view_panel_show_marker = true;
 
 // =============================================================================
 // Annotations

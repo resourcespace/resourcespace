@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Lisää videon leikkaus- ja yhdistämisominai
 $lang["page-title_video_splice_setup"] = 'Aseta Video Splice -laajennus';
 $lang["page-title_video_splice_splice"] = 'Leikkaa video';
 $lang["page-title_video_splice_trim"] = 'Leikkaa video';
+
+$lang['video-trim-hint'] = 'Siirrä aloitus- ja lopetuskahvoja esikatsellaksesi säilytettävää osaa.';
+$lang['video-trim-start'] = 'Rajauksen alku';
+$lang['video-trim-end'] = 'Rajauksen loppu';

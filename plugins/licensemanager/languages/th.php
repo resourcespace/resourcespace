@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'ยกเลิกการเช�
 $lang["collection_actiontype_80"] = 'การอนุญาต';
 $lang['plugin-licensemanager-title'] = 'ผู้จัดการใบอนุญาต';
 $lang['plugin-licensemanager-desc'] = 'จัดการใบอนุญาตทรัพยากร';
+
+$lang['create_new_license'] = 'สร้างใบอนุญาตใหม่';
+$lang['save_license'] = 'บันทึกใบอนุญาต';
+$lang['licensemanager_not_found'] = 'ไม่พบใบอนุญาต';

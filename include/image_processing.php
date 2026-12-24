@@ -2170,6 +2170,53 @@ function duplicate_upload_message(array $duplicates, bool $api = false): string
 }
 
 /**
+ * Bind the preview staging folder to the authenticated session and resource.
+ *
+ * @param int $ref Resource being edited.
+ * @return string TUS session identifier used for transfer and finalisation.
+ */
+function get_preview_upload_session(int $ref): string
+{
+    global $scramble_key, $userref, $usersession;
+
+    return hash_hmac('sha256', "preview:$ref:$userref:$usersession", $scramble_key);
+}
+
+/**
+ * Apply a completed dashboard upload to the preview of an authorised resource.
+ *
+ * @param int $ref Resource being edited.
+ * @param string $name Original filename for validation and logging.
+ * @param string $id Temporary identifier assigned by the dashboard.
+ * @param string $size Expected byte count of the complete transfer.
+ * @return bool Whether a complete JPEG was accepted for preview generation.
+ */
+function upload_staged_preview(int $ref, string $name, string $id, string $size): bool
+{
+    if ($id === '' || !check_valid_file_extension(['name' => $name], ['jpg', 'jpeg'])) {
+        return false;
+    }
+    $filename = get_tus_upload_filename($name, $id);
+    if ($filename === false) {
+        return false;
+    }
+    $directory = get_tus_upload_directory(get_preview_upload_session($ref));
+    if ($directory === false) {
+        return false;
+    }
+    $path = $directory . DIRECTORY_SEPARATOR . $filename;
+    if (
+        !is_file($path) || !completed_upload_size_matches($path, $size)
+        || (try_getimagesize($path)[2] ?? null) !== IMAGETYPE_JPEG
+    ) {
+        return false;
+    }
+
+    schedule_tus_quota_reconciliation(dirname($directory));
+    return upload_preview($ref, new SplFileInfo($path), $name);
+}
+
+/**
  * Upload and generate previews for a resource.
  *
  * This function uploads a user-provided preview image for a specified resource, ensuring
@@ -2177,9 +2224,11 @@ function duplicate_upload_message(array $duplicates, bool $api = false): string
  * previews and cleans up the temporary file if not in use for transcoding.
  *
  * @param int $ref The resource ID for which the preview is uploaded.
+ * @param ?SplFileInfo $staged_file Validated TUS file, or null for a multipart HTTP upload.
+ * @param ?string $original_name Original name for a staged upload in the resource log.
  * @return bool Returns `true` if the preview upload and processing are successful, `false` if the file is not in JPEG format.
  */
-function upload_preview($ref)
+function upload_preview($ref, ?SplFileInfo $staged_file = null, ?string $original_name = null)
 {
     hook("removeannotations", "", array($ref));
 
@@ -2187,7 +2236,7 @@ function upload_preview($ref)
 
     if (
         !process_file_upload(
-            $_FILES['userfile'],
+            $staged_file ?? $_FILES['userfile'],
             new SplFileInfo($temp_file),
             ['allow_extensions' => ['jpg', 'jpeg']]
         )['success']
@@ -2195,7 +2244,7 @@ function upload_preview($ref)
         return false;
     }
 
-    resource_log($ref, LOG_CODE_UPLOADED_PREVIEW, '', $_FILES['userfile']['name']);
+    resource_log($ref, LOG_CODE_UPLOADED_PREVIEW, '', $original_name ?? $_FILES['userfile']['name']);
     chmod($temp_file, 0777);
     create_previews($ref, false, 'jpg', true);
 
@@ -3376,8 +3425,8 @@ function transform_file(string $sourcepath, string $outputpath, array $actions)
 
     // Did the user request a width? If so, tack that on
     if ((isset($actions["new_width"]) && (int)$actions["new_width"] > 0) || (isset($actions["new_height"]) && (int)$actions["new_height"] > 0)) {
-        $scalewidth = is_numeric($actions["new_width"]) ? true : false;
-        $scaleheight = is_numeric($actions["new_height"]) ? true : false;
+        $scalewidth = is_numeric($actions['new_width'] ?? null) && (int) $actions['new_width'] > 0;
+        $scaleheight = is_numeric($actions['new_height'] ?? null) && (int) $actions['new_height'] > 0;
 
         if (!$cropper_allow_scale_up && (!isset($actions["preview"]) || $actions["preview"] === false)) {
             // sanity checks
@@ -3412,14 +3461,17 @@ function transform_file(string $sourcepath, string $outputpath, array $actions)
             // height, there may be a tiny amount of distortion introduced as the
             // program scales up or down by a few pixels. This should be
             // imperceptible, but perhaps worth revisiting at some point.
-            $cmd_args['%new_width'] = (int) $actions['new_width'];
-            $command .= ' -scale %new_width';
-            if ($actions["new_height"] > 0) {
+            $command .= ' -scale ';
+            if ($scalewidth) {
+                $cmd_args['%new_width'] = (int) $actions['new_width'];
+                $command .= '%new_width';
+            }
+            if ($scaleheight) {
                 $cmd_args['%new_height'] = (int) $actions['new_height'];
                 $command .= 'x%new_height';
 
                 // Transform preview generation relies on IM to try to keep aspect ratio, so do not bypass it
-                if (!array_key_exists('preview', $actions) || $actions['preview'] !== true) {
+                if ($scalewidth && ($actions['preview'] ?? false) !== true) {
                     $command .= "!";
                 }
             }
@@ -3646,8 +3698,9 @@ function get_sizes_to_generate(
             . $sw . " source height: " . $sh);
         foreach ($GLOBALS["preview_tile_scale_factors"] as $scale) {
             foreach (compute_tiles_at_scale_factor($scale, $sw, $sh) as $tile) {
-                $tile['width'] = floor($tile['w'] / $scale);
-                $tile['height'] = floor($tile['h'] / $scale);
+                // Keep the final partial pixel at each edge of the zoom level.
+                $tile['width'] = (int) ceil($tile['w'] / $scale);
+                $tile['height'] = (int) ceil($tile['h'] / $scale);
                 $tile['type'] = 'tile';
                 $tile['internal'] = 1;
                 $tile['allow_preview'] = 0;
@@ -4103,8 +4156,10 @@ function create_previews_using_im(
             }
         }
         $source_command = escape_command_args($source_command, $cmdparams) . ' -write mpr:source +delete';
-        $batch = '';
-        $command_limit = $config_windows ? 8000 : 120000;
+        $batch = [];
+        $batch_length = 0;
+        // Reserve the source command, final null output and command terminator.
+        $batch_limit = ($config_windows ? 8000 : 120000) - strlen($source_command) - 16;
         $cached_scale = null;
         $outputs = [];
         $progress_messages = [];
@@ -4249,7 +4304,8 @@ function create_previews_using_im(
                     $cmdparams["%%CROPDIMENSIONS%%"] = (int)$cropw . "x" . (int)$croph . "+" . (int)$cropx . "+" . (int)$cropy;
                 }
 
-                $command .= " -resize %%TARGETDIMENSIONS%% ";
+                // Fit the exact tile grid. Rounding one edge must not shorten the other.
+                $command .= $crop ? ' -resize %%TARGETDIMENSIONS%%! ' : ' -resize %%TARGETDIMENSIONS%% ';
                 // ImageMagick 6 can convert the working image to greyscale when writing a JPEG.
                 // Write a copy so a subsequent watermark retains its colours.
                 $write = $watermark !== '' && !$crop ? '+write' : '-write';
@@ -4361,12 +4417,12 @@ function create_previews_using_im(
                         $part .= ' -format "RS_PREVIEW_' . $n . '\n" -write info:fd:1';
                     }
                     $part = ' "(" ' . $part . ' ")" +delete';
-                    // Leave room for the final null output and the platform's command terminator.
-                    if ($batch !== '' && strlen($source_command) + strlen($batch) + strlen($part) + 16 > $command_limit) {
+                    if ($batch !== [] && $batch_length + strlen($part) > $batch_limit) {
                         if (!run_preview_batch($source_command, $batch, $outputs, $ref, $extension, $progress_messages)) {
                             return false;
                         }
-                        $batch = '';
+                        $batch = [];
+                        $batch_length = 0;
                         $outputs = [];
                         $progress_messages = array_intersect_key($progress_messages, [$n => true]);
                         // The next process owns a fresh register file.
@@ -4375,13 +4431,17 @@ function create_previews_using_im(
                         }
                         $cached_scale = str_contains($part, ' -write mpr:preview') ? $scale : null;
                     }
-                    $batch .= $part;
+                    $batch[] = $part;
+                    $batch_length += strlen($part);
                     array_push($outputs, ...$size_outputs);
                 } // End hook imagepskipthumb
             } // End of 'always make these sizes'
         } // End of foreach size
 
-        if ($batch !== '' && !run_preview_batch($source_command, $batch, $outputs, $ref, $extension, $progress_messages)) {
+        if (
+            $batch !== []
+            && !run_preview_batch($source_command, $batch, $outputs, $ref, $extension, $progress_messages)
+        ) {
             return false;
         }
 
@@ -4452,10 +4512,55 @@ function create_previews_using_im(
 
 
 /**
- * Write previews in one ImageMagick process and publish progress as each marked output finishes.
+ * Check an original or alternative file against configured formats and MIME types.
+ *
+ * @param int $resource Resource reference; the caller must authorise access.
+ * @param string $extension Original-file extension of the selected file.
+ * @param int $alternative Alternative reference, or -1 for the resource original.
+ * @return bool Whether the format is supported; not a guarantee of converter success or file existence.
+ */
+function resource_preview_supported(int $resource, string $extension, int $alternative = -1): bool
+{
+    global $ffmpeg_supported_extensions, $unoconv_extensions, $ghostscript_extensions;
+    global $calibre_extensions, $no_preview_extensions;
+
+    $extension = strtolower($extension);
+    $preview_extensions = array_merge(
+        $ffmpeg_supported_extensions,
+        $unoconv_extensions,
+        $ghostscript_extensions,
+        $calibre_extensions
+    );
+    $preview_mime_types = get_mime_types_by_extension($extension);
+    $preview_mime_supported = static function (array $types): bool {
+        foreach ($types as $type) {
+            if (
+                str_starts_with($type, 'image/') || str_starts_with($type, 'video/')
+                || in_array($type, ['application/pdf', 'application/postscript'], true)
+            ) {
+                return true;
+            }
+        }
+        return false;
+    };
+    $supported = $extension !== '' && !in_array($extension, $no_preview_extensions, true)
+        && (in_array($extension, $preview_extensions, true) || $preview_mime_supported($preview_mime_types));
+    if (!$supported && $extension !== '' && !in_array($extension, $no_preview_extensions, true)) {
+        $original = get_resource_path($resource, true, '', false, $extension, true, 1, false, '', $alternative);
+        if (is_file($original)) {
+            $supported = $preview_mime_supported(get_mime_type($original, $extension, true));
+        }
+    }
+    return $supported;
+}
+
+
+
+/**
+ * Write previews and publish progress as each marked output finishes.
  *
  * @param string $source_command Escaped command loading the source image register.
- * @param string $batch Escaped output operations.
+ * @param string|list<string> $batch Escaped output operations. Keep each preview and its watermark together.
  * @param list<string> $outputs Expected local files.
  * @param int $ref Resource reference passed to the command hook.
  * @param string $extension Source extension passed to the command hook.
@@ -4464,26 +4569,47 @@ function create_previews_using_im(
  */
 function run_preview_batch(
     string $source_command,
-    string $batch,
+    string|array $batch,
     array $outputs,
     int $ref,
     string $extension,
     array $progress_messages
 ): bool {
-    $command = $source_command . $batch . ' xc:none null:';
-    $modified = hook('modify_mpr_command', '', [$command, $ref, $extension]);
-    if ($modified != '') {
-        $command = $modified;
-    }
     $progress = static function (string $line) use ($progress_messages): void {
         if (preg_match('/^RS_PREVIEW_([0-9]+)$/D', $line, $match) && isset($progress_messages[$match[1]])) {
             set_processing_message($progress_messages[$match[1]]);
         }
     };
-    run_command($command, stdout_line: $progress_messages === [] ? null : $progress, exit_code: $exit_code);
-    if ($exit_code !== 0) {
-        debug("ImageMagick preview generation failed for resource {$ref} (exit code {$exit_code})");
-        return false;
+    $pending = [(array) $batch];
+    while ($parts = array_pop($pending)) {
+        $command = $source_command . implode('', $parts) . ' xc:none null:';
+        $modified = hook('modify_mpr_command', '', [$command, $ref, $extension]);
+        if ($modified != '') {
+            $command = $modified;
+        }
+        // A plugin can extend an already packed command beyond the Windows limit.
+        // A .bat file has the same line limit. Retry with smaller, independent commands.
+        if ($GLOBALS['config_windows'] && strlen($command) > 8191) {
+            if (count($parts) === 1) {
+                debug("A single ImageMagick preview exceeds the Windows command limit for resource {$ref}");
+                return false;
+            }
+            $second = array_splice($parts, intdiv(count($parts), 2));
+            // The second process cannot reuse a preview register created in the first.
+            foreach ($second as $index => $part) {
+                if (str_starts_with($part, ' "(" mpr:preview')) {
+                    $second[$index] = substr_replace($part, 'mpr:source', strlen(' "(" '), strlen('mpr:preview'));
+                }
+            }
+            $pending[] = $second;
+            $pending[] = $parts;
+            continue;
+        }
+        run_command($command, stdout_line: $progress_messages === [] ? null : $progress, exit_code: $exit_code);
+        if ($exit_code !== 0) {
+            debug("ImageMagick preview generation failed for resource {$ref} (exit code {$exit_code})");
+            return false;
+        }
     }
     foreach ($outputs as $output) {
         clearstatcache(true, $output);

@@ -2,50 +2,50 @@
 include "../../../include/boot.php";
 include_once "../../../include/authenticate.php";
 include "../include/file_functions.php";
-
-# Check if it's necessary to upgrade the database structure
-include __DIR__ . "/../upgrade/upgrade.php";
-
 require_once __DIR__ . '/../include/license_functions.php';
 
+$submitted = getval('submitted', '') !== '';
+if ($submitted && !enforcePostRequest(getval('ajax', false))) {
+    exit;
+}
+
 $ref = getval('ref', '');
-$resource = getval('resource', '');
+// A malformed resource must not fall back to the standalone editor.
+$resource = getval('resource', '', false, static fn($value): bool => true);
+
+// Check standalone management or write access to the resource before running the migration.
 if (
     !in_array('licensemanager', $plugins, true)
     || ($ref !== 'new' && !is_positive_int_loose($ref))
     || ($resource !== '' && !is_positive_int_loose($resource))
-    || !licensemanager_can_access_license((int) $ref, (int) $resource, true)
+    || ($resource === '' && !licensemanager_can_access_license((int) $ref, 0, true))
+    || ($resource !== '' && !licensemanager_check_write((int) $resource))
 ) {
     http_response_code(403);
-    exit;
+    exit(escape($lang['error-permissiondenied']));
 }
-$file_path = get_license_file_path((int) $ref);
 
-$url_params = array(
-    'search'     => getval('search',''),
-    'order_by'   => getval('order_by',''),
-    'collection' => getval('collection',''),
-    'offset'     => getval('offset',0),
-    'restypes'   => getval('restypes',''),
-    'archive'    => getval('archive','')
+// Legacy mappings must be migrated before checking existing licence links.
+include __DIR__ . "/../upgrade/upgrade.php";
+
+if (
+    $resource !== '' && $ref !== 'new'
+    && !licensemanager_can_access_license((int) $ref, (int) $resource, true)
+) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
+
+[$in_panel, $url_params, $redirect_url] = resource_rights_form_context(
+    (int) $resource,
+    'licenses',
+    $baseurl_short . 'plugins/licensemanager/pages/list.php'
 );
-    # Added from resource page?
-    if ($resource!="") 
-        {
-        $url_params['ref'] = $resource;
-        $redirect_url = generateURL($baseurl_short . "pages/view.php",$url_params);
-        }
-    else
-        {
-        # Added from Manage Licenses
-        $redirect_url = generateURL($baseurl_short . "plugins/licensemanager/pages/list.php",$url_params);
-        }
-if (getval("submitted","")!="")
-    {
-    if (!enforcePostRequest(false)) {
-        exit;
-    }
-    $resources = licensemanager_validate_resources(getval('resources', ''));
+
+if ($submitted) {
+    // Only an explicitly empty list may clear all links.
+    $requested_resources = getval('resources', null);
+    $resources = $requested_resources === null ? false : licensemanager_validate_resources($requested_resources);
     if ($resources === false) {
         http_response_code(403);
         exit;
@@ -86,7 +86,6 @@ if (getval("submitted","")!="")
             ]
         );  
         $ref=sql_insert_id();
-        $file_path=get_license_file_path((int) $ref); // get updated path
         }
     else
         {
@@ -94,15 +93,14 @@ if (getval("submitted","")!="")
         // Determine the previous expiry date and expiration_notice_sent flag
         $previous_data = ps_query("select expires, expiration_notice_sent from license where ref = ?", ['i', $ref]);
 
-        if (!empty($previous_data) && count($previous_data) === 1) {
-
-            //If expiry date has changed
-            if ($previous_data[0]['expires'] !== $expires) {
-                $expiration_notice_sent = 0;
-            } else {
-                $expiration_notice_sent = (int) $previous_data[0]['expiration_notice_sent'];
-            }
+        if (count($previous_data) !== 1) {
+            http_response_code(404);
+            exit(escape($lang['licensemanager_not_found']));
         }
+
+        $expiration_notice_sent = $previous_data[0]['expires'] === $expires
+            ? (int) $previous_data[0]['expiration_notice_sent']
+            : 0;
 
         # Existing record   
         ps_query(
@@ -126,38 +124,50 @@ if (getval("submitted","")!="")
         resource_log($r, '', '', $lang['new_license'] . ' ' . $ref);
     }
 
-    # Handle file upload
-    global $banned_extensions;
-    if (isset($_FILES["file"]) && $_FILES["file"]["tmp_name"]!="") {
+    $file_path = get_license_file_path((int) $ref);
+
+    $upload_status = $_FILES['file']['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($upload_status === UPLOAD_ERR_OK) {
         $process_file_upload = process_file_upload($_FILES['file'], new SplFileInfo($file_path), []);
 
         if ($process_file_upload['success']) {
-            ps_query("UPDATE license set file=? where ref=?",array("s",$_FILES["file"]["name"], "i",$ref));
+            ps_query('UPDATE license SET file = ? WHERE ref = ?', ['s', $_FILES['file']['name'], 'i', $ref]);
         } else {
-            error_alert(
-                match ($process_file_upload['error']) {
-                    ProcessFileUploadErrorCondition::InvalidExtension => str_replace(
-                        '[filetype]',
-                        parse_filename_extension($_FILES['file']['name']),
-                        $lang['error_upload_invalid_file']
-                    ),
-                    default => $process_file_upload['error']->i18n($lang),
-                },
-                true
-            );
-            exit();
+            $upload_error = match ($process_file_upload['error']) {
+                ProcessFileUploadErrorCondition::InvalidExtension => str_replace(
+                    '[filetype]',
+                    parse_filename_extension($_FILES['file']['name']),
+                    $lang['error_upload_invalid_file']
+                ),
+                default => $process_file_upload['error']->i18n($lang),
+            };
         }
+    } elseif ($upload_status !== UPLOAD_ERR_NO_FILE) {
+        $upload_error = $lang['error_upload_failed'];
+    } elseif (getval('clear_file', '') !== '' && getval('save', '') === '' && getval('upload_file', '') === '') {
+        if (file_exists($file_path)) {
+            unlink($file_path);
+        }
+        ps_query("UPDATE license SET file = '' WHERE ref = ?", ['i', $ref]);
     }
 
-    # Handle file clear
-    if (getval("clear_file","")!="")
-        {
-        if (file_exists($file_path)) {unlink($file_path);}  
-        ps_query("UPDATE license set file='' where ref=?",array("i",$ref));
-        }
-    
-    redirect($redirect_url);
+    if (!isset($upload_error)) {
+        redirect($redirect_url);
     }
+    if (!$in_panel) {
+        error_alert($upload_error);
+        exit;
+    }
+
+    // The links were saved before the upload failed. Check access again before showing the retry form.
+    if (
+        !licensemanager_check_write((int) $resource)
+        || !licensemanager_can_access_license((int) $ref, (int) $resource, true)
+    ) {
+        http_response_code(403);
+        exit(escape($lang['error-permissiondenied']));
+    }
+}
 
 
 # Fetch license data
@@ -177,16 +187,34 @@ if ($ref=="new")
 else
     {
     $license=ps_query("select * from license where ref= ?", ['i', $ref]);
-    if (count($license)==0) {exit("License not found.");}
+    if (count($license) !== 1) {
+        http_response_code(404);
+        exit(escape($lang['licensemanager_not_found']));
+    }
     $license=$license[0];
     $resources=ps_array("select distinct resource value from resource_license where license= ? order by resource", ['i', $ref]);
     }
         
-include "../../../include/header.php";
+if (!$in_panel) {
+    include "../../../include/header.php";
+}
 $title = $ref === 'new' ? $lang['new_license'] : $lang['edit_license'];
-if ($resource !== '') {
+if ($in_panel) {
     ?>
-    <div class="BasicsBox">
+    <div class="resource-content resource-rights-editor resource-plugin-form"
+        data-resource-slide-side="right">
+        <p>
+            <a href="<?php echo escape($redirect_url); ?>" data-resource-content-link data-resource-content-transition="close"
+                onclick="return CentralSpaceLoad(this, true);">
+                <i class="icon-arrow-left" aria-hidden="true"></i>
+                <?php echo escape(str_replace('%area', $lang['license_management'], $lang['back_to'])); ?>
+            </a>
+        </p>
+        <h1 tabindex="-1"><?php echo escape($ref === 'new' ? $lang['create_new_license'] : $title); ?></h1>
+    <?php
+} elseif ($resource !== '') {
+    ?>
+    <div class="BasicsBox resource-plugin-form">
         <p><a href="<?php echo escape($redirect_url); ?>" onclick="return CentralSpaceLoad(this, true);">
             <?php echo LINK_CARET_BACK . escape($lang['backtoresourceview']); ?>
         </a></p>
@@ -203,135 +231,110 @@ if ($resource !== '') {
         ['title' => $title],
     ]);
     ?>
-    <div class="main-content">
+    <div class="main-content resource-plugin-form">
     <?php
 }
 ?>
 
-<form method="post" action="<?php echo $baseurl_short?>plugins/licensemanager/pages/edit.php" enctype="multipart/form-data">
+<?php if (isset($upload_error)) { ?>
+    <p role="alert" class="PageInformal"><?php echo escape($upload_error); ?></p>
+<?php } ?>
+<form method="post" action="<?php echo escape($baseurl_short . 'plugins/licensemanager/pages/edit.php'); ?>" enctype="multipart/form-data" <?php if ($in_panel) { ?>data-resource-content-form<?php } ?>>
 <input type=hidden name="submitted" value="true">
 <input type=hidden name="ref" value="<?php echo escape($ref)?>">
 <input type=hidden name="resource" value="<?php echo escape($resource)?>">
 <?php generateFormToken("licensemanager_edit"); ?>
+<?php foreach ($url_params as $name => $value) {
+    render_hidden_input($name, (string) $value);
+} ?>
 
-<div class="Question"><label><?php echo escape($lang["license_id"]); ?></label><div class="Fixed"><?php echo escape($ref == "new" ? $lang["licensemanager_new"] : $ref); ?></div>
-<div class="clearerleft"> </div></div>
-
-<div class="Question"><label><?php echo escape($lang["type"]); ?></label>
-<div class="Fixed">
-<input type=radio name="outbound" id="outbound_1" value="1" <?php if ($license["outbound"]==1) { ?>checked<?php } ?> /> <strong><?php echo escape($lang["outbound"]); ?></strong> <?php echo escape($lang["outbound_license_description"]); ?><br>
-<input type=radio name="outbound" id="outbound_0" value="0" <?php if ($license["outbound"]==0) { ?>checked<?php } ?> /> <strong><?php echo escape($lang["inbound"]); ?></strong> <?php echo escape($lang["inbound_license_description"]); ?>
+<div class="field-input"><label><?php echo escape($lang["license_id"]); ?></label><div class="resource-form-value"><?php echo escape($ref == "new" ? $lang["licensemanager_new"] : $ref); ?></div>
 </div>
-<div class="clearerleft"> </div></div>
+
+<div class="field-input"><label><?php echo escape($lang["type"]); ?></label>
+<div class="resource-form-value resource-rights-types">
+<label class="resource-form-choice"><input type=radio name="outbound" id="outbound_1" value="1" <?php if ($license["outbound"]==1) { ?>checked<?php } ?> /> <span><strong><?php echo escape($lang["outbound"]); ?></strong> <?php echo escape($lang["outbound_license_description"]); ?></span></label>
+<label class="resource-form-choice"><input type=radio name="outbound" id="outbound_0" value="0" <?php if ($license["outbound"]==0) { ?>checked<?php } ?> /> <span><strong><?php echo escape($lang["inbound"]); ?></strong> <?php echo escape($lang["inbound_license_description"]); ?></span></label>
+</div>
+</div>
 
 
-<div class="Question">
+<div class="field-input">
     <label for="holder"><?php echo escape($lang["licensor_licensee"]); ?></label>
     <input type=text class="stdwidth" name="holder" id="holder" value="<?php echo escape($license["holder"])?>" />
-    <div class="clearerleft"></div>
 </div>
 
-<div class="Question"><label><?php echo escape($lang["indicateusagemedium"]); ?></label>
-<table>
-<?php
-$s=trim_array(explode(",",$license["license_usage"]));
-$allchecked=true;
-foreach ($license_usage_mediums as $medium)
-    {
-    ?>
-    <tr>
-        <td>
-            <label>
-                <input type="checkbox" class="license_usage" name="license_usage[]" value="<?php echo escape($medium); ?>" <?php if (in_array($medium, $s)) { ?>checked<?php } else {$allchecked=false;} ?>>&nbsp;<?php echo escape(lang_or_i18n_get_translated($medium, "license_usage-")); ?>
+<div class="field-input"><label><?php echo escape($lang["indicateusagemedium"]); ?></label>
+<?php $selected = trim_array(explode(',', $license['license_usage'])); ?>
+    <div class="checkbox-set">
+        <?php foreach ($license_usage_mediums as $medium) { ?>
+            <label class="resource-form-choice">
+                <input type="checkbox" class="form-checkbox license_usage" name="license_usage[]"
+                    value="<?php echo escape($medium); ?>" <?php if (in_array($medium, $selected)) { ?>checked<?php } ?>>
+                <?php echo escape(lang_or_i18n_get_translated($medium, 'license_usage-')); ?>
             </label>
-        </td>
-    </tr>
-    <?php
-    }
-?>
-
-<!-- Option to tick all mediums -->
-<tr>
-    <td>
-        <label>
-            <input type="checkbox" onChange="jQuery('.license_usage').prop('checked',this.checked);" <?php if ($allchecked) { ?>checked<?php } ?>/>
-            <?php echo escape($lang["selectall"]); ?>
+        <?php } ?>
+        <label class="resource-form-choice">
+            <input type="checkbox" class="form-checkbox" <?php if (!array_diff($license_usage_mediums, $selected)) { ?>checked<?php } ?>
+                onchange="jQuery(this.form).find('.license_usage').prop('checked', this.checked);">
+            <?php echo escape($lang['selectall']); ?>
         </label>
-    </td>
-</tr>
+    </div>
 
-</table>
+</div>
 
-<div class="clearerleft"> </div></div>
-
-<div class="Question">
+<div class="field-input">
     <label for="description"><?php echo escape($lang["description"]); ?></label>
     <textarea rows="4" class="stdwidth" name="description" id="description"><?php echo escape((string) $license["description"]) ?></textarea>
-    <div class="clearerleft"></div>
 </div>
 
-<div class="Question">
-    <label for="expires"><?php echo escape($lang["fieldtitle-expiry_date"]); ?></label>
-    <input type=date name="expires" id="expires" min="<?php echo escape($minyear) . "-01-01"; ?>" max="<?php echo date("Y") + 30 . "-12-31"; ?>" value="<?php echo escape((string) $license["expires"]); ?>" />
-
-    <!-- Option for no expiry date -->
-    &nbsp;&nbsp;&nbsp;&nbsp;
-    <input
-        type="checkbox"
-        name="no_expiry_date"
-        value="yes"
-        id="no_expiry"
-        <?php echo ($license["expires"] == "") ? " checked" : ''; ?>
-        onChange="jQuery('#expires').attr('disabled',this.checked);"
-    />
-    <?php
-    echo escape($lang["no_expiry_date"]);
-    if ($license["expires"] == "") {
-        ?>
-        <script>jQuery('#expires').attr('disabled',true);</script>
-        <?php
-    } ?>
-
-    <div class="clearerleft"></div>
-</div>
+<?php render_resource_rights_date('expires', $lang['fieldtitle-expiry_date'], (string) $license['expires'], $in_panel); ?>
 
 
-<div class="Question">
+<div class="field-input">
     <label for="resources"><?php echo escape($lang["linkedresources"]); ?></label>
     <textarea class="stdwidth" rows="3" name="resources" id="resources"><?php echo escape(join(", ",$resources))?></textarea>
-    <div class="clearerleft"> </div>
 </div>
 
-<div class="Question" id="file">
-    <label for="file"><?php echo escape($lang["file"]); ?></label>
+<div class="field-input">
+    <label for="license-attachment"><?php echo escape($lang["file"]); ?></label>
     <?php
     
     if($license["file"]!="")
         {
-        $download_url = generateURL("download.php",["resource"=>$resource,"ref"=>$ref]);
+        $download_url = generateURL($baseurl_short . "plugins/licensemanager/pages/download.php",["resource"=>$resource,"ref"=>$ref]);
         ?>
-        <span><i class="icon-file"></i> <a href="<?php echo $download_url;?>"><?php echo escape($license['file']); ?></a></span>
-        &nbsp;&nbsp;&nbsp;&nbsp;<input type="submit" name="clear_file" value="<?php echo escape($lang["clearbutton"]); ?>" onclick="return confirm('<?php echo escape($lang["confirmdeletelicensefile"]); ?>');">
+        <span><i class="icon-file"></i> <a href="<?php echo escape($download_url); ?>" target="_blank" rel="noopener"><?php echo escape($license['file']); ?></a></span>
+        <input type="submit" name="clear_file" value="<?php echo escape($lang["clearbutton"]); ?>" onclick="return confirm(<?php echo escape(encode_js_value($lang['confirmdeletelicensefile'])); ?>);">
         <?php
         }
     else
         {
         ?>
-        <input type="file" name="file" style="width:300px">
-        <input type="submit" name="upload_file" value="<?php echo escape($lang['upload']); ?>">
+        <div class="resource-rights-upload">
+            <input type="file" name="file" id="license-attachment">
+            <?php if ($in_panel) { ?>
+                <button type="submit" name="upload_file" value="1">
+                    <i class="icon-upload" aria-hidden="true"></i><?php echo escape($lang['upload']); ?>
+                </button>
+            <?php } else { ?>
+                <input type="submit" name="upload_file" value="<?php echo escape($lang['upload']); ?>">
+            <?php } ?>
+        </div>
         <?php
         }
         ?>
-    <div class="clearerleft"></div>
 </div>
 
 
-<div class="QuestionSubmit">        
-<input name="save" type="submit" value="&nbsp;&nbsp;<?php echo escape($lang["save"]); ?>&nbsp;&nbsp;" />
+<div class="resource-form-actions">
+<input name="save" type="submit" value="<?php echo escape($lang[$in_panel ? "save_license" : "save"]); ?>" />
 </div>
 </form>
 </div>
 
 <?php	  
-include "../../../include/footer.php";
+if (!$in_panel) {
+    include "../../../include/footer.php";
+}
 ?>

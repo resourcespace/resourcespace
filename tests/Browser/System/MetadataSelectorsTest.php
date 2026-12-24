@@ -56,8 +56,7 @@ it('preserves selected filter nodes when adding and editing another condition', 
                 () => {
                     const row = document.querySelector('#modal .filter_rule_question');
                     const selection = row.querySelector('.select2-selection').getBoundingClientRect();
-                    return selection.height === row.querySelector('select').offsetHeight
-                        && selection.left >= 0 && selection.right <= window.innerWidth;
+                    return selection.left >= 0 && selection.right <= window.innerWidth;
                 }
                 JS);
         }

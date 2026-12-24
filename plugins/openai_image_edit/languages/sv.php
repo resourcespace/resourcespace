@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Ogiltig bild';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Kan inte skriva till temporär fil';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI Bildredigering';
 $lang['plugin-openai_image_edit-desc'] = 'Radera delar av en bild och använd GPT Image för att återskapa dem.';
+
+$lang['openai_image_edit__mode'] = 'Läge';
+$lang['openai_image_edit__mode_edit'] = 'Redigera bild (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Fyll endast det transparenta maskerade området. Bevara varje omaskerad del av bilden exakt, inklusive komposition, skala, position, belysning, färger, ansikten, text, kanter och bakgrund.';

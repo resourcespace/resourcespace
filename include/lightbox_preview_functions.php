@@ -109,14 +109,14 @@ function render_lightbox_scripts()
         }, 10);
         }
 
-    jQuery(document).ready(function()
-        {
+    jQuery(document).ready(function () {
         lightbox.option({
-            'resizeDuration': 300,
-            'imageFadeDuration': 300,
-            'fadeDuration': 300,
-            'alwaysShowNavOnTouchDevices': true})
+            'resizeDuration': 150,
+            'imageFadeDuration': 150,
+            'fadeDuration': 150,
+            'alwaysShowNavOnTouchDevices': true
         });
+    });
     </script>
     <?php
 }

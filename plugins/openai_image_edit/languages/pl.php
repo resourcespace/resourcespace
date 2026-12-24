@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Nieprawidłowy obraz';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Nie można zapisać pliku tymczasowego';
 $lang['plugin-openai_image_edit-title'] = 'Edycja Obrazów OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'Usuń części obrazu i użyj GPT Image do ich regeneracji.';
+
+$lang['openai_image_edit__mode'] = 'Tryb';
+$lang['openai_image_edit__mode_edit'] = 'Edytuj obraz (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Uzupełnij tylko przezroczysty obszar maski. Zachowaj dokładnie każdą niezamaskowaną część obrazu, w tym kompozycję, skalę, pozycję, oświetlenie, kolory, twarze, tekst, obramowania i tło.';

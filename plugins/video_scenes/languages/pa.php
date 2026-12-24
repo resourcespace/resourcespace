@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'ਵੀਡੀਓ ਸੀਨ ਪ੍ਰਕਿਰ
 $lang["video_scene_job_failure"] = 'ਵੀਡੀਓ ਸੀਨ ਪ੍ਰਕਿਰਿਆ ਅਸਫਲ ਰਹੀ। ਵੇਰਵਿਆਂ ਲਈ ਨੌਕਰੀ ਲਾਗ ਵੇਖੋ।';
 $lang['plugin-video_scenes-title'] = 'ਵੀਡੀਓ ਦ੍ਰਿਸ਼';
 $lang['plugin-video_scenes-desc'] = 'transnetv2-pytorch ਨਾਲ ਸਥਾਨਕ ਤੌਰ \'ਤੇ ਵੀਡੀਓ ਦ੍ਰਿਸ਼ਾਂ ਦੀ ਪਹਿਚਾਣ ਕਰੋ, ਵਿਕਲਪਿਕ OpenAI ਆਡੀਓਵਿਜ਼ੂਅਲ ਵਰਣਨਾਂ ਨਾਲ।';
+
+$lang['video_scene_partial'] = 'ਅਧੂਰਾ (%done ਵਿੱਚੋਂ %total ਵਰਣਨ ਸੁਰੱਖਿਅਤ)';
+$lang['video_scene_test'] = 'OpenAI ਕਨੈਕਸ਼ਨ ਦੀ ਜਾਂਚ ਕਰੋ';
+$lang['video_scene_connected'] = 'OpenAI ਨੇ ਕੁੰਜੀ, ਮਾਡਲ ਅਤੇ ਰੀਅਲਟਾਈਮ ਸੈਸ਼ਨ ਸੈਟਿੰਗਜ਼ ਨੂੰ ਮਨਜ਼ੂਰ ਕਰ ਲਿਆ ਹੈ।';
+$lang['video_scene_test_failed'] = 'OpenAI ਕਨੈਕਸ਼ਨ ਅਸਫਲ ਹੋ ਗਿਆ। ਕੁੰਜੀ, ਮਾਡਲ ਅਤੇ ਪਾਇਥਨ ਡਿਪੈਂਡੈਂਸੀਜ਼ ਦੀ ਜਾਂਚ ਕਰੋ।';
+$lang['video_scene_field_failed'] = 'ਖੋਜ ਫੀਲਡ ਦੀਆਂ ਅਨੁਮਤੀਆਂ ਅਤੇ ਸਰੋਤ ਲਾਕ ਦੀ ਜਾਂਚ ਕਰੋ।';
+$lang['video_scene_backfill'] = 'ਇੱਕ ਆਫਲਾਈਨ ਕੰਮ ਇਸ ਫੀਲਡ ਨੂੰ ਮੌਜੂਦਾ ਸੀਨ ਵਰਣਨਾਂ ਨਾਲ ਓਵਰਰਾਈਟ ਕਰੇਗਾ।';
+$lang['video_scene_require_field'] = 'ਪੂਰੇ ਮੁੱਲ ਦੀ ਇੰਡੈਕਸਿੰਗ ਤੋਂ ਬਿਨਾਂ ਕੀਵਰਡ-ਇੰਡੈਕਸਡ ਟੈਕਸਟ ਫੀਲਡ ਚੁਣੋ।';
+$lang['video_scene_require_key'] = 'ਕਨੈਕਸ਼ਨ ਦੀ ਜਾਂਚ ਲਈ OpenAI API ਕੁੰਜੀ ਦਰਜ ਕਰੋ।';

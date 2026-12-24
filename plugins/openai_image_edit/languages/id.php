@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Gambar tidak valid';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Tidak dapat menulis file sementara';
 $lang['plugin-openai_image_edit-title'] = 'Pengeditan Gambar OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'Hapus bagian dari gambar dan gunakan GPT Image untuk menghasilkannya kembali.';
+
+$lang['openai_image_edit__mode'] = 'Mode';
+$lang['openai_image_edit__mode_edit'] = 'Edit gambar (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Lengkapi hanya area transparan yang diberi masker. Pertahankan setiap bagian gambar yang tidak diberi masker dengan tepat, termasuk komposisi, skala, posisi, pencahayaan, warna, wajah, teks, batas, dan latar belakang.';

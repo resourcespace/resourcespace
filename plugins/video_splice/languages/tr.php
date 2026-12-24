@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Video kırpma ve birleştirme yeteneği ekler
 $lang["page-title_video_splice_setup"] = 'Video Splice Eklentisini Kurun';
 $lang["page-title_video_splice_splice"] = 'Video Birleştir';
 $lang["page-title_video_splice_trim"] = 'Videoyu Kırp';
+
+$lang['video-trim-hint'] = 'Başlangıç ve bitiş tutamaçlarını, saklanacak bölümü önizlemek için hareket ettirin.';
+$lang['video-trim-start'] = 'Kırpma başlangıcı';
+$lang['video-trim-end'] = 'Kırpma sonu';

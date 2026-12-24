@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='[İleri] Kaynak kullanımını kaynak gör�
 $lang["page-title_resource_usage_delete"] = 'Kaynak Kullanımını Sil';
 $lang["page-title_resource_usage_edit"] = 'Kaynak Kullanımını Düzenle';
 $lang["page-title_resource_usage_setup"] = 'Kaynak Kullanım Eklentisini Kur';
+
+$lang['resource_usage_empty'] = 'Bu kaynak için herhangi bir kullanım kaydedilmemiştir.';
+$lang['create_new_usage'] = 'Yeni kullanım oluştur';
+$lang['resource_usage_confirm_delete'] = 'Bu kullanım kaydı silinsin mi? Bu işlem geri alınamaz.';

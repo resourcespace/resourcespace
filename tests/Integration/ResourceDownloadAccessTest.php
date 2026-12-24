@@ -278,6 +278,8 @@ it('does not serve original audio or video through the videojs preview size', fu
         [$no_original, $video, 'mp4', $video_bytes],
     ] as [$user, $ref, $extension, $original_bytes]) {
         $headers = $server->signInFixtureUser($user);
+        $files = $server->request("/pages/view/files.php?ref=$ref", headers: [...$headers, 'X-Modal-Request: 1']);
+        expect($files['status'])->toBe(200)->and($files['body'])->not->toContain('data-view-media=');
         foreach (['', 'videojs'] as $size) {
             $response = $server->request('/pages/download.php?' . http_build_query([
                 'ref' => $ref, 'size' => $size, 'ext' => $extension, 'noattach' => '1',
@@ -287,19 +289,22 @@ it('does not serve original audio or video through the videojs preview size', fu
         }
     }
 
-    $audio_view = $server->request('/pages/view.php?ref=' . $audio, headers: $server->signInFixtureUser($restricted));
-    $document = new DOMDocument();
-    $document->loadHTML($audio_view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-    expect((new DOMXPath($document))->query('//audio/source')->length)->toBe(0);
-    $video_view = $server->request('/pages/view.php?ref=' . $video, headers: $server->signInFixtureUser($no_original));
-    $document->loadHTML($video_view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-    $source = (new DOMXPath($document))->evaluate('string((//video/source)[1]/@src)');
+    $overlay = static function (int $ref, int $user) use ($server): DOMXPath {
+        $response = $server->request(
+            "/pages/view.php?ref=$ref",
+            headers: [...$server->signInFixtureUser($user), 'X-Modal-Request: 1']
+        );
+        expect($response['status'])->toBe(200);
+        $document = new DOMDocument();
+        $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        return new DOMXPath($document);
+    };
+    expect($overlay($audio, $restricted)->query('//audio/source')->length)->toBe(0);
+    $source = $overlay($video, $no_original)->evaluate('string((//video/source)[1]/@src)');
     expect($source)->not->toBe('')->toContain('pre');
 
     $server->configure(['hide_real_filepath' => false]);
-    $direct_view = $server->request('/pages/view.php?ref=' . $video, headers: $server->signInFixtureUser($no_original));
-    $document->loadHTML($direct_view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-    $direct_source = (new DOMXPath($document))->evaluate('string((//video/source)[1]/@src)');
+    $direct_source = $overlay($video, $no_original)->evaluate('string((//video/source)[1]/@src)');
     expect($direct_source)->not->toBe('')->toContain('pre');
 
     $alternative = add_alternative_file($video, 'Large rendition', '', 'large.mp4', 'mp4');
@@ -312,9 +317,7 @@ it('does not serve original audio or video through the videojs preview size', fu
     $server->configure(['videojs_resolution_selection' => [
         ['label' => 'Main', 'name' => ''], ['label' => 'Large', 'name' => 'Large rendition'],
     ]]);
-    $restricted_view = $server->request('/pages/view.php?ref=' . $video, headers: $server->signInFixtureUser($restricted));
-    $document->loadHTML($restricted_view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-    $sources = (new DOMXPath($document))->query('//video/source');
+    $sources = $overlay($video, $restricted)->query('//video/source');
     expect($sources->length)->toBe(1)
         ->and($sources->item(0)->getAttribute('src'))->toContain('pre');
 });
@@ -355,15 +358,24 @@ it('blocks downloads at the group limit and permits them after logged downloads 
         $headers = $server->signInFixtureUser($account);
         $collection = $fixtures->collection($account, 'Quota check ' . $id);
         expect(add_resource_to_collection($candidate, $collection))->toBeTrue();
-        foreach (['/pages/resource_share.php?ref=' . $candidate, '/pages/collection_share.php?ref=' . $collection] as $url) {
-            $page = $server->request($url, headers: $headers);
+        $drawer = "/pages/view/share.php?ref=$candidate";
+        $routes = [
+            "/pages/resource_share.php?ref=$candidate" => $headers,
+            "/pages/collection_share.php?ref=$collection" => $headers,
+            $drawer => [...$headers, 'X-Modal-Request: 1'],
+        ];
+        foreach ($routes as $url => $request_headers) {
+            $page = $server->request($url, headers: $request_headers);
             expect($page['status'])->toBe(200);
             $doc = new DOMDocument();
             $doc->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
             $links = (new DOMXPath($doc))->query(
-                '//a[contains(@href,"generateurl=")] | //input[@type="button" and @name="generateurl"]'
+                '//a[contains(@href,"generateurl=")] | //button[@type="submit" and @name="generateurl"]'
             );
-            expect($links->length > 0)->toBe($offers_external);
+            expect($links->length > 0)->toBe($offers_external, $url);
+            if ($url === $drawer) {
+                expect($doc->getElementById('share-external-tab') !== null)->toBe($offers_external);
+            }
         }
     }
     setup_user(get_user($user));
@@ -445,15 +457,22 @@ it('serves the original bytes and the stored Screen and Preview sizes through th
     $limited_group = $fixtures->group('Limited sizes ' . $suffix, 's,g,f*,T1_,T1_scr,T1_pre,T1_thm,T1_col');
     $limited = $server->signInFixtureUser($fixtures->user('limitedsizes' . $suffix, $limited_group));
     foreach ([[$headers, true], [$limited, false]] as [$identity, $available]) {
-        $view = $server->request('/pages/view.php?ref=' . $ref, headers: $identity);
+        $landing = $server->request('/pages/view.php?ref=' . $ref, headers: $identity);
+        expect($landing['status'])->toBe(302)
+            ->and($landing['headers']['location'])->toContain('open_resource=' . $ref);
+        $modal = [...$identity, 'X-Modal-Request: 1'];
+        $view = $server->request('/pages/view.php?ref=' . $ref, headers: $modal);
         expect($view['status'])->toBe(200);
         $document = new DOMDocument();
         $document->loadHTML($view['body'], LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
-        $download = (new DOMXPath($document))->query(
-            '//table[@id="ResourceDownloadOptions"]//a[@id="downloadlink" and contains(@onclick,"&size=&ext=jpg")]'
-        );
-        expect($document->getElementById('previewimage') !== null)->toBe($available)
-            ->and($download->length > 0)->toBe($available, 'Original download action');
+        $xpath = new DOMXPath($document);
+        expect($xpath->query('//div[@class="preview-image-container"]/img')->length > 0)->toBe($available)
+            ->and($xpath->query('//div[@class="preview-image-container"]/img[@data-preview-placeholder]')->length > 0)
+            ->toBe($available);
+        $files = $server->request('/pages/view/files.php?ref=' . $ref, headers: $modal);
+        expect($files['status'])->toBe(200);
+        $document->loadHTML($files['body'], LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+        expect($document->getElementById('resource-download-original') !== null)->toBe($available);
     }
     foreach (['', 'pre', 'scr'] as $size) {
         $denied = $server->request('/pages/download.php?' . http_build_query([
@@ -519,13 +538,16 @@ it('recreates a configured custom image size and honours its restricted download
     $name = 'Catalogue delivery ' . $suffix;
     $download = '/pages/download.php?' . http_build_query(['ref' => $resource, 'ext' => 'jpg', 'size' => $size]);
     $view_sizes = static function () use ($server, $resource, $admin_headers): array {
-        $page = $server->request('/pages/view.php?ref=' . $resource, headers: $admin_headers);
+        $page = $server->request(
+            "/pages/view/files.php?ref=$resource",
+            headers: [...$admin_headers, 'X-Modal-Request: 1']
+        );
         expect($page['status'])->toBe(200);
         $document = new DOMDocument();
         $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-        $picker = '//table[@id="ResourceDownloadOptions"]//tr[td[@class="DownloadButton"]/a]'
-            . '/td[contains(@class, "Picker")]';
-        $labels = (new DOMXPath($document))->query($picker . '/select/option | ' . $picker . '/h2');
+        $labels = (new DOMXPath($document))->query(
+            '//div[@class="resource-content-row"][.//a[starts-with(@id, "resource-download-")]]//h3'
+        );
         return array_map(
             static fn (DOMElement $label): string => trim($label->textContent),
             iterator_to_array($labels)
@@ -633,11 +655,11 @@ it('uses terms and usage in the View download link according to signed overrides
     }
 
     $headers = $server->sessionHeaders($session);
-    $view = $server->request('/pages/view.php?ref=' . $ref, headers: $headers);
+    $view = $server->request("/pages/view/files.php?ref=$ref", headers: [...$headers, 'X-Modal-Request: 1']);
     expect($view['status'])->toBe(200);
     $document = new DOMDocument();
     $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-    $link = (new DOMXPath($document))->query("//td[contains(@class,'DownloadButton')]/a[@id='downloadlink']")->item(0);
+    $link = $document->getElementById('resource-download-original');
     expect($link)->toBeInstanceOf(DOMElement::class);
     $url = $link->getAttribute('href');
     if (!$terms && !$usage) {
@@ -728,10 +750,14 @@ it('serves restricted originals and opens confidential records only to the group
     expect(file_put_contents(get_resource_path($restricted, true, '', true, 'txt'), $bytes))->toBe(strlen($bytes));
     $download = '/pages/download.php?ref=' . $restricted . '&ext=txt';
     $view = '/pages/view.php?ref=' . $confidential;
+    $denied = $server->request($view, headers: [...$reader, 'X-Modal-Request: 1']);
+    $allowed = $server->request($view, headers: [...$elevated, 'X-Modal-Request: 1']);
     expect($server->request($download, headers: $reader)['body'])->not->toBe($bytes)
-        ->and($server->request($view, headers: $reader)['body'])->not->toContain($marker)
+        ->and($denied['status'])->toBe(403)
+        ->and($denied['body'])->not->toContain($marker)
         ->and($server->request($download, headers: $elevated)['body'])->toBe($bytes)
-        ->and($server->request($view, headers: $elevated)['body'])->toContain($marker);
+        ->and($allowed['status'])->toBe(200)
+        ->and($allowed['body'])->toContain($marker);
 });
 
 it('withholds raw video frames when search previews require watermarks', function () use (&$fixtures): void {

@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = 'Potong Video';
 
 $lang['plugin-video_splice-title'] = 'Sambungan Video';
 $lang['plugin-video_splice-desc'] = 'Keupayaan memotong dan menyambung video.';
+
+$lang['video-trim-hint'] = 'Gerakkan pemegang mula dan akhir untuk pratonton bahagian yang ingin disimpan.';
+$lang['video-trim-start'] = 'Mula potong';
+$lang['video-trim-end'] = 'Akhir potong';

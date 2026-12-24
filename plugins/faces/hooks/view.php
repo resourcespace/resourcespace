@@ -2,13 +2,13 @@
 /**
  * Adds a custom panel to the resource view page displaying detected faces and tagging options.
  *
- * This hook is is triggered during the `view.php` rendering process.
+ * The dedicated tagging page and the legacy resource view both call this hook.
  * It queries the `resource_face` table for any faces detected in the current resource, and if found,
  * renders a table showing cropped face previews along with a dropdown to tag the face with a named person.
  * It also includes a link to perform a face similarity search (`!face<ID>`).
  *
  * Image dimensions are used to correctly crop and scale face previews for display using CSS background properties.
- * Tagging actions invoke the `faces_tag` API via JavaScript to persist the selected person name (node) for each face.
+ * Tagging actions call the `faces_set_node` API to save the selected name for each face.
  *
  * @return bool  Returns false to allow further custom panels to be rendered after this one.
  *
@@ -18,38 +18,56 @@
  * @global int    $faces_tag_field   The metadata field used to tag faces with person names.
  *
  * @uses ps_query()
- * @uses get_resource_path()
- * @uses getimagesize()
+ * @uses faces_panel_image()
+ * @uses try_getimagesize()
  * @uses get_resource_nodes()
  * @uses generateURL()
  * @uses generate_csrf_js_object()
  */
 function HookFacesViewCustompanels()
 {
-    global $lang,$ref,$baseurl,$faces_tag_field;
-    $edit_access = get_edit_access($ref);
-    $nodes = get_resource_nodes($ref, $faces_tag_field, true);
+    global $lang, $ref, $baseurl, $faces_tag_field;
 
-    if (checkperm("faces-v")) {
+    if (
+        ($GLOBALS['display'] ?? '') === 'resource_preview'
+        || checkperm('faces-v')
+        || !metadata_field_view_access($faces_tag_field)
+    ) {
         return false;
     }
 
-    $faces = ps_query("select ref,det_score,bbox,node from resource_face where resource=? order by ref", ["i",$ref]);
-    if (count($faces) == 0) {
+    $faces = ps_query(
+        'SELECT ref, det_score, bbox, node FROM resource_face WHERE resource = ? ORDER BY ref',
+        ['i', $ref]
+    );
+    if ($faces === []) {
         return false;
-    } // No face vectors yet.
+    }
 
     $panel_image = faces_panel_image((int) $ref);
     if ($panel_image === false) {
-        // No suitable image exists
         return false;
     }
-    $face_path = $panel_image['path'];
-    $face_url = $panel_image['url'];
-    $can_edit_tag = $edit_access && metadata_field_edit_access($faces_tag_field);
 
-    // Get dimensions of the image
-    list($image_width, $image_height) = getimagesize($face_path);
+    $dimensions = try_getimagesize($panel_image['path']);
+    if ($dimensions === false) {
+        return false;
+    }
+    [$image_width, $image_height] = $dimensions;
+    $face_url = $panel_image['url'];
+
+    $can_edit_tag = get_edit_access($ref) && metadata_field_edit_access($faces_tag_field);
+    $field = $can_edit_tag ? get_resource_type_field($faces_tag_field) : false;
+    if (!$can_edit_tag) {
+        $nodes = get_resource_nodes($ref, $faces_tag_field, true);
+    } elseif ($field && (int) $field['type'] === FIELD_TYPE_DYNAMIC_KEYWORDS_LIST) {
+        $field['field_constraint'] = 1;
+        $nodes = get_nodes($field['ref'], active_only: true, refs: array_column($faces, 'node'));
+    } else {
+        $field = false;
+        $nodes = [];
+    }
+    $nodes = array_column($nodes, null, 'ref');
     ?>
     <div class="RecordBox">
         <div class="RecordPanel">
@@ -80,6 +98,10 @@ function HookFacesViewCustompanels()
                         $face_width = $x2 - $x1;
                         $face_height = $y2 - $y1;
 
+                        if ($face_width <= 0 || $face_height <= 0) {
+                            continue;
+                        }
+
                         // Ensure the DISPLAYED face is at least 100px wide and at most 200px wide
                         $min_display_width = 100;
                         $max_display_width = 200;
@@ -105,38 +127,34 @@ function HookFacesViewCustompanels()
                             $bg_size_x,
                             $bg_size_y
                         );
+
+                        // Compare edits with the displayed value so hidden or inactive names are not cleared.
+                        $node = $nodes[$face['node']] ?? null;
                         ?>
-                        <tr>
+                        <tr data-face="<?php echo (int) $face['ref']; ?>"
+                            data-node="<?php echo (int) ($node['ref'] ?? 0); ?>">
                             <td>
                                 <div style="<?php echo escape($style); ?>"></div>
                             </td>
                             <td><?php echo round($face["det_score"] * 100, 2) ?>%</td>
                             <td>
-                                <?php if (!$can_edit_tag) {
-                                    $value = "";
-                                    foreach ($nodes as $node) {
-                                        if ($face["node"] == $node["ref"]) {
-                                            $value = $node["translated_name"];
-                                        }
-                                    }
-                                    echo escape($value);
+                                <?php
+                                if (!$can_edit_tag) {
+                                    echo escape($node['translated_name'] ?? '');
+                                } elseif (!$field) {
+                                    echo escape($lang['faces-tag-field-not-set']);
                                 } else {
-                                // Render dynamic keywords field
-                                    $field = get_resource_type_field($faces_tag_field);
-                                    if (!$field || $field['type'] != FIELD_TYPE_DYNAMIC_KEYWORDS_LIST) {
-                                        echo escape($lang["faces-tag-field-not-set"]);
-                                    } else {
-                                        $field['node_options'] = get_nodes($field['ref'], null, false);
-                                        $name = "face_" . $face["ref"];
-                                        $selected_nodes = array($face["node"]);
-                                        $multiple = false;
-                                        include dirname(__FILE__, 4) . '/pages/edit_fields/9.php';
-                                    }
-                                } ?>
+                                    $name = 'face_' . (int) $face['ref'];
+                                    $field['node_options'] = $node === null ? [] : [$node];
+                                    $selected_nodes = [$face['node']];
+                                    $multiple = false;
+                                    include dirname(__FILE__, 4) . '/pages/edit_fields/9.php';
+                                }
+                                ?>
                             </td>
                             <td>
                                 <?php $search_url = generateURL("{$baseurl}/pages/search.php", array("search" => "!face" . $face["ref"])); ?>
-                                <a href="<?php echo $search_url ?>" onClick="return CentralSpaceLoad(this,true);">
+                                <a href="<?php echo escape($search_url) ?>" onClick="return CentralSpaceLoad(this,true);">
                                     <i class="icon-search"></i>&nbsp;<?php echo escape($lang["faces-find-matching"]); ?>
                                 </a>
                             </td>
@@ -147,54 +165,27 @@ function HookFacesViewCustompanels()
         </div>
     </div>
 
+    <?php
+    if (!$field) {
+        return false;
+    }
+    ?>
     <script>
-        /**
-         * Assigns a metadata node (tag) to a detected face using the ResourceSpace API in native mode.
-         *
-         * @param {number} face - The ID of the face to tag.
-         * @param {number} node - The node ID to assign to the face.
-         */
-        function FacesUpdateTag(resource, face,node) {
-            api("faces_set_node",{'resource': resource, 'face': face, 'node': node},null,<?php echo generate_csrf_js_object('faces_tag'); ?>);
-        }
-
-        /**
-         * Assigns a metadata node (tag) to a detected face using the ResourceSpace API in native mode.
-         *
-         * @param {number} face - The ID of the face to tag.
-         * @param {number} node - The node ID to assign to the face.
-         */
-        function FacesUpdateTag(resource, face,node) {
-            api("faces_set_node",{'resource': resource, 'face': face, 'node': node},null,<?php echo generate_csrf_js_object('faces_tag'); ?>);
-        }
-
-        // Catch the AutoSave() call from the included dynamic keywords field and save all selected values
-        function AutoSave(field) {
-            // Blank the existing field.
-            api("update_field",{'resource': <?php echo escape($ref) ?>, 'field': <?php echo escape($faces_tag_field) ?>, 'value': ''},function () {SaveFaces();},<?php echo generate_csrf_js_object('faces_autosave'); ?>);
-        }
-
-        function SaveFaces() {
-            <?php foreach ($faces as $face) { ?>
-                // Find selected value
-                parentDiv = document.getElementById('face_<?php echo escape($face["ref"]) ?>_selected');
-                var children = parentDiv.querySelectorAll('.keywordselected');
-
-                if (children.length === 0) {
-                    // No keyword selected - reset
-                    FacesUpdateTag(<?php echo escape($ref) ?>, <?php echo escape($face["ref"]) ?>, 0);
-                } else if (children.length > 1) {
-                    alert('<?php echo escape($lang["faces-oneface"]) ?>');
-                    // Remove all but the first keywordselected element
-                    for (var i = 1; i < children.length; i++) {
-                        children[i].remove();
-                    }
-                } else {
-                    var firstChild = children[0];
-                    var node = firstChild.id.match(/\d+$/); // Match numeric suffix at end
-                    FacesUpdateTag(<?php echo escape($ref) ?>, <?php echo escape($face["ref"]) ?>, node[0]);
-                }
-            <?php } ?>
+        // Save just the changed face. An unrelated name in the metadata field must survive a correction.
+        function AutoSave() {
+            document.querySelectorAll('tr[data-face]').forEach(row => {
+                const node = Number(row.querySelector('.keywordselected')?.id.replace('nodeselected', '') || 0);
+                if (row.inert || node === Number(row.dataset.node)) return;
+                row.inert = true;
+                const failed = () => styledalert(errortext, <?php echo encode_js_value($lang['error']); ?>);
+                api('faces_set_node', {resource: <?php echo (int) $ref; ?>, face: row.dataset.face, node},
+                    saved => {
+                        if (saved === true) row.dataset.node = String(node);
+                        else failed();
+                    },
+                    <?php echo generate_csrf_js_object('faces_tag'); ?>,
+                    {onError: failed, onEnd: () => { row.inert = false; }});
+            });
         }
     </script>
     <?php

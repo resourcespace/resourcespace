@@ -59,3 +59,6 @@ $lang["page-title_licensemanager_setup"] = 'Configurare plugin-ul Manager de Lic
 $lang["page-title_licensemanager_unlink"] = 'Dezactivează licența';
 
 $lang["collection_actiontype_80"] = 'Licențiere';
+$lang['create_new_license'] = 'Creează licență nouă';
+$lang['save_license'] = 'Salvează licența';
+$lang['licensemanager_not_found'] = 'Licența nu a fost găsită.';

@@ -7,7 +7,7 @@ use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
 test('user can log out', function (): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $page = $this
-        ->loginAsAdmin()
+        ->loginAsAdmin(fresh: true)
         ->click('#user-menu-toggle')
         ->assertNoJavaScriptErrors();
 

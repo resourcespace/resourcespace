@@ -41,14 +41,12 @@ it('downloads the dimensions chosen from the resource view size and format selec
             ->and(create_previews($ref, extension: 'jpg', ingested: true, checksum_required: false))->toBeTrue()
             ->and((int) get_resource_data($ref, false)['has_image'])->toBe(RESOURCE_PREVIEWS_ALL);
 
-        $login = visit($this->browserUrl('/login.php'));
-        $browser = new BrowserPage($this->loginAsAdmin($login));
-        $row = '#ResourceDownloadOptions tr.DownloadDBlend:has(select[id$="size"])';
-        $browser->openAndWaitFor($this->browserUrl('/pages/view.php?ref=' . $ref), '#ResourceDownloadOptions');
+        $browser = new BrowserPage($this->loginAsAdmin());
+        $row = "#Resource{$ref}FilesPicker";
+        $browser->openAndWaitFor($this->browserUrl('/pages/view.php?tab=files&ref=' . $ref), $row);
         $choices = $browser->script(<<<'JS'
             () => {
-                const table = document.querySelector('#ResourceDownloadOptions');
-                const row = table.querySelector('tr.DownloadDBlend:has(select[id$="size"])');
+                const row = document.querySelector('.single-resource-content [id$="FilesPicker"]');
                 const values = (suffix) => {
                     const options = row?.querySelectorAll('select[id$="' + suffix + '"] option') ?? [];
                     return Array.from(options, (option) => option.value);
@@ -60,7 +58,7 @@ it('downloads the dimensions chosen from the resource view size and format selec
         $browser->select($row . ' select[id$="format"]', 'PNG');
         foreach (['pre', 'scr', 'lpr'] as $size) {
             $browser->select($row . ' select[id$="size"]', $size)
-                ->click($row . ' a[id$="downloadlink"]')
+                ->click($row . ' [data-picker-size="' . $size . '"] [data-picker-download]')
                 ->assertAttributeContains('#dlIFrm', 'src', 'size=' . $size);
             $response = $browser->script(<<<'JS'
                 async () => {

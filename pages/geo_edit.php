@@ -1,16 +1,14 @@
 <?php
 // Resource Map Geolocation Edit Using Leaflet.js and Various Leaflet Plugins
 
-// Check if geolocation/maps have been disabled.
-global $disable_geocoding, $lang;
-
-if ($disable_geocoding) {
-    header('HTTP/1.1 403 Forbidden');
-    exit($lang['error-geocodingdisabled']);
-}
-
 include '../include/boot.php';
 include '../include/authenticate.php';
+
+if ($disable_geocoding) {
+    http_response_code(403);
+    exit(escape($lang['maps-disabled']));
+}
+
 include '../include/header.php';
 
 // Setup initial map variables.

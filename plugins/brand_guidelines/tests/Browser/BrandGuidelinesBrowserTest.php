@@ -157,8 +157,7 @@ function assertBrandGuidelinesToc(BrowserPage $page, string $prefix, array $name
 test('adds, renames, moves and deletes Brand Guidelines sections and pages', function () use ($guidelines_fixture): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     // Pest detects browser tests outside tests/Browser by the visit() call in the test body.
-    $login_page = visit($this->browserUrl('/login.php'));
-    $page = new BrowserPage($this->loginAsAdmin($login_page));
+    $page = new BrowserPage($this->loginAsAdmin());
     $page->openAndWaitFor($guidelines_fixture->guidelinesUrl, '#toggle-view-edit-mode')->click('#toggle-view-edit-mode');
     $prefix = $guidelines_fixture->prefix;
     $section_row = static fn (string $name): string => (
@@ -215,8 +214,7 @@ test('adds, renames, moves and deletes Brand Guidelines sections and pages', fun
 test('adds, edits, renders and deletes rich text', function () use ($guidelines_fixture): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $ref = createBrandGuidelinesTestPage($guidelines_fixture->prefix);
-    $login_page = visit($this->browserUrl('/login.php'));
-    $page = new BrowserPage($this->loginAsAdmin($login_page));
+    $page = new BrowserPage($this->loginAsAdmin());
     $editor = '#manage_content iframe#richtext_ifr';
     $item = '.guidelines-content div[id^="page-content-item-"]';
     $page
@@ -262,8 +260,7 @@ test('adds, edits, renders and deletes a colour swatch', function () use ($guide
     $ref = createBrandGuidelinesTestPage($guidelines_fixture->prefix);
     $item = '.guidelines-content .group > .guidelines-colour-block[id]';
     $swatch = $item . ' .guidelines-colour-block--colour';
-    $login_page = visit($this->browserUrl('/login.php'));
-    $page = new BrowserPage($this->loginAsAdmin($login_page));
+    $page = new BrowserPage($this->loginAsAdmin());
     $page
         ->openAndWaitFor($guidelines_fixture->guidelinesUrl . '?spage=' . $ref, '#toggle-view-edit-mode')
         ->click('#toggle-view-edit-mode')
@@ -331,8 +328,7 @@ test('adds, moves, switches layouts and deletes a resource', function () use ($g
     }
 
     $item = ".guidelines-content div[id^='page-content-item-']:not(#page-content-item-{$intro})";
-    $login_page = visit($this->browserUrl('/login.php'));
-    $page = new BrowserPage($this->loginAsAdmin($login_page));
+    $page = new BrowserPage($this->loginAsAdmin());
     $assert_resource = static function (string $class, string $size) use ($page, $item, $title, $resource): void {
         $layout = $item . '.' . $class;
         $page
@@ -443,8 +439,7 @@ test('reorders standalone items, group members and whole groups', function () us
     $colours = [$red, $green, $blue];
     $original = [$intro, $usage, $colours, $notes];
 
-    $login_page = visit($this->browserUrl('/login.php'));
-    $page = new BrowserPage($this->loginAsAdmin($login_page));
+    $page = new BrowserPage($this->loginAsAdmin());
     $page->openAndWaitFor($guidelines_fixture->guidelinesUrl . '?spage=' . $ref, '#toggle-view-edit-mode')->click('#toggle-view-edit-mode');
     assertBrandGuidelinesContentOrder($page, $original);
 

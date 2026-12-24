@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = '無効な画像です';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = '一時ファイルを書き込めません';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI画像編集';
 $lang['plugin-openai_image_edit-desc'] = '画像の一部を消去し、GPT Imageを使って再生成します。';
+
+$lang['openai_image_edit__mode'] = 'モード';
+$lang['openai_image_edit__mode_edit'] = '画像編集（GPT Image 2）';
+$lang['openai_image_edit__default_prompt'] = '透明なマスク領域のみを補完してください。構図、スケール、位置、照明、色、顔、テキスト、境界線、背景を含むマスクされていない部分はすべて正確に保持してください。';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Montala\ResourceSpace\CommandPlaceholderArg;
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
+use Montala\ResourceSpace\Tests\Support\LocalTestScript;
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 use Montala\ResourceSpace\Tests\ResourceSpaceBootTestCase;
 
@@ -17,11 +18,12 @@ beforeEach(function () use (&$fixtures): void {
         'valid_upload_paths', 'enable_thumbnail_creation_on_upload', 'offline_job_queue', 'upload_then_process',
         'ffmpeg_preview', 'ffmpeg_preview_seconds', 'ffmpeg_preview_extension', 'image_alternatives',
         'ffmpeg_preview_options', 'ffmpeg_snapshot_frames', 'ffmpeg_alternatives',
-        'preview_tiles', 'preview_tiles_create_auto', 'preview_tile_size', 'preview_tile_scale_factors',
+        'image_preview_zoom', 'preview_tiles', 'preview_tiles_create_auto',
+        'preview_tile_size', 'preview_tile_scale_factors',
         'previews_allow_enlarge', 'preview_generate_max_file_size', 'use_error_exception', 'watermark', 'watermark_single_image',
         'icc_extraction', 'icc_preview_profile_embed', 'icc_embed_source_profile',
         'unoconv_path', 'non_image_types_generate_preview_only', 'dUseCIEColor', 'pdf_pages',
-        'exiftool_path', 'ffmpeg_path',
+        'exiftool_path', 'ffmpeg_path', 'config_windows', 'hook_cache',
     ]);
     $GLOBALS['use_error_exception'] = true;
     $GLOBALS['valid_upload_paths'][] = RESOURCESPACE_BASE_PATH . '/tests/Fixtures/Files';
@@ -192,7 +194,10 @@ it('recreates a shorter playable video preview without modifying the original', 
     ]);
     foreach (['pre' => false, 'videojs' => true] as $expected_size => $use_original) {
         $server->configure(['video_preview_original' => $use_original]);
-        $view = $server->request('/pages/view.php?ref=' . $resource, headers: $server->sessionHeaders($session));
+        $view = $server->request(
+            '/pages/view.php?ref=' . $resource,
+            headers: [...$server->sessionHeaders($session), 'X-Modal-Request: 1']
+        );
         expect($view['status'])->toBe(200);
         $document = new DOMDocument();
         $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
@@ -231,6 +236,121 @@ it('writes tiles at each configured scale from the stored original', function ()
         $size = getimagesize($tile);
         expect($size[0] ?? null)->toBe(64)->and($size[1] ?? null)->toBe(64);
     }
+});
+
+it('recreates collection tiles with the preview colours and original crop positions', function (
+    bool $override,
+) use (&$fixtures): void {
+    /** @var ResourceSpaceBootTestCase $this */
+    $convert = get_utility_path('im-convert');
+    if (!$convert) {
+        $this->markTestSkipped('Image tiles require ImageMagick.');
+    }
+    $settings = [
+        'image_preview_zoom' => true, 'preview_tiles' => true, 'preview_tiles_create_auto' => true,
+        'preview_tile_size' => 64, 'preview_tile_scale_factors' => [1, 2, 4],
+        'icc_extraction' => true, 'icc_preview_profile_embed' => false, 'icc_embed_source_profile' => false,
+    ];
+    foreach ($settings as $key => $value) {
+        $GLOBALS[$key] = $value;
+    }
+    $collection = $fixtures->collection($GLOBALS['userref'], 'Tile recreation');
+    $ref = $fixtures->resource(1, 0, file_extension: 'jpg');
+    expect(put_resource_data($ref, ['no_file' => 0]))->toBeTrue();
+    expect(add_resource_to_collection($ref, $collection))->toBeTrue();
+    $original = get_resource_path($ref, true, '', true, 'jpg');
+    // Distinct colours in each quadrant, with partial tiles along two edges.
+    run_command($convert . ' -size 289x213 xc:"#404080"'
+        . ' -fill "#804040" -draw "rectangle 128,0 288,127"'
+        . ' -fill "#408040" -draw "rectangle 0,128 127,212"'
+        . ' -fill "#808040" -draw "rectangle 128,128 288,212"'
+        . ' -profile %%ICC%% %%JPEG%%', false, [
+            '%%ICC%%' => new CommandPlaceholderArg(testFixture('Images/linear-srgb.icc'), 'is_file'),
+            '%%JPEG%%' => new CommandPlaceholderArg($original, 'is_valid_rs_path'),
+        ]);
+    expect(create_previews($ref, ingested: true, checksum_required: false))->toBeTrue();
+    $preview = get_resource_path($ref, true, 'pre', false);
+    $hash = hash_file('sha256', $preview);
+    $image = imagecreatefromjpeg($preview);
+    $tiles = [];
+    foreach ([1, 2, 4] as $scale) {
+        foreach (compute_tiles_at_scale_factor($scale, 289, 213) as $region) {
+            $path = get_resource_path($ref, true, $region['id'], false);
+            expect($path)->toBeFile();
+            $tiles[] = [$path, $scale, $region];
+            unlink($path);
+        }
+    }
+    if ($override) {
+        // The CLI must honour the same type-specific ICC and tile settings as an upload.
+        $previous = ps_value('SELECT config_options AS value FROM resource_type WHERE ref = ?', ['i', 1], '');
+        $fixtures->onCleanup(static fn () => save_resource_type(1, ['config_options' => $previous]));
+        $code = '$icc_extraction = true; $preview_tile_size = 64;';
+        expect(save_resource_type(1, ['config_options' => '//SIG' . sign_code($code) . "\n" . $code]))->toBeTrue();
+        $settings['preview_tile_size'] = 128;
+        $settings['icc_extraction'] = false;
+    }
+    $output = LocalTestScript::run('batch/recreate_previews.php', $settings, [
+        'collection', (string) $collection, 'sizes', 'tiles',
+    ]);
+    expect($output)->toContain("Recreating previews for resource #$ref", 'completed')
+        ->and(hash_file('sha256', $preview))->toBe($hash);
+    foreach ($tiles as [$path, $scale, $region]) {
+        expect($path)->toBeFile();
+        $tile = imagecreatefromjpeg($path);
+        $width = (int) ceil($region['w'] / $scale);
+        $height = (int) ceil($region['h'] / $scale);
+        expect([imagesx($tile), imagesy($tile)])->toBe([$width, $height]);
+        $x = intdiv($width, 4);
+        $y = intdiv($height, 4);
+        $expected = imagecolorat($image, $region['x'] + $x * $scale, $region['y'] + $y * $scale);
+        $actual = imagecolorat($tile, $x, $y);
+        foreach ([0, 8, 16] as $shift) {
+            expect(($actual >> $shift) & 255)->toEqualWithDelta(($expected >> $shift) & 255, 5);
+        }
+    }
+})->with(['global settings' => [false], 'resource type settings' => [true]]);
+
+it('splits Windows preview commands enlarged by a plugin and reloads the source', function () use (&$fixtures): void {
+    /** @var ResourceSpaceBootTestCase $this */
+    $convert = get_utility_path('im-convert');
+    if (!$convert) {
+        $this->markTestSkipped('Preview batches require ImageMagick.');
+    }
+    $directory = $fixtures->temporaryFilestore();
+    $source = $convert . ' -size 64x64 xc:red -write mpr:source +delete';
+    $outputs = [];
+    $parts = [];
+    foreach ([32, 16, 8, 4] as $index => $size) {
+        $path = "$directory/preview $size.jpg";
+        $outputs[] = $path;
+        $input = $index === 0 ? 'mpr:source' : 'mpr:preview';
+        $cache = $index === 0 ? ' -write mpr:preview' : '';
+        $part = ' "(" ' . $input . " -resize {$size}x{$size}$cache -write %%OUT%% " . '")" +delete';
+        $parts[] = escape_command_args($part, [
+            '%%OUT%%' => new CommandPlaceholderArg($path, 'is_valid_rs_path'),
+        ]);
+    }
+    // Resolve the native executable first, then exercise the Windows limit on any host.
+    $GLOBALS['config_windows'] = true;
+    $lengths = [];
+    $padding = 8192 - strlen($source . implode('', $parts) . ' xc:none null:');
+    $GLOBALS['hook_cache']['modify_mpr_command|' . $GLOBALS['pagename']] = [
+        static function (string $command) use (&$lengths, &$padding): string {
+            $command .= str_repeat(' ', $padding);
+            $lengths[] = strlen($command);
+            return $command;
+        },
+    ];
+    expect(run_preview_batch($source, $parts, $outputs, 1, 'jpg', []))->toBeTrue()
+        ->and($lengths)->toHaveCount(3)
+        ->and($lengths[0])->toBe(8192)
+        ->and(max(array_slice($lengths, 1)))->toBeLessThanOrEqual(8191);
+    foreach ($outputs as $index => $path) {
+        expect(getimagesize($path)[0])->toBe(32 >> $index);
+    }
+    $padding = 8192;
+    expect(run_preview_batch($source, [$parts[0]], [$outputs[0]], 1, 'jpg', []))->toBeFalse();
 });
 
 it('generates an image preview with the same aspect ratio and colour as the original', function (
@@ -354,7 +474,7 @@ it('uses original MP3 audio and creates a playable MP3 for other supported forma
         'baseurl' => $server->url, 'session_autologout' => false, 'hide_real_filepath' => true, 'mp3_player' => true,
     ]);
     $session = $server->signInFixtureUser($user);
-    $view = $server->request('/pages/view.php?ref=' . $resource, headers: $session);
+    $view = $server->request('/pages/view.php?ref=' . $resource, headers: [...$session, 'X-Modal-Request: 1']);
     expect($view['status'])->toBe(200);
     $document = new DOMDocument();
     $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
@@ -436,6 +556,11 @@ it('writes clean previews and tiles alongside watermarked JPEG previews', functi
         $server = new LocalTestServer();
         $fixtures->onCleanup($server->close(...));
         $headers = $server->signInFixtureUser($reader);
+        $previous = ps_value('SELECT pull_images AS value FROM resource_type WHERE ref = ?', ['i', 2], 0);
+        $fixtures->onCleanup(static fn () => save_resource_type(2, ['pull_images' => $previous]));
+        expect(save_resource_type(2, ['pull_images' => true]))->toBeTrue();
+        $parent = $fixtures->resource(2, 0);
+        expect(update_related_resource($parent, $resource))->toBeTrue();
         foreach ([[RESOURCE_ACCESS_RESTRICTED, false, true], [RESOURCE_ACCESS_FULL, false, false], [RESOURCE_ACCESS_FULL, true, true]] as [$access, $mark_open, $marked]) {
             if ((int) get_resource_data($resource, false)['access'] !== $access) {
                 expect(put_resource_data($resource, ['access' => $access]))->toBeTrue();
@@ -445,21 +570,30 @@ it('writes clean previews and tiles alongside watermarked JPEG previews', functi
                 'resource_view_use_pre' => true, 'retina_mode' => false, 'open_access_for_contributor' => false,
                 'terms_download' => false, 'watermark' => $GLOBALS['watermark'], 'watermark_open' => $mark_open,
             ]);
-            $view = $server->request('/pages/view.php?ref=' . $resource, headers: $headers);
-            expect($view['status'])->toBe(200);
-            $document = new DOMDocument();
-            $document->loadHTML($view['body'], LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
-            $preview = $document->getElementById('previewimage');
-            expect($preview)->toBeInstanceOf(DOMElement::class);
-            $url = parse_url($preview->getAttribute('src'));
-            expect($url['path'])->toBe('/pages/download.php');
-            parse_str($url['query'], $parameters);
-            expect($parameters['size'])->toBe('pre')
-                ->and((bool) ($parameters['watermarked'] ?? false))->toBe($marked);
-            $image = $server->request($url['path'] . '?' . $url['query'], headers: $headers);
-            $expected = get_resource_path($resource, true, 'pre', false, watermarked: $marked);
-            expect($image['status'])->toBe(200)
-                ->and(hash('sha256', $image['body']))->toBe(hash_file('sha256', $expected));
+            // Both the related card and the pulled image must respect the source's watermark policy.
+            $views = [
+                ["view.php?ref=$resource", '//div[@class="preview-image-container"]/img', 'pre'],
+                ["view.php?ref=$parent", '//div[@class="preview-image-container"]//img', 'pre'],
+                ["view/relations.php?ref=$parent", '//*[contains(@class,"resource-related-grid")]//img', 'thm'],
+            ];
+            foreach ($views as [$path, $selector, $size]) {
+                $view = $server->request('/pages/' . $path, headers: [...$headers, 'X-Modal-Request: 1']);
+                expect($view['status'])->toBe(200);
+                $document = new DOMDocument();
+                $document->loadHTML($view['body'], LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+                $preview = (new DOMXPath($document))->query($selector)->item(0);
+                expect($preview)->toBeInstanceOf(DOMElement::class);
+                expect($preview->hasAttribute('data-preview-placeholder'))->toBe(!$marked, $path);
+                $url = parse_url($preview->getAttribute('src'));
+                expect($url['path'])->toBe('/pages/download.php');
+                parse_str($url['query'], $parameters);
+                expect($parameters['size'])->toBe($size)
+                    ->and((bool) ($parameters['watermarked'] ?? false))->toBe($marked);
+                $image = $server->request($url['path'] . '?' . $url['query'], headers: $headers);
+                $expected = get_resource_path($resource, true, $size, false, watermarked: $marked);
+                expect($image['status'])->toBe(200)
+                    ->and(hash('sha256', $image['body']))->toBe(hash_file('sha256', $expected));
+            }
         }
     }
     expect(get_resource_path($resource, true, 'hpr', false))->not->toBeFile()
@@ -477,7 +611,10 @@ it('renders linear RGB preview colours and honours ICC embedding', function (boo
     $GLOBALS['icc_extraction'] = true;
     $GLOBALS['icc_preview_profile_embed'] = $embed;
     $GLOBALS['icc_embed_source_profile'] = $keep_source;
-    $GLOBALS['preview_tiles'] = false;
+    $GLOBALS['preview_tiles'] = true;
+    $GLOBALS['preview_tiles_create_auto'] = true;
+    $GLOBALS['preview_tile_size'] = 400;
+    $GLOBALS['preview_tile_scale_factors'] = [1, 2];
     $resource = $fixtures->resource(1, 0, file_extension: 'jpg');
     $original = get_resource_path($resource, true, '', true, 'jpg');
     // The fixture has sRGB primaries and a linear (gamma 1.0) tone curve.
@@ -487,8 +624,9 @@ it('renders linear RGB preview colours and honours ICC embedding', function (boo
         '%%ICC%%' => new CommandPlaceholderArg($linear, 'is_file'),
         '%%JPEG%%' => new CommandPlaceholderArg($original, 'is_valid_rs_path'),
     ]);
-    expect(create_previews($resource, ingested: true, checksum_required: false, onlysizes: ['pre', 'thm']))->toBeTrue();
-    foreach (['pre', 'thm'] as $size) {
+    $sizes = ['pre', 'thm', 'tiles'];
+    expect(create_previews($resource, ingested: true, checksum_required: false, onlysizes: $sizes))->toBeTrue();
+    foreach (['pre', 'thm', 'tile_1_400_400_400_200', 'tile_2_0_0_800_600'] as $size) {
         $path = get_resource_path($resource, true, $size, false);
         $jpeg = imagecreatefromjpeg($path);
         $sample = imagecolorat($jpeg, 0, 0) & 255;
@@ -555,30 +693,30 @@ it('limits restricted document pages to permitted viewers and watermarked previe
         ], $headers);
         expect(json_decode($response['body'], true)['success'])->toBeTrue();
     };
-    $check = static function (array $user, bool $allowed, string $key = '') use ($server, $ref): void {
+    $check = static function (array $user, int $pages, string $key = '') use ($server, $ref): void {
         $query = "?ref=$ref&k=$key";
-        $view = $server->request('/pages/view.php' . $query, headers: $user);
+        $view = $server->request('/pages/view.php' . $query . '&ajax=true&modal=true', headers: $user);
         $preview = $server->request('/pages/preview.php' . $query, headers: $user);
         expect($view['status'])->toBe(200)->and($preview['status'])->toBe(200)
-            ->and(str_contains($view['body'], "data-lightbox='lightbox$ref'"))->toBe($allowed)
-            ->and(str_contains($preview['body'], 'PDFnav pageNext'))->toBe($allowed);
+            ->and(substr_count($view['body'], 'data-lightbox="resource-toolbar-' . $ref . '"'))->toBe($pages)
+            ->and(str_contains($preview['body'], 'PDFnav pageNext'))->toBe($pages > 1);
     };
     $download = "/pages/download.php?ref=$ref&page=2&ext=jpg&size=pre";
-    $check($reader, false);
+    $check($reader, 1);
     expect($server->request($download, headers: $reader)['body'])->not->toBe(file_get_contents($marked));
     $save($group_url);
-    $check($reader, true);
-    $check($second, false);
+    $check($reader, 2);
+    $check($second, 1);
     expect(hash('sha256', $server->request($download, headers: $reader)['body']))->toBe(hash_file('sha256', $marked))
         ->and($server->request("/pages/download.php?ref=$ref&ext=pdf", headers: $reader)['body'])->not->toStartWith('%PDF');
     $fixtures->onCleanup(static fn() => delete_config_option([], $option));
     $save($system);
-    $check($second, true);
+    $check($second, 2);
     expect(hash('sha256', $server->request($download, headers: $second)['body']))->toBe(hash_file('sha256', $plain));
     $key = generate_resource_access_key($ref, $admin, RESOURCE_ACCESS_RESTRICTED, '', '');
     expect($key)->toBeString()->not->toBeEmpty();
     $fixtures->onCleanup(static fn() => delete_resource_access_key($ref, $key));
-    $check($server->sessionHeaders(""), false, $key);
+    $check($server->sessionHeaders(''), 1, $key);
     expect($server->request($download . '&k=' . $key, headers: $server->sessionHeaders(''))['body'])
         ->not->toBe(file_get_contents($plain));
     $alt = add_alternative_file($ref, 'Document', '', 'pages.pdf', 'pdf');
@@ -597,7 +735,7 @@ it('limits restricted document pages to permitted viewers and watermarked previe
     $fixtures->onCleanup(static fn () => $set_screen((int) $previous));
     $set_screen(0);
     $server->configure(['hide_real_filepath' => false]);
-    $check($screen, false);
+    $check($screen, 0);
     expect($server->request($download, headers: $screen)['body'])->not->toBe(file_get_contents($marked));
     $preview_url = "/pages/preview.php?ref=$ref";
     $denied = $server->request($preview_url, headers: $screen)['body'];
@@ -610,7 +748,7 @@ it('limits restricted document pages to permitted viewers and watermarked previe
         }
     }
     $set_screen(1);
-    $check($screen, true);
+    $check($screen, 2);
     foreach ([1, 2] as $number) {
         $image = get_resource_path($ref, true, 'scr', false, page: $number, watermarked: true);
         $body = $server->request($preview_url . '&page=' . $number, headers: $screen)['body'];

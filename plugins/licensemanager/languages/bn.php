@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'লাইসেন্স আনল�
 $lang["collection_actiontype_80"] = 'লাইসেন্সিং';
 $lang['plugin-licensemanager-title'] = 'লাইসেন্স ম্যানেজার';
 $lang['plugin-licensemanager-desc'] = 'রিসোর্স লাইসেন্সিং পরিচালনা করুন।';
+
+$lang['create_new_license'] = 'নতুন লাইসেন্স তৈরি করুন';
+$lang['save_license'] = 'লাইসেন্স সংরক্ষণ করুন';
+$lang['licensemanager_not_found'] = 'লাইসেন্স পাওয়া যায়নি।';

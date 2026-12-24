@@ -31,8 +31,7 @@ it('matches panorama controls and stereo notice to the resource metadata', funct
         $original = get_resource_path($ref, true, '', true, $extension);
         expect(copy(dirname(__DIR__, 2) . '/samples/' . $sample, $original))->toBeTrue();
         setTestConfiguration('$user_pref_appearance = "device";');
-        $login = visit($this->browserUrl('/login.php'));
-        $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
+        $page = $this->loginAsAdmin(dark: $dark);
         $browser = new BrowserPage($page);
         $preview = $this->browserUrl("/pages/preview.php?ref={$ref}");
         $viewer = "document.querySelector('.panoramic-viewer').photoSphereViewer";

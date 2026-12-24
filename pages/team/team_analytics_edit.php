@@ -112,8 +112,8 @@ if ($print) {
         <script type="text/javascript" src="<?php echo $baseurl?>/lib/js/jquery.tshift.min.js"></script>
 
         <!-- Chart.js for graphs -->
-        <script language="javascript" type="module" src="<?php echo $baseurl_short; ?>lib/js/chartjs-4-4-0.js"></script>
-        <script language="javascript" type="module" src="<?php echo $baseurl_short; ?>lib/js/chartjs-adapter-date-fns.js"></script>
+        <script language="javascript" type="module" src="<?php echo $baseurl_short; ?>lib/js/chart.umd.js?css_reload_key=<?php echo $css_reload_key; ?>"></script>
+        <script language="javascript" type="module" src="<?php echo $baseurl_short; ?>lib/js/chartjs-adapter-date-fns.js?css_reload_key=<?php echo $css_reload_key; ?>"></script>
 
     </head>
     <body onload="window.setTimeout('window.print();',3000);">

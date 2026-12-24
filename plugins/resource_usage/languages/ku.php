@@ -18,3 +18,7 @@ $lang["page-title_resource_usage_setup"] = 'ڕێکخستنەوەی پلاگین�
 
 $lang['plugin-resource_usage-title'] = 'بەکارهێنانی سەرچاوە';
 $lang['plugin-resource_usage-desc'] = 'توانای تۆمارکردنی بەکارهێنانی سەرچاوە بەڕێوە دەبات بەڕێوەبەری پەڕەی نیشاندانی سەرچاوە.';
+
+$lang['resource_usage_empty'] = 'بۆ ئەم سەرچاوەیە هیچ بەکارهێنانیەک تۆمار نەکراوە.';
+$lang['create_new_usage'] = 'بەکارهێنانی نوێ دروست بکە';
+$lang['resource_usage_confirm_delete'] = 'ئایا دەتەوێت ئەم تۆمارەی بەکارهێنانە بسڕیتەوە؟ ئەمە ناچیتەوە.';

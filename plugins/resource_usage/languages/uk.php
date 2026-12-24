@@ -18,3 +18,7 @@ $lang["page-title_resource_usage_setup"] = 'Налаштування плагі�
 
 $lang['plugin-resource_usage-title'] = 'Використання ресурсу';
 $lang['plugin-resource_usage-desc'] = 'Додає можливість реєструвати використання ресурсу через сторінку перегляду ресурсу.';
+
+$lang['resource_usage_empty'] = 'Для цього ресурсу не зафіксовано жодного використання.';
+$lang['create_new_usage'] = 'Створити нове використання';
+$lang['resource_usage_confirm_delete'] = 'Видалити цей запис використання? Цю дію не можна скасувати.';

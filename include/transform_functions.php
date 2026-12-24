@@ -219,22 +219,43 @@ function render_collection_transform_link()
     }
 }
 
+/**
+ * Check the original file against the toolbar, Transform inputs and the installed ImageMagick readers.
+ *
+ * @param array $resource Current resource with effective type configuration.
+ * @param string $mime Detected original MIME type, or empty when unavailable.
+ * @return bool Whether Transform can accept the original format.
+ */
+function transform_supports_image(array $resource, string $mime): bool
+{
+    global $cropper_allowed_extensions;
+
+    $extension = strtolower($resource['file_extension'] ?? '');
+    if (
+        !in_array($extension, array_map('strtolower', $cropper_allowed_extensions), true)
+        || !image_toolbar_supports_image($resource, $mime)
+        || !image_toolbar_matches_file_type($resource, $mime, [$extension])
+    ) {
+        return false;
+    }
+
+    // ImageMagick lists the TIFF reader under TIFF for both extensions.
+    $format = $extension === 'tif' ? 'tiff' : $extension;
+    return isset(get_imagemagick_formats()['readable'][$format]);
+}
+
 function render_image_tools_link()
 {
-    global $ref,$access,$lang,$resource,$cropper_allowed_extensions,$baseurl_short,$search,$offset,
-    $order_by,$sort,$k,$imagemagick_path;
+    global $ref, $access, $lang, $resource, $baseurl_short, $search, $offset, $order_by, $sort, $k;
 
-    if (
-        !isset($imagemagick_path)
-        || resource_file_readonly($ref)
-    ) {
+    if (resource_file_readonly($ref)) {
         return false;
     }
 
     if (
         $access == 0
         && (int) $resource['has_image'] !== RESOURCE_PREVIEWS_NONE
-        && in_array(strtoupper($resource['file_extension'] ?? ""), $cropper_allowed_extensions)
+        && transform_supports_image($resource, resource_image_toolbar_mime($resource))
     ) {
         $urlparams = array(
             "ref"       =>  $ref,

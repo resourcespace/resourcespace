@@ -405,7 +405,10 @@ it('opens the generated external URL with the selected recipient access until ex
         'social_media_links' => ['facebook', 'twitter', 'linkedin'],
     ]);
     $owner_headers = $server->signInFixtureUser($owner);
-    $owner_view = $server->request('/pages/view.php?ref=' . $resource, headers: $owner_headers);
+    $owner_view = $server->request(
+        '/pages/view/info.php?ref=' . $resource,
+        headers: [...$owner_headers, 'X-Modal-Request: 1']
+    );
     expect($owner_view['status'])->toBe(200)->and($owner_view['body'])->toContain($private_note);
     $path = "/pages/{$page}?ref={$target}";
     $form = $server->request($path . ($collection_share ? '&generateurl=true' : ''), headers: $owner_headers);
@@ -469,13 +472,22 @@ it('opens the generated external URL with the selected recipient access until ex
     expect($opened['status'])->toBe(302);
     $destination = parse_url($opened['headers']['location']);
     expect($destination['path'])->toBe($collection_share ? '/pages/search.php' : '/pages/view.php');
-    $view = $server->request($destination['path'] . '?' . $destination['query'], headers: $guest);
-    expect($view['status'])->toBe(200)->and($view['body'])->toContain($title);
+    $landing = $server->request($destination['path'] . '?' . $destination['query'], headers: $guest);
+    expect($landing['status'])->toBe(200);
     if ($collection_share) {
-        $view = $server->request(generateURL('/pages/view.php', ['ref' => $resource, 'k' => $key]), headers: $guest);
+        expect($landing['body'])->toContain($title);
+    } else {
+        parse_str($destination['query'], $route);
+        expect($route)->toMatchArray(['ref' => (string) $resource, 'k' => $key]);
     }
+    $params = ['ref' => $resource, 'k' => $key];
+    $headers = [...$guest, 'X-Modal-Request: 1'];
+    $view = $server->request(generateURL('/pages/view.php', $params), headers: $headers);
+    $info = $server->request(generateURL('/pages/view/info.php', $params), headers: $headers);
     expect($view['status'])->toBe(200)
-        ->and($view['body'])->toContain($title)->not->toContain($private_note);
+        ->and($view['body'])->toContain($title)->not->toContain($private_note)
+        ->and($info['status'])->toBe(200)
+        ->and($info['body'])->toContain('resource-metadata-section')->not->toContain($private_note);
 
     $download = $server->request('/pages/download.php?' . http_build_query([
         'ref' => $resource, 'ext' => 'jpg', 'k' => $key,

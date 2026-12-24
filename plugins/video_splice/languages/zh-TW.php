@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = '裁剪影片';
 
 $lang['plugin-video_splice-title'] = '影片剪接';
 $lang['plugin-video_splice-desc'] = '影片剪輯與拼接功能。';
+
+$lang['video-trim-hint'] = '移動開始和結束控制點以預覽要保留的部分。';
+$lang['video-trim-start'] = '裁剪開始';
+$lang['video-trim-end'] = '裁剪結束';

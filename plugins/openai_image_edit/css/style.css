@@ -1,30 +1,92 @@
-
-.canvas-container #canvas {
-	background-image:linear-gradient(45deg, #ccc 25%, transparent 25%),linear-gradient(135deg, #ccc 25%, transparent 25%),linear-gradient(45deg, transparent 75%, #ccc 75%),linear-gradient(135deg, transparent 75%, #ccc 75%);
-	background-size:25px 25px;
-	/* Must be a square */
-	background-position:0 0, 12.5px 0, 12.5px -12.5px, 0px 12.5px;
-	/* Must be half of one side of the square */
-	float:left;
-	border: 1px solid black;
-	cursor: crosshair;
+.ai-editor-controls {
+    display: grid;
+    gap: var(--space-24);
+    max-width: 447px;
+    min-width: 0;
+    text-align: start;
 }
-
-.toolbox.openai-image-edit {
-	border: none;
+.ai-editor-controls label {
+    display: block;
+    margin-bottom: var(--space-8);
+    font-weight: 600;
+    line-height: 22px;
 }
-#tools{
-	float:left;
-	margin:20px;
+.ai-editor-controls :is(select, textarea, input[type="range"]) {
+    width: 100%;
+    box-sizing: border-box;
 }
-#tools input, #tools select, #tools textarea, #downloadBtn
-	{
-	width:250px;
-	}
-#clearBtn, #submitBtn
-	{
-	width:123px;
-	}
-#prompt {
-	height: 175px;
+.ai-editor-controls textarea {
+    display: block;
+    height: 128px;
+    resize: vertical;
+}
+.ai-editor-controls button {
+    min-height: var(--form-field-min-height);
+    padding: var(--space-12) var(--space-16);
+    border: 0;
+    border-radius: var(--space-4);
+    background-color: var(--colour-brand-primary-default);
+    color: var(--colour-global-white);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.ai-editor-controls button:disabled {
+    opacity: .6;
+    cursor: default;
+}
+.ai-editor-controls [data-export-options]:not([hidden]) {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-8);
+}
+.ai-editor-controls [role="status"]:empty {
+    display: none;
+}
+.resource-image-panel[data-resource-image-panel="edit"] .resource-image-panel-content:has(.resource-ai-editor) {
+    padding-block-start: var(--space-32);
+    padding-inline-start: var(--space-16);
+}
+.preview-image-container > .ai-editor-preview {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+.ai-editor-preview:not([data-ready]) {
+    visibility: hidden;
+}
+.preview-image-container:has(> .ai-editor-preview:not([data-ready])) > :is(img, .resource-document-preview) {
+    visibility: visible;
+}
+.ai-editor-canvases {
+    position: relative;
+    max-width: 100%;
+    min-height: 0;
+    pointer-events: auto;
+}
+.ai-editor-canvases [data-mask] {
+    display: block;
+    max-width: 100%;
+    max-height: var(--resource-image-preview-height, 70vh);
+    touch-action: none;
+    cursor: crosshair;
+    background: repeating-conic-gradient(#ccc 0 25%, white 0 50%) 0 0 / 24px 24px;
+}
+.ai-editor-canvases [data-brush] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.standalone-ai-editor .ai-editor-preview {
+    display: inline-block;
+    max-width: 100%;
+}
+.standalone-ai-editor .ai-editor-controls {
+    display: inline-grid;
+    vertical-align: top;
+    margin: var(--space-16);
 }

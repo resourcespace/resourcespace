@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='ビデオのトリミングおよびスプラ
 $lang["page-title_video_splice_setup"] = 'ビデオスプライスプラグインの設定';
 $lang["page-title_video_splice_splice"] = 'ビデオをスプライスする';
 $lang["page-title_video_splice_trim"] = 'ビデオをトリミング';
+
+$lang['video-trim-hint'] = '開始と終了のハンドルを動かして、保持するセクションをプレビューしてください。';
+$lang['video-trim-start'] = 'トリム開始';
+$lang['video-trim-end'] = 'トリム終了';

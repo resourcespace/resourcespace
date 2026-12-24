@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'अमान्य छवि';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'अस्थायी फ़ाइल लिखने में असमर्थ';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI छवि संपादन';
 $lang['plugin-openai_image_edit-desc'] = 'छवि के हिस्सों को मिटाएं और उन्हें पुनः उत्पन्न करने के लिए GPT Image का उपयोग करें।';
+
+$lang['openai_image_edit__mode'] = 'मोड';
+$lang['openai_image_edit__mode_edit'] = 'छवि संपादित करें (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'केवल पारदर्शी मास्क की गई क्षेत्र को पूरा करें। छवि के प्रत्येक बिना मास्क वाले भाग को ठीक उसी तरह बनाए रखें, जिसमें रचना, पैमाना, स्थिति, प्रकाश, रंग, चेहरे, पाठ, सीमाएं और पृष्ठभूमि शामिल हैं।';

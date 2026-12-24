@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='Fügt die Möglichkeit hinzu, die Ressource
 $lang["page-title_resource_usage_delete"] = 'Ressourcennutzung löschen';
 $lang["page-title_resource_usage_edit"] = 'Ressourcennutzung bearbeiten';
 $lang["page-title_resource_usage_setup"] = 'Richten Sie das Ressourcenverbrauchs-Plugin ein';
+
+$lang['resource_usage_empty'] = 'Für diese Ressource wurde keine Nutzung erfasst.';
+$lang['create_new_usage'] = 'Neue Nutzung erstellen';
+$lang['resource_usage_confirm_delete'] = 'Diesen Nutzungsdatensatz löschen? Dies kann nicht rückgängig gemacht werden.';

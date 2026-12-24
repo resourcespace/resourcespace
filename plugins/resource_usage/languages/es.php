@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='Añade la capacidad de registrar el uso de 
 $lang["page-title_resource_usage_delete"] = 'Eliminar uso de recursos';
 $lang["page-title_resource_usage_edit"] = 'Editar el uso de recursos';
 $lang["page-title_resource_usage_setup"] = 'Configurar el complemento de uso de recursos';
+
+$lang['resource_usage_empty'] = 'No se ha registrado ningún uso para este recurso.';
+$lang['create_new_usage'] = 'Crear nuevo uso';
+$lang['resource_usage_confirm_delete'] = '¿Eliminar este registro de uso? Esta acción no se puede deshacer.';

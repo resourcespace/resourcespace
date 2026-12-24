@@ -251,13 +251,16 @@ if ($deleteempty != "" && enforcePostRequest(false)) {
     $collections = get_user_collections($userref);
     $deleted_usercoll = false;
 
-    for ($n = 0; $n < count($collections); $n++) {
-        // if count is zero and not Default Collection and collection is owned by user:
-        if ($collections[$n]['count'] == 0 && $collections[$n]['cant_delete'] != 1 && $collections[$n]['user'] == $userref) {
-            delete_collection($collections[$n]['ref']);
-            if ($collections[$n]['ref'] == $usercollection) {
-                $deleted_usercoll = true;
-            }
+    foreach ($collections as $empty_collection) {
+        if (
+            $empty_collection['count'] != 0
+            || $empty_collection['user'] != $userref
+            || !can_delete_collection($empty_collection, $userref, $k)
+        ) {
+            continue;
+        }
+        if (delete_collection($empty_collection['ref']) !== false && $empty_collection['ref'] == $usercollection) {
+            $deleted_usercoll = true;
         }
     }
 

@@ -30,3 +30,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'وێنەی نادروست';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'ناتوانرێت پەڕگەی کاتی بنووسرێت';
 $lang['plugin-openai_image_edit-title'] = 'دەستکاری وێنەی OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'بەشەکان لە وێنەکە بسڕەوە و بەکارهێنانی GPT Image بۆ نوێکردنەوەی ئەوان.';
+
+$lang['openai_image_edit__mode'] = 'مود';
+$lang['openai_image_edit__mode_edit'] = 'وێنە دەستکاری بکە (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'تەنها ناوچەی ماسککراوی ڕوون را پڕ بکە. هەموو بەشە نەماسکراوەکانی وێنە بە دروستی پارێزە، لەگەڵ کۆمپووزیسیون، قەبارە، شوێن، ڕووناكی، ڕەنگەکان، ڕووحەکان، دەق، سنوورەکان و پاشەوە.';

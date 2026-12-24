@@ -8,13 +8,14 @@ if (checkperm("F*") && !$custompermshowfile) {
 
 include_once "../include/image_processing.php";
 
-$ref = getval("ref", "", true);
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
 $status = "";
 $error = false;
 $resource = get_resource_data($ref);
 
 if (resource_file_readonly($ref)) {
     error_alert($lang['error-permissiondenied']);
+    exit();
 } elseif (!is_array($resource)) {
     error_alert($lang['resourcenotfound']);
     exit();
@@ -73,6 +74,29 @@ $urlparams = array(
     'refreshcollectionframe'    => 'true'
 );
 
+// The alternative-file manager can select an existing preview without uploading a file.
+if ($previewresource > 0 && !isset($_FILES['userfile']) && $_SERVER['REQUEST_METHOD'] === 'POST' && enforcePostRequest(false)) {
+    $status = replace_preview_from_resource($ref, $previewresource, $previewresourcealt);
+    if ($status !== false) {
+        redirect(generateURL($baseurl . "/pages/view.php", $urlparams));
+        exit();
+    }
+    $error = true;
+}
+
+resource_type_config_override($resource['resource_type']);
+if (
+    !can_upload_preview_image($ref) || get_resource_access($resource) == RESOURCE_ACCESS_CONFIDENTIAL
+    || (getval('k', '') !== '' && !internal_share_access())
+) {
+    error_alert($lang['error-permissiondenied']);
+    exit();
+}
+if (overquota()) {
+    error_alert($lang['overquota']);
+    exit();
+}
+
 if (
     array_key_exists("userfile", $_FILES)
     && enforcePostRequest(false)
@@ -84,15 +108,9 @@ if (
         exit();
     }
     $error = true;
-} elseif ($previewresource > 0 && enforcePostRequest(false)) {
-    $status = replace_preview_from_resource($ref, $previewresource, $previewresourcealt);
-    if ($status !== false) {
-        redirect(generateURL($baseurl . "/pages/view.php", $urlparams));
-        exit();
-    }
-    $error = true;
 }
 
+$dashboard = get_resource_preview_uploader_config($ref);
 include "../include/header.php";
 ?>
 
@@ -106,49 +124,43 @@ include "../include/header.php";
 
     <p><?php echo escape(text("introtext")); ?></p>
 
-    <script language="JavaScript">
-        // Check allowed extensions:
-        function check(filename) {
-            var allowedExtensions = 'jpg,jpeg';
-            var ext = filename.substr(filename.lastIndexOf('.'));
-            ext = ext.substr(1).toLowerCase();
-
-            if (allowedExtensions.indexOf(ext) == -1) {
-                return false;
-            } else {
-                return true;
-            }
-        }
-    </script>
-
-    <form method="post" class="form" enctype="multipart/form-data" action="<?php echo generateURL("{$baseurl_short}pages/upload_preview.php", $urlparams); ?>">
-        <?php generateFormToken("upload_preview"); ?>
-        <br/>
-
-        <?php if ($status != "") {
-            echo $status;
-        } ?>
-
-        <div id="invalid" <?php echo (!$error) ? "style=\"display:none;\"" : ''; ?> class="FormIncorrect">
-            <?php echo escape(str_replace_formatted_placeholder("%extensions", "JPG", $lang['invalidextension_mustbe-extensions'])); ?>
-        </div>
-
-        <div class="Question">
-            <label for="userfile"><?php echo escape($lang["clickbrowsetolocate"]); ?></label>
-            <input type=file name=userfile id=userfile>
-            <div class="clearerleft"></div>
-        </div>
-
-        <div class="QuestionSubmit">        
-            <input name="save" type="submit" onclick="if (!check(this.form.userfile.value)){document.getElementById('invalid').style.display='block';return false;}else {document.getElementById('invalid').style.display='none';}" value="<?php echo escape($lang["upload_file"]); ?>" />
-        </div>
-
-        <p>
-            <a onclick="return ModalLoad(this,true);" href="view.php?ref=<?php echo urlencode($ref)?>">
-                <?php echo LINK_CARET_BACK . escape($lang["backtoresourceview"]); ?>
-            </a>
+    <?php if ($error) { ?>
+        <p role="alert" class="FormIncorrect">
+            <?php
+            echo escape(str_replace_formatted_placeholder(
+                '%extensions',
+                'JPG',
+                $lang['invalidextension_mustbe-extensions']
+            ));
+            ?>
         </p>
-    </form>
+    <?php } ?>
+    <?php
+    $upload_url = generateURL($baseurl_short . 'pages/upload_preview.php', $urlparams);
+    if ($dashboard === []) {
+        render_resource_preview_upload_form($upload_url);
+    } else {
+        $back_url = generateURL($baseurl_short . 'pages/view.php', $urlparams);
+        ?>
+        <div id="standalone-preview-upload">
+            <div data-resource-content-uploader="<?php echo escape(json_encode($dashboard)); ?>">
+                <div data-resource-upload-dashboard></div>
+            </div>
+        </div>
+        <script>
+            jQuery(() => ResourceSpace.Modules.ResourceView.InitializeResourceContentUploader(
+                document.getElementById('standalone-preview-upload'),
+                () => window.location.assign(<?php echo encode_js_value($back_url); ?>)
+            ));
+        </script>
+        <noscript><?php render_resource_preview_upload_form($upload_url); ?></noscript>
+    <?php } ?>
+    <p>
+        <a onclick="return ModalLoad(this,true);" href="view.php?ref=<?php echo urlencode($ref)?>">
+            <?php echo LINK_CARET_BACK . escape($lang["backtoresourceview"]); ?>
+        </a>
+    </p>
+
 </div>
 
 <?php

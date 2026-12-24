@@ -185,6 +185,52 @@ function HookClipAllSearchbarafterbuttons()
 }
 
 /**
+ * Show the two image searches when the resource has a stored image vector.
+ *
+ * @param array $resource Resource shown in the Info tab or classic resource view.
+ * @return void
+ */
+function HookClipAllResource_view_after_details(array $resource): void
+{
+    global $lang, $baseurl;
+
+    $ref = (int) $resource['ref'];
+    if ($ref <= 0 || checkperm('clip-v') || get_resource_access($resource) >= RESOURCE_ACCESS_CONFIDENTIAL) {
+        return;
+    }
+
+    $has_image_vector = ps_value(
+        'SELECT 1 AS value FROM resource_clip_vector WHERE resource = ? AND is_text = 0 LIMIT 1',
+        ['i', $ref],
+        false
+    );
+    if (!$has_image_vector) {
+        return;
+    }
+
+    $searches = [
+        '!clipsimilar' => $lang['clip-visually-similar-images'],
+        '!clipduplicate' => $lang['clip-duplicate-images'],
+    ];
+    ?>
+    <section class="resource-content clip-smart-search">
+        <h5 class="single-resource-section-heading"><?php echo escape($lang['clip-ai-smart-search']); ?></h5>
+        <div class="clip-search-actions">
+            <?php foreach ($searches as $command => $label) { ?>
+                <a href="<?php echo escape(generateURL("{$baseurl}/pages/search.php", [
+                    'search' => $command . $ref,
+                ])); ?>"
+                    onclick="return CentralSpaceLoad(this, true);">
+                    <i class="icon-search" aria-hidden="true"></i>
+                    <?php echo escape($label); ?>
+                </a>
+            <?php } ?>
+        </div>
+    </section>
+    <?php
+}
+
+/**
  * Runs vector generation automatically after preview creation, if configured.
  *
  * This function is triggered after a resource's preview image has been generated.

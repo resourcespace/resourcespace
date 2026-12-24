@@ -48,7 +48,7 @@ it('shows changes only for the selected history fields and the viewed resource',
             ->and(update_field($resource, $ignored, 'Untracked note change', $errors))->toBeTrue()
             ->and(update_field($another, $first, 'Other resource change', $errors))->toBeTrue();
 
-        $view = $server->request('/pages/view.php?ref=' . $resource, headers: $headers);
+        $view = $server->request('/pages/view/info.php?ajax=true&modal=true&ref=' . $resource, headers: $headers);
         expect($view['status'])->toBe(200);
         $document = new DOMDocument();
         $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);

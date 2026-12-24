@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Dodaje mogućnost obrezivanja i spajanja vide
 $lang["page-title_video_splice_setup"] = 'Postavljanje Video Splice Plugina';
 $lang["page-title_video_splice_splice"] = 'Spajanje videa';
 $lang["page-title_video_splice_trim"] = 'Izreži video';
+
+$lang['video-trim-hint'] = 'Pomaknite početne i završne ručke za pregled odjeljka koji želite zadržati.';
+$lang['video-trim-start'] = 'Početak rezanja';
+$lang['video-trim-end'] = 'Kraj rezanja';

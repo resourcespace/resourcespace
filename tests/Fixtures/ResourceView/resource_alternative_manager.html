@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Alternative manager request lifecycle regression</title>
+        <script src="__RS_ROOT__/lib/js/jquery-4.1.0.min.js"></script>
+        <script>window.ResourceSpace = {Modules: {}};</script>
+        <script src="__RS_ROOT__/js/view.js"></script>
+    </head>
+    <body>
+        <pre id="result">RUNNING: generate with RS_ALTERNATIVE_MANAGER_BROWSER_FIXTURE=1 composer test:integration -- --filter=ResourceViewHttpTest</pre>
+        <script>
+            (async () => {
+                const markup = __MANAGER_HTML__;
+                const check = (condition, message) => {
+                    if (!condition) throw new Error(message);
+                };
+                const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+                const requests = [];
+                const deletions = [];
+                let errors = 0;
+                window.styledalert = () => { errors++; };
+                window.confirm = () => true;
+                jQuery.fx.off = true;
+                jQuery.ajax = (options) => {
+                    const deferred = jQuery.Deferred();
+                    if (options.method === 'GET') {
+                        setTimeout(() => deferred.resolve(markup, 'success', {
+                            getResponseHeader: () => 'text/html'
+                        }), 0);
+                    } else {
+                        requests.push({options, data: new URLSearchParams(options.data), deferred});
+                    }
+                    return deferred.promise();
+                };
+                window.api = (method, data, callback, csrf, options) => {
+                    check(method === 'delete_alternative_file' && data.resource > 0 && data.ref > 0,
+                        'Delete targeted the wrong API or resource');
+                    check(Object.keys(csrf).length > 0, 'Delete omitted its CSRF object');
+                    deletions.push({data, finish: (result) => {
+                        if (result !== undefined) callback(result);
+                        options.onEnd();
+                    }});
+                };
+                const mount = async (context) => {
+                    const container = document.createElement('div');
+                    container.id = context;
+                    container.innerHTML = `<div class="single-resource">
+                        <a data-resource-content-link href="manager.php">Manager</a>
+                        <div class="single-resource-content"></div></div>`;
+                    document.body.append(container);
+                    jQuery(document).trigger('CentralSpaceLoaded');
+                    LoadResourceContentPage(container.querySelector('a'));
+                    await tick();
+                    await tick();
+                    check(container.querySelectorAll('[data-alternative-row]').length === 2,
+                        'Generated HTTP manager fixture must contain two alternatives');
+                    return container;
+                };
+                try {
+                    ResourceSpace.Modules.ResourceView.init();
+                    for (const context of ['Root', 'Modal']) {
+                        requests.length = deletions.length = 0;
+                        const container = await mount(context);
+                        const copy = container.querySelector('[data-alternative-copy]');
+                        copy.click();
+                        copy.click();
+                        check(requests.length === 1, 'Rapid copy clicks submitted duplicate mutations');
+                        container.querySelector('[data-alternative-delete]').click();
+                        check(deletions.length === 0, 'Deletion started while a copy was pending');
+                        check(requests[0].data.get('copyalternative') === copy.dataset.alternativeCopy,
+                            'Copy submitted the wrong alternative');
+                        requests[0].deferred.reject({statusText: 'Fixture failure'});
+                        copy.click();
+                        check(requests.length === 2, 'Failed copy did not allow retry');
+                        requests[1].deferred.resolve(markup, 'success', {getResponseHeader: () => 'text/html'});
+                        await tick();
+                        const manager = container.querySelector('[data-alternative-manager]');
+                        const selected = manager.querySelector('[data-alternative-delete-selected]');
+                        manager.querySelectorAll('input[type="checkbox"]').forEach(input => {
+                            input.checked = true;
+                            input.dispatchEvent(new Event('change', {bubbles: true}));
+                        });
+                        selected.click();
+                        selected.click();
+                        manager.querySelector('[data-alternative-copy]').click();
+                        check(deletions.length === 2 && requests.length === 2,
+                            'Bulk delete or copy accepted a duplicate while deleting');
+                        const beforeMixedFailure = errors;
+                        deletions[0].finish(true);
+                        deletions[1].finish(false);
+                        await tick();
+                        check(manager.querySelectorAll('[data-alternative-row]').length === 1
+                            && errors === beforeMixedFailure + 1 && !selected.disabled,
+                            'Mixed deletion did not retain the failed row, report failure and permit retry');
+                        manager.querySelector('[data-alternative-delete]').click();
+                        deletions[2].finish(undefined);
+                        await tick();
+                        check(manager.querySelectorAll('[data-alternative-row]').length === 1
+                            && !manager.querySelector('[data-alternative-delete]').disabled,
+                            'Transport failure removed a row or prevented retry');
+                        manager.querySelector('[data-alternative-delete]').click();
+                        deletions[3].finish(true);
+                        await tick();
+                        check(manager.querySelectorAll('[data-alternative-row]').length === 0 && selected.disabled,
+                            'Successful retry did not remove the last row and reset bulk selection');
+                        container.remove();
+
+                        const detached = await mount(context);
+                        detached.querySelector('[data-alternative-delete]').click();
+                        const beforeDetachedFailure = errors;
+                        detached.remove();
+                        deletions[4].finish(false);
+                        await tick();
+                        check(errors === beforeDetachedFailure, 'Detached manager displayed a late deletion error');
+
+                        const detachedCopy = await mount(context);
+                        const copyRequest = requests.length;
+                        detachedCopy.querySelector('[data-alternative-copy]').click();
+                        const beforeDetachedCopyFailure = errors;
+                        detachedCopy.remove();
+                        requests[copyRequest].deferred.reject({statusText: 'Late fixture failure'});
+                        await tick();
+                        check(errors === beforeDetachedCopyFailure, 'Closed view displayed a late copy failure');
+
+                        const detachedCopySuccess = await mount(context);
+                        const oldManager = detachedCopySuccess.querySelector('[data-alternative-manager]');
+                        const successfulCopy = requests.length;
+                        detachedCopySuccess.querySelector('[data-alternative-copy]').click();
+                        detachedCopySuccess.remove();
+                        requests[successfulCopy].deferred.resolve(markup, 'success', {
+                            getResponseHeader: () => 'text/html'
+                        });
+                        await tick();
+                        check(detachedCopySuccess.querySelector('[data-alternative-manager]') === oldManager,
+                            'Closed view rendered a late successful copy response');
+                    }
+                    document.getElementById('result').textContent =
+                        'PASS: actual Root/Modal manager, copy duplicate guard/retry, mixed bulk results, '
+                        + 'transport retry, selection reset and detached delete/copy responses';
+                } catch (failure) {
+                    document.getElementById('result').textContent = 'FAIL: ' + failure.message;
+                }
+            })();
+        </script>
+    </body>
+</html>

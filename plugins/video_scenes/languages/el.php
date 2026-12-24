@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Η επεξεργασία της σκηνή�
 $lang["video_scene_job_failure"] = 'Η επεξεργασία της σκηνής βίντεο απέτυχε. Δείτε το αρχείο καταγραφής εργασιών για λεπτομέρειες.';
 $lang['plugin-video_scenes-title'] = 'Σκηνές βίντεο';
 $lang['plugin-video_scenes-desc'] = 'Εντοπισμός σκηνών βίντεο τοπικά με transnetv2-pytorch, με προαιρετικές οπτικοακουστικές περιγραφές OpenAI.';
+
+$lang['video_scene_partial'] = 'Μερικώς ολοκληρωμένο (%done από %total περιγραφές αποθηκεύτηκαν)';
+$lang['video_scene_test'] = 'Δοκιμή σύνδεσης OpenAI';
+$lang['video_scene_connected'] = 'Η OpenAI αποδέχθηκε το κλειδί, το μοντέλο και τις ρυθμίσεις συνεδρίας Realtime.';
+$lang['video_scene_test_failed'] = 'Η σύνδεση με την OpenAI απέτυχε. Ελέγξτε το κλειδί, το μοντέλο και τις εξαρτήσεις Python.';
+$lang['video_scene_field_failed'] = 'Ελέγξτε τα δικαιώματα πεδίου αναζήτησης και το κλείδωμα πόρου.';
+$lang['video_scene_backfill'] = 'Μια εργασία εκτός σύνδεσης θα αντικαταστήσει αυτό το πεδίο με υπάρχουσες περιγραφές σκηνών.';
+$lang['video_scene_require_field'] = 'Επιλέξτε ένα πεδίο κειμένου με ευρετήριο λέξεων-κλειδιών χωρίς ευρετήριο ολόκληρης της τιμής.';
+$lang['video_scene_require_key'] = 'Εισαγάγετε ένα κλειδί API OpenAI για να δοκιμάσετε τη σύνδεση.';

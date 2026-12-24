@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = '잘못된 이미지';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = '임시 파일을 쓸 수 없습니다';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI 이미지 편집';
 $lang['plugin-openai_image_edit-desc'] = '이미지의 일부를 지우고 GPT 이미지를 사용하여 다시 생성하세요.';
+
+$lang['openai_image_edit__mode'] = '모드';
+$lang['openai_image_edit__mode_edit'] = '이미지 편집 (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = '투명 마스크 영역만 완성하세요. 구성, 크기, 위치, 조명, 색상, 얼굴, 텍스트, 테두리 및 배경을 포함하여 마스크되지 않은 이미지의 모든 부분을 정확히 보존하세요.';

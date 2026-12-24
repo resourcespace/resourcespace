@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Adaugă capacitatea de tăiere și îmbinare 
 $lang["page-title_video_splice_setup"] = 'Configurare Plugin Video Splice';
 $lang["page-title_video_splice_splice"] = 'Îmbină Video';
 $lang["page-title_video_splice_trim"] = 'Tăiați videoclipul';
+
+$lang['video-trim-hint'] = 'Mutați mânerele de început și sfârșit pentru a previzualiza secțiunea de păstrat.';
+$lang['video-trim-start'] = 'Început decupare';
+$lang['video-trim-end'] = 'Sfârșit decupare';

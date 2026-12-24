@@ -27,3 +27,7 @@ $lang['openai_image_edit_error_invalid_image'] = 'தவறான படம்';
 $lang['openai_image_edit_error_fail_write_tmp_file'] = 'தற்காலிக கோப்பை எழுத முடியவில்லை';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI படம் தொகுப்பு';
 $lang['plugin-openai_image_edit-desc'] = 'படத்தின் பகுதிகளை அழித்து GPT படத்தை பயன்படுத்தி அவற்றை மீண்டும் உருவாக்கவும்.';
+
+$lang['openai_image_edit__mode'] = 'முறை';
+$lang['openai_image_edit__mode_edit'] = 'படத்தைத் திருத்தவும் (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'பாரதியாக மறைக்கப்பட்ட பகுதியை மட்டுமே பூர்த்தி செய்யவும். படத்தின் மறைக்கப்படாத பகுதிகளை துல்லியமாகக் காப்பாற்றவும், அதில் அமைப்பு, அளவு, நிலை, ஒளி, நிறங்கள், முகங்கள், உரை, எல்லைகள் மற்றும் பின்னணி அடங்கும்.';

@@ -1044,18 +1044,22 @@ function create_collection($userid, $name, $allowchanges = 0, $cant_delete = 0, 
 }
 
 /**
- * Deletes the collection with reference $ref
+ * Delete a collection, its membership and its external shares, leaving resources intact.
  *
- * @param  integer $collection
- * @return boolean|void
+ * @param int|string|array $collection Collection reference or details from get_collection().
+ * @return false|void False if the collection is missing or deletion is not permitted.
  */
 function delete_collection($collection)
 {
-    global $home_dash, $lang;
-    if (!is_array($collection)) {
-        $collection = get_collection($collection);
+    global $home_dash, $lang, $userref, $k;
+
+    // Only use the reference from a supplied row. The page and API have just loaded it into the cache.
+    $ref = is_array($collection) ? ($collection['ref'] ?? null) : $collection;
+    if (!is_int_loose($ref)) {
+        return false;
     }
-    if (!$collection) {
+    $collection = get_collection($ref, is_array($collection));
+    if (!$collection || !can_delete_collection($collection, $userref, $k)) {
         return false;
     }
     $ref = $collection["ref"];
@@ -1080,6 +1084,7 @@ function delete_collection($collection)
     ps_query("DELETE FROM collection_resource WHERE collection=?", array("i",$ref));
     ps_query("DELETE FROM collection_keyword WHERE collection=?", array("i",$ref));
     ps_query("DELETE FROM external_access_keys WHERE collection=?", array("i",$ref));
+    unset($GLOBALS['get_collection_cache'][$ref]);
 
     if ($home_dash) {
         // Delete any dash tiles pointing to this collection
@@ -5872,8 +5877,9 @@ function delete_old_collections($userref = 0, $days = 30)
     $deletioncount = 0;
     $old_collections = ps_array("SELECT ref value FROM collection WHERE user = ? AND created < DATE_SUB(NOW(), INTERVAL ? DAY) AND `type` = " . COLLECTION_TYPE_STANDARD, array("i",$userref,"i",$days), 0);
     foreach ($old_collections as $old_collection) {
-        delete_collection($old_collection);
-        $deletioncount++;
+        if (delete_collection($old_collection) !== false) {
+            $deletioncount++;
+        }
     }
     return $deletioncount;
 }
@@ -7384,6 +7390,39 @@ function upload_share_setup(string $key, $shareopts = array())
 }
 
 /**
+ * Discard the temporary review list for the current external upload session.
+ * The shared destination and ordinary collections must never be removed here.
+ *
+ * @param int $ref Temporary collection reference.
+ * @return bool Whether the session's review list was removed.
+ */
+function cleanup_upload_review_collection(int $ref): bool
+{
+    global $userref;
+
+    $destination = upload_share_active();
+    $session = get_rs_session_id();
+    if (!$destination || $ref === (int) $destination || !is_positive_int_loose($session)) {
+        return false;
+    }
+
+    ps_query(
+        'DELETE c, cr, ck FROM collection AS c
+         LEFT JOIN collection_resource AS cr ON cr.collection = c.ref
+         LEFT JOIN collection_keyword AS ck ON ck.collection = c.ref
+         WHERE c.ref = ? AND c.type = ? AND c.user = ? AND c.session_id = ?',
+        ['i', $ref, 'i', COLLECTION_TYPE_SHARE_UPLOAD, 'i', $userref, 'i', $session]
+    );
+    if (sql_affected_rows() <= 0) {
+        return false;
+    }
+    collection_log($ref, LOG_CODE_COLLECTION_DELETED_COLLECTION, 0);
+    unset($GLOBALS['get_collection_cache'][$ref]);
+    clear_query_cache('collection_access' . $userref);
+    return true;
+}
+
+/**
  * Notify the creator of an external upload share that resources have been uploaded
  *
  * @param  int $collection      Ref of external shared collection
@@ -7478,11 +7517,11 @@ function purge_expired_shares($filteropts)
  *
  * @param   array     $collection_data   Array of collection details, typically from get_collection()
  * @param   int       $userref           Id of user
- * @param   int       $k                 External access key value
+ * @param   string    $k                 External access key value
  *
- * @return  boolean   Returns true is the collection can be deleted or false if it cannot.
+ * @return  boolean   Whether the user has permission to delete the collection.
  */
-function can_delete_collection(array $collection_data, $userref, $k = "")
+function can_delete_collection(array $collection_data, $userref, $k = ""): bool
 {
     return ($k == ''
             && (($userref == $collection_data['user']) || checkperm('h'))
@@ -8663,7 +8702,7 @@ function get_collection_sheet_fields(int $resource, ?int $field_ref = null, bool
             if (
                 ($field_ref !== null && $id !== $field_ref)
                 || !is_field_displayed($field)
-                || !check_display_condition($index, $field, $fields, false, $resource, true)
+                || !check_display_condition($index, $field, $fields, false, $resource, use_submitted_values: false)
             ) {
                 continue;
             }
@@ -8850,7 +8889,7 @@ function save_collection_sheet_cell(array $resources): array
         ) {
             return ['status' => 400, 'data' => ['errors' => [$lang['invalid_date_generic']]]];
         }
-        $errors = save_resource_data($resource, false, $field, true);
+        $errors = save_resource_data($resource, false, $field, persisted_conditions: true);
     } finally {
         [$_POST, $ref, $use, $GLOBALS['resource'], $display_check_data] = $previous;
     }

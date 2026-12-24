@@ -654,3 +654,37 @@ function triggerable_job_check(string $type = ""): bool
     // Check if type is user triggerable - this may be amended in future to allow some system jobs to create log files etc.
     return in_array($type, array_values(array_filter(array_column($offline_job_list_full, 'script_name'))));
 }
+
+/**
+ * Check an original or alternative's pending create_previews jobs for all users.
+ *
+ * @param int $resource Authorised resource reference.
+ * @param int $alternative Alternative reference, or -1 for the resource original.
+ * @param bool $include_upload_processing Also wait for queued uploads that create the previews.
+ * @return bool Whether an active or in-progress job targets the selected file.
+ */
+function resource_preview_job_in_progress(
+    int $resource,
+    int $alternative = -1,
+    bool $include_upload_processing = false
+): bool {
+    if ($resource <= 0 || ($alternative !== -1 && $alternative <= 0)) {
+        return false;
+    }
+    // The general job listing filters out other users' jobs for non-admins.
+    $types = $include_upload_processing ? ['create_previews', 'upload_processing'] : ['create_previews'];
+    $jobs = ps_query(
+        'SELECT job_data
+           FROM job_queue
+          WHERE type IN (' . ps_param_insert(count($types)) . ')
+            AND status IN (?, ?)',
+        array_merge(ps_param_fill($types, 's'), ['i', STATUS_ACTIVE, 'i', STATUS_INPROGRESS])
+    );
+    foreach ($jobs as $job) {
+        $data = json_decode($job['job_data'], true);
+        if ((int) ($data['resource'] ?? 0) === $resource && (int) ($data['alternative'] ?? -1) === $alternative) {
+            return true;
+        }
+    }
+    return false;
+}

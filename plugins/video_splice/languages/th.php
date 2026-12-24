@@ -51,3 +51,7 @@ $lang["page-title_video_splice_trim"] = 'ตัดวิดีโอ';
 
 $lang['plugin-video_splice-title'] = 'การต่อวิดีโอ';
 $lang['plugin-video_splice-desc'] = 'ความสามารถในการตัดและต่อวิดีโอ';
+
+$lang['video-trim-hint'] = 'เลื่อนที่จับจุดเริ่มต้นและจุดสิ้นสุดเพื่อดูตัวอย่างส่วนที่จะเก็บไว้';
+$lang['video-trim-start'] = 'เริ่มต้นตัดแต่ง';
+$lang['video-trim-end'] = 'สิ้นสุดตัดแต่ง';

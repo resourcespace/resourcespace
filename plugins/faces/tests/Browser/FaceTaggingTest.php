@@ -21,8 +21,7 @@ it('persists the name selected for a detected face on the resource view page', f
         ]);
         $face = sql_insert_id();
         $fixtures->onCleanup(static fn () => ps_query('DELETE FROM resource_face WHERE ref = ?', ['i', $face]));
-        $login = visit($this->browserUrl('/login.php'));
-        $page = $this->loginAsAdmin($login);
+        $page = $this->loginAsAdmin();
         $browser = new BrowserPage($page);
         $selector = '#face_' . $face . '_selector';
         $path = $this->browserUrl('/pages/view.php?ref=' . $ref);

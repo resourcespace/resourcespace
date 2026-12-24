@@ -338,6 +338,49 @@ test('shows expiry and metadata warnings before revealing the download tools', f
     }
 });
 
+test('offers Upload file until an original is saved', function () use (&$fixtures): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    $resource = $fixtures->resource(1, 0);
+    $file = testFixture('Images/image_1.jpg');
+    $button = '#viewoverlay #view_replace_link';
+    $panel = '#resource-image-panel-replace';
+    $picker = $panel . ' input.uppy-Dashboard-input[type=file]';
+    $tooltip = '.resource-view-tooltip[role="tooltip"]';
+    $browser = new BrowserPage($this->loginAsAdmin());
+    $browser->openAndWaitFor($this->browserUrl("/pages/view.php?ref=$resource"), $button)
+        ->assertAttribute($button, 'aria-label', 'Upload file')
+        ->assertVisible($button . ' i.icon-upload')
+        ->hover($button)->assertSeeIn($tooltip, 'Upload file')
+        ->click($button)->waitForAjax()
+        ->assertAttribute($panel, 'aria-label', 'Upload file')
+        ->assertSeeIn($panel . ' h2', 'Upload file');
+
+    // A lock taken after the panel opened prevents the first file from being saved.
+    $locker = $fixtures->user(generateRandomTestID(16));
+    expect(update_resource_lock($resource, true, $locker))->toBeTrue();
+    $fixtures->onCleanup(static fn () => update_resource_lock($resource, false));
+    $browser->addFileToUppy($file, $picker)->uploadAndWaitFor('#modal_dialog')
+        ->assertSeeIn('#modal_dialog', get_resource_lock_message($locker))
+        ->click('.ui-dialog:visible .ui-dialog-buttonpane button')
+        ->assertAttribute($button, 'aria-label', 'Upload file')
+        ->assertVisible($button . ' i.icon-upload')
+        ->assertSeeIn($panel . ' h2', 'Upload file')
+        ->click($panel . ' [data-resource-image-panel-close]')->assertMissing($panel);
+    expect(get_resource_data($resource, false)['file_extension'])->toBeEmpty();
+
+    expect(update_resource_lock($resource, false))->toBeTrue();
+    $browser->click($button)->waitForAjax()->assertVisible($panel . ' .uppy-Dashboard');
+    $browser->addFileToUppy($file, $picker)
+        ->uploadAndWaitFor('#viewoverlay [data-refresh-upload-preview] #view_replace_link')
+        ->assertAttribute($button, 'aria-label', 'Replace file')
+        ->assertVisible($button . ' i.icon-replace')
+        ->hover($button)->assertSeeIn($tooltip, 'Replace file')
+        ->click($button)->waitForAjax()
+        ->assertAttribute($panel, 'aria-label', 'Replace file')
+        ->assertSeeIn($panel . ' h2', 'Replace file');
+    expect(hash_file('sha256', get_resource_path($resource, true, '', false, 'jpg')))->toBe(hash_file('sha256', $file));
+});
+
 test('replacing an original regenerates its preview', function () use (&$fixtures): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     $resource = $fixtures->resource(1, 0);
@@ -352,11 +395,13 @@ test('replacing an original regenerates its preview', function () use (&$fixture
     $page = $this->loginAsAdmin();
     $browser = new BrowserPage($page);
     $url = generateURL($this->browserUrl('/pages/view.php'), ['ref' => $resource]);
-    $browser->openAndWaitFor($url, '#view_replace_link')->click('#view_replace_link');
-    $page->page()->locator('.uppy-Dashboard')->waitFor(['state' => 'visible']);
-    $browser->addFileToUppy($replacement)->uploadAndWaitFor('#ResourceDownloadOptions');
-    $page->page()->locator('.uppy-Dashboard')->waitFor(['state' => 'hidden']);
-    $page->assertPathIs('/pages/view.php');
+    $browser->openAndWaitFor($url, '#view_replace_link')
+        ->assertAttribute('#view_replace_link', 'aria-label', 'Replace file')
+        ->click('#view_replace_link')->waitForAjax()->assertVisible('.resource-image-replace .uppy-Dashboard');
+    $browser->addFileToUppy($replacement, '.resource-image-replace input.uppy-Dashboard-input[type=file]')
+        ->uploadAndWaitFor('#viewoverlay [data-refresh-upload-preview] #view_replace_link')
+        ->assertMissing('.resource-image-replace .uppy-Dashboard')
+        ->assertAttributeContains('[data-resource-view-url]', 'data-resource-view-url', "pages/view.php?ref=$resource");
 
     clearstatcache();
     expect(hash_file('sha256', $original))->toBe(hash_file('sha256', $replacement))
@@ -558,6 +603,7 @@ test('conditional metadata controls follow checkbox changes on the resource edit
 });
 
 test('opens and clears a category tree and honours parent and child selection settings', function () use (&$fixtures): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
     setTestConfiguration(<<<'CONFIG'
         $edit_autosave = true;
         $category_tree_open = false;
@@ -609,9 +655,10 @@ test('opens and clears a category tree and honours parent and child selection se
     expect(get_resource_nodes($resource, $checkbox))->toBe([$digital])
         ->and(get_resource_nodes($resource, $field))->toEqualCanonicalizing([$parent, $train]);
 
-    $browser->openAndWaitFor($this->browserUrl('/pages/view.php?ref=' . $resource), '#CentralSpace .RecordHeader');
+    $view = $this->browserUrl('/pages/view.php?ref=' . $resource);
+    $browser->openAndWaitFor($view, '#viewoverlay .resource-metadata-section');
     $pill = static fn (int $node): string =>
-        '#CentralSpace a[href$="' . rawurlencode(NODE_TOKEN_PREFIX . $node) . '"] .fixedlistnodepill';
+        '#viewoverlay a[href$="' . rawurlencode(NODE_TOKEN_PREFIX . $node) . '"] .fixedlistnodepill';
     $page->assertSeeIn($pill($parent), 'Transport')->assertSeeIn($pill($train), 'Train')
         ->assertSeeIn($pill($digital), 'Digital')->assertNotPresent($pill($child))->assertNotPresent($pill($paper));
 });
@@ -665,14 +712,15 @@ test('a restricted reader can turn document pages in both preview viewers', func
     $browser = new BrowserPage($page);
     $view = $this->browserUrl("/pages/view.php?ref=$ref");
     $preview = $this->browserUrl("/pages/preview.php?ref=$ref");
-    $browser->openAndWaitFor($view, '#previewimagelink[data-lightbox]');
-    $page->click('#previewimage')->assertVisible('.lb-image')->assertMissing('.lb-next');
+    $lightbox = '#viewoverlay .preview-image-toolbar .image-toolbar-button[data-lightbox]';
+    $browser->openAndWaitFor($view, $lightbox);
+    $page->click($lightbox)->assertVisible('.lb-image')->assertMissing('.lb-next');
     $browser->openAndWaitFor($preview, '#PreviewImageLarge');
     $page->assertNotPresent('.pageNext');
 
     expect(set_usergroup_config_option($group, 'restricted_document_page_previews', '1'))->toBeTrue();
-    $browser->openAndWaitFor($view, '#previewimagelink[data-lightbox]');
-    $page->click('#previewimage')->assertVisible('.lb-next')->click('.lb-next')
+    $browser->openAndWaitFor($view, $lightbox);
+    $page->click($lightbox)->assertVisible('.lb-next')->click('.lb-next')
         ->assertVisible('.lb-image[src*="page=2"]');
     $browser->openAndWaitFor($preview, '#PreviewImageLarge');
     $page->click('.pageNext')->assertVisible('#PreviewImageLarge[src*="page=2"]')

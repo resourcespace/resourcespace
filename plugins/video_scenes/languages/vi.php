@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Xử lý cảnh video hoàn tất';
 $lang["video_scene_job_failure"] = 'Xử lý cảnh video thất bại. Xem nhật ký công việc để biết chi tiết.';
 $lang['plugin-video_scenes-title'] = 'Cảnh video';
 $lang['plugin-video_scenes-desc'] = 'Phát hiện cảnh video cục bộ bằng transnetv2-pytorch, với mô tả âm thanh hình ảnh tùy chọn của OpenAI.';
+
+$lang['video_scene_partial'] = 'Hoàn thành một phần (%done trong tổng số %total mô tả đã lưu)';
+$lang['video_scene_test'] = 'Kiểm tra kết nối OpenAI';
+$lang['video_scene_connected'] = 'OpenAI đã chấp nhận khóa, mô hình và cài đặt phiên Thời gian thực.';
+$lang['video_scene_test_failed'] = 'Kết nối OpenAI thất bại. Kiểm tra khóa, mô hình và các phụ thuộc Python.';
+$lang['video_scene_field_failed'] = 'Kiểm tra quyền trường tìm kiếm và khóa tài nguyên.';
+$lang['video_scene_backfill'] = 'Một công việc ngoại tuyến sẽ ghi đè trường này bằng các mô tả cảnh hiện có.';
+$lang['video_scene_require_field'] = 'Chọn trường văn bản được lập chỉ mục theo từ khóa mà không có lập chỉ mục giá trị toàn bộ.';
+$lang['video_scene_require_key'] = 'Nhập khóa API OpenAI để kiểm tra kết nối.';

@@ -28,7 +28,8 @@ $collection_add = getval("collection_add",null);
 $start_time = getval("input_start",null);
 $end_time = getval("input_end",null);
 $output_type = getval("output_type",null);
-$access = get_resource_access($ref);
+$tool_frame = getval('resource_image_panel', '') === 'edit';
+$preview_panel = $tool_frame && getval('resource_tool_frame', '') === 'true';
 
 $urlparams= array(
     "resource" => $ref,
@@ -47,12 +48,14 @@ $urlparams= array(
 global $lang, $context, $display, $video_preview_original;
 
 // fetch resource data.
-$resource=get_resource_data($ref);
-if(!is_array($resource))
-    {
-    error_alert($lang['error-pageload'],false);
-    exit();
-    }
+$resource = get_resource_view_resource((int) $ref);
+$mime = resource_image_toolbar_mime($resource);
+if (!in_array('video_splice', $plugins, true) || resource_file_readonly($ref)
+    || ($k !== '' && !$internal_share_access) || (isset($anonymous_login) && $username === $anonymous_login)
+    || str_starts_with($mime, 'audio/') || !image_toolbar_matches_file_type($resource, $mime, $videosplice_allowed_extensions)) {
+    http_response_code(403);
+    exit(escape($lang['error-permissiondenied']));
+}
 
 $editaccess = get_edit_access($resource['ref'], $resource["archive"], $resource);
 
@@ -265,32 +268,34 @@ if(isset($start_time) && isset($end_time) && isset($output_type))
 
         #Delete File:
         unlink($target);
+        exit();
         }
     }
+if ($tool_frame) {
+    include __DIR__ . '/../../../include/header.php';
+    $urlparams['resource_image_panel'] = 'edit';
+    if ($preview_panel) {
+        $urlparams['resource_tool_frame'] = 'true';
+    }
+}
 ?>
 
-<div class="BasicsBox">
+<div class="<?php echo $preview_panel ? 'resource-image-panel resource-video-trim-panel' : 'BasicsBox'; ?>">
 <?php
-if (getval("context",false) == "Modal"){$previous_page_modal = true;}
-else {$previous_page_modal = false;}
-if(!$modal)
-    {
-    ?>
-    <p>
-    <a onClick="return CentralSpaceLoad(this,true);" href="<?php echo generateURL($baseurl . "/pages/view.php",$urlparams); ?>"><?php echo LINK_CARET_BACK ?><?php echo escape($lang["backtoresourceview"]); ?></a>
-    </p>
-    <?php
-    }
-elseif($previous_page_modal)
-    {
-    $urlparams["context"]="Modal";
-    ?>
-    <p>
-    <a onClick="return ModalLoad(this,true);" href="<?php echo generateURL($baseurl . "/pages/view.php",$urlparams); ?>"><?php echo LINK_CARET_BACK ?><?php echo escape($lang["backtoresourceview"]); ?></a>
-    </p>
-    <?php
+if (!$preview_panel && (!$modal || getval('context', '') === 'Modal')) {
+    if ($modal) {
+        $urlparams['context'] = 'Modal';
     }
     ?>
+    <p>
+        <a onclick="return <?php echo $modal ? 'ModalLoad' : 'CentralSpaceLoad'; ?>(this, true);"
+            href="<?php echo escape(generateURL($baseurl . '/pages/view.php', $urlparams)); ?>">
+            <?php echo LINK_CARET_BACK . escape($lang['backtoresourceview']); ?>
+        </a>
+    </p>
+    <?php
+}
+if (!$preview_panel) { ?>
     <div class="RecordHeader">
         <div class="BackToResultsContainer">
             <div class="backtoresults">
@@ -307,6 +312,7 @@ elseif($previous_page_modal)
         </div>
     </div>
 <?php
+}
 if(!empty($trimmed_resources_new))
     {
     $links_holder = "";
@@ -325,6 +331,10 @@ if(!empty($trimmed_resources_alt))
     echo "<div class=\"PageInformal\"><i class='icon-square-check'></i>&nbsp;" . str_replace("%ref", $parent_link, str_replace("%links", $links_holder, escape($lang["video-trim_alt-response"]))) . "</div>";
     }
     ?>
+<?php if ($preview_panel) { ?>
+    <h2><?php echo escape($lang['page-title_video_splice_trim']); ?></h2>
+    <p class="resource-image-panel-hint"><?php echo escape($lang['video-trim-hint']); ?></p>
+<?php } else { ?>
 <h1><?php echo escape($lang["video-trim"]); render_help_link("plugins/video-splice");?></h1>
 <?php
 if(isset($resource["field".$view_title_field]))
@@ -351,6 +361,7 @@ if(isset($resource["field".$view_title_field]))
         </div>
     </div>
     <?php
+    }
     if($camera_autorotation)
         {
         // If enabled and specified in URL then override the default
@@ -383,15 +394,16 @@ if(isset($resource["field".$view_title_field]))
     $form_action = generateURL($baseurl_short . "plugins/video_splice/pages/trim.php",$urlparams);
     ?>
     <form method="post"
-          action="<?php echo $form_action; ?>"
-          id="trimform"
-          onsubmit="">
+          action="<?php echo escape($form_action); ?>"
+          id="trimform">
             <?php generateFormToken("trimform"); ?>
             <div class="Question" id="video_trim_tool">
-            <label><?php echo escape($lang["video-trim"]); ?></label>
+            <label for="input-start"><?php echo escape($lang[$preview_panel ? 'action-trim' : 'video-trim']); ?></label>
             <div class="video-trim-tool">
-                <input type="range" name="input_start" id="input-start" min="0" max="<?php echo $original_duration ?>" value="0">
-                <input type="range" name="input_end" id="input-end" min="0" max="<?php echo $original_duration ?>" value="<?php echo $original_duration ?>">
+                <input type="range" name="input_start" id="input-start" aria-label="<?php echo escape($lang['video-trim-start']); ?>"
+                    min="0" max="<?php echo $original_duration ?>" value="0">
+                <input type="range" name="input_end" id="input-end" aria-label="<?php echo escape($lang['video-trim-end']); ?>"
+                    min="0" max="<?php echo $original_duration ?>" value="<?php echo $original_duration ?>">
 
                 <div class="video-trim-slider">
                     <p id="start-timestamp">00:00:00</p>
@@ -411,6 +423,7 @@ if(isset($resource["field".$view_title_field]))
             <div class="Fixed"><?php echo urlencode($ref) ?></div>
             <div class="clearerleft"> </div>
             </div>
+            <?php if (!$preview_panel) { ?>
             <div class="Question" id="question_file">
                 <label><?php echo escape($lang["file"]); ?></label>
             <div class="Fixed">
@@ -467,9 +480,10 @@ if(isset($resource["field".$view_title_field]))
             </div>
             <div class="clearerleft"> </div>
         </div>
+        <?php } ?>
         <div class="Question" id="question_uploadtype">
             <label for="uploadtype"><?php echo escape($lang["video-trim_output"]); ?></label>
-            <select name="output_type" id="uploadtype" class="stdwidth" onChange="show_hide_collection_add()">
+            <select name="output_type" id="uploadtype" class="stdwidth">
             <?php if($can_create_alternative) { ?><option value="alt"><?php echo escape($lang["addalternativefile"]); ?></option><?php } ?>
             <?php if($can_create_resource) { ?><option value="new"><?php echo escape($lang["createnewresource"]); ?></option><?php } ?>
             <?php if($can_download) { ?><option value="download"><?php echo escape($lang["download"]); ?></option><?php } ?>
@@ -482,7 +496,7 @@ if(isset($resource["field".$view_title_field]))
             <div class="clearerleft"> </div>
         </div>
         <div class="QuestionSubmit">
-             <input name="trim_submit" class="trimsubmit" type="submit" value="<?php echo escape($lang["action-trim"]); ?>" onclick="stopLoop()">
+             <input name="trim_submit" class="trimsubmit" type="submit" value="<?php echo escape($lang["action-trim"]); ?>">
              <br />
              <div class="clearerleft"> </div>
         </div>
@@ -490,157 +504,105 @@ if(isset($resource["field".$view_title_field]))
         <input type="hidden" name="trimmed_resources_alt" value="<?php echo escape(isset($trimmed_resources_alt)?implode(',', $trimmed_resources_alt):''); ?>" />
     </form>
 </div>
+<?php if (!$preview_panel) { ?></div><?php } ?>
 <script>
-var inputStart = document.getElementById("input-start");
-var inputEnd = document.getElementById("input-end");
-var handleStart = document.querySelector(".video-trim-slider > .handle.start");
-var handleEnd = document.querySelector(".video-trim-slider > .handle.end");
-var selected = document.querySelector(".video-trim-slider > .selected");
-var thisLoop = null; // holder for current loop to be reset on slider change
+(() => {
+    const form = document.getElementById('trimform');
+    const start = form.elements.input_start;
+    const end = form.elements.input_end;
+    const slider = form.querySelector('.video-trim-slider');
+    const selection = slider.querySelector('.selected');
+    const max = Number(end.max);
+    const timestamp = seconds => new Date(seconds * 1000).toISOString().slice(11, 19);
+    let player;
 
-function setStartValue() {
-    var thisInput = inputStart,
-        min = parseInt(thisInput.min),
-        max = parseInt(thisInput.max);
-console.log(thisInput.max);
-    thisInput.value = Math.min(parseInt(thisInput.value), parseInt(inputEnd.value) - 1);
+    function updateRange(input) {
+        if (input === start) start.value = Math.min(start.valueAsNumber, end.valueAsNumber - 1);
+        if (input === end) end.value = Math.max(end.valueAsNumber, start.valueAsNumber + 1);
+        const left = (max ? 100 * start.valueAsNumber / max : 0) + '%';
+        const right = (max ? 100 - 100 * end.valueAsNumber / max : 0) + '%';
+        slider.querySelector('.start').style.left = selection.style.left = left;
+        slider.querySelector('.end').style.right = selection.style.right = right;
+        slider.querySelector('#start-timestamp').textContent = timestamp(start.valueAsNumber);
+        slider.querySelector('#end-timestamp').textContent = timestamp(end.valueAsNumber);
+        slider.querySelector('#duration-timestamp').textContent = timestamp(end.valueAsNumber - start.valueAsNumber);
+        start.setAttribute('aria-valuetext', timestamp(start.valueAsNumber));
+        end.setAttribute('aria-valuetext', timestamp(end.valueAsNumber));
+    }
 
-    var percent = ((thisInput.value - min) / (max - min)) * 100;
-
-    handleStart.style.left = percent + "%";
-    selected.style.left = percent + "%";
-    generateTimestamps();
-}
-setStartValue();
-
-function setEndValue() {
-    var thisInput = inputEnd,
-        min = parseInt(thisInput.min),
-        max = parseInt(thisInput.max);
-
-    thisInput.value = Math.max(parseInt(thisInput.value), parseInt(inputStart.value) + 1);
-
-    var percent = ((thisInput.value - min) / (max - min)) * 100;
-
-    handleEnd.style.right = (100 - percent) + "%";
-    selected.style.right = (100 - percent) + "%";
-    generateTimestamps();
-}
-setEndValue();
-
-inputStart.addEventListener("input", setStartValue);
-inputEnd.addEventListener("input", setEndValue);
-
-inputStart.addEventListener("mouseover", function() {
-    handleStart.classList.add("hover");
-});
-inputStart.addEventListener("mouseout", function() {
-    handleStart.classList.remove("hover");
-});
-inputStart.addEventListener("mousedown", function() {
-    handleStart.classList.add("active");
-    setHandlePriority(inputStart);
-});
-inputStart.addEventListener("mouseup", function() {
-    handleStart.classList.remove("active");
-    startCalculatedPreviewPlayback(inputStart.value, inputEnd.value);
-    console.log("Start: " + inputStart.value + " End: " + inputEnd.value);
-});
-
-inputEnd.addEventListener("mouseover", function() {
-    handleEnd.classList.add("hover");
-});
-inputEnd.addEventListener("mouseout", function() {
-    handleEnd.classList.remove("hover");
-});
-inputEnd.addEventListener("mousedown", function() {
-    handleEnd.classList.add("active");
-    setHandlePriority(inputEnd);
-});
-inputEnd.addEventListener("mouseup", function() {
-    handleEnd.classList.remove("active");
-    startCalculatedPreviewPlayback(inputStart.value, inputEnd.value);
-    console.log("Start: " + inputStart.value + " End: " + inputEnd.value);
-});
-
-function startCalculatedPreviewPlayback(start, end){
-    var preview = document.getElementById("<?php echo $context ?>_<?php echo $display ?>_introvideo<?php echo $ref?>_html5_api");
-    preview.currentTime = start;
-
-    // if preview file duration smaller then original file the start or end of trim preview needs to be capped
-    if (start > <?php echo $preview_cap ?> || end > <?php echo $preview_cap ?>)
-        {
-        styledalert("<?php echo escape($lang["video-trim-warning"]); ?>", "<?php echo strip_tags_and_attributes($lang["video-trim-warning-text"]); ?>", 500);
-
-        preview.currentTime = 0;
-        preview.pause();
-        }
-    else
-        {
-        preview.play();
-
-        console.log(typeof thisInterval);
-        if(typeof thisLoop !== 'undefined')
-        {
-        clearInterval(thisLoop);
-        }
-
-        thisLoop = setInterval(function()
-          {
-          if(preview.currentTime > end)
-              {
-              preview.currentTime = start;
-              }
-          else if(preview.currentTime < start)
-              {
-              preview.currentTime = start;
-              }
-          });
+    function loopSelection() {
+        if (player.currentTime >= end.valueAsNumber || player.currentTime < start.valueAsNumber) {
+            player.currentTime = start.valueAsNumber;
         }
     }
 
-function stopLoop(){
-    var preview = document.getElementById("<?php echo $context ?>_<?php echo $display ?>_introvideo<?php echo $ref?>_html5_api");
-
-    preview.currentTime = 0;
-    preview.pause();
+    function playSelection() {
+        player.currentTime = start.valueAsNumber;
+        player.play().catch(() => {});
     }
 
-function generateTimestamps(){
-    document.getElementById("start-timestamp").innerHTML = secondsToHHMMSS(inputStart.value);
-    document.getElementById("end-timestamp").innerHTML = secondsToHHMMSS(inputEnd.value);
-    document.getElementById("duration-timestamp").innerHTML = secondsToHHMMSS(inputEnd.value-inputStart.value);
+    function stopPreview() {
+        if (!player) return;
+        player.removeEventListener('timeupdate', loopSelection);
+        player.removeEventListener('ended', playSelection);
+        player.removeEventListener('loadedmetadata', playSelection);
+        player.pause();
+        player = null;
     }
 
-function secondsToHHMMSS(seconds){
-    var timeSeconds = new Date(0);
-    timeSeconds.setSeconds(seconds);
-    var timeHHMMSS = timeSeconds.toISOString().substr(11, 8);
-    console.log(timeHHMMSS)
-    return timeHHMMSS;
-    }
-
-function setHandlePriority(lastHandleTouched){
-    //to help prevent overlap at the extremities leaving unable to move handle back
-    inputStart.style.zIndex = "";
-    inputEnd.style.zIndex = "";
-    lastHandleTouched.style.zIndex = "4";
-    }
-
-function show_hide_collection_add(){
-    if (jQuery('#uploadtype').val() == 'new')
-        {
-        jQuery('#question_collectionadd').show();
+    function previewSelection() {
+        stopPreview();
+        <?php if ($preview_panel) { ?>
+        const workspace = window.frameElement?.closest('[data-resource-image-workspace]');
+        player = workspace?.querySelector('.single-resource-preview .preview-image-container video');
+        <?php } else { ?>
+        player = form.closest('.RecordBox')?.querySelector('#previewimagewrapper video');
+        <?php } ?>
+        if (!player) return;
+        if (end.valueAsNumber > <?php echo (int) $preview_cap; ?>) {
+            const playerWindow = player.ownerDocument.defaultView;
+            stopPreview();
+            playerWindow.styledalert(<?php echo encode_js_value($lang['video-trim-warning']); ?>,
+                <?php echo encode_js_value(strip_tags_and_attributes($lang['video-trim-warning-text'])); ?>, 500);
+            return;
         }
-    else
-        {
-        jQuery('#question_collectionadd').hide();
+        player.addEventListener('timeupdate', loopSelection);
+        player.addEventListener('ended', playSelection);
+        if (player.readyState > 0) {
+            playSelection();
+        } else {
+            player.addEventListener('loadedmetadata', playSelection, {once: true});
+            player.load();
         }
-}
-
-jQuery('#trimform').submit(function() {
-    if (jQuery('#uploadtype').val() != 'download') {
-        return <?php echo $modal ? "Modal" : "CentralSpace"; ?>Post(this, true);
     }
-});
+
+    updateRange();
+    for (const input of [start, end]) {
+        input.addEventListener('input', () => updateRange(input));
+        input.addEventListener('change', previewSelection);
+        input.addEventListener('pointerdown', () => {
+            start.style.zIndex = end.style.zIndex = '';
+            input.style.zIndex = '4';
+        });
+    }
+
+    const output = form.elements.output_type;
+    const updateCollection = () => {
+        form.querySelector('#question_collectionadd').style.display = output.value === 'new' ? '' : 'none';
+    };
+    output.addEventListener('change', updateCollection);
+    updateCollection();
+    <?php if ($tool_frame) { ?>
+    window.addEventListener('pagehide', stopPreview, {once: true});
+    <?php } ?>
+    jQuery(form).on('submit', function () {
+        stopPreview();
+        <?php if (!$tool_frame) { ?>
+        if (output.value !== 'download') return <?php echo $modal ? 'Modal' : 'CentralSpace'; ?>Post(this, true);
+        <?php } ?>
+    });
+})();
 </script>
+<?php if ($tool_frame) {
+    include __DIR__ . '/../../../include/footer.php';
+}

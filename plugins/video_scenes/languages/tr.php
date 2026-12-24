@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Video sahne işleme tamamlandı';
 $lang["video_scene_job_failure"] = 'Video sahne işleme başarısız oldu. Ayrıntılar için iş günlüğüne bakın.';
 $lang['plugin-video_scenes-title'] = 'Video sahneleri';
 $lang['plugin-video_scenes-desc'] = 'OpenAI görsel ve işitsel açıklamalarıyla isteğe bağlı olarak transnetv2-pytorch ile yerel olarak video sahnelerini algılayın.';
+
+$lang['video_scene_partial'] = 'Kısmen tamamlandı (%done / %total açıklama kaydedildi)';
+$lang['video_scene_test'] = 'OpenAI bağlantısını test et';
+$lang['video_scene_connected'] = 'OpenAI anahtarı, modeli ve Gerçek Zamanlı oturum ayarlarını kabul etti.';
+$lang['video_scene_test_failed'] = 'OpenAI bağlantısı başarısız oldu. Anahtarı, modeli ve Python bağımlılıklarını kontrol edin.';
+$lang['video_scene_field_failed'] = 'Arama alanı izinlerini ve kaynak kilidini kontrol edin.';
+$lang['video_scene_backfill'] = 'Çevrimdışı bir görev bu alanı mevcut sahne açıklamalarıyla üzerine yazacak.';
+$lang['video_scene_require_field'] = 'Tüm değer indekslemesi olmayan anahtar kelime indeksli bir metin alanı seçin.';
+$lang['video_scene_require_key'] = 'Bağlantıyı test etmek için bir OpenAI API anahtarı girin.';

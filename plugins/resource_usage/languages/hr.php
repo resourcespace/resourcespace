@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='Dodaje mogućnost bilježenja korištenja r
 $lang["page-title_resource_usage_delete"] = 'Izbriši korištenje resursa';
 $lang["page-title_resource_usage_edit"] = 'Uredi korištenje resursa';
 $lang["page-title_resource_usage_setup"] = 'Postavljanje dodatka za korištenje resursa';
+
+$lang['resource_usage_empty'] = 'Nema zabilježenih upotreba za ovaj resurs.';
+$lang['create_new_usage'] = 'Stvori novu upotrebu';
+$lang['resource_usage_confirm_delete'] = 'Obrisati ovaj zapis o upotrebi? Ovo se ne može poništiti.';

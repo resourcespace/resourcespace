@@ -370,11 +370,21 @@ it('links search card actions to the selected resource and honours user and coll
     $search = '!list' . $ref;
     $actions = $card($search, $owner);
     expect($actions->evaluate('count(' . $action('collection-comment') . ')'))->toBe(0.0);
-    foreach (['edit' => 'mainform', 'share' => 'resourceshareform'] as $name => $form_id) {
+    foreach (['edit' => "resource-edit-form-{$ref}", 'share' => 'resourceshareform'] as $name => $form_id) {
         $url = $actions->evaluate('string(' . $action($name) . '/@data-url)');
         parse_str((string) parse_url($url, PHP_URL_QUERY), $params);
         expect((int) $params['ref'])->toBe($ref);
-        $target = $server->request(parse_url($url, PHP_URL_PATH) . '?' . http_build_query($params), headers: $owner);
+        $headers = $owner;
+        if ($name === 'edit') {
+            $headers[] = 'X-Modal-Request: 1';
+            $overlay = $server->request($url, headers: $headers);
+            expect($overlay['status'])->toBe(200);
+            $doc = new DOMDocument();
+            $doc->loadHTML($overlay['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+            $url = (new DOMXPath($doc))->evaluate('string(//@data-resource-initial-content-url)');
+            expect($url)->toStartWith('/pages/view/edit.php?');
+        }
+        $target = $server->request($url, headers: $headers);
         expect($target['status'])->toBe(200)->and($target['body'])->toContain('id="' . $form_id . '"');
     }
     $restricted = $card($search, $viewer);

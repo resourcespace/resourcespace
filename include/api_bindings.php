@@ -602,12 +602,33 @@ function api_delete_access_keys($access_keys, $resources, $collections)
 
 function api_delete_alternative_file($resource, $ref)
 {
+    global $userref;
+
     $assert_post = assert_post_request(defined('API_AUTHMODE_NATIVE'));
     if (!empty($assert_post)) {
         return $assert_post;
     }
 
-    if (!is_valid_api_resource_ref($resource) || !resource_alternative_write_allowed((int) $resource)) {
+    if (
+        !is_valid_api_resource_ref($resource)
+        || (!is_int($ref) && !is_string($ref))
+        || !is_positive_int_loose($ref)
+    ) {
+        return false;
+    }
+    $resource = (int) $resource;
+    $ref = (int) $ref;
+    // Loading a missing upload template can create it.
+    if ($resource < 0 && !can_edit_upload_template($resource)) {
+        return false;
+    }
+    $data = get_resource_data($resource, false);
+    if (
+        $data === false
+        || !resource_alternative_write_allowed($resource)
+        || ($data['lock_user'] > 0 && $data['lock_user'] != $userref)
+        || ($resource > 0 && get_resource_access($data) == RESOURCE_ACCESS_CONFIDENTIAL)
+    ) {
         return false;
     }
     return delete_alternative_file($resource, $ref);
@@ -842,15 +863,23 @@ function api_create_collection($name, $forupload = false)
 
 function api_delete_collection($ref)
 {
+    global $userref, $k;
+
     $assert_post = assert_post_request(defined('API_AUTHMODE_NATIVE'));
     if (!empty($assert_post)) {
         return $assert_post;
     }
 
-    if (checkperm("b") || !collection_writeable($ref)) {
+    if (checkperm('b') || !is_positive_int_loose($ref)) {
         return false;
     }
-    return delete_collection($ref);
+
+    $collection = get_collection($ref);
+    if (!$collection || !can_delete_collection($collection, $userref, $k)) {
+        return false;
+    }
+
+    return delete_collection($collection);
 }
 
 function api_search_public_collections($search = "", $order_by = "name", $sort = "ASC", $exclude_themes = true, $exclude_public = false)
@@ -1010,12 +1039,19 @@ function api_replace_resource_file($ref, $file_location, $no_exif = false, $auto
     $keep_original = filter_var($keep_original, FILTER_VALIDATE_BOOLEAN);
     $generic_err_msg = [
         "Status" => "FAILED",
-        "Message" => "Resource not replaced. Refer to ResourceSpace system administrator",
+        "Message" => $GLOBALS['lang']['error_upload_replace_file_fail'],
     ];
 
     if (!api_can_replace_original($ref)) {
         return $generic_err_msg;
     }
+    $ref = (int) $ref;
+    $resource = get_resource_data($ref, false);
+    if ($resource === false) {
+        return $generic_err_msg;
+    }
+    resource_type_config_override($resource['resource_type']);
+
     $file_location_parts = pathinfo($file_location);
 
     if (is_valid_upload_path($file_location, $valid_upload_paths)) {

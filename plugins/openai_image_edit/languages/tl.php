@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Hindi wastong larawan';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Hindi maisulat ang pansamantalang file';
 $lang['plugin-openai_image_edit-title'] = 'Pag-edit ng Larawan ng OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'Burahin ang mga bahagi ng larawan at gamitin ang GPT Image upang muling likhain ang mga ito.';
+
+$lang['openai_image_edit__mode'] = 'Paraan';
+$lang['openai_image_edit__mode_edit'] = 'I-edit ang larawan (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Kumpletuhin lamang ang transparent na naka-mask na bahagi. Panatilihin nang eksakto ang bawat hindi naka-mask na bahagi ng larawan, kabilang ang komposisyon, sukat, posisyon, ilaw, kulay, mukha, teksto, mga hangganan, at background.';

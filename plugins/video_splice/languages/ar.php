@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='يضيف إمكانية تقليم الفيد
 $lang["page-title_video_splice_setup"] = 'إعداد مكون فيديو سبلايس';
 $lang["page-title_video_splice_splice"] = 'دمج الفيديو';
 $lang["page-title_video_splice_trim"] = 'قص الفيديو';
+
+$lang['video-trim-hint'] = 'حرّك مقابض البداية والنهاية لمعاينة القسم المراد الاحتفاظ به.';
+$lang['video-trim-start'] = 'بدء القص';
+$lang['video-trim-end'] = 'نهاية القص';

@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='[Avancé] Ajoute la capacité de journalise
 $lang["page-title_resource_usage_delete"] = 'Supprimer l\'utilisation des ressources';
 $lang["page-title_resource_usage_edit"] = 'Modifier l\'utilisation des ressources';
 $lang["page-title_resource_usage_setup"] = 'Configurer le plugin d\'utilisation des ressources';
+
+$lang['resource_usage_empty'] = 'Aucune utilisation n\'a été enregistrée pour cette ressource.';
+$lang['create_new_usage'] = 'Créer une nouvelle utilisation';
+$lang['resource_usage_confirm_delete'] = 'Supprimer cet enregistrement d\'utilisation ? Cette action est irréversible.';

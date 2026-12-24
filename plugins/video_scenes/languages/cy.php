@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Prosesu golygfa fideo wedi\'i gwblhau';
 $lang["video_scene_job_failure"] = 'Methwyd prosesu golygfa fideo. Gweler log y swydd am fanylion.';
 $lang['plugin-video_scenes-title'] = 'Golygfeydd fideo';
 $lang['plugin-video_scenes-desc'] = 'Canfod golygfeydd fideo yn lleol gyda transnetv2-pytorch, gyda disgrifiadau gweledol a chlywedol OpenAI dewisol.';
+
+$lang['video_scene_partial'] = 'Yn rhannol wedi\'i gwblhau (%done o %total o ddisgrifiadau wedi\'u cadw)';
+$lang['video_scene_test'] = 'Prawf cysylltiad OpenAI';
+$lang['video_scene_connected'] = 'Derbyniodd OpenAI\'r allwedd, y model a gosodiadau sesiwn Realtime.';
+$lang['video_scene_test_failed'] = 'Methwyd cysylltiad OpenAI. Gwiriwch yr allwedd, y model a dibyniaethau Python.';
+$lang['video_scene_field_failed'] = 'Gwiriwch ganiatâdau maes chwilio a chlo adnodd.';
+$lang['video_scene_backfill'] = 'Bydd swydd all-lein yn gorchuddio\'r maes hwn gyda disgrifiadau golygfeydd presennol.';
+$lang['video_scene_require_field'] = 'Dewiswch faes testun wedi\'i fynegeio gan allweddair heb fynegeio gwerth cyfan.';
+$lang['video_scene_require_key'] = 'Nodwch allwedd API OpenAI i brofi\'r cysylltiad.';

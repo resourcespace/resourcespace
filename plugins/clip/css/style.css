@@ -25,3 +25,74 @@
 .BasicsBoxCard a {
     margin-top: 5px;
 }
+
+.clip-smart-search {
+    padding-bottom: 40px;
+}
+
+.clip-smart-search .single-resource-section-heading {
+    padding-bottom: var(--space-24);
+}
+
+.clip-search-actions {
+    container-type: inline-size;
+    display: flex;
+    gap: var(--space-16);
+}
+
+.clip-search-actions a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: var(--space-6) var(--space-16);
+    gap: var(--space-6);
+    border: 1px solid var(--form-field-border);
+    border-radius: var(--space-4);
+    background: var(--colour-surface-200);
+    color: var(--colour-typography-900);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.25;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.clip-search-actions i {
+    flex: none;
+    width: 1em;
+    font-size: 20px;
+}
+
+.clip-search-actions a:hover {
+    background: var(--colour-surface-300);
+}
+
+.clip-search-actions a:focus-visible {
+    outline: 2px solid var(--colour-typography-900);
+    outline-offset: 2px;
+}
+
+/* Keep both labels on one line in the narrow side panel where space allows. */
+@container (max-width: 430px) {
+    .clip-search-actions a {
+        padding-inline: var(--space-8);
+    }
+}
+
+@media (max-width: 900px) {
+    .clip-smart-search {
+        padding-bottom: var(--space-16);
+    }
+}
+
+@media (max-width: 480px) {
+    .clip-smart-search {
+        padding-bottom: var(--space-32);
+    }
+    .clip-search-actions {
+        flex-direction: column;
+        gap: var(--space-8);
+    }
+}

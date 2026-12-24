@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Pemprosesan babak video selesai';
 $lang["video_scene_job_failure"] = 'Pemprosesan babak video gagal. Lihat log kerja untuk butiran.';
 $lang['plugin-video_scenes-title'] = 'Babak video';
 $lang['plugin-video_scenes-desc'] = 'Mengesan babak video secara tempatan dengan transnetv2-pytorch, dengan penerangan audiovisual OpenAI pilihan.';
+
+$lang['video_scene_partial'] = 'Sebahagian lengkap (%done daripada %total keterangan disimpan)';
+$lang['video_scene_test'] = 'Uji sambungan OpenAI';
+$lang['video_scene_connected'] = 'OpenAI menerima kunci, model dan tetapan sesi Masa Nyata.';
+$lang['video_scene_test_failed'] = 'Sambungan OpenAI gagal. Semak kunci, model dan kebergantungan Python.';
+$lang['video_scene_field_failed'] = 'Semak kebenaran medan carian dan kunci sumber.';
+$lang['video_scene_backfill'] = 'Tugas luar talian akan menulis ganti medan ini dengan keterangan adegan sedia ada.';
+$lang['video_scene_require_field'] = 'Pilih medan teks yang diindeks kata kunci tanpa pengindeksan nilai penuh.';
+$lang['video_scene_require_key'] = 'Masukkan kunci API OpenAI untuk menguji sambungan.';

@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Geçersiz resim';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Geçici dosya yazılamadı';
 $lang['plugin-openai_image_edit-title'] = 'OpenAI Görüntü Düzenleme';
 $lang['plugin-openai_image_edit-desc'] = 'Bir görüntünün bölümlerini silin ve GPT Image ile yeniden oluşturun.';
+
+$lang['openai_image_edit__mode'] = 'Mod';
+$lang['openai_image_edit__mode_edit'] = 'Resmi düzenle (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Sadece şeffaf maskelenmiş alanı tamamlayın. Kompozisyon, ölçek, pozisyon, aydınlatma, renkler, yüzler, metin, sınırlar ve arka plan dahil olmak üzere maskelenmemiş her görüntü parçasını tam olarak koruyun.';

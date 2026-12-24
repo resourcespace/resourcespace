@@ -149,21 +149,18 @@ it('searches a collection only for a user who may read it', function (
 
     // The upload review collection of a user has the negated user reference, as pages/upload_batch.php creates it
     $upload_col = 0 - $userref;
-    $upload_col_created = get_collection($upload_col) === false;
-    if ($upload_col_created) {
+    if (get_collection($upload_col) === false) {
         create_collection($userref, 'New uploads', 1, 1, $upload_col);
+        $fixtures->trackCollection($upload_col);
     }
     $upload_res = $fixtures->resource(1, 0);
     $add_member = 'INSERT INTO collection_resource (collection, resource) VALUES (?, ?)';
     ps_query($add_member, ['i', $upload_col, 'i', $upload_res]);
-    $fixtures->onCleanup(static function () use ($upload_col, $upload_res, $upload_col_created): void {
+    $fixtures->onCleanup(static function () use ($upload_col, $upload_res): void {
         ps_query(
             'DELETE FROM collection_resource WHERE collection = ? AND resource = ?',
             ['i', $upload_col, 'i', $upload_res]
         );
-        if ($upload_col_created) {
-            delete_collection($upload_col);
-        }
     });
 
     // External share keys. The first four are made the way sharing a collection makes them. An upload link and a

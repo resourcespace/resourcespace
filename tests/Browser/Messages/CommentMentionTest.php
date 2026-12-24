@@ -36,8 +36,7 @@ it('selects a suggested comment recipient and delivers the linked resource notif
         expect(save_user($user, ['fullname' => $name, 'approved' => 1]))->toBeTrue();
     }
 
-    $login = visit($this->browserUrl('/login.php'));
-    $browser = new BrowserPage($this->loginAsAdmin($login));
+    $browser = new BrowserPage($this->loginAsAdmin());
     $input = '#comment_form_body';
     $browser->openAndWaitFor($this->browserUrl('/pages/view.php?ref=' . $resource), $input);
     $browser->fill($input, 'Please review @' . $prefix);
@@ -65,8 +64,7 @@ it('shows a stored username as text in comment mention suggestions', function ()
     expect(save_user($recipient, ['fullname' => $prefix . ' writer', 'approved' => 1]))->toBeTrue();
     $resource = $fixtures->resource(1, 0);
 
-    $login = visit($this->browserUrl('/login.php'));
-    $browser = new BrowserPage($this->loginAsAdmin($login));
+    $browser = new BrowserPage($this->loginAsAdmin());
     $input = '#comment_form_body';
     $browser->openAndWaitFor($this->browserUrl('/pages/view.php?ref=' . $resource), $input);
     $browser->fill($input, 'Please review @' . $prefix);

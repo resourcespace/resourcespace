@@ -29,3 +29,13 @@ $lang["video_scene_job_success"] = 'Procesarea scenei video a fost finalizată';
 $lang["video_scene_job_failure"] = 'Procesarea scenei video a eșuat. Vezi jurnalul de activități pentru detalii.';
 $lang['plugin-video_scenes-title'] = 'Scene video';
 $lang['plugin-video_scenes-desc'] = 'Detecta scene video local cu transnetv2-pytorch, cu descrieri audiovizuale OpenAI opționale.';
+
+$lang['video_scene_partial'] = 'Parțial complet (%done din %total descrieri salvate)';
+$lang['video_scene_test'] = 'Testează conexiunea OpenAI';
+
+$lang['video_scene_connected'] = 'OpenAI a acceptat cheia, modelul şi setările sesiunii în timp real.';
+$lang['video_scene_test_failed'] = 'Conexiunea OpenAI a eşuat. Verificaţi cheia, modelul şi dependenţele Python.';
+$lang['video_scene_field_failed'] = 'Verificaţi permisiunile câmpului de căutare şi blocarea resursei.';
+$lang['video_scene_backfill'] = 'Un proces offline va suprascrie acest câmp cu descrierile scenelor existente.';
+$lang['video_scene_require_field'] = 'Alegeţi un câmp text indexat pe cuvinte cheie fără indexare pe valoare completă.';
+$lang['video_scene_require_key'] = 'Introduceţi o cheie API OpenAI pentru a testa conexiunea.';

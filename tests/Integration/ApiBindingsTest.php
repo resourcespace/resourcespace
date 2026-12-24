@@ -13,12 +13,75 @@ $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'enable_related_resources', 'comments_resource_enable', 'valid_upload_paths', 'userpermissions',
-        'get_resource_data_cache', 'resource_access_cache', 'anonymous_login', 'usersearchfilter',
+        'get_resource_data_cache', 'resource_access_cache', 'anonymous_login', 'usersearchfilter', 'k',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
     $fixtures?->cleanUp();
 });
+
+it('requires collection deletion rights even when the collection is writable', function (
+    string $role,
+    bool $allowed,
+    string $entry
+) use (&$fixtures): void {
+    $server = $_SERVER;
+    $fixtures->onCleanup(static function () use ($server): void {
+        $_SERVER = $server;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $id = generateRandomTestID(16);
+    $group = $fixtures->group('Collection users ' . $id, 's,g,f*');
+    $owner = $fixtures->user('owner_' . $id, $group);
+    $actor = match ($role) {
+        'administrator', 'request' => $GLOBALS['userref'],
+        'public', 'attached' => $fixtures->user('editor_' . $id, $group),
+        default => $owner,
+    };
+
+    $collection = $fixtures->collection(
+        $owner,
+        'Shared ' . $id,
+        allowchanges: 1,
+        cant_delete: (int) ($role === 'protected'),
+        public: $role === 'public',
+        extraparams: $role === 'request' ? ['type' => COLLECTION_TYPE_REQUEST] : []
+    );
+    if ($role === 'attached') {
+        save_collection($collection, ['users' => 'editor_' . $id]);
+    }
+    $resource = $fixtures->resource(1, 0);
+    expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+    $key = generate_collection_access_key($collection, 0, '', RESOURCE_ACCESS_FULL);
+    expect($key)->toBeString()->not->toBeEmpty();
+
+    $user = get_user($actor);
+    expect($user)->toBeArray();
+    setup_user($user);
+    $GLOBALS['k'] = $role === 'external' ? $key : '';
+    $details = get_collection($collection);
+    expect(collection_writeable($collection))->toBeTrue()
+        ->and(can_delete_collection($details, $actor, $GLOBALS['k']))->toBe($allowed);
+
+    $result = $entry === 'API' ? api_delete_collection((string) $collection) : delete_collection($collection);
+    expect(get_collection($collection))->toBe($allowed ? false : $details)
+        ->and($result)->toBe($allowed ? null : false)
+        ->and(get_collection_resources($collection))->toBe($allowed ? [] : [$resource])
+        ->and((int) ps_value(
+            'SELECT COUNT(*) AS value FROM external_access_keys WHERE collection = ? AND access_key = ?',
+            ['i', $collection, 's', $key],
+            -1
+        ))->toBe($allowed ? 0 : 1)
+        ->and(get_resource_data($resource, false))->not->toBeFalse();
+})->with([
+    'owner' => ['owner', true],
+    'administrator' => ['administrator', true],
+    'public contributor' => ['public', false],
+    'attached private contributor' => ['attached', false],
+    'owner using an external share' => ['external', false],
+    'owner of a protected collection' => ['protected', false],
+    'administrator of a request collection' => ['request', false],
+])->with(['API', 'helper']);
 
 it('limits API metadata to the resource and field access of the reader', function (int $access) use (&$fixtures): void {
     $id = generateRandomTestID(10);
@@ -305,6 +368,17 @@ it('smoke tests the declared API binding contracts against the test installation
     $admin = $fixtures->user('api_smoke_admin_' . $id, 3);
     setup_user(get_user($admin));
     $resource = $fixtures->resource(1, 0);
+    require_once RESOURCESPACE_BASE_PATH . '/include/comment_functions.php';
+    $post = $_POST;
+    try {
+        $_POST = ['resource_ref' => $resource, 'body' => 'API smoke comment'];
+        comments_submit();
+    } finally {
+        $_POST = $post;
+    }
+    $comment = (int) ps_value('SELECT ref AS value FROM comment WHERE resource_ref = ?', ['i', $resource], 0);
+    expect($comment)->toBeGreaterThan(0);
+    expect(api_delete_comment(0))->toBeFalse();
     $other = $fixtures->resource(1, 0);
     $collection = $fixtures->collection($admin, 'API smoke ' . $id);
     $foreign_collection = $fixtures->collection($original, 'API foreign ' . $id);
@@ -396,7 +470,7 @@ it('smoke tests the declared API binding contracts against the test installation
         'new_user' => [['api_smoke_user_' . $id, 2], $success],
         'save_user' => [[$GLOBALS['userref'], json_encode(['fullname' => 'API smoke admin'])], $success],
         'get_resource_comments' => [[$resource], $array],
-        'delete_comment' => [[0], $true],
+        'delete_comment' => [[$comment], $true],
         'get_reports' => [[], $array],
         'do_report' => [[$report, '2026-01-01', '2026-01-02'], static fn($v) => is_array($v) && (int) ($v[0]['smoke_result'] ?? 0) === 1],
         'delete_resources_in_collection' => [[$collection], $bool],
@@ -434,6 +508,7 @@ it('smoke tests the declared API binding contracts against the test installation
         }
         expect($validate($result))->toBeTrue('Unexpected return value from API binding ' . $binding);
     }
+    expect(ps_query('SELECT ref FROM comment WHERE ref = ?', ['i', $comment]))->toBe([]);
 });
 
 it('validates resource lock arguments and enforces lock ownership', function () use (&$fixtures): void {

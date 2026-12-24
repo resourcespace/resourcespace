@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Resource Comments browser regression</title>
+        <link rel="stylesheet" href="__RS_ROOT__/css/global.css">
+        <link rel="stylesheet" href="__RS_ROOT__/lib/lucide/lucide.css">
+        <!-- DARK_COMMENTS_STYLES -->
+        <!-- ResourceViewCommentsTest inserts rendered comments and replaces this local asset path. -->
+        <script src="__RS_ROOT__/lib/js/jquery-4.1.0.min.js"></script>
+        <script>
+            window.commentRequests = [];
+            window.commentErrors = 0;
+            window.styledalert = () => { window.commentErrors++; };
+            jQuery.post = (url, data) => {
+                const deferred = jQuery.Deferred();
+                window.commentRequests.push({url, data, deferred});
+                return deferred.promise();
+            };
+        </script>
+    </head>
+    <body>
+        <pre id="result">RUNNING: generate with RS_COMMENTS_BROWSER_FIXTURE=1 composer test:integration -- --filter=ResourceViewCommentsTest</pre>
+        <div class="single-resource" id="Root" style="width: 440px; height: auto;">
+            <button id="single-resource-comments-button">Comments</button>
+            <h2 id="single-resource-comments-title">Comments</h2>
+            <!-- COMMENTS_FIXTURE -->
+        </div>
+        <div class="single-resource" id="Modal" style="width: 440px; height: auto;">
+            <button id="single-resource-comments-button">Comments</button>
+            <h2 id="single-resource-comments-title">Comments</h2>
+            <!-- COMMENTS_FIXTURE -->
+        </div>
+        <div class="single-resource" id="Drawer" style="width: 1366px; height: 768px;">
+            <header class="single-resource-header">
+                <a href="https://example.org/comments" id="single-resource-comments-button">Comments</a>
+            </header>
+            <div class="single-resource-body">
+                <!-- OVERLAY_FIXTURE -->
+            </div>
+        </div>
+        <script>window.ResourceSpace = {Modules: {}};</script>
+        <script src="__RS_ROOT__/js/view.js"></script>
+        <script>
+            (async () => {
+                const check = (condition, message) => {
+                    if (!condition) throw new Error(message);
+                };
+                const tick = () => new Promise(resolve => setTimeout(resolve, 20));
+                try {
+                    await new Promise(resolve => jQuery(resolve));
+                    await tick();
+                    const root = document.getElementById('Root');
+                    const modal = document.getElementById('Modal');
+                    const form = root.querySelector('#comment_form form');
+                    check(form && modal.querySelector('#comment_form form'), 'Rendered comment composers are missing');
+                    form.body.value = 'Main draft';
+                    form.querySelector('.resource-comment-cancel').click();
+                    check(form.body.value === '', 'Cancel did not clear the main composer');
+                    root.style.width = '280px';
+                    root.querySelector('.CommentEntry').style.setProperty('--comment-indent', '450px');
+                    const section = root.querySelector('.resource-comments');
+                    root.querySelector('.CommentEntry').style.setProperty('--comment-level', '9');
+                    check(section.scrollWidth <= section.clientWidth,
+                        'Narrow Comments panel overflowed with a deeply nested thread');
+                    root.querySelector('.CommentEntry').style.setProperty('--comment-level', '0');
+                    check(regexEmail.test('reader@example.org') && !regexEmail.test('invalid'),
+                        'Anonymous email validation did not preserve its pattern');
+                    check(root.querySelector('button').dataset.commentCount === '2'
+                        && root.querySelector('h2').textContent === 'Comments', 'Incorrect count or decorated heading');
+                    form.body.value = 'Browser comment';
+                    form.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
+                    form.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
+                    check(commentRequests.length === 1, 'Repeated submission created duplicate requests');
+                    check(new URLSearchParams(commentRequests[0].data).get('body') === 'Browser comment',
+                        'Comment form did not serialize its own input');
+                    const response = root.querySelector('#comments_container').outerHTML
+                        .replace(/ data-submitting="1"/g, '')
+                        .replace('data-resource-comment-count="2"', 'data-resource-comment-count="3"');
+                    commentRequests[0].deferred.resolve(response);
+                    await tick();
+                    check(root.querySelector('button').dataset.commentCount === '3'
+                        && modal.querySelector('button').dataset.commentCount === '2',
+                        'Comment refresh replaced or changed the other resource panel');
+                    modal.querySelector('.CommentRespond .resource-comment-action').click();
+                    modal.querySelector('.CommentRespond .resource-comment-action').click();
+                    check(modal.querySelectorAll('[id^="comment_respond_"] form.comment_form').length === 1,
+                        'Repeated reply created duplicate composers');
+                    const cancelledReply = modal.querySelector('.comment_form_container[id^="comment_respond_"]');
+                    cancelledReply.querySelector('.resource-comment-cancel').click();
+                    check(!cancelledReply.isConnected && document.activeElement.matches('.CommentRespond .resource-comment-action'),
+                        'Reply cancel did not remove the composer and restore focus');
+                    modal.querySelector('.CommentRespond .resource-comment-action').click();
+                    const reply = modal.querySelector('.comment_form_container[id^="comment_respond_"] form');
+                    check(reply && reply.ref_parent.value
+                        && !root.querySelector('.comment_form_container[id^="comment_respond_"]'),
+                        'Reply form was cloned into the wrong resource');
+                    reply.body.value = 'Browser reply';
+                    reply.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
+                    check(commentRequests.length === 2, 'Reply did not submit');
+                    commentRequests[1].deferred.reject({statusText: 'Fixture failure'});
+                    await tick();
+                    check(commentErrors === 1 && reply.body.value === 'Browser reply', 'Failed reply lost its input or feedback');
+                    reply.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
+                    check(commentRequests.length === 3, 'Failed reply could not be retried');
+                    modal.remove();
+                    commentRequests[2].deferred.resolve(response);
+                    await tick();
+                    check(root.querySelector('button').dataset.commentCount === '3', 'Detached reply changed the surviving resource');
+                    const remaining = root.querySelector('#comment_form form');
+                    remaining.body.value = 'Refresh marker';
+                    remaining.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
+                    check(commentRequests.length === 4, 'Refreshed form did not accept another submission');
+                    commentRequests[3].deferred.resolve(response.replace('data-resource-comment-count="3"',
+                        'data-resource-comment-count="0"'));
+                    await tick();
+                    check(root.querySelector('button').dataset.commentCount === '0'
+                        && root.querySelector('h2').textContent === 'Comments', 'Empty count retained its comment marker');
+                    const drawerRoot = document.getElementById('Drawer');
+                    const unopenedDrawer = drawerRoot.cloneNode(true);
+                    const drawer = drawerRoot.querySelector('.single-resource-comments');
+                    const backdrop = drawerRoot.querySelector('.single-resource-comments-backdrop');
+                    const trigger = drawerRoot.querySelector('#single-resource-comments-button');
+                    let loads = 0;
+                    jQuery.ajax = () => {
+                        loads++;
+                        const pending = jQuery.Deferred();
+                        const promise = pending.promise();
+                        promise.abort = () => pending.reject({}, 'abort');
+                        setTimeout(() => pending.resolve(root.querySelector('.resource-comments').outerHTML), 10);
+                        return promise;
+                    };
+                    ResourceSpace.Modules.ResourceView.init();
+                    trigger.click();
+                    await tick();
+                    check(!drawer.hidden && !backdrop.hidden && drawer.clientWidth === drawerRoot.clientWidth / 2,
+                        'Comments drawer did not open at half width with its backdrop');
+                    check(drawerRoot.querySelector('.single-resource-header').clientHeight === 68
+                        && drawer.querySelector('.single-resource-drawer-header').clientHeight === 38,
+                        'Resource or Comments header height changed');
+                    check(drawer.querySelectorAll('.resource-comments > p').length === 1,
+                        'Refreshing comments duplicated the policy');
+                    const action = drawer.querySelector('.resource-comment-action');
+                    check(action.tagName === 'BUTTON' && action.getAttribute('aria-label')
+                        && action.clientWidth === 32 && action.clientHeight === 32,
+                        'Comment action lost button semantics, label or design dimensions');
+                    check(getComputedStyle(drawer.querySelector('.resource-comments')).textAlign === 'left',
+                        'Comments inherited centered page alignment');
+                    const draft = drawer.querySelector('textarea');
+                    draft.value = 'Preserved drawer draft';
+                    drawer.querySelector('.resource-comments-close').click();
+                    check(drawer.hidden && backdrop.hidden && document.activeElement === trigger,
+                        'Close did not hide backdrop and restore focus');
+                    trigger.click();
+                    check(loads === 1 && drawer.querySelector('textarea').value === 'Preserved drawer draft',
+                        'Reopening the drawer discarded the draft or loaded it again');
+                    drawerRoot.style.width = '280px';
+                    check(drawer.clientWidth === 280 && drawer.scrollWidth <= drawer.clientWidth,
+                        'Narrow drawer overflowed');
+                    drawer.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+                    check(drawer.hidden && backdrop.hidden && document.activeElement === trigger,
+                        'Escape did not close Comments and restore focus');
+                    drawerRoot.style.width = '1366px';
+                    trigger.click();
+                    const dark = document.getElementById('dark-comments-styles');
+                    dark.media = 'all';
+                    check(getComputedStyle(drawer.querySelector('.CommentEntry')).backgroundColor === 'rgb(0, 0, 0)'
+                        && getComputedStyle(drawer.querySelector('.CommentBody')).color === 'rgb(250, 250, 250)',
+                        'Legacy dark-mode rules overrode the Comments surface or text');
+                    dark.media = 'not all';
+                    const targetId = root.querySelector('.CommentEntry').id;
+                    const scrolled = [];
+                    const originalScroll = Element.prototype.scrollIntoView;
+                    Element.prototype.scrollIntoView = function (options) {
+                        scrolled.push(this);
+                        originalScroll.call(this, options);
+                    };
+                    try {
+                        for (const [hash, expected] of [[targetId, true], ['comment999999999999', false]]) {
+                            window.location.hash = hash;
+                            const deepLink = unopenedDrawer.cloneNode(true);
+                            deepLink.id = 'CommentsDeepLink';
+                            const linkedDrawer = deepLink.querySelector('.single-resource-comments');
+                            linkedDrawer.dataset.open = '1';
+                            document.body.append(deepLink);
+                            jQuery(deepLink).trigger('CentralSpaceLoaded');
+                            await tick();
+                            check(!linkedDrawer.hidden && linkedDrawer.querySelector('.CommentEntry'),
+                                'A direct link did not open the Comments drawer');
+                            if (expected) {
+                                check(scrolled.length === 1 && scrolled[0] === linkedDrawer.querySelector('.CommentEntry'),
+                                    'The linked comment did not scroll inside its own drawer');
+                                check(document.activeElement === linkedDrawer.querySelector('.resource-comments-close'),
+                                    'Scrolling to the linked comment moved keyboard focus');
+                            } else {
+                                check(scrolled.length === 1, 'A missing linked comment scrolled the page');
+                            }
+                            deepLink.remove();
+                        }
+                    } finally {
+                        Element.prototype.scrollIntoView = originalScroll;
+                    }
+                    document.getElementById('result').textContent = 'PASS: Comments renderer, isolation, submit/retry, cancel, counts, drawer/backdrop, draft retention, focus, narrow layout, Escape, dark cascade and comment links';
+                } catch (failure) {
+                    document.getElementById('result').textContent = 'FAIL: ' + failure.message;
+                }
+            })();
+        </script>
+    </body>
+</html>

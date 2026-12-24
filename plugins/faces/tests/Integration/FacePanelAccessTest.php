@@ -15,8 +15,12 @@ it('shows only permitted face-panel images through a guarded download URL', func
         $resource = $fixtures->resource(1, 0, file_extension: 'jpg');
         $original = get_resource_path($resource, true, '', true, 'jpg');
         $screen = get_resource_path($resource, true, 'scr', true, 'jpg');
+        // Keep the annotation canvas available when the face panel cannot use the screen image.
+        $preview = get_resource_path($resource, true, 'pre', true, 'jpg');
         expect(copy(testFixture('Images/image_1.jpg'), $original))->toBeTrue()
+            ->and(copy($original, $preview))->toBeTrue()
             ->and(copy(testFixture('Images/image_1.jpg'), $screen))->toBeTrue();
+        ps_query('UPDATE resource SET has_image = ? WHERE ref = ?', ['i', RESOURCE_PREVIEWS_ALL, 'i', $resource]);
         ps_query('INSERT INTO resource_face (resource, bbox, det_score, vector_blob) VALUES (?, ?, ?, ?)', [
             'i', $resource, 's', '[10,10,80,90]', 'd', 0.99, 's', pack('f', 0.5),
         ]);
@@ -35,12 +39,19 @@ it('shows only permitted face-panel images through a guarded download URL', func
         $administrator = $fixtures->user('faceadmin' . $id, 3);
         $server = new LocalTestServer();
         $fixtures->onCleanup($server->close(...));
-        $server->configure(['baseurl' => $server->url, 'hide_real_filepath' => false]);
+        $server->configure([
+            'baseurl' => $server->url,
+            'hide_real_filepath' => false,
+            'annotate_enabled' => true,
+            'annotate_text_adds_comment' => true,
+        ]);
         $view = static function (int $user) use ($server, $resource): array {
-            return $server->request(
-                '/pages/view.php?ref=' . $resource,
+            $response = $server->request(
+                '/plugins/faces/pages/tag.php?ref=' . $resource,
                 headers: $server->signInFixtureUser($user)
             );
+            expect($response['status'])->toBe(200);
+            return $response;
         };
         $panel_sources = static function (string $html): array {
             $document = new DOMDocument();
@@ -54,7 +65,6 @@ it('shows only permitted face-panel images through a guarded download URL', func
         };
 
         $allowed = $view($screen_viewer);
-        expect($allowed['status'])->toBe(200);
         $styles = $panel_sources($allowed['body']);
         expect($styles)->toHaveCount(1)
             ->and($styles[0])->toContain('/pages/download.php', 'size=scr');

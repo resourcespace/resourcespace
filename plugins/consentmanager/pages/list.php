@@ -107,7 +107,7 @@ render_admin_page_header(
             <p><?php echo escape($lang['no_results_found']); ?></p>
         <?php } else { ?>
         <div class="Listview consent-table">
-            <table class="ListviewStyle">
+            <table class="ListviewStyle rights-table">
                 <tr class="ListviewTitleStyle">
                     <th><?php echo escape($lang["consent_id"]); ?></th>
                     <th><?php echo escape($lang["name"]); ?></th>
@@ -129,10 +129,10 @@ render_admin_page_header(
                     ?>
                     <tr>
                         <td><?php echo escape($consent["ref"]); ?></td>
-                        <td>
+                        <td class="rights-table-text">
                             <?php consentmanager_render_status_name($consent['name'], $consent_states[$consent['ref']] ?? 'active'); ?>
                         </td>
-                        <td>
+                        <td class="rights-table-text">
                             <?php
                             foreach ($consent_usage_mediums as $medium) {
                                 $translated_mediums = $translated_mediums . lang_or_i18n_get_translated($medium, "consent_usage-") . ", ";
@@ -143,7 +143,7 @@ render_admin_page_header(
                         </td>
                         <td><?php echo escape($consent["expires"] == "" ? $lang["no_expiry_date"] : nicedate($consent["expires"])); ?></td>
                         <td><?php echo escape($consent["date_of_consent"] == "" ? $lang["no_consent_date"] : nicedate($consent["date_of_consent"])); ?></td>
-                        <td>
+                        <td class="rights-table-text">
                             <?php                             
                                 $created_by_user = get_user($consent['created_by']);
                                 if (is_array($created_by_user)) {
@@ -206,6 +206,9 @@ render_admin_page_header(
         ); ?>
         <h2 class="consent-requests-heading"><?php echo escape($lang['cm_external_requests']); ?></h2>
         <p><?php echo escape($lang['cm_external_create_help']); ?></p>
+        <?php if ($request_status === 'awaiting_signature') { ?>
+            <p><?php echo escape($lang['cm_external_awaiting_signature_help']); ?></p>
+        <?php } ?>
         <?php include __DIR__ . '/../include/external_request_list.php';
     } ?>
 </div>

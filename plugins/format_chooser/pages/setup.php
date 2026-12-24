@@ -15,7 +15,7 @@ $page_heading = $lang['format_chooser_configuration'];
 $format_warnings = [];
 
 if ('' != getval('submit', '') || '' != getval('save', '')) {
-    $formats = imageMagickFormats();
+    $formats = get_imagemagick_formats();
 
     $inputs = parseFormatExtensions(getval('format_chooser_input_formats', ''));
     $blocked_inputs = array_diff($inputs, $formats['readable']);
@@ -25,7 +25,7 @@ if ('' != getval('submit', '') || '' != getval('save', '')) {
     }
 
     $outputs = parseFormatExtensions(getval('format_chooser_output_formats', ''));
-    $blocked_outputs = array_diff($outputs, $formats['readable']);
+    $blocked_outputs = array_diff($outputs, $formats['writable']);
     if (!empty($blocked_outputs)) {
         $blocked_outputs = implode(', ', $blocked_outputs);
         $format_warnings[] = sprintf($lang['format_chooser_blocked_outputs'], escape($blocked_outputs));

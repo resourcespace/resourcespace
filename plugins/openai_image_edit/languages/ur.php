@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'غلط تصویر';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'عارضی فائل لکھنے میں ناکام';
 $lang['plugin-openai_image_edit-title'] = 'اوپن اے آئی امیج ایڈیٹنگ';
 $lang['plugin-openai_image_edit-desc'] = 'تصویر کے حصے مٹائیں اور انہیں دوبارہ بنانے کے لیے GPT Image استعمال کریں۔';
+
+$lang['openai_image_edit__mode'] = 'موڈ';
+$lang['openai_image_edit__mode_edit'] = 'تصویر میں ترمیم کریں (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'صرف شفاف ماسک شدہ علاقے کو مکمل کریں۔ تصویر کے ہر غیر ماسک شدہ حصے کو بالکل ویسا ہی برقرار رکھیں، بشمول ترتیب، پیمانہ، مقام، روشنی، رنگ، چہرے، متن، سرحدیں اور پس منظر۔';

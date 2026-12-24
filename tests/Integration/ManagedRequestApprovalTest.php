@@ -152,7 +152,7 @@ it('routes managed request notifications to eligible owners of the requested res
     expect(get_notification_users_by_owner_field($candidates, [$first, $second, $third]))->toBe($recipients);
 });
 
-it('assigns a request through its edit form and links to the resource request log', function () use (&$fixtures): void {
+it('assigns a request through its edit form and records the outcome in the resource request log', function () use (&$fixtures): void {
     require_once RESOURCESPACE_BASE_PATH . '/include/request_functions.php';
     $id = generateRandomTestID(12);
     $manager = $fixtures->user('requestmanager' . $id, $fixtures->group('Managers ' . $id, 's,g,R,Ra,Rb,t,f*'));
@@ -180,7 +180,7 @@ it('assigns a request through its edit form and links to the resource request lo
         'manage_request_admin' => [1 => $manager], 'user_pref_resource_access_notifications' => false,
         'email_user_notifications' => false,
     ];
-    $server->configure($settings + ['display_request_log_link' => true]);
+    $server->configure($settings);
     $headers = $server->signInFixtureUser($manager);
     $server->signInFixtureUser($recipient);
     $borrower = $server->signInFixtureUser($user);
@@ -261,15 +261,11 @@ it('assigns a request through its edit form and links to the resource request lo
         ->and(get_request($request)['reason'])->toBe('Request withdrawn')
         ->and(ps_value('SELECT COUNT(*) AS value FROM resource_custom_access WHERE resource = ? AND user = ?', $grant_params, -1))
         ->toEqual(0);
-    $view = '/pages/view.php?ref=' . $resource;
-    $match = '//a[contains(@href,"/pages/request_log.php")]';
-    foreach ([true, false] as $enabled) {
-        $server->configure($settings + ['display_request_log_link' => $enabled]);
-        $page = $server->request($view, headers: $headers);
-        $document = new DOMDocument();
-        $document->loadHTML($page['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-        expect((new DOMXPath($document))->query($match)->length)->toBe((int) $enabled);
-    }
+    $path = '/pages/request_log.php?ref=' . $resource;
+    $log = $server->request($path, headers: $headers);
+    expect($log['status'])->toBe(200)
+        ->and($log['body'])->toContain($reason, 'Request withdrawn')
+        ->and($server->request($path, headers: $borrower)['body'])->not->toContain($reason);
 });
 
 it('requires the group request permission for both resource and collection request forms', function () use (&$fixtures): void {

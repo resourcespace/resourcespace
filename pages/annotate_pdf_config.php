@@ -2,12 +2,17 @@
 include dirname(__DIR__) . '/include/boot.php';
 include RESOURCESPACE_BASE_PATH . '/include/authenticate.php';
 
+$col = getval('collection', 0, false, is_positive_int_loose(...));
+if ($col == 0 && getval('k', '') === '') {
+    require __DIR__ . '/view/annotations_pdf.php';
+    return;
+}
+
 if (canSeeAnnotationsFields() === []) {
     exit($lang['error-permissiondenied']);
 }
 
 $ref = getval("ref", 0, true);
-$col = getval('collection', 0, false, is_positive_int_loose(...));
 $previewpage = getval("previewpage", 1, true);
 
 if ($col != 0) {
@@ -174,8 +179,11 @@ function loadIt() {
 
         <?php } else { ?>
         <div class="Question">
-        <label><?php echo escape($lang["resourcetitle"])?></label><div class="Fixed"><?php echo escape(i18n_get_translated($resources[0]['field' . $view_title_field]))?></div>
-        <div class="clearerleft"> </div>
+            <label><?php echo escape($lang['resourcetitle']); ?></label>
+            <div class="Fixed">
+                <?php echo escape(resource_view_title($resources[0], get_resource_access($resources[0]))); ?>
+            </div>
+            <div class="clearerleft"> </div>
         </div>
         <?php } ?>
 

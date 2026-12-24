@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'Licenc eltávolítása';
 $lang["collection_actiontype_80"] = 'Licencelés';
 $lang['plugin-licensemanager-title'] = 'Licenckezelő';
 $lang['plugin-licensemanager-desc'] = 'Erőforrás licenc kezelés.';
+
+$lang['create_new_license'] = 'Új licenc létrehozása';
+$lang['save_license'] = 'Licenc mentése';
+$lang['licensemanager_not_found'] = 'Licenc nem található.';

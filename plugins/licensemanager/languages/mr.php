@@ -55,3 +55,7 @@ $lang['page-title_licensemanager_unlink'] = 'परवाना अनलिं�
 $lang['collection_actiontype_80'] = 'परवाना देणे';
 $lang['plugin-licensemanager-title'] = 'परवाना व्यवस्थापक';
 $lang['plugin-licensemanager-desc'] = 'संसाधन परवाना व्यवस्थापित करा.';
+
+$lang['create_new_license'] = 'नवीन परवाना तयार करा';
+$lang['save_license'] = 'परवाना जतन करा';
+$lang['licensemanager_not_found'] = 'परवाना सापडला नाही.';

@@ -51,3 +51,7 @@ $lang["page-title_video_splice_splice"] = 'Monter la vidéo';
 $lang["page-title_video_splice_trim"] = 'Couper la vidéo';
 
 $lang['video-trim_new-response'] = 'Nouvelle ressource(s) créée(s) : ID(s) de ressource [ %links]. Vous pouvez continuer à effectuer d\'autres découpes ci-dessous.';
+
+$lang['video-trim-hint'] = 'Déplacez les poignées de début et de fin pour prévisualiser la section à conserver.';
+$lang['video-trim-start'] = 'Début du découpage';
+$lang['video-trim-end'] = 'Fin du découpage';

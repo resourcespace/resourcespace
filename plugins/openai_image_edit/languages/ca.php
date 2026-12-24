@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Imatge no vàlida';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'No s\'ha pogut escriure el fitxer temporal';
 $lang['plugin-openai_image_edit-title'] = 'Edició d\'imatges OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'Esborra parts d\'una imatge i utilitza GPT Image per regenerar-les.';
+
+$lang['openai_image_edit__mode'] = 'Mode';
+$lang['openai_image_edit__mode_edit'] = 'Editar imatge (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Completa només l\'àrea transparent enmascarada. Conserva exactament cada part no enmascarada de la imatge, incloent la composició, escala, posició, il·luminació, colors, cares, text, marges i fons.';

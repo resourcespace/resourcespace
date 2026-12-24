@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'Nyahubungkan Lesen';
 $lang["collection_actiontype_80"] = 'Pelesenan';
 $lang['plugin-licensemanager-title'] = 'Pengurus Lesen';
 $lang['plugin-licensemanager-desc'] = 'Urus lesen sumber.';
+
+$lang['create_new_license'] = 'Cipta lesen baru';
+$lang['save_license'] = 'Simpan lesen';
+$lang['licensemanager_not_found'] = 'Lesen tidak dijumpai.';

@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'ライセンス管理プラグイン
 $lang["page-title_licensemanager_unlink"] = 'ライセンスのリンクを解除';
 
 $lang["collection_actiontype_80"] = 'ライセンス';
+$lang['create_new_license'] = '新しいライセンスを作成';
+$lang['save_license'] = 'ライセンスを保存';
+$lang['licensemanager_not_found'] = 'ライセンスが見つかりません。';

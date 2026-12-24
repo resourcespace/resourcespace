@@ -204,7 +204,9 @@ it('does not let an external upload link alter a resource outside its collection
     expect($response['status'])->toBe(200);
     $result = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
     expect($result['status'])->toBeFalse()
-        ->and($result['error'])->toBe(111)
+        ->and($result['error'])->toBe(403)
+        ->and($staged)->toBeFile()
+        ->and(hash_file('sha256', $staged))->toBe(hash_file('sha256', testFixture('Images/image_1.jpg')))
         ->and(get_alternative_files($resource))->toBe([]);
 });
 

@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'Адключыць ліцэнзію
 $lang["collection_actiontype_80"] = 'Ліцэнзаванне';
 $lang['plugin-licensemanager-title'] = 'Кіраўнік ліцэнзій';
 $lang['plugin-licensemanager-desc'] = 'Кіраванне ліцэнзаваннем рэсурсаў.';
+
+$lang['create_new_license'] = 'Стварыць новую ліцэнзію';
+$lang['save_license'] = 'Захаваць ліцэнзію';
+$lang['licensemanager_not_found'] = 'Ліцэнзія не знойдзена.';

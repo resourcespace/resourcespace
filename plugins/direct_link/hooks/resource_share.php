@@ -31,24 +31,19 @@ function HookDirect_LinkResource_ShareAdditionalshares() {
     <table><?php echo $urls; ?></table> <?php /* Already sanitised as URLs from above function */ ?>
 
     <script>
-    document.addEventListener("click", async function (event) {
-        const button = event.target.closest(".copy-url");
-
-        if (!button) {
-            return;
-        }
-
+    jQuery('[data-resource-share-form] .copy-url').off('click.directLink').on('click.directLink', async function () {
+        const button = this;
         try {
             await navigator.clipboard.writeText(button.dataset.url);
 
             const originalText = button.textContent;
-            button.textContent = "<?php echo escape($lang["direct_link_copied"]); ?>";
+            button.textContent = <?php echo encode_js_value($lang["direct_link_copied"]); ?>;
 
             setTimeout(() => {
                 button.textContent = originalText;
             }, 1500);
         } catch (error) {
-            alert("<?php echo escape($lang["direct_link_copy_error"]); ?>");
+            alert(<?php echo encode_js_value($lang["direct_link_copy_error"]); ?>);
         }
     });
     </script>

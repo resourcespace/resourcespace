@@ -50,3 +50,7 @@ $lang["plugin-video_splice-desc"]='Voegt videobijsnijden en -samenvoegen functio
 $lang["page-title_video_splice_setup"] = 'Instellen Video Splice Plugin';
 $lang["page-title_video_splice_splice"] = 'Video samenvoegen';
 $lang["page-title_video_splice_trim"] = 'Video bijsnijden';
+
+$lang['video-trim-hint'] = 'Verplaats de begin- en eindgrepen om het gedeelte dat behouden moet blijven te bekijken.';
+$lang['video-trim-start'] = 'Begin trimmen';
+$lang['video-trim-end'] = 'Einde trimmen';

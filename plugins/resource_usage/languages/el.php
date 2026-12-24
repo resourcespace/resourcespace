@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='[Προηγμένο] Προσθέτει τ�
 $lang["page-title_resource_usage_delete"] = 'Διαγραφή Χρήσης Πόρου';
 $lang["page-title_resource_usage_edit"] = 'Επεξεργασία Χρήσης Πόρου';
 $lang["page-title_resource_usage_setup"] = 'Ρύθμιση Πρόσθετου Χρήσης Πόρων';
+
+$lang['resource_usage_empty'] = 'Δεν έχει καταγραφεί καμία χρήση για αυτόν τον πόρο.';
+$lang['create_new_usage'] = 'Δημιουργία νέας χρήσης';
+$lang['resource_usage_confirm_delete'] = 'Διαγραφή αυτής της εγγραφής χρήσης; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.';

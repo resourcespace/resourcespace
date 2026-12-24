@@ -82,7 +82,37 @@ const freePort = async () => {
     assert(await page.locator('#consent-request-search').count() === 1, 'Request filters missing');
     assert(await page.locator('#request-status').count() === 1, 'Request status filter missing');
     assert((await page.locator('body').textContent()).includes('To create a new request'), 'Request creation help missing');
-    await page.goto(`${origin}/plugins/consentmanager/pages/requests.php?audit=${fixture.request}`);
+    await page.goto(`${origin}/plugins/consentmanager/pages/requests.php?collection=${fixture.collection}`);
+    const create = page.locator('#cm-create-request');
+    await create.locator('#cm-recipient_name').fill('Test subject', {timeout: 5000});
+    await create.locator('#cm-recipient_email').fill('test@example.invalid');
+    await create.locator('input[type=submit]').click();
+    assert(await create.locator('input[name="consent_usage[]"]').first().evaluate(el => el.validity.customError),
+        'Missing usage did not prevent submission');
+    await create.locator('input[name="consent_usage[]"]').last().check();
+    await create.locator('#cm-expires').fill('2000-01-01');
+    await Promise.all([
+        page.waitForNavigation(),
+        create.evaluate(form => HTMLFormElement.prototype.submit.call(form))
+    ]);
+    assert(await page.locator('.main-content [role=alert]').isVisible(), 'Missing server validation error');
+    assert(await create.locator('#cm-recipient_name').inputValue() === 'Test subject'
+        && await create.locator('input[name="consent_usage[]"]').last().isChecked(), 'Invalid form lost entries');
+    await page.goto(`${origin}/plugins/consentmanager/pages/list.php?request_status=awaiting_signature`);
+    assert(await page.getByText('Requests stay under Viewed', {exact: false}).isVisible(), 'Missing status help');
+    await page.goto(`${origin}/plugins/consentmanager/pages/requests.php?audit=${fixture.withdrawn}`);
+    assert(await page.locator('a[href*="recipient_preview.php"]').count() === 0, 'Withdrawn preview offered');
+    assert(await page.getByRole('link', {name: 'View consent record'}).isVisible(), 'Withdrawn record missing');
+    const oldLink = await admin.request.get(
+        `${origin}/plugins/consentmanager/pages/recipient_preview.php?request=${fixture.withdrawn}`, {maxRedirects: 0});
+    assert(oldLink.status() === 302 && oldLink.headers().location.endsWith('/edit.php?ref=' + fixture.consent),
+        'Withdrawn preview did not redirect to its record');
+    const auditUrl = `${origin}/plugins/consentmanager/pages/requests.php?audit=${fixture.request}`;
+    await page.goto(auditUrl);
+    assert((await page.locator('.consent-audit th').allTextContents()).join('|') ===
+        'Date and time|Action|PDF revision|PDF checksum (SHA-256)', 'Missing audit headings');
+    assert((await page.locator('.consent-audit tbody tr').first().locator('td').allTextContents()).map(value => value.trim()).slice(1).join('|')
+        === 'Request created|—|—', 'Unexpected request creation details');
     assert((await page.locator('body').textContent()).includes(`Consent Request #${fixture.request}`), 'Request breadcrumb missing');
     await page.goto(`${origin}/plugins/consentmanager/pages/recipient_preview.php?request=${fixture.request}`);
     assert(await page.locator('.cm-logo').count() === 1, 'Application logo missing');
@@ -100,24 +130,31 @@ const freePort = async () => {
     await page.locator('#cm-method').selectOption('typed');
     assert(await page.locator('#cm-drawn-controls').isHidden(), 'Preview typed method did not hide drawing box');
     await page.locator('input[name=declarations]').check();
-    await page.locator('input[name="fields[0]"]').fill('Preview contact');
+    await page.locator('textarea[name="fields[0]"]').fill('Preview contact');
     await page.locator('#cm-signatory').fill('Preview signatory');
     const previewPostPromise = page.waitForRequest((request) => request.method() === 'POST');
     await page.getByRole('button', {name: 'Next', exact: true}).click();
     const previewPost = await previewPostPromise;
     assert(previewPost.headers().origin === origin, 'Preview POST lost its same-origin identity');
     assert(previewPost.headers().referer === origin + '/', 'Preview referrer exposes its request path');
-    await page.locator('.cm-document').waitFor();
-    const previewDocument = await page.locator('.cm-document').getAttribute('src');
-    assert(previewDocument.startsWith('data:application/pdf;base64,'), 'Preview did not generate an unsaved PDF');
-    const previewText = execFileSync('pdftotext', ['-', '-'],
-        {input: Buffer.from(previewDocument.split(',')[1], 'base64')}).toString();
-    assert(previewText.includes('Preview signatory'), 'Preview PDF does not include the captured signature');
+    await page.locator('.cm-review').waitFor();
+    assert((await page.locator('.cm-review').innerText()).includes('Preview signatory'), 'Preview signatory missing');
+    assert(await page.locator('iframe, a[href*="action=pdf"]').count() === 0, 'Preview exposed a PDF');
     assert(await page.getByRole('button', {name: 'Submit signed consent', exact: true}).isDisabled(),
         'Preview can submit real consent');
+    for (const [width, colorScheme] of [[1280, 'light'], [390, 'dark']]) {
+        await page.setViewportSize({width, height: 844});
+        await page.emulateMedia({colorScheme});
+        for (const name of ['Submit signed consent', 'Decline consent request']) {
+            const button = page.getByRole('button', {name, exact: true});
+            await button.hover();
+            assert(await button.evaluate(el => el.disabled && getComputedStyle(el).opacity === '0.5'
+                && getComputedStyle(el).cursor === 'not-allowed'), name + ' lacks disabled styling');
+        }
+    }
     await page.getByRole('button', {name: 'Correct details', exact: false}).click();
     await page.locator('#cm-signatory').waitFor();
-    assert(await page.locator('input[name="fields[0]"]').inputValue() === 'Preview contact', 'Preview corrections lost answers');
+    assert(await page.locator('textarea[name="fields[0]"]').inputValue() === 'Preview contact', 'Preview corrections lost answers');
     const recipient = await browser.newContext({ignoreHTTPSErrors: true, viewport: {width: 390, height: 844}});
     const portal = await recipient.newPage();
     const url = `${origin}/plugins/consentmanager/pages/consent.php?token=${fixture.token}`;
@@ -133,7 +170,18 @@ const freePort = async () => {
     assert(await portal.locator('.cm-logo').count() === 1, 'Recipient logo missing');
     assert(await portal.locator('video').count() === 1 && await portal.locator('audio').count() === 1,
         'Mixed media previews missing');
-    await portal.locator('video').evaluate((media) => media.load());
+    await portal.locator('.video-js .vjs-big-play-button').waitFor({timeout: 5000});
+    assert(await portal.locator('.video-js').evaluate(el => Math.abs(el.clientHeight / el.clientWidth - 9/16) < .02),
+        'Video layout missing before playback');
+    assert(await portal.evaluate(async () => (await document.fonts.load('16px VideoJS')).length > 0),
+        'Video.js icons unavailable');
+    const poster = await portal.locator('video').evaluate(el => el.poster);
+    assert(poster && (await recipient.request.get(poster)).headers()['content-type'] === 'image/jpeg', 'Poster unavailable');
+    const player = portal.locator('.video-js');
+    const beforePlay = await player.boundingBox();
+    await player.locator('.vjs-big-play-button').click({timeout: 5000});
+    await portal.waitForFunction(() => document.querySelector('video').currentTime > 0, null, {timeout: 8000});
+    assert((await player.boundingBox()).height === beforePlay.height, 'Video height changed on playback');
     await portal.locator('audio').evaluate((media) => media.load());
     await portal.waitForFunction(() => [...document.querySelectorAll('video,audio')]
         .every((media) => media.readyState >= 2 && media.duration > 0));
@@ -141,8 +189,21 @@ const freePort = async () => {
     assert(await portal.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Mobile portal overflows');
     const badPost = await recipient.request.post(url, {form: {action: 'form', name: 'Bad request'}});
     assert(badPost.status() === 403, 'Missing CSRF token accepted');
+    for (const [width, colorScheme] of [[1280, 'light'], [640, 'dark'], [390, 'dark']]) {
+        await portal.setViewportSize({width, height: 844});
+        await portal.emulateMedia({colorScheme});
+        for (const id of ['cm-name', 'cm-field-0', 'cm-signatory', 'cm-method']) {
+            const control = portal.locator('#' + id);
+            await control.focus();
+            assert(await control.evaluate(el => el.required && el.labels[0].innerText.includes('(required)')
+                && el.clientWidth > el.form.clientWidth * .9
+                && el.getBoundingClientRect().top - el.labels[0].getBoundingClientRect().bottom >= 6),
+                'Required label or sizing missing for ' + id);
+        }
+        assert(await portal.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Controls overflow');
+    }
     await portal.locator('input[name=declarations]').check();
-    await portal.locator('input[name="fields[0]"]').fill('Test person');
+    await portal.locator('textarea[name="fields[0]"]').fill('Test person\nSecond line');
     await portal.locator('#cm-method').selectOption('typed');
     assert(await portal.locator('#cm-drawn-controls').isHidden(), 'Typed method did not hide drawing controls');
     await portal.locator('#cm-signatory').fill('Recipient Test');
@@ -152,19 +213,30 @@ const freePort = async () => {
     assert(recipientPost.headers().origin === origin, 'Recipient POST lost its same-origin identity');
     assert(recipientPost.headers().referer === origin + '/', 'Recipient referrer exposes the bearer token');
     await portal.getByText('Your signature has been applied.', {exact: false}).waitFor();
-    const signedUrl = await portal.locator('.cm-document').getAttribute('src');
-    const signedResponse = await recipient.request.get(signedUrl);
-    const signedBytes = await signedResponse.body();
-    assert(signedBytes.subarray(0, 5).toString() === '%PDF-', 'Signed document unavailable');
-    const pdfText = execFileSync('pdftotext', ['-', '-'], {input: signedBytes}).toString();
-    assert(pdfText.includes('Requested by') && pdfText.includes('Request initiated'), 'Requester details missing from signed PDF');
-    assert(pdfText.includes('Print, Websites'), 'Existing consent usage missing from signed PDF');
-    await portal.getByRole('checkbox', {name: 'I have read the complete PDF.'}).check();
+    assert((await portal.locator('.cm-review').innerText()).includes('Test person\nSecond line'), 'Review omitted answer');
+    assert(await portal.locator('iframe, a[href*="action=pdf"]').count() === 0, 'Review exposed a PDF');
+    const hashBeforeSubmit = await portal.locator('input[name=hash]').inputValue();
+    for (const signed of [0, 1]) {
+        const draft = await recipient.request.get(url + '&action=pdf&revision=1&signed=' + signed);
+        assert(draft.status() === 403, 'Direct draft download allowed');
+    }
+    await portal.getByRole('checkbox', {name: 'Custom confirmation'}).check();
     await portal.getByRole('button', {name: 'Submit signed consent', exact: true}).click();
     await portal.getByText('Your signed consent has been submitted successfully.', {exact: false}).waitFor();
     const completedUrl = await portal.getByRole('link', {name: 'Open / download submitted signed PDF'}).getAttribute('href');
     const completedBytes = await (await recipient.request.get(completedUrl)).body();
-    assert(signedBytes.equals(completedBytes), 'Completed download differs from reviewed signed PDF');
+    const pdfText = execFileSync('pdftotext', ['-', '-'], {input: completedBytes}).toString();
+    assert(pdfText.includes('Requested by') && pdfText.includes('Request initiated'), 'Requester details missing');
+    assert(!/\(#\d+\)/.test(pdfText), 'Internal requester number displayed');
+    assert(pdfText.includes('Print, Websites') && pdfText.includes('Custom PDF notice'), 'Usage or PDF override missing');
+    assert(require('node:crypto').createHash('sha256').update(completedBytes).digest('hex') === hashBeforeSubmit,
+        'Completed file does not match review');
+    await page.goto(auditUrl);
+    const signature = page.locator('.consent-audit tbody tr').filter({hasText: 'Signature applied'});
+    const checksum = require('node:crypto').createHash('sha256').update(completedBytes).digest('hex');
+    assert((await signature.locator('td').allTextContents()).map(value => value.trim()).slice(2).join('|') === '1|' + checksum,
+        'Signature revision or PDF checksum mismatch');
+    assert(await page.locator('a[href*="recipient_preview.php"]').count() === 0, 'Completed preview still offered');
     const downloadUrl = origin + '/plugins/consentmanager/pages/download.php?ref=' + fixture.consent;
     for (const [index, session] of fixture.download_sessions.entries()) {
         const viewer = await browser.newContext({ignoreHTTPSErrors: true});

@@ -2,6 +2,9 @@
 // Trim tool strings
 $lang["action-trim"] = "Trim";
 $lang["video-trim"] = "Video Trim";
+$lang['video-trim-hint'] = 'Move the start and end handles to preview the section to keep.';
+$lang['video-trim-start'] = 'Trim start';
+$lang['video-trim-end'] = 'Trim end';
 $lang["video-trim-warning"] = "Trim Warning";
 $lang["video-trim-warning-text"] = "Your start or end trim point/s proceeds the video preview length.<br><br>The preview provided will not fully represent the final outcome, please consider increasing your video preview length and recreating preview files should you wish to preview the trimmed outcome.";
 $lang["video-trim_output"] = "Output";

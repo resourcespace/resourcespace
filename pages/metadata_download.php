@@ -1,8 +1,8 @@
 <?php
 include '../include/boot.php';
 
-$k   = getval('k', '');
-$ref = getval('ref', '', true);
+$k = getval('k', '', false, 'is_string');
+$ref = (int) getval('ref', 0, false, 'is_positive_int_loose');
 
 // External access support (authenticate only if no key provided, or if invalid access key provided)
 if ('' == $k || !check_access_key($ref, $k)) {
@@ -21,7 +21,7 @@ if (!is_array($resource)) {
 }
 if (get_resource_access($resource) >= RESOURCE_ACCESS_CONFIDENTIAL) {
     http_response_code(403);
-    exit();
+    exit(escape($lang['error-permissiondenied']));
 }
 
 // fetch the current search (for finding similar matches)
@@ -218,6 +218,9 @@ include "../include/header.php";
         <form id="metadataDownloadForm" name="metadataDownloadForm" method=post action="<?php echo $baseurl_short; ?>pages/metadata_download.php">
             <?php generateFormToken("metadataDownloadForm"); ?>
             <input name="ref" type="hidden" value="<?php echo (int) $ref; ?>">
+            <?php if ($k !== '') { ?>
+                <input name="k" type="hidden" value="<?php echo escape($k); ?>">
+            <?php } ?>
             <div class="Question" id="fileType">
                 <label for="fileType_option">Download file type</label>
                 <select id="fileType_option" class="stdwidth" name="fileType_option">

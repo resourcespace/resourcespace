@@ -18,3 +18,7 @@ $lang["page-title_resource_usage_setup"] = 'Erőforrás-használati bővítmény
 
 $lang['plugin-resource_usage-title'] = 'Erőforrás-használat';
 $lang['plugin-resource_usage-desc'] = 'Lehetővé teszi az erőforrás-használat naplózását az erőforrás megtekintési oldalán keresztül.';
+
+$lang['resource_usage_empty'] = 'Ehhez az erőforráshoz még nem rögzítettek használatot.';
+$lang['create_new_usage'] = 'Új használat létrehozása';
+$lang['resource_usage_confirm_delete'] = 'Törölni szeretné ezt a használati rekordot? Ez nem visszavonható.';

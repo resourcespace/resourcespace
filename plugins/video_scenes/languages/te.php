@@ -27,3 +27,12 @@ $lang['video_scene_job_success'] = 'వీడియో సన్నివేశ 
 $lang['video_scene_job_failure'] = 'వీడియో సన్నివేశ ప్రాసెసింగ్ విఫలమైంది. వివరాలకు జాబ్ లాగ్ చూడండి.';
 $lang['plugin-video_scenes-title'] = 'వీడియో సన్నివేశాలు';
 $lang['plugin-video_scenes-desc'] = 'transnetv2-pytorch తో స్థానికంగా వీడియో సన్నివేశాలను గుర్తించండి, ఐచ్ఛిక OpenAI ఆడియోవిజువల్ వివరణలతో.';
+
+$lang['video_scene_partial'] = 'పాక్షికంగా పూర్తి (%done లో %total వివరణలు సేవ్ చేయబడ్డాయి)';
+$lang['video_scene_test'] = 'OpenAI కనెక్షన్‌ను పరీక్షించండి';
+$lang['video_scene_connected'] = 'OpenAI కీ, మోడల్ మరియు రియల్‌టైమ్ సెషన్ సెట్టింగ్స్‌ను అంగీకరించింది.';
+$lang['video_scene_test_failed'] = 'OpenAI కనెక్షన్ విఫలమైంది. కీ, మోడల్ మరియు Python ఆధారాలను తనిఖీ చేయండి.';
+$lang['video_scene_field_failed'] = 'శోధన ఫీల్డ్ అనుమతులు మరియు వనరు లాక్‌ను తనిఖీ చేయండి.';
+$lang['video_scene_backfill'] = 'ఒక ఆఫ్‌లైన్ పని ఈ ఫీల్డ్‌ను ఉన్న సన్నివేశ వివరణలతో మళ్లీ రాయుతుంది.';
+$lang['video_scene_require_field'] = 'మొత్తం విలువ సూచిక లేకుండా కీవర్డ్-ఇండెక్స్డ్ టెక్స్ట్ ఫీల్డ్‌ను ఎంచుకోండి.';
+$lang['video_scene_require_key'] = 'కనెక్షన్‌ను పరీక్షించడానికి OpenAI API కీని నమోదు చేయండి.';

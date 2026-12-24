@@ -95,7 +95,7 @@ it('renders stored alternative types as text for other viewers', function () use
         'alt_types' => ['Normal', $type],
     ]);
     $requests = [
-        ['/pages/view.php?ref=' . $resource, $server->signInFixtureUser($reader)],
+        ['/pages/view/files.php?ref=' . $resource, [...$server->signInFixtureUser($reader), 'X-Modal-Request: 1']],
         ['/pages/alternative_files.php?ref=' . $resource, $server->signInFixtureUser($admin)],
     ];
     foreach ($requests as [$path, $headers]) {

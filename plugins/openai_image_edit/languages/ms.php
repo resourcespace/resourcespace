@@ -31,3 +31,7 @@ $lang["openai_image_edit_error_invalid_image"] = 'Imej tidak sah';
 $lang["openai_image_edit_error_fail_write_tmp_file"] = 'Tidak dapat menulis fail sementara';
 $lang['plugin-openai_image_edit-title'] = 'Penyuntingan Imej OpenAI';
 $lang['plugin-openai_image_edit-desc'] = 'Padamkan bahagian imej dan gunakan GPT Image untuk menjana semula bahagian tersebut.';
+
+$lang['openai_image_edit__mode'] = 'Mod';
+$lang['openai_image_edit__mode_edit'] = 'Edit imej (GPT Image 2)';
+$lang['openai_image_edit__default_prompt'] = 'Lengkapkan hanya kawasan bertopeng telus. Kekalkan setiap bahagian imej yang tidak bertopeng dengan tepat, termasuk komposisi, skala, kedudukan, pencahayaan, warna, wajah, teks, sempadan dan latar belakang.';

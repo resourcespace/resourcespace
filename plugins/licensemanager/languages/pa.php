@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'ਲਾਇਸੈਂਸ ਨੂੰ ਅ
 $lang["collection_actiontype_80"] = 'ਲਾਇਸੈਂਸਿੰਗ';
 $lang['plugin-licensemanager-title'] = 'ਲਾਇਸੈਂਸ ਮੈਨੇਜਰ';
 $lang['plugin-licensemanager-desc'] = 'ਸਰੋਤ ਲਾਇਸੈਂਸਿੰਗ ਦਾ ਪ੍ਰਬੰਧ ਕਰੋ।';
+
+$lang['create_new_license'] = 'ਨਵੀਂ ਲਾਇਸੰਸ ਬਣਾਓ';
+$lang['save_license'] = 'ਲਾਇਸੰਸ ਸੰਭਾਲੋ';
+$lang['licensemanager_not_found'] = 'ਲਾਇਸੰਸ ਨਹੀਂ ਮਿਲੀ।';

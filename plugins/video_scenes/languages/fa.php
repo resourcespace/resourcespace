@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'پردازش صحنه ویدیو با موف
 $lang["video_scene_job_failure"] = 'پردازش صحنه ویدیو ناموفق بود. برای جزئیات به گزارش کار مراجعه کنید.';
 $lang['plugin-video_scenes-title'] = 'صحنه‌های ویدئو';
 $lang['plugin-video_scenes-desc'] = 'شناسایی صحنه‌های ویدئویی به صورت محلی با transnetv2-pytorch، همراه با توضیحات صوتی‌تصویری اختیاری OpenAI.';
+
+$lang['video_scene_partial'] = 'تا حدی کامل شده (%done از %total توضیحات ذخیره شده)';
+$lang['video_scene_test'] = 'آزمایش اتصال OpenAI';
+$lang['video_scene_connected'] = 'OpenAI کلید، مدل و تنظیمات جلسه بلادرنگ را پذیرفت.';
+$lang['video_scene_test_failed'] = 'اتصال OpenAI ناموفق بود. کلید، مدل و وابستگی‌های پایتون را بررسی کنید.';
+$lang['video_scene_field_failed'] = 'مجوزهای فیلد جستجو و قفل منبع را بررسی کنید.';
+$lang['video_scene_backfill'] = 'یک کار آفلاین این فیلد را با توضیحات صحنه‌های موجود بازنویسی خواهد کرد.';
+$lang['video_scene_require_field'] = 'یک فیلد متنی با نمایه‌سازی کلیدواژه بدون نمایه‌سازی مقدار کامل انتخاب کنید.';
+$lang['video_scene_require_key'] = 'برای آزمایش اتصال، یک کلید API OpenAI وارد کنید.';

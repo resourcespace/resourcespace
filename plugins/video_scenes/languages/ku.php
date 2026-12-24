@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'پرۆسەکردنی سێنەی ڤیدیۆ �
 $lang["video_scene_job_failure"] = 'پرۆسەکردنی سێنەی ڤیدیۆ سەرکەوتوو نەبوو. بۆ وردەکاری زیاتر تۆمارەکەی کارەکە ببینە.';
 $lang['plugin-video_scenes-title'] = 'سەحنەکانی ڤیدیۆ';
 $lang['plugin-video_scenes-desc'] = 'سەحنەکانی ڤیدیۆ بە شێوەیەکی ناوخۆیی بە transnetv2-pytorch دۆزینەوە، بە وەسڵی دەستکاری OpenAI بۆ وەسفەکانی دەنگ و وێنە.';
+
+$lang['video_scene_partial'] = 'بەشێکی تەواو (%done لە %total وەسفەکان هەڵگەڕاوە)';
+$lang['video_scene_test'] = 'تاقیکردنەوەی پەیوەندی OpenAI';
+$lang['video_scene_connected'] = 'OpenAI کلیلەکە، مۆدێل و ڕێکخستنی کۆمەڵەی کاتی ڕاستەوخۆ قبوڵ کرد.';
+$lang['video_scene_test_failed'] = 'پەیوەندی OpenAI سەرکەوتوو نەبوو. تکایە کلیلەکە، مۆدێل و پێویستەکانی Python بپشکنە.';
+$lang['video_scene_field_failed'] = 'مۆڵەتی خانەی گەڕان و قفڵکردنی سەرچاوەکان بپشکنە.';
+$lang['video_scene_backfill'] = 'کارێکی ئۆفلاین ئەم خانەیە بە وەسفەکانی سەینەی هەنووکە دەنووسێت.';
+$lang['video_scene_require_field'] = 'خانەی دەقی نیشانکراوی وشەی سەرەکی هەڵبژێرە بەبێ نیشاندانی تەواوی نرخ.';
+$lang['video_scene_require_key'] = 'کلیلەی API ی OpenAI بنوسە بۆ تاقیکردنەوەی پەیوەندی.';

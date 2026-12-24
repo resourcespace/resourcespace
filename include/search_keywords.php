@@ -1405,13 +1405,13 @@ function search_keyword_wildcard(
         !$literal
         && substr($text, 0, 1) != "*"
         && strlen(trim($text, '*')) >= 3
-        && preg_match('/[-+@<>().;]/', $text) !== 1
+        && preg_match('/[-+@<>().;\/]/', $text) !== 1
         && empty($stop_words)
     ) {
         // Use fulltext search as a preference, but not if
         // there is a leading wildcard
         // or the search is too short
-        // or the search contains any of +,-,@,<,>,(,),.;
+        // or the search contains any of +,-,@,<,>,(,),.,;,/
         // or contains any words InnoDB considers a stop word
         $union = search_keyword_wildcard_fulltext($text, $restriction, $non_field_union);
     } elseif (!$literal && preg_match('/\W/', str_replace("*", "", $text)) !== 1) {
@@ -1543,6 +1543,7 @@ function search_keyword_wildcard_prefilter(string $keyword, array $stop_words): 
 {
     $pattern = '/
                                         (
+                                        (?<![a-zA-Z0-9_*]) # Exclude word fragments following a wildcard
                                         [a-zA-Z0-9_] # First character cannot be a wildcard
                                         [a-zA-Z0-9_*]{2,} # Must be three characters long for full text min length
                                         )

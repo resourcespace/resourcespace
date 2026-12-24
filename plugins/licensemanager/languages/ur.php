@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = 'لائسنس کو منقطع کری
 $lang["collection_actiontype_80"] = 'لائسنسنگ';
 $lang['plugin-licensemanager-title'] = 'لائسنس مینیجر';
 $lang['plugin-licensemanager-desc'] = 'وسائل کی لائسنسنگ کا انتظام کریں۔';
+
+$lang['create_new_license'] = 'نئی لائسنس بنائیں';
+$lang['save_license'] = 'لائسنس محفوظ کریں';
+$lang['licensemanager_not_found'] = 'لائسنس نہیں ملا۔';

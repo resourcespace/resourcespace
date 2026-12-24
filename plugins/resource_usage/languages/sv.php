@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='Lägger till möjligheten att logga resursa
 $lang["page-title_resource_usage_delete"] = 'Ta bort resursanvändning';
 $lang["page-title_resource_usage_edit"] = 'Redigera resursanvändning';
 $lang["page-title_resource_usage_setup"] = 'Konfigurera Resursanvändningsplugin';
+
+$lang['resource_usage_empty'] = 'Ingen användning har registrerats för detta material.';
+$lang['create_new_usage'] = 'Skapa ny användning';
+$lang['resource_usage_confirm_delete'] = 'Ta bort denna användningspost? Detta kan inte ångras.';

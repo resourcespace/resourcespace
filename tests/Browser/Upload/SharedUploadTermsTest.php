@@ -18,12 +18,12 @@ test('a guest accepts upload share terms before uploading and the resource log r
         expect(save_user($owner, [
             'approved' => 1, 'fullname' => 'Upload collection owner', 'password' => $owner_password,
         ]))->toBeTrue();
-        $fixtures->onCleanup(static function () use ($owner): void {
+        $fixtures->onCleanup(static function () use ($fixtures, $owner): void {
             $reviews = ps_array('SELECT ref AS value FROM collection WHERE user = ? AND type = ?', [
                 'i', $owner, 'i', COLLECTION_TYPE_SHARE_UPLOAD,
             ]);
             foreach ($reviews as $review) {
-                delete_collection($review);
+                $fixtures->trackCollection((int) $review);
             }
         });
         $collection = $fixtures->collection($owner, 'Upload terms ' . generateRandomTestID(12));

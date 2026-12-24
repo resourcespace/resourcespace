@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='[高级] 增加通过资源查看页面记�
 $lang["page-title_resource_usage_delete"] = '删除资源使用';
 $lang["page-title_resource_usage_edit"] = '编辑资源使用情况';
 $lang["page-title_resource_usage_setup"] = '设置资源使用插件';
+
+$lang['resource_usage_empty'] = '此资源尚无使用记录。';
+$lang['create_new_usage'] = '创建新使用';
+$lang['resource_usage_confirm_delete'] = '删除此使用记录？此操作无法撤销。';

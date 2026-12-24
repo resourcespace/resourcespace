@@ -24,22 +24,21 @@ if (isset($_SERVER['HTTP_TUS_RESUMABLE'])) {
 }
 
 // Calculate target directory path for current upload session
-$currentsession = $tusupload ? $upload_session : getval("upload_session", $upload_session);
+$currentsession = $tusupload ? $upload_session : getval('upload_session', $upload_session);
 $upload_session = $currentsession != "" ? $currentsession : generateSecureKey(64);
 if (!$tusupload && getval('renew_tus_token', '') !== '1') {
     rs_setcookie('upload_session', $upload_session);
 }
-$tus_temp_dir = get_tus_temp_dir();
-if ($tus_temp_dir === false) {
+$targetDir = get_tus_upload_directory($upload_session, $tus_temp_dir);
+if ($targetDir === false) {
     log_error('upload_batch', 'No temporary storage outside the web root is available.');
     http_response_code(503);
     exit;
 }
-$targetDir = $tus_temp_dir . DIRECTORY_SEPARATOR . 'tus' . DIRECTORY_SEPARATOR
-    . 'upload_' . hash('sha256', $upload_session . $scramble_key);
 $valid_upload_paths[] = $tus_temp_dir;
-// Use PHP APCU cache if available as more robust, unless on Windows as too many errors reported
-$cachestore = (function_exists('apcu_fetch') && !$config_windows) ? "apcu" : $vendor_tus_cache_adapter;
+// The extension can be loaded with APCu disabled for this server.
+$cachestore = !$config_windows && function_exists('apcu_enabled') && apcu_enabled()
+    ? 'apcu' : $vendor_tus_cache_adapter;
 $overquota  = overquota();
 
 // The collection_add parameter can have the following values:-
@@ -143,6 +142,13 @@ if($tusupload && $tus_validated)
         }
     }
     $server -> setUploadDir($targetDir);
+    $tus_error = tus_request_error_status($server, $targetDir);
+    if ($tus_error !== null) {
+        $server->getResponse()->send(null, $tus_error, [
+            'Tus-Resumable' => \TusPhp\Tus\Server::TUS_PROTOCOL_VERSION,
+        ])->send();
+        exit();
+    }
     // Create target dir
     if (!is_dir($targetDir))
         {
@@ -210,14 +216,14 @@ $archive                                = getval('archive', '', true);
 $setarchivestate                        = getval('status', '', true);
 // Validate this workflow state is permitted or set the default if nothing passed
 $setarchivestate                        = get_default_archive_state($setarchivestate);
-$alternative                            = getval('alternative', ''); # Batch upload alternative files
+$alternative = getval('alternative', '', false, static fn($value): bool => true);
 $replace                                = getval('replace', ''); # Replace Resource Batch
 $replace_alternatives                   = getval('replace_alternatives', 0); # Option to replace alternative files
 $batch_replace_min                      = getval("batch_replace_min",0,true); # Replace Resource Batch - minimum ID of resource to replace
 $batch_replace_max                      = getval("batch_replace_max",0,true); # Replace Resource Batch - maximum ID
 $batch_replace_col                      = getval("batch_replace_col",0,true); # Replace Resource Batch - collection to replace
 
-$replace_resource                       = getval('replace_resource', ''); # Option to replace existing resource file
+$replace_resource = getval('replace_resource', '', false, static fn($value): bool => true);
 $replace_resource_original_alt_filename = getval('replace_resource_original_alt_filename', '');
 $single                                 = getval("single","") != "" || getval("forcesingle","") != "";
 $upload_here                            = (getval('upload_here', '') != '' ? true : false);
@@ -225,6 +231,18 @@ $from_advanced_search                   = getval('advsearch', '') == 'true';
 
 // Set to process upload once file upload complete
 $processupload                          = getval("processupload","") != "";
+if ($processupload) {
+    enforcePostRequest(true);
+}
+if (
+    $alternative !== '' && (
+        !is_int_loose($alternative) || (int) $alternative === 0
+        || ((int) $alternative < 0 && (int) $alternative !== -(int) $userref)
+    )
+) {
+    http_response_code(400);
+    exit(json_encode(['status' => false, 'message' => $lang['error_invalid_input']]));
+}
 
 // When uploading, if there are any files in the queue that have similar names plus a suffix to distinguish between original
 // and alternatives (see $upload_alternatives_suffix) then, attach the matching alternatives to the resource they belong to
@@ -235,19 +253,65 @@ if ((!url_starts_with($baseurl, $redirecturl) && !hook("modifyredirecturl")) || 
     $redirecturl = '';
 }
 
-if ($replace_resource !== "" && resource_file_readonly((int) $replace_resource)) {
-    error_alert($lang['error-permissiondenied']);
-}
+if ($replace_resource !== '') {
+    $replacement_error = '';
+    $replacement_error_code = 403;
+    if (
+        !is_positive_int_loose($replace_resource)
+        || $alternative !== '' || $replace !== '' || $replace_alternatives != '0'
+    ) {
+        $replacement_error = $lang['error_invalid_input'];
+        $replacement_error_code = 400;
+    } else {
+        $replace_resource = (int) $replace_resource;
+        $replacement_resource = get_resource_data($replace_resource, false);
+        if ($replacement_resource !== false) {
+            $resource_type = (string) $replacement_resource['resource_type'];
+            resource_type_config_override($resource_type);
+        }
+        $internal_share_access = internal_share_access();
 
-if ($replace_resource && (!get_edit_access($replace_resource) || resource_file_readonly($replace_resource)))
-    {
-    $replace_resource = false;
+        if (
+            $replacement_resource === false
+            || ($k !== '' && !$internal_share_access)
+            || in_array($replacement_resource['resource_type'], $data_only_resource_types)
+            || get_resource_access($replacement_resource) == RESOURCE_ACCESS_CONFIDENTIAL
+            || (!checkperm('c') && !checkperm('d'))
+            || !get_edit_access($replace_resource, $replacement_resource['archive'], $replacement_resource)
+            || resource_file_readonly($replace_resource)
+        ) {
+            $replacement_error = $lang['error-permissiondenied'];
+        } elseif ($replacement_resource['lock_user'] > 0 && $replacement_resource['lock_user'] != $userref) {
+            $replacement_error = get_resource_lock_message($replacement_resource['lock_user']);
+            $replacement_error_code = 111;
+        }
     }
+
+    if ($replacement_error !== '') {
+        if ($processupload) {
+            exit(json_encode([
+                'status' => false,
+                'message' => $replacement_error,
+                'error' => $replacement_error_code,
+            ]));
+        }
+        error_alert($replacement_error, true, $replacement_error_code === 400 ? 400 : 403);
+        exit;
+    }
+}
 
 // If upload_then_edit we may not have a resource type, so we need to find the first resource type
 // which does not have an XU? (restrict upload) permission
 // This will be the resource type used for the upload, but may be changed later when extension is known
 // Resource types that can't be added to collections must be avoided for edit then upload mode to display the edit page for metadata entry.
+if ($alternative !== '') {
+    $alternative_resource = get_alternative_upload_target($alternative);
+    if ($alternative_resource === false) {
+        exit(json_encode(['status' => false, 'message' => $lang['error-permissiondenied'], 'error' => 403]));
+    }
+    // A submitted type must not select another resource's permission configuration.
+    $resource_type = (string) $alternative_resource['resource_type'];
+}
 $all_resource_types = get_resource_types();
 if($resource_type == "")
     {
@@ -264,7 +328,9 @@ if($resource_type == "")
     }
 
 # Load the configuration for the selected resource type. Allows for alternative notification addresses, etc.
-resource_type_config_override($resource_type);
+if ($replace_alternatives == '0') {
+    resource_type_config_override($resource_type);
+}
 
 $hidden_collection = false;
 # Create a new collection?
@@ -570,33 +636,22 @@ if ($processupload)
     # Work out the extension
     $origextension = parse_filename_extension($upfilename);
     $extension = mb_strtolower($origextension);
-
-    // Clean the filename
-    $origuploadedfilename= $upfilename;
-    // New uploads use a unique physical filename. The legacy key remains available
-    // for uploads that were already underway when this behaviour was introduced.
-    $upload_temp_id = getval('upload_temp_id', '');
-    $encodedname = get_tus_upload_filename($upfilename, $upload_temp_id, (int) $key);
+    $origuploadedfilename = $upfilename;
+    // Keep omitted legacy fields distinct from malformed submitted values.
+    $is_upload_parameter = static fn($value): bool => is_string($value) || is_array($value);
+    $upload_temp_id = getval('upload_temp_id', null, false, $is_upload_parameter);
+    $expected_file_size = getval('file_size', null, false, $is_upload_parameter);
+    $encodedname = is_array($upload_temp_id)
+        ? false
+        : get_tus_upload_filename($upfilename, $upload_temp_id ?? '', (int) $key);
     if ($encodedname === false) {
-        debug(
-            "upload_batch - invalid temporary upload identifier received: "
-            . json_encode(substr($upload_temp_id, 0, 64), JSON_INVALID_UTF8_SUBSTITUTE)
-        );
         $result["status"] = false;
         $result["message"] = $lang["error_upload_invalid_temporary_identifier"];
         $result["error"] = 127;
         die($encode_upload_result($result));
     }
     $upfilepath = $targetDir . DIRECTORY_SEPARATOR . $encodedname;
-    if (isset($disksize)) {
-        register_shutdown_function(static function () use ($targetDir): void {
-            try {
-                tus_quota_reconcile(dirname($targetDir));
-            } catch (Throwable $error) {
-                log_error('upload_batch', 'TUS quota reconciliation failed: ' . $error->getMessage());
-            }
-        });
-    }
+    schedule_tus_quota_reconciliation(dirname($targetDir));
 
     debug("upload_batch - processing. Looking for file at " . $upfilepath);
 
@@ -611,10 +666,8 @@ if ($processupload)
 
     // Validate the raw completed upload before hooks, autorotation or other
     // processing can legitimately change its size. Older pages omit both fields.
-    $upload_request = $_POST + $_GET + $_COOKIE;
-    $legacy_completion = !array_key_exists('file_size', $upload_request)
-        && !array_key_exists('upload_temp_id', $upload_request);
-    $expected_file_size = getval("file_size", "");
+    $legacy_completion = $expected_file_size === null && $upload_temp_id === null;
+    $expected_file_size = is_string($expected_file_size) ? $expected_file_size : '';
     $actual_file_size = null;
     if (!$legacy_completion && !completed_upload_size_matches($upfilepath, $expected_file_size, $actual_file_size)) {
         debug(
@@ -753,128 +806,147 @@ if ($processupload)
             }
 
             # Upload an alternative file
-            if (
-                !is_positive_int_loose($alternative)
-                || !resource_alternative_write_allowed((int) $alternative)
-            ) {
-                $result["status"] = false;
-                $result["message"] = $lang['error-permissiondenied'];
-                $result["error"] = 111;
-                unlink($upfilepath);
-                die($encode_upload_result($result));
+            $resource_data = get_alternative_upload_target($alternative);
+            if ($resource_data !== false) {
+                $resource_type = (string) $resource_data['resource_type'];
+                resource_type_config_override($resource_type);
             }
-            $resource_data = get_resource_data($alternative);
-            if($resource_data["lock_user"] > 0 && $resource_data["lock_user"] != $userref)
-                {
+            if ($resource_data === false || !can_upload_alternative_file($resource_data)) {
                 $result["status"] = false;
-                $result["message"] = get_resource_lock_message($resource_data["lock_user"]);
-                $result["error"] = 111;
-                $result["id"] = escape($ref);
+                $locked = $resource_data !== false && $resource_data['lock_user'] > 0
+                    && $resource_data['lock_user'] != $userref;
+                $result["message"] = $locked
+                    ? get_resource_lock_message($resource_data['lock_user']) : $lang['error-permissiondenied'];
+                $result["error"] = $locked ? 111 : 403;
+                $result["id"] = $alternative;
                 $result["collection"] = escape($collection_add);
-                }
-            else
-                {
-                if ($replace_alternatives == "0") {
-                    # Add a new alternative file
-                    $aref=add_alternative_file($alternative,$upfilename);
-                }
-
-                # Find the path for this resource.
-                $path = get_resource_path(
-                    $alternative,
-                    true,
-                    extension: $extension,
-                    alternative: $aref,
-                    for_write: true
-                );
-
-                # Move the sent file to the alternative file location
-                $process_file_upload = process_file_upload(new SplFileInfo($upfilepath), new SplFileInfo($path), []);
-
-                if (!$process_file_upload['success'])
-                    {
-                    $result["status"] = false;
-                    $result["message"] = $process_file_upload['error']->i18n($lang);
-                    $result["error"] = 104;
-                    die($encode_upload_result($result));
-                    }
-                else
-                    {
-                    retire_legacy_svg($path, $extension);
-                    chmod($path,0777);
-                    $file_size = @filesize_unlimited($path);
-
-                    # Autorotate the alternative if required
-                    if($autorotate) {
-                        AutoRotateImage($path);
+                exit($encode_upload_result($result));
+            }
+            $quota_lock = isset($disksize) ? acquire_alternative_upload_quota_lock() : null;
+            if ($quota_lock === false) {
+                exit(json_encode([
+                    'status' => false,
+                    'message' => $lang['upload_quota_busy'],
+                    'error' => 503,
+                    'id' => $alternative,
+                    'collection' => escape($collection_add),
+                ]));
+            }
+            try {
+                if (overquota()) {
+                    $result = [
+                        'status' => false,
+                        'message' => $lang['overquota'],
+                        'error' => 507,
+                        'id' => $alternative,
+                        'collection' => escape($collection_add),
+                    ];
+                } else {
+                    if ($replace_alternatives == "0") {
+                        # Add a new alternative file
+                        $aref=add_alternative_file($alternative,$upfilename);
                     }
 
-                    if ($replace_alternatives != "0") {
-                        $sql = new PreparedStatementQuery();
-                        $sql->sql = "UPDATE resource_alt_files SET file_size=?, creation_date=NOW()";
-                        $sql->parameters = ["i", $file_size];
-                        if ($name != "") {
-                            $sql->sql .= ", name=?";
-                            $sql->parameters = array_merge($sql->parameters, ['s', $name]);
-                        }
-                        $sql->sql .= " WHERE resource=? AND ref=?";
-                        $sql->parameters = array_merge($sql->parameters, ["i", $alternative, "i", $aref]);
+                    # Find the path for this resource.
+                    $path = get_resource_path(
+                        $alternative,
+                        true,
+                        extension: $extension,
+                        alternative: $aref,
+                        for_write: true
+                    );
 
-                        ps_query($sql->sql, $sql->parameters);
+                    # Move the sent file to the alternative file location
+                    $process_file_upload = process_file_upload(new SplFileInfo($upfilepath), new SplFileInfo($path), []);
+
+                    if (!$process_file_upload['success']) {
+                        $result["status"] = false;
+                        $result["message"] = $process_file_upload['error']->i18n($lang);
+                        $result["error"] = 104;
                     } else {
-                        # Save alternative file data.
-                        ps_query(
-                            "UPDATE resource_alt_files SET file_name=?, file_extension=?, file_size=?, creation_date=NOW()
-                            WHERE resource=? AND ref=?",
-                            array("s", $upfilename, "s", $extension, "i", $file_size, "i", $alternative, "i", $aref)
-                            );
-                    }
+                        retire_legacy_svg($path, $extension);
+                        chmod($path, 0777);
+                        $file_size = filesize_unlimited($path);
 
-                    if ($alternative_file_previews) {
-                        if ($GLOBALS["offline_job_queue"]) {
-                            $create_alt_previews_job_data = [
-                                'resource' => $alternative,
-                                'thumbonly' => false,
-                                'extension' => $extension,
-                                'previewonly' => false,
-                                'previewbased' => false,
-                                'alternative' => $aref
-                            ];
-                            $create_alt_previews_job_failure_text = str_replace('%ALTFILE', $aref, $lang['jq_create_previews_failure_text']);
-                            job_queue_add(
-                                'create_previews',
-                                $create_alt_previews_job_data,
-                                '',
-                                '',
-                                '',
-                                $create_alt_previews_job_failure_text
-                                );
+                        # Autorotate the alternative if required
+                        if($autorotate) {
+                            AutoRotateImage($path);
+                        }
+
+                        if ($replace_alternatives != "0") {
+                            $sql = new PreparedStatementQuery();
+                            $sql->sql = "UPDATE resource_alt_files SET file_size=?, creation_date=NOW()";
+                            $sql->parameters = ["i", $file_size];
+                            if ($name != "") {
+                                $sql->sql .= ", name=?";
+                                $sql->parameters = array_merge($sql->parameters, ['s', $name]);
+                            }
+                            $sql->sql .= " WHERE resource=? AND ref=?";
+                            $sql->parameters = array_merge($sql->parameters, ["i", $alternative, "i", $aref]);
+
+                            ps_query($sql->sql, $sql->parameters);
                         } else {
-                            create_previews($alternative,false,$extension,false,false,$aref);
-                        }
-                    }
-
-                    hook('after_alt_upload','',array($alternative,array("ref"=>$aref,"file_size"=>$file_size,"extension"=>$extension,"name"=>$upfilename,"altdescription"=>"","path"=>$path,"basefilename"=>str_ireplace("." . $extension, '', $upfilename))));
-
-                    // Check to see if we need to notify users of this change
-                    if($notify_on_resource_change_days!=0)
-                        {
-                        // we don't need to wait for this..
-                        ob_flush();flush();
-                        notify_resource_change($alternative);
+                            # Save alternative file data.
+                            ps_query(
+                                "UPDATE resource_alt_files SET file_name=?, file_extension=?, file_size=?, creation_date=NOW()
+                                WHERE resource=? AND ref=?",
+                                array("s", $upfilename, "s", $extension, "i", $file_size, "i", $alternative, "i", $aref)
+                                );
                         }
 
-                    # Update disk usage
-                    update_disk_usage($alternative);
-                    hook('upload_alternative_extra', '', array($path));
+                        if ($alternative_file_previews) {
+                            if ($GLOBALS["offline_job_queue"]) {
+                                $create_alt_previews_job_data = [
+                                    'resource' => $alternative,
+                                    'thumbonly' => false,
+                                    'extension' => $extension,
+                                    'previewonly' => false,
+                                    'previewbased' => false,
+                                    'alternative' => $aref
+                                ];
+                                $create_alt_previews_job_failure_text = str_replace('%ALTFILE', $aref, $lang['jq_create_previews_failure_text']);
+                                job_queue_add(
+                                    'create_previews',
+                                    $create_alt_previews_job_data,
+                                    '',
+                                    '',
+                                    '',
+                                    $create_alt_previews_job_failure_text
+                                    );
+                            } else {
+                                create_previews($alternative,false,$extension,false,false,$aref);
+                            }
+                        }
 
-                    $result["status"] = true;
-                    $result["message"] = $replace_alternatives != "0" ? $lang["alternative_file_replaced"] : $lang["alternative_file_created"];
-                    $result["id"] = $alternative;
-                    $result["alternative"] = $aref;
-                    set_processing_message("");
+                        hook('after_alt_upload','',array($alternative,array("ref"=>$aref,"file_size"=>$file_size,"extension"=>$extension,"name"=>$upfilename,"altdescription"=>"","path"=>$path,"basefilename"=>str_ireplace("." . $extension, '', $upfilename))));
+
+                        // Check to see if we need to notify users of this change
+                        if($notify_on_resource_change_days!=0)
+                            {
+                            // we don't need to wait for this..
+                            ob_flush();flush();
+                            notify_resource_change($alternative);
+                            }
+
+                        # Update disk usage
+                        update_disk_usage($alternative);
+                        hook('upload_alternative_extra', '', array($path));
+
+                        $result["status"] = true;
+                        $result["message"] = $replace_alternatives != "0" ? $lang["alternative_file_replaced"] : $lang["alternative_file_created"];
+                        $result["id"] = $alternative;
+                        $result["alternative"] = $aref;
+                        set_processing_message("");
                     }
                 }
+            } finally {
+                if ($quota_lock !== null) {
+                    release_alternative_upload_quota_lock($quota_lock);
+                }
+            }
+            if (!$result["status"]) {
+                exit($encode_upload_result($result));
+            }
             }
         elseif ($replace=="" && $replace_resource=="")
             {
@@ -1270,6 +1342,7 @@ include "../include/header.php";
 redirurl = '<?php echo $redirecturl ?>';  // Echo the redirecturl directly as it has either been built via generateURL or it's already escaped
 var resource_keys=[];
 var processed_resource_keys=[];
+var batchUploadLog;
 var relate_on_upload = <?php echo ($relate_on_upload && $enable_related_resources && getval("relateonupload","")==="yes") ? " true" : "false"; ?>;
 // Set flag allowing for blocking auto redirect after upload if errors are encountered
 upRedirBlock = false;
@@ -1284,7 +1357,8 @@ errorslogged = [];
 newcol = '<?php echo (int) $collection_add; ?>';
 jQuery(document).ready(function () {
     // If page URL has not updated, set it so that we can resume in event of crash
-    if(window.location.href != '<?php echo $uploadurl ?>' && typeof(top.history.pushState)=='function')
+    if (window === window.top && window.location.href != '<?php echo $uploadurl ?>'
+        && typeof(top.history.pushState) == 'function')
         {
         top.history.pushState(document.title+'&&&'+jQuery('#CentralSpace').html(), applicationname, '<?php echo str_replace("&ajax=true","",$uploadurl) ?>');
         }
@@ -1298,7 +1372,7 @@ jQuery(document).ready(function () {
     registerCollapsibleSections();
 
     uploadProgress = 0; // Count of number of files that have been uploaded
-    rsprocessed = [];  // Array of file names that have been processed (AJAX POST has been sent)
+    rsprocessed = [];  // File IDs sent for finalisation.
     rscompleted = [];  // Array of file names that have been completed (AJAX POST has returned)
     process_alts = true // Flag to indicate whether upload of alternatives has started
     processerrors = []; // Keep track of upload errors
@@ -1308,8 +1382,8 @@ jQuery(document).ready(function () {
     // Companion support
     var Dashboard = Uppy.Dashboard;
     var Tus = Uppy.Tus;
+    const tusTransport = CreateTusUploadHandlers(() => uppy);
 
-    const resumedUploads = new Map();
     <?php
     $companion_new_token = generate_tus_upload_token($upload_session, $token_collection, $k);
     $tus_renewal_url = generateURL($baseurl . '/pages/upload_batch.php', [
@@ -1329,12 +1403,12 @@ jQuery(document).ready(function () {
         const response = await fetch(tusRenewalUrl, {credentials: 'same-origin'});
         if(!response.ok)
             {
-            throw new Error('Upload authorisation expired. Reload the upload page to continue.');
+            throw new Error(<?php echo encode_js_value($lang['error_upload_authorisation_expired']); ?>);
             }
         const data = await response.json();
         if(typeof data.token !== 'string' || data.token === '')
             {
-            throw new Error('Upload authorisation could not be renewed.');
+            throw new Error(<?php echo encode_js_value($lang['error_upload_authorisation_renewal_failed']); ?>);
             }
         tusAuthHeader = 'cs:' + <?php echo encode_js_value($upload_session); ?> + '-ct:' + data.token;
         tusAuthIssued = Date.now();
@@ -1375,64 +1449,6 @@ jQuery(document).ready(function () {
         }
 
     uploadContainers.on('CentralSpaceLoaded ModalClosed', stopTusAuthWhenInactive);
-
-    // Keep getRandomValues so UUID generation also works on HTTP.
-    function generateUploadTempId()
-        {
-        const bytes = new Uint8Array(16);
-        window.crypto.getRandomValues(bytes);
-        bytes[6] = (bytes[6] & 0x0f) | 0x40;
-        bytes[8] = (bytes[8] & 0x3f) | 0x80;
-        const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-        return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
-        }
-
-    function getUploadTempIdFromUrl(uploadUrl)
-        {
-        if(typeof uploadUrl !== 'string' || uploadUrl === '')
-            {
-            return null;
-            }
-
-        try
-            {
-            const pathParts = new URL(uploadUrl, window.location.href).pathname.split('/').filter(Boolean);
-            const uploadTempId = pathParts.pop() ?? '';
-            const uuidV4 = new RegExp(<?php echo encode_js_value('^' . TUS_UPLOAD_UUID_V4_PATTERN . '$'); ?>);
-            return uuidV4.test(uploadTempId) ? uploadTempId : null;
-            }
-        catch(error)
-            {
-            return null;
-            }
-        }
-
-    <?php
-    $supported_plugins = array(
-        'Webcam' => false,
-        'Url' => true,
-        'GoogleDrive' => true,
-        'Facebook' => true,
-        'Dropbox' => true,
-        'OneDrive' => true,
-        'Box' => true,
-        'Instagram' => true,
-        'Zoom' => true,
-        'Unsplash' => true,
-        );
-
-    $uploader_plugins = array_unique($uploader_plugins);
-    foreach ($uploader_plugins as $uploader_plugin) {
-        // Fix for change to name in updated library that will break old configs
-        if ($uploader_plugin == "Onedrive") {
-            $uploader_plugin = "OneDrive";
-        }
-        if (isset($supported_plugins[$uploader_plugin])) {
-            echo "var " . $uploader_plugin  . "= Uppy." . $uploader_plugin . ";\n";
-        }
-    }
-    ?>
-
 
     uppy = new Uppy.Uppy({
         debug: <?php echo $debug_log ? "true" : "false" ?>,
@@ -1521,36 +1537,11 @@ jQuery(document).ready(function () {
                     }
                 }
 
-            // Encode the file names and make their temporary paths unique.
-            const updatedFiles = {}
-            Object.keys(files).forEach(fileid => {
-            console.log(files[fileid]);
-                updatedFiles[fileid] = {
-                    ...files[fileid],
-                  }
-                // Reuse an existing identifier on retries; otherwise allocate a new
-                // physical path even when another tab uploads the same filename.
-                const uploadTempId = files[fileid].meta.uploadTempId ?? generateUploadTempId();
-                //Extract and re add the file extension to allow for detection of file types
-                parts = files[fileid].name.split('.');
-                extension = parts.pop();
-                safefilename = base64encode(`${parts.join('.')}`) + `.${extension}`;
-                upload_name = safefilename.replace(/\//g,'RS_FORWARD_SLASH');  // To fix issue with forward slashes in base64 string
-                updatedFiles[fileid].meta.name = uploadTempId + '-' + upload_name.substring(upload_name.length - 30);
-                updatedFiles[fileid].meta.uploadTempId = uploadTempId;
-                console.debug('file obj')
-                console.debug(files[fileid].id)
-                });
-
-
-
             // Now upload the files
             count = Object.keys(files).length;
             jQuery('.uploadform input').prop('disabled','true');
             jQuery('.uploadform select').prop('disabled','true');
-            // Return the modified file map so Uppy explicitly applies the updated
-            // metadata instead of relying on mutation of the original file objects.
-            return updatedFiles;
+            return tusTransport.prepare(files);
             }
         });
 
@@ -1570,6 +1561,8 @@ jQuery(document).ready(function () {
             }?>
         });
         
+    batchUploadLog = CreateUploadLog(uppy, document.getElementById('upload_log'), <?php echo encode_js_value(get_upload_log_messages()); ?>);
+
     uppy.use(Dashboard, {
         id: 'Dashboard',
         target: '#uploader',
@@ -1632,48 +1625,11 @@ jQuery(document).ready(function () {
         removeFingerprintOnSuccess: true,
         onBeforeRequest: async (request, file) => {
             await ensureTusAuthFresh();
-            if(!file?.isRemote)
-                {
+            if (!file?.isRemote) {
                 request.setHeader('uppy-auth-token', tusAuthHeader);
-                }
-            const uploadTempId = file?.meta?.uploadTempId;
-            if(uploadTempId)
-                {
-                request.setHeader('Upload-Key', uploadTempId);
-                }
-
-            if(file?.isRemote || request.getMethod() !== 'HEAD')
-                {
-                return;
-                }
-
-            const uploadUrl = request.getURL();
-            const resumedId = getUploadTempIdFromUrl(uploadUrl);
-            if(resumedId === null || resumedId === uploadTempId)
-                {
-                return;
-                }
-
-            // Legacy TUS URLs also contain UUIDs. Read the original metadata
-            // before tus-js-client removes the stored entry on success.
-            try
-                {
-                const uploads = await uppy.getPlugin('Tus').uploaders[file.id].findPreviousUploads();
-                const metadata = uploads.find(upload => upload.uploadUrl === uploadUrl)?.metadata;
-                if(metadata?.uploadTempId === resumedId)
-                    {
-                    resumedUploads.set(file.id, {uploadUrl, uploadTempId: resumedId});
-                    }
-                else if(metadata && metadata.uploadTempId === undefined)
-                    {
-                    resumedUploads.set(file.id, {uploadUrl, uploadTempId: '', key: metadata.key ?? ''});
-                    }
-                }
-            catch(error)
-                {
-                console.debug('Unable to read previous TUS upload metadata', error);
-                }
-            },
+            }
+            await tusTransport.onBeforeRequest(request, file);
+        },
         headers: file => file?.isRemote ? {'uppy-auth-token': tusAuthHeader} : {},
         <?php
         if(trim($upload_chunk_size) != "")
@@ -1682,19 +1638,14 @@ jQuery(document).ready(function () {
             }?>
         })
         <?php
-        foreach ($uploader_plugins as $uploader_plugin) {
-            if ($uploader_plugin == "Onedrive") {
-                $uploader_plugin = "OneDrive";
-            }
-            if (isset($supported_plugins[$uploader_plugin])) {
-                echo ".use(" . $uploader_plugin  . ", {target: Dashboard,";
-                if ($supported_plugins[$uploader_plugin] === true && trim($uppy_companion_url) != "") {
-                    echo "\ncompanionUrl: '" . escape($uppy_companion_url) . "'";
-                }
-                echo "
-                    })";
-            }
-        }?>
+        foreach (get_uploader_plugins() as $plugin) { ?>
+            .use(Uppy[<?php echo encode_js_value($plugin); ?>], {
+                target: Dashboard,
+                <?php if ($plugin !== 'Webcam') { ?>
+                    companionUrl: <?php echo encode_js_value($uppy_companion_url); ?>
+                <?php } ?>
+            })
+        <?php } ?>
         ; // End of Uppy options
 
     uppy.on('complete', (result) => {
@@ -1712,22 +1663,13 @@ jQuery(document).ready(function () {
     uppy.on('upload-success', (file, response) => {
         uploadProgress++;
         console.debug('Completed uploading file ' + uploadProgress + ' out of ' + count + ' files');
-        const resumed = resumedUploads.get(file.id);
-        resumedUploads.delete(file.id);
-        // A failed resume can fall back to a new TUS resource.
-        if(resumed && resumed.uploadUrl === response?.uploadURL)
-            {
-            const {uploadTempId, key} = resumed;
-            uppy.setFileMeta(file.id, {uploadTempId, key: key ?? file.meta.key});
-            }
-        processFile(uppy.getFile(file.id) ?? file);
+        processFile(tusTransport.completed(file, response));
         // End of file uploaded code
         });
 
-    uppy.on('file-removed', file => resumedUploads.delete(file.id));
-
+    uppy.on('file-removed', tusTransport.forget);
     uppy.on('upload-error', (file, error, response) => {
-        resumedUploads.delete(file.id);
+        tusTransport.forget(file);
         console.debug(error);
         errmessage = error.message;
         if(errmessage.indexOf('response text') !== -1)
@@ -1784,7 +1726,7 @@ jQuery(document).ready(function () {
             {
             // Add error to log if not already done
             errorslogged[file.id] = errmessage;          
-            jQuery("#upload_log").append("\r\nLocal time: " + rsGetLocalDatetime() + ". '" + file.name + "' <?php echo escape($lang["error"])?>:" + errmessage);
+            batchUploadLog.write(file, <?php echo encode_js_value($lang['error']); ?> + ': ' + errmessage);
             }
         else
             {
@@ -1815,18 +1757,16 @@ if (is_numeric($collection_add) && count(get_collection_external_access($collect
 
 function processFile(file, forcepost)
     {
+    const log = batchUploadLog;
     // Send request to process the uploaded file after Uppy has completed
     console.debug("Processing file: " + file.name);
-    const completedFile = uppy.getFile(file.id) ?? file;
     postdata = {
         ajax: 'true',
         processupload: "true",
         file_name: file.name,
-        // Send the browser's original byte count and unique temporary-file identifier
-        // separately from the logical filename used by replacement workflows.
-        file_size: completedFile.size ?? completedFile.progress.bytesTotal ?? "",
-        upload_temp_id: completedFile.meta.uploadTempId ?? "",
-        key: completedFile.meta.key ?? "",
+        file_size: file.size ?? file.progress?.bytesTotal ?? '',
+        upload_temp_id: file.meta.uploadTempId ?? '',
+        key: file.meta.key ?? "",
         <?php if($CSRF_enabled)
             {
             echo generateAjaxToken("upload_batch") . ",\n";
@@ -1880,7 +1820,7 @@ function processFile(file, forcepost)
                 else
                     {
                     processerrors.push(filename);
-                    jQuery("#upload_log").append("\r\nLocal time: " + rsGetLocalDatetime() + ". '" + file.name + "': <?php echo escape($lang['error']) . ": " . $lang['error_upload_resource_not_found']; ?>");
+                    log.write(file, <?php echo encode_js_value($lang['error_upload_resource_not_found']); ?>);
                     upRedirBlock = true;
                     return false;
                     }
@@ -1930,7 +1870,7 @@ function processFile(file, forcepost)
     // Add the updated values
     postdata['entercolname'] = entercolname;
 
-    rsprocessed.push(file.name); // Add it to the processed array before AJAX call as processing is asynchronous
+    rsprocessed.push(file.id); // Add it before the asynchronous finalisation call.
     jQuery.ajax({
         type: 'POST',
         url: '<?php echo $baseurl_short; ?>pages/upload_batch.php',
@@ -1954,6 +1894,7 @@ function processFile(file, forcepost)
                 uploadresponse.message = file.name + ': <?php echo escape($lang['upload_error_unknown']) ; ?> ' + data;
                 }
 
+            log.result(file, uploadresponse);
             if (uploadresponse.status != true)
                 {
                 error = uploadresponse.error;
@@ -1961,7 +1902,6 @@ function processFile(file, forcepost)
                 if(uploadresponse.error==108)
                     {
                     message = '<?php echo escape($lang['error-duplicatesfound'])?>';
-                    jQuery("#upload_log").append("\r\nLocal time: " + rsGetLocalDatetime() + ". " + file.name + "&nbsp;" + uploadresponse.message);
                     if(!logopened)
                         {
                         jQuery("#UploadLogSectionHead").click();
@@ -1986,7 +1926,6 @@ function processFile(file, forcepost)
                     {
                     message = uploadresponse.message +  ' ' + uploadresponse.id;
                     styledalert('<?php echo escape($lang["error"]) ?> ' + uploadresponse.error, message);
-                    jQuery("#upload_log").append("\r\nLocal time: " + rsGetLocalDatetime() + ". " + message);
                     if(!logopened)
                         {
                         jQuery("#UploadLogSectionHead").click();
@@ -1995,8 +1934,7 @@ function processFile(file, forcepost)
                     }
                 else
                     {
-                    styledalert('<?php echo escape($lang["error"])?> ' + uploadresponse.error, uploadresponse.message);
-                    jQuery("#upload_log").append("\r\nLocal time: " + rsGetLocalDatetime() + ". " + uploadresponse.message + " [" + uploadresponse.error + "]");
+                    styledalert(<?php echo encode_js_value($lang['error'] . ' '); ?> + uploadresponse.error, uploadresponse.message);
                     }
 
                 if(processerrors.indexOf(file.id) === -1)
@@ -2007,8 +1945,6 @@ function processFile(file, forcepost)
                 }
             else
                 {
-                // Successful upload - add to log
-                jQuery("#upload_log").append("\r\nLocal time: " + rsGetLocalDatetime() + ". " + file.name + " - " + uploadresponse.message + " " + uploadresponse.id);
                 if(resource_keys===processed_resource_keys)
                     {
                     resource_keys=[];
@@ -2056,7 +1992,7 @@ function processFile(file, forcepost)
                 rscompleted.push(file.id);
                 }
             console.log("Error:  " + error);
-            jQuery("#upload_log").append("\r\nLocal time: " + rsGetLocalDatetime() + ". " + file.name + ": " + error);
+            log.write(file, error);
             styledalert('<?php echo escape($lang["error"])?> ', error);
             upRedirBlock = true;
 
@@ -2072,7 +2008,7 @@ jQuery('#CentralSpace').on("ProcessedMain",function(){
     // Now safe to process any alternative files that were held back waiting for the original files to upload
     console.debug("Processing " + processafter.length + " alternative files");
     processafter.forEach(function (file){
-        if(rsprocessed.indexOf(file.name) == -1)
+        if(rsprocessed.indexOf(file.id) == -1)
             {
             // This file hasn't been processed
             console.debug("Processing alternative file: " + file.name);
@@ -2085,13 +2021,6 @@ jQuery('#CentralSpace').on("ProcessedMain",function(){
         postUploadActions();
         }
     });
-
-function base64encode(str) {
-  return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g,
-      function toSolidBytes(match, p1) {
-          return String.fromCharCode('0x' + p1);
-  }));
-}
 
 function uploadCompletionDestination(fallback) {
     <?php if ($sheet_review_url !== '') { ?>
@@ -2198,9 +2127,16 @@ function postUploadActions()
         <?php
     }
 
+    ?>
+    const readingReplacementLog = <?php echo encode_js_value($replace_resource > 0); ?>
+        && jQuery('#UploadLogSectionHead').hasClass('expanded');
+    if (readingReplacementLog && !upRedirBlock) {
+        jQuery('#upload_continue').show();
+    }
+    <?php
     if ($redirecturl != "")
         {?>
-        if(!upRedirBlock)
+        if (!upRedirBlock && !readingReplacementLog)
             { 
             <?php hook('postUploadActions_before_csl_redirurl_js'); ?>
             CentralSpaceLoad(uploadCompletionDestination(redirurl), true);
@@ -2216,7 +2152,7 @@ function postUploadActions()
             );
         $redirecturl = generateURL("{$baseurl}/pages/view.php", $params);
         ?>
-        if(!upRedirBlock)
+        if (!upRedirBlock && !readingReplacementLog)
             {
             if (loadAsModal) {
                 ModalLoad('<?php echo $redirecturl ?>',true);
@@ -2409,7 +2345,11 @@ hook("upload_page_top");
     <?php
     hook ("beforeuploadform");
 
-    if (($replace_resource != '' || $replace != '' || $upload_then_edit) && !(isset($alternative) && (int) $alternative > 0) && (display_upload_options() || $replace_resource_preserve_option)) {
+    if (
+        ($replace_resource != '' || $replace != '' || $upload_then_edit)
+        && (int) $alternative <= 0
+        && (display_upload_options() || $replace_resource_preserve_option)
+    ) {
         // Show options on the upload page if in 'upload_then_edit' mode or replacing a resource
         ?>
         <h2 class="CollapsibleSectionHead <?php if ($upload_collection_name_required && $replace_resource == '' && $replace == '') { ?>expanded<?php } else { ?>collapsed<?php } ?>" onClick="UICenterScrollBottom();" id="UploadOptionsSectionHead">
@@ -2489,13 +2429,13 @@ hook("upload_page_top");
 
     <h2 class="CollapsibleSectionHead collapsed" id="UploadLogSectionHead" onClick="UICenterScrollBottom();"><?php echo escape($lang["log"]); ?></h2>
     <div class="CollapsibleSection" id="UploadLogSection">
-        <textarea id="upload_log" rows=10 cols=100 style="width: 100%; border: solid 1px;" ><?php echo escape($lang["plupload_log_intro"]) . date("d M y @ H:i"); ?></textarea>
+        <textarea id="upload_log" readonly rows=10 cols=100 style="width: 100%; border: solid 1px;" ><?php echo escape($lang["plupload_log_intro"]) . date("d M y @ H:i"); ?></textarea>
     </div> <!-- End of UploadLogSection -->
 
-    <!-- Continue button, hidden unless errors are encountered so that user can view log before continuing -->
+    <!-- Let the user finish reading the upload log before continuing. -->
     <div class="BasicsBox" >
         <input name="continue" id="upload_continue" type="button" style="display: none;" value="&nbsp;&nbsp;<?php echo escape($lang['continue']); ?>&nbsp;&nbsp;"
-            onclick="return CentralSpaceLoad(uploadCompletionDestination(
+            onclick="return <?php echo $replace_resource > 0 && $context === 'Modal' ? 'ModalLoad' : 'CentralSpaceLoad'; ?>(uploadCompletionDestination(
                 <?php echo escape(encode_js_value($redirecturl)); ?>), true);">
     </div>
     <?php hook("upload_page_bottom"); ?>

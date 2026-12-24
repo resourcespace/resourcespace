@@ -33,8 +33,7 @@ it('adds and removes page ranges before splitting a PDF into the selected altern
         expect(put_resource_data($ref, ['no_file' => 0]))->toBeTrue();
         $hash = hash_file('sha256', $original);
 
-        $login = visit($this->browserUrl('/login.php'));
-        $page = $this->loginAsAdmin($login);
+        $page = $this->loginAsAdmin();
         $browser = new BrowserPage($page);
         $url = generateURL($this->browserUrl('/plugins/pdf_split/pages/pdf_split.php'), ['ref' => $ref]);
         $browser->openAndWaitFor($url, '#range0_from');

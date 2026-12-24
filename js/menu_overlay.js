@@ -38,14 +38,21 @@
 ResourceSpace.Modules.MenuOverlay = (() => {
     const overlay = document.getElementById('menu-overlay');
     const templateMenuCloseBtn = document.getElementById('menu-overlay-close-button');
+    const overlayHome = overlay?.parentNode;
+    let initialized = false;
     let openMenu = null;
     let contentRequest = null;
     const mq_mobile = ResourceSpace.media.max('tablet');
 
     function init() {
-        if (!overlay) return;
+        if (!overlay || initialized) return;
+        initialized = true;
 
         bindEvents();
+        // Resource views are replaced by AJAX while the shared backdrop survives.
+        new MutationObserver(() => {
+            if (openMenu && !openMenu.isConnected) close(openMenu);
+        }).observe(document.body, {childList: true, subtree: true});
     }
 
     function bindEvents() {
@@ -68,11 +75,22 @@ ResourceSpace.Modules.MenuOverlay = (() => {
 
         // Close on Escape
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && openMenu) {
-                const trigger = openMenu.querySelector('[data-menu-trigger]');
+            if (!openMenu) return;
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
                 close(openMenu);
-                trigger?.focus();
+                return;
             }
+            if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+            const items = [...openMenu.querySelectorAll('[role="menuitem"]')]
+                .filter(item => !item.disabled && item.getAttribute('aria-disabled') !== 'true');
+            if (!items.length) return;
+            e.preventDefault();
+            const current = items.indexOf(document.activeElement);
+            const index = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1
+                : (current + (e.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
+            items[index].focus();
         });
 
         // Close when clicking on the overlay
@@ -82,7 +100,7 @@ ResourceSpace.Modules.MenuOverlay = (() => {
 
         mq_mobile.addEventListener('change', () => {
             if (!openMenu) return;
-            ResourceSpace.Modules.Header.updateMenuOverlay(mq_mobile.matches, true);
+            updateOverlay(true);
             openMenu.querySelector('[data-menu-trigger-close]')?.remove();
             if (mq_mobile.matches) openMenu.appendChild(templateMenuCloseBtn.content.cloneNode(true));
         });
@@ -101,6 +119,13 @@ ResourceSpace.Modules.MenuOverlay = (() => {
             const panel = openMenu.querySelector('[data-menu-panel]');
             if (trigger && panel && !panel.hidden) positionPanel(trigger, panel);
         }, true);
+    }
+
+    function updateOverlay(isOpen) {
+        const container = isOpen && openMenu?.closest('#viewoverlay');
+        const parent = container || overlayHome;
+        if (overlay.parentNode !== parent) parent.appendChild(overlay);
+        ResourceSpace.Modules.Header.updateMenuOverlay(mq_mobile.matches || !!container, isOpen);
     }
 
     function setExpanded(menu, expanded) {
@@ -149,7 +174,7 @@ ResourceSpace.Modules.MenuOverlay = (() => {
         if (!trigger || !panel) return;
 
         openMenu = menu;
-        ResourceSpace.Modules.Header.updateMenuOverlay(mq_mobile.matches, true);
+        updateOverlay(true);
         setExpanded(menu, true);
         if (mq_mobile.matches) {
             menu.appendChild(templateMenuCloseBtn.content.cloneNode(true));
@@ -158,6 +183,7 @@ ResourceSpace.Modules.MenuOverlay = (() => {
         function reveal() {
             panel.hidden = false;
             panel.inert = false;
+            if (openMenu !== menu || !menu.isConnected) return;
             positionPanel(trigger, panel);
             // Measure the closed style before applying the opening transition.
             panel.getBoundingClientRect();
@@ -197,10 +223,11 @@ ResourceSpace.Modules.MenuOverlay = (() => {
         if (panel) {
             ResourceSpace.Modules.Header.hideAfterTransition(panel, () => !menu.classList.contains('is-open'));
         }
-        ResourceSpace.Modules.Header.updateMenuOverlay(mq_mobile.matches, false);
+        updateOverlay(false);
         setExpanded(menu, false);
 
         menu.querySelector('[data-menu-trigger-close]')?.remove();
+        if (menu.isConnected) menu.querySelector('[data-menu-trigger]')?.focus({preventScroll: true});
 
         if (openMenu === menu) {
             openMenu = null;

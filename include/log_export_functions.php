@@ -56,7 +56,7 @@ function log_export_allowed(array $filters): bool
     }
     switch ($filters['scope']) {
         case 'resource':
-            return checkperm('v') || can_view_download_log($filters['ref'], $filters['filter_by_type']);
+            return can_view_resource_log($filters['ref'], $filters['filter_by_type']);
         case 'collection':
             return collection_readable($filters['ref']) && can_view_collection_log(get_collection($filters['ref']));
         case 'system':

@@ -17,3 +17,7 @@ $lang["plugin-resource_usage-desc"]='[Pokročilé] Přidává možnost zaznamen�
 $lang["page-title_resource_usage_delete"] = 'Smazat využití zdroje';
 $lang["page-title_resource_usage_edit"] = 'Upravit využití zdrojů';
 $lang["page-title_resource_usage_setup"] = 'Nastavit plugin pro využití zdrojů';
+
+$lang['resource_usage_empty'] = 'Pro tento zdroj nebylo zaznamenáno žádné použití.';
+$lang['create_new_usage'] = 'Vytvořit nové použití';
+$lang['resource_usage_confirm_delete'] = 'Smazat tento záznam o použití? Tuto akci nelze vrátit zpět.';

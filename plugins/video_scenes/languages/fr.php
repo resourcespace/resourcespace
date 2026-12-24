@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Traitement de la scène vidéo terminé';
 $lang["video_scene_job_failure"] = 'Le traitement de la scène vidéo a échoué. Consultez le journal des tâches pour plus de détails.';
 $lang['plugin-video_scenes-title'] = 'Scènes vidéo';
 $lang['plugin-video_scenes-desc'] = 'Détection locale des scènes vidéo avec transnetv2-pytorch, avec descriptions audiovisuelles OpenAI optionnelles.';
+
+$lang['video_scene_partial'] = 'Partiellement complet (%done sur %total descriptions enregistrées)';
+$lang['video_scene_test'] = 'Tester la connexion OpenAI';
+$lang['video_scene_connected'] = 'OpenAI a accepté la clé, le modèle et les paramètres de session en temps réel.';
+$lang['video_scene_test_failed'] = 'Échec de la connexion OpenAI. Vérifiez la clé, le modèle et les dépendances Python.';
+$lang['video_scene_field_failed'] = 'Vérifiez les permissions du champ de recherche et le verrouillage de la ressource.';
+$lang['video_scene_backfill'] = 'Un travail hors ligne écrasera ce champ avec les descriptions de scènes existantes.';
+$lang['video_scene_require_field'] = 'Choisissez un champ texte indexé par mot-clé sans indexation de valeur entière.';
+$lang['video_scene_require_key'] = 'Entrez une clé API OpenAI pour tester la connexion.';

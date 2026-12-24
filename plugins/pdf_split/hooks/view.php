@@ -1,21 +1,25 @@
 <?php
 
+/**
+ * Show the permitted Split PDF action in the legacy resource menu.
+ *
+ * @return bool Always false so other plugins can add actions.
+ */
 function HookPdf_splitViewAfterresourceactions()
-    {
-    global $lang,$ref,$resource;
+{
+    global $lang, $resource;
 
-    if (
-        strtoupper((string) $resource["file_extension"]) != "PDF" # PDF files only.
-        || resource_file_readonly($ref)
-        || !resource_original_processing_allowed($ref)
-        || (!resource_alternative_write_allowed($ref) && !can_copy_resource($ref))
-    ) {
-        return false;
-    }
-    ?>
-    <li><a href="../plugins/pdf_split/pages/pdf_split.php?ref=<?php echo $ref ?>"><?php echo "<i class='icon-scissors'></i>&nbsp;" .$lang["splitpdf"]; ?></a></li>
-    <?php
-
-    return false; # Allow other plugins to also use this hook.
+    require_once __DIR__ . '/../include/pdf_split_functions.php';
+    $url = pdf_split_tool_url($resource);
+    if ($url !== null) {
+        ?>
+        <li>
+            <a href="<?php echo escape($url); ?>">
+                <i class="icon-scissors"></i>&nbsp;<?php echo escape($lang['splitpdf']); ?>
+            </a>
+        </li>
+        <?php
     }
 
+    return false;
+}

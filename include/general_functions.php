@@ -1935,14 +1935,14 @@ function clear_process_lock($name)
 }
 
 /**
- * Custom function for retrieving a file size. A resolution for PHP's issue with large files and filesize().
+ * Read the current file size, retaining large-file workarounds for 32-bit PHP.
  *
  * @param  string $path
  * @return integer|bool  The file size in bytes
  */
 function filesize_unlimited($path)
 {
-    if ('WINNT' == PHP_OS) {
+    if (PHP_INT_SIZE < 8 && 'WINNT' == PHP_OS) {
         if (class_exists('COM')) {
             try {
                 $filesystem = new COM('Scripting.FileSystemObject');
@@ -1955,26 +1955,34 @@ function filesize_unlimited($path)
         }
 
         return exec('for %I in (' . escapeshellarg($path) . ') do @echo %~zI');
-    } elseif ('Darwin' == PHP_OS || 'FreeBSD' == PHP_OS) {
-        $bytesize = exec("stat -f '%z' " . escapeshellarg($path));
-    } else {
-        $bytesize = exec("stat -c '%s' " . escapeshellarg($path));
     }
 
-    if (!is_int_loose($bytesize)) {
-        $GLOBALS["use_error_exception"] = true;
-        try {
-            $bytesize = filesize($path); # Bomb out, the output wasn't as we expected. Return the filesize() output.
-        } catch (Throwable $e) {
-            return false;
+    if (PHP_INT_SIZE < 8) {
+        if ('Darwin' == PHP_OS || 'FreeBSD' == PHP_OS) {
+            $bytesize = exec("stat -f '%z' " . escapeshellarg($path));
+        } else {
+            $bytesize = exec("stat -c '%s' " . escapeshellarg($path));
         }
-        unset($GLOBALS["use_error_exception"]);
+
+        if (is_int_loose($bytesize)) {
+            return (int) $bytesize;
+        }
     }
 
-    if (is_int_loose($bytesize)) {
-        return (int) $bytesize;
+    $previous = $GLOBALS['use_error_exception'] ?? null;
+    $GLOBALS['use_error_exception'] = true;
+    try {
+        clearstatcache();
+        return filesize($path);
+    } catch (ErrorException $e) {
+        return false;
+    } finally {
+        if ($previous === null) {
+            unset($GLOBALS['use_error_exception']);
+        } else {
+            $GLOBALS['use_error_exception'] = $previous;
+        }
     }
-    return false;
 }
 
 /**
@@ -2578,6 +2586,56 @@ function get_imagemagick_path($utilityname, $exeNames, &$checked_path)
 
         return $im7_check;
     }
+}
+
+/**
+ * ImageMagick builds without loadable modules omit the module column.
+ * Use the format name itself when no module name is available.
+ *
+ * @param string $listing Output of ImageMagick's -list format command.
+ * @return array{readable: array<string, string>, writable: array<string, string>} Lowercase formats by capability.
+ */
+function parse_imagemagick_formats(string $listing): array
+{
+    $result = ['readable' => [], 'writable' => []];
+    foreach (explode("\n", $listing) as $line) {
+        if (!preg_match('/^\s*([\w-]+)\*?\s+(?:([\w-]+)\s+)?([r-])([w-])[+-]\s+/', $line, $match)) {
+            continue;
+        }
+        $name = strtolower($match[1]);
+        $module = $match[2] === '' ? $name : strtolower($match[2]);
+        if ($match[3] === 'r') {
+            $result['readable'][$name] = $module;
+        }
+        if ($match[4] === 'w') {
+            $result['writable'][$name] = $module;
+        }
+    }
+    return $result;
+}
+
+/**
+ * Get ImageMagick's format names and their coder modules, grouped by capability.
+ * Check the keys for individual formats, as aliases can have different capabilities.
+ * The values are module names and may repeat when several formats share a module.
+ *
+ * @return array{readable: array<string, string>, writable: array<string, string>} Format to module, in lowercase.
+ */
+function get_imagemagick_formats(): array
+{
+    static $formats = [];
+
+    $convert = get_utility_path('im-convert');
+    if ($convert === false) {
+        return ['readable' => [], 'writable' => []];
+    }
+
+    $read = static fn(): array => parse_imagemagick_formats(run_command($convert . ' -list format'));
+
+    // Share the probe across views when APCu is available, and always reuse it within a request.
+    return $formats[$convert] ??= function_exists('apcu_enabled') && apcu_enabled()
+        ? apcu_entry(__FUNCTION__ . ':' . $convert, $read, 300)
+        : $read();
 }
 
 /**

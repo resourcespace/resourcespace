@@ -173,7 +173,8 @@ for ($n = 0; $n < $jobcount; $n++) {
             $tablejob["priority"] = "<span class='" . $priorityicon . "' title='" . $prioritytitle . "'></span>";
         }
 
-        $tablejob["status"] = isset($lang["job_status_" . $jobs[$n]["status"]]) ? $lang["job_status_" . $jobs[$n]["status"]] : $jobs[$n]["status"];
+        $tablejob["status"] = hook('job_status_label', '', [$jobs[$n]])
+            ?: ($lang['job_status_' . $jobs[$n]['status']] ?? $jobs[$n]['status']);
         $tablejob["start_date"] = nicedate($jobs[$n]["start_date"], true, true, true);
 
         if (

@@ -215,7 +215,7 @@ const files = [
         dest: 'lib/videojs-resolution-switcher',
         filter: { patterns: ['**/*.js', '**/*.css'] }
     },
-    { src: 'node_modules/chart.js/dist/chart.umd.js', dest: 'lib/js/chartjs-4-4-0.js' },
+    { src: 'node_modules/chart.js/dist/chart.umd.js', dest: 'lib/js/chart.umd.js' },
     { src: 'node_modules/chart.js/dist/chart.umd.js.map', dest: 'lib/js/chart.umd.js.map' }, // not versioned, only helps devs
     { src: 'node_modules/chart.js/LICENSE.md', dest: 'documentation/licenses/chartjs.txt' },
     { src: 'node_modules/chartjs-adapter-date-fns/LICENSE.md', dest: 'documentation/licenses/chartjs-adapter-date-fns.md' },

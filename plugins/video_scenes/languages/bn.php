@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'ভিডিও দৃশ্য প্রক
 $lang["video_scene_job_failure"] = 'ভিডিও দৃশ্য প্রক্রিয়াকরণ ব্যর্থ হয়েছে। বিস্তারিত জানতে কাজের লগ দেখুন।';
 $lang['plugin-video_scenes-title'] = 'ভিডিও দৃশ্যসমূহ';
 $lang['plugin-video_scenes-desc'] = 'স্থানীয়ভাবে transnetv2-pytorch ব্যবহার করে ভিডিও দৃশ্য সনাক্ত করুন, ঐচ্ছিক OpenAI অডিওভিজ্যুয়াল বর্ণনার সাথে।';
+
+$lang['video_scene_partial'] = 'আংশিক সম্পন্ন (%done এর মধ্যে %total বর্ণনা সংরক্ষিত)';
+$lang['video_scene_test'] = 'OpenAI সংযোগ পরীক্ষা করুন';
+$lang['video_scene_connected'] = 'OpenAI কী, মডেল এবং রিয়েলটাইম সেশন সেটিংস গ্রহণ করেছে।';
+$lang['video_scene_test_failed'] = 'OpenAI সংযোগ ব্যর্থ হয়েছে। কী, মডেল এবং পাইথন নির্ভরতা পরীক্ষা করুন।';
+$lang['video_scene_field_failed'] = 'অনুসন্ধান ক্ষেত্রের অনুমতি এবং রিসোর্স লক পরীক্ষা করুন।';
+$lang['video_scene_backfill'] = 'একটি অফলাইন কাজ বিদ্যমান দৃশ্য বর্ণনা দিয়ে এই ক্ষেত্রটি ওভাররাইট করবে।';
+$lang['video_scene_require_field'] = 'সম্পূর্ণ মান সূচক ছাড়া কীওয়ার্ড-সূচক টেক্সট ক্ষেত্র নির্বাচন করুন।';
+$lang['video_scene_require_key'] = 'সংযোগ পরীক্ষা করতে একটি OpenAI API কী প্রবেশ করান।';

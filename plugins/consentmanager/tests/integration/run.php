@@ -184,7 +184,8 @@ try {
         fn() => consentmanager_external_sign($token, array_replace($signature, ['hash' => str_repeat('0', 64)])),
         'Signature accepted for a different document'
     );
-    $unsigned = consentmanager_external_document($token, false, $response['revision']);
+    $reject(fn() => consentmanager_external_document($token, false, $response['revision']), 'Draft released');
+    $unsigned = ps_value('SELECT unsigned_pdf value FROM consent_request_response WHERE request = ?', ['i', $ref], '');
     $assert(str_starts_with($unsigned, '%PDF-'), 'Unsigned document is not a PDF');
     consentmanager_external_sign($token, $signature);
     $signed = consentmanager_external_response($ref);
@@ -192,9 +193,12 @@ try {
     $assert(consentmanager_external_resolve($token)['status'] === 'signed', 'Signing marked request completed');
     $reject(
         fn() => consentmanager_external_submit($token, $signed['revision'], $signed['signed_hash']),
-        'Submission without signed PDF presentation accepted'
+        'Submission without summary review accepted'
     );
-    $first_signed = consentmanager_external_document($token, true, $signed['revision']);
+    $reject(fn() => consentmanager_external_document($token, true, $signed['revision']), 'Signed draft released');
+    $reject(fn() => consentmanager_external_preview_document($ref, true, $signed['revision']), 'Manager saw a draft');
+    consentmanager_external_visit($token);
+    $first_signed = ps_value('SELECT signed_pdf value FROM consent_request_response WHERE request = ?', ['i', $ref], '');
     $assert($first_signed !== $unsigned, 'Signing did not change document');
     foreach ([$unsigned, $first_signed] as $document) {
         $extract = new Symfony\Component\Process\Process(['pdftotext', '-', '-'], null, null, $document);
@@ -207,14 +211,14 @@ try {
     $assert(!$changed['signed_hash'] && $changed['revision'] > $signed['revision'], 'Correction retained signature');
     $reject(fn() => consentmanager_external_submit($token, $signed['revision'], $signed['signed_hash']), 'Stale submit accepted');
     $reject(fn() => consentmanager_external_sign($token, $signature), 'Stale signing accepted');
-    consentmanager_external_document($token, false, $changed['revision']);
     $signature['revision'] = $changed['revision'];
     $signature['hash'] = $changed['unsigned_hash'];
     $signature['method'] = 'drawn';
     $signature['signature'] = '[[[0.1,0.2],[0.5,0.5],[0.8,0.1]]]';
     consentmanager_external_sign($token, $signature);
     $signed = consentmanager_external_response($ref);
-    $bytes = consentmanager_external_document($token, true, $signed['revision']);
+    consentmanager_external_visit($token);
+    $bytes = ps_value('SELECT signed_pdf value FROM consent_request_response WHERE request = ?', ['i', $ref], '');
     // Corrupt stored bytes must fail before creating any consent.
     ps_query('UPDATE consent_request_response SET signed_pdf = ? WHERE request = ?', ['s', 'corrupt', 'i', $ref]);
     $reject(fn() => consentmanager_external_submit($token, $signed['revision'], $signed['signed_hash']), 'Corrupted PDF accepted');
@@ -227,6 +231,10 @@ try {
     $assert((int) ps_value('SELECT COUNT(*) value FROM consent', [], 0) === 0, 'Failed storage left active consent');
     $consent = consentmanager_external_submit($token, $signed['revision'], $signed['signed_hash']);
     $assert($consent > 0, 'No standard consent created');
+    $assert(consentmanager_external_document($token, true, $signed['revision']) === $bytes, 'Final copy changed');
+    $consentmanager_external_recipient_copy = false;
+    $reject(fn() => consentmanager_external_document($token, true, $signed['revision']), 'Disabled copy available');
+    $consentmanager_external_recipient_copy = true;
     $assert(file_get_contents(get_consent_file_path($consent)) === $bytes, 'Stored document differs from approved bytes');
     $assert(hash_file('sha256', get_consent_file_path($consent)) === $signed['signed_hash'], 'Stored hash differs');
     $record = consentmanager_get_consent($consent);
@@ -269,11 +277,10 @@ try {
     );
     consentmanager_external_complete_form($second_token, array_replace($answers, ['name' => 'Second person']));
     $second_response = consentmanager_external_response($second_ref);
-    consentmanager_external_document($second_token, false, $second_response['revision']);
     consentmanager_external_sign($second_token, ['revision' => $second_response['revision'],
         'hash' => $second_response['unsigned_hash'], 'method' => 'typed', 'signatory' => 'Second person']);
     $second_response = consentmanager_external_response($second_ref);
-    consentmanager_external_document($second_token, true, $second_response['revision']);
+    consentmanager_external_visit($second_token);
     $second_consent = consentmanager_external_submit($second_token, $second_response['revision'], $second_response['signed_hash']);
     $assert(
         $second_consent !== $consent && count(consentmanager_get_consents($r1)) === 2,
@@ -387,12 +394,28 @@ try {
         imagedestroy($image);
         $thumb_path = get_resource_path($r1, true, 'thm', true, 'jpg');
         copy($image_path, $thumb_path);
+        copy($image_path, get_resource_path($r2, true, 'pre', true, 'jpg'));
+        $overrides = [
+            'cm_external_sign_confirm' => 'Custom confirmation',
+            'cm_external_signature_notice' => 'Custom PDF notice',
+            'cm_external_invitation' => 'Custom invitation',
+        ];
+        foreach ($overrides as $key => $text) {
+            ps_query(
+                'INSERT INTO site_text (page, name, text, language) VALUES (?, ?, ?, ?)',
+                ['s', '', 's', $key, 's', $text, 's', 'en']
+            );
+        }
+        clear_query_cache('sitetext');
+        lang_load_site_text($lang, 'requests', 'en');
+        $assert($lang['cm_external_invitation'] === 'Custom invitation', 'Invitation override missing');
         ps_query('UPDATE resource SET has_image = 1, preview_extension = ? WHERE ref = ?', ['s', 'jpg', 'i', $r1]);
         $fixture_path = $argv[array_search('--browser', $argv, true) + 1] ?? '';
         if (!str_starts_with($fixture_path, '/tmp/rs-consent-browser-')) {
             throw new RuntimeException('Invalid browser fixture destination');
         }
-        file_put_contents($fixture_path, json_encode(['request' => $browser_ref, 'collection' => $collection,
+        file_put_contents($fixture_path, json_encode(['request' => $browser_ref,
+            'withdrawn' => $ref, 'collection' => $collection,
             'consent' => $consent, 'signed_hash' => $signed['signed_hash'], 'download_sessions' => $download_sessions,
             'token' => $browser_token, 'session' => $session, 'storage' => $directory,
             'video_path' => $video_path, 'audio_path' => $audio_path], JSON_THROW_ON_ERROR));

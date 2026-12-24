@@ -68,15 +68,23 @@ it('rejects unconfigured licence usage and renders legacy usage as text', functi
 
     // An old or imported record can still contain text saved before input validation.
     ps_query('UPDATE license SET license_usage = ? WHERE ref = ?', ['s', $marker, 'i', $licence]);
-    $manager_headers = $server->signInFixtureUser((int) $GLOBALS['userref']);
-    foreach (['/pages/view.php?ref=' . $resource, '/plugins/licensemanager/pages/list.php'] as $url) {
-        $response = $server->request($url, headers: $manager_headers);
+    $manager = $fixtures->user('licencemanager' . $id, 3);
+    $manager_headers = $server->signInFixtureUser($manager);
+    $rights = $server->request(
+        '/pages/view/rights.php?ref=' . $resource,
+        headers: [...$manager_headers, 'X-Modal-Request: 1', 'X-Resource-Content: 1']
+    );
+    $list = $server->request(
+        generateURL('/plugins/licensemanager/pages/list.php', ['findtext' => $description]),
+        headers: $manager_headers
+    );
+    foreach ([$rights, $list] as $response) {
         expect($response['status'])->toBe(200);
         $document = new DOMDocument();
         $document->loadHTML($response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
         $xpath = new DOMXPath($document);
         expect($xpath->query('//*[@id="rs-licence-usage-breakout"]'))->toHaveCount(0)
-            ->and($response['body'])->toContain(escape($marker));
+            ->and($response['body'])->toContain(escape($marker), escape($description));
     }
 });
 
@@ -95,7 +103,7 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
     $server->configure(['baseurl' => $server->url, 'session_autologout' => false]);
     $headers = $server->sessionHeaders($session);
     $base = '/plugins/licensemanager/pages/';
-    $form_submission = static function (string $name, array $params) use ($server, $headers, $base): array {
+    $form_submission = static function (string $name, array $params, array $headers) use ($server, $base): array {
         $page = $server->request($base . $name . '.php?' . http_build_query($params), headers: $headers);
         expect($page['status'])->toBe(200);
         $fields = LocalTestServer::hiddenFields(
@@ -119,14 +127,25 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
     expect($href)->toEndWith($base . 'list.php');
     $list = $server->request(parse_url($href, PHP_URL_PATH), headers: $headers);
     expect($list['status'])->toBe(200)->and($list['body'])->toContain('edit.php?ref=new');
-    $view = $server->request('/pages/view.php?ref=' . $outside, headers: $headers);
+    $panel_headers = [...$headers, 'X-Modal-Request: 1', 'X-Resource-Content: 1'];
+    $view = $server->request('/pages/view/rights.php?ref=' . $outside, headers: $panel_headers);
+    expect($view['status'])->toBe(200);
     $document->loadHTML($view['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
-    $href = (new DOMXPath($document))->evaluate('string(//a[contains(@href,"licensemanager/pages/edit.php?ref=new")]/@href)');
+    $href = (new DOMXPath($document))->evaluate('string(//a[@data-resource-rights-create="licenses"]/@href)');
     expect(parse_url($href, PHP_URL_PATH))->toBe($base . 'edit.php');
     parse_str(parse_url($href, PHP_URL_QUERY), $params);
-    [$create_page, $fields] = $form_submission('edit', $params);
+    expect($params)->toMatchArray([
+        'ref' => 'new',
+        'resource' => (string) $outside,
+        'rights_panel' => 'licenses',
+        'rights_create' => '1',
+    ]);
+    [$create_page, $fields] = $form_submission('edit', $params, $panel_headers);
     expect($fields['resource'])->toBe((string) $outside);
-    expect($create_page)->toContain('id="resources">' . $outside . '</textarea>');
+    $document->loadHTML($create_page, LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    expect($xpath->evaluate('string(//form[@data-resource-content-form]//textarea[@name="resources"])'))
+        ->toBe((string) $outside);
 
     $description = '<b>Release reference</b> ' . $id;
     $payload = [
@@ -140,7 +159,7 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
     $source = testFixture('Documents/basic.pdf');
     $uploaded = $server->request($base . 'edit.php', $payload + $fields + [
         'file' => new CURLFile($source, 'application/pdf', 'fixture-licence.pdf'),
-    ], $headers);
+    ], $panel_headers);
     expect($uploaded['status'])->toBeIn([302, 303]);
     $ref = (int) ps_value('SELECT ref AS value FROM license WHERE description = ?', ['s', $description], 0);
     expect($ref)->toBeGreaterThan(0);
@@ -152,6 +171,10 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
             unlink($attachment);
         }
     });
+    $return_url = parse_url($uploaded['headers']['location']);
+    expect($return_url['path'])->toBe('/pages/view/rights.php');
+    parse_str($return_url['query'], $return_params);
+    expect($return_params)->toMatchArray(['ref' => (string) $outside, 'tab' => 'rights', 'rights_panel' => 'licenses']);
     $record = ps_query('SELECT holder, description, expires, file FROM license WHERE ref = ?', ['i', $ref]);
     expect($record)->toHaveCount(1)->and($record[0])->toMatchArray([
         'holder' => $payload['holder'], 'description' => $description, 'expires' => '2001-01-01',
@@ -196,7 +219,7 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
         expect(parse_url($href, PHP_URL_PATH))->toBe($base . 'batch.php');
         parse_str(parse_url($href, PHP_URL_QUERY), $params);
         expect((int) $params['collection'])->toBe($collection)->and(!empty($params['unlink']))->toBe($unlink);
-        [$batch_page, $batch] = $form_submission('batch', $params);
+        [$batch_page, $batch] = $form_submission('batch', $params, $headers);
         expect($batch_page)->toContain(escape($description), escape($payload['holder']))
             ->not->toContain($description, $payload['holder']);
         $result = $server->request($base . 'batch.php', ['ref' => $ref] + $batch, $headers);
@@ -204,7 +227,7 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
         expect($linked())->toEqualCanonicalizing($unlink ? [$outside] : [$resource, $other, $outside]);
     }
 
-    [, $edit] = $form_submission('edit', ['ref' => $ref]);
+    [, $edit] = $form_submission('edit', ['ref' => $ref], $headers);
     $edited = $server->request($base . 'edit.php', [
         'description' => $description . ' updated',
         'resources' => (string) $outside,
@@ -213,7 +236,7 @@ it('manages a licence and delivers its attachment through the plugin pages', fun
     expect($edited['status'])->toBeIn([302, 303])
         ->and(ps_query('SELECT description, expires FROM license WHERE ref = ?', ['i', $ref]))
         ->toBe([['description' => $description . ' updated', 'expires' => null]]);
-    [, $delete] = $form_submission('delete', ['ref' => $ref]);
+    [, $delete] = $form_submission('delete', ['ref' => $ref], $headers);
     $deleted = $server->request($base . 'delete.php', $delete, $headers);
     expect($deleted['status'])->toBeIn([302, 303])
         ->and(ps_query('SELECT ref FROM license WHERE ref = ?', ['i', $ref]))->toBeEmpty()

@@ -57,3 +57,6 @@ $lang["page-title_licensemanager_setup"] = 'Ustawienia wtyczki Menedżera Licenc
 $lang["page-title_licensemanager_unlink"] = 'Odłącz licencję';
 
 $lang["collection_actiontype_80"] = 'Licencjonowanie';
+$lang['create_new_license'] = 'Utwórz nową licencję';
+$lang['save_license'] = 'Zapisz licencję';
+$lang['licensemanager_not_found'] = 'Nie znaleziono licencji.';

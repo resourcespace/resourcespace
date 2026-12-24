@@ -48,3 +48,7 @@ $lang['page-title_video_splice_splice'] = 'వీడియో స్ప్లై
 $lang['page-title_video_splice_trim'] = 'వీడియో కత్తిరించండి';
 $lang['plugin-video_splice-title'] = 'వీడియో స్ప్లైస్';
 $lang['plugin-video_splice-desc'] = 'వీడియో కత్తిరింపు మరియు స్ప్లైసింగ్ సామర్థ్యం.';
+
+$lang['video-trim-hint'] = 'తొలగించాల్సిన భాగాన్ని ముందుగా చూడటానికి ప్రారంభం మరియు ముగింపు హ్యాండిల్స్‌ను కదిలించండి.';
+$lang['video-trim-start'] = 'కట్ ప్రారంభం';
+$lang['video-trim-end'] = 'కట్ ముగింపు';

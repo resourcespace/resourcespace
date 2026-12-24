@@ -57,3 +57,7 @@ $lang["page-title_licensemanager_unlink"] = '解除授權連結';
 $lang["collection_actiontype_80"] = '授權';
 $lang['plugin-licensemanager-title'] = '授權管理員';
 $lang['plugin-licensemanager-desc'] = '管理資源授權。';
+
+$lang['create_new_license'] = '建立新授權';
+$lang['save_license'] = '儲存授權';
+$lang['licensemanager_not_found'] = '找不到授權。';

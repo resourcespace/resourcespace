@@ -97,6 +97,17 @@ it('preserves the existing destination when a replacement is rejected', function
         ->and(file_get_contents($destination))->toBe('Existing bytes');
 });
 
+it('keeps the original when a staged version copy is incomplete', function () use (&$fixtures): void {
+    $directory = $fixtures->temporaryFilestore();
+    $file = $directory . '/current.jpg';
+    $source = $directory . '/previous.jpg';
+    expect(file_put_contents($file, 'current'))->toBe(7)
+        ->and(file_put_contents($source, 'partial'))->toBe(7)
+        ->and(store_resource_file($source, $file, expected_size: 100, atomic: true))->toBeFalse()
+        ->and(file_get_contents($file))->toBe('current')
+        ->and(glob($file . '.*'))->toBeEmpty();
+});
+
 it('restores the backed-up file after replacement and logs the reverted version', function () use (&$fixtures): void {
     require_once dirname(__DIR__, 2) . '/include/image_processing.php';
     $GLOBALS['valid_upload_paths'][] = RESOURCESPACE_BASE_PATH . '/tests/Fixtures/Files';

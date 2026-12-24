@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Montala\ResourceSpace\Tests\ResourceSpaceBrowserTestCase;
 use Montala\ResourceSpace\Tests\Support\Browser\BrowserPage;
 use Montala\ResourceSpace\Tests\Support\ResourceSpaceTestEnvironment;
 
@@ -9,6 +10,8 @@ require_once dirname(__DIR__, 2) . '/include/video_scene_functions.php';
 
 $fixture = new class () {
     public array $plugins = [];
+    public array $config = [];
+    public int $field = 0;
     public bool $activated = false;
     public ?int $resource = null;
     public string $legacy_thumbnail = '';
@@ -22,6 +25,8 @@ beforeAll(function () use ($fixture): void {
         $fixture->activated = activate_plugin('video_scenes');
         expect($fixture->activated)->toBeTrue();
     }
+    $fixture->config = get_plugin_config('video_scenes') ?? [];
+    $fixture->field = create_resource_type_field('Video scene search', index: true);
     CheckDBStruct('plugins/video_scenes/dbstruct');
 });
 
@@ -41,13 +46,16 @@ afterEach(function () use ($fixture): void {
 });
 
 afterAll(function () use ($fixture): void {
+    set_plugin_config('video_scenes', $fixture->config);
+    delete_resource_type_field($fixture->field);
     if ($fixture->activated) {
         deactivate_plugin('video_scenes');
     }
     $GLOBALS['plugins'] = $fixture->plugins;
 });
 
-test('migrates thumbnails and saves descriptions through the resource view', function () use ($fixture): void {
+test('migrates thumbnails and synchronises edits in the resource view', function (bool $dark) use ($fixture): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
     $ref = create_resource(3, 0, user: 1, file_extension: 'mp4');
     expect((int) $ref)->toBeGreaterThan(0);
     $fixture->resource = (int) $ref;
@@ -65,8 +73,10 @@ test('migrates thumbnails and saves descriptions through the resource view', fun
     expect($thumbnail)->toBeInstanceOf(GdImage::class);
     expect(imagejpeg($thumbnail, $fixture->legacy_thumbnail))->toBeTrue();
 
-    $login_page = visit($this->browserUrl('/login.php'));
-    $page = new BrowserPage($this->loginAsAdmin($login_page));
+    set_plugin_config('video_scenes', ['video_scene_search_field' => $fixture->field]);
+    $login = visit($this->browserUrl('/login.php'), ['colorScheme' => $dark ? 'dark' : 'light']);
+    $page = new BrowserPage($this->loginAsAdmin($login));
+    $page->resize($dark ? 390 : 1440, 900);
     $description = '.video-scene-description-text';
     $form = '.video-scene-description-form';
     $page->openAndWaitFor($this->browserUrl('/pages/view.php?ref=' . $ref), '.video-scene-panel')
@@ -84,8 +94,22 @@ test('migrates thumbnails and saves descriptions through the resource view', fun
     expect($thumbnail_response)->toBe([200, 'image/jpeg']);
     expect(video_scene_thumbnail_path($ref, $scene))->toBeFile()
         ->and($fixture->legacy_thumbnail)->not->toBeFile();
+    $page->assertVisible('.video-scene-time');
+    expect($page->script(<<<'JS'
+        (() => {
+            const panel = document.querySelector('.video-scene-panel');
+            const buttons = [...panel.querySelectorAll('.video-scene-play')];
+            const video = document.querySelector('video');
+            buttons.forEach(button => button.dataset.start = String(video.duration));
+            video.dispatchEvent(new Event('durationchange'));
+            const hidden = buttons.every(button => button.disabled && button.getClientRects().length === 0);
+            buttons.forEach(button => button.dataset.start = '1');
+            video.dispatchEvent(new Event('durationchange'));
+            return [hidden, buttons.every(button => !button.disabled)];
+        })()
+        JS))->toBe([true, true]);
     $page->click('.video-scene-thumbnail-button');
-    $page->getPage()->page()->waitForFunction(<<<'JS'
+    $page->assertScript(<<<'JS'
         (() => {
             const id = document.querySelector('.video-scene-panel').dataset.playerId;
             return window.videojs.getPlayer(id)?.currentTime() >= 1;
@@ -138,6 +162,7 @@ test('migrates thumbnails and saves descriptions through the resource view', fun
         ->assertScript('window.sceneXss === undefined');
     expect(ps_value('SELECT description AS value FROM resource_scene WHERE ref = ?', ['i', $scene], ''))->toBe($edited);
 
+    expect(get_data_by_field($ref, $fixture->field))->toContain('Edited scene');
     $page->resize(1440, 900);
     $view_url = encode_js_value($this->browserUrl('/pages/view.php?ref=' . $ref));
     $page->script("ModalLoad({$view_url})");
@@ -147,13 +172,21 @@ test('migrates thumbnails and saves descriptions through the resource view', fun
         ->click('#modal ' . $form . ' button[type=submit]')
         ->assertSeeIn('#modal ' . $description, 'No description available');
     expect(ps_value('SELECT description AS value FROM resource_scene WHERE ref = ?', ['i', $scene], null))->toBe('');
-});
+    expect(get_data_by_field($ref, $fixture->field))->toBe('');
+})->with([false, true]);
 
-test('shows setup validation errors without saving invalid configuration', function (): void {
-    $login_page = visit($this->browserUrl('/login.php'));
-    $page = new BrowserPage($this->loginAsAdmin($login_page));
+test('tests the connection and queues a backfill on a valid autosave', function (bool $dark) use ($fixture): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    set_plugin_config('video_scenes', []);
+    $login = visit($this->browserUrl('/login.php'), ['colorScheme' => $dark ? 'dark' : 'light']);
+    $page = new BrowserPage($this->loginAsAdmin($login));
+    $page->resize($dark ? 390 : 1440, 900);
     $timeout = 'input[name=video_scene_timeout]';
     $page->openAndWaitFor($this->browserUrl('/plugins/video_scenes/pages/setup.php'), $timeout);
+    $page->page()->locator('#video-scene-test')->hover();
+    $page->page()->locator('#video-scene-test')->focus();
+    $page->assertScript("document.activeElement.id === 'video-scene-test'");
+    $page->click('#video-scene-test')->assertSeeIn('#video-scene-result', 'Enter an OpenAI API key');
     $result = $page->script(<<<'JS'
         (async () => {
             const form = document.querySelector('input[name=video_scene_timeout]').form;
@@ -166,4 +199,12 @@ test('shows setup validation errors without saving invalid configuration', funct
         })()
         JS);
     expect($result)->toBe([400, true]);
-});
+    $page->select('#video_scene_search_field', (string) $fixture->field);
+    $page->page()->locator('[data-plugin-setup-form]:text-is("Saved")')->waitFor(['state' => 'visible']);
+    $jobs = job_queue_get_jobs('video_scene', STATUS_ACTIVE);
+    $backfills = array_filter($jobs, static fn($job) => isset(json_decode($job['job_data'], true)['backfill_field']));
+    foreach ($backfills as $job) {
+        job_queue_delete($job['ref']);
+    }
+    expect($backfills)->toHaveCount(1);
+})->with([false, true]);

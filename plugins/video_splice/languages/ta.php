@@ -49,3 +49,7 @@ $lang['plugin-video_splice-desc'] = 'வீடியோ திருத்தல
 
 $lang['action-trim'] = 'அகற்று';
 $lang['video-trim'] = 'வீடியோ அகற்றல்';
+
+$lang['video-trim-hint'] = 'தொடக்கம் மற்றும் முடிவு கைப்பிடிகளை நகர்த்தி வைக்க வேண்டிய பகுதியை முன்னோட்டம் காணவும்.';
+$lang['video-trim-start'] = 'தொடக்கம் வெட்டுதல்';
+$lang['video-trim-end'] = 'முடிவு வெட்டுதல்';

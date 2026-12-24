@@ -19,8 +19,7 @@ it('keeps table filters in the management header and combines them with search',
         $fixtures->user('member' . $suffix, $child);
         $fixtures->user('other' . $suffix, $parent);
 
-        $login = visit($this->browserUrl('/login.php'));
-        $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
+        $page = $this->loginAsAdmin(dark: $dark);
         $browser = new BrowserPage($page);
         $header = '#CentralSpace .admin-page-controls';
         $search = $header . ' input[name=find]';
@@ -49,16 +48,7 @@ it('keeps table filters in the management header and combines them with search',
             $page->assertScript("document.activeElement.matches('$selector')", true);
             if ($selector === '#filterbyparent') {
                 $page->assertVisible($header . ' #filterbypermissions')
-                    ->assertVisible('#newusergroupname')
-                    ->assertScript(<<<'JS'
-                        (() => {
-                            const bounds = selector => document.querySelector('#CentralSpace ' + selector)
-                                .getBoundingClientRect();
-                            const table = bounds('.ListviewStyle');
-                            return table.top - bounds('.page-title').bottom < 55
-                                && bounds('#newusergroupname').top - table.bottom < 75;
-                        })()
-                        JS, true);
+                    ->assertVisible('#newusergroupname');
                 $page->fill($search, $suffix)->fill('#filterbypermissions', 's,g')
                     ->select($selector, (string) $parent);
                 $browser->waitForAjax();

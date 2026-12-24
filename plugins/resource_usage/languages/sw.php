@@ -18,3 +18,7 @@ $lang["page-title_resource_usage_setup"] = 'Weka Plugin ya Matumizi ya Rasilimal
 
 $lang['plugin-resource_usage-title'] = 'Matumizi ya Rasilimali';
 $lang['plugin-resource_usage-desc'] = 'Inaongeza uwezo wa kurekodi matumizi ya rasilimali kupitia ukurasa wa mtazamo wa rasilimali.';
+
+$lang['resource_usage_empty'] = 'Hakuna matumizi yaliyoripotiwa kwa rasilimali hii.';
+$lang['create_new_usage'] = 'Tengeneza matumizi mapya';
+$lang['resource_usage_confirm_delete'] = 'Futa rekodi hii ya matumizi? Hii haiwezi kubadilishwa.';

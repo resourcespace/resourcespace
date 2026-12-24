@@ -8,7 +8,8 @@ function HookGrant_editAllCustomediteaccess($ref)
         $GLOBALS['grant_edit_custom_edit_access'] = ps_array(
             "SELECT resource value FROM grant_edit WHERE user = ? AND (expiry IS null OR expiry >= NOW())
             UNION
-            SELECT resource value FROM grant_edit ea JOIN user u ON u.usergroup = ea.usergroup WHERE user = ? AND (expiry IS null OR expiry >= NOW())"
+            SELECT ea.resource value FROM grant_edit ea JOIN user u ON u.usergroup = ea.usergroup
+             WHERE u.ref = ? AND (ea.expiry IS NULL OR ea.expiry >= NOW())"
             , array('i', $userref, 'i', $userref));
     }
 

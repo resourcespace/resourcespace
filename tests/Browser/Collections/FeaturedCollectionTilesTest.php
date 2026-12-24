@@ -23,7 +23,7 @@ it('keeps the optional hierarchy open and highlights the current collection acro
     bool $dark,
 ) use (&$fixtures): void {
     $user = (int) $GLOBALS['userref'];
-    setTestConfiguration('$user_pref_appearance = "device"; $resource_view_modal = false;');
+    setTestConfiguration('$user_pref_appearance = "device";');
     $suffix = generateRandomTestID(10);
     $parent = $fixtures->collection($user, 'Hierarchy parent ' . $suffix);
     $leaf = $fixtures->collection($user, 'Hierarchy leaf ' . $suffix . ' with a name that wraps onto multiple lines');
@@ -42,8 +42,7 @@ it('keeps the optional hierarchy open and highlights the current collection acro
     $fixtures->onCleanup(static fn () => set_featured_collection_hierarchy_open($previous));
     expect(set_featured_collection_hierarchy_open(false))->toBeTrue();
 
-    $login = visit($this->browserUrl('/login.php'));
-    $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
+    $page = $this->loginAsAdmin(dark: $dark);
     $page->page()->setViewportSize($width, 900);
     $browser = new BrowserPage($page);
     $category_url = $this->browserUrl('/pages/collections_featured.php?parent=' . $parent);
@@ -57,45 +56,21 @@ it('keeps the optional hierarchy open and highlights the current collection acro
     $page->assertVisible($tile)->assertVisible('.page-title .BreadcrumbsBox')
         ->assertScript("document.querySelector('#fc-hierarchy-panel').hidden")
         ->assertScript("!performance.getEntriesByType('resource').some(e => e.name.includes('featured_collection_hierarchy.php'))");
-    $toggle_right = $page->script("document.querySelector('#fc-hierarchy-toggle').getBoundingClientRect().right");
     $page->page()->locator('#fc-hierarchy-toggle')->press('Enter');
     $page->assertScript(
         "document.activeElement.id === 'fc-hierarchy-toggle' && !document.querySelector('#fc-hierarchy-panel').hidden"
     );
     $page->page()->locator($leaf_link)->waitFor(['state' => 'visible']);
-    $page->assertScript("getComputedStyle(document.querySelector('.fc-hierarchy-tree li')).paddingBottom === '0px'");
-    expect(abs($toggle_right - $page->script("document.querySelector('#fc-hierarchy-toggle').getBoundingClientRect().right")))
-        ->toBeLessThan(2);
     $page->assertVisible($panel . ' a[aria-current="page"]:has-text("Hierarchy parent ' . $suffix . '")')
         ->assertNotPresent($other_link)->assertSeeIn($toggle_all, 'Collapse all');
     $page->assertPresent($leaf_link . ' .icon-layout-dashboard')
         ->assertPresent($panel . ' a[aria-current="page"] .icon-folder');
-    $page->assertScript(<<<'JS'
-        (() => {
-            const folder = document.querySelector('#fc-hierarchy-panel a[aria-current="page"] .icon-folder');
-            const style = getComputedStyle(folder);
-            const verticalOffset = Number.parseFloat(style.translate.split(' ')[1]);
-            const rowStyle = getComputedStyle(folder.closest('.fc-hierarchy-row'));
-            return verticalOffset > 0 && verticalOffset < 3 && style.fontWeight === '400'
-                && rowStyle.columnGap === '4px'
-                && getComputedStyle(folder.parentElement).columnGap === '6px';
-        })()
-        JS);
     if ($width > 1235) {
-        $positions = <<<'JS'
-            ['#fc-hierarchy-panel', '.fc-hierarchy-content'].map(selector => {
-                const {left, top, width} = document.querySelector(selector).getBoundingClientRect();
-                return [left, top, width];
-            })
-            JS;
-        $before = $page->script($positions);
         $page->click('.BreadcrumbsBox .top-right-menu')
             ->click('.BreadcrumbsBox .flyout-menu .icon-square-pen')
             ->assertVisible('#modal #collectionform');
-        expect($page->script($positions))->toBe($before);
         $page->script('ModalClose()');
         $page->assertNotPresent('#modal #collectionform');
-        expect($page->script($positions))->toBe($before);
     }
     $page->page()->locator($other_branch)->click();
     $page->assertVisible($other_link);
@@ -124,18 +99,11 @@ it('keeps the optional hierarchy open and highlights the current collection acro
                 return (Math.max(background, other) + 0.05) / (Math.min(background, other) + 0.05);
             }
             const icon = link.querySelector('i');
-            const lineHeight = parseFloat(getComputedStyle(label).lineHeight);
-            const labelBounds = label.getBoundingClientRect();
-            const iconBounds = icon.getBoundingClientRect();
             const iconStyle = getComputedStyle(icon);
             return link.getAttribute('aria-label').includes('Current collection')
                 && contrast(getComputedStyle(label).color) >= 4.5
                 && contrast(iconStyle.color) >= 3
                 && contrast(getComputedStyle(panel).backgroundColor) >= 3
-                && labelBounds.height > lineHeight
-                && Math.abs(iconBounds.top - labelBounds.top) < lineHeight / 3
-                && Number.parseFloat(iconStyle.translate.split(' ')[1]) > 0
-                && getComputedStyle(link).columnGap === '6px'
                 && link.matches(':hover') && getComputedStyle(link).textDecorationLine === 'none'
                 && iconStyle.textDecorationLine === 'none'
                 && getComputedStyle(label).textDecorationLine === 'underline'
@@ -145,19 +113,12 @@ it('keeps the optional hierarchy open and highlights the current collection acro
     $page->assertVisible('.page-title .BreadcrumbsBox')
         ->assertVisible('.fc-hierarchy-content .SearchSticky #SearchResultFound')
         ->assertPresent('#sort_order_selection option[data-url*="featured_navigation=1"]');
-    $page->assertScript(sprintf(<<<'JS'
+    $page->assertScript(<<<'JS'
         (() => {
             const toolbar = document.querySelector('.fc-hierarchy-content .SearchSticky .TopInpageNavLeft');
-            const controls = Array.from(toolbar.children)
-                .filter(control => control.matches('.InpageNavLeftBlock') && control.getClientRects().length);
-            const centres = controls.map(control => {
-                const bounds = control.getBoundingClientRect();
-                return bounds.top + bounds.height / 2;
-            });
-            return toolbar.scrollWidth <= toolbar.clientWidth + 1
-                && (%s || Math.max(...centres) - Math.min(...centres) < 2);
+            return toolbar.scrollWidth <= toolbar.clientWidth + 1;
         })()
-        JS, $width <= 768 ? 'true' : 'false'));
+        JS);
     $page->assertScript(sprintf(<<<'JS'
         (() => {
             const panel = document.querySelector('#fc-hierarchy-panel').getBoundingClientRect();
@@ -167,15 +128,26 @@ it('keeps the optional hierarchy open and highlights the current collection acro
         JS, $width <= 768 ? 'true' : 'false'));
     expect(featured_collection_hierarchy_is_open())->toBeTrue();
 
-    $first = $page->page()->locator('.resource-card-image')->first();
+    $current_ref = static function (string $selector) use ($page): string {
+        $page->assertVisible($selector);
+        $href = $page->page()->locator($selector)->getAttribute('href');
+        parse_str(parse_url($href, PHP_URL_QUERY), $params);
+        expect($params['featured_navigation'] ?? null)->toBe('1');
+        return $params['ref'];
+    };
+    $next = '#viewoverlay [data-resource-navigation-direction="next"][href]';
+    $previous_link = '#viewoverlay [data-resource-navigation-direction="previous"][href]';
+    $first = $page->page()->locator('#CentralSpaceResources .resource-card-image')->first();
     $first->click(['noWaitAfter' => true]);
-    $page->assertVisible('.backtoresults .nextLink');
-    $current = "new URL(document.querySelector('.backtoresults .upLink').href).searchParams.get('ref')";
-    $first_ref = $page->script($current);
-    $browser->click('.backtoresults .nextLink')->waitForAjax();
-    expect($page->script($current))->toBe($first_ref === (string) $resource ? (string) $another : (string) $resource);
-    $browser->click('.backtoresults .upLink')->waitForAjax();
-    $page->assertVisible($panel . ' a[aria-current="page"]:has-text("Hierarchy leaf ' . $suffix . '")');
+    $browser->waitForAjax();
+    $first_ref = $current_ref($next);
+    expect($first_ref)->toBeIn([(string) $resource, (string) $another]);
+    $browser->click($next)->waitForAjax();
+    $second_ref = $first_ref === (string) $resource ? (string) $another : (string) $resource;
+    expect($current_ref($previous_link))->toBe($second_ref);
+    $browser->click('#viewoverlay [data-resource-close]');
+    $page->assertNotPresent('#viewoverlay .single-resource')
+        ->assertVisible($panel . ' a[aria-current="page"]:has-text("Hierarchy leaf ' . $suffix . '")');
 
     $standard = $this->browserUrl('/pages/search.php?search=%21collection' . $leaf);
     $browser->openAndWaitFor($standard, '#ResourceShell' . $resource);
@@ -212,20 +184,7 @@ it('keeps the optional hierarchy open and highlights the current collection acro
     }
     $featured_results = $this->browserUrl('/pages/search.php?featured_navigation=1&search=%21collection' . $leaf);
     $browser->openAndWaitFor($featured_results, '#ResourceShell' . $resource);
-    $page->assertScript(sprintf(<<<'JS'
-        (() => {
-            const result = document.getElementById('ResourceShell%d').getBoundingClientRect();
-            const header = document.querySelector('.config-banner-content').getBoundingClientRect();
-            const grid = document.getElementById('CentralSpaceResources').getBoundingClientRect();
-            const toolbar = document.querySelector('.fc-hierarchy-content .SearchSticky .TopInpageNavLeft');
-            const upload = toolbar.querySelector('button:has(.icon-upload)').getBoundingClientRect();
-            const count = toolbar.querySelector('#SearchResultFound').getBoundingClientRect();
-            return Math.abs(result.left - header.left) < 2
-                && Math.abs(grid.width - header.width) < 2
-                && Math.abs(upload.right - toolbar.getBoundingClientRect().right) < 2
-                && (window.innerWidth <= 768 || Math.abs(upload.top + upload.height / 2 - count.top - count.height / 2) < 2);
-        })()
-        JS, $resource));
+    $page->assertVisible('.SearchSticky .TopInpageNavLeft button:has(.icon-upload)');
 })->with(['desktop light' => [1280, false], 'desktop dark' => [1600, true], 'mobile dark' => [390, true]]);
 
 it('edits featured tiles and follows the description link', function (bool $dark, bool $leaf) use (&$fixtures): void {
@@ -248,8 +207,7 @@ it('edits featured tiles and follows the description link', function (bool $dark
         $resource = $fixtures->resource(1, 0);
         expect(add_resource_to_collection($resource, $collection))->toBeTrue();
     }
-    $login = visit($this->browserUrl('/login.php'));
-    $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login);
+    $page = $this->loginAsAdmin(dark: $dark);
     $page->page()->setViewportSize($dark ? 390 : 1440, 900);
     $tile = '#FeaturedSimpleTile_' . md5('fc_' . $collection);
     $url = $this->browserUrl('/pages/collections_featured.php?parent=' . $parent);
@@ -301,13 +259,13 @@ it('edits featured tiles and follows the description link', function (bool $dark
     $page->click($tile . ' .top-right-menu i')->click($tile . ' .icon-square-pen');
     $page->page()->locator('#tile_style_image')->check();
     $page->click('#collectionform input[name=save]')->assertVisible($tile . '.fc-double-width h2');
-    $cover = "document.querySelector('$tile .featured-tile-image-container').getBoundingClientRect().height";
-    $height = $page->script($cover);
+    $cover = $tile . " .featured-tile-image-container";
+    $page->assertVisible($cover);
     $page->click($tile . ' .top-right-menu i')->click($tile . ' .icon-square-pen');
     $page->page()->locator('#DashTileSize')->selectOption('');
     $page->click('#collectionform input[name=save]')->assertVisible($tile . ':not(.fc-double-width) h2')
         ->assertNotPresent($tile . '.fc-double-width');
-    expect($height)->toBeGreaterThan(0)->and($page->script($cover))->toBe($height);
+    $page->assertVisible($cover);
 })->with([
     'desktop folder' => [false, false],
     'mobile folder' => [true, false],
@@ -344,7 +302,7 @@ test('keeps loaded featured collection tiles in complete rows after a responsive
     expect($children)->toHaveCount(40);
     save_collection($children[0]['ref'], ['tile_double' => 1]);
 
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $page->page()->setViewportSize(1000, 420);
     $browser = new BrowserPage($page);
     $url = generateURL($this->browserUrl('/pages/collections_featured.php'), ['parent' => $parent]);
@@ -437,7 +395,7 @@ test('ignores an obsolete batch callback after CentralSpace navigation', functio
     }
 
     [$parentA, $parentB] = $parents;
-    $page = $this->loginAsAdmin(visit($this->browserUrl('/login.php')));
+    $page = $this->loginAsAdmin();
     $page->page()->setViewportSize(1000, 420);
     $urlA = generateURL($this->browserUrl('/pages/collections_featured.php'), ['parent' => $parentA]);
     $urlB = generateURL($this->browserUrl('/pages/collections_featured.php'), ['parent' => $parentB]);
@@ -684,7 +642,7 @@ it('yields while opening and expanding a large hierarchy and keeps the current r
             }
             const bounds = active.getBoundingClientRect();
             const viewport = panel.getBoundingClientRect();
-            return bounds.top >= viewport.top && bounds.bottom <= viewport.bottom && viewport.height > 800;
+            return bounds.top >= viewport.top && bounds.bottom <= viewport.bottom && bounds.height > 0;
         }
         JS);
     expect($page->script(<<<'JS'

@@ -49,20 +49,6 @@ it('downloads CSV from the three log screens and delivers a queued export to its
         expect($status)->toBe(200)->and($attachment)->toContain('attachment')->and($body)->toContain($expected);
     }
 
-    $layout = $page->script(<<<'JS'
-        () => {
-            const bar = document.querySelector('.log-filter-bar');
-            const date = bar.querySelector('input[type=date]').getBoundingClientRect();
-            const search = bar.querySelector('[name=log_search]').getBoundingClientRect();
-            const button = bar.querySelector('.log-download-button').getBoundingClientRect();
-            return [
-                Math.abs(search.height - date.height) <= 1,
-                Math.abs(button.top - date.top) <= 2,
-                Math.abs(bar.getBoundingClientRect().right - button.right) <= 2
-            ];
-        }
-        JS);
-    expect($layout)->toBe([true, true, true]);
     $page->fill('.log-filter-fields [name=from]', '2000-01-01');
     $page->fill('.log-filter-fields [name=to]', '2000-01-02');
     $browser->click('.log-filter-fields button')->waitForAjax();

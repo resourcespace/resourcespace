@@ -91,12 +91,7 @@ if ($go != "") {
     } # cancel the move.
 }
 
-$bypass_permission_check = can_view_download_log((int) $ref, $filter_by_type);
-if (
-    (checkperm('v') && trim((string) $usersearchfilter) !== ''
-        && get_resource_access((int) $ref) >= RESOURCE_ACCESS_CONFIDENTIAL)
-    || (!checkperm('v') && !$bypass_permission_check)
-) {
+if (!can_view_resource_log((int) $ref, $filter_by_type)) {
     exit(escape($lang['log-adminpermissionsrequired']));
 }
 
@@ -197,7 +192,7 @@ include "../include/header.php";
         $filters["r.usageoption"] = $filter_by_usageoption;
     }
 
-    if ($bypass_permission_check) {
+    if ($filter_dld_records_only && !checkperm('v')) {
         $log = bypass_permissions(array("v"), "get_resource_log", array($ref, $per_page, $filters, $date_range, $offset));
     } else {
         $log = get_resource_log($ref, $per_page, $filters, $date_range, $offset);

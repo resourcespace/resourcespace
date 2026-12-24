@@ -30,3 +30,12 @@ $lang["video_scene_job_failure"] = 'Nabigo ang pagproseso ng eksena ng video. Ti
 
 $lang['plugin-video_scenes-title'] = 'Mga eksena ng video';
 $lang['plugin-video_scenes-desc'] = 'Tuklasin ang mga eksena ng video nang lokal gamit ang transnetv2-pytorch, na may opsyonal na mga audiovisual na paglalarawan ng OpenAI.';
+
+$lang['video_scene_partial'] = 'Bahagyang kumpleto (%done ng %total mga paglalarawang na-save)';
+$lang['video_scene_test'] = 'Subukan ang koneksyon ng OpenAI';
+$lang['video_scene_connected'] = 'Tinanggap ng OpenAI ang key, modelo, at mga setting ng Real-time session.';
+$lang['video_scene_test_failed'] = 'Nabigo ang koneksyon ng OpenAI. Suriin ang key, modelo, at mga dependency ng Python.';
+$lang['video_scene_field_failed'] = 'Suriin ang mga permiso sa patlang ng paghahanap at ang pag-lock ng yaman.';
+$lang['video_scene_backfill'] = 'Isang offline na trabaho ang magsusulat muli sa patlang na ito gamit ang umiiral na mga paglalarawan ng eksena.';
+$lang['video_scene_require_field'] = 'Pumili ng isang keyword-indexed na text field na walang whole-value indexing.';
+$lang['video_scene_require_key'] = 'Ipasok ang OpenAI API key upang subukan ang koneksyon.';

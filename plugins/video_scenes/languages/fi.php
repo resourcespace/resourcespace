@@ -29,3 +29,12 @@ $lang["video_scene_job_success"] = 'Videokohtauksen käsittely valmis';
 $lang["video_scene_job_failure"] = 'Videokohtauksen käsittely epäonnistui. Katso työn loki lisätietoja varten.';
 $lang['plugin-video_scenes-title'] = 'Videokohtaukset';
 $lang['plugin-video_scenes-desc'] = 'Tunnista videokohtaukset paikallisesti transnetv2-pytorchilla, valinnaisilla OpenAI audiovisuaalisilla kuvauksilla.';
+
+$lang['video_scene_partial'] = 'Osittain valmis (%done / %total tallennettua kuvausta)';
+$lang['video_scene_test'] = 'Testaa OpenAI-yhteys';
+$lang['video_scene_connected'] = 'OpenAI hyväksyi avaimen, mallin ja Realtime-istunnon asetukset.';
+$lang['video_scene_test_failed'] = 'OpenAI-yhteys epäonnistui. Tarkista avain, malli ja Python-riippuvuudet.';
+$lang['video_scene_field_failed'] = 'Tarkista hakukentän käyttöoikeudet ja resurssilukitus.';
+$lang['video_scene_backfill'] = 'Offline-tehtävä korvaa tämän kentän olemassa olevilla kohtauskuvauksilla.';
+$lang['video_scene_require_field'] = 'Valitse avainsanalla indeksoitu tekstikenttä ilman kokonaisten arvojen indeksointia.';
+$lang['video_scene_require_key'] = 'Syötä OpenAI API -avain yhteyden testaamiseksi.';
