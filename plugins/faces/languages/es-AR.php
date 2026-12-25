@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Rostros detectados';
 $lang["faces-detected-face"] = 'Cara detectada';
-$lang["faces-confidence"] = 'Confianza';
+$lang["faces-confidence"] = 'Confianza en la detección del rostro';
 $lang["faces-find-matching"] = 'Encontrar rostros coincidentes';
 $lang["faces-configuration"] = 'Configuración de Caras de IA';
-$lang["faces-service-endpoint"] = 'Python FastAPI service URL';
-$lang["faces-match-threshold"] = 'Umbral de coincidencia de rostros: ¿qué nivel de similitud se considera una coincidencia al buscar rostros? Sugerido 30%.';
-$lang["faces-tag-threshold"] = 'Umbral de etiqueta de rostro: ¿qué nivel de similitud se considera una coincidencia al etiquetar automáticamente rostros? Sugerido 50%.';
+$lang["faces-service-endpoint"] = 'URL del servicio FastAPI en Python';
+$lang["faces-match-threshold"] = 'Similitud mínima para considerar que dos rostros coinciden en una búsqueda. Se recomienda un 30 %. Aumente el valor si hay muchas coincidencias incorrectas.';
+$lang["faces-tag-threshold"] = 'Similitud mínima para etiquetar rostros automáticamente. Se recomienda un 50 %. Aumente el valor si se asignan muchas etiquetas incorrectas.';
 $lang["faces-tag-field"] = 'El campo que contiene los nombres de las personas etiquetadas. Este debería ser un campo de Desplegable Dinámico.';
 $lang["faces-name"] = 'Nombre';
 $lang["faces-detect-on-upload"] = '¿Escanear rostros al subir?';

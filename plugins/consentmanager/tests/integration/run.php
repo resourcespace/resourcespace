@@ -69,7 +69,7 @@ try {
     CheckDBStruct('dbstruct');
     CheckDBStruct('plugins/consentmanager/dbstruct');
     // Prove the plugin schema upgrader restores newly added fields for existing installations.
-    ps_query('ALTER TABLE consent_request_response DROP COLUMN signed_presented');
+    ps_query('ALTER TABLE consent_request_response DROP COLUMN signed_presented, DROP COLUMN signature_notice');
     CheckDBStruct('plugins/consentmanager/dbstruct');
     include dirname(__DIR__, 2) . '/config/config.default.php';
     include dirname(__DIR__, 2) . '/languages/en.php';
@@ -187,7 +187,10 @@ try {
     $reject(fn() => consentmanager_external_document($token, false, $response['revision']), 'Draft released');
     $unsigned = ps_value('SELECT unsigned_pdf value FROM consent_request_response WHERE request = ?', ['i', $ref], '');
     $assert(str_starts_with($unsigned, '%PDF-'), 'Unsigned document is not a PDF');
+    $original_notice = $lang['cm_external_signature_notice'];
+    $lang['cm_external_signature_notice'] = 'Signed revision notice';
     consentmanager_external_sign($token, $signature);
+    $lang['cm_external_signature_notice'] = $original_notice;
     $signed = consentmanager_external_response($ref);
     $assert((int) ps_value('SELECT COUNT(*) value FROM consent', [], 0) === 0, 'Signing created active consent');
     $assert(consentmanager_external_resolve($token)['status'] === 'signed', 'Signing marked request completed');
@@ -197,7 +200,33 @@ try {
     );
     $reject(fn() => consentmanager_external_document($token, true, $signed['revision']), 'Signed draft released');
     $reject(fn() => consentmanager_external_preview_document($ref, true, $signed['revision']), 'Manager saw a draft');
-    consentmanager_external_visit($token);
+    $_SERVER['REQUEST_METHOD'] = 'HEAD';
+    consentmanager_external_visit($token, review_hash: $signed['signed_hash']);
+    $assert(
+        !ps_value('SELECT signed_presented value FROM consent_request_response WHERE request = ?', ['i', $ref], ''),
+        'HEAD marked a review as presented'
+    );
+    $assert(
+        !in_array('summary_presented', array_column(consentmanager_external_events($ref), 'event'), true),
+        'HEAD created a review audit event'
+    );
+    $reject(
+        fn() => consentmanager_external_submit($token, $signed['revision'], $signed['signed_hash']),
+        'HEAD authorised submission'
+    );
+    $_SERVER['REQUEST_METHOD'] = 'GET';
+    $review = static function (string $token): string {
+        ob_start();
+        consentmanager_external_render_portal(consentmanager_external_resolve($token), $token);
+        return ob_get_clean();
+    };
+    $consentmanager_external_recipient_copy = false;
+    $assert(str_contains($review($token), 'Signed revision notice'), 'Review lost the original signature notice');
+    $consentmanager_external_recipient_copy = true;
+    $assert(
+        in_array('summary_presented', array_column(consentmanager_external_events($ref), 'event'), true),
+        'GET did not create a review audit event'
+    );
     $first_signed = ps_value('SELECT signed_pdf value FROM consent_request_response WHERE request = ?', ['i', $ref], '');
     $assert($first_signed !== $unsigned, 'Signing did not change document');
     foreach ([$unsigned, $first_signed] as $document) {
@@ -205,6 +234,18 @@ try {
         $extract->mustRun();
         $assert(str_contains($extract->getOutput(), $original_duration), 'Snapshotted PDF duration missing');
     }
+    $assert(str_contains($extract->getOutput(), 'Signed revision notice'), 'PDF lost the original signature notice');
+    // Drafts signed before the wording was captured must be reviewed and signed again.
+    ps_query('UPDATE consent_request_response SET signature_notice = NULL WHERE request = ?', ['i', $ref]);
+    $legacy = $review($token);
+    $assert(
+        str_contains($legacy, 'id="cm-signatory"') && !str_contains($legacy, 'name="approve_signed"'),
+        'Legacy review did not return to the signature form'
+    );
+    $reject(
+        fn() => consentmanager_external_submit($token, $signed['revision'], $signed['signed_hash']),
+        'Accepted legacy review without the original notice'
+    );
     // Corrections invalidate signatures and stale tabs cannot approve earlier revisions.
     consentmanager_external_complete_form($token, $answers + ['unused' => 'ignored']);
     $changed = consentmanager_external_response($ref);
@@ -217,7 +258,7 @@ try {
     $signature['signature'] = '[[[0.1,0.2],[0.5,0.5],[0.8,0.1]]]';
     consentmanager_external_sign($token, $signature);
     $signed = consentmanager_external_response($ref);
-    consentmanager_external_visit($token);
+    $assert(str_contains($review($token), '<polyline points="16.8,8 84,20 134.4,4"'), 'Missing drawn signature');
     $bytes = ps_value('SELECT signed_pdf value FROM consent_request_response WHERE request = ?', ['i', $ref], '');
     // Corrupt stored bytes must fail before creating any consent.
     ps_query('UPDATE consent_request_response SET signed_pdf = ? WHERE request = ?', ['s', 'corrupt', 'i', $ref]);
@@ -280,7 +321,7 @@ try {
     consentmanager_external_sign($second_token, ['revision' => $second_response['revision'],
         'hash' => $second_response['unsigned_hash'], 'method' => 'typed', 'signatory' => 'Second person']);
     $second_response = consentmanager_external_response($second_ref);
-    consentmanager_external_visit($second_token);
+    $review($second_token);
     $second_consent = consentmanager_external_submit($second_token, $second_response['revision'], $second_response['signed_hash']);
     $assert(
         $second_consent !== $consent && count(consentmanager_get_consents($r1)) === 2,

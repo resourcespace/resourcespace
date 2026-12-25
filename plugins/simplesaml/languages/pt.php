@@ -53,7 +53,7 @@ $lang["simplesaml_rsconfig"] = 'Usar arquivos de configuração padrão do Resou
 $lang["simplesaml_sp_generate_config"] = 'Gerar configuração SP';
 $lang["simplesaml_sp_config"] = 'Configuração do Provedor de Serviços (SP)';
 $lang["simplesaml_sp_data"] = 'Informação do Provedor de Serviços (PS)';
-$lang["simplesaml_idp_section"] = 'Provedor de Identidade (IdP)';
+$lang["simplesaml_idp_section"] = 'IdP';
 $lang["simplesaml_idp_metadata_xml"] = 'Cole o XML de metadados do IdP';
 $lang["simplesaml_sp_cert_path"] = 'Caminho para o arquivo de certificado SP (deixe em branco para gerar, mas preencha os detalhes do certificado abaixo)';
 $lang["simplesaml_sp_key_path"] = 'Caminho para o arquivo de chave SP (.pem) (deixe em branco para gerar)';
@@ -88,7 +88,7 @@ $lang["simplesaml_idp_cert_expires"] = 'Certificado IdP %idpname expira em %expi
 $lang["simplesaml_check_idp_cert_expiry"] = 'Verificar a expiração do certificado IdP?';
 
 $lang["simplesaml_use_www_label"] = 'Permitir solicitações de metadados SP para a rota "www"? (mudar para falso exigirá que o IdP troque novamente os metadados SP)';
-$lang["simplesaml_use_www_error"] = '[Warning] O plugin está usando as rotas legadas "www". Se esta for uma nova configuração, mude agora! Caso contrário, coordene com o administrador do IdP para que ele possa atualizar os metadados do SP de acordo.';
+$lang["simplesaml_use_www_error"] = 'Aviso! O plugin está usando as rotas legadas "www". Se esta for uma nova configuração, mude agora! Caso contrário, coordene com o administrador do IdP para que ele possa atualizar os metadados do SP de acordo.';
 $lang["simplesaml_config_source_label"] = 'Selecione a fonte de configuração do IdP';
 $lang["simplesaml_config_source_url"] = 'URL de Metadados (XML)';
 $lang["simplesaml_config_source_rs_config"] = 'Arquivo de configuração do ResourceSpace (config.php)';

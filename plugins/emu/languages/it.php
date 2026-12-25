@@ -2,7 +2,7 @@
 
 $lang["emu_configuration"] = 'Configurazione EMu';
 $lang["emu_api_settings"] = 'Impostazioni del server API';
-$lang["emu_api_server"] = 'Indirizzo del server (ad esempio http://[indirizzo.del.server])';
+$lang["emu_api_server"] = 'Indirizzo del server (ad esempio http://[server.address])';
 $lang["emu_api_server_port"] = 'Porta del server';
 $lang["emu_resource_types"] = 'Seleziona i tipi di risorse collegati a EMu';
 $lang["emu_email_notify"] = 'Indirizzo e-mail a cui lo script invierà le notifiche. Lasciare vuoto per utilizzare l\'indirizzo di notifica di sistema predefinito';
@@ -14,7 +14,7 @@ $lang["emu_script_mode_option_1"] = 'Importa metadati da EMu';
 $lang["emu_script_mode_option_2"] = 'Estrarre tutti i record di EMu e mantenere RS e EMu sincronizzati';
 $lang["emu_enable_script"] = 'Abilita lo script EMu';
 $lang["emu_test_mode"] = 'Modalità di prova - Impostare su vero e lo script verrà eseguito ma non aggiornerà le risorse';
-$lang["emu_interval_run"] = 'Esegui lo script all\'intervallo seguente (ad esempio +1 giorno, +2 settimane, quindicina). Lascia vuoto e verrà eseguito ogni volta che cron_copy_hitcount.php viene eseguito';
+$lang["emu_interval_run"] = 'Indica in inglese l’intervallo tra le esecuzioni dello script (ad es. +1 day, +2 weeks, +1 fortnight). Lascia il campo vuoto per avviare lo script a ogni esecuzione di cron_copy_hitcount.php.';
 $lang["emu_log_directory"] = 'Cartella in cui archiviare i log degli script. Se questo campo viene lasciato vuoto o è invalido, non verrà effettuato alcun registro.';
 $lang["emu_created_by_script_field"] = 'Campo di metadati utilizzato per memorizzare se una risorsa è stata creata da uno script EMu';
 $lang["emu_settings_header"] = 'Impostazioni EMu';

@@ -3,7 +3,7 @@
 
 $lang["openai_image_edit__edit_with_ai"] = 'دەسکاریکردن بە AI';
 $lang["openai_image_edit__prompt"] = 'پێشنیار';
-$lang["openai_image_edit__preparing_images"] = 'ئامادەکردنی شانازی وێنە';
+$lang["openai_image_edit__preparing_images"] = 'ئامادەکردنی ماسکی وێنە';
 $lang["openai_image_edit__completing"] = 'کاملکردنی وێنە (~2 خولەک)';
 $lang["openai_image_edit__sending"] = 'ناردنی داتای وێنە';
 $lang["openai_image_edit__pensize"] = 'قەبارەی پێڵە';

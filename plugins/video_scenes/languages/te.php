@@ -16,7 +16,6 @@ $lang['video_scene_time'] = 'సమయముద్ర';
 $lang['video_scene_thumbnail'] = 'థంబ్‌నెయిల్';
 $lang['video_scene_description'] = 'వివరణ';
 $lang['video_scene_edit_description'] = '%time వద్ద సన్నివేశ వివరణను సవరించండి';
-$lang['video_scene_invalid_description'] = 'గరిష్టం 16,000 బైట్ల సరైన వివరణను నమోదు చేయండి.';
 $lang['video_scene_description_missing'] = 'ఈ సన్నివేశం ఇకపై లేదు. వనరు వీక్షణను రీలోడ్ చేయండి.';
 $lang['video_scene_description_save_failed'] = 'వివరణను సేవ్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి లేదా వనరు వీక్షణను రీలోడ్ చేయండి.';
 $lang['video_scene_description_saved'] = 'సన్నివేశ వివరణ సేవ్ చేయబడింది.';
@@ -33,6 +32,8 @@ $lang['video_scene_test'] = 'OpenAI కనెక్షన్‌ను పరీ�
 $lang['video_scene_connected'] = 'OpenAI కీ, మోడల్ మరియు రియల్‌టైమ్ సెషన్ సెట్టింగ్స్‌ను అంగీకరించింది.';
 $lang['video_scene_test_failed'] = 'OpenAI కనెక్షన్ విఫలమైంది. కీ, మోడల్ మరియు Python ఆధారాలను తనిఖీ చేయండి.';
 $lang['video_scene_field_failed'] = 'శోధన ఫీల్డ్ అనుమతులు మరియు వనరు లాక్‌ను తనిఖీ చేయండి.';
-$lang['video_scene_backfill'] = 'ఒక ఆఫ్‌లైన్ పని ఈ ఫీల్డ్‌ను ఉన్న సన్నివేశ వివరణలతో మళ్లీ రాయుతుంది.';
 $lang['video_scene_require_field'] = 'మొత్తం విలువ సూచిక లేకుండా కీవర్డ్-ఇండెక్స్డ్ టెక్స్ట్ ఫీల్డ్‌ను ఎంచుకోండి.';
 $lang['video_scene_require_key'] = 'కనెక్షన్‌ను పరీక్షించడానికి OpenAI API కీని నమోదు చేయండి.';
+
+$lang['video_scene_invalid_description'] = '65,535 బైట్ల వరకు చెల్లుబాటు అయ్యే వివరణను నమోదు చేయండి.';
+$lang['video_scene_backfill'] = 'ఆఫ్‌లైన్ పని ఈ ఫీల్డ్‌ను ధృవీకరించిన సన్నివేశ వివరణలతో మళ్లీ రాయుతుంది. ప్రివ్యూ పరిమితులు లేదా డౌన్లోడ్ పరిమితులు ఉన్న గ్రూపులకు ఫీల్డ్ యాక్సెస్‌ను నిరాకరించండి.';

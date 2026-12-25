@@ -1,7 +1,7 @@
 <?php
 
 $lang["totp_set_up"] = 'Çok faktörlü kimlik doğrulamasını (MFA) ayarlayın';
-$lang["totp_set_up_details"] = 'Aşağıdaki QR kodunu mobil cihazınızdaki bir TOTP uygulaması ile tarayın, örneğin uygulama mağazasında bulunan Google Authenticator. Kodu başarıyla taradıktan sonra, kurulumu doğrulamak için uygulama tarafından gösterilen altı rakamı girin. Sonraki girişlerde uygulamadan kod istenecektir.';
+$lang["totp_set_up_details"] = 'Aşağıdaki QR kodunu mobil cihazınızdaki bir TOTP uygulaması ile tarayın, örneğin uygulama mağazasında bulunan Google Authenticator.<br><br> Kodu başarıyla taradıktan sonra, kurulumu doğrulamak için uygulama tarafından gösterilen altı rakamı girin. Sonraki girişlerde uygulamadan kod istenecektir.';
 $lang["totp_code"] = 'Doğrulayıcı kodu';
 $lang["totp_confirm"] = 'Onayla';
 $lang["totp_skip"] = 'Bugün atla (sadece yöneticiler için)';

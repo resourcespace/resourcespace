@@ -2,7 +2,7 @@
 
 $lang["emu_configuration"] = 'EMuの設定';
 $lang["emu_api_settings"] = 'APIサーバーの設定';
-$lang["emu_api_server"] = 'サーバーアドレス（例：http://[server.address]）';
+$lang["emu_api_server"] = 'サーバーアドレスの例: http://[server.address]';
 $lang["emu_api_server_port"] = 'サーバーポート';
 $lang["emu_resource_types"] = 'EMuにリンクされたリソースタイプを選択してください。';
 $lang["emu_email_notify"] = 'スクリプトが通知を送信する電子メールアドレス。システム通知アドレスにデフォルトにする場合は空白のままにしてください。';
@@ -14,7 +14,7 @@ $lang["emu_script_mode_option_1"] = 'EMuからメタデータをインポート�
 $lang["emu_script_mode_option_2"] = 'すべてのEMuレコードを取得し、RSとEMuを同期させます。';
 $lang["emu_enable_script"] = 'EMuスクリプトを有効にする。';
 $lang["emu_test_mode"] = 'テストモード - trueに設定すると、スクリプトは実行されますが、リソースは更新されません。';
-$lang["emu_interval_run"] = '次の間隔でスクリプトを実行します（例：+1日、+2週間、2週間）。空白にしておくと、cron_copy_hitcount.php が実行されるたびに実行されます。';
+$lang["emu_interval_run"] = 'スクリプトの実行間隔を英語で入力します（例：+1 day, +2 weeks, +1 fortnight）。空欄にすると、cron_copy_hitcount.php の実行時に毎回スクリプトが実行されます。';
 $lang["emu_log_directory"] = 'スクリプトログを保存するディレクトリ。もし空欄であるか無効な場合、ログは記録されません。';
 $lang["emu_created_by_script_field"] = 'EMuスクリプトによって作成されたリソースかどうかを保存するために使用されるメタデータフィールド。';
 $lang["emu_settings_header"] = 'EMuの設定';
@@ -26,7 +26,7 @@ $lang["emu_rs_field"] = 'ResourceSpaceのフィールド';
 $lang["emu_add_mapping"] = 'マッピングを追加する';
 $lang["emu_confirm_upload_nodata"] = 'アップロードを続行することを確認するために、チェックボックスを確認してください。';
 $lang["emu_test_script_title"] = 'テスト/スクリプトの実行';
-$lang["emu_run_script"] = '処理 (しょり)';
+$lang["emu_run_script"] = '処理';
 $lang["emu_script_problem"] = '警告 - EMuスクリプトが過去%days%日間に正常に完了していません。最終実行時間：';
 $lang["emu_no_resource"] = 'リソースIDが指定されていません！';
 $lang["emu_upload_nodata"] = 'このIRNに対するEMuデータが見つかりませんでした。';

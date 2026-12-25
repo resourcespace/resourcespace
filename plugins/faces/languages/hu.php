@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Felfedezett arcok';
 $lang["faces-detected-face"] = 'Arcfelismerés';
-$lang["faces-confidence"] = 'Bizalom';
+$lang["faces-confidence"] = 'Az arcészlelés megbízhatósága';
 $lang["faces-find-matching"] = 'Találd meg a megfelelő arcokat';
 $lang["faces-configuration"] = 'AI Arcok Konfiguráció';
 $lang["faces-service-endpoint"] = 'Python FastAPI szolgáltatás URL';
-$lang["faces-match-threshold"] = 'Arcazonosító küszöb: milyen hasonlósági szintet tekintenek egyezésnek az arcok keresésekor? Javasolt 30%.';
-$lang["faces-tag-threshold"] = 'Arc címke küszöb: milyen hasonlósági szintet tekintenek egyezésnek az arcok automatikus címkézésekor? Javasolt 50%.';
+$lang["faces-match-threshold"] = 'Az arckereséshez szükséges legkisebb hasonlóság. A javasolt érték 30%. Ha sok a téves találat, növelje az értéket.';
+$lang["faces-tag-threshold"] = 'Az arcok automatikus címkézéséhez szükséges legkisebb hasonlóság. A javasolt érték 50%. Ha sok a téves címke, növelje az értéket.';
 $lang["faces-tag-field"] = 'A mező, amely a címkézett egyének neveit tartalmazza. Ennek egy dinamikus legördülő mezőnek kell lennie.';
 $lang["faces-name"] = 'Név';
 $lang["faces-detect-on-upload"] = 'Arcfelismerés a feltöltés során?';

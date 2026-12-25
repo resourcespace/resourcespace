@@ -2,7 +2,7 @@
 
 
 $lang["openai_gpt_temperature"]='Temperatura de eșantionare între 0 și 1 (valori mai mari înseamnă că modelul va lua mai multe riscuri)';
-$lang["openai_gpt_max_tokens"]='Număr maxim de etichete (Maxim de etichete permise)';
+$lang["openai_gpt_max_tokens"]='Număr maxim de tokenuri';
 $lang["openai_gpt_advanced"]='ATENȚIE - Această secțiune este destinată doar pentru teste și nu ar trebui să fie modificată în sistemele live. Schimbarea oricăror opțiuni ale plugin-ului aici va afecta comportamentul tuturor câmpurilor de metadate care au fost configurate. Modificați cu prudență!';
 $lang["openai_gpt_system_message"]='Textul inițial al mesajului sistemului. Locurile rezervate %%IN_TYPE%% și %%OUT_TYPE%% vor fi înlocuite cu \'text\' sau \'json\' în funcție de tipurile de câmp sursă/țintă';
 $lang["openai_gpt_api_key"]='Cheie API OpenAI. Obțineți cheia API de la <a href=\'https://openai.com/api\' target=\'_blank\' >https://openai.com/api</a>';
@@ -40,7 +40,7 @@ $lang["openai_gpt_provider"] = 'Furnizor AI';
 $lang["openai_gpt_provider_override"] = 'Furnizorul a fost blocat în configurația globală la: [provider]';
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Model Ollama de utilizat (de exemplu, \'gemma3:12b\')';
-$lang["ollama_endpoint"] = 'Vă rugăm să traduceți: Endpointul Ollama de utilizat (de exemplu http://[IP]:11434/v1/chat/completions';
+$lang["ollama_endpoint"] = 'Adresa serviciului Ollama, de exemplu http://[IP]:11434/v1/chat/completions';
 
 $lang['openai_gpt_image_search'] = 'Folosește căutarea avansată de imagini OpenAI';
 $lang['openai_gpt_image_search_help'] = 'Când intrarea pentru procesarea AI este imaginea de previzualizare, OpenAI caută pe web imagini potrivite. Aceste potriviri oferă context care ajută la identificarea mai precisă a locurilor, reperelor și produselor specifice. Un proces offline completează acest câmp după încărcare, astfel metadatele nu vor apărea imediat. Procesarea necesită coada de sarcini offline și lucrătorul programat al acesteia.';

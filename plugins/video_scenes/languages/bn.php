@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'টাইমস্ট্যাম্প';
 $lang["video_scene_thumbnail"] = 'থাম্বনেইল';
 $lang["video_scene_description"] = 'বর্ণনা';
 $lang["video_scene_edit_description"] = '%time এ দৃশ্যের বর্ণনা সম্পাদনা করুন';
-$lang["video_scene_invalid_description"] = '১৬,০০০ বাইট পর্যন্ত একটি বৈধ বর্ণনা লিখুন।';
 $lang["video_scene_description_missing"] = 'এই দৃশ্যটি আর বিদ্যমান নেই। রিসোর্স ভিউ পুনরায় লোড করুন।';
 $lang["video_scene_description_save_failed"] = 'বর্ণনা সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন অথবা রিসোর্স ভিউ পুনরায় লোড করুন।';
 $lang["video_scene_description_saved"] = 'দৃশ্যের বর্ণনা সংরক্ষণ করা হয়েছে।';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'OpenAI সংযোগ পরীক্ষা কর
 $lang['video_scene_connected'] = 'OpenAI কী, মডেল এবং রিয়েলটাইম সেশন সেটিংস গ্রহণ করেছে।';
 $lang['video_scene_test_failed'] = 'OpenAI সংযোগ ব্যর্থ হয়েছে। কী, মডেল এবং পাইথন নির্ভরতা পরীক্ষা করুন।';
 $lang['video_scene_field_failed'] = 'অনুসন্ধান ক্ষেত্রের অনুমতি এবং রিসোর্স লক পরীক্ষা করুন।';
-$lang['video_scene_backfill'] = 'একটি অফলাইন কাজ বিদ্যমান দৃশ্য বর্ণনা দিয়ে এই ক্ষেত্রটি ওভাররাইট করবে।';
 $lang['video_scene_require_field'] = 'সম্পূর্ণ মান সূচক ছাড়া কীওয়ার্ড-সূচক টেক্সট ক্ষেত্র নির্বাচন করুন।';
 $lang['video_scene_require_key'] = 'সংযোগ পরীক্ষা করতে একটি OpenAI API কী প্রবেশ করান।';
+
+$lang['video_scene_invalid_description'] = '৬৫,৫৩৫ বাইট পর্যন্ত একটি বৈধ বর্ণনা লিখুন।';
+$lang['video_scene_backfill'] = 'একটি অফলাইন কাজ যাচাই করা দৃশ্য বর্ণনা দিয়ে এই ক্ষেত্রটি ওভাররাইট করবে। প্রিভিউ সীমাবদ্ধতা বা ডাউনলোড সীমা সহ গ্রুপগুলির জন্য ক্ষেত্র অ্যাক্সেস অস্বীকার করুন।';

@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'ตรวจพบใบหน้า';
 $lang["faces-detected-face"] = 'ตรวจพบใบหน้า';
-$lang["faces-confidence"] = 'ความมั่นใจ';
+$lang["faces-confidence"] = 'ระดับความมั่นใจว่าเป็นใบหน้า';
 $lang["faces-find-matching"] = 'ค้นหาหน้าตาที่ตรงกัน';
 $lang["faces-configuration"] = 'การตั้งค่า AI Faces';
-$lang["faces-service-endpoint"] = 'Python FastAPI service URL';
-$lang["faces-match-threshold"] = 'เกณฑ์การจับคู่ใบหน้า: ระดับความคล้ายคลึงที่ถือว่าตรงกันเมื่อค้นหาใบหน้า? แนะนำ 30%';
-$lang["faces-tag-threshold"] = 'เกณฑ์การแท็กใบหน้า: ระดับความคล้ายคลึงใดที่ถือว่าเป็นการจับคู่เมื่อทำการแท็กใบหน้าโดยอัตโนมัติ? แนะนำ 50%';
+$lang["faces-service-endpoint"] = 'URL ของบริการ FastAPI ที่ใช้ Python';
+$lang["faces-match-threshold"] = 'ระดับความคล้ายขั้นต่ำที่ถือว่าตรงกันในการค้นหาใบหน้า แนะนำ 30% หากผลการค้นหาตรงกับคนผิดบ่อยครั้ง ให้เพิ่มค่านี้';
+$lang["faces-tag-threshold"] = 'ระดับความคล้ายขั้นต่ำสำหรับติดแท็กใบหน้าอัตโนมัติ แนะนำ 50% หากติดแท็กผิดบ่อยครั้ง ให้เพิ่มค่านี้';
 $lang["faces-tag-field"] = 'ฟิลด์ที่มีชื่อของบุคคลที่ถูกแท็ก นี่ควรเป็นฟิลด์แบบดรอปดาวน์ที่มีการเปลี่ยนแปลงได้';
 $lang["faces-name"] = 'ชื่อ';
 $lang["faces-detect-on-upload"] = 'สแกนหาหน้าบนการอัปโหลดไหม?';

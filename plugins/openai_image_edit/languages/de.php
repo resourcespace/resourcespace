@@ -1,10 +1,10 @@
 <?php
 
 
-$lang["openai_image_edit__edit_with_ai"]='Mit KI bearbeiten (Beta)';
+$lang["openai_image_edit__edit_with_ai"]='Mit KI bearbeiten';
 $lang["openai_image_edit__prompt"]='Aufforderung';
-$lang["openai_image_edit__preparing_images"]='OpenAI: Bilder und Masken vorbereiten';
-$lang["openai_image_edit__completing"]='OpenAI: Bild vervollständigen';
+$lang["openai_image_edit__preparing_images"]='Bildmaske wird vorbereitet';
+$lang["openai_image_edit__completing"]='Bild wird fertiggestellt (ca. 2 Minuten)';
 $lang["openai_image_edit__pensize"]='Pinselgröße';
 $lang["openai_image_edit__reset"]='Zurücksetzen';
 $lang["openai_image_edit__generate"]='Generieren';
@@ -16,7 +16,7 @@ $lang["openai_image_edit__filename"]='KI-bearbeitetes Bild';
 $lang["openai_image_edit__saving_alternative"]='Alternative Datei speichern';
 $lang["openai_image_edit__generating_alternative_previews"]='Vorschau-Bilder generieren';
 $lang["openai_image_edit__preparing_image_for_editing"]='Bild zur Bearbeitung vorbereiten';
-$lang["openai_image_edit__sending"]='OpenAI: Übertragung der Bilddaten';
+$lang["openai_image_edit__sending"]='Bilddaten werden übertragen';
 $lang["openai_image_edit__new"]='Als neue Ressource speichern';
 
 $lang["openai_image_edit__creating_new_resource"] = 'Neue Ressource erstellen';

@@ -5,7 +5,10 @@ declare(strict_types=1);
 use Montala\ResourceSpace\Tests\Support\IntegrationFixtures;
 use Montala\ResourceSpace\Tests\Support\LocalTestServer;
 
-foreach (['api_functions', 'ajax_functions', 'api_bindings', 'login_functions', 'dash_functions', 'tab_functions'] as $include) {
+foreach ([
+    'image_processing', 'api_functions', 'ajax_functions', 'api_bindings',
+    'login_functions', 'dash_functions', 'tab_functions',
+] as $include) {
     require_once RESOURCESPACE_BASE_PATH . '/include/' . $include . '.php';
 }
 
@@ -13,7 +16,7 @@ $fixtures = null;
 beforeEach(function () use (&$fixtures): void {
     $fixtures = new IntegrationFixtures([
         'enable_related_resources', 'comments_resource_enable', 'valid_upload_paths', 'userpermissions',
-        'get_resource_data_cache', 'resource_access_cache', 'anonymous_login', 'usersearchfilter', 'k',
+        'get_resource_data_cache', 'resource_access_cache', 'anonymous_login', 'usersearchfilter', 'k', 'custom_access',
     ]);
 });
 afterEach(function () use (&$fixtures): void {
@@ -204,6 +207,105 @@ it('keeps resource status and type changes within the editor permissions', funct
         ->and((int) get_resource_data($resource, false)['resource_type'])->toBe(2)
         ->and(api_put_resource_data($resource, ['archive' => $GLOBALS['resource_deletion_state']]))->toBeTrue()
         ->and((int) get_resource_data($resource, false)['archive'])->toBe($GLOBALS['resource_deletion_state']);
+});
+
+it('checks access levels before applying any API resource changes', function (
+    string $permissions,
+    int $current,
+    mixed $access,
+    bool $custom_access,
+    bool $allowed
+) use (&$fixtures): void {
+    $server = $_SERVER;
+    $fixtures->onCleanup(static function () use ($server): void {
+        $_SERVER = $server;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $id = generateRandomTestID(10);
+    $group = $fixtures->group('API access editors ' . $id, $permissions);
+    $editor = get_user($fixtures->user('api_access_' . $id, $group));
+    expect($editor)->toBeArray();
+    $resource = $fixtures->resource(1, 0);
+    if ($current !== RESOURCE_ACCESS_FULL) {
+        expect(put_resource_data($resource, ['access' => $current]))->toBeTrue();
+    }
+    setup_user($editor);
+    $GLOBALS['custom_access'] = $custom_access;
+    $before = get_resource_data($resource);
+    expect((int) $before['access'])->toBe($current)
+        ->and(get_edit_access($resource))->toBeTrue();
+    if (is_int($access) || is_string($access)) {
+        $choices = get_resource_edit_settings_options($before)['access'];
+        expect(isset($choices[$access]))->toBe($allowed);
+    }
+    expect(api_put_resource_data($resource, ['geo_lat' => 51.5, 'access' => $access]))->toBe($allowed);
+
+    $after = get_resource_data($resource, false);
+    if ($allowed) {
+        expect((int) $after['access'])->toBe((int) $access)
+            ->and((float) $after['geo_lat'])->toBe(51.5);
+    } else {
+        expect($after['access'])->toBe($before['access'])
+            ->and($after['geo_lat'])->toBe($before['geo_lat'])
+            ->and(api_put_resource_data($resource, ['access' => (string) $current]))->toBeFalse()
+            ->and(api_put_resource_data($resource, ['access' => (string) $current, 'geo_lat' => 50]))->toBeTrue()
+            ->and((float) get_resource_data($resource, false)['geo_lat'])->toBe(50.0)
+            ->and(api_put_resource_data($resource, ['geo_lat' => 51.5]))->toBeTrue()
+            ->and((float) get_resource_data($resource, false)['geo_lat'])->toBe(51.5)
+            ->and((int) get_resource_data($resource)['access'])->toBe($current);
+    }
+})->with([
+    'open denied' => ['s,g,e0,ea0', 1, '0', true, false],
+    'restricted denied' => ['s,g,e0,ea1', 0, 1, true, false],
+    'confidential denied despite v' => ['s,g,e0,v,ea2', 0, 2, true, false],
+    'confidential requires v' => ['s,g,e0', 0, 2, true, false],
+    'custom denied' => ['s,g,e0,ea3', 0, 3, true, false],
+    'custom disabled' => ['s,g,e0', 0, 3, false, false],
+    'cannot leave open' => ['s,g,e0,ea0', 0, '1', true, false],
+    'cannot leave restricted' => ['s,g,e0,ea1', 1, 0, true, false],
+    'cannot leave confidential despite v' => ['s,g,e0,v,ea2', 2, 1, true, false],
+    'leaving confidential requires v' => ['s,g,e0', 2, 0, true, false],
+    'cannot leave custom' => ['s,g,e0,ea3', 3, 1, true, false],
+    'cannot leave disabled custom' => ['s,g,e0', 3, 0, false, false],
+    'unknown level' => ['s,g,e0,v', 0, 4, true, false],
+    'non-integer string' => ['s,g,e0,v', 0, '0.0', true, false],
+    'boolean' => ['s,g,e0,v', 1, true, true, false],
+    'null' => ['s,g,e0,v', 0, null, true, false],
+    'array' => ['s,g,e0,v', 0, [1], true, false],
+    'open allowed' => ['s,g,e0', 1, '0', true, true],
+    'restricted allowed' => ['s,g,e0', 0, 1, true, true],
+    'confidential allowed' => ['s,g,e0,v', 0, '2', true, true],
+    'custom allowed' => ['s,g,e0', 0, 3, true, true],
+    'confidential to restricted allowed' => ['s,g,e0,v,ea0', 2, 1, true, true],
+    'custom to restricted allowed' => ['s,g,e0,ea0', 3, 1, true, true],
+]);
+
+it('refreshes cached resource data and reader access after an API access change', function () use (&$fixtures): void {
+    $server = $_SERVER;
+    $fixtures->onCleanup(static function () use ($server): void {
+        $_SERVER = $server;
+    });
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $id = generateRandomTestID(10);
+    $reader_group = $fixtures->group('API cache readers ' . $id, 's,g');
+    $editor_group = $fixtures->group('API cache editors ' . $id, 's,g,e0');
+    $reader = get_user($fixtures->user('api_reader_' . $id, $reader_group));
+    $editor = get_user($fixtures->user('api_editor_' . $id, $editor_group));
+    expect($reader)->toBeArray()->and($editor)->toBeArray();
+    $resource = $fixtures->resource(1, 0);
+
+    // Editors retain full effective access to restricted resources. Check both reads as the same reader.
+    setup_user($reader);
+    expect(get_edit_access($resource))->toBeFalse()
+        ->and((int) get_resource_data($resource)['access'])->toBe(RESOURCE_ACCESS_FULL)
+        ->and(get_resource_access($resource))->toBe(RESOURCE_ACCESS_FULL);
+
+    setup_user($editor);
+    expect(api_put_resource_data($resource, ['access' => RESOURCE_ACCESS_RESTRICTED]))->toBeTrue();
+
+    setup_user($reader);
+    expect((int) get_resource_data($resource)['access'])->toBe(RESOURCE_ACCESS_RESTRICTED)
+        ->and(get_resource_access($resource))->toBe(RESOURCE_ACCESS_RESTRICTED);
 });
 
 it('keeps dynamic keyword edits inside the authorised field', function () use (&$fixtures): void {

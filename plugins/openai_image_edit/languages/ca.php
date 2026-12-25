@@ -1,10 +1,10 @@
 <?php
 
 
-$lang["openai_image_edit__edit_with_ai"]='Edita amb IA (beta)';
+$lang["openai_image_edit__edit_with_ai"]='Edita amb IA';
 $lang["openai_image_edit__prompt"]='Suggereix';
-$lang["openai_image_edit__preparing_images"]='OpenAI: Preparant imatges i màscara';
-$lang["openai_image_edit__completing"]='OpenAI: Completant la imatge';
+$lang["openai_image_edit__preparing_images"]='S’està preparant la màscara de la imatge';
+$lang["openai_image_edit__completing"]='S’està completant la imatge (uns 2 minuts)';
 $lang["openai_image_edit__pensize"]='Mida del pinzell';
 $lang["openai_image_edit__reset"]='Restablir';
 $lang["openai_image_edit__generate"]='Generar';
@@ -16,7 +16,7 @@ $lang["openai_image_edit__filename"]='Imatge editada per IA';
 $lang["openai_image_edit__saving_alternative"]='Desant estalviant fitxer alternatiu';
 $lang["openai_image_edit__generating_alternative_previews"]='Generant imatges de previsualització';
 $lang["openai_image_edit__preparing_image_for_editing"]='Preparant la imatge per a l\'edició';
-$lang["openai_image_edit__sending"]='OpenAI: Transferint les dades de la imatge';
+$lang["openai_image_edit__sending"]='S’estan transferint les dades de la imatge';
 $lang["openai_image_edit__new"]='Desa com un nou recurs';
 
 $lang["openai_image_edit__creating_new_resource"] = 'Crear un recurs nou';

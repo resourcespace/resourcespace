@@ -3,9 +3,9 @@
 
 $lang["museumplus_configuration"]='म्यूजियमप्लस कॉन्फ़िगरेशन';
 $lang["museumplus_top_menu_title"]='MuseumPlus: अमान्य संघs';
-$lang["museumplus_host"]='मेज़बान';
+$lang["museumplus_host"]='होस्ट';
 $lang["museumplus_host_api"]='एपीआई होस्ट (केवल एपीआई कॉल्स के लिए; आमतौर पर ऊपर दिए गए के समान)';
-$lang["museumplus_application"]='एप्लिकेशन नाम';
+$lang["museumplus_application"]='एप्लिकेशन का नाम (M+ होस्ट के नए URL के लिए ज़रूरी नहीं)';
 $lang["user"]='उपयोगकर्ता';
 $lang["museumplus_api_user"]='उपयोगकर्ता';
 $lang["password"]='पासवर्ड';
@@ -18,7 +18,7 @@ $lang["museumplus_object_details_title"]='MuseumPlus विवरण';
 $lang["museumplus_script_header"]='स्क्रिप्ट सेटिंग्स';
 $lang["museumplus_last_run_date"]='स्क्रिप्ट अंतिम बार चलाया गया';
 $lang["museumplus_enable_script"]='म्यूजियमप्लस स्क्रिप्ट सक्षम करें';
-$lang["museumplus_interval_run"]='निम्नलिखित अंतराल पर स्क्रिप्ट चलाएं (जैसे +1 दिन, +2 सप्ताह, पखवाड़ा)। खाली छोड़ दें और यह हर बार cron_copy_hitcount.php चलने पर चलेगी।';
+$lang["museumplus_interval_run"]='स्क्रिप्ट चलाने का अंतराल अंग्रेज़ी में लिखें (जैसे +1 day, +2 weeks, +1 fortnight)। खाली छोड़ने पर हर बार cron_copy_hitcount.php चलने के साथ यह स्क्रिप्ट चलेगी।';
 $lang["museumplus_log_directory"]='स्क्रिप्ट लॉग्स को संग्रहीत करने के लिए निर्देशिका। यदि इसे खाली छोड़ दिया जाता है या यह अमान्य है तो कोई लॉगिंग नहीं होगी।';
 $lang["museumplus_integrity_check_field"]='सत्यापन जांच क्षेत्र';
 $lang["museumplus_modules_configuration_header"]='मॉड्यूल्स कॉन्फ़िगरेशन';

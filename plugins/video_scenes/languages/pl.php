@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Znacznik czasu';
 $lang["video_scene_thumbnail"] = 'Miniatura';
 $lang["video_scene_description"] = 'Opis';
 $lang["video_scene_edit_description"] = 'Edytuj opis sceny o %time';
-$lang["video_scene_invalid_description"] = 'Wprowadź poprawny opis do 16 000 bajtów.';
 $lang["video_scene_description_missing"] = 'Ta scena już nie istnieje. Przeładuj widok zasobu.';
 $lang["video_scene_description_save_failed"] = 'Nie udało się zapisać opisu. Spróbuj ponownie lub przeładuj widok zasobu.';
 $lang["video_scene_description_saved"] = 'Opis sceny zapisany.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'Test połączenia OpenAI';
 $lang['video_scene_connected'] = 'OpenAI zaakceptowało klucz, model i ustawienia sesji w czasie rzeczywistym.';
 $lang['video_scene_test_failed'] = 'Połączenie z OpenAI nie powiodło się. Sprawdź klucz, model i zależności Pythona.';
 $lang['video_scene_field_failed'] = 'Sprawdź uprawnienia do pola wyszukiwania i blokadę zasobu.';
-$lang['video_scene_backfill'] = 'Praca offline nadpisze to pole istniejącymi opisami scen.';
 $lang['video_scene_require_field'] = 'Wybierz pole tekstowe indeksowane pod kątem słów kluczowych bez indeksowania całych wartości.';
 $lang['video_scene_require_key'] = 'Wprowadź klucz API OpenAI, aby przetestować połączenie.';
+
+$lang['video_scene_invalid_description'] = 'Wprowadź prawidłowy opis o długości do 65 535 bajtów.';
+$lang['video_scene_backfill'] = 'Zadanie offline nadpisze to pole zweryfikowanymi opisami scen. Odrzuć dostęp do pola dla grup z ograniczeniami podglądu lub limitami pobierania.';

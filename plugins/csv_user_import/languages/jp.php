@@ -11,8 +11,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'アップロードされた
 $lang["csv_user_import_condition1"] = 'CSVファイルがUTF-8でエンコードされていることを確認してください。';
 $lang["csv_user_import_condition2"] = 'CSVファイルにはヘッダー行が必要です。';
 $lang["csv_user_import_condition3"] = 'コンマ( , )を含む値がある列については、タイプをテキストにフォーマットして、引用符(" ")を追加する必要がないようにしてください。.csvファイルとして保存する場合は、テキストタイプのセルを引用符で囲むオプションを確認してください。';
-$lang["csv_user_import_condition4"] = '許可された列：*ユーザー名、*メール、パスワード、フルネーム、アカウント有効期限、コメント、IP制限、言語。注：必須フィールドには*が付いています。';
-$lang["csv_user_import_condition5"] = 'ユーザーの言語がlang列が見つからない場合、または値がない場合、"$defaultlanguage"構成オプションを使用して設定された言語にデフォルトで戻ります。';
+$lang["csv_user_import_condition4"] = '必須の列名：username, email。任意の列名：password, fullname, account_expires, comments, ip_restrict, lang。';
+$lang["csv_user_import_condition5"] = 'lang 列がない場合や値が空の場合は、$defaultlanguage で設定した言語が使用されます。';
 $lang["plugin-csv_user_import-title"] = 'CSVユーザーインポート';
 $lang["plugin-csv_user_import-desc"] = '[高度] 事前にフォーマットされたCSVファイルに基づいてユーザーのバッチをインポートする機能を提供します';
 

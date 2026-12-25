@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Wynebau a ddarganfuwyd';
 $lang["faces-detected-face"] = 'Wyneb a ddarganfuwyd';
-$lang["faces-confidence"] = 'Hyder';
+$lang["faces-confidence"] = 'Hyder mai wyneb yw hwn';
 $lang["faces-find-matching"] = 'Dod o hyd i wynebau sy\'n cyfateb';
 $lang["faces-configuration"] = 'Ffurfidiad Wynebau AI';
-$lang["faces-service-endpoint"] = 'Python FastAPI service URL';
-$lang["faces-match-threshold"] = 'Trothwy cyfatebiaeth wyneb: pa lefel o debygrwydd sy\'n cael ei hystyried yn gyfatebiaeth wrth chwilio am wynebau? Argymhellir 30%.';
-$lang["faces-tag-threshold"] = 'Trothwy tag wyneb: pa lefel o debygrwydd sy\'n cael ei hystyried yn gytbwys pan fydd wynebau\'n cael eu tagio\'n awtomatig? Argymhellir 50%.';
+$lang["faces-service-endpoint"] = 'URL y gwasanaeth FastAPI Python';
+$lang["faces-match-threshold"] = 'Y tebygrwydd lleiaf sydd ei angen i gyfateb wynebau wrth chwilio. Argymhellir 30%. Cynyddwch y gwerth os oes llawer o ganlyniadau anghywir.';
+$lang["faces-tag-threshold"] = 'Y tebygrwydd lleiaf sydd ei angen i dagio wynebau\'n awtomatig. Argymhellir 50%. Cynyddwch y gwerth os oes llawer o dagiau anghywir.';
 $lang["faces-tag-field"] = 'Y maes sy\'n cynnwys enwau\'r unigolion wedi\'u tagio. Dylai hwn fod yn faes Drosglwyddiad Dynamig.';
 $lang["faces-name"] = 'Enw';
 $lang["faces-detect-on-upload"] = 'Sganio am wynebau wrth lwytho i fyny?';

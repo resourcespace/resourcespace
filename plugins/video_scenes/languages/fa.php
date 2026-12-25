@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'زمان‌نشانه';
 $lang["video_scene_thumbnail"] = 'تصویر بندانگشتی';
 $lang["video_scene_description"] = 'توضیحات';
 $lang["video_scene_edit_description"] = 'ویرایش توضیحات صحنه در %time';
-$lang["video_scene_invalid_description"] = 'یک توضیح معتبر تا سقف ۱۶٬۰۰۰ بایت وارد کنید.';
 $lang["video_scene_description_missing"] = 'این صحنه دیگر وجود ندارد. نمای منبع را دوباره بارگذاری کنید.';
 $lang["video_scene_description_save_failed"] = 'امکان ذخیره توضیحات وجود ندارد. دوباره تلاش کنید یا نمای منبع را دوباره بارگذاری کنید.';
 $lang["video_scene_description_saved"] = 'توضیحات صحنه ذخیره شد.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'آزمایش اتصال OpenAI';
 $lang['video_scene_connected'] = 'OpenAI کلید، مدل و تنظیمات جلسه بلادرنگ را پذیرفت.';
 $lang['video_scene_test_failed'] = 'اتصال OpenAI ناموفق بود. کلید، مدل و وابستگی‌های پایتون را بررسی کنید.';
 $lang['video_scene_field_failed'] = 'مجوزهای فیلد جستجو و قفل منبع را بررسی کنید.';
-$lang['video_scene_backfill'] = 'یک کار آفلاین این فیلد را با توضیحات صحنه‌های موجود بازنویسی خواهد کرد.';
 $lang['video_scene_require_field'] = 'یک فیلد متنی با نمایه‌سازی کلیدواژه بدون نمایه‌سازی مقدار کامل انتخاب کنید.';
 $lang['video_scene_require_key'] = 'برای آزمایش اتصال، یک کلید API OpenAI وارد کنید.';
+
+$lang['video_scene_invalid_description'] = 'یک توضیح معتبر تا ۶۵٬۵۳۵ بایت وارد کنید.';
+$lang['video_scene_backfill'] = 'یک کار آفلاین این فیلد را با توضیحات صحنه‌های تأیید شده بازنویسی خواهد کرد. دسترسی به فیلد را برای گروه‌هایی با محدودیت پیش‌نمایش یا محدودیت دانلود رد کنید.';

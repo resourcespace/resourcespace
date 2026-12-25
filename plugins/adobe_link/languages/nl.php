@@ -2,7 +2,7 @@
 
 $lang["adobe_link_document_extensions"] = 'Adobe bestandsformaat extensies';
 $lang["adobe_link_asset_extensions"] = 'Adobe-bestandsextensies voor digitale middelen. Deze bestandstypen kunnen worden geïmporteerd in Adobe InDesign';
-$lang["adobe_link_open"] = 'Open: Openen';
+$lang["adobe_link_open"] = 'Openen';
 $lang["adobe_link_import"] = 'Importeren';
 $lang["adobe_link_copy_successful"] = 'Je kunt de gekopieerde afbeelding nu plaatsen';
 $lang["adobe_link_import_successful"] = 'Het bestand wordt geïmporteerd';

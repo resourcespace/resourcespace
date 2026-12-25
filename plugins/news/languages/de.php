@@ -3,7 +3,7 @@
 
 $lang["news_manage"]='Verwalten von Neuigkeiten';
 $lang["news_intro"]='Verwenden Sie diese Seite, um Neuigkeiten hinzuzufügen, zu bearbeiten oder zu löschen, die auf der Startseite angezeigt werden';
-$lang["news_add"]='Erstellen Sie einen Nachrichtenbeitrag';
+$lang["news_add"]='Meldung erstellen';
 $lang["news_edit"]='Nachrichtenartikel bearbeiten';
 $lang["news_search"]='Suche nach Neuigkeiten';
 $lang["news_addtitle"]='Geben Sie eine Überschrift ein, die auf der Startseite angezeigt wird';

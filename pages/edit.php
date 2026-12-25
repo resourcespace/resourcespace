@@ -2248,10 +2248,10 @@ else
             # Autosave display
       if ($edit_autosave || $ctrls_to_save) { ?><div class="AutoSaveStatus" id="AutoSaveStatusAccess" style="display:none;"></div><?php }
 
-      $ea0=!checkperm('ea0');
-      $ea1=!checkperm('ea1');
-      $ea2=checkperm("v")?(!checkperm('ea2')?true:false):false;
-      $ea3=$custom_access?!checkperm('ea3'):false;
+      $ea0 = can_set_resource_access(RESOURCE_ACCESS_FULL);
+      $ea1 = can_set_resource_access(RESOURCE_ACCESS_RESTRICTED);
+      $ea2 = can_set_resource_access(RESOURCE_ACCESS_CONFIDENTIAL);
+      $ea3 = can_set_resource_access(RESOURCE_ACCESS_CUSTOM_GROUP);
 
       $access_stored_value = $resource["access"];  
       if (getval("submitted","") != "" && isset($access_submitted) && $access_submitted != $resource["access"])

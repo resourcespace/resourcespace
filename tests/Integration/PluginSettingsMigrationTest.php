@@ -9,10 +9,12 @@ it('preserves plugin settings and exact group access across migration and retry'
     bool $active,
     bool $restricted,
     bool $site_enabled,
-    bool $unsaved = false
+    bool $unsaved = false,
+    int $site_type = 0
 ): void {
     $fixtures = new IntegrationFixtures([
         'system_wide_config_options', 'usergroup_parent_for_inherit_flag', ...GROUP_CONFIG_SWITCHES,
+        $name . '_resourcetype',
     ]);
     $list = $name . '_groups';
     $options = match ($name) {
@@ -55,9 +57,20 @@ it('preserves plugin settings and exact group access across migration and retry'
                 's', $unsaved ? null : base64_encode(serialize($options)),
                 's', !$unsaved && $active ? json_encode($options, JSON_THROW_ON_ERROR) : null]
         );
+        if ($unsaved) {
+            $GLOBALS[$name . '_resourcetype'] = $site_type;
+        }
         migrate_plugin_settings($name, $site_enabled);
         expect(ps_query('SELECT name FROM plugins WHERE name = ?', ['s', $name]))->toBe([]);
-        if ($unsaved) {
+        if ($unsaved && $site_type) {
+            require_once RESOURCESPACE_BASE_PATH . '/include/embed_functions.php';
+            $options = [];
+            $GLOBALS[$name] = true;
+            $legacy_type = $name === 'embeddocument' ? 2 : 3;
+            expect(get_config_option([], $name . '_resourcetype', $stored))->toBeFalse()
+                ->and(resource_embed_enabled($name, ['resource_type' => $site_type]))->toBeTrue()
+                ->and(resource_embed_enabled($name, ['resource_type' => $legacy_type]))->toBeFalse();
+        } elseif ($unsaved) {
             $options = [$name . '_resourcetype' => $name === 'embeddocument' ? 2 : 3];
         }
         foreach ($options as $key => $option) {
@@ -108,6 +121,8 @@ it('preserves plugin settings and exact group access across migration and retry'
 })->with([
     ...array_map(static fn(string $name): array => [$name, true, true, false], RETIRED_PLUGINS),
     'active globally' => ['embedvideo', true, false, false],
+    'site document restriction' => ['embeddocument', true, false, false, true, 5],
+    'site video restriction' => ['embedvideo', true, false, true, true, 1],
     'unsaved document defaults' => ['embeddocument', true, false, false, true],
     'unsaved group video defaults' => ['embedvideo', true, true, false, true],
     'disabled with old scope' => ['embedvideo', false, true, false],

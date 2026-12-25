@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use PHPUnit\Event\Facade;
+use PHPUnit\Event\Test\PreparationStarted;
+use PHPUnit\Event\Test\PreparationStartedSubscriber;
+
 // PHPUnit loads this file from a method. Keep the definition tables available to the helpers under test.
 global $mime_types_by_extension, $permitted_html_tags, $permitted_html_attributes;
 
@@ -38,3 +42,19 @@ include_once RESOURCESPACE_BASE_PATH . '/include/annotation_functions.php';
 
 // Classes (PSR-4 compliant) get handled by Composer's autoloader
 include_once RESOURCESPACE_BASE_PATH . '/vendor/autoload.php';
+
+// PHPUnit emits this before setup, once per test and dataset, including plugin tests.
+if (getenv('RS_PEST_PROGRESS') !== false) {
+    Facade::instance()->registerSubscriber(new class implements PreparationStartedSubscriber {
+        /**
+         * Notify the supervising runner before the test starts.
+         *
+         * @param PreparationStarted $event Test about to run.
+         * @return void
+         */
+        public function notify(PreparationStarted $event): void
+        {
+            file_put_contents(getenv('RS_PEST_PROGRESS'), $event->test()->id() . PHP_EOL, FILE_APPEND);
+        }
+    });
+}

@@ -491,8 +491,8 @@ function consentmanager_external_complete_form(string $token, array $data): arra
         ps_query(
             'UPDATE consent_request_response SET revision = ?, responses = ?, layout = ?, layout_mac = ?, '
             . 'unsigned_pdf = ?, unsigned_hash = ?, unsigned_presented = NULL, signed_pdf = NULL, signed_hash = NULL, '
-            . 'signed_presented = NULL, signatory = NULL, method = NULL, signature = NULL, signed_at = NULL, '
-            . 'updated = NOW() WHERE request = ?',
+            . 'signed_presented = NULL, signatory = NULL, method = NULL, signature = NULL, '
+            . 'signature_notice = NULL, signed_at = NULL, updated = NOW() WHERE request = ?',
             ['i', $revision, 's', json_encode($answers, JSON_THROW_ON_ERROR), 's', $layout,
                 's', consentmanager_external_layout_mac($request['ref'], $revision, $hash, $layout),
             's',
@@ -565,8 +565,10 @@ function consentmanager_external_sign(string $token, array $data): void
         $signed_at = $signed['signed_at'];
         ps_query(
             'UPDATE consent_request_response SET signed_pdf = ?, signed_hash = ?, signed_presented = NULL, '
-            . 'signatory = ?, method = ?, signature = ?, signed_at = ?, updated = NOW() WHERE request = ?',
-            ['s', $bytes, 's', $hash, 's', $name, 's', $method, 's', $signature, 's', $signed_at, 'i', $request['ref']]
+            . 'signatory = ?, method = ?, signature = ?, signature_notice = ?, signed_at = ?, '
+            . 'updated = NOW() WHERE request = ?',
+            ['s', $bytes, 's', $hash, 's', $name, 's', $method, 's', $signature,
+                's', $signed['signature_notice'], 's', $signed_at, 'i', $request['ref']]
         );
         ps_query('UPDATE consent_request SET status = ? WHERE ref = ?', ['s', 'signed', 'i', $request['ref']]);
         consentmanager_external_event($request['ref'], 'signature_applied', $response['revision'], $hash);
@@ -589,7 +591,7 @@ function consentmanager_external_submit(string $token, int $revision, string $ha
         if (
             $request['status'] !== 'signed' || (int) $response['revision'] !== $revision
             || !$response['signed_pdf'] || $response['signed_hash'] !== $hash
-            || $response['signed_presented'] !== $hash
+            || !isset($response['signature_notice']) || $response['signed_presented'] !== $hash
             || !hash_equals($hash, hash('sha256', $response['signed_pdf']))
         ) {
             throw new RuntimeException('cm_external_invalid');
@@ -846,7 +848,7 @@ function consentmanager_external_cron(): void
     ps_query(
         'UPDATE consent_request_response rr INNER JOIN consent_request r ON rr.request = r.ref '
         . 'SET rr.layout = NULL, rr.layout_mac = NULL, rr.unsigned_pdf = NULL, rr.signed_pdf = NULL, '
-        . 'rr.signature = NULL, rr.responses = NULL WHERE r.status IN (?, ?, ?) '
+        . 'rr.signature = NULL, rr.signature_notice = NULL, rr.responses = NULL WHERE r.status IN (?, ?, ?) '
         . 'AND rr.updated < DATE_SUB(NOW(), INTERVAL ? DAY)',
         ['s', 'expired', 's', 'revoked', 's', 'declined',
         'i',
@@ -977,7 +979,8 @@ function consentmanager_external_stream(array $media): void
  */
 function consentmanager_external_response(int $ref): array
 {
-    return ps_query('SELECT request, revision, responses, unsigned_hash, signed_hash, signatory, method, signed_at '
+    return ps_query('SELECT request, revision, responses, unsigned_hash, signed_hash, signatory, method, signed_at, '
+        . 'signature, signature_notice '
         . 'FROM consent_request_response WHERE request = ?', ['i', $ref])[0];
 }
 
@@ -985,11 +988,15 @@ function consentmanager_external_response(int $ref): array
  * Record the first visit or review and invalidate signed state when explicitly returning to corrections.
  * @param string $token Recipient bearer capability.
  * @param bool $correct Invalidate signature state for corrections.
+ * @param string $review_hash Hash of the signed revision actually rendered by the recipient GET.
  * @return void No return value; errors throw exceptions.
  */
-function consentmanager_external_visit(string $token, bool $correct = false): void
+function consentmanager_external_visit(string $token, bool $correct = false, string $review_hash = ''): void
 {
-    consentmanager_external_transition($token, static function ($request, $response) use ($correct) {
+    if (!$correct && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+        return;
+    }
+    consentmanager_external_transition($token, static function ($request, $response) use ($correct, $review_hash) {
         if ($request['status'] === 'pending') {
             ps_query(
                 'UPDATE consent_request SET status = ?, viewed = NOW() WHERE ref = ?',
@@ -997,10 +1004,13 @@ function consentmanager_external_visit(string $token, bool $correct = false): vo
             );
             consentmanager_external_event($request['ref'], 'request_viewed');
         }
-        if (!$correct && $request['status'] === 'signed') {
+        if (!$correct && $review_hash !== '') {
             // Bind the on-page review to the stored PDF without releasing the file before submission.
             $hash = $response['signed_hash'];
-            if (!$hash || !hash_equals($hash, hash('sha256', $response['signed_pdf']))) {
+            if (
+                $request['status'] !== 'signed' || !isset($response['signature_notice'])
+                || $hash !== $review_hash || !hash_equals($hash, hash('sha256', $response['signed_pdf']))
+            ) {
                 throw new RuntimeException('cm_external_pdf_failed');
             }
             if ($response['signed_presented'] !== $hash) {
@@ -1015,7 +1025,8 @@ function consentmanager_external_visit(string $token, bool $correct = false): vo
             consentmanager_external_require_incomplete($request);
             ps_query('UPDATE consent_request_response SET signed_pdf = NULL, signed_hash = NULL, '
                 . 'signed_presented = NULL, unsigned_presented = NULL, signatory = NULL, method = NULL, '
-                . 'signature = NULL, signed_at = NULL, updated = NOW() WHERE request = ?', ['i', $request['ref']]);
+                . 'signature = NULL, signature_notice = NULL, signed_at = NULL, updated = NOW() '
+                . 'WHERE request = ?', ['i', $request['ref']]);
             ps_query('UPDATE consent_request SET status = ? WHERE ref = ?', ['s', 'viewed', 'i', $request['ref']]);
             consentmanager_external_event($request['ref'], 'corrections_started', $response['revision']);
         }
@@ -1236,6 +1247,14 @@ function consentmanager_external_render_portal(
     global $baseurl, $baseurl_short, $language, $lang, $applicationname, $css_reload_key,
         $consentmanager_external_recipient_copy, $consentmanager_external_originals,
         $consentmanager_external_drawn;
+    // Older drafts lack the wording used at signing. Reuse their answers and require a fresh signature.
+    if (!$preview && !$declined && ($request['status'] ?? '') === 'signed') {
+        $preview_response = consentmanager_external_response($request['ref']);
+        if (!isset($preview_response['signature_notice'])) {
+            $request['status'] = 'viewed';
+            $error = $error ?: $lang['cm_external_invalid'];
+        }
+    }
     $assets = [];
     $has_video = false;
     if ($request !== null && !$declined && !in_array($request['status'], ['signed', 'completed'], true)) {
@@ -1247,7 +1266,21 @@ function consentmanager_external_render_portal(
             $has_video = $has_video || ($media && str_starts_with($media[1], 'video/'));
         }
     }
-    include __DIR__ . '/external_portal.php';
+    if ($preview || $declined || $error !== '' || ($request['status'] ?? '') !== 'signed') {
+        include __DIR__ . '/external_portal.php';
+        return;
+    }
+
+    // Render first, then verify the same revision under lock before releasing the review.
+    ob_start();
+    try {
+        include __DIR__ . '/external_portal.php';
+        consentmanager_external_visit($token, review_hash: (string) $preview_response['signed_hash']);
+        $html = ob_get_contents();
+    } finally {
+        ob_end_clean();
+    }
+    echo $html;
 }
 
 /**
@@ -1261,6 +1294,8 @@ function consentmanager_external_begin(string $name): void
     static $verified = [];
     $database = $GLOBALS['mysql_db'];
     if (!isset($verified[$database])) {
+        // Trigger any schema upgrade before beginning a transaction, as ALTER TABLE commits it.
+        ps_query('SELECT signature_notice FROM consent_request_response LIMIT 0');
         $tables = ['resource', 'resource_log', 'consent', 'resource_consent', 'consent_request',
             'consent_request_resource', 'consent_request_response', 'consent_request_event'];
         $rows = ps_query(
@@ -1401,11 +1436,13 @@ function consentmanager_external_apply_signature(array $request, array $response
         [$GLOBALS['lang']['cm_external_signed_at'], $signed_at . ' ' . date('T')],
     ]);
     $pdf->Ln(5);
-    $pdf->MultiCell(174, 6, $GLOBALS['lang']['cm_external_signature_notice'], 0, 'L', false, 1);
+    $notice = $GLOBALS['lang']['cm_external_signature_notice'];
+    $pdf->MultiCell(174, 6, $notice, 0, 'L', false, 1);
     $bytes = $pdf->Output('', 'S');
     $hash = hash('sha256', $bytes);
     return ['signed_pdf' => $bytes, 'signed_hash' => $hash, 'signed_presented' => null,
-        'signatory' => $name, 'method' => $method, 'signature' => $signature, 'signed_at' => $signed_at];
+        'signatory' => $name, 'method' => $method, 'signature' => $signature,
+        'signature_notice' => $notice, 'signed_at' => $signed_at];
 }
 
 /**

@@ -77,3 +77,18 @@ test('preserves edits on shifted, split and merged shots including intentional b
     expect(array_column($result, 'description'))->toBe(['', 'First edit', "Second edit\nThird edit", ''])
         ->and(array_column($result, 'manual_description'))->toBe([0, 1, 1, 1]);
 });
+
+test('merges long manual captions intact and refuses to truncate overflowing text', function (): void {
+    $first = str_repeat('a', 9000);
+    $second = str_repeat('b', 9000);
+    $old = [
+        ['start_frame' => 0, 'end_frame' => 9, 'description' => $first, 'manual_description' => 1],
+        ['start_frame' => 10, 'end_frame' => 19, 'description' => $second, 'manual_description' => 1],
+    ];
+    $new = [['start_frame' => 0, 'end_frame' => 19, 'description' => '']];
+    $merged = video_scene_keep_descriptions($new, $old);
+    expect($merged[0]['description'])->toBe($first . "\n" . $second)
+        ->and($merged[0]['manual_description'])->toBe(1);
+    $old[1]['description'] = str_repeat('b', 60000);
+    expect(fn () => video_scene_keep_descriptions($new, $old))->toThrow(RuntimeException::class);
+});

@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'タイムスタンプ';
 $lang["video_scene_thumbnail"] = 'サムネイル';
 $lang["video_scene_description"] = '説明';
 $lang["video_scene_edit_description"] = '%time のシーン説明を編集';
-$lang["video_scene_invalid_description"] = '最大16,000バイトまでの有効な説明を入力してください。';
 $lang["video_scene_description_missing"] = 'このシーンは存在しません。リソースビューを再読み込みしてください。';
 $lang["video_scene_description_save_failed"] = '説明を保存できませんでした。再試行するかリソースビューを再読み込みしてください。';
 $lang["video_scene_description_saved"] = 'シーンの説明が保存されました。';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'OpenAI接続をテストする';
 $lang['video_scene_connected'] = 'OpenAIがキー、モデル、リアルタイムセッション設定を承認しました。';
 $lang['video_scene_test_failed'] = 'OpenAI接続に失敗しました。キー、モデル、Python依存関係を確認してください。';
 $lang['video_scene_field_failed'] = '検索フィールドの権限とリソースロックを確認してください。';
-$lang['video_scene_backfill'] = 'オフラインジョブが既存のシーン説明でこのフィールドを上書きします。';
 $lang['video_scene_require_field'] = 'キーワードインデックス付きのテキストフィールドを、完全値インデックスなしで選択してください。';
 $lang['video_scene_require_key'] = '接続をテストするためにOpenAI APIキーを入力してください。';
+
+$lang['video_scene_invalid_description'] = '最大65,535バイトまでの有効な説明を入力してください。';
+$lang['video_scene_backfill'] = 'オフラインジョブが検証済みのシーン説明でこのフィールドを上書きします。プレビュー制限やダウンロード制限のあるグループにはフィールドアクセスを拒否してください。';

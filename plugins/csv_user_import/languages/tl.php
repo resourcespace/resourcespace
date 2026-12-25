@@ -12,8 +12,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'Nagkaroon ng error sa pagli
 $lang["csv_user_import_condition1"] = 'Siguraduhin na ang CSV file ay naka-encode gamit ang UTF-8';
 $lang["csv_user_import_condition2"] = 'Ang CSV file ay dapat magkaroon ng header row';
 $lang["csv_user_import_condition3"] = 'Mga Kolum na magkakaroon ng mga halaga na naglalaman ng mga kuwit ( , ), siguraduhing i-format ito bilang uri ng teksto upang hindi mo na kailangang magdagdag ng mga panipi (""). Kapag nagse-save bilang .csv na file, siguraduhing suriin ang opsyon ng pag-quote ng mga cell na uri ng teksto';
-$lang["csv_user_import_condition4"] = 'Pinapayagang mga kolum: *username, *email, password, buong pangalan, account_expires, mga komento, ip_restrict, lang. Tandaan: ang mga kinakailangang patlang ay minarkahan ng *';
-$lang["csv_user_import_condition5"] = 'Ang wika ng gumagamit ay babalik sa nakatakdang wika gamit ang "$defaultlanguage" na opsyon sa config kung ang lang na kolum ay hindi matagpuan o walang halaga.';
+$lang["csv_user_import_condition4"] = 'Mga kinakailangang column: username, email. Mga opsyonal na column: password, fullname, account_expires, comments, ip_restrict, lang.';
+$lang["csv_user_import_condition5"] = 'Kung wala o walang laman ang column na lang, gagamitin ang wikang itinakda sa $defaultlanguage.';
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Pag-import ng Gumagamit';
 
 $lang['plugin-csv_user_import-title'] = 'Pag-import ng User mula sa CSV';

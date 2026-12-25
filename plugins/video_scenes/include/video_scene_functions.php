@@ -55,9 +55,10 @@ function video_scene_valid_config(array $settings): bool
  * Identify a readable original video using ResourceSpace's configured video extensions.
  *
  * @param int $ref Resource reference.
- * @return array Empty when absent/unsupported, otherwise resource, path and source signature.
+ * @param bool $verify Read the bytes again at publication boundaries, even on a cache hit.
+ * @return array Empty when absent, changing or unsupported, otherwise resource, path and content signature.
  */
-function video_scene_source(int $ref): array
+function video_scene_source(int $ref, bool $verify = false): array
 {
     global $ffmpeg_supported_extensions, $ffmpeg_audio_extensions;
 
@@ -77,27 +78,84 @@ function video_scene_source(int $ref): array
     if ($stat === false) {
         return [];
     }
-    $signature = hash('sha256', json_encode([
-        $path, $stat['dev'], $stat['ino'], $stat['size'], $stat['mtime'], $stat['ctime'],
-        $resource['file_checksum'] ?? '',
+    // A stat change invalidates the digest cache, not the captions. ResourceSpace's optional
+    // file_checksum may cover only part of the file and can be populated after publication.
+    $stamp = static fn(array $info): string => hash('sha256', serialize([
+        $path, $info['dev'], $info['ino'], $info['size'], $info['mtime'], $info['ctime'],
     ]));
+    $file_stamp = $stamp($stat);
+    $signature = $verify ? '' : ps_value(
+        'SELECT content_hash AS value FROM resource_scene_source WHERE resource = ? AND file_stamp = ?',
+        ['i', $ref, 's', $file_stamp],
+        ''
+    );
+    if ($signature === '') {
+        $signature = hash_file('sha256', $path);
+        clearstatcache(true, $path);
+        $after = is_file($path) ? stat($path) : false;
+        if (!$signature || !$after || $stamp($after) !== $file_stamp) {
+            return [];
+        }
+        // PHP stat timestamps have one-second resolution. Do not cache while a same-second
+        // rewrite could still have the same inode, size and timestamps.
+        if ($stat['ctime'] < time()) {
+            ps_query(
+                'INSERT INTO resource_scene_source (resource, file_stamp, content_hash) VALUES (?, ?, ?)
+                 ON DUPLICATE KEY UPDATE file_stamp = VALUES(file_stamp), content_hash = VALUES(content_hash)',
+                ['i', $ref, 's', $file_stamp, 's', $signature]
+            );
+        }
+    }
     return ['resource' => $resource, 'path' => $path, 'signature' => $signature];
+}
+
+/**
+ * Remove previously exported captions when an original changes, before a queued job can fail or be delayed.
+ * Leave unrelated values alone if the configured destination changed since the last export.
+ *
+ * @param int $ref Resource being replaced.
+ * @param string $signature The current original, or an empty string when discarding all rows after upload.
+ * @return void Logs failures when the uploader cannot clear the old field.
+ */
+function video_scene_clear_previous_field(int $ref, string $signature = ''): void
+{
+    $field = (int) $GLOBALS['video_scene_search_field'];
+    if (!$field) {
+        return;
+    }
+    $old = ps_array(
+        "SELECT description AS value FROM resource_scene
+         WHERE resource = ? AND description <> '' AND (source_signature IS NULL OR source_signature <> ?)
+         ORDER BY start_frame, ref",
+        ['i', $ref, 's', $signature]
+    );
+    if (!$old || !video_scene_searchable_field($field)) {
+        return;
+    }
+    $node = get_resource_nodes($ref, $field, true)[0] ?? null;
+    if ($node && $node['name'] === trim(implode("\n", $old))) {
+        if (!get_edit_access($ref) || !update_field($ref, $field, '', log: false)) {
+            video_scene_log("Could not clear previous scene text in field #{$field} on resource #{$ref}.");
+        }
+    }
 }
 
 /**
  * Queue one scene job per original version, suppressing queued/running duplicates.
  *
  * @param int $ref Resource reference, supplied by a successful upload/preview hook.
+ * @param array|null $source Original already checked by the upload hook.
  * @return void
  */
-function video_scene_queue(int $ref): void
+function video_scene_queue(int $ref, ?array $source = null): void
 {
     global $lang, $userref;
 
-    $source = video_scene_source($ref);
+    $source ??= video_scene_source($ref);
     if ($source === []) {
         return;
     }
+    video_scene_clear_previous_field($ref, $source['signature']);
     $code = 'video_scene_' . $ref . '_' . $source['signature'];
     foreach (job_queue_get_jobs('video_scene', -1, '', $code) as $job) {
         if (in_array((int) $job['status'], [STATUS_ACTIVE, STATUS_INPROGRESS], true)) {
@@ -130,19 +188,49 @@ function video_scene_on_preview_creation(int $ref, int $alternative): void
 }
 
 /**
- * Clear old scenes and queue analysis after a successful upload.
+ * Keep unverified captions outside all scene display, editing and indexing paths. Administrators
+ * can recover them by resource and original frame range without linking them to another video.
+ *
+ * @param int $ref Resource whose old scene rows are about to be removed.
+ * @param string $signature Verified content digest, or empty if there is no current video.
+ */
+function video_scene_archive_captions(int $ref, string $signature): void
+{
+    ps_query(
+        "INSERT INTO resource_scene_recovery
+             (scene, resource, start_frame, end_frame, start_time, end_time,
+              description, manual_description, source_signature)
+         SELECT ref, resource, start_frame, end_frame, start_time, end_time,
+                description, manual_description, source_signature
+         FROM resource_scene WHERE resource = ? AND (source_signature IS NULL OR source_signature <> ?)
+             AND (manual_description = 1 OR description <> '')
+         ON DUPLICATE KEY UPDATE description = VALUES(description), manual_description = VALUES(manual_description)",
+        ['i', $ref, 's', $signature]
+    );
+}
+
+/**
+ * Queue uploaded videos and keep previous rows until publication can reconcile their captions.
  *
  * @param int $resource_ref Uploaded resource reference.
  * @return void
  */
 function video_scene_on_upload(int $resource_ref): void
 {
+    $source = video_scene_source($resource_ref);
+    if ($source) {
+        video_scene_queue($resource_ref, $source);
+        return;
+    }
+    // Replacement with a non-video will never run the scene worker.
+    video_scene_clear_previous_field($resource_ref);
     $resource = get_resource_data($resource_ref, false);
     if ($resource) {
         video_scene_remove_scene_files($resource_ref, $resource['file_extension']);
     }
+    video_scene_archive_captions($resource_ref, '');
     ps_query('DELETE FROM resource_scene WHERE resource = ?', ['i', $resource_ref]);
-    video_scene_queue($resource_ref);
+    ps_query('DELETE FROM resource_scene_source WHERE resource = ?', ['i', $resource_ref]);
 }
 
 /**
@@ -157,6 +245,8 @@ function video_scene_delete_resource(int $resource_ref, array $resource = []): v
     if (isset($resource['file_extension'])) {
         video_scene_remove_scene_files($resource_ref, $resource['file_extension']);
     }
+    ps_query('DELETE FROM resource_scene_recovery WHERE resource = ?', ['i', $resource_ref]);
+    ps_query('DELETE FROM resource_scene_source WHERE resource = ?', ['i', $resource_ref]);
     ps_query('DELETE FROM resource_scene WHERE resource = ?', ['i', $resource_ref]);
 }
 
@@ -223,16 +313,15 @@ function video_scene_serve_thumbnail(): void
         http_response_code(403);
         exit();
     }
-    $rows = ps_query(
-        'SELECT ref FROM resource_scene WHERE ref = ? AND resource = ?',
-        ['i', $scene, 'i', $ref]
-    );
-    if ($rows === []) {
-        http_response_code(404);
-        exit();
-    }
     $source = video_scene_source($ref);
-    if ($source === []) {
+    if (
+        !$source
+        || !ps_value(
+            'SELECT ref AS value FROM resource_scene WHERE ref = ? AND resource = ? AND source_signature = ?',
+            ['i', $scene, 'i', $ref, 's', $source['signature']],
+            0
+        )
+    ) {
         http_response_code(404);
         exit();
     }
@@ -291,10 +380,53 @@ function video_scene_searchable_field(int $field): bool
 }
 
 /**
- * Rebuild the dedicated field from current descriptions in playback order.
+ * Check whether the field audience can include viewers barred from previews of this type.
+ * A download quota or a conditional preview grant cannot protect an ordinary metadata field.
+ *
+ * @param int $field Dedicated caption field.
+ * @param int $type Resource type being indexed.
+ * @return bool True only when groups with preview restrictions cannot read this field.
+ */
+function video_scene_field_audience_allowed(int $field, int $type): bool
+{
+    global $global_permissions, $global_permissions_mask, $sizes_always_allowed;
+
+    if (
+        !in_array('pre', $sizes_always_allowed, true)
+        && !ps_value('SELECT allow_restricted AS value FROM preview_size WHERE id = ?', ['s', 'pre'], 0, 'schema')
+    ) {
+        return false;
+    }
+
+    $groups = ps_query(
+        "SELECT g.download_limit,
+                IF(FIND_IN_SET('permissions', g.inherit_flags) AND p.permissions IS NOT NULL,
+                   p.permissions, g.permissions) AS permissions
+           FROM usergroup g LEFT JOIN usergroup p ON p.ref = g.parent",
+        [],
+        'usergroup'
+    );
+    $defaults = explode(',', trim($global_permissions ?? ''));
+    $mask = explode(',', trim($global_permissions_mask ?? ''));
+    foreach ($groups as $group) {
+        $permissions = array_diff(array_merge($defaults, explode(',', trim($group['permissions'] ?? ''))), $mask);
+        if (
+            !in_array("f-{$field}", $permissions, true)
+            && array_intersect(['f*', "f{$field}"], $permissions)
+            && ($group['download_limit'] > 0
+                || array_intersect(["T{$type}", "T{$type}_pre", "X{$type}_pre"], $permissions))
+        ) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/**
+ * Rebuild the dedicated field from verified descriptions in playback order.
  *
  * @param int $ref Resource reference.
- * @param bool $backfill Refresh unchanged values previously indexed with a character limit.
+ * @param bool $backfill Refresh values previously indexed with a character limit.
  * @return bool Whether the field was synchronised or disabled.
  */
 function video_scene_sync_field(int $ref, bool $backfill = false): bool
@@ -303,22 +435,50 @@ function video_scene_sync_field(int $ref, bool $backfill = false): bool
     if (!$field) {
         return true;
     }
-    if (!video_scene_searchable_field($field) || !get_edit_access($ref)) {
+    $source = video_scene_source($ref);
+    if (!$source || !video_scene_searchable_field($field) || !video_scene_can_edit($source['resource'])) {
         return false;
     }
     $text = trim(implode("\n", ps_array(
         "SELECT description AS value FROM resource_scene
-         WHERE resource = ? AND description <> '' ORDER BY start_frame, ref",
-        ['i', $ref]
+         WHERE resource = ? AND source_signature = ? AND description <> '' ORDER BY start_frame, ref",
+        ['i', $ref, 's', $source['signature']]
     )));
-    if ($backfill && $text !== '') {
-        $node = get_resource_nodes($ref, $field, true)[0] ?? null;
-        if ($node && $node['name'] === $text && mb_strlen($text) > $GLOBALS['node_keyword_index_chars']) {
-            check_node_indexed($node, null);
-            return true;
-        }
+    if ($text !== '' && !video_scene_field_audience_allowed($field, (int) $source['resource']['resource_type'])) {
+        return false;
     }
-    return update_field($ref, $field, $text);
+    if (!update_field($ref, $field, $text)) {
+        return false;
+    }
+    if (!$backfill || mb_strlen($text) <= $GLOBALS['node_keyword_index_chars']) {
+        return true;
+    }
+
+    // A final word truncated by the old limit can have the same keyword count as the full text.
+    // Lock and rebuild the actual destination node, including when another resource already uses it.
+    if (!db_begin_transaction('scene_reindex', true)) {
+        return false;
+    }
+    try {
+        $nodes = ps_query(
+            'SELECT n.ref, n.name, n.resource_type_field FROM node n JOIN resource_node rn ON rn.node = n.ref
+             WHERE rn.resource = ? AND n.resource_type_field = ? FOR UPDATE',
+            ['i', $ref, 'i', $field]
+        );
+        if (count($nodes) !== 1 || $nodes[0]['name'] !== $text) {
+            db_rollback_transaction('scene_reindex', true);
+            return false;
+        }
+        remove_all_node_keyword_mappings($nodes[0]['ref']);
+        if (!add_node_keyword_mappings($nodes[0], null) || !db_end_transaction('scene_reindex', true)) {
+            db_rollback_transaction('scene_reindex', true);
+            return false;
+        }
+        return true;
+    } catch (Throwable $error) {
+        db_rollback_transaction('scene_reindex', true);
+        throw $error;
+    }
 }
 
 /**
@@ -339,7 +499,7 @@ function video_scene_backfill(int $field): void
     do {
         $refs = ps_array(
             "SELECT DISTINCT resource AS value FROM resource_scene
-             WHERE resource > ? AND description <> '' ORDER BY resource LIMIT 100",
+             WHERE resource > ? AND source_signature IS NOT NULL AND description <> '' ORDER BY resource LIMIT 100",
             ['i', $after]
         );
         foreach ($refs as $ref) {
@@ -379,17 +539,22 @@ function video_scene_update_description_endpoint(): void
     }
 
     $description = $_POST['description'] ?? null;
-    if (!$scene || !is_string($description) || strlen($description) > 16000 || preg_match('//u', $description) !== 1) {
+    if (!$scene || !is_string($description) || strlen($description) > 65535 || preg_match('//u', $description) !== 1) {
         ajax_send_response(400, ajax_response_fail(ajax_build_message($lang['video_scene_invalid_description'])));
     }
     // Resolve schema upgrades before locking the row against concurrent preview recreation.
-    ps_query('SELECT manual_description FROM resource_scene LIMIT 0');
+    $source = video_scene_source($ref);
+    if (!$source) {
+        ajax_send_response(404, ajax_response_fail(ajax_build_message($lang['video_scene_description_missing'])));
+    }
+    ps_query('SELECT manual_description, source_signature FROM resource_scene LIMIT 0');
     if (!db_begin_transaction('scene_edit', true)) {
         ajax_send_response(500, ajax_response_fail(ajax_build_message($lang['video_scene_description_save_failed'])));
     }
     $rows = ps_query(
-        'SELECT description, start_time FROM resource_scene WHERE ref = ? AND resource = ? FOR UPDATE',
-        ['i', $scene, 'i', $ref]
+        'SELECT description, start_time FROM resource_scene WHERE ref = ? AND resource = ?
+         AND source_signature = ? FOR UPDATE',
+        ['i', $scene, 'i', $ref, 's', $source['signature']]
     );
     if ($rows === []) {
         db_rollback_transaction('scene_edit', true);
@@ -626,13 +791,14 @@ function video_scene_publish(int $ref, array $source, array $worker_request, str
     $result = video_scene_worker($worker_request, $dir, $job_log);
     video_scene_log('Detector returned ' . count($result['scenes']) . ' scenes; validating results.', $job_log);
     $scenes = video_scene_validate_scenes($result['scenes'], $dir);
-    $current = video_scene_source($ref);
+    $current = video_scene_source($ref, true);
     if ($current === [] || !hash_equals($source['signature'], $current['signature'])) {
         video_scene_queue($ref);
         return []; // Do not publish results from a deleted/replaced original.
     }
     // Schema upgrades can issue DDL, which commits transactions; finish them before replacing old rows.
-    ps_query('SELECT shot_id, probability, manual_description FROM resource_scene LIMIT 0');
+    ps_query('SELECT shot_id, probability, manual_description, source_signature FROM resource_scene LIMIT 0');
+    ps_query('SELECT scene FROM resource_scene_recovery LIMIT 0');
     $created_files = [];
     video_scene_log('Publishing ' . count($scenes) . ' scene rows and thumbnails.', $job_log);
     if (!db_begin_transaction('video_scene', true)) {
@@ -640,22 +806,29 @@ function video_scene_publish(int $ref, array $source, array $worker_request, str
     }
     try {
         $old_scene_rows = ps_query(
-            'SELECT ref, start_frame, end_frame, description, manual_description FROM resource_scene
+            'SELECT ref, start_frame, end_frame, description, manual_description, source_signature FROM resource_scene
              WHERE resource = ? ORDER BY start_frame FOR UPDATE',
             ['i', $ref]
         );
-        $scenes = video_scene_keep_descriptions($scenes, $old_scene_rows);
+        $matching = array_filter(
+            $old_scene_rows,
+            static fn(array $row): bool => $row['source_signature'] === $source['signature']
+        );
+        $scenes = video_scene_keep_descriptions($scenes, $matching);
+        if (count($matching) < count($old_scene_rows)) {
+            video_scene_archive_captions($ref, $source['signature']);
+        }
         ps_query('DELETE FROM resource_scene WHERE resource = ?', ['i', $ref]);
         foreach ($scenes as $scene) {
             ps_query(
                 'INSERT INTO resource_scene '
                 . '(resource, shot_id, probability, start_frame, end_frame, '
-                . 'start_time, end_time, description, manual_description) '
-                . 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                . 'start_time, end_time, description, manual_description, source_signature) '
+                . 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 ['i', $ref, 'i', $scene['shot_id'], 'd', $scene['probability'],
                 'i', $scene['start_frame'], 'i', $scene['end_frame'],
                 'd', $scene['start_time'], 'd', $scene['end_time'],
-                's', $scene['description'], 'i', $scene['manual_description']]
+                's', $scene['description'], 'i', $scene['manual_description'], 's', $source['signature']]
             );
             $scene_ref = (int) sql_insert_id();
             $thumbnail_path = video_scene_thumbnail_path($ref, $scene_ref, true);
@@ -677,6 +850,9 @@ function video_scene_publish(int $ref, array $source, array $worker_request, str
                 }
             }
             $created_files[] = $thumbnail_path;
+        }
+        if (count($matching) !== count($old_scene_rows) && !video_scene_sync_field($ref)) {
+            throw new RuntimeException('Could not clear metadata from the previous video.');
         }
         if (!db_end_transaction('video_scene', true)) {
             throw new RuntimeException('Unable to commit scene publication.');
@@ -770,9 +946,12 @@ function video_scene_process(array $job_data, $job_log = null, array &$summary =
         }
         $rows = ps_query(
             'SELECT ref, shot_id, start_time, end_time, end_frame, description, manual_description
-             FROM resource_scene WHERE resource = ? ORDER BY start_frame',
-            ['i', $ref]
+             FROM resource_scene WHERE resource = ? AND source_signature = ? ORDER BY start_frame',
+            ['i', $ref, 's', $source['signature']]
         );
+        if (!$rows) {
+            throw new RuntimeException('Recreate video scenes before retrying descriptions for this original.');
+        }
         $pending = [];
         foreach ($rows as $index => $row) {
             if (!$row['manual_description'] && (string) $row['description'] === '') {
@@ -802,6 +981,11 @@ function video_scene_process(array $job_data, $job_log = null, array &$summary =
                 }
             }
             $response = video_scene_worker($worker_request, $dir, $job_log);
+            $current = video_scene_source($ref, true);
+            if (!$current || $current['signature'] !== $source['signature']) {
+                video_scene_queue($ref);
+                return true;
+            }
             foreach ($pending as $i => $shot) {
                 $answer = $response['scenes'][$i] ?? [];
                 $text = $answer['description'] ?? null;

@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Timestamp';
 $lang["video_scene_thumbnail"] = 'Miniatura';
 $lang["video_scene_description"] = 'Descrizione';
 $lang["video_scene_edit_description"] = 'Modifica la descrizione della scena a %time';
-$lang["video_scene_invalid_description"] = 'Inserisci una descrizione valida fino a 16.000 byte.';
 $lang["video_scene_description_missing"] = 'Questa scena non esiste più. Ricarica la visualizzazione della risorsa.';
 $lang["video_scene_description_save_failed"] = 'Impossibile salvare la descrizione. Riprova o ricarica la visualizzazione della risorsa.';
 $lang["video_scene_description_saved"] = 'Descrizione della scena salvata.';
@@ -35,7 +34,9 @@ $lang['video_scene_test'] = 'Testa connessione OpenAI';
 $lang['video_scene_connected'] = 'OpenAI ha accettato la chiave, il modello e le impostazioni della sessione in tempo reale.';
 $lang['video_scene_test_failed'] = 'Connessione OpenAI fallita. Controlla chiave, modello e dipendenze Python.';
 $lang['video_scene_field_failed'] = 'Controlla i permessi del campo di ricerca e il blocco della risorsa.';
-$lang['video_scene_backfill'] = 'Un processo offline sovrascriverà questo campo con le descrizioni delle scene esistenti.';
 
 $lang['video_scene_require_field'] = 'Scegli un campo di testo indicizzato per parola chiave senza indicizzazione del valore intero.';
 $lang['video_scene_require_key'] = 'Inserisci una chiave API OpenAI per testare la connessione.';
+
+$lang['video_scene_invalid_description'] = 'Inserisci una descrizione valida fino a 65.535 byte.';
+$lang['video_scene_backfill'] = 'Un processo offline sovrascriverà questo campo con descrizioni di scena verificate. Negare l\'accesso al campo ai gruppi con restrizioni di anteprima o limiti di download.';

@@ -11,8 +11,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'Terjadi kesalahan saat memi
 $lang["csv_user_import_condition1"] = 'Pastikan file CSV di-encode menggunakan UTF-8';
 $lang["csv_user_import_condition2"] = 'File CSV harus memiliki baris header';
 $lang["csv_user_import_condition3"] = 'Kolom yang akan memiliki nilai yang mengandung koma (,), pastikan Anda memformatnya sebagai tipe teks sehingga Anda tidak perlu menambahkan tanda kutip (""). Saat menyimpan sebagai file .csv, pastikan untuk memeriksa opsi mengutip sel tipe teks';
-$lang["csv_user_import_condition4"] = 'Kolom yang diizinkan: *nama pengguna, *surel, kata sandi, nama lengkap, akun berakhir, komentar, batasan IP, bahasa. Catatan: kolom wajib ditandai dengan *';
-$lang["csv_user_import_condition5"] = 'Bahasa Indonesian: Bahasa pengguna akan kembali ke bahasa default yang diatur menggunakan opsi konfigurasi "$defaultlanguage" jika kolom bahasa tidak ditemukan atau tidak memiliki nilai';
+$lang["csv_user_import_condition4"] = 'Kolom wajib: username, email. Kolom opsional: password, fullname, account_expires, comments, ip_restrict, lang.';
+$lang["csv_user_import_condition5"] = 'Jika kolom lang tidak ada atau kosong, bahasa yang ditetapkan dalam $defaultlanguage akan digunakan.';
 $lang["plugin-csv_user_import-title"] = 'Impor Pengguna CSV';
 $lang["plugin-csv_user_import-desc"] = 'Menyediakan kemampuan untuk mengimpor sekelompok pengguna berdasarkan file CSV yang telah diformat sebelumnya';
 

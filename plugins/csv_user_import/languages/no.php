@@ -11,8 +11,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'Det oppstod en feil ved fly
 $lang["csv_user_import_condition1"] = 'Sørg for at CSV-filen er kodet med UTF-8';
 $lang["csv_user_import_condition2"] = 'CSV-filen må ha en overskriftsrad';
 $lang["csv_user_import_condition3"] = 'Kolonner som vil inneholde verdier med kommategn (,), må formateres som type tekst slik at du ikke trenger å legge til anførselstegn (""). Når du lagrer som en .csv-fil, må du sørge for å sjekke alternativet for å sitere celler med teksttype';
-$lang["csv_user_import_condition4"] = 'Tillatte kolonner: *brukernavn, *epost, passord, fullt navn, konto utløper, kommentarer, IP-begrensning, språk. Merk: Obligatoriske felt er markert med *';
-$lang["csv_user_import_condition5"] = 'Språket til brukeren vil automatisk gå tilbake til det som er satt ved bruk av "$defaultlanguage" konfigurasjonsalternativet hvis språkkolonnen ikke finnes eller ikke har en verdi';
+$lang["csv_user_import_condition4"] = 'Obligatoriske kolonner: username, email. Valgfrie kolonner: password, fullname, account_expires, comments, ip_restrict, lang.';
+$lang["csv_user_import_condition5"] = 'Hvis kolonnen lang mangler eller er tom, brukes språket som er angitt i $defaultlanguage.';
 $lang["plugin-csv_user_import-title"] = 'CSV-brukerimport';
 $lang["plugin-csv_user_import-desc"] = 'Gir mulighet til å importere en gruppe brukere basert på en forhåndsformatert CSV-fil';
 

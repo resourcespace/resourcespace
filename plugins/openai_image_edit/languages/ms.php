@@ -4,7 +4,7 @@
 $lang["openai_image_edit__edit_with_ai"] = 'Edit dengan AI';
 $lang["openai_image_edit__prompt"] = 'Arahan';
 $lang["openai_image_edit__preparing_images"] = 'Menyediakan topeng imej';
-$lang["openai_image_edit__completing"] = 'Menyiapkan imej';
+$lang["openai_image_edit__completing"] = 'Menyiapkan imej (kira-kira 2 minit)';
 $lang["openai_image_edit__sending"] = 'Memindahkan data imej';
 $lang["openai_image_edit__pensize"] = 'Saiz berus';
 $lang["openai_image_edit__reset"] = 'Tetapkan semula';

@@ -1,6 +1,6 @@
 <?php
 
-$lang["adobe_link_title"] = 'Adobe Link kan oversættes til "Adobe Link". Det er en specifik funktion i Adobe Creative Cloud, som giver brugerne mulighed for at dele og samarbejde om filer og projekter i realtid';
+$lang["adobe_link_title"] = 'Adobe Link';
 $lang["adobe_link_configuration"] = 'Opsætning af Adobe-link';
 $lang["adobe_link_document_extensions"] = 'Adobe filformatudvidelser';
 $lang["adobe_link_asset_extensions"] = 'Adobe-filasset-udvidelser. Disse filtyper kan importeres til Adobe InDesign';

@@ -2,11 +2,11 @@
 
 
 $lang["simpleldap_ldaptype"]='Hakemistopalveluntarjoaja';
-$lang["ldapserver"]='LDAP-palvelin';
+$lang["ldapserver"]='LDAP-palvelin tai URL-osoite, esim. ldaps://hostname:port';
 $lang["ldap_encoding"]='LDAP-palvelimelta vastaanotettu tietojen koodaus (asetetaan, jos ei ole UTF-8 ja tiedot eivät näy oikein - esim. näyttönimi)';
 $lang["domain"]='AD-verkko (jos useita, erota puolipisteellä)';
 $lang["emailsuffix"]='Sähköpostin loppuliite - käytetään, jos sähköpostin attribuuttitietoja ei löydy';
-$lang["port"]='Portti';
+$lang["port"]='Portti. Käytetään vain, jos yllä ei ole annettu täydellistä LDAP-osoitetta';
 $lang["basedn"]='Peruskohde DN. Jos käyttäjiä on useissa DN:issä, erottele puolipisteillä';
 $lang["loginfield"]='Kirjautumiskenttä';
 $lang["usersuffix"]='Käyttäjän suffiksi (piste lisätään suffiksin eteen)';

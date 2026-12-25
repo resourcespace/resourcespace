@@ -11,8 +11,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'আপলোড করা �
 $lang["csv_user_import_condition1"] = 'নিশ্চিত করুন যে CSV ফাইলটি UTF-8 ব্যবহার করে এনকোড করা হয়েছে।';
 $lang["csv_user_import_condition2"] = 'CSV ফাইলে একটি শিরোনাম সারি থাকতে হবে';
 $lang["csv_user_import_condition3"] = 'যে কলাম(গুলি)তে কমা( , ) অন্তর্ভুক্ত মান থাকবে, সেগুলি টেক্সট টাইপ হিসেবে ফরম্যাট করুন যাতে আপনাকে উদ্ধৃতি চিহ্ন ("") যোগ করতে না হয়। .csv ফাইল হিসেবে সংরক্ষণ করার সময়, টেক্সট টাইপ সেল উদ্ধৃত করার বিকল্পটি চেক করতে নিশ্চিত হন।';
-$lang["csv_user_import_condition4"] = 'অনুমোদিত কলাম: *username, *email, password, fullname, account_expires, comments, ip_restrict, lang. নোট: বাধ্যতামূলক ক্ষেত্রগুলি * দিয়ে চিহ্নিত।';
-$lang["csv_user_import_condition5"] = 'ব্যবহারকারীর ভাষা "$defaultlanguage" কনফিগারেশন বিকল্প ব্যবহার করে সেট করা ভাষায় ফিরে যাবে যদি ল্যাং কলাম পাওয়া না যায় বা এর কোনো মান না থাকে।';
+$lang["csv_user_import_condition4"] = 'আবশ্যিক কলাম: username, email। ঐচ্ছিক কলাম: password, fullname, account_expires, comments, ip_restrict, lang।';
+$lang["csv_user_import_condition5"] = 'lang কলাম না থাকলে বা খালি থাকলে $defaultlanguage সেটিংয়ে নির্ধারিত ভাষা ব্যবহার করা হবে।';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV ব্যবহারকারী আমদানি';
 

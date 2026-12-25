@@ -1,9 +1,9 @@
 <?php
 $lang['panoramic_viewer_title'] = 'Panoramic Viewer';
 $lang['panoramic_viewer_configuration'] = 'Panoramic Viewer configuration';
-$lang['panoramic_viewer_restypes'] = 'Resource types to display using Panoramic Viewer';
+$lang['panoramic_viewer_restypes'] = 'පරිදර්ශන දසුනෙන් පෙන්විය යුතු සම්පත් වර්ග';
 $lang['panoramic_viewer_autopan'] = 'Enable automatic panning';
-$lang['panoramic_viewer_vr_mode_off'] = 'Disable mobile stereo view button';
+$lang['panoramic_viewer_vr_mode_off'] = 'ජංගම උපාංගවල ත්‍රිමාණ දසුන් බොත්තම අක්‍රිය කරන්න';
 $lang['panoramic_viewer_condition'] = 'Panoramic Viewer condition';
 
 $lang['panoramic_viewer_condition_detail'] = 'පැණිමැටි පෙරදසුන් සක්‍රීය කිරීමට විකල්ප ලෙස මැටාදත්ත ක්ෂේත්‍රයක් සහ නිවැරදි අගයක් තෝරන්න. EXIF-මූලික සක්‍රීය කිරීම සඳහා, exiftool ProjectionType ටැගය මැටාදත්ත ක්ෂේත්‍රයකට සම්බන්ධ කර equirectangular සමඟ ගැලපෙන්න. ක්ෂේත්‍ර කොන්දේසියක් නොමැතිනම්, තෝරාගත් සම්පත් වර්ග සියල්ල පැණිමැටි ලෙස සැලකේ. රූප සහ වීඩියෝ equirectangular විය යුතුය.';

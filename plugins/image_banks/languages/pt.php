@@ -42,8 +42,8 @@ $lang["page-title_image_banks_setup"] = 'Configurar Plugin de Bancos de Imagens'
 $lang["page-title_image_banks_shutterstock_license"] = 'Ver Imagem do Shutterstock';
 $lang["page-title_image_banks_view"] = 'Ver Recurso';
 
-$lang['image_banks_attribution'] = 'Photo by %AUTHOR on %SOURCE';
-$lang['image_banks_unsplash_key_required'] = 'Unsplash requires a valid server-side access key.';
+$lang['image_banks_attribution'] = 'Fotografia de %AUTHOR em %SOURCE';
+$lang['image_banks_unsplash_key_required'] = 'O Unsplash requer uma chave de acesso válida configurada no servidor.';
 
 $lang['image_banks_unsplash_unavailable'] = 'A pesquisa no Unsplash está indisponível no momento.';
 $lang['image_banks_unsplash_key'] = 'Chave de acesso da aplicação Unsplash';

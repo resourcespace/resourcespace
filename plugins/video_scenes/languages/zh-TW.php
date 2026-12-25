@@ -18,7 +18,6 @@ $lang["video_scene_time"] = '時間戳記';
 $lang["video_scene_thumbnail"] = '縮圖';
 $lang["video_scene_description"] = '描述';
 $lang["video_scene_edit_description"] = '編輯 %time 的場景描述';
-$lang["video_scene_invalid_description"] = '請輸入最多16,000字節的有效描述。';
 $lang["video_scene_description_missing"] = '此場景已不存在。請重新載入資源檢視。';
 $lang["video_scene_description_save_failed"] = '無法儲存描述。請重試或重新載入資源檢視。';
 $lang["video_scene_description_saved"] = '場景描述已儲存。';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = '測試 OpenAI 連線';
 $lang['video_scene_connected'] = 'OpenAI 已接受金鑰、模型及即時會話設定。';
 $lang['video_scene_test_failed'] = 'OpenAI 連線失敗。請檢查金鑰、模型及 Python 相依性。';
 $lang['video_scene_field_failed'] = '請檢查搜尋欄位權限及資源鎖定。';
-$lang['video_scene_backfill'] = '離線工作將使用現有場景描述覆寫此欄位。';
 $lang['video_scene_require_field'] = '選擇一個無整體值索引的關鍵字索引文字欄位。';
 $lang['video_scene_require_key'] = '輸入 OpenAI API 金鑰以測試連線。';
+
+$lang['video_scene_invalid_description'] = '輸入最多65,535位元組的有效描述。';
+$lang['video_scene_backfill'] = '離線工作將使用已驗證的場景描述覆寫此欄位。拒絕具有預覽限制或下載限制的群組存取此欄位。';

@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Muda wa kumbukumbu';
 $lang["video_scene_thumbnail"] = 'Picha ndogo';
 $lang["video_scene_description"] = 'Maelezo';
 $lang["video_scene_edit_description"] = 'Hariri maelezo ya tukio saa %time';
-$lang["video_scene_invalid_description"] = 'Weka maelezo halali yenye hadi baiti 16,000.';
 $lang["video_scene_description_missing"] = 'Tukio hili halipo tena. Panga upya mtazamo wa rasilimali.';
 $lang["video_scene_description_save_failed"] = 'Maelezo hayakuweza kuhifadhiwa. Jaribu tena au panga upya mtazamo wa rasilimali.';
 $lang["video_scene_description_saved"] = 'Maelezo ya tukio yamehifadhiwa.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'Jaribu muunganisho wa OpenAI';
 $lang['video_scene_connected'] = 'OpenAI ilikubali ufunguo, mfano na mipangilio ya kikao cha Wakati Halisi.';
 $lang['video_scene_test_failed'] = 'Muunganisho wa OpenAI umefeli. Angalia ufunguo, mfano na utegemezi wa Python.';
 $lang['video_scene_field_failed'] = 'Angalia ruhusa za uwanja wa utafutaji na kufungwa kwa rasilimali.';
-$lang['video_scene_backfill'] = 'Kazi isiyo mtandaoni itaandika tena uwanja huu na maelezo ya matukio yaliyopo.';
 $lang['video_scene_require_field'] = 'Chagua uwanja wa maandishi uliotambulishwa kwa maneno muhimu bila kuorodhesha thamani nzima.';
 $lang['video_scene_require_key'] = 'Ingiza ufunguo wa API wa OpenAI kujaribu muunganisho.';
+
+$lang['video_scene_invalid_description'] = 'Ingiza maelezo halali yenye hadi baiti 65,535.';
+$lang['video_scene_backfill'] = 'Kazi ya nje itabadilisha sehemu hii na maelezo ya tukio yaliyothibitishwa. Kataa ufikiaji wa sehemu kwa makundi yenye vikwazo vya awali au mipaka ya kupakua.';

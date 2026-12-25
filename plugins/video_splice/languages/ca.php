@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"]='Retallar';
-$lang["video-trim"]='Retallar vídeo';
+$lang["action-trim"]='Retalla';
+$lang["video-trim"]='Retalla el vídeo';
 $lang["video-trim-warning"]='Avís de retallada';
 $lang["video-trim-warning-text"]='El punt de tall d\'inici o final excedeix la longitud de la vista prèvia del vídeo.<br><br>La vista prèvia proporcionada no representarà completament el resultat final, si us plau, consideri augmentar la longitud de la vista prèvia del vídeo i recrear els fitxers de vista prèvia si desitja previsualitzar el resultat retallat.';
 $lang["video-trim_new-response"]='Nou(s) recurs(s) creat(s): ID(s) de recurs [ %links]. Podeu continuar fent ajustaments addicionals a continuació.';
@@ -16,7 +16,7 @@ $lang["video_bitrate_resource_field"]='Sortida de la velocitat de bits de vídeo
 $lang["video_size_resource_field"]='Mida de sortida del vídeo';
 $lang["frame_rate_resource_field"]='Sortida de fotogrames per segon';
 $lang["aspect_ratio_resource_field"]='Proporció d\'aspecte de sortida';
-$lang["video-splice"]='Edició de vídeo';
+$lang["video-splice"]='Uneix vídeos';
 $lang["video-splice-intro"]='Fes una barreja de diversos recursos de vídeo per formar un únic recurs de vídeo combinat. Arrossega i deixa anar les miniatures a continuació per reordenar els fragments de vídeo.';
 $lang["video_splice_order"]='Recursos de vídeo en ordre';
 $lang["video_splice_select_video"]='Format de vídeo';
@@ -43,14 +43,14 @@ $lang["video_splice_no_export_folder"]='No es pot realitzar l\'exportació ja qu
 $lang["video_splice_incorrect_quantity"]='Un recurs vàlid ha estat eliminat o afegit a la col·lecció des que aquesta pàgina es va carregar. Si us plau, intenta-ho de nou.';
 $lang["video_splice_createdfromvideosplice"]='Creat a partir del connector Video Splice';
 $lang["video-trim_output"]='Sortida';
-$lang["action-splice"]='Empalmar';
+$lang["action-splice"]='Uneix';
 $lang["video_splice_error_invalid_action"]='Error: Acció no vàlida';
 $lang["plugin-video_splice-title"]='Unió de Vídeo';
 $lang["plugin-video_splice-desc"]='Afegeix la capacitat de retallar i unir vídeos';
 $lang["page-title_video_splice_setup"] = 'Configura el complement de Video Splice';
-$lang["page-title_video_splice_splice"] = 'Cortar vídeo';
-$lang["page-title_video_splice_trim"] = 'Retallar vídeo';
+$lang["page-title_video_splice_splice"] = 'Uneix vídeos';
+$lang["page-title_video_splice_trim"] = 'Retalla el vídeo';
 
 $lang['video-trim-hint'] = 'Mou els controls d\'inici i final per previsualitzar la secció que es conservarà.';
-$lang['video-trim-start'] = 'Inici del tall';
-$lang['video-trim-end'] = 'Final del tall';
+$lang['video-trim-start'] = 'Inici del fragment';
+$lang['video-trim-end'] = 'Final del fragment';

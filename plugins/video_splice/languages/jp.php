@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"]='トリム (Torimu)';
-$lang["video-trim"]='ビデオトリム';
+$lang["action-trim"]='トリミング';
+$lang["video-trim"]='動画のトリミング';
 $lang["video-trim-warning"]='トリム警告';
 $lang["video-trim-warning-text"]='あなたの開始または終了トリムポイントは、ビデオプレビューの長さを超えています。<br><br>提供されたプレビューは最終的な結果を完全に表現していないため、トリムされた結果をプレビューする場合は、ビデオプレビューの長さを増やしてプレビューファイルを再作成することを検討してください。';
 $lang["video-trim_new-response"]='新しいリソースが作成されました：リソースID [ %links]。以下で追加のトリムを続けることができます。';
@@ -16,9 +16,9 @@ $lang["video_bitrate_resource_field"]='ビデオビットレート出力';
 $lang["video_size_resource_field"]='ビデオサイズの出力';
 $lang["frame_rate_resource_field"]='フレームレート出力';
 $lang["aspect_ratio_resource_field"]='アスペクト比出力';
-$lang["video-splice"]='ビデオスプライス';
+$lang["video-splice"]='動画の結合';
 $lang["video-splice-intro"]='複数のビデオリソースをスパイスして、1つの結合されたビデオリソースを作成してください。下のサムネイルをドラッグアンドドロップして、ビデオクリップの順序を変更してください。';
-$lang["action-splice"]='スプライス';
+$lang["action-splice"]='結合';
 $lang["video_splice_order"]='ビデオリソースの順序';
 $lang["video_splice_select_video"]='ビデオ形式';
 $lang["video_splice_select_resolution"]='ビデオ解像度';
@@ -48,9 +48,9 @@ $lang["video_splice_error_invalid_action"]='エラー：無効な操作';
 $lang["plugin-video_splice-title"]='ビデオスプライス';
 $lang["plugin-video_splice-desc"]='ビデオのトリミングおよびスプライシング機能を追加';
 $lang["page-title_video_splice_setup"] = 'ビデオスプライスプラグインの設定';
-$lang["page-title_video_splice_splice"] = 'ビデオをスプライスする';
-$lang["page-title_video_splice_trim"] = 'ビデオをトリミング';
+$lang["page-title_video_splice_splice"] = '動画の結合';
+$lang["page-title_video_splice_trim"] = '動画のトリミング';
 
 $lang['video-trim-hint'] = '開始と終了のハンドルを動かして、保持するセクションをプレビューしてください。';
-$lang['video-trim-start'] = 'トリム開始';
-$lang['video-trim-end'] = 'トリム終了';
+$lang['video-trim-start'] = 'クリップの開始位置';
+$lang['video-trim-end'] = 'クリップの終了位置';

@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Marca temporal';
 $lang["video_scene_thumbnail"] = 'Miniatura';
 $lang["video_scene_description"] = 'Descripció';
 $lang["video_scene_edit_description"] = 'Edita la descripció de l\'escena a %time';
-$lang["video_scene_invalid_description"] = 'Introdueix una descripció vàlida de fins a 16.000 bytes.';
 $lang["video_scene_description_missing"] = 'Aquesta escena ja no existeix. Torna a carregar la vista del recurs.';
 $lang["video_scene_description_save_failed"] = 'No s\'ha pogut desar la descripció. Torna-ho a provar o torna a carregar la vista del recurs.';
 $lang["video_scene_description_saved"] = 'Descripció de l\'escena desada.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'Prova de connexió OpenAI';
 $lang['video_scene_connected'] = 'OpenAI ha acceptat la clau, el model i la configuració de la sessió en temps real.';
 $lang['video_scene_test_failed'] = 'La connexió amb OpenAI ha fallat. Comprova la clau, el model i les dependències de Python.';
 $lang['video_scene_field_failed'] = 'Comprova els permisos del camp de cerca i el bloqueig del recurs.';
-$lang['video_scene_backfill'] = 'Una tasca fora de línia sobreescriurà aquest camp amb descripcions de escena existents.';
 $lang['video_scene_require_field'] = 'Tria un camp de text indexat per paraules clau sense indexació de valor complet.';
 $lang['video_scene_require_key'] = 'Introdueix una clau API d\'OpenAI per provar la connexió.';
+
+$lang['video_scene_invalid_description'] = 'Introduïu una descripció vàlida de fins a 65.535 bytes.';
+$lang['video_scene_backfill'] = 'Una tasca fora de línia sobreescriurà aquest camp amb descripcions de escena verificades. Denega l\'accés al camp als grups amb restriccions de previsualització o límits de descàrrega.';

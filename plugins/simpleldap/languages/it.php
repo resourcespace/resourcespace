@@ -2,11 +2,11 @@
 
 
 $lang["simpleldap_ldaptype"]='Fornitore di directory';
-$lang["ldapserver"]='Server LDAP';
+$lang["ldapserver"]='Server o URL LDAP, ad esempio ldaps://hostname:port';
 $lang["ldap_encoding"]='Codifica dati ricevuta dal server LDAP (impostata se non è UTF-8 e i dati non vengono visualizzati correttamente - ad esempio il nome visualizzato)';
 $lang["domain"]='Dominio AD, se multiplo separare con punto e virgola';
 $lang["emailsuffix"]='Suffisso email - utilizzato se non vengono trovati dati attributi email';
-$lang["port"]='Porta';
+$lang["port"]='Porta (utilizzata solo se sopra non è indicato un URL LDAP completo)';
 $lang["basedn"]='DN di base. Se gli utenti si trovano in più DN, separare con punto e virgola';
 $lang["loginfield"]='Campo di accesso';
 $lang["usersuffix"]='Suffisso utente (un punto verrà aggiunto davanti al suffisso)';

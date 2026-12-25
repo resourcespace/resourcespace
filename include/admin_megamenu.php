@@ -25,21 +25,23 @@ if (checkperm("t")) {
 <section id="admin-menu-panel" class="menu-panel" data-menu-panel aria-labelledby="admin-menu-toggle" hidden>
     <div id="admin-menu-content">
         <?php if ($show_system_tab) { ?>
-            <div class="admin-menu-tabs" role="tablist" aria-labelledby="admin-menu-toggle">
-                <button type="button" role="tab" id="admin-menu-tab-admin"
-                    aria-controls="admin-menu-admin" aria-selected="true">
-                    <?php echo escape($lang['teamcentre']); ?>
-                    <span class="AdminSectionCountPill Pill"></span>
-                </button>
-                <button type="button" role="tab" id="admin-menu-tab-system"
-                    aria-controls="admin-menu-system" aria-selected="false" tabindex="-1">
-                    <?php echo escape($lang['systemsetup']); ?>
-                    <span class="SystemSectionCountPill Pill"></span>
-                </button>
-                <button type="button" role="tab" id="admin-menu-tab-config"
-                    aria-controls="admin-menu-config" aria-selected="false" tabindex="-1">
-                    <?php echo escape($lang['systemconfig']); ?>
-                </button>
+            <div class="segmented-control-container">
+                <div class="admin-menu-tabs segmented-control" role="tablist" aria-labelledby="admin-menu-toggle">
+                    <button type="button" role="tab" id="admin-menu-tab-admin"
+                        aria-controls="admin-menu-admin" aria-selected="true">
+                        <?php echo escape($lang['teamcentre']); ?>
+                        <span class="AdminSectionCountPill Pill"></span>
+                    </button>
+                    <button type="button" role="tab" id="admin-menu-tab-system"
+                        aria-controls="admin-menu-system" aria-selected="false" tabindex="-1">
+                        <?php echo escape($lang['systemsetup']); ?>
+                        <span class="SystemSectionCountPill Pill"></span>
+                    </button>
+                    <button type="button" role="tab" id="admin-menu-tab-config"
+                        aria-controls="admin-menu-config" aria-selected="false" tabindex="-1">
+                        <?php echo escape($lang['systemconfig']); ?>
+                    </button>
+                </div>
             </div>
         <?php } ?>
         <div id="admin-menu-admin" class="admin-menu-section"
@@ -99,15 +101,7 @@ if (checkperm("t")) {
                     ?>
                     <li title="<?php echo escape($lang["manage_dash_tiles-tooltip"]); ?>">
                         <a href="<?php echo $baseurl_short; ?>pages/team/team_dash_admin.php" onClick="return CentralSpaceLoad(this, true);">
-                            <svg aria-hidden="true" class="lucide-layout-grid-plus" width="1em" height="1em"
-                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M15 18h6" />
-                                <path d="M18 15v6" />
-                                <rect x="14" y="3" width="7" height="7" rx="1" />
-                                <rect x="3" y="14" width="7" height="7" rx="1" />
-                                <rect x="3" y="3" width="7" height="7" rx="1" />
-                            </svg>
+                            <i aria-hidden="true" class="icon-grid-2x2-plus"></i>
                             <span><?php echo escape($lang['manage_dash_tiles']); ?></span>
                         </a>
                     </li>

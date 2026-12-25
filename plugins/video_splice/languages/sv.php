@@ -1,12 +1,12 @@
 <?php
 
 
-$lang["action-trim"]='Beskära';
-$lang["video-trim"]='Videoredigering';
+$lang["action-trim"]='Klipp';
+$lang["video-trim"]='Klipp video';
 $lang["video-trim-warning"]='Beskärningsvarning';
 $lang["video-trim-warning-text"]='Din start- eller slutklipppunkt går utöver videovisningslängden.<br><br>Visningen som tillhandahålls kommer inte att helt representera det slutliga resultatet. Överväg att öka videovisningslängden och återskapa förhandsvisningsfiler om du vill förhandsgranska det klippta resultatet.';
-$lang["video-trim_new-response"]='Nya resurser skapade: Resurs-ID(n) [ %länkar]. Du kan fortsätta att göra ytterligare beskärningar nedan.';
-$lang["video-trim_alt-response"]='Alternativa fil(er) skapade för resurs %ref: Alternativa ID:n [ %länkar] du kan fortsätta att göra ytterligare beskärningar nedan.';
+$lang["video-trim_new-response"]='Nya resurser skapade: Resurs-ID(n) [ %links]. Du kan fortsätta att göra ytterligare beskärningar nedan.';
+$lang["video-trim_alt-response"]='Alternativa fil(er) skapade för resurs %ref: Alternativa ID:n [ %links] du kan fortsätta att göra ytterligare beskärningar nedan.';
 $lang["videospliceconfiguration"]='Videoredigeringskonfiguration';
 $lang["specify_resource_type"]='Var god ange vilken resurstyp som klipp- och klistra-funktionen ska visas för.';
 $lang["video_resource_type"]='Resurstyp för utdata från verktyget Splice';
@@ -16,7 +16,7 @@ $lang["video_bitrate_resource_field"]='Video bitrate-utgång';
 $lang["video_size_resource_field"]='Videostorlek för utdata';
 $lang["frame_rate_resource_field"]='Uppdateringsfrekvens för utdata';
 $lang["aspect_ratio_resource_field"]='Sidförhållande för utdata';
-$lang["video-splice"]='Videoredigering';
+$lang["video-splice"]='Sammanfoga videor';
 $lang["video-splice-intro"]='Sammanfoga flera videoresurser till en kombinerad videoresurs. Dra och släpp miniatyrbilderna nedan för att ändra ordningen på videoklippen.';
 $lang["action-splice"]='Sammanfoga';
 $lang["video_splice_order"]='Videoresurser i ordning';
@@ -48,9 +48,9 @@ $lang["video_splice_error_invalid_action"]='Fel: Ogiltig åtgärd';
 $lang["plugin-video_splice-title"]='Videoklippning';
 $lang["plugin-video_splice-desc"]='Lägger till kapacitet för videoklippning och sammanfogning';
 $lang["page-title_video_splice_setup"] = 'Installera Video Splice-plugin';
-$lang["page-title_video_splice_splice"] = 'Klipp Video';
+$lang["page-title_video_splice_splice"] = 'Sammanfoga videor';
 $lang["page-title_video_splice_trim"] = 'Klipp video';
 
 $lang['video-trim-hint'] = 'Flytta start- och slutreglagen för att förhandsgranska den del som ska behållas.';
-$lang['video-trim-start'] = 'Början av trimning';
-$lang['video-trim-end'] = 'Slutet av trimning';
+$lang['video-trim-start'] = 'Klippets början';
+$lang['video-trim-end'] = 'Klippets slut';

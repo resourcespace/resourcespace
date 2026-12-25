@@ -5,7 +5,7 @@ $lang["vimeo_publish_configuration"]='Vimeo公開プラグインのセットア�
 $lang["vimeo_publish_resource_tool_link"]='Vimeo に公開する';
 $lang["vimeo_publish_base"]='ベースURL';
 $lang["vimeo_publish_callback_url"]='コールバックURL';
-$lang["vimeo_publish_authentication"]='認証 (Ninshō)';
+$lang["vimeo_publish_authentication"]='認証';
 $lang["vimeo_publish_vimeo_instructions"]='Vimeo OAuth 2.0の手順';
 $lang["vimeo_publish_oauth2_client_id"]='クライアントID';
 $lang["vimeo_publish_oauth2_client_secret"]='クライアントシークレット';
@@ -18,7 +18,7 @@ $lang["vimeo_publish_resource_types_to_include"]='Vimeoの有効なビデオリ�
 $lang["vimeo_publish_publish_as_user"]='次のようにVimeoに公開されます：';
 $lang["vimeo_publish_delete_token"]='別のVimeoアカウントを使用してください（まず、このVimeoアカウントからログアウトしてください）';
 $lang["vimeo_publish_button_text"]='公開する';
-$lang["vimeo_publish_legal_warning"]='「OK」をクリックすることで、コンテンツのすべての権利を所有しているか、所有者からコンテンツをVimeo上で公開することが許可されていることを証明し、また、Vimeoの利用規約（https://vimeo.com/terms）に準拠していることを認証します。';
+$lang["vimeo_publish_legal_warning"]='「OK」をクリックすると、コンテンツに関するすべての権利を保有しているか、権利者から Vimeo で一般公開する許可を得ていること、およびコンテンツが Vimeo の利用規約に準拠していることを確認したものとみなされます。利用規約：https://vimeo.com/terms';
 $lang["vimeo_api_instructions_condition_1"]='ResourceSpaceをVimeoのアプリとして登録し、OAuthクライアントIDとシークレットを取得する必要があります。';
 $lang["vimeo_api_instructions_condition_2"]='有効なVimeoアカウントでVimeoにログインしてください（これはあなたのVimeoアカウントに関連している必要はありません）。その後、<a href="https://developer.vimeo.com/" target="_blank">https://developer.vimeo.com/</a>に移動してください。';
 $lang["vimeo_api_instructions_condition_3"]='右上の「新しいアプリ」をクリックしてください。';

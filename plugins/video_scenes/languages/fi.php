@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Aikaleima';
 $lang["video_scene_thumbnail"] = 'Esikatselukuva';
 $lang["video_scene_description"] = 'Kuvaus';
 $lang["video_scene_edit_description"] = 'Muokkaa kohtauksen kuvausta kohdassa %time';
-$lang["video_scene_invalid_description"] = 'Anna kelvollinen kuvaus, enintään 16 000 tavua.';
 $lang["video_scene_description_missing"] = 'Tätä kohtausta ei enää ole. Lataa resurssinäkymä uudelleen.';
 $lang["video_scene_description_save_failed"] = 'Kuvausta ei voitu tallentaa. Yritä uudelleen tai lataa resurssinäkymä uudelleen.';
 $lang["video_scene_description_saved"] = 'Kohtauksen kuvaus tallennettu.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'Testaa OpenAI-yhteys';
 $lang['video_scene_connected'] = 'OpenAI hyväksyi avaimen, mallin ja Realtime-istunnon asetukset.';
 $lang['video_scene_test_failed'] = 'OpenAI-yhteys epäonnistui. Tarkista avain, malli ja Python-riippuvuudet.';
 $lang['video_scene_field_failed'] = 'Tarkista hakukentän käyttöoikeudet ja resurssilukitus.';
-$lang['video_scene_backfill'] = 'Offline-tehtävä korvaa tämän kentän olemassa olevilla kohtauskuvauksilla.';
 $lang['video_scene_require_field'] = 'Valitse avainsanalla indeksoitu tekstikenttä ilman kokonaisten arvojen indeksointia.';
 $lang['video_scene_require_key'] = 'Syötä OpenAI API -avain yhteyden testaamiseksi.';
+
+$lang['video_scene_invalid_description'] = 'Anna kelvollinen kuvaus, jonka pituus on enintään 65 535 tavua.';
+$lang['video_scene_backfill'] = 'Offline-työ korvaa tämän kentän varmennetuilla kohtauskuvauksilla. Estä kentän käyttöoikeus ryhmiltä, joilla on esikatselurajoituksia tai latausrajoituksia.';

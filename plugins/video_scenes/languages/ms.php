@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Tanda masa';
 $lang["video_scene_thumbnail"] = 'Gambar kecil';
 $lang["video_scene_description"] = 'Penerangan';
 $lang["video_scene_edit_description"] = 'Sunting penerangan babak pada %time';
-$lang["video_scene_invalid_description"] = 'Masukkan penerangan yang sah sehingga 16,000 bait.';
 $lang["video_scene_description_missing"] = 'Babak ini tidak lagi wujud. Muat semula paparan sumber.';
 $lang["video_scene_description_save_failed"] = 'Penerangan tidak dapat disimpan. Cuba lagi atau muat semula paparan sumber.';
 $lang["video_scene_description_saved"] = 'Penerangan babak disimpan.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'Uji sambungan OpenAI';
 $lang['video_scene_connected'] = 'OpenAI menerima kunci, model dan tetapan sesi Masa Nyata.';
 $lang['video_scene_test_failed'] = 'Sambungan OpenAI gagal. Semak kunci, model dan kebergantungan Python.';
 $lang['video_scene_field_failed'] = 'Semak kebenaran medan carian dan kunci sumber.';
-$lang['video_scene_backfill'] = 'Tugas luar talian akan menulis ganti medan ini dengan keterangan adegan sedia ada.';
 $lang['video_scene_require_field'] = 'Pilih medan teks yang diindeks kata kunci tanpa pengindeksan nilai penuh.';
 $lang['video_scene_require_key'] = 'Masukkan kunci API OpenAI untuk menguji sambungan.';
+
+$lang['video_scene_invalid_description'] = 'Masukkan penerangan yang sah sehingga 65,535 bait.';
+$lang['video_scene_backfill'] = 'Tugas luar talian akan menulis ganti medan ini dengan penerangan babak yang disahkan. Tolak akses medan kepada kumpulan dengan sekatan pratonton atau had muat turun.';

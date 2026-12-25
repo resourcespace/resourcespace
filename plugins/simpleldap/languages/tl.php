@@ -2,7 +2,7 @@
 
 
 $lang["simpleldap_ldaptype"] = 'Tagapagbigay ng Direktoryo';
-$lang["ldapserver"] = 'LDAP Server/URL e.g.ldaps://hostname:port';
+$lang["ldapserver"] = 'Server o URL ng LDAP, hal. ldaps://hostname:port';
 $lang["ldap_encoding"] = 'Pagsasalin ng data na natanggap mula sa LDAP Server (itakda kung hindi UTF-8 at ang data ay hindi naipapakita nang maayos - halimbawa, pangalan ng pagpapakita)';
 $lang["domain"] = 'AD Domain, kung marami ay paghiwalayin gamit ang semi-colon';
 $lang["emailsuffix"] = 'Email suffix - ginagamit kung walang natagpuang data ng email attribute';

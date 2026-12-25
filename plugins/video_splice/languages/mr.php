@@ -1,6 +1,6 @@
 <?php
-$lang['action-trim'] = 'कापणी';
-$lang['video-trim'] = 'व्हिडिओ कापणी';
+$lang['action-trim'] = 'कापा';
+$lang['video-trim'] = 'व्हिडिओ कापा';
 $lang['video-trim-warning'] = 'कापणी सूचना';
 $lang['video-trim-warning-text'] = 'आपल्या सुरुवातीच्या किंवा शेवटच्या कापणी बिंदू व्हिडिओ पूर्वावलोकनाच्या लांबीपेक्षा पुढे आहे.<br><br>पुरवलेले पूर्वावलोकन अंतिम परिणाम पूर्णपणे दर्शवणार नाही, कृपया आपला व्हिडिओ पूर्वावलोकन लांबविण्याचा विचार करा आणि कापलेल्या परिणामाचे पूर्वावलोकन पाहण्यासाठी पूर्वावलोकन फायली पुन्हा तयार करा.';
 $lang['video-trim_output'] = 'आउटपुट';
@@ -15,9 +15,9 @@ $lang['video_bitrate_resource_field'] = 'व्हिडिओ बिटरे�
 $lang['video_size_resource_field'] = 'व्हिडिओ आकार आउटपुट';
 $lang['frame_rate_resource_field'] = 'फ्रेमरेट आउटपुट';
 $lang['aspect_ratio_resource_field'] = 'अॅस्पेक्ट रेशो आउटपुट';
-$lang['video-splice'] = 'व्हिडिओ स्प्लाइस';
+$lang['video-splice'] = 'व्हिडिओ जोडा';
 $lang['video-splice-intro'] = 'एकत्रित व्हिडिओ संसाधन तयार करण्यासाठी अनेक व्हिडिओ संसाधने एकत्र करा. व्हिडिओ क्लिप्सचे पुनर्रचना करण्यासाठी खालील थंबनेल ड्रॅग आणि ड्रॉप करा.';
-$lang['action-splice'] = 'स्प्लाइस';
+$lang['action-splice'] = 'जोडा';
 $lang['video_splice_order'] = 'व्हिडिओ संसाधने क्रमाने';
 $lang['video_splice_select_video'] = 'व्हिडिओ फॉरमॅट';
 $lang['video_splice_select_resolution'] = 'व्हिडिओ रिझोल्यूशन';
@@ -44,11 +44,11 @@ $lang['video_splice_incorrect_quantity'] = 'या पृष्ठावर ल�
 $lang['video_splice_createdfromvideosplice'] = 'व्हिडिओ स्प्लाइस प्लगइनमधून तयार केलेले';
 $lang['video_splice_error_invalid_action'] = 'त्रुटी : अवैध क्रिया';
 $lang['page-title_video_splice_setup'] = 'व्हिडिओ स्प्लाइस प्लगइन सेटअप';
-$lang['page-title_video_splice_splice'] = 'व्हिडिओ स्प्लाइस करा';
-$lang['page-title_video_splice_trim'] = 'व्हिडिओ कापणी';
+$lang['page-title_video_splice_splice'] = 'व्हिडिओ जोडा';
+$lang['page-title_video_splice_trim'] = 'व्हिडिओ कापा';
 $lang['plugin-video_splice-title'] = 'व्हिडिओ स्प्लाइस';
 $lang['plugin-video_splice-desc'] = 'व्हिडिओ कापणी आणि स्प्लाइस करण्याची क्षमता.';
 
 $lang['video-trim-hint'] = 'सुरूवात आणि शेवटचे हँडल हलवा आणि ठेवायच्या विभागाचा पूर्वावलोकन करा.';
-$lang['video-trim-start'] = 'ट्रिम सुरूवात';
-$lang['video-trim-end'] = 'ट्रिम समाप्ती';
+$lang['video-trim-start'] = 'क्लिपची सुरुवात';
+$lang['video-trim-end'] = 'क्लिपचा शेवट';

@@ -1,7 +1,7 @@
 <?php
 
 
-$lang["license_usage-book"]='本 (Hon)';
+$lang["license_usage-book"]='本';
 $lang["license_usage-merchandise"]='商品';
 $lang["license_usage-tv"]='テレビ';
 $lang["license_management"]='ライセンス管理';
@@ -17,11 +17,11 @@ $lang["outbound_license_description"]='私たちは著作権の保持者です�
 $lang["inbound_license_description"]='彼らは著作権保持者です。';
 $lang["no_expiry_date"]='有効期限なし';
 $lang["action-unlink"]='解除リンク';
-$lang["unlink_license"]='ライセンスのリンクを解除する';
+$lang["unlink_license"]='ライセンスとの関連付けを解除';
 $lang["licensesearch"]='ライセンサー/ライセンシー/媒体/説明による検索';
 $lang["linkedresources"]='関連するリソース';
-$lang["linklicense"]='リンクライセンス';
-$lang["unlinklicense"]='ライセンスのリンクを解除する';
+$lang["linklicense"]='ライセンスを関連付ける';
+$lang["unlinklicense"]='ライセンスとの関連付けを解除';
 $lang["selectlicence"]='ライセンスIDを選択してください。';
 $lang["confirmdeletelicensefile"]='このファイルを削除してもよろしいですか？この操作は元に戻すことができません。';
 $lang["license_manager_mediums"]='ライセンス使用媒体';
@@ -54,7 +54,7 @@ $lang["page-title_licensemanager_download"] = 'ダウンロードライセンス
 $lang["page-title_licensemanager_edit"] = 'ライセンスを編集';
 $lang["page-title_licensemanager_list"] = 'ライセンスの一覧';
 $lang["page-title_licensemanager_setup"] = 'ライセンス管理プラグインの設定';
-$lang["page-title_licensemanager_unlink"] = 'ライセンスのリンクを解除';
+$lang["page-title_licensemanager_unlink"] = 'ライセンスとの関連付けを解除';
 
 $lang["collection_actiontype_80"] = 'ライセンス';
 $lang['create_new_license'] = '新しいライセンスを作成';

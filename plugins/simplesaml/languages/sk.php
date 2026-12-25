@@ -1,7 +1,7 @@
 <?php
 
 $lang["simplesaml_configuration"] = 'Konfigurácia SimpleSAML';
-$lang["simplesaml_main_options"] = 'Možnosti uporabe';
+$lang["simplesaml_main_options"] = 'Možnosti použitia';
 $lang["simplesaml_site_block"] = 'Použite SAML na úplné blokovanie prístupu na stránku. Ak je nastavené na hodnotu "true", nikto nemôže získať prístup na stránku, ani anonymne, bez autentifikácie';
 $lang["simplesaml_allow_public_shares"] = 'Ak je stránka blokovaná, umožni verejné zdieľanie obísť SAML autentifikáciu?';
 $lang["simplesaml_allowedpaths"] = 'Zoznam ďalších povolených ciest, ktoré môžu obísť požiadavku SAML';
@@ -14,7 +14,7 @@ $lang["simplesaml_username_separator"] = 'Ak používate spojovacie polia pre po
 $lang["simplesaml_fullname_attribute"] = 'Atribút(y) použité pre celé meno. Ak ide o zreťazenie dvoch atribútov, prosím oddelite ich čiarkou';
 $lang["simplesaml_fullname_separator"] = '"Ak používate spojenie polí pre celé meno, použite tento znak ako oddeľovač."';
 $lang["simplesaml_email_attribute"] = 'Atribút na použitie pre emailovú adresu';
-$lang["simplesaml_group_attribute"] = 'Atribút na použitie na určenie členstva v skupine';
+$lang["simplesaml_group_attribute"] = 'Atribút určujúci členstvo v skupine';
 $lang["simplesaml_username_suffix"] = 'Prípona, ktorá sa pridáva k vytvoreným používateľským menám na odlišenie od štandardných účtov v ResourceSpace';
 $lang["simplesaml_update_group"] = 'Aktualizovať skupinu používateľov pri každom prihlásení. Ak sa nepoužíva atribút SSO skupiny na určenie prístupu, nastavte ho na false, aby bolo možné používateľov manuálne presúvať medzi skupinami';
 $lang["simplesaml_groupmapping"] = 'SAML - Mapovanie skupín ResourceSpace';
@@ -47,13 +47,13 @@ $lang["simplesaml_authorisation_rules_description"] = 'Povolite konfiguráciu Re
 $lang["simplesaml_authorisation_claim_name_label"] = 'Názov atribútu (tvrdenie/nárok)';
 $lang["simplesaml_authorisation_claim_value_label"] = 'Hodnota atribútu (tvrdenie/hlásenie)';
 $lang["simplesaml_authorisation_login_error"] = 'Nemáte prístup k tejto aplikácii! Prosím, kontaktujte administrátora vášho účtu!';
-$lang["simplesaml_authorisation_version_error"] = 'DÔLEŽITÉ: Vaša konfigurácia SimpleSAML musí byť aktualizovaná. Pre viac informácií sa pozrite do sekcie „Migrácia SP na použitie konfigurácie ResourceSpace“ v báze znalostí na adrese \'<a href=\'https://www.resourcespace.com/knowledge-base/plugins/simplesaml#saml_instructions_migrate\' target=\'_blank\'>\'';
+$lang["simplesaml_authorisation_version_error"] = 'DÔLEŽITÉ: Je potrebné aktualizovať konfiguráciu SimpleSAML. Ďalšie informácie nájdete v časti <a href=\'https://www.resourcespace.com/knowledge-base/plugins/simplesaml#saml_instructions_migrate\' target=\'_blank\'>Prechod poskytovateľa služieb (SP) na konfiguráciu ResourceSpace</a> v znalostnej báze.';
 $lang["simplesaml_healthcheck_error"] = 'Chyba pluginu SimpleSAML';
 $lang["simplesaml_rsconfig"] = 'Použite štandardné konfiguračné súbory ResourceSpace na nastavenie konfigurácie SP a metadát? Ak je to nastavené na false, potom je potrebné manuálne upravovať súbory';
 $lang["simplesaml_sp_generate_config"] = 'Vytvoriť konfiguráciu SP';
 $lang["simplesaml_sp_config"] = 'Konfigurácia poskytovateľa služieb (SP)';
 $lang["simplesaml_sp_data"] = 'Informácie poskytovateľa služieb (SP)';
-$lang["simplesaml_idp_section"] = 'IdP (Identity Provider) - Poskytovateľ identity';
+$lang["simplesaml_idp_section"] = 'IdP';
 $lang["simplesaml_idp_metadata_xml"] = 'Vložiť IdP Metadata XML';
 $lang["simplesaml_sp_cert_path"] = 'Cesta k súboru certifikátu SP (nechajte prázdne na vygenerovanie, ale vyplňte podrobnosti o certifikáte nižšie)';
 $lang["simplesaml_sp_key_path"] = 'Cesta k SP kľúčovému súboru (.pem) (nechajte prázdne pre vygenerovanie)';
@@ -73,22 +73,22 @@ $lang["simplesaml_sp_samlphp_link"] = 'Navštívte testovaciu stránku SimpleSAM
 $lang["simplesaml_sp_technicalcontact_name"] = 'Meno technického kontaktu';
 $lang["simplesaml_sp_technicalcontact_email"] = 'Technický kontaktný e-mail';
 $lang["simplesaml_sp_auth.adminpassword"] = 'Heslo správcu testovacej stránky SP';
-$lang["simplesaml_acs_url"] = 'ACS URL / Reply URL - ACS URL / Odpoved URL';
+$lang["simplesaml_acs_url"] = 'URL služby ACS / URL odpovede';
 $lang["simplesaml_entity_id"] = 'Identifikátor entity/metadata URL';
 $lang["simplesaml_single_logout_url"] = 'Jednotná URL adresa pro odhlášení';
 $lang["simplesaml_start_url"] = 'Začiatočná URL adresa/Prihlásenie sa na URL adresu';
 $lang["simplesaml_existing_config"] = 'Sledujte pokyny v báze znalostí pre migráciu vašej existujúcej SAML konfigurácie';
 $lang["simplesaml_test_site_url"] = 'URL testovacej stránky SimpleSAML';
-$lang["plugin-simplesaml-title"] = 'Jednoduchý SAML';
-$lang["plugin-simplesaml-desc"] = '[Pokročilo] Zahtevaj SAML overjanje za dostop do ResourceSpace';
+$lang["plugin-simplesaml-title"] = 'SimpleSAML';
+$lang["plugin-simplesaml-desc"] = 'Overovanie používateľov pomocou protokolu SAML.';
 $lang["simplesaml_idp_certs"] = 'SAML IdP certifikáty';
-$lang["simplesaml_idp_cert_expiring"] = 'IdP %idpname certifikat poteče ob %expiretime';
-$lang["simplesaml_idp_cert_expired"] = 'IdP %idpname certifikat je potekel ob %expiretime';
-$lang["simplesaml_idp_cert_expires"] = 'IdP %idpname certifikat poteče ob %expiretime';
+$lang["simplesaml_idp_cert_expiring"] = 'Platnosť certifikátu poskytovateľa identity %idpname čoskoro vyprší: %expiretime';
+$lang["simplesaml_idp_cert_expired"] = 'Platnosť certifikátu poskytovateľa identity %idpname vypršala: %expiretime';
+$lang["simplesaml_idp_cert_expires"] = 'Platnosť certifikátu poskytovateľa identity %idpname vyprší: %expiretime';
 $lang["simplesaml_check_idp_cert_expiry"] = 'Skontrolovať vypršanie platnosti IdP certifikátu?';
 
 $lang["simplesaml_use_www_label"] = 'Povoliť požiadavky na SP metadata pre "www" cestu? (zmena na false si vyžaduje, aby IdP znovu vymenil SP metadata)';
-$lang["simplesaml_use_www_error"] = '[Warning] Plugin používa zastarané "www" trasy. Ak ide o novú inštaláciu, zmeňte to teraz! Inak sa dohodnite s administrátorom IdP, aby mohli aktualizovať SP metadata podľa toho.';
+$lang["simplesaml_use_www_error"] = 'Upozornenie! Plugin používa zastarané "www" trasy. Ak ide o novú inštaláciu, zmeňte to teraz! Inak sa dohodnite s administrátorom IdP, aby mohli aktualizovať SP metadata podľa toho.';
 $lang["simplesaml_config_source_label"] = 'Vyberte zdroj konfigurácie IdP';
 $lang["simplesaml_config_source_url"] = 'URL metadát (XML)';
 $lang["simplesaml_config_source_rs_config"] = 'Konfiguračný súbor ResourceSpace (config.php)';

@@ -2,7 +2,7 @@
 
 $lang["emu_configuration"] = 'Configuración de EMu';
 $lang["emu_api_settings"] = 'Configuraciones del servidor API';
-$lang["emu_api_server"] = 'Dirección del servidor (por ejemplo, http://[dirección.del.servidor])';
+$lang["emu_api_server"] = 'Dirección del servidor (por ejemplo, http://[server.address])';
 $lang["emu_api_server_port"] = 'Puerto del servidor';
 $lang["emu_resource_types"] = 'Seleccionar tipos de recursos vinculados a EMu';
 $lang["emu_email_notify"] = 'Dirección de correo electrónico a la que el script enviará notificaciones. Dejar en blanco para utilizar la dirección de correo electrónico de notificación del sistema por defecto';
@@ -14,7 +14,7 @@ $lang["emu_script_mode_option_1"] = 'Importar metadatos desde EMu';
 $lang["emu_script_mode_option_2"] = 'Extraer todos los registros de EMu y mantener sincronizados RS y EMu';
 $lang["emu_enable_script"] = 'Habilitar script EMu';
 $lang["emu_test_mode"] = 'Modo de prueba - Si se establece en verdadero, el script se ejecutará pero no actualizará los recursos';
-$lang["emu_interval_run"] = 'Ejecutar script en el siguiente intervalo (por ejemplo, +1 día, +2 semanas, quincenal). Dejar en blanco y se ejecutará cada vez que cron_copy_hitcount.php se ejecute';
+$lang["emu_interval_run"] = 'Indique en inglés el intervalo de ejecución del script (p. ej. +1 day, +2 weeks, +1 fortnight). Deje el campo vacío para que se ejecute cada vez que se ejecute cron_copy_hitcount.php.';
 $lang["emu_log_directory"] = 'Directorio para almacenar los registros de scripts. Si se deja en blanco o es inválido, no se realizará ningún registro.';
 $lang["emu_created_by_script_field"] = 'Campo de metadatos utilizado para almacenar si un recurso ha sido creado por un script de EMu';
 $lang["emu_settings_header"] = 'Configuraciones de EMu';
@@ -28,7 +28,7 @@ $lang["emu_add_mapping"] = 'Agregar mapeo';
 $lang["emu_confirm_upload_nodata"] = 'Por favor, marque la casilla para confirmar que desea continuar con la carga';
 $lang["emu_test_script_title"] = 'Prueba/Ejecutar script';
 $lang["emu_run_script"] = 'Proceso';
-$lang["emu_script_problem"] = 'ADVERTENCIA - el script EMu no se ha completado con éxito en los últimos %días% días. Última hora de ejecución:';
+$lang["emu_script_problem"] = 'ADVERTENCIA - el script EMu no se ha completado con éxito en los últimos %days% días. Última hora de ejecución:';
 $lang["emu_no_resource"] = '¡No se especificó el ID del recurso!';
 $lang["emu_upload_nodata"] = 'No se encontraron datos de EMu para este IRN:';
 $lang["emu_nodata_returned"] = 'No se encontraron datos de EMu para el IRN especificado.';

@@ -11,8 +11,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'Došlo je do pogreške pril
 $lang["csv_user_import_condition1"] = 'Provjerite je li CSV datoteka kodirana pomoću UTF-8';
 $lang["csv_user_import_condition2"] = 'CSV datoteka mora imati zaglavljeni redak';
 $lang["csv_user_import_condition3"] = 'Stupci koji će sadržavati vrijednosti s zarezima (,), formatirajte kao tip tekst kako ne biste morali dodavati navodnike (""). Prilikom spremanja kao .csv datoteku, provjerite opciju navođenja ćelija tipa teksta';
-$lang["csv_user_import_condition4"] = 'Dopušteni stupci: *korisničko ime, *e-pošta, lozinka, puno ime, istek računa, komentari, ograničenje IP adrese, jezik. Napomena: obvezna polja su označena s *';
-$lang["csv_user_import_condition5"] = 'Jezik korisnika će se automatski vratiti na onaj koji je postavljen korištenjem opcije konfiguracije "$defaultlanguage" ako stupac "lang" nije pronađen ili nema vrijednost';
+$lang["csv_user_import_condition4"] = 'Obavezni stupci: username, email. Neobavezni stupci: password, fullname, account_expires, comments, ip_restrict, lang.';
+$lang["csv_user_import_condition5"] = 'Ako stupac lang nedostaje ili je prazan, koristi se jezik zadan postavkom $defaultlanguage.';
 $lang["plugin-csv_user_import-title"] = 'CSV uvoz korisnika';
 $lang["plugin-csv_user_import-desc"] = 'Omogućuje uvoz serije korisnika na temelju unaprijed formatirane CSV datoteke';
 

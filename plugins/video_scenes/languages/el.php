@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Χρονική σήμανση';
 $lang["video_scene_thumbnail"] = 'Μικρογραφία';
 $lang["video_scene_description"] = 'Περιγραφή';
 $lang["video_scene_edit_description"] = 'Επεξεργασία περιγραφής σκηνής στο %time';
-$lang["video_scene_invalid_description"] = 'Εισάγετε μια έγκυρη περιγραφή έως 16.000 bytes.';
 $lang["video_scene_description_missing"] = 'Αυτή η σκηνή δεν υπάρχει πλέον. Φορτώστε ξανά την προβολή πόρου.';
 $lang["video_scene_description_save_failed"] = 'Η περιγραφή δεν αποθηκεύτηκε. Δοκιμάστε ξανά ή φορτώστε ξανά την προβολή πόρου.';
 $lang["video_scene_description_saved"] = 'Η περιγραφή της σκηνής αποθηκεύτηκε.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'Δοκιμή σύνδεσης OpenAI';
 $lang['video_scene_connected'] = 'Η OpenAI αποδέχθηκε το κλειδί, το μοντέλο και τις ρυθμίσεις συνεδρίας Realtime.';
 $lang['video_scene_test_failed'] = 'Η σύνδεση με την OpenAI απέτυχε. Ελέγξτε το κλειδί, το μοντέλο και τις εξαρτήσεις Python.';
 $lang['video_scene_field_failed'] = 'Ελέγξτε τα δικαιώματα πεδίου αναζήτησης και το κλείδωμα πόρου.';
-$lang['video_scene_backfill'] = 'Μια εργασία εκτός σύνδεσης θα αντικαταστήσει αυτό το πεδίο με υπάρχουσες περιγραφές σκηνών.';
 $lang['video_scene_require_field'] = 'Επιλέξτε ένα πεδίο κειμένου με ευρετήριο λέξεων-κλειδιών χωρίς ευρετήριο ολόκληρης της τιμής.';
 $lang['video_scene_require_key'] = 'Εισαγάγετε ένα κλειδί API OpenAI για να δοκιμάσετε τη σύνδεση.';
+
+$lang['video_scene_invalid_description'] = 'Εισάγετε μια έγκυρη περιγραφή έως 65.535 bytes.';
+$lang['video_scene_backfill'] = 'Μια εργασία εκτός σύνδεσης θα αντικαταστήσει αυτό το πεδίο με επαληθευμένες περιγραφές σκηνών. Απορρίψτε την πρόσβαση στο πεδίο για ομάδες με περιορισμούς προεπισκόπησης ή όρια λήψης.';

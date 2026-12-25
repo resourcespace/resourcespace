@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Oras';
 $lang["video_scene_thumbnail"] = 'Maliit na larawan';
 $lang["video_scene_description"] = 'Paglalarawan';
 $lang["video_scene_edit_description"] = 'I-edit ang paglalarawan ng eksena sa %time';
-$lang["video_scene_invalid_description"] = 'Maglagay ng wastong paglalarawan na hanggang 16,000 bytes.';
 $lang["video_scene_description_missing"] = 'Hindi na umiiral ang eksenang ito. I-reload ang view ng resource.';
 $lang["video_scene_description_save_failed"] = 'Hindi maisave ang paglalarawan. Subukang muli o i-reload ang view ng resource.';
 $lang["video_scene_description_saved"] = 'Naisave ang paglalarawan ng eksena.';
@@ -36,6 +35,8 @@ $lang['video_scene_test'] = 'Subukan ang koneksyon ng OpenAI';
 $lang['video_scene_connected'] = 'Tinanggap ng OpenAI ang key, modelo, at mga setting ng Real-time session.';
 $lang['video_scene_test_failed'] = 'Nabigo ang koneksyon ng OpenAI. Suriin ang key, modelo, at mga dependency ng Python.';
 $lang['video_scene_field_failed'] = 'Suriin ang mga permiso sa patlang ng paghahanap at ang pag-lock ng yaman.';
-$lang['video_scene_backfill'] = 'Isang offline na trabaho ang magsusulat muli sa patlang na ito gamit ang umiiral na mga paglalarawan ng eksena.';
 $lang['video_scene_require_field'] = 'Pumili ng isang keyword-indexed na text field na walang whole-value indexing.';
 $lang['video_scene_require_key'] = 'Ipasok ang OpenAI API key upang subukan ang koneksyon.';
+
+$lang['video_scene_invalid_description'] = 'Maglagay ng wastong paglalarawan na hanggang 65,535 bytes.';
+$lang['video_scene_backfill'] = 'Isang offline na trabaho ang mag-o-overwrite sa patlang na ito gamit ang mga beripikadong paglalarawan ng eksena. I-deny ang access sa patlang para sa mga grupo na may mga limitasyon sa preview o pag-download.';

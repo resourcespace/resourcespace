@@ -2,7 +2,7 @@
 
 $lang["emu_configuration"] = 'EMu Konfiguration';
 $lang["emu_api_settings"] = 'API server indstillinger';
-$lang["emu_api_server"] = 'Serveradresse (f.eks. http://[server.adresse])';
+$lang["emu_api_server"] = 'Serveradresse (f.eks. http://[server.address])';
 $lang["emu_resource_types"] = 'Vælg ressourcetyper, der er linket til EMu';
 $lang["emu_email_notify"] = 'E-mailadresse, som scriptet vil sende notifikationer til. Lad være blank for at bruge standardnotifikationsadressen i systemet';
 $lang["emu_script_failure_notify_days"] = 'Antal dage efter hvilke en advarsel skal vises og en e-mail skal sendes, hvis scriptet ikke er fuldført';
@@ -13,7 +13,7 @@ $lang["emu_script_mode_option_1"] = 'Importer metadata fra EMu';
 $lang["emu_script_mode_option_2"] = 'Hent alle EMu-poster og hold RS og EMu synkroniseret';
 $lang["emu_enable_script"] = 'Aktivér EMu-script';
 $lang["emu_test_mode"] = 'Testtilstand - Sæt til sandt, og scriptet vil køre, men ikke opdatere ressourcer';
-$lang["emu_interval_run"] = 'Kør scriptet med følgende interval (f.eks. +1 dag, +2 uger, fjorten dage). Lad feltet stå tomt, og det vil køre hver gang, cron_copy_hitcount.php køres)';
+$lang["emu_interval_run"] = 'Angiv intervallet mellem kørsler af scriptet på engelsk (f.eks. +1 day, +2 weeks, +1 fortnight). Lad feltet stå tomt for at køre scriptet, hver gang cron_copy_hitcount.php køres.';
 $lang["emu_log_directory"] = 'Mappe til at gemme scriptlogs i. Hvis dette efterlades tomt eller er ugyldigt, vil der ikke blive logget noget.';
 $lang["emu_created_by_script_field"] = 'Metadatafelt brugt til at gemme om en ressource er blevet oprettet af EMu-script';
 $lang["emu_settings_header"] = 'EMu indstillinger';

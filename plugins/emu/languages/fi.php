@@ -2,7 +2,7 @@
 
 $lang["emu_configuration"] = 'EMu kokoonpano';
 $lang["emu_api_settings"] = 'API-palvelimen asetukset';
-$lang["emu_api_server"] = 'Palvelimen osoite (esim. http://[palvelimen.osoite])';
+$lang["emu_api_server"] = 'Palvelimen osoite (esim. http://[server.address])';
 $lang["emu_api_server_port"] = 'Palvelimen portti';
 $lang["emu_resource_types"] = 'Valitse EMu:un linkitettyjen resurssityyppien joukosta';
 $lang["emu_email_notify"] = 'Sähköpostiosoite, johon skripti lähettää ilmoituksia. Jätä tyhjäksi käyttääksesi järjestelmän oletussähköpostiosoitetta';
@@ -13,7 +13,7 @@ $lang["emu_script_mode_option_1"] = 'Tuo metatiedot EMu:sta';
 $lang["emu_script_mode_option_2"] = 'Vedä kaikki EMu-tietueet ja pidä RS ja EMu synkronoituna';
 $lang["emu_enable_script"] = 'Ota EMu-skripti käyttöön';
 $lang["emu_test_mode"] = 'Testitila - Aseta arvoksi "true" ja skripti suoritetaan, mutta resursseja ei päivitetä';
-$lang["emu_interval_run"] = 'Suorita skripti seuraavassa aikavälissä (esim. +1 päivä, +2 viikkoa, kahden viikon välein). Jätä tyhjäksi, niin se suoritetaan joka kerta, kun cron_copy_hitcount.php suoritetaan';
+$lang["emu_interval_run"] = 'Anna komentosarjan suoritusväli englanniksi (esim. +1 day, +2 weeks, +1 fortnight). Jos jätät kentän tyhjäksi, komentosarja suoritetaan aina, kun cron_copy_hitcount.php suoritetaan.';
 $lang["emu_log_directory"] = 'Hakemisto, johon skriptien lokit tallennetaan. Jos tämä jätetään tyhjäksi tai se on virheellinen, lokitusta ei tapahdu.';
 $lang["emu_created_by_script_field"] = 'Metatietokenttä, jota käytetään tallentamaan, onko resurssi luotu EMu-skriptillä';
 $lang["emu_settings_header"] = 'EMu-asetukset';

@@ -18,7 +18,8 @@ it('embeds a supported resource through a revocable external share', function (
         $admin = $fixtures->user('embed' . generateRandomTestID(12), 3);
         $server = new LocalTestServer();
         $fixtures->onCleanup($server->close(...));
-        $server->configure(['baseurl' => $server->url, 'session_autologout' => false, 'video_preview_original' => true]);
+        $config = ['baseurl' => $server->url, 'session_autologout' => false, 'video_preview_original' => true];
+        $server->configure($config);
         $headers = $server->signInFixtureUser($admin);
         $file = testFixture($fixture);
         $ref = $fixtures->resource($type, 0, $admin, file_extension: $extension);
@@ -48,6 +49,9 @@ it('embeds a supported resource through a revocable external share', function (
         $url = parse_url($iframe->getAttribute('src'));
         $external = $server->sessionHeaders('');
         $path = $url['path'] . '?' . $url['query'];
+        $server->configure($config + [$feature . '_resourcetype' => $element === 'img' ? 2 : 3]);
+        expect($server->request($path, headers: $external)['status'])->toBe(403);
+        $server->configure($config + [$feature . '_resourcetype' => $type]);
         $viewer = $server->request($path, headers: $external);
         expect($viewer['status'])->toBe(200);
         $document->loadHTML($viewer['body'], LIBXML_NOERROR | LIBXML_NOWARNING);

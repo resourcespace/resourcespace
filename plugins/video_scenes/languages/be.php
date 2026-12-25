@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Часавая пазнака';
 $lang["video_scene_thumbnail"] = 'Мініяцюра';
 $lang["video_scene_description"] = 'Апісанне';
 $lang["video_scene_edit_description"] = 'Рэдагаваць апісанне сцэны ў %time';
-$lang["video_scene_invalid_description"] = 'Увядзіце сапраўднае апісанне да 16 000 байт.';
 $lang["video_scene_description_missing"] = 'Гэтая сцэна больш не існуе. Перазагрузіце прагляд рэсурсу.';
 $lang["video_scene_description_save_failed"] = 'Апісанне не ўдалося захаваць. Паспрабуйце яшчэ раз або перазагрузіце прагляд рэсурсу.';
 $lang["video_scene_description_saved"] = 'Апісанне сцэны захавана.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'Тэст злучэння OpenAI';
 $lang['video_scene_connected'] = 'OpenAI прыняў ключ, мадэль і налады рэальнага часу сесіі.';
 $lang['video_scene_test_failed'] = 'Злучэнне з OpenAI не ўдалося. Праверце ключ, мадэль і залежнасці Python.';
 $lang['video_scene_field_failed'] = 'Праверце дазволы поля пошуку і блакіроўку рэсурсу.';
-$lang['video_scene_backfill'] = 'Афлайн-заданне перазапіша гэтае поле існуючымі апісаннямі сцэн.';
 $lang['video_scene_require_field'] = 'Выберыце тэкставае поле з індэксацыяй па ключавых словах без поўнай індэксацыі значэнняў.';
 $lang['video_scene_require_key'] = 'Увядзіце ключ API OpenAI для тэставання злучэння.';
+
+$lang['video_scene_invalid_description'] = 'Увядзіце сапраўдны апісанне да 65 535 байтаў.';
+$lang['video_scene_backfill'] = 'Афлайн-заданне перазапіша гэтае поле праверанымі апісаннямі сцэн. Адмоўце доступ да поля групам з абмежаваннямі папярэдняга прагляду або загрузкі.';

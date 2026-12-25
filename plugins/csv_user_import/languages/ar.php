@@ -11,8 +11,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'حدث خطأ أثناء ن
 $lang["csv_user_import_condition1"] = 'تأكد من ترميز ملف CSV باستخدام UTF-8';
 $lang["csv_user_import_condition2"] = 'يجب أن يحتوي ملف CSV على صف رأس';
 $lang["csv_user_import_condition3"] = 'الأعمدة التي ستحتوي على قيم تحتوي على فواصل (,)، تأكد من تنسيقها كنوع نص حتى لا تضطر إلى إضافة علامات اقتباس (""). عند حفظ الملف كملف .csv، تأكد من التحقق من خيار وضع علامات اقتباس على خلايا النص';
-$lang["csv_user_import_condition4"] = 'الأعمدة المسموح بها: *اسم المستخدم، *البريد الإلكتروني، كلمة المرور، الاسم الكامل، تاريخ انتهاء الحساب، التعليقات، القيود على الآي بي، اللغة. ملاحظة: الحقول الإلزامية مميزة بعلامة *';
-$lang["csv_user_import_condition5"] = 'سيتم إعادة لغة المستخدم إلى اللغة الافتراضية التي تم تعيينها باستخدام خيار التكوين "$defaultlanguage" إذا لم يتم العثور على عمود اللغة أو لا يحتوي على قيمة';
+$lang["csv_user_import_condition4"] = 'الأعمدة المطلوبة: username, email. الأعمدة الاختيارية: password, fullname, account_expires, comments, ip_restrict, lang.';
+$lang["csv_user_import_condition5"] = 'إذا كان عمود lang مفقودًا أو فارغًا، تُستخدم اللغة المحددة في إعداد $defaultlanguage.';
 $lang["plugin-csv_user_import-title"] = 'استيراد المستخدمين بصيغة CSV';
 $lang["plugin-csv_user_import-desc"] = '[متقدم] يوفر القدرة على استيراد دفعة من المستخدمين بناءً على ملف CSV مُنسق مسبقًا';
 

@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Zaman damgası';
 $lang["video_scene_thumbnail"] = 'Küçük resim';
 $lang["video_scene_description"] = 'Açıklama';
 $lang["video_scene_edit_description"] = '%time konumundaki sahne açıklamasını düzenle';
-$lang["video_scene_invalid_description"] = 'Geçerli, en fazla 16.000 bayt uzunluğunda bir açıklama girin.';
 $lang["video_scene_description_missing"] = 'Bu sahne artık mevcut değil. Kaynak görünümünü yeniden yükleyin.';
 $lang["video_scene_description_save_failed"] = 'Açıklama kaydedilemedi. Tekrar deneyin veya kaynak görünümünü yeniden yükleyin.';
 $lang["video_scene_description_saved"] = 'Sahne açıklaması kaydedildi.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'OpenAI bağlantısını test et';
 $lang['video_scene_connected'] = 'OpenAI anahtarı, modeli ve Gerçek Zamanlı oturum ayarlarını kabul etti.';
 $lang['video_scene_test_failed'] = 'OpenAI bağlantısı başarısız oldu. Anahtarı, modeli ve Python bağımlılıklarını kontrol edin.';
 $lang['video_scene_field_failed'] = 'Arama alanı izinlerini ve kaynak kilidini kontrol edin.';
-$lang['video_scene_backfill'] = 'Çevrimdışı bir görev bu alanı mevcut sahne açıklamalarıyla üzerine yazacak.';
 $lang['video_scene_require_field'] = 'Tüm değer indekslemesi olmayan anahtar kelime indeksli bir metin alanı seçin.';
 $lang['video_scene_require_key'] = 'Bağlantıyı test etmek için bir OpenAI API anahtarı girin.';
+
+$lang['video_scene_invalid_description'] = '65.535 bayta kadar geçerli bir açıklama girin.';
+$lang['video_scene_backfill'] = 'Çevrimdışı bir görev, bu alanı doğrulanmış sahne açıklamalarıyla değiştirecektir. Önizleme kısıtlamaları veya indirme sınırları olan grupların alan erişimini engelleyin.';

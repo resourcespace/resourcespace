@@ -3,9 +3,7 @@
 
 $lang["rss_setup_heading"]='Configuration de RSS2';
 $lang["rss_fields"]='Champs RSS :';
-$lang["rss_ttl"]='RSS TTL: 
-
-RSS TTL (Time to Live) :';
+$lang["rss_ttl"]='RSS TTL:';
 $lang["rss_show_field_titles"]='Afficher les titres de champ';
 $lang["new_content_rss_feed"]='Nouveau flux RSS de contenu';
 $lang["subject"]='Sujet';

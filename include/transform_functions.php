@@ -274,3 +274,37 @@ function render_image_tools_link()
         return true;
     }
 }
+
+/**
+ * Find a permitted, unmodified view preview suitable for selecting pixels on the original.
+ *
+ * @param array $resource Source resource.
+ * @param string $source Path selected by Transform for the uncropped image.
+ * @param string $backup Path of the preserved preview before a possible preview replacement.
+ * @param int $width Original image width.
+ * @param int $height Original image height.
+ * @return array|false View preview or false when the editor needs its own rendering.
+ */
+function transform_view_preview(array $resource, string $source, string $backup, int $width, int $height): array|false
+{
+    if ((int) $resource['has_image'] === RESOURCE_PREVIEWS_NONE) {
+        return false;
+    }
+    $preview = get_resource_view_preview_image($resource);
+    if (
+        !isset($preview['path']) || isset($preview['source'])
+        || abs($preview['width'] * $height - $preview['height'] * $width) > max($width, $height)
+    ) {
+        return false;
+    }
+
+    // A saved preview may be cropped or flipped even when its aspect ratio is unchanged.
+    if ($source === $backup) {
+        $screen = get_resource_path($resource['ref'], true, 'scr', false, 'jpg');
+        if (!is_file($screen) || filesize($screen) !== filesize($backup)
+            || hash_file('sha256', $screen) !== hash_file('sha256', $backup)) {
+            return false;
+        }
+    }
+    return $preview;
+}

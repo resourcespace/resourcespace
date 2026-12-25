@@ -2,9 +2,9 @@
 
 
 $lang["license_usage-book"]='Buch';
-$lang["license_usage-web"]='Netz';
+$lang["license_usage-web"]='Web';
 $lang["license_usage-merchandise"]='Merchandising';
-$lang["license_usage-tv"]='Fernseher';
+$lang["license_usage-tv"]='Fernsehen';
 $lang["license_management"]='Lizenzverwaltung';
 $lang["licensor_licensee"]='Lizenzgeber / Lizenznehmer';
 $lang["new_license"]='Neue Lizenz';
@@ -18,15 +18,15 @@ $lang["outbound_license_description"]='(wir sind die Urheberrechtsinhaber)';
 $lang["inbound"]='Eingehend';
 $lang["inbound_license_description"]='Sie sind die Urheberrechtsinhaber';
 $lang["no_expiry_date"]='Kein Ablaufdatum';
-$lang["action-unlink"]='Entfernen der Verknüpfung';
-$lang["unlink_license"]='Entferne Lizenzverknüpfung';
+$lang["action-unlink"]='Verknüpfung lösen';
+$lang["unlink_license"]='Verknüpfung mit der Lizenz aufheben';
 $lang["licensesearch"]='Suche nach Lizenzgeber/Lizenznehmer/Medium/Beschreibung';
 $lang["linkedresources"]='Verknüpfte Ressourcen';
-$lang["linklicense"]='Verknüpfungslizenz';
-$lang["unlinklicense"]='Entferne Lizenzverknüpfung';
+$lang["linklicense"]='Lizenz verknüpfen';
+$lang["unlinklicense"]='Verknüpfung mit der Lizenz aufheben';
 $lang["selectlicence"]='Bitte wählen Sie eine Lizenz-ID aus';
 $lang["confirmdeletelicensefile"]='Sind Sie sicher, dass Sie diese Datei LÖSCHEN möchten? Dies kann nicht rückgängig gemacht werden.';
-$lang["license_manager_mediums"]='Nutzungsmedien der Lizenz';
+$lang["license_manager_mediums"]='Von der Lizenz abgedeckte Medien';
 $lang["license_manager_access"]='Verwalten Sie Lizenzdaten (sofern nicht bereits über die Berechtigung "Zugriff auf den System-Setup-Bereich" aktiviert)';
 $lang["plugin-licensemanager-title"]='Lizenzmanager';
 $lang["plugin-licensemanager-desc"]='Fügt die Möglichkeit hinzu, Ressourcenlizenzen zu verwalten';
@@ -50,11 +50,11 @@ $lang["license_notification_link"] = 'Hier ansehen';
 $lang["license_notification_message"] = 'Es gibt einige Lizenzen, die bald ablaufen.';
 $lang["page-title_licensemanager_batch"] = 'Lizenzen bearbeiten';
 $lang["page-title_licensemanager_delete"] = 'Lizenz löschen';
-$lang["page-title_licensemanager_download"] = 'Download-Lizenz';
+$lang["page-title_licensemanager_download"] = 'Lizenz herunterladen';
 $lang["page-title_licensemanager_edit"] = 'Lizenz bearbeiten';
 $lang["page-title_licensemanager_list"] = 'Lizenzen auflisten';
 $lang["page-title_licensemanager_setup"] = 'Lizenzmanager-Plugin einrichten';
-$lang["page-title_licensemanager_unlink"] = 'Lizenz trennen';
+$lang["page-title_licensemanager_unlink"] = 'Verknüpfung mit der Lizenz aufheben';
 
 $lang["collection_actiontype_80"] = 'Lizenzierung';
 $lang['create_new_license'] = 'Neue Lizenz erstellen';

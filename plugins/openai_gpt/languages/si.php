@@ -39,7 +39,7 @@ $lang['ollama_model'] = 'භාවිතා කළ යුතු Ollama මොඩ
 $lang['plugin-openai_gpt-title'] = 'OpenAI/Ollama මූලාශ්‍ර තොරතුරු සැකසීම';
 $lang['plugin-openai_gpt-desc'] = 'AI භාවිතයෙන් මූලාශ්‍ර තොරතුරු සහ රූප ස්වයංක්‍රීයව සැකසීම.';
 
-$lang['ollama_endpoint'] = 'Ollama අවසන් ලිපිනය භාවිතා කරන්න (උදාහරණයක් ලෙස http://[IP]:11434/v1/chat/completions';
+$lang['ollama_endpoint'] = 'Ollama අවසන් ලිපිනය භාවිතා කරන්න — උදාහරණයක් ලෙස http://[IP]:11434/v1/chat/completions';
 
 $lang['openai_gpt_api_key'] = 'OpenAI API යතුර. ඔබේ API යතුර <a href=\'https://openai.com/api\' target=\'_blank\' >https://openai.com/api</a> වෙතින් ලබා ගන්න';
 

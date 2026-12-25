@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Zeitstempel';
 $lang["video_scene_thumbnail"] = 'Vorschaubild';
 $lang["video_scene_description"] = 'Beschreibung';
 $lang["video_scene_edit_description"] = 'Szenenbeschreibung bei %time bearbeiten';
-$lang["video_scene_invalid_description"] = 'Geben Sie eine gültige Beschreibung mit bis zu 16.000 Bytes ein.';
 $lang["video_scene_description_missing"] = 'Diese Szene existiert nicht mehr. Laden Sie die Ressourcenansicht neu.';
 $lang["video_scene_description_save_failed"] = 'Die Beschreibung konnte nicht gespeichert werden. Versuchen Sie es erneut oder laden Sie die Ressourcenansicht neu.';
 $lang["video_scene_description_saved"] = 'Szenenbeschreibung gespeichert.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'OpenAI-Verbindung testen';
 $lang['video_scene_connected'] = 'OpenAI hat den Schlüssel, das Modell und die Realtime-Sitzungseinstellungen akzeptiert.';
 $lang['video_scene_test_failed'] = 'OpenAI-Verbindung fehlgeschlagen. Überprüfen Sie den Schlüssel, das Modell und die Python-Abhängigkeiten.';
 $lang['video_scene_field_failed'] = 'Überprüfen Sie die Berechtigungen für das Suchfeld und die Ressourcensperre.';
-$lang['video_scene_backfill'] = 'Ein Offline-Job wird dieses Feld mit vorhandenen Szenenbeschreibungen überschreiben.';
 $lang['video_scene_require_field'] = 'Wählen Sie ein schlüsselwortindiziertes Textfeld ohne Ganzwertindizierung.';
 $lang['video_scene_require_key'] = 'Geben Sie einen OpenAI-API-Schlüssel ein, um die Verbindung zu testen.';
+
+$lang['video_scene_invalid_description'] = 'Geben Sie eine gültige Beschreibung mit bis zu 65.535 Bytes ein.';
+$lang['video_scene_backfill'] = 'Ein Offline-Job überschreibt dieses Feld mit verifizierten Szenenbeschreibungen. Verweigern Sie den Feldzugriff für Gruppen mit Vorschau- oder Downloadbeschränkungen.';

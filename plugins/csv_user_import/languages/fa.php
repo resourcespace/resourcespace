@@ -11,8 +11,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'خطایی در جابجا�
 $lang["csv_user_import_condition1"] = 'مطمئن شوید که فایل CSV با استفاده از UTF-8 کدگذاری شده است';
 $lang["csv_user_import_condition2"] = 'فایل CSV باید یک سطر سرآیند داشته باشد';
 $lang["csv_user_import_condition3"] = 'ستون(هایی) که مقادیر آن‌ها شامل ویرگول‌ها( , ) می‌شود، مطمئن شوید که آن را به عنوان نوع متن قالب‌بندی کنید تا نیازی به افزودن نقل‌قول‌ها ("") نداشته باشید. هنگام ذخیره به عنوان یک فایل .csv، مطمئن شوید که گزینه نقل‌قول سلول‌های نوع متن را بررسی کنید.';
-$lang["csv_user_import_condition4"] = 'ستون‌های مجاز: *نام‌کاربری، *ایمیل، رمزعبور، نام کامل، تاریخ انقضای حساب، نظرات، محدودیت آی‌پی، زبان. توجه: فیلدهای اجباری با * مشخص شده‌اند.';
-$lang["csv_user_import_condition5"] = 'زبان کاربر به طور پیش‌فرض به زبانی که با استفاده از گزینه پیکربندی "$defaultlanguage" تنظیم شده است برمی‌گردد اگر ستون زبان پیدا نشود یا مقداری نداشته باشد';
+$lang["csv_user_import_condition4"] = 'ستون‌های الزامی: username, email. ستون‌های اختیاری: password, fullname, account_expires, comments, ip_restrict, lang.';
+$lang["csv_user_import_condition5"] = 'اگر ستون lang وجود نداشته باشد یا خالی باشد، از زبان تعیین‌شده در $defaultlanguage استفاده می‌شود.';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'واردات کاربر CSV';
 

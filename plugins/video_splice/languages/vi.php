@@ -1,7 +1,7 @@
 <?php
 
 
-$lang["action-trim"] = 'Cắt bớt';
+$lang["action-trim"] = 'Cắt';
 $lang["video-trim"] = 'Cắt video';
 $lang["video-trim-warning"] = 'Cảnh báo cắt bớt';
 $lang["video-trim-warning-text"] = 'Điểm cắt bắt đầu hoặc kết thúc của bạn vượt quá độ dài xem trước video.<br><br>Xem trước được cung cấp sẽ không hoàn toàn đại diện cho kết quả cuối cùng, vui lòng xem xét việc tăng độ dài xem trước video của bạn và tạo lại các tệp xem trước nếu bạn muốn xem trước kết quả đã cắt.';
@@ -17,9 +17,9 @@ $lang["video_bitrate_resource_field"] = 'Tốc độ bit video đầu ra';
 $lang["video_size_resource_field"] = 'Kích thước video đầu ra';
 $lang["frame_rate_resource_field"] = 'Tốc độ khung hình đầu ra';
 $lang["aspect_ratio_resource_field"] = 'Tỷ lệ khung hình đầu ra';
-$lang["video-splice"] = 'Ghép Video';
+$lang["video-splice"] = 'Ghép các video';
 $lang["video-splice-intro"] = 'Ghép nhiều tài nguyên video lại với nhau để tạo thành một tài nguyên video kết hợp. Kéo và thả các hình thu nhỏ bên dưới để sắp xếp lại các đoạn video.';
-$lang["action-splice"] = 'Ghép nối';
+$lang["action-splice"] = 'Ghép';
 $lang["video_splice_order"] = 'Tài nguyên video theo thứ tự';
 $lang["video_splice_select_video"] = 'Định dạng video';
 $lang["video_splice_select_resolution"] = 'Độ phân giải video';
@@ -46,12 +46,12 @@ $lang["video_splice_incorrect_quantity"] = 'Một tài nguyên hợp lệ đã b
 $lang["video_splice_createdfromvideosplice"] = 'Được tạo từ plugin Video Splice';
 $lang["video_splice_error_invalid_action"] = 'Lỗi : Hành động không hợp lệ';
 $lang["page-title_video_splice_setup"] = 'Cài đặt Plugin Video Splice';
-$lang["page-title_video_splice_splice"] = 'Ghép Video';
+$lang["page-title_video_splice_splice"] = 'Ghép các video';
 $lang["page-title_video_splice_trim"] = 'Cắt video';
 
 $lang['plugin-video_splice-title'] = 'Ghép video';
 $lang['plugin-video_splice-desc'] = 'Khả năng cắt và ghép video.';
 
 $lang['video-trim-hint'] = 'Di chuyển tay cầm bắt đầu và kết thúc để xem trước phần cần giữ lại.';
-$lang['video-trim-start'] = 'Bắt đầu cắt';
-$lang['video-trim-end'] = 'Kết thúc cắt';
+$lang['video-trim-start'] = 'Điểm đầu đoạn video';
+$lang['video-trim-end'] = 'Điểm cuối đoạn video';

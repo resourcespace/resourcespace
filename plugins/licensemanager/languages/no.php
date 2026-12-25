@@ -22,7 +22,7 @@ $lang["action-unlink"]='Avbryt kobling';
 $lang["unlink_license"]='Fjern kobling til lisens';
 $lang["licensesearch"]='Søk etter lisensgiver/lisensmottaker/medium/beskrivelse';
 $lang["linkedresources"]='Lenkede ressurser';
-$lang["linklicense"]='Lenke lisens';
+$lang["linklicense"]='Knytt til lisens';
 $lang["unlinklicense"]='Fjern kobling til lisens';
 $lang["selectlicence"]='Vennligst velg en lisens-ID';
 $lang["confirmdeletelicensefile"]='Er du sikker på at du ønsker å SLETTE denne filen? Dette kan ikke angres.';
@@ -54,7 +54,7 @@ $lang["page-title_licensemanager_download"] = 'Last ned lisens';
 $lang["page-title_licensemanager_edit"] = 'Rediger lisens';
 $lang["page-title_licensemanager_list"] = 'Liste Lisenser';
 $lang["page-title_licensemanager_setup"] = 'Sett opp lisensbehandler-plugin';
-$lang["page-title_licensemanager_unlink"] = 'Fjern lenke fra lisens';
+$lang["page-title_licensemanager_unlink"] = 'Fjern kobling til lisens';
 
 $lang["collection_actiontype_80"] = 'Lisensiering';
 $lang['create_new_license'] = 'Opprett ny lisens';

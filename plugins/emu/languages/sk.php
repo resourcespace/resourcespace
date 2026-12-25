@@ -1,23 +1,23 @@
 <?php
 
 $lang["emu_configuration"] = 'Konfigurácia EMu';
-$lang["emu_api_settings"] = 'Nastavitve strežnika API';
-$lang["emu_api_server"] = 'Adresa servera (napr. http://[adresa.servera])';
+$lang["emu_api_settings"] = 'Nastavenia servera API';
+$lang["emu_api_server"] = 'Adresa servera (napr. http://[server.address])';
 $lang["emu_api_server_port"] = 'Port servera';
 $lang["emu_resource_types"] = 'Vyberte typy zdrojov spojené s EMu';
 $lang["emu_email_notify"] = 'E-mailová adresa, na ktorú skript bude posielať upozornenia. Ak chcete použiť predvolenú e-mailovú adresu systému, ponechajte prázdne';
-$lang["emu_script_failure_notify_days"] = 'Po koliko dneh naj se prikaže opozorilo in pošlje e-pošta, če skript ni dokončan';
-$lang["emu_script_header"] = 'Povolite skriptu, ki bo samodejno posodabljala EMu podatke, kadar ResourceSpace zažene svojo načrtovano nalogo (cron_copy_hitcount.php)';
+$lang["emu_script_failure_notify_days"] = 'Počet dní, po ktorých sa zobrazí upozornenie a odošle e-mail, ak sa skript nedokončil';
+$lang["emu_script_header"] = 'Povoliť skript na automatickú aktualizáciu údajov EMu pri každom spustení naplánovanej úlohy ResourceSpace (cron_copy_hitcount.php)';
 $lang["emu_last_run_date"] = 'Posledný beh skriptu';
 $lang["emu_script_mode"] = 'Režim skripta';
 $lang["emu_script_mode_option_1"] = 'Importovať metadáta z EMu';
 $lang["emu_script_mode_option_2"] = 'Stiahnite všetky záznamy z EMu a udržujte RS a EMu synchronizované';
 $lang["emu_enable_script"] = 'Povoliť skript EMu';
-$lang["emu_test_mode"] = 'Testovací režim - Nastavením na hodnotu true se skript spustí, ale neaktualizuje zdroje';
-$lang["emu_interval_run"] = 'Spustiť skript v nasledujúcom intervale (napr. +1 deň, +2 týždne, dva týždne). Ak chcete, aby sa spustil pri každom behu cron_copy_hitcount.php, ponechajte prázdne';
+$lang["emu_test_mode"] = 'Testovací režim – pri nastavení na true sa skript spustí, ale zdroje sa neaktualizujú.';
+$lang["emu_interval_run"] = 'Zadajte interval spúšťania skriptu v angličtine (napr. +1 day, +2 weeks, +1 fortnight). Ak pole necháte prázdne, skript sa spustí pri každom spustení cron_copy_hitcount.php.';
 $lang["emu_log_directory"] = 'Adresár pre ukladanie záznamov skriptov. Ak je toto pole prázdne alebo neplatné, záznamy nebudú vytvárané.';
 $lang["emu_created_by_script_field"] = 'Metadatové pole používané na ukladanie informácie, či bol zdroj vytvorený pomocou EMu skriptu';
-$lang["emu_settings_header"] = 'Nastavitve EMu';
+$lang["emu_settings_header"] = 'Nastavenia EMu';
 $lang["emu_irn_field"] = 'Metadatové pole používané na ukladanie identifikátora EMu (IRN)';
 $lang["emu_search_criteria"] = 'Kritériá vyhľadávania pre synchronizáciu EMu s ResourceSpace';
 $lang["emu_rs_mappings_header"] = 'Pravidlá mapovania medzi EMu a ResourceSpace';
@@ -35,7 +35,7 @@ $lang["emu_nodata_returned"] = 'Neboli nájdené žiadne EMu dáta pre zadané I
 $lang["emu_createdfromemu"] = 'Vytvorené z EMU pluginu';
 $lang["emu_upload_emu_field_label"] = 'EMu IRN';
 $lang["plugin-emu-title"] = 'EMu';
-$lang["plugin-emu-desc"] = 'Omogoča pridobivanje metapodatkov virov iz baze podatkov EMu.';
+$lang["plugin-emu-desc"] = 'Umožňuje získavať metadáta zdrojov z databázy EMu.';
 
 $lang["page-title_emu_emu_object_details"] = 'Podrobnosti o objekte EMu';
 $lang["page-title_emu_setup"] = 'Nastavenie pluginu';

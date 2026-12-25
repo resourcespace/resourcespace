@@ -42,8 +42,8 @@ it('submits crop coordinates in preview pixels after rotate, flip and reset', fu
             ->assertValue('#xcoord', (string) ($image_height - $y - $height))->assertValue('#ycoord', (string) $x);
         $page->click('[onclick*="cropReload(\'flipx\')"]')->assertValue('#xcoord', (string) $y);
         $page->click('[onclick*="cropReload(\'reset\')"]')->assertValue('#width', '0')->assertValue('#height', '0');
-        $page->click('[onclick*="toggleCropper()"]')->select('#size_preset_select', '180x180')
-            ->assertValue('#new_width', '180')->assertValue('#new_height', '180');
+        $page->click('[onclick*="toggleCropper()"]')->select('#size_preset_select', '320x320')
+            ->assertValue('#new_width', '320')->assertValue('#new_height', '320');
 
         // Use a fresh editor so the preview action receives the dragged crop in its original aspect ratio.
         $browser->openAndWaitFor($crop_url, '#cropimage');

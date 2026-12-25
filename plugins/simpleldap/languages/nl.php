@@ -2,11 +2,11 @@
 
 
 $lang["simpleldap_ldaptype"]='Mapleverancier';
-$lang["ldapserver"]='LDAP-server';
+$lang["ldapserver"]='LDAP-server of URL, bijvoorbeeld ldaps://hostname:port';
 $lang["ldap_encoding"]='Gegevenscodering ontvangen van de LDAP-server (ingesteld indien niet UTF-8 en gegevens niet correct worden weergegeven - bijv. weergavenaam)';
 $lang["domain"]='AD-domein, indien meerdere, scheiden met puntkomma\'s';
 $lang["emailsuffix"]='E-mail achtervoegsel - gebruikt als er geen e-mailattribuutgegevens zijn gevonden';
-$lang["port"]='Port: Poort';
+$lang["port"]='Poort (alleen gebruikt als hierboven geen volledige LDAP-URL staat)';
 $lang["basedn"]='Basis DN. Als gebruikers zich in meerdere DN\'s bevinden, scheid deze dan met puntkomma\'s';
 $lang["loginfield"]='Inlogveld';
 $lang["usersuffix"]='Gebruikersachtervoegsel (er zal een punt voor het achtervoegsel worden toegevoegd)';

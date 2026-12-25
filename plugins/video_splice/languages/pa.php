@@ -2,7 +2,7 @@
 
 
 $lang["action-trim"]='ਕੱਟੋ';
-$lang["video-trim"]='ਵੀਡੀਓ ਟ੍ਰਿਮ';
+$lang["video-trim"]='ਵੀਡੀਓ ਕੱਟੋ';
 $lang["video-trim-warning"]='ਟ੍ਰਿਮ ਚੇਤਾਵਨੀ';
 $lang["video-trim-warning-text"]='ਤੁਹਾਡਾ ਸ਼ੁਰੂ ਜਾਂ ਅੰਤ ਟ੍ਰਿਮ ਪੁਆਇੰਟ/ਪੁਆਇੰਟਸ ਵੀਡੀਓ ਪ੍ਰੀਵਿਊ ਦੀ ਲੰਬਾਈ ਤੋਂ ਅੱਗੇ ਹੈ।<br><br>ਦਿੱਤਾ ਗਿਆ ਪ੍ਰੀਵਿਊ ਅੰਤਿਮ ਨਤੀਜੇ ਨੂੰ ਪੂਰੀ ਤਰ੍ਹਾਂ ਪ੍ਰਤਿਨਿਧਿਤ ਨਹੀਂ ਕਰੇਗਾ, ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੇ ਵੀਡੀਓ ਪ੍ਰੀਵਿਊ ਦੀ ਲੰਬਾਈ ਵਧਾਉਣ ਅਤੇ ਟ੍ਰਿਮ ਕੀਤੇ ਨਤੀਜੇ ਨੂੰ ਪ੍ਰੀਵਿਊ ਕਰਨ ਲਈ ਪ੍ਰੀਵਿਊ ਫਾਈਲਾਂ ਨੂੰ ਮੁੜ ਬਣਾਉਣ ਬਾਰੇ ਸੋਚੋ।';
 $lang["video-trim_output"]='ਆਉਟਪੁੱਟ';
@@ -17,9 +17,9 @@ $lang["video_bitrate_resource_field"]='ਵੀਡੀਓ ਬਿਟਰੇਟ ਆਉ
 $lang["video_size_resource_field"]='ਵੀਡੀਓ ਆਉਟਪੁੱਟ ਆਕਾਰ';
 $lang["frame_rate_resource_field"]='ਫ੍ਰੇਮਰੇਟ ਆਉਟਪੁੱਟ';
 $lang["aspect_ratio_resource_field"]='ਅਨੁਪਾਤ ਨਿਕਾਸ';
-$lang["video-splice"]='ਵੀਡੀਓ ਸਪਲਾਈਸ';
+$lang["video-splice"]='ਵੀਡੀਓ ਜੋੜੋ';
 $lang["video-splice-intro"]='ਕਈ ਵੀਡੀਓ ਸਰੋਤਾਂ ਨੂੰ ਇਕੱਠੇ ਕਰਕੇ ਇੱਕ ਜੋੜੀ ਵੀਡੀਓ ਸਰੋਤ ਬਣਾਓ। ਵੀਡੀਓ ਕਲਿੱਪਾਂ ਨੂੰ ਮੁੜ ਕ੍ਰਮ ਵਿੱਚ ਲਿਆਉਣ ਲਈ ਹੇਠਾਂ ਦਿੱਤੇ ਥੰਬਨੇਲਾਂ ਨੂੰ ਖਿੱਚੋ ਅਤੇ ਛੱਡੋ।';
-$lang["action-splice"]='ਕੱਟੋ';
+$lang["action-splice"]='ਜੋੜੋ';
 $lang["video_splice_order"]='ਵਿਡੀਓ ਸਰੋਤ ਕ੍ਰਮ ਵਿੱਚ';
 $lang["video_splice_select_video"]='ਵੀਡੀਓ ਫਾਰਮੈਟ';
 $lang["video_splice_select_resolution"]='ਵੀਡੀਓ ਰੈਜ਼ੋਲੂਸ਼ਨ';
@@ -46,12 +46,12 @@ $lang["video_splice_incorrect_quantity"]='ਇੱਕ ਵੈਧ ਸਰੋਤ ਨ�
 $lang["video_splice_createdfromvideosplice"]='ਵੀਡੀਓ ਸਪਲਾਈਸ ਪਲੱਗਇਨ ਤੋਂ ਬਣਾਇਆ ਗਿਆ';
 $lang["video_splice_error_invalid_action"]='ਗਲਤੀ : ਅਵੈਧ ਕਾਰਵਾਈ';
 $lang["page-title_video_splice_setup"] = 'ਵੀਡੀਓ ਸਪਲਾਈਸ ਪਲੱਗਇਨ ਸੈਟਅਪ ਕਰੋ';
-$lang["page-title_video_splice_splice"] = 'ਵੀਡੀਓ ਸਪਲਾਈਸ ਕਰੋ';
+$lang["page-title_video_splice_splice"] = 'ਵੀਡੀਓ ਜੋੜੋ';
 $lang["page-title_video_splice_trim"] = 'ਵੀਡੀਓ ਕੱਟੋ';
 
 $lang['plugin-video_splice-title'] = 'ਵੀਡੀਓ ਜੋੜਨਾ';
 $lang['plugin-video_splice-desc'] = 'ਵੀਡੀਓ ਟ੍ਰਿਮਿੰਗ ਅਤੇ ਜੋੜਨ ਦੀ ਸਮਰੱਥਾ।';
 
 $lang['video-trim-hint'] = 'ਸ਼ੁਰੂ ਅਤੇ ਅੰਤ ਦੇ ਹੈਂਡਲ ਨੂੰ ਹਿਲਾਓ ਤਾਂ ਜੋ ਰੱਖਣ ਲਈ ਸੈਕਸ਼ਨ ਦਾ ਪ੍ਰੀਵਿਊ ਕਰ ਸਕੋ।';
-$lang['video-trim-start'] = 'ਟ੍ਰਿਮ ਸ਼ੁਰੂ';
-$lang['video-trim-end'] = 'ਟ੍ਰਿਮ ਅੰਤ';
+$lang['video-trim-start'] = 'ਕਲਿੱਪ ਦੀ ਸ਼ੁਰੂਆਤ';
+$lang['video-trim-end'] = 'ਕਲਿੱਪ ਦਾ ਅੰਤ';

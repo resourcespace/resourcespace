@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"]='Torri';
-$lang["video-trim"]='Torri Fideo';
+$lang["action-trim"]='Tocio';
+$lang["video-trim"]='Tocio fideo';
 $lang["video-trim-warning"]='Rhybudd Torri';
 $lang["video-trim-warning-text"]='Mae eich pwyntiau torri dechrau neu ddiwedd yn mynd y tu hwnt i hyd y rhagolwg fideo.<br><br>Ni fydd y rhagolwg a gynhelir yn cynrychioli\'r canlyniad terfynol yn llwyr, os gwelwch yn dda ystyriwch gynyddu hyd eich rhagolwg fideo a chreu ffeiliau rhagolwg newydd os ydych am ragolwg y canlyniad wedi\'i dorri.';
 $lang["video-trim_output"]='Allbwn.';
@@ -17,7 +17,7 @@ $lang["video_bitrate_resource_field"]='Allbwn bitrâd fideo';
 $lang["video_size_resource_field"]='Maintiau fideo allbwn';
 $lang["frame_rate_resource_field"]='Cyfradd ffrâm allbwn';
 $lang["aspect_ratio_resource_field"]='cyfradd agwedd allbwn';
-$lang["video-splice"]='Torri Fideo';
+$lang["video-splice"]='Cyfuno fideos';
 $lang["video-splice-intro"]='Cymysgwch sawl adnodd fideo gyda\'i gilydd i ffurfio un adnodd fideo cyfuniad. Llusgwch a gollwng y lluniau bach isod i ailosod y clipiau fideo.';
 $lang["video_splice_order"]='Adnoddau fideo yn nhrefn';
 $lang["video_splice_select_video"]='Fformat fideo';
@@ -44,14 +44,14 @@ $lang["video_splice_no_export_folder"]='Methu perfformio allforio gan nad oes ll
 $lang["video_splice_incorrect_quantity"]='Mae adnodd dilys wedi\'i ddileu neu\'i ychwanegu i\'r casgliad ers i\'r dudalen hon gael ei llwytho. Os gwelwch yn dda, rhowch gynnig arall.';
 $lang["video_splice_createdfromvideosplice"]='Creuodd o\'r plugin Video Splice';
 $lang["video_splice_error_invalid_action"]='Gwall : Gweithred annilys';
-$lang["action-splice"]='Torri a gosod';
+$lang["action-splice"]='Cyfuno';
 $lang["page-title_video_splice_setup"] = 'Gosod Plugin Torri Fideo';
-$lang["page-title_video_splice_splice"] = 'Cymysgu Fideo';
-$lang["page-title_video_splice_trim"] = 'Torri Fideo';
+$lang["page-title_video_splice_splice"] = 'Cyfuno fideos';
+$lang["page-title_video_splice_trim"] = 'Tocio fideo';
 
 $lang['plugin-video_splice-title'] = 'Cymysgu Fideo';
 $lang['plugin-video_splice-desc'] = 'Gallu torri a chymysgu fideo.';
 
 $lang['video-trim-hint'] = 'Symudwch y handlenni dechrau ac diwedd i ragweld yr adran i\'w chadw.';
-$lang['video-trim-start'] = 'Dechrau torri';
-$lang['video-trim-end'] = 'Diwedd torri';
+$lang['video-trim-start'] = 'Dechrau’r clip';
+$lang['video-trim-end'] = 'Diwedd y clip';

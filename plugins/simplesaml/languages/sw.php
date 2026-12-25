@@ -86,7 +86,7 @@ $lang["simplesaml_idp_cert_expires"] = 'Cheti cha IdP %idpname kinamalizika muda
 $lang["simplesaml_check_idp_cert_expiry"] = 'Angalia muda wa kuisha wa cheti cha IdP?';
 
 $lang["simplesaml_use_www_label"] = 'Ruhusu maombi ya metadata ya SP kwa njia ya "www"? (kubadilisha kuwa uongo kutahitaji IdP kubadilishana tena metadata ya SP)';
-$lang["simplesaml_use_www_error"] = '[Warning] Plugin inatumia njia za zamani "www". Ikiwa hii ni mipangilio mpya, ibadilishe sasa! Vinginevyo, shirikiana na msimamizi wa IdP ili waweze kuboresha metadata ya SP ipasavyo.';
+$lang["simplesaml_use_www_error"] = 'Tahadhari! Plugin inatumia njia za zamani "www". Ikiwa hii ni mipangilio mpya, ibadilishe sasa! Vinginevyo, shirikiana na msimamizi wa IdP ili waweze kuboresha metadata ya SP ipasavyo.';
 $lang["simplesaml_config_source_label"] = 'Chagua chanzo cha usanidi wa IdP';
 $lang["simplesaml_config_source_url"] = 'URL ya Metadata (XML)';
 $lang["simplesaml_config_source_rs_config"] = 'Faili la usanidi la ResourceSpace (config.php)';

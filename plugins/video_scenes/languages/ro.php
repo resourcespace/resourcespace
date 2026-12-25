@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Marcaj temporal';
 $lang["video_scene_thumbnail"] = 'Miniatură';
 $lang["video_scene_description"] = 'Descriere';
 $lang["video_scene_edit_description"] = 'Editează descrierea scenei la %time';
-$lang["video_scene_invalid_description"] = 'Introduceți o descriere validă de până la 16.000 de octeți.';
 $lang["video_scene_description_missing"] = 'Această scenă nu mai există. Reîncarcă vizualizarea resursei.';
 $lang["video_scene_description_save_failed"] = 'Descrierea nu a putut fi salvată. Încearcă din nou sau reîncarcă vizualizarea resursei.';
 $lang["video_scene_description_saved"] = 'Descrierea scenei a fost salvată.';
@@ -36,6 +35,8 @@ $lang['video_scene_test'] = 'Testează conexiunea OpenAI';
 $lang['video_scene_connected'] = 'OpenAI a acceptat cheia, modelul şi setările sesiunii în timp real.';
 $lang['video_scene_test_failed'] = 'Conexiunea OpenAI a eşuat. Verificaţi cheia, modelul şi dependenţele Python.';
 $lang['video_scene_field_failed'] = 'Verificaţi permisiunile câmpului de căutare şi blocarea resursei.';
-$lang['video_scene_backfill'] = 'Un proces offline va suprascrie acest câmp cu descrierile scenelor existente.';
 $lang['video_scene_require_field'] = 'Alegeţi un câmp text indexat pe cuvinte cheie fără indexare pe valoare completă.';
 $lang['video_scene_require_key'] = 'Introduceţi o cheie API OpenAI pentru a testa conexiunea.';
+
+$lang['video_scene_invalid_description'] = 'Introduceți o descriere validă de până la 65.535 octeți.';
+$lang['video_scene_backfill'] = 'Un proces offline va suprascrie acest câmp cu descrieri de scenă verificate. Refuzați accesul la câmp grupurilor cu restricții de previzualizare sau limite de descărcare.';

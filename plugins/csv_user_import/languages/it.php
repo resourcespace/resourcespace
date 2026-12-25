@@ -11,8 +11,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'Si è verificato un errore 
 $lang["csv_user_import_condition1"] = 'Assicurati che il file CSV sia codificato utilizzando UTF-8';
 $lang["csv_user_import_condition2"] = 'Il file CSV deve avere una riga di intestazione';
 $lang["csv_user_import_condition3"] = 'Colonna(e) che conterranno valori contenenti virgole (,), assicurati di formattarle come tipo testo in modo da non dover aggiungere virgolette (""). Quando salvi come file .csv, assicurati di selezionare l\'opzione di citazione delle celle di tipo testo';
-$lang["csv_user_import_condition4"] = 'Colonne consentite: *nome utente, *email, password, nome completo, scadenza account, commenti, restrizione IP, lingua. Nota: i campi obbligatori sono contrassegnati con *';
-$lang["csv_user_import_condition5"] = 'La lingua dell\'utente tornerà automaticamente a quella impostata utilizzando l\'opzione di configurazione "$defaultlanguage" se la colonna "lang" non viene trovata o non ha un valore';
+$lang["csv_user_import_condition4"] = 'Colonne obbligatorie: username, email. Colonne facoltative: password, fullname, account_expires, comments, ip_restrict, lang.';
+$lang["csv_user_import_condition5"] = 'Se la colonna lang è assente o vuota, viene usata la lingua indicata in $defaultlanguage.';
 $lang["plugin-csv_user_import-title"] = 'Importazione Utenti CSV';
 $lang["plugin-csv_user_import-desc"] = 'Fornisce la possibilità di importare un batch di utenti basato su un file CSV preformattato';
 

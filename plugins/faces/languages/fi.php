@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Havaitut kasvot';
 $lang["faces-detected-face"] = 'Havaittu kasvot';
-$lang["faces-confidence"] = 'Luottamus';
+$lang["faces-confidence"] = 'Kasvojen havaitsemisen varmuus';
 $lang["faces-find-matching"] = 'Löydä vastaavat kasvot';
 $lang["faces-configuration"] = 'AI Kasvojen Konfigurointi';
 $lang["faces-service-endpoint"] = 'Python FastAPI palvelun URL';
-$lang["faces-match-threshold"] = 'Kasvojen tunnistuksen kynnys: mikä samankaltaisuuden taso katsotaan osumaksi kasvoja etsittäessä? Ehdotettu 30%.';
-$lang["faces-tag-threshold"] = 'Kasvotunnisteen kynnys: mikä samankaltaisuuden taso katsotaan osumaksi, kun kasvoja merkitään automaattisesti? Ehdotettu 50%.';
+$lang["faces-match-threshold"] = 'Kasvohaussa vaadittava samankaltaisuus. Suositus on 30 %. Suurenna arvoa, jos hakutuloksissa on paljon virheellisiä osumia.';
+$lang["faces-tag-threshold"] = 'Kasvojen automaattiseen merkitsemiseen vaadittava samankaltaisuus. Suositus on 50 %. Suurenna arvoa, jos kasvoja merkitään usein väärin.';
 $lang["faces-tag-field"] = 'Kenttä, joka sisältää merkittyjen henkilöiden nimet. Tämän tulisi olla dynaaminen pudotusvalikko.';
 $lang["faces-name"] = 'Nimi';
 $lang["faces-detect-on-upload"] = 'Skannaa kasvot latauksen yhteydessä?';

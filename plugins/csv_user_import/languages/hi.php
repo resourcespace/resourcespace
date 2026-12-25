@@ -11,8 +11,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'अपलोड की ग�
 $lang["csv_user_import_condition1"] = 'सुनिश्चित करें कि CSV फ़ाइल को UTF-8 का उपयोग करके एन्कोड किया गया है';
 $lang["csv_user_import_condition2"] = 'CSV फ़ाइल में एक हेडर पंक्ति होनी चाहिए';
 $lang["csv_user_import_condition3"] = 'जिन स्तंभों में अल्पविराम( , ) शामिल होंगे, उन्हें पाठ प्रकार के रूप में प्रारूपित करना सुनिश्चित करें ताकि आपको उद्धरण चिह्न ("") जोड़ने की आवश्यकता न हो। .csv फ़ाइल के रूप में सहेजते समय, पाठ प्रकार की कोशिकाओं को उद्धृत करने का विकल्प चुनना सुनिश्चित करें।';
-$lang["csv_user_import_condition4"] = 'अनुमत स्तंभ: *उपयोगकर्ता नाम, *ईमेल, पासवर्ड, पूरा नाम, खाता समाप्ति, टिप्पणियाँ, आईपी प्रतिबंध, भाषा। नोट: अनिवार्य फ़ील्ड * के साथ चिह्नित हैं';
-$lang["csv_user_import_condition5"] = 'यदि भाषा कॉलम नहीं मिली या उसमें कोई मान नहीं है, तो उपयोगकर्ता की भाषा "$defaultlanguage" कॉन्फ़िग विकल्प का उपयोग करके सेट की गई भाषा पर वापस आ जाएगी';
+$lang["csv_user_import_condition4"] = 'अनिवार्य कॉलम: username, email। वैकल्पिक कॉलम: password, fullname, account_expires, comments, ip_restrict, lang।';
+$lang["csv_user_import_condition5"] = 'अगर lang कॉलम मौजूद नहीं है या खाली है, तो $defaultlanguage में तय की गई भाषा का उपयोग होगा।';
 $lang["plugin-csv_user_import-title"] = 'CSV उपयोगकर्ता आयात';
 $lang["plugin-csv_user_import-desc"] = '[उन्नत] पूर्व-स्वरूपित CSV फ़ाइल के आधार पर उपयोगकर्ताओं के एक बैच को आयात करने की क्षमता प्रदान करता है';
 

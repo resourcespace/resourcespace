@@ -118,4 +118,4 @@ while true; do
     sleep 0.1
 done
 
-env "${PEST_ENV[@]}" php -d auto_prepend_file=tests/Support/bootstrap-resourcespace-test-env.php vendor/bin/pest --testsuite=Browser "${PEST_ARGS[@]}"
+env "${PEST_ENV[@]}" php tests/Support/run-pest.php --testsuite=Browser "${PEST_ARGS[@]}"

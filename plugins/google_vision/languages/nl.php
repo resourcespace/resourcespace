@@ -6,10 +6,8 @@ $lang["google_vision_label_field"]='Veld voor voorgestelde trefwoorden';
 $lang["google_vision_landmarks_field"]='Veld voor landmarks';
 $lang["google_vision_text_field"]='Veld voor geëxtraheerde tekst';
 $lang["google_vision_logo_field"]='Veld voor gedetecteerde populaire logo\'s';
-$lang["google_vision_api"]='Google Vision API
-
-(Google Vision API)';
-$lang["google_vision_restypes"]='Ingeschakelde bron types';
+$lang["google_vision_api"]='Google Vision API';
+$lang["google_vision_restypes"]='Ingeschakelde materiaaltypen';
 $lang["google_vision_features"]='Ingeschakelde functiedetectie';
 $lang["google_vision_autotitle"]='Automatisch de titel instellen op het hoogst gerangschikte trefwoord';
 $lang["google_vision_help"]='<strong>BELANGRIJK</strong> - Het wordt aanbevolen om nieuwe velden aan te maken voor het opslaan van Google Vision-gegevens, zodat deze duidelijk te onderscheiden zijn van door de gebruiker ingevoerde inhoud.';
@@ -30,6 +28,6 @@ $lang["page-title_google_vision_setup"] = 'Instellen van de Google Vision Plugin
 $lang["page-title_google_vision_test_jpg"] = 'Google Vision Test';
 $lang["page-title_google_vision_test"] = 'Google Vision Test';
 $lang["google_vision"] = 'Google Vision';
-$lang["google_vision_process_existing"] = 'Verwerk niet-verwerkte bronnen';
-$lang["google_vision_process_existing_configure"] = 'Configureer taak om niet-verwerkte bronnen te verwerken';
-$lang["google_vision_process_existing_collection_refs_help"] = 'Het instellen van deze optie betekent dat alleen bronnen in de vermelde collecties worden verwerkt. Als er geen collecties zijn opgegeven, worden ALLE geschikte bronnen verwerkt. Collecties kunnen worden opgegeven met een door komma\'s gescheiden lijst of bereiken, bijv. 100,105,110-115';
+$lang["google_vision_process_existing"] = 'Nog niet verwerkte materialen verwerken';
+$lang["google_vision_process_existing_configure"] = 'Taak instellen voor het verwerken van nog niet verwerkte materialen';
+$lang["google_vision_process_existing_collection_refs_help"] = 'Alleen materialen uit de opgegeven collecties worden verwerkt. Als u geen collecties opgeeft, worden ALLE geschikte materialen verwerkt. Geef collectie-ID’s op als een lijst met komma’s, als bereiken of als combinatie van beide, bijvoorbeeld 100,105,110-115';

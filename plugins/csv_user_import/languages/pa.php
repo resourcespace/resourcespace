@@ -11,8 +11,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'ਅੱਪਲੋਡ ਕੀ�
 $lang["csv_user_import_condition1"] = 'ਸੁਨਿਸ਼ਚਿਤ ਕਰੋ ਕਿ CSV ਫਾਈਲ ਨੂੰ UTF-8 ਦੀ ਵਰਤੋਂ ਕਰਦੇ ਹੋਏ ਐਨਕੋਡ ਕੀਤਾ ਗਿਆ ਹੈ।';
 $lang["csv_user_import_condition2"] = 'CSV ਫਾਈਲ ਵਿੱਚ ਇੱਕ ਹੈਡਰ ਕਤਾਰ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।';
 $lang["csv_user_import_condition3"] = 'ਜਿਨ੍ਹਾਂ ਕਾਲਮਾਂ ਵਿੱਚ ਮੁੱਲ ਕਾਮੇ( , ) ਸ਼ਾਮਲ ਹੋਣਗੇ, ਇਹ ਯਕੀਨੀ ਬਣਾਓ ਕਿ ਤੁਸੀਂ ਇਸਨੂੰ ਟੈਕਸਟ ਕਿਸਮ ਵਜੋਂ ਫਾਰਮੈਟ ਕਰੋ ਤਾਂ ਜੋ ਤੁਹਾਨੂੰ ਉਧਰਣ ਚਿੰਨ੍ਹ ("") ਸ਼ਾਮਲ ਕਰਨ ਦੀ ਲੋੜ ਨਾ ਪਵੇ। ਜਦੋਂ .csv ਫਾਈਲ ਵਜੋਂ ਸੇਵ ਕਰਦੇ ਹੋ, ਤਾਂ ਇਹ ਯਕੀਨੀ ਬਣਾਓ ਕਿ ਟੈਕਸਟ ਕਿਸਮ ਦੇ ਸੈੱਲਾਂ ਨੂੰ ਉਧਰਣ ਕਰਨ ਦਾ ਵਿਕਲਪ ਚੈੱਕ ਕੀਤਾ ਗਿਆ ਹੈ।';
-$lang["csv_user_import_condition4"] = 'ਇਜਾਜ਼ਤ ਪ੍ਰਾਪਤ ਕਾਲਮ: *username, *email, password, fullname, account_expires, comments, ip_restrict, lang. ਨੋਟ: ਲਾਜ਼ਮੀ ਖੇਤਰਾਂ ਨੂੰ * ਨਾਲ ਨਿਸ਼ਾਨਿਤ ਕੀਤਾ ਗਿਆ ਹੈ।';
-$lang["csv_user_import_condition5"] = 'ਜੇਕਰ lang ਕਾਲਮ ਨਹੀਂ ਮਿਲਦਾ ਜਾਂ ਇਸ ਵਿੱਚ ਕੋਈ ਮੁੱਲ ਨਹੀਂ ਹੈ ਤਾਂ ਯੂਜ਼ਰ ਦੀ ਭਾਸ਼ਾ "$defaultlanguage" ਕਨਫਿਗਰੇਸ਼ਨ ਵਿਕਲਪ ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਸੈੱਟ ਕੀਤੀ ਗਈ ਭਾਸ਼ਾ \'ਤੇ ਵਾਪਸ ਚਲੀ ਜਾਵੇਗੀ।';
+$lang["csv_user_import_condition4"] = 'ਲਾਜ਼ਮੀ ਕਾਲਮ: username, email। ਚੋਣਵੇਂ ਕਾਲਮ: password, fullname, account_expires, comments, ip_restrict, lang।';
+$lang["csv_user_import_condition5"] = 'ਜੇ lang ਕਾਲਮ ਨਹੀਂ ਹੈ ਜਾਂ ਖਾਲੀ ਹੈ ਤਾਂ $defaultlanguage ਵਿੱਚ ਨਿਰਧਾਰਤ ਭਾਸ਼ਾ ਵਰਤੀ ਜਾਵੇਗੀ।';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV ਯੂਜ਼ਰ ਆਯਾਤ';
 

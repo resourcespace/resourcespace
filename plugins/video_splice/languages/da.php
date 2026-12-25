@@ -1,7 +1,7 @@
 <?php
 
 
-$lang["video-trim"]='Video Trim på dansk er "Video beskæring"';
+$lang["video-trim"]='Klip video';
 $lang["video-trim-warning"]='Beskæring Advarsel';
 $lang["video-trim-warning-text"]='Dine start- eller slutklip punkter overskrider længden af video-previewet.<br><br>Det viste preview vil ikke fuldt ud repræsentere det endelige resultat. Overvej venligst at øge længden af dit video-preview og genskabe preview-filer, hvis du ønsker at forhåndsvise det beskårne resultat.';
 $lang["video-trim_new-response"]='Nye ressourcer oprettet: Ressource-ID(er) [%links]. Du kan fortsætte med at foretage yderligere beskæringer nedenfor.';
@@ -15,7 +15,7 @@ $lang["video_bitrate_resource_field"]='Video bitrate output';
 $lang["video_size_resource_field"]='Video størrelsesudgang';
 $lang["frame_rate_resource_field"]='Billedhastighed output';
 $lang["aspect_ratio_resource_field"]='Sideforhold forholdsmæssig udgang';
-$lang["video-splice"]='Video Splice kan oversættes til "Video Sammensætning"';
+$lang["video-splice"]='Sammenføj videoer';
 $lang["video-splice-intro"]='Sammenflet flere videokilder for at danne en samlet videokilde. Træk og slip miniaturebillederne nedenfor for at ændre rækkefølgen af videoklip.';
 $lang["video_splice_order"]='Videoressourcer i rækkefølge';
 $lang["video_splice_select_video"]='Videoformat';
@@ -41,16 +41,16 @@ $lang["video_splice_failure"]='Video-splejsning: Noget er gået galt. Kontakt ve
 $lang["video_splice_no_export_folder"]='Kan ikke udføre eksport, da der ikke er angivet en filsti til video eksportmappen i konfigurationsfilen.';
 $lang["video_splice_incorrect_quantity"]='En gyldig ressource er enten blevet fjernet eller tilføjet til samlingen, siden denne side blev indlæst. Prøv venligst igen.';
 $lang["video_splice_createdfromvideosplice"]='Oprettet fra Video Splice-plugin';
-$lang["action-trim"]='Beskær';
+$lang["action-trim"]='Klip';
 $lang["video-trim_output"]='Output';
-$lang["action-splice"]='Splejs';
+$lang["action-splice"]='Sammenføj';
 $lang["video_splice_error_invalid_action"]='Fejl: Ugyldig handling';
 $lang["plugin-video_splice-title"]='Video Sammenføjning';
 $lang["plugin-video_splice-desc"]='Tilføjer mulighed for at trimme og splejse videoer';
 $lang["page-title_video_splice_setup"] = 'Opsæt Video Splice Plugin';
-$lang["page-title_video_splice_splice"] = 'Klip Video';
-$lang["page-title_video_splice_trim"] = 'Trim Video';
+$lang["page-title_video_splice_splice"] = 'Sammenføj videoer';
+$lang["page-title_video_splice_trim"] = 'Klip video';
 
 $lang['video-trim-hint'] = 'Flyt start- og slutgreb for at forhåndsvise det afsnit, der skal beholdes.';
-$lang['video-trim-start'] = 'Trim start';
-$lang['video-trim-end'] = 'Trim slut';
+$lang['video-trim-start'] = 'Klippets start';
+$lang['video-trim-end'] = 'Klippets slutning';

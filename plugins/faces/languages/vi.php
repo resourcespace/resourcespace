@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Phát hiện khuôn mặt';
 $lang["faces-detected-face"] = 'Phát hiện khuôn mặt';
-$lang["faces-confidence"] = 'Sự tự tin';
+$lang["faces-confidence"] = 'Độ tin cậy khi phát hiện khuôn mặt';
 $lang["faces-find-matching"] = 'Tìm kiếm khuôn mặt phù hợp';
 $lang["faces-configuration"] = 'Cấu hình Gương mặt AI';
-$lang["faces-service-endpoint"] = 'Python FastAPI service URL';
-$lang["faces-match-threshold"] = 'Ngưỡng khớp khuôn mặt: mức độ tương đồng nào được coi là một sự khớp khi tìm kiếm khuôn mặt? Đề xuất 30%.';
-$lang["faces-tag-threshold"] = 'Ngưỡng gán thẻ khuôn mặt: mức độ tương đồng nào được coi là một sự trùng khớp khi tự động gán thẻ cho khuôn mặt? Đề xuất 50%.';
+$lang["faces-service-endpoint"] = 'URL của dịch vụ FastAPI viết bằng Python';
+$lang["faces-match-threshold"] = 'Mức tương đồng tối thiểu để xác định kết quả trùng khớp khi tìm kiếm khuôn mặt. Đề xuất 30%. Hãy tăng giá trị này nếu có nhiều kết quả sai.';
+$lang["faces-tag-threshold"] = 'Mức tương đồng tối thiểu để tự động gắn thẻ khuôn mặt. Đề xuất 50%. Hãy tăng giá trị này nếu có nhiều thẻ sai.';
 $lang["faces-tag-field"] = 'Trường chứa tên của các cá nhân được gán thẻ. Đây nên là một trường Dropdown Động.';
 $lang["faces-name"] = 'Tên';
 $lang["faces-detect-on-upload"] = 'Quét khuôn mặt khi tải lên?';

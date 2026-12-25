@@ -53,9 +53,7 @@ $lang["simplesaml_rsconfig"] = 'Folosiți fișierele de configurare standard Res
 $lang["simplesaml_sp_generate_config"] = 'Generați configurația SP';
 $lang["simplesaml_sp_config"] = 'Configurarea Furnizorului de Servicii (SP)';
 $lang["simplesaml_sp_data"] = 'Informații furnizor servicii (SP)';
-$lang["simplesaml_idp_section"] = 'Vă rugăm să traduceți: IdP
-
-IdP se referă la Furnizorul de Identitate (Identity Provider) și este un termen utilizat în gestionarea autentificării și autorizării utilizatorilor în cadrul sistemelor informatice.';
+$lang["simplesaml_idp_section"] = 'IdP';
 $lang["simplesaml_idp_metadata_xml"] = 'Lipiți fișierul XML cu metadatele IdP';
 $lang["simplesaml_sp_cert_path"] = 'Calea către fișierul de certificat SP (lăsați gol pentru a genera, dar completați detaliile certificatului mai jos)';
 $lang["simplesaml_sp_key_path"] = 'Calea către fișierul cheie SP (.pem) (lăsați gol pentru a genera)';
@@ -75,9 +73,7 @@ $lang["simplesaml_sp_samlphp_link"] = 'Vizitați site-ul de testare SimpleSAMLph
 $lang["simplesaml_sp_technicalcontact_name"] = 'Numele contactului tehnic';
 $lang["simplesaml_sp_technicalcontact_email"] = 'Email de contact tehnic';
 $lang["simplesaml_sp_auth.adminpassword"] = 'Parola de administrator pentru site-ul de testare SP';
-$lang["simplesaml_acs_url"] = 'Vă rugăm să traduceți: ACS URL / Reply URL
-
-ACS URL / Reply URL = URL ACS / URL de răspuns';
+$lang["simplesaml_acs_url"] = 'URL ACS / URL de răspuns';
 $lang["simplesaml_entity_id"] = 'ID entitate/URL metadate';
 $lang["simplesaml_single_logout_url"] = 'URL de deconectare unică';
 $lang["simplesaml_start_url"] = 'Începe/Conectează-te la URL';

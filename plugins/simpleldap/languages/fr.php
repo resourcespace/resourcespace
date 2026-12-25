@@ -2,7 +2,7 @@
 
 
 $lang["simpleldap_ldaptype"]='Fournisseur d\'annuaire';
-$lang["ldapserver"]='Serveur LDAP';
+$lang["ldapserver"]='Serveur ou URL LDAP, par exemple ldaps://hostname:port';
 $lang["ldap_encoding"]='Encodage de données reçu depuis le serveur LDAP (défini si ce n\'est pas de l\'UTF-8 et que les données ne sont pas affichées correctement - par exemple le nom d\'affichage)';
 $lang["domain"]='Domaine AD, si plusieurs séparés par des points-virgules';
 $lang["emailsuffix"]='Suffixe de courriel - utilisé si aucune donnée d\'attribut de courriel n\'est trouvée';
@@ -37,7 +37,7 @@ $lang["simpleldap_connection"]='Connexion au serveur LDAP';
 $lang["simpleldap_bind"]='Se connecter au serveur LDAP';
 $lang["simpleldap_username"]='Nom d\'utilisateur / DN de l\'utilisateur';
 $lang["simpleldap_password"]='Mot de passe';
-$lang["simpleldap_test_auth"]='Vérification de l\'authentification de test';
+$lang["simpleldap_test_auth"]='Tester l’authentification';
 $lang["simpleldap_domain"]='Domaine';
 $lang["simpleldap_displayname"]='Nom d\'affichage';
 $lang["simpleldap_memberof"]='Membre de';
@@ -48,7 +48,7 @@ $lang["simpleldap_extension_required"]='Le module PHP LDAP doit être activé po
 $lang["simpleldap_usercomment"]='Créé par le plugin SimpleLDAP.';
 $lang["simpleldap_usermatchcomment"]='Mis à jour vers l\'utilisateur LDAP par SimpleLDAP.';
 $lang["origin_simpleldap"]='Plugin SimpleLDAP';
-$lang["port"]='Port';
+$lang["port"]='Port (utilisé uniquement si l’URL LDAP complète n’est pas indiquée ci-dessus)';
 $lang["plugin-simpleldap-title"]='LDAP simple';
 $lang["plugin-simpleldap-desc"]='[Avancé] Implémentation simplifiée de l\'authentification LDAP, ciblée sur Active Directory mais prenant également en charge le répertoire Oracle';
 $lang["page-title_simpleldap_ajax_test_auth"] = 'Tester l\'authentification LDAP';

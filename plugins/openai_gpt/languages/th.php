@@ -37,8 +37,8 @@ $lang["openai_gpt_token_count"] = '%%TOKEN_COUNT%% โทเค็น';
 $lang["openai_gpt_provider"] = 'ผู้ให้บริการ AI';
 $lang["openai_gpt_provider_override"] = 'ผู้ให้บริการถูกล็อคในการกำหนดค่าทั่วโลกเป็น: [provider]';
 $lang["ollama_name"] = 'Ollama';
-$lang["ollama_model"] = 'Ollama model to use (e.g. \'gemma3:12b\')';
-$lang["ollama_endpoint"] = 'โปรดแปล: จุดปลายทาง Ollama ที่ใช้ (เช่น http://[IP]:11434/v1/chat/completions';
+$lang["ollama_model"] = 'โมเดล Ollama ที่ต้องการใช้ (เช่น \'gemma3:12b\')';
+$lang["ollama_endpoint"] = 'URL ของบริการ Ollama เช่น http://[IP]:11434/v1/chat/completions';
 
 $lang['plugin-openai_gpt-title'] = 'การประมวลผลเมตาดาต้า OpenAI/Ollama';
 $lang['plugin-openai_gpt-desc'] = 'การประมวลผลอัตโนมัติของเมตาดาต้าและภาพโดยใช้ AI.';

@@ -4,9 +4,9 @@
 $lang["museumplus_configuration"]='MuseumPlus Konfiguration';
 $lang["museumplus_top_menu_title"]='MuseumPlus: Ungültige Verknüpfungen';
 $lang["museumplus_api_settings_header"]='API-Details';
-$lang["museumplus_host"]='Gastgeber';
-$lang["museumplus_host_api"]='API-Host (nur für API-Aufrufe; normalerweise dasselbe wie oben)';
-$lang["museumplus_application"]='Anwendungsname';
+$lang["museumplus_host"]='Host-Adresse';
+$lang["museumplus_host_api"]='API-Host (nur für API-Aufrufe, in der Regel identisch mit dem oben angegebenen Host)';
+$lang["museumplus_application"]='Anwendungsname (bei neueren M+-Host-URLs nicht erforderlich)';
 $lang["user"]='Benutzer';
 $lang["museumplus_api_user"]='Benutzer';
 $lang["password"]='Passwort';
@@ -14,13 +14,11 @@ $lang["museumplus_RS_settings_header"]='ResourceSpace-Einstellungen';
 $lang["museumplus_mpid_field"]='Metadatenfeld zur Speicherung der MuseumPlus-Identifikationsnummer (MpID) verwendet';
 $lang["museumplus_module_name_field"]='Metadatenfeld, das den Namen der Module enthält, für die die MpID gültig ist. Wenn nicht festgelegt, greift das Plugin auf die Konfiguration des "Objekt"-Moduls zurück.';
 $lang["museumplus_secondary_links_field"]='Metadatenfeld, das zur Speicherung von sekundären Links zu anderen Modulen verwendet wird. ResourceSpace generiert für jeden Link eine MuseumPlus-URL. Die Links haben ein spezielles Syntaxformat: Modulname:ID (z.B. "Object:1234")';
-$lang["museumplus_object_details_title"]='MuseumPlus Details
-
-Details zu MuseumPlus';
+$lang["museumplus_object_details_title"]='MuseumPlus-Details';
 $lang["museumplus_script_header"]='Skript-Einstellungen';
 $lang["museumplus_last_run_date"]='Letzte Ausführung des Skripts';
 $lang["museumplus_enable_script"]='Aktiviere das MuseumPlus-Skript';
-$lang["museumplus_interval_run"]='Skript in folgendem Intervall ausführen (z.B. +1 Tag, +2 Wochen, vierzehn Tage). Wenn leer gelassen, wird es jedes Mal ausgeführt, wenn cron_copy_hitcount.php ausgeführt wird';
+$lang["museumplus_interval_run"]='Geben Sie das Ausführungsintervall auf Englisch an (z. B. +1 day, +2 weeks, +1 fortnight). Bei leerem Feld wird das Skript bei jedem Aufruf von cron_copy_hitcount.php ausgeführt.';
 $lang["museumplus_log_directory"]='Verzeichnis zum Speichern von Skript-Logs. Wenn dies leer bleibt oder ungültig ist, werden keine Protokolle erstellt.';
 $lang["museumplus_integrity_check_field"]='Integritätsprüffeld';
 $lang["museumplus_module"]='Modul';

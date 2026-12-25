@@ -17,7 +17,7 @@ $lang["video_bitrate_resource_field"]='ویڈیو بٹریٹ آؤٹ پٹ';
 $lang["video_size_resource_field"]='ویڈیو سائز آؤٹ پٹ';
 $lang["frame_rate_resource_field"]='فریم ریٹ آؤٹ پٹ';
 $lang["aspect_ratio_resource_field"]='پہلو تناسب آؤٹ پٹ';
-$lang["video-splice"]='ویڈیو سپلائس';
+$lang["video-splice"]='ویڈیوز جوڑیں';
 $lang["video-splice-intro"]='کئی ویڈیو وسائل کو ایک ساتھ جوڑ کر ایک مشترکہ ویڈیو وسیلہ بنائیں۔ ویڈیو کلپس کو دوبارہ ترتیب دینے کے لیے نیچے دی گئی تھمب نیلز کو گھسیٹیں اور چھوڑیں۔';
 $lang["action-splice"]='جوڑیں';
 $lang["video_splice_order"]='ترتیب میں ویڈیو وسائل';
@@ -46,12 +46,12 @@ $lang["video_splice_incorrect_quantity"]='جب سے یہ صفحہ لوڈ ہوا 
 $lang["video_splice_createdfromvideosplice"]='ویڈیو سپلائس پلگ ان سے تخلیق کیا گیا';
 $lang["video_splice_error_invalid_action"]='غلطی: غیر درست عمل';
 $lang["page-title_video_splice_setup"] = 'ویڈیو اسپlice پلگ ان سیٹ اپ کریں';
-$lang["page-title_video_splice_splice"] = 'ویڈیو کو جوڑیں';
-$lang["page-title_video_splice_trim"] = 'ویڈیو کاٹیں';
+$lang["page-title_video_splice_splice"] = 'ویڈیوز جوڑیں';
+$lang["page-title_video_splice_trim"] = 'ویڈیو تراشیں';
 
 $lang['plugin-video_splice-title'] = 'ویڈیو جوڑنا';
 $lang['plugin-video_splice-desc'] = 'ویڈیو ٹرم کرنے اور جوڑنے کی صلاحیت۔';
 
 $lang['video-trim-hint'] = 'شروع اور اختتام ہینڈلز کو منتقل کریں تاکہ محفوظ کرنے والے حصے کا پیش نظارہ کیا جا سکے۔';
-$lang['video-trim-start'] = 'کٹائی شروع کریں';
-$lang['video-trim-end'] = 'کٹائی ختم کریں';
+$lang['video-trim-start'] = 'کلپ کا آغاز';
+$lang['video-trim-end'] = 'کلپ کا اختتام';

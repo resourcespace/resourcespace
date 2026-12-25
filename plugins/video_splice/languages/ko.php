@@ -2,7 +2,7 @@
 
 
 $lang["action-trim"]='자르기';
-$lang["video-trim"]='비디오 자르기';
+$lang["video-trim"]='동영상 자르기';
 $lang["video-trim-warning"]='자르기 경고';
 $lang["video-trim-warning-text"]='시작 또는 종료 트림 지점이 비디오 미리보기 길이를 초과합니다.<br><br>제공된 미리보기는 최종 결과를 완전히 나타내지 않으므로, 비디오 미리보기 길이를 늘리고 트림된 결과를 미리 보려면 미리보기 파일을 다시 생성하는 것을 고려하십시오.';
 $lang["video-trim_output"]='출력';
@@ -17,9 +17,9 @@ $lang["video_bitrate_resource_field"]='비디오 비트레이트 출력';
 $lang["video_size_resource_field"]='비디오 크기 출력';
 $lang["frame_rate_resource_field"]='프레임 속도 출력';
 $lang["aspect_ratio_resource_field"]='종횡비 출력';
-$lang["video-splice"]='비디오 스플라이스';
+$lang["video-splice"]='동영상 이어 붙이기';
 $lang["video-splice-intro"]='여러 비디오 리소스를 결합하여 하나의 통합된 비디오 리소스를 만듭니다. 아래의 썸네일을 드래그 앤 드롭하여 비디오 클립의 순서를 변경하세요.';
-$lang["action-splice"]='스플라이스';
+$lang["action-splice"]='이어 붙이기';
 $lang["video_splice_order"]='순서대로 비디오 리소스';
 $lang["video_splice_select_video"]='비디오 형식';
 $lang["video_splice_select_resolution"]='비디오 해상도';
@@ -48,9 +48,9 @@ $lang["video_splice_error_invalid_action"]='오류 : 잘못된 작업';
 $lang["plugin-video_splice-title"]='비디오 스플라이스';
 $lang["plugin-video_splice-desc"]='비디오 자르기 및 연결 기능 추가';
 $lang["page-title_video_splice_setup"] = '비디오 스플라이스 플러그인 설정';
-$lang["page-title_video_splice_splice"] = '비디오 자르기';
-$lang["page-title_video_splice_trim"] = '비디오 자르기';
+$lang["page-title_video_splice_splice"] = '동영상 이어 붙이기';
+$lang["page-title_video_splice_trim"] = '동영상 자르기';
 
 $lang['video-trim-hint'] = '시작 및 끝 핸들을 이동하여 유지할 구간을 미리보기 하세요.';
-$lang['video-trim-start'] = '트림 시작';
-$lang['video-trim-end'] = '트림 종료';
+$lang['video-trim-start'] = '클립 시작 지점';
+$lang['video-trim-end'] = '클립 종료 지점';

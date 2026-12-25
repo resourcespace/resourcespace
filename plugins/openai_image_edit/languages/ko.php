@@ -1,10 +1,10 @@
 <?php
 
 
-$lang["openai_image_edit__edit_with_ai"]='AI로 편집하기 (베타)';
+$lang["openai_image_edit__edit_with_ai"]='AI로 편집하기';
 $lang["openai_image_edit__prompt"]='프롬프트';
-$lang["openai_image_edit__preparing_images"]='OpenAI: 이미지 및 마스크 준비 중';
-$lang["openai_image_edit__completing"]='OpenAI: 이미지 완성하기';
+$lang["openai_image_edit__preparing_images"]='이미지 마스크 준비 중';
+$lang["openai_image_edit__completing"]='이미지 마무리 중(약 2분)';
 $lang["openai_image_edit__pensize"]='브러시 크기';
 $lang["openai_image_edit__reset"]='재설정';
 $lang["openai_image_edit__generate"]='생성하다';
@@ -16,7 +16,7 @@ $lang["openai_image_edit__filename"]='AI 편집 이미지';
 $lang["openai_image_edit__saving_alternative"]='대체 파일 저장 중';
 $lang["openai_image_edit__generating_alternative_previews"]='미리보기 이미지 생성 중';
 $lang["openai_image_edit__preparing_image_for_editing"]='편집을 위한 이미지 준비 중';
-$lang["openai_image_edit__sending"]='OpenAI: 이미지 데이터 전송 중';
+$lang["openai_image_edit__sending"]='이미지 데이터 전송 중';
 $lang["openai_image_edit__new"]='새 자원으로 저장';
 
 $lang["openai_image_edit__creating_new_resource"] = '새 리소스 생성';

@@ -2,11 +2,11 @@
 
 
 $lang["simpleldap_ldaptype"]='Poskytovatel adresáře';
-$lang["ldapserver"]='LDAP server';
+$lang["ldapserver"]='Server nebo URL LDAP, např. ldaps://hostname:port';
 $lang["ldap_encoding"]='Kódování dat přijatých ze serveru LDAP (nastavte, pokud není UTF-8 a data se nezobrazují správně - např. zobrazované jméno)';
 $lang["domain"]='Doména AD, pokud je více, oddělte středníky';
 $lang["emailsuffix"]='Přípona e-mailu - použito, pokud nebyla nalezena žádná data atributu e-mailu';
-$lang["port"]='Port';
+$lang["port"]='Port. Použije se pouze v případě, že výše není uvedena úplná adresa URL serveru LDAP';
 $lang["basedn"]='Základní DN. Pokud jsou uživatelé ve více DN, oddělte je středníky';
 $lang["loginfield"]='Přihlašovací pole';
 $lang["usersuffix"]='Přípona uživatele (před příponu bude přidána tečka)';

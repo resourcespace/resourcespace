@@ -3,7 +3,7 @@
 
 $lang["emu_configuration"] = 'EMu 設定';
 $lang["emu_api_settings"] = 'API 伺服器設定';
-$lang["emu_api_server"] = '伺服器位址（例如 http://[server.address]）';
+$lang["emu_api_server"] = '伺服器位址範例：http://[server.address]';
 $lang["emu_api_server_port"] = '伺服器埠號';
 $lang["emu_resource_types"] = '選擇與 EMu 相關聯的資源類型';
 $lang["emu_email_notify"] = '腳本將傳送通知的電子郵件地址。留空則預設為系統通知地址';
@@ -15,7 +15,7 @@ $lang["emu_script_mode_option_1"] = '從 EMu 匯入元資料';
 $lang["emu_script_mode_option_2"] = '拉取所有 EMu 記錄並保持 RS 與 EMu 同步';
 $lang["emu_enable_script"] = '啟用 EMu 腳本';
 $lang["emu_test_mode"] = '測試模式 - 設為 true，腳本將執行但不更新資源';
-$lang["emu_interval_run"] = '以以下間隔執行腳本（例如 +1 天、+2 週、兩週）。留空則每次執行 cron_copy_hitcount.php 時都會運行';
+$lang["emu_interval_run"] = '請用英文輸入指令碼的執行間隔（例如 +1 day, +2 weeks, +1 fortnight）。若留空，每次執行 cron_copy_hitcount.php 時都會執行此指令碼。';
 $lang["emu_log_directory"] = '腳本日誌存放目錄。若此為空或無效，則不會記錄日誌。';
 $lang["emu_created_by_script_field"] = '用於存儲資源是否由 EMu 腳本建立的元數據欄位';
 $lang["emu_settings_header"] = 'EMu 設定';

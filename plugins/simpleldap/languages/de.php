@@ -2,7 +2,7 @@
 
 
 $lang["simpleldap_ldaptype"]='Verzeichnisdienstanbieter';
-$lang["ldapserver"]='LDAP-Server';
+$lang["ldapserver"]='LDAP-Server oder URL, z. B. ldaps://hostname:port';
 $lang["ldap_encoding"]='Datenverschlüsselung vom LDAP-Server empfangen (gesetzt, wenn nicht UTF-8 und Daten nicht korrekt angezeigt werden - z.B. Anzeigename)';
 $lang["domain"]='AD-Domäne, falls mehrere vorhanden, mit Semikolon trennen';
 $lang["emailsuffix"]='E-Mail-Suffix - wird verwendet, wenn keine E-Mail-Attributdaten gefunden wurden';
@@ -48,7 +48,7 @@ $lang["simpleldap_extension_required"]='Das PHP LDAP-Modul muss aktiviert sein, 
 $lang["simpleldap_usercomment"]='Erstellt durch das SimpleLDAP-Plugin.';
 $lang["simpleldap_usermatchcomment"]='Aktualisiert auf LDAP-Benutzer durch SimpleLDAP.';
 $lang["origin_simpleldap"]='SimpleLDAP-Plugin';
-$lang["port"]='Port';
+$lang["port"]='Port (nur wenn oben keine vollständige LDAP-URL angegeben ist)';
 $lang["plugin-simpleldap-title"]='Einfaches LDAP';
 $lang["plugin-simpleldap-desc"]='Einfachere Implementierung der LDAP-Authentifizierung, zielt auf Active Directory ab, unterstützt aber auch Oracle Directory';
 $lang["page-title_simpleldap_ajax_test_auth"] = 'LDAP-Authentifizierung testen';

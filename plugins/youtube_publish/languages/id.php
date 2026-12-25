@@ -32,10 +32,9 @@ $lang["youtube_publish_button_text"]='Terbitkan';
 $lang["youtube_publish_authentication"]='Otentikasi';
 $lang["youtube_publish_use_oauth2"]='Gunakan OAuth 2.0?';
 $lang["youtube_publish_oauth2_advice"]='Petunjuk YouTube OAuth 2.0';
-$lang["youtube_publish_oauth2_advice_desc"]='Untuk mengatur plugin ini, Anda perlu mengatur OAuth 2.0 karena semua metode otentikasi lainnya secara resmi sudah tidak digunakan. Untuk ini, Anda perlu mendaftarkan situs ResourceSpace Anda sebagai proyek dengan Google dan mendapatkan ID klien dan rahasia OAuth. Tidak ada biaya yang terlibat
+$lang["youtube_publish_oauth2_advice_desc"]='<p>Untuk mengatur plugin ini, Anda perlu mengatur OAuth 2.0 karena semua metode otentikasi lainnya secara resmi sudah tidak digunakan. Untuk ini, Anda perlu mendaftarkan situs ResourceSpace Anda sebagai proyek dengan Google dan mendapatkan ID klien dan rahasia OAuth. Tidak ada biaya yang terlibat
 
-Berikut adalah langkah-langkahnya:
-<ul>
+Berikut adalah langkah-langkahnya:</p><ul>
 <li>Login ke Google dan buka dashboard Anda: <a href="https://console.developers.google.com" target="_blank">https://console.developers.google.com</a>.</li>
 <li>Buat proyek baru (nama dan ID tidak penting, hanya untuk referensi Anda).</li>
 <li>Klik \'ENABLE API\'S AND SERVICES\' dan gulir ke opsi \'YouTube Data API\'.</li>

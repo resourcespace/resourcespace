@@ -2,7 +2,7 @@
 
 
 $lang["action-trim"]='Punguza';
-$lang["video-trim"]='Kata Video';
+$lang["video-trim"]='Punguza video';
 $lang["video-trim-warning"]='Onyo la Kupunguza';
 $lang["video-trim-warning-text"]='Sehemu yako ya kuanza au kumaliza inatangulia urefu wa hakikisho la video.<br><br>Hakikisho lililotolewa halitaonyesha kikamilifu matokeo ya mwisho, tafadhali fikiria kuongeza urefu wa hakikisho la video yako na kuunda upya faili za hakikisho ikiwa unataka kuona matokeo yaliyokatwa.';
 $lang["video-trim_output"]='Pato';
@@ -17,9 +17,9 @@ $lang["video_bitrate_resource_field"]='Matokeo ya bitrate ya video';
 $lang["video_size_resource_field"]='Ukubwa wa video inayotolewa';
 $lang["frame_rate_resource_field"]='Matokeo ya kiwango cha fremu';
 $lang["aspect_ratio_resource_field"]='Pato la uwiano wa kipengele';
-$lang["video-splice"]='Kukata na Kuunganisha Video';
+$lang["video-splice"]='Unganisha video';
 $lang["video-splice-intro"]='Unganisha rasilimali kadhaa za video pamoja ili kuunda rasilimali moja ya video iliyounganishwa. Buruta na uangushe vijipicha hapa chini ili kupanga upya vipande vya video.';
-$lang["action-splice"]='Punguza';
+$lang["action-splice"]='Unganisha';
 $lang["video_splice_order"]='Rasilimali za video kwa mpangilio';
 $lang["video_splice_select_video"]='Umbizo wa video';
 $lang["video_splice_select_resolution"]='Azimio la video';
@@ -46,12 +46,12 @@ $lang["video_splice_incorrect_quantity"]='Rasilimali halali imeondolewa au imeon
 $lang["video_splice_createdfromvideosplice"]='Imeundwa kutoka kwa programu-jalizi ya Video Splice';
 $lang["video_splice_error_invalid_action"]='Hitilafu: Hatua batili';
 $lang["page-title_video_splice_setup"] = 'Weka Plugin ya Video Splice';
-$lang["page-title_video_splice_splice"] = 'Punguza Video';
-$lang["page-title_video_splice_trim"] = 'Punguza Video';
+$lang["page-title_video_splice_splice"] = 'Unganisha video';
+$lang["page-title_video_splice_trim"] = 'Punguza video';
 
 $lang['plugin-video_splice-title'] = 'Kuunganisha Video';
 $lang['plugin-video_splice-desc'] = 'Uwezo wa kukata na kuunganisha video.';
 
 $lang['video-trim-hint'] = 'Sogeza vidhibiti vya mwanzo na mwisho ili kuangalia sehemu itakayohifadhiwa.';
-$lang['video-trim-start'] = 'Anza kukata';
-$lang['video-trim-end'] = 'Maliza kukata';
+$lang['video-trim-start'] = 'Mwanzo wa kipande';
+$lang['video-trim-end'] = 'Mwisho wa kipande';

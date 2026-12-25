@@ -4,7 +4,7 @@
 $lang["openai_image_edit__edit_with_ai"]='Golygu gyda AI';
 $lang["openai_image_edit__prompt"]='Hysbysiad';
 $lang["openai_image_edit__preparing_images"]='Paratoi masg delwedd';
-$lang["openai_image_edit__completing"]='Cwblhau\'r delwedd';
+$lang["openai_image_edit__completing"]='Cwblhau’r ddelwedd (tua 2 funud)';
 $lang["openai_image_edit__sending"]='Trosglwyddo\'r data delwedd';
 $lang["openai_image_edit__pensize"]='Maint maintiau';
 $lang["openai_image_edit__reset"]='Ailgychwyn';

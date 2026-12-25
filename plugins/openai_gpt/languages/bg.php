@@ -5,7 +5,7 @@ $lang["openai_gpt_title"] = 'Обработка на метаданни с OpenA
 $lang["openai_gpt_intro"] = 'Добавя метаданни, генерирани чрез подаване на съществуващи данни или преглед на ресурс към OpenAI API (или съвместим, като Ollama) с персонализирано подканване. Вижте <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>документацията на OpenAI</a> за по-подробна информация.';
 $lang["property-openai_gpt_prompt"] = 'Подканване за обработка с AI';
 $lang["property-openai_gpt_input_field"] = 'Вход за обработка с AI';
-$lang["openai_gpt_api_key"] = 'API ключ за OpenAI. Вземете своя API ключ от <a href=\'https://openai.com/api\' target=\'_blank\'>https://openai.com/api</a>';
+$lang["openai_gpt_api_key"] = 'API ключ за OpenAI. Вземете своя API ключ от <a href=\'https://openai.com/api\' target=\'_blank\' >https://openai.com/api</a>';
 $lang["openai_gpt_model"] = 'Модел на OpenAI за използване (например \'gpt-6-luna\')';
 $lang["openai_gpt_temperature"] = 'Температура на сэмплиране между 0 и 1 (по-високи стойности означават, че моделът ще поема повече рискове)';
 $lang["openai_gpt_max_tokens"] = 'Максимален брой токени';
@@ -38,7 +38,7 @@ $lang["openai_gpt_provider"] = 'Доставчик на AI';
 $lang["openai_gpt_provider_override"] = 'Доставчикът е заключен в глобалната конфигурация към: [provider]';
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Модел Ollama за използване (напр. \'gemma3:12b\')';
-$lang["ollama_endpoint"] = 'Крайна точка Ollama за използване (напр. http://[IP]:11434/v1/chat/completions)';
+$lang["ollama_endpoint"] = 'Крайна точка Ollama за използване — напр. http://[IP]:11434/v1/chat/completions';
 
 $lang['plugin-openai_gpt-title'] = 'Обработка на метаданни с OpenAI/Ollama';
 $lang['plugin-openai_gpt-desc'] = 'Автоматизирана обработка на метаданни и изображения с помощта на ИИ.';

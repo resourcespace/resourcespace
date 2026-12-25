@@ -1,7 +1,7 @@
 <?php
-$lang['action-trim'] = 'කපා හරිනු';
+$lang['action-trim'] = 'කපන්න';
 
-$lang['video-trim'] = 'වීඩියෝ කපා හැරීම';
+$lang['video-trim'] = 'වීඩියෝව කපන්න';
 $lang['video-trim-warning'] = 'කපා හැරීමේ අනතුරු ඇඟවීම';
 $lang['video-trim-warning-text'] = 'ඔබගේ ආරම්භ හෝ අවසන් කපා හැරීමේ ස්ථානය/ස්ථාන වීඩියෝ පෙරදසුනේ දිගට වඩා ඉදිරියට යයි.<br><br>සපයන ලද පෙරදසුන අවසන් ප්‍රතිඵලය සම්පූර්ණයෙන්ම නිරූපණය නොකරනු ඇත, කරුණාකර ඔබගේ වීඩියෝ පෙරදසුනේ දිග වැඩි කර පෙරදසුනේ ගොනු නැවත සාදන්න, ඔබ කපා හැරූ ප්‍රතිඵලය පෙරදසුනට අවශ්‍ය නම්.';
 $lang['video-trim_output'] = 'ප්‍රතිදානය';
@@ -16,9 +16,9 @@ $lang['video_bitrate_resource_field'] = 'වීඩියෝ බිට් අන�
 $lang['video_size_resource_field'] = 'වීඩියෝ ප්‍රමාණය ප්‍රතිදානය';
 $lang['frame_rate_resource_field'] = 'ෆ්‍රේම් අනුපාත ප්‍රතිදානය';
 $lang['aspect_ratio_resource_field'] = 'පෙනුම් අනුපාත ප්‍රතිදානය';
-$lang['video-splice'] = 'වීඩියෝ සෙයිස්';
+$lang['video-splice'] = 'වීඩියෝ එක් කරන්න';
 $lang['video-splice-intro'] = 'වීඩියෝ සම්පත් කිහිපයක් එක්ව එක් සම්පූර්ණ වීඩියෝ සම්පතක් ලෙස සෙයිස් කරන්න. වීඩියෝ ක්ලිප් නැවතුම් පහළින් ඇදගෙන යාමෙන් නැවත අනුක්‍රමය වෙනස් කරන්න.';
-$lang['action-splice'] = 'සෙයිස් කරන්න';
+$lang['action-splice'] = 'එක් කරන්න';
 $lang['video_splice_order'] = 'වීඩියෝ සම්පත් අනුක්‍රමය';
 $lang['video_splice_select_video'] = 'වීඩියෝ ආකෘතිය';
 $lang['video_splice_select_resolution'] = 'වීඩියෝ විසඳුම';
@@ -45,11 +45,11 @@ $lang['video_splice_incorrect_quantity'] = 'මෙම පිටුව පූර�
 $lang['video_splice_createdfromvideosplice'] = 'Video Splice ප්ලගිනයෙන් සාදන ලදී';
 $lang['video_splice_error_invalid_action'] = 'දෝෂය : වලංගු නොවන ක්‍රියාව';
 $lang['page-title_video_splice_setup'] = 'Video Splice ප්ලගිනය සැකසීම';
-$lang['page-title_video_splice_splice'] = 'වීඩියෝ සෙයිස් කරන්න';
-$lang['page-title_video_splice_trim'] = 'වීඩියෝ කපා හැරීම';
+$lang['page-title_video_splice_splice'] = 'වීඩියෝ එක් කරන්න';
+$lang['page-title_video_splice_trim'] = 'වීඩියෝව කපන්න';
 $lang['plugin-video_splice-title'] = 'වීඩියෝ සෙයිස්';
 $lang['plugin-video_splice-desc'] = 'වීඩියෝ කපා හැරීම සහ සෙයිස් කිරීමේ හැකියාව.';
 
 $lang['video-trim-hint'] = 'ආරම්භ සහ අවසන් අත්හැරීම් ගොනු කොටස පෙරදසුනට ගෙන යන්න.';
-$lang['video-trim-start'] = 'අරඹන්න අත්හැරීම';
-$lang['video-trim-end'] = 'අවසන් අත්හැරීම';
+$lang['video-trim-start'] = 'කොටසේ ආරම්භය';
+$lang['video-trim-end'] = 'කොටසේ අවසානය';

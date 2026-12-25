@@ -163,17 +163,17 @@ test('a collection can be created and renamed and its resource membership can be
     expect(get_collection($collection))->toMatchArray(['name' => $renamed, 'type' => COLLECTION_TYPE_STANDARD]);
 
     $view = generateURL($this->browserUrl('/pages/view.php'), ['ref' => $resource]);
-    $browser->openAndWaitFor($view, 'a.addToCollection');
-    $page->script("document.querySelector('a.addToCollection').click()");
+    $button = "button[data-resource-collection][data-resource-ref=\"{$resource}\"][data-collection-ref=\"{$collection}\"]";
+    $add = $button . '[data-in-collection="0"]:enabled';
+    $remove = $button . '[data-in-collection="1"]:enabled';
+    $page->navigate($view)->assertVisible($add)->click($add)->assertVisible($remove);
     $browser->waitForAjax();
     expect(array_map('intval', get_collection_resources($collection)))->toContain($resource);
 
     $collection_view = generateURL($this->browserUrl('/pages/view.php'), [
         'ref' => $resource, 'search' => '!collection' . $collection,
     ]);
-    $browser->openAndWaitFor($collection_view, 'a.removeFromCollection');
-    $page->script('window.confirm = () => true');
-    $page->script("document.querySelector('a.removeFromCollection').click()");
+    $page->navigate($collection_view)->assertVisible($remove)->click($remove)->assertVisible($add);
     $browser->waitForAjax();
     expect(array_map('intval', get_collection_resources($collection)))->not->toContain($resource);
 });
@@ -378,28 +378,22 @@ test('a visitor can download a resource from a shared featured collection catego
     $page = visit($share)->assertPathIs('/pages/collections_featured.php');
     $browser = new BrowserPage($page);
     $tile = '#FeaturedSimpleTile_' . md5('fc_' . $collection);
-    $download = '#ResourceDownloadOptions a#downloadlink[href*="/pages/download_usage.php"]';
     $browser->click($tile)->waitForAjax()
-        ->click("#ResourceShell{$resource} a.resource-card-image")->waitForAjax()
-        ->click($download)->waitForAjax()
-        ->select('#usage', '0')
-        ->fill('textarea[name="usagecomment"]', 'Browser download regression');
-    $page->page()->locator('form:has(#usage) input[type="submit"]')->click(['noWaitAfter' => true]);
-
-    $return_to_results = '#CentralSpace a[href^="/pages/search.php?"]';
-    $page->page()->locator($return_to_results)->waitFor(['state' => 'visible']);
-    $page->assertPathIs('/pages/download_progress.php')->assertNotPresent('#CollectionDiv');
-    foreach ([$return_to_results, '#CentralSpace a[href^="/pages/view.php?"]'] as $link) {
-        $page->assertAttributeContains($link, 'href', 'search=' . urlencode('!collection' . $collection))
-            ->assertAttributeContains($link, 'href', 'k=' . $key);
-    }
+        ->click("#ResourceShell{$resource} a.resource-card-image")->waitForAjax();
+    $panel = '#viewoverlay .single-resource-content';
+    $page->assertVisible('#viewoverlay [data-resource-download]')
+        ->click('#viewoverlay [data-resource-download]')
+        ->assertVisible($panel . ' #usage')
+        ->select($panel . ' #usage', '0')
+        ->fill($panel . ' #usagecomment', 'Browser download regression')
+        ->click($panel . ' form:has(#usage) input[type=submit]')
+        ->assertSeeIn($panel, $GLOBALS['lang']['download_progress__files_introtext'])
+        ->assertPresent('#dlIFrm')->assertNotPresent('#CollectionDiv');
 
     // Read the attachment in the visitor's browser session since Pest does not expose the download event.
     $file = $page->script(<<<'JS'
         async () => {
-            const redirect = document.querySelector('#CentralSpace').innerHTML.match(/document\.location\s*=\s*("[^"]+")/);
-            if (!redirect) throw new Error('Download progress page did not provide a download URL');
-            const response = await fetch(JSON.parse(redirect[1]));
+            const response = await fetch(document.getElementById('dlIFrm').src);
             const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
             return {
                 path: new URL(response.url).pathname,
@@ -413,6 +407,16 @@ test('a visitor can download a resource from a shared featured collection catego
         ->and($file['status'])->toBe(200)
         ->and($file['disposition'] ?? '')->toContain('attachment')
         ->and($file['hash'])->toBe(hash_file('sha256', $image));
+
+    // The Files panel replaces the standalone progress page. Follow the actual return controls.
+    $page->click($panel . ' .resource-form-actions button[type=button]')
+        ->assertVisible($panel . ' #resource-download-original')
+        ->assertAttributeContains('#viewoverlay #files', 'href', 'search=' . urlencode('!collection' . $collection))
+        ->assertAttributeContains('#viewoverlay #files', 'href', 'k=' . $key)
+        ->click('#viewoverlay [data-resource-close]')
+        ->assertVisible("#ResourceShell{$resource} a.resource-card-image")
+        ->assertQueryStringHas('search', '!collection' . $collection)
+        ->assertQueryStringHas('k', $key);
 });
 
 test('search card membership controls stay in sync when switching collections and on mobile', function () use (

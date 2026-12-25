@@ -2,11 +2,11 @@
 
 
 $lang["simpleldap_ldaptype"]='Davatelj direktorija';
-$lang["ldapserver"]='LDAP poslužitelj';
+$lang["ldapserver"]='LDAP poslužitelj ili URL, npr. ldaps://hostname:port';
 $lang["ldap_encoding"]='Podaci kodirani primljeni od LDAP poslužitelja (postavlja se ako nije UTF-8 i podaci se ne prikazuju ispravno - npr. prikaz imena)';
 $lang["domain"]='AD domena; ako ih ima više, odvojite ih točka-zarezom.';
 $lang["emailsuffix"]='Email sufiks - koristi se ako nema podataka o atributu e-pošte';
-$lang["port"]='Luka';
+$lang["port"]='Priključak (koristi se samo ako gore nije naveden puni LDAP URL)';
 $lang["basedn"]='Osnovni DN. Ako su korisnici u više DN-ova, odvojite ih točkoma-zarezom';
 $lang["loginfield"]='Polje za prijavu';
 $lang["usersuffix"]='Korisnički sufiks (točka će biti dodana ispred sufiksa)';

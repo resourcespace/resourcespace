@@ -2,7 +2,7 @@
 
 
 $lang["action-trim"] = 'Vágás';
-$lang["video-trim"] = 'Videó vágás';
+$lang["video-trim"] = 'Videó vágása';
 $lang["video-trim-warning"] = 'Vágási figyelmeztetés';
 $lang["video-trim-warning-text"] = 'A kezdő vagy végső vágási pontja(i) megelőzi a videó előnézeti hosszát.<br><br>A megadott előnézet nem fogja teljes mértékben tükrözni a végső eredményt, kérjük, fontolja meg a videó előnézeti hosszának növelését és az előnézeti fájlok újragenerálását, ha szeretné megtekinteni a vágott eredményt.';
 $lang["video-trim_output"] = 'Kimenet';
@@ -17,9 +17,9 @@ $lang["video_bitrate_resource_field"] = 'Videó bitráta kimenet';
 $lang["video_size_resource_field"] = 'Videó méret kimenet';
 $lang["frame_rate_resource_field"] = 'Képfrissítési sebesség kimenet';
 $lang["aspect_ratio_resource_field"] = 'Képformátum kimenet';
-$lang["video-splice"] = 'Videó összevágás';
+$lang["video-splice"] = 'Videók összefűzése';
 $lang["video-splice-intro"] = 'Több videó erőforrást egyesítsen egy kombinált videó erőforrássá. Húzza és ejtse a miniaturákat alább a videoklipek átrendezéséhez.';
-$lang["action-splice"] = 'Vágás';
+$lang["action-splice"] = 'Összefűzés';
 $lang["video_splice_order"] = 'Videó erőforrások sorrendben';
 $lang["video_splice_select_video"] = 'Videóformátum';
 $lang["video_splice_select_resolution"] = 'Videó felbontás';
@@ -46,12 +46,12 @@ $lang["video_splice_incorrect_quantity"] = 'Érvényes erőforrást eltávolíto
 $lang["video_splice_createdfromvideosplice"] = 'Videó Splice bővítményből készült';
 $lang["video_splice_error_invalid_action"] = 'Hiba: Érvénytelen művelet';
 $lang["page-title_video_splice_setup"] = 'Videó Splice Plugin beállítása';
-$lang["page-title_video_splice_splice"] = 'Videó összefűzése';
+$lang["page-title_video_splice_splice"] = 'Videók összefűzése';
 $lang["page-title_video_splice_trim"] = 'Videó vágása';
 
 $lang['plugin-video_splice-title'] = 'Videó összefűzés';
 $lang['plugin-video_splice-desc'] = 'Videóvágás és összefűzés lehetősége.';
 
 $lang['video-trim-hint'] = 'Mozgassa a kezdő és záró fogantyúkat a megtartandó szakasz előnézetéhez.';
-$lang['video-trim-start'] = 'Vágás kezdete';
-$lang['video-trim-end'] = 'Vágás vége';
+$lang['video-trim-start'] = 'Részlet kezdete';
+$lang['video-trim-end'] = 'Részlet vége';

@@ -39,8 +39,8 @@ $lang["openai_gpt_token_count"] = '%%TOKEN_COUNT%% رموز';
 $lang["openai_gpt_provider"] = 'مزود الذكاء الاصطناعي';
 $lang["openai_gpt_provider_override"] = 'تم قفل المزود في التكوين العالمي إلى: [provider]';
 $lang["ollama_name"] = 'Ollama';
-$lang["ollama_model"] = 'Ollama model to use (e.g. \'gemma3:12b\')';
-$lang["ollama_endpoint"] = 'Ollama endpoint للاستخدام (مثل http://[IP]:11434/v1/chat/completions';
+$lang["ollama_model"] = 'نموذج Ollama المستخدم (مثل \'gemma3:12b\')';
+$lang["ollama_endpoint"] = 'عنوان خدمة Ollama، مثل http://[IP]:11434/v1/chat/completions';
 
 $lang['openai_gpt_image_search'] = 'استخدم بحث الصور المتقدم من OpenAI';
 $lang['openai_gpt_image_search_help'] = 'عندما يكون الإدخال الذي يعالجه الذكاء الاصطناعي هو صورة المعاينة، يبحث OpenAI على الويب عن صور مطابقة. توفر هذه التطابقات سياقًا يساعد في تحديد أماكن ومعالم ومنتجات معينة بدقة أكبر. يتم ملء هذا الحقل بواسطة مهمة غير متصلة بعد التحميل، لذا لن تظهر البيانات الوصفية على الفور. تتطلب المعالجة قائمة انتظار المهام غير المتصلة والعامل المجدول الخاص بها.';

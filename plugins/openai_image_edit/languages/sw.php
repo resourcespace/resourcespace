@@ -1,10 +1,10 @@
 <?php
 
 
-$lang["openai_image_edit__edit_with_ai"]='Hariri kwa AI (beta)';
+$lang["openai_image_edit__edit_with_ai"]='Hariri kwa AI';
 $lang["openai_image_edit__prompt"]='Haraka';
-$lang["openai_image_edit__preparing_images"]='OpenAI: Kuandaa picha na mask';
-$lang["openai_image_edit__completing"]='OpenAI: Kukamilisha picha';
+$lang["openai_image_edit__preparing_images"]='Inaandaa maski ya picha';
+$lang["openai_image_edit__completing"]='Inakamilisha picha (takriban dakika 2)';
 $lang["openai_image_edit__pensize"]='Ukubwa wa brashi';
 $lang["openai_image_edit__reset"]='Rekebisha';
 $lang["openai_image_edit__generate"]='Zalisha';
@@ -16,7 +16,7 @@ $lang["openai_image_edit__filename"]='picha iliyohaririwa na AI';
 $lang["openai_image_edit__saving_alternative"]='Hifadhi faili mbadala';
 $lang["openai_image_edit__generating_alternative_previews"]='Kuzalisha picha za awali';
 $lang["openai_image_edit__preparing_image_for_editing"]='Kukarabati picha kwa ajili ya kuhariri';
-$lang["openai_image_edit__sending"]='OpenAI: Kuhamasisha data ya picha';
+$lang["openai_image_edit__sending"]='Inahamisha data ya picha';
 $lang["openai_image_edit__new"]='Hifadhi kama rasilimali mpya';
 
 $lang["openai_image_edit__creating_new_resource"] = 'Kuhifadhi rasilimali mpya';

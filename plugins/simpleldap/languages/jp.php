@@ -2,11 +2,11 @@
 
 
 $lang["simpleldap_ldaptype"]='ディレクトリプロバイダ';
-$lang["ldapserver"]='LDAPサーバー';
+$lang["ldapserver"]='LDAP サーバーまたは URL（例）ldaps://hostname:port';
 $lang["ldap_encoding"]='LDAPサーバーから受信したデータエンコーディング（UTF-8以外の場合、表示名などが正しく表示されない場合に設定されます）';
 $lang["domain"]='AD ドメイン。複数ある場合はセミコロンで区切ってください。';
 $lang["emailsuffix"]='電子メールのサフィックス - 電子メール属性データが見つからない場合に使用されます。';
-$lang["port"]='ポート';
+$lang["port"]='ポート（上の欄に完全な LDAP URL が指定されていない場合のみ使用）';
 $lang["basedn"]='Base DN（ベースDN）。「複数のDNにユーザーがいる場合は、セミコロンで区切ってください。」';
 $lang["loginfield"]='ログインフィールド';
 $lang["usersuffix"]='ユーザー接尾辞（接尾辞の前にドットが追加されます）';
@@ -19,8 +19,8 @@ $lang["rsgroup"]='ResourceSpace グループ';
 $lang["addrow"]='行を追加する';
 $lang["email_attribute"]='Eメールアドレスに使用する属性';
 $lang["phone_attribute"]='電話番号に使用する属性';
-$lang["simpleldap_telephone"]='電話 (でんわ)';
-$lang["simpleldap_unknown"]='未知 (Miknown)';
+$lang["simpleldap_telephone"]='電話';
+$lang["simpleldap_unknown"]='不明';
 $lang["simpleldap_update_group"]='ログイン時にユーザーグループを更新します。アクセスを決定するためにADグループを使用していない場合は、これをfalseに設定して、ユーザーを手動で昇格できるようにします。';
 $lang["simpleldappriority"]='優先度（数値が高いほど優先されます）';
 $lang["simpleldap_create_new_match_email"]='Eメール一致: LDAPのEメールが既存のRSアカウントのEメールと一致するかどうかを確認し、そのアカウントを引き継ぎます。 \'ユーザーの作成\'が無効になっていても機能します。';
@@ -43,7 +43,7 @@ $lang["simpleldap_domain"]='ドメイン';
 $lang["simpleldap_displayname"]='表示名';
 $lang["simpleldap_memberof"]='メンバーの一員';
 $lang["simpleldap_test_title"]='テスト';
-$lang["simpleldap_result"]='結果 (Kekka)';
+$lang["simpleldap_result"]='結果';
 $lang["simpleldap_retrieve_user"]='ユーザーの詳細を取得する';
 $lang["simpleldap_extension_required"]='このプラグインを使用するには、PHP LDAPモジュールを有効にする必要があります。';
 $lang["simpleldap_usercomment"]='SimpleLDAPプラグインによって作成されました。';

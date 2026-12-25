@@ -2,11 +2,11 @@
 
 
 $lang["simpleldap_ldaptype"]='目录提供者';
-$lang["ldapserver"]='LDAP服务器';
+$lang["ldapserver"]='LDAP 服务器或 URL，例如 ldaps://hostname:port';
 $lang["ldap_encoding"]='从LDAP服务器接收到的数据编码（如果不是UTF-8且数据未正确显示，例如显示名称）';
 $lang["domain"]='AD域，如果有多个，请用分号分隔。';
 $lang["emailsuffix"]='电子邮件后缀 - 如果没有找到电子邮件属性数据则使用';
-$lang["port"]='端口';
+$lang["port"]='端口（仅当上方未填写完整的 LDAP URL 时使用）';
 $lang["basedn"]='基础 DN。如果用户在多个 DN 中，使用分号进行分隔。';
 $lang["loginfield"]='登录字段';
 $lang["usersuffix"]='用户后缀（一个点将被添加在后缀前面）';
@@ -41,7 +41,7 @@ $lang["simpleldap_password"]='密码';
 $lang["simpleldap_test_auth"]='测试身份验证';
 $lang["simpleldap_domain"]='域名';
 $lang["simpleldap_displayname"]='显示名称';
-$lang["simpleldap_memberof"]='成员 (Chéng yuán)';
+$lang["simpleldap_memberof"]='所属组';
 $lang["simpleldap_test_title"]='测试';
 $lang["simpleldap_result"]='结果';
 $lang["simpleldap_retrieve_user"]='获取用户详细信息';

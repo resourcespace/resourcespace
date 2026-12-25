@@ -52,7 +52,7 @@ $lang["simplesaml_rsconfig"] = 'Usar arquivos de configuração padrão do Resou
 $lang["simplesaml_sp_generate_config"] = 'Gerar configuração do SP';
 $lang["simplesaml_sp_config"] = 'Configuração do Provedor de Serviços (SP)';
 $lang["simplesaml_sp_data"] = 'Informações do Provedor de Serviços (PS)';
-$lang["simplesaml_idp_section"] = 'Provedor de Identidade (IdP)';
+$lang["simplesaml_idp_section"] = 'IdP';
 $lang["simplesaml_idp_metadata_xml"] = 'Cole o XML de metadados do IdP';
 $lang["simplesaml_sp_cert_path"] = 'Caminho para o arquivo de certificado SP (deixe em branco para gerar, mas preencha os detalhes do certificado abaixo)';
 $lang["simplesaml_sp_key_path"] = 'Caminho para o arquivo de chave SP (.pem) (deixe em branco para gerar)';
@@ -72,9 +72,7 @@ $lang["simplesaml_sp_samlphp_link"] = 'Visite o site de teste do SimpleSAMLphp';
 $lang["simplesaml_sp_technicalcontact_name"] = 'Nome do contato técnico';
 $lang["simplesaml_sp_technicalcontact_email"] = 'E-mail de contato técnico';
 $lang["simplesaml_sp_auth.adminpassword"] = 'Senha do administrador do site de teste SP';
-$lang["simplesaml_acs_url"] = 'ACS URL / Reply URL
-
-URL ACS / URL de Resposta';
+$lang["simplesaml_acs_url"] = 'URL do ACS / URL de resposta';
 $lang["simplesaml_entity_id"] = 'Identificador de entidade/URL de metadados';
 $lang["simplesaml_single_logout_url"] = 'URL de logout único';
 $lang["simplesaml_start_url"] = 'Iniciar/URL de login';

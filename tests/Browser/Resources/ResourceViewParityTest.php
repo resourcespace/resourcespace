@@ -16,6 +16,30 @@ afterEach(function () use (&$fixtures): void {
     setTestConfiguration('');
 });
 
+it('switches tabs on the first click even if a map control fails during removal', function () use (&$fixtures): void {
+    setTestConfiguration('$disable_geocoding = false; $hide_geolocation_panel = false;');
+    $ref = $fixtures->resource(1, 0, file_extension: 'jpg');
+    expect(put_resource_data($ref, ['geo_lat' => 51.5, 'geo_long' => -0.12]))->toBeTrue();
+    $page = $this->loginAsAdmin();
+    $page->navigate($this->browserUrl("/pages/view.php?ref=$ref"))
+        ->assertVisible('#viewoverlay .resource-location-map .leaflet-marker-icon');
+    $page->script(<<<'JS'
+        (() => {
+            const remove = L.Map.prototype.remove;
+            L.Map.prototype.remove = function () {
+                L.Map.prototype.remove = remove;
+                remove.call(this);
+                window.removedMap = true;
+                throw new Error('Map control failed to unload');
+            };
+        })()
+        JS);
+    $page->click('#viewoverlay #files')->assertVisible('#viewoverlay #files.active')
+        ->assertScript('window.removedMap', true)
+        ->click('#viewoverlay #info')->assertVisible('#viewoverlay .resource-location-map .leaflet-marker-icon')
+        ->click('#viewoverlay #files')->assertVisible('#viewoverlay #files.active');
+});
+
 it('loads the metadata report once below Location when expanded', function () use (&$fixtures): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     if (!get_utility_path('exiftool')) {
@@ -39,18 +63,23 @@ it('loads the metadata report once below Location when expanded', function () us
     expect($page->script($requests))->toBe(0);
     $page->page()->locator($summary)->press('Enter');
     $page->assertSeeIn($report . ' table', 'imagewidth')
-        ->assertCount($report . ' tr.ListviewTitleStyle th', 4)
-        ->assertSeeIn($report . ' tr.ListviewTitleStyle th:first-child', $GLOBALS['lang']['group'])
+        ->assertCount($report . ' tr.ListviewTitleStyle th', 5)
+        ->assertSeeIn($report . ' tr.ListviewTitleStyle th:first-child', $GLOBALS['lang']['admin_resource_type_field'])
         ->click($summary)->assertMissing($report . ' table')
         ->click($summary)->assertVisible($report . ' table');
     expect($page->script($requests))->toBe(1);
 
+    $field = $fixtures->field('Qualified title');
+    $columns = array_intersect_key(get_resource_type_field_columns(), ['exiftool_field' => true]);
+    expect(save_resource_type_field($field, $columns, ['exiftool_field' => 'XMP-dc:Title']))->toBeTrue();
+    clear_query_cache('schema');
     $mapped = $fixtures->resource(1, 0, file_extension: 'jpg');
     $original = get_resource_path($mapped, true, '', true, 'jpg');
     expect(copy(testFixture('Images/simple_with_embedded_metadata.jpg'), $original))->toBeTrue();
     $page->navigate($this->browserUrl("/pages/view.php?ref=$mapped"))
         ->click($summary)
         ->assertSeeIn($report . ' table', 'Example image')
+        ->assertSeeIn($report . ' table', 'Qualified title')
         ->assertCount($report . ' tr.ListviewTitleStyle th', 5)
         ->assertSeeIn($report . ' th:first-child', $GLOBALS['lang']['admin_resource_type_field']);
 });

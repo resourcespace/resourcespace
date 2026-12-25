@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"]='修剪';
-$lang["video-trim"]='视频剪辑';
+$lang["action-trim"]='剪辑';
+$lang["video-trim"]='剪辑视频';
 $lang["video-trim-warning"]='修剪警告';
 $lang["video-trim-warning-text"]='您的开始或结束修剪点超出了视频预览长度。<br><br>提供的预览将无法完全代表最终结果，请考虑增加视频预览长度并重新创建预览文件，以便预览修剪后的结果。';
 $lang["video-trim_new-response"]='新资源已创建：资源ID（%links）。您可以继续在下面进行其他修剪。';
@@ -16,7 +16,7 @@ $lang["video_bitrate_resource_field"]='视频比特率输出';
 $lang["video_size_resource_field"]='视频输出尺寸';
 $lang["frame_rate_resource_field"]='帧率输出';
 $lang["aspect_ratio_resource_field"]='纵横比输出';
-$lang["video-splice"]='视频拼接';
+$lang["video-splice"]='拼接视频';
 $lang["video-splice-intro"]='将几个视频资源拼接在一起形成一个组合视频资源。拖放下面的缩略图以重新排序视频剪辑。';
 $lang["action-splice"]='拼接';
 $lang["video_splice_order"]='视频资源排序';
@@ -49,8 +49,8 @@ $lang["plugin-video_splice-title"]='视频拼接';
 $lang["plugin-video_splice-desc"]='添加视频剪辑和拼接功能';
 $lang["page-title_video_splice_setup"] = '设置视频拼接插件';
 $lang["page-title_video_splice_splice"] = '拼接视频';
-$lang["page-title_video_splice_trim"] = '修剪视频';
+$lang["page-title_video_splice_trim"] = '剪辑视频';
 
 $lang['video-trim-hint'] = '移动开始和结束控制点以预览要保留的部分。';
-$lang['video-trim-start'] = '裁剪开始';
-$lang['video-trim-end'] = '裁剪结束';
+$lang['video-trim-start'] = '片段起点';
+$lang['video-trim-end'] = '片段终点';

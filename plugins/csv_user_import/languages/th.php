@@ -11,8 +11,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'เกิดข้อผิ
 $lang["csv_user_import_condition1"] = 'โปรดตรวจสอบว่าไฟล์ CSV ถูกเข้ารหัสด้วย UTF-8';
 $lang["csv_user_import_condition2"] = 'ไฟล์ CSV ต้องมีแถวหัวข้อ';
 $lang["csv_user_import_condition3"] = 'คอลัมน์ที่มีค่าที่มีเครื่องหมายจุลภาค ( , ) ให้แน่ใจว่าคุณจัดรูปแบบเป็นประเภทข้อความเพื่อไม่ให้ต้องเพิ่มเครื่องหมายคำพูด ("") เมื่อบันทึกเป็นไฟล์ .csv ให้ตรวจสอบตัวเลือกการใส่เครื่องหมายคำพูดในเซลล์ประเภทข้อความ';
-$lang["csv_user_import_condition4"] = 'คอลัมน์ที่อนุญาต: *ชื่อผู้ใช้, *อีเมล, รหัสผ่าน, ชื่อเต็ม, วันหมดอายุบัญชี, ความคิดเห็น, การจำกัด IP, ภาษา. หมายเหตุ: ฟิลด์ที่จำเป็นจะถูกทำเครื่องหมายด้วย *';
-$lang["csv_user_import_condition5"] = 'ภาษาของผู้ใช้จะกลับไปเป็นภาษาที่ตั้งค่าไว้โดยใช้ตัวเลือกการกำหนดค่า "$defaultlanguage" หากไม่พบคอลัมน์ lang หรือไม่มีค่า';
+$lang["csv_user_import_condition4"] = 'คอลัมน์ที่ต้องมี: username, email คอลัมน์ที่ระบุเพิ่มได้: password, fullname, account_expires, comments, ip_restrict, lang';
+$lang["csv_user_import_condition5"] = 'หากไม่มีคอลัมน์ lang หรือไม่ได้ระบุค่า ระบบจะใช้ภาษาที่ตั้งไว้ใน $defaultlanguage';
 
 $lang["page-title_csv_user_import_csv_user_import"] = 'การนำเข้าผู้ใช้ CSV';
 

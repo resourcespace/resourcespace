@@ -86,7 +86,7 @@ $lang["simplesaml_idp_cert_expires"] = 'IdP %idpname سرٹیفکیٹ %expiretim
 $lang["simplesaml_check_idp_cert_expiry"] = 'IdP سرٹیفکیٹ کی میعاد ختم ہونے کی جانچ کریں؟';
 
 $lang["simplesaml_use_www_label"] = 'کیا "www" راستے کے لیے SP میٹاڈیٹا کی درخواستوں کی اجازت دیں؟ (جھوٹا کرنے سے IdP کو SP میٹاڈیٹا کا دوبارہ تبادلہ کرنے کی ضرورت ہوگی)';
-$lang["simplesaml_use_www_error"] = '[Warning] پلگ ان پرانے "www" راستوں کا استعمال کر رہا ہے۔ اگر یہ ایک نیا سیٹ اپ ہے تو اسے ابھی تبدیل کریں! بصورت دیگر، IdP ایڈمن کے ساتھ ہم آہنگی کریں تاکہ وہ SP میٹا ڈیٹا کو مناسب طریقے سے اپ ڈیٹ کر سکیں۔';
+$lang["simplesaml_use_www_error"] = 'انتباہ! پلگ ان پرانے "www" راستوں کا استعمال کر رہا ہے۔ اگر یہ ایک نیا سیٹ اپ ہے تو اسے ابھی تبدیل کریں! بصورت دیگر، IdP ایڈمن کے ساتھ ہم آہنگی کریں تاکہ وہ SP میٹا ڈیٹا کو مناسب طریقے سے اپ ڈیٹ کر سکیں۔';
 $lang["simplesaml_config_source_label"] = 'IdP کنفیگریشن ماخذ منتخب کریں';
 $lang["simplesaml_config_source_url"] = 'میٹاڈیٹا یو آر ایل (XML)';
 $lang["simplesaml_config_source_rs_config"] = 'ResourceSpace کی تشکیل کی فائل (config.php)';

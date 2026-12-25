@@ -1,10 +1,10 @@
 <?php
 
 
-$lang["openai_image_edit__edit_with_ai"]='AI ile Düzenle (beta)';
+$lang["openai_image_edit__edit_with_ai"]='AI ile Düzenle';
 $lang["openai_image_edit__prompt"]='İstekte Bulun';
-$lang["openai_image_edit__preparing_images"]='OpenAI: Görüntüleri ve maskeyi hazırlıyor';
-$lang["openai_image_edit__completing"]='OpenAI: Görüntüyü Tamamlama';
+$lang["openai_image_edit__preparing_images"]='Görüntü maskesi hazırlanıyor';
+$lang["openai_image_edit__completing"]='Görüntü tamamlanıyor (yaklaşık 2 dakika)';
 $lang["openai_image_edit__pensize"]='Fırça boyutu';
 $lang["openai_image_edit__reset"]='Sıfırla';
 $lang["openai_image_edit__generate"]='Oluştur';
@@ -16,7 +16,7 @@ $lang["openai_image_edit__filename"]='Yapay zeka ile düzenlenmiş görüntü';
 $lang["openai_image_edit__saving_alternative"]='Alternatif dosya kaydediliyor';
 $lang["openai_image_edit__generating_alternative_previews"]='Önizleme görüntüleri oluşturuluyor';
 $lang["openai_image_edit__preparing_image_for_editing"]='Görüntüyü düzenleme için hazırlama';
-$lang["openai_image_edit__sending"]='OpenAI: Görüntü verilerini aktarma';
+$lang["openai_image_edit__sending"]='Görüntü verileri aktarılıyor';
 $lang["openai_image_edit__new"]='Yeni bir kaynak olarak kaydet';
 
 $lang["openai_image_edit__creating_new_resource"] = 'Yeni kaynak oluşturma';

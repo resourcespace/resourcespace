@@ -36,39 +36,23 @@ function isValidVimeoURL($url)
 function Hookvm2rsViewResource_view_media(int $ref, int $access): bool
 {
     // Replace preview if it's a valid Vimeo URL
-    global $ffmpeg_preview_max_width, $ffmpeg_preview_max_height, $vm2rs_field_id, $vm2rs_videoId;
+    global $vm2rs_field_id, $vm2rs_videoId;
 
     if (!resource_view_field_visible((int) $vm2rs_field_id, $access)) {
         return false;
     }
 
-    $width = $ffmpeg_preview_max_width;
-    $height = $ffmpeg_preview_max_height;
     $vimeo_url = get_data_by_field($ref, $vm2rs_field_id);
 
     if ($vimeo_url == "" || !isValidVimeoURL($vimeo_url)) {
         return false;
-    } else {
-        $vimeo_url_emb = "https://player.vimeo.com/video/" . "$vm2rs_videoId";
-        ?>
-        <div id="previewimagewrapper">
-            <div class="Picture" id="videoContainer" style="width:<?php echo (int) $width; ?>px;height:<?php echo (int) $height; ?>px;">
-                <iframe
-                    title="Vimeo video player"
-                    class="vimeo-player"
-                    type="text/html"
-                    width="<?php echo (int) $width; ?>"
-                    height="<?php echo (int) $height; ?>"
-                    src="<?php echo escape($vimeo_url_emb); ?>"
-                    frameborder="0"
-                    frameborder="0"
-                    allowFullScreen>
-                </iframe>
-            </div>
-        </div>
-        <?php
-        }
-        
+    }
+
+    render_resource_view_video_embed(
+        "https://player.vimeo.com/video/$vm2rs_videoId",
+        'Vimeo video player',
+        'vimeo-player'
+    );
     return true;
 }
 

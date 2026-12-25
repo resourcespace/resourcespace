@@ -2,7 +2,7 @@
 
 
 $lang["simpleldap_ldaptype"]='Penyedia Direktori';
-$lang["ldapserver"]='Server LDAP';
+$lang["ldapserver"]='Server atau URL LDAP, misalnya ldaps://hostname:port';
 $lang["ldap_encoding"]='Enkode data yang diterima dari Server LDAP (diatur jika bukan UTF-8 dan data tidak ditampilkan dengan benar - misalnya nama tampilan)';
 $lang["domain"]='Domain AD, jika beberapa pisahkan dengan titik koma';
 $lang["emailsuffix"]='Akhiran Email - digunakan jika tidak ditemukan data atribut email';
@@ -47,7 +47,7 @@ $lang["simpleldap_extension_required"]='Modul PHP LDAP harus diaktifkan agar plu
 $lang["simpleldap_usercomment"]='Dibuat oleh plugin SimpleLDAP.';
 $lang["simpleldap_usermatchcomment"]='Diperbarui menjadi pengguna LDAP oleh SimpleLDAP.';
 $lang["origin_simpleldap"]='Plugin SimpleLDAP';
-$lang["port"]='Port';
+$lang["port"]='Port (hanya digunakan jika URL LDAP lengkap tidak dicantumkan di atas)';
 $lang["simpleldap_domain"]='Domain';
 $lang["plugin-simpleldap-title"]='LDAP Sederhana';
 $lang["plugin-simpleldap-desc"]='Implementasi lebih sederhana dari autentikasi ldap, ditargetkan pada Active Directory tetapi juga mendukung direktori Oracle';

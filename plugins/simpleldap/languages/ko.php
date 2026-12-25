@@ -2,11 +2,11 @@
 
 
 $lang["simpleldap_ldaptype"]='디렉토리 제공자';
-$lang["ldapserver"]='LDAP 서버';
+$lang["ldapserver"]='LDAP 서버 또는 URL 예시 ldaps://hostname:port';
 $lang["ldap_encoding"]='LDAP 서버에서 수신된 데이터 인코딩 (UTF-8이 아니고 데이터가 제대로 표시되지 않는 경우 설정 - 예: 표시 이름)';
 $lang["domain"]='AD 도메인, 여러 개일 경우 세미콜론으로 구분';
 $lang["emailsuffix"]='이메일 접미사 - 이메일 속성 데이터를 찾을 수 없는 경우 사용됨';
-$lang["port"]='포트';
+$lang["port"]='포트(위에 전체 LDAP URL을 입력하지 않은 경우에만 사용)';
 $lang["basedn"]='기본 DN. 사용자가 여러 DN에 있는 경우 세미콜론으로 구분하십시오';
 $lang["loginfield"]='로그인 필드';
 $lang["usersuffix"]='사용자 접미사 (접미사 앞에 점이 추가됩니다)';

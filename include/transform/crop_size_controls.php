@@ -4,6 +4,7 @@
 if (isset($custom_cropper_preset_sizes)) {
     $cropper_preset_sizes = array_merge($cropper_preset_sizes, $custom_cropper_preset_sizes);
 }
+ksort($cropper_preset_sizes, SORT_NATURAL | SORT_FLAG_CASE);
 ?>
 <div id="imagetools_crop_actions"
     <?php if ($resource_image_panel) { ?>

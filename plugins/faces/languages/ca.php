@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Rostres detectats';
 $lang["faces-detected-face"] = 'Cara detectada';
-$lang["faces-confidence"] = 'Confiança';
+$lang["faces-confidence"] = 'Confiança en la detecció de la cara';
 $lang["faces-find-matching"] = 'Troba cares coincidents';
 $lang["faces-configuration"] = 'Configuració de cares d\'IA';
-$lang["faces-service-endpoint"] = 'Python FastAPI service URL';
-$lang["faces-match-threshold"] = 'Límit de coincidència facial: quin nivell de similitud es considera una coincidència en cercar cares? Suggerit 30%.';
-$lang["faces-tag-threshold"] = 'Llimite de etiqueta facial: quin nivell de similitud es considera una coincidència quan s\'etiqueten automàticament cares? Suggerit 50%.';
+$lang["faces-service-endpoint"] = 'URL del servei FastAPI en Python';
+$lang["faces-match-threshold"] = 'Similitud mínima perquè una cara es consideri una coincidència a la cerca. Es recomana un 30%. Augmenteu el valor si hi ha moltes coincidències incorrectes.';
+$lang["faces-tag-threshold"] = 'Similitud mínima per etiquetar cares automàticament. Es recomana un 50%. Augmenteu el valor si s’assignen moltes etiquetes incorrectes.';
 $lang["faces-tag-field"] = 'El camp que conté els noms dels individus etiquetats. Això hauria de ser un camp de desplegable dinàmic.';
 $lang["faces-name"] = 'Nom';
 $lang["faces-detect-on-upload"] = 'Escanejar per cares en pujar?';

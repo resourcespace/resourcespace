@@ -12,8 +12,8 @@ $lang["csv_user_import_move_upload_file_failure"] = '移動上傳檔案時發生
 $lang["csv_user_import_condition1"] = '確保 CSV 檔案使用 UTF-8 編碼';
 $lang["csv_user_import_condition2"] = 'CSV 檔案必須有標題列';
 $lang["csv_user_import_condition3"] = '包含逗號( , )的欄位，請確保格式為文字類型，這樣就不需要加引號("")。儲存為 .csv 檔案時，請確保勾選引號包住文字的選項';
-$lang["csv_user_import_condition4"] = '允許的欄位：*username, *email, password, fullname, account_expires, comments, ip_restrict, lang。注意：必填欄位以 * 標示';
-$lang["csv_user_import_condition5"] = '如果找不到 lang 欄位或該欄位沒有值，用 "$defaultlanguage" 設定的語言將會成為預設值';
+$lang["csv_user_import_condition4"] = '必填欄名：username, email。選填欄名：password, fullname, account_expires, comments, ip_restrict, lang。';
+$lang["csv_user_import_condition5"] = '若沒有 lang 欄或該欄的值為空白，系統會使用 $defaultlanguage 設定的語言。';
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV 用戶匯入';
 
 $lang['plugin-csv_user_import-title'] = 'CSV 使用者匯入';

@@ -1,7 +1,7 @@
 <?php
 $lang['tms_link_formatid'] = 'संपादित मीडिया नोंदींसाठी वापरण्यासाठी FormatID';
 $lang['tms_link_colordepthid'] = 'संपादित मीडिया नोंदींसाठी वापरण्यासाठी ColorDepthID';
-$lang['tms_link_media_path'] = 'TMS मध्ये संग्रहित होणाऱ्या फाइलस्टोरचा मूळ मार्ग उदा. \\RS_SERVER\\filestore\\. शेवटचा स्लॅश समाविष्ट असल्याची खात्री करा. TMS मध्ये संग्रहित फाइल नावात फाइलस्टोर मूळापासून सापेक्ष मार्ग समाविष्ट असेल.';
+$lang['tms_link_media_path'] = 'TMS मध्ये संग्रहित होणाऱ्या फाइलस्टोरचा मूळ मार्ग उदा. \\\\RS_SERVER\\filestore\\. शेवटचा स्लॅश समाविष्ट असल्याची खात्री करा. TMS मध्ये संग्रहित फाइल नावात फाइलस्टोर मूळापासून सापेक्ष मार्ग समाविष्ट असेल.';
 $lang['tms_link_mediapaths_resource_reference_column'] = 'MediaMaster टेबलमध्ये Resource ID साठवण्यासाठी वापरला जाणारा स्तंभ. हा ऐच्छिक आहे आणि एकाच Media Master ID वापरणाऱ्या अनेक संसाधनांना टाळण्यासाठी वापरला जातो.';
 $lang['tms_link_modules_mappings'] = 'अतिरिक्त मॉड्यूल्स (टेबल्स/व्ह्यूज) मधून समक्रमण';
 $lang['tms_link_module'] = 'मॉड्यूल';
@@ -62,7 +62,7 @@ $lang['tms_link_test_mode'] = 'टेस्ट मोड - खरा सेट �
 $lang['tms_link_email_notify'] = 'स्क्रिप्ट सूचनांसाठी ईमेल पत्ता. रिक्त ठेवले असल्यास सिस्टम नोटिफिकेशन पत्ता वापरला जाईल;';
 $lang['tms_link_test_count'] = 'स्क्रिप्टवर चाचणीसाठी रेकॉर्ड्सची संख्या - स्क्रिप्ट आणि कार्यक्षमता तपासण्यासाठी कमी संख्या सेट करू शकता';
 $lang['tms_link_script_failure_notify_days'] = 'स्क्रिप्ट पूर्ण न झाल्यास अलर्ट दाखवण्यासाठी आणि ईमेल पाठवण्यासाठी दिवसांची संख्या';
-$lang['tms_link_script_problem'] = 'इशारा - TMS स्क्रिप्ट मागील %days% दिवसांत यशस्वीपणे पूर्ण झाली नाही. शेवटची वेळ: ';
+$lang['tms_link_script_problem'] = 'अलीकडे TMS स्क्रिप्ट यशस्वीरीत्या पूर्ण झालेली नाही. शेवटचे कार्यान्वयन:';
 $lang['tms_link_upload_tms_field'] = 'TMS ObjectID';
 $lang['tms_link_upload_nodata'] = 'या ObjectID साठी कोणताही TMS डेटा सापडला नाही: ';
 $lang['tms_link_confirm_upload_nodata'] = 'कृपया अपलोड सुरू ठेवण्यासाठी बॉक्स तपासा';

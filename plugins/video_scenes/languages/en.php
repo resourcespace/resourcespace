@@ -20,7 +20,7 @@ $lang['video_scene_time'] = 'Timestamp';
 $lang['video_scene_thumbnail'] = 'Thumbnail';
 $lang['video_scene_description'] = 'Description';
 $lang['video_scene_edit_description'] = 'Edit scene description at %time';
-$lang['video_scene_invalid_description'] = 'Enter a valid description of up to 16,000 bytes.';
+$lang['video_scene_invalid_description'] = 'Enter a valid description of up to 65,535 bytes.';
 $lang['video_scene_description_missing'] = 'This scene no longer exists. Reload the resource view.';
 $lang['video_scene_description_save_failed'] = 'The description could not be saved. '
     . 'Try again or reload the resource view.';
@@ -35,6 +35,7 @@ $lang['video_scene_test'] = 'Test OpenAI connection';
 $lang['video_scene_connected'] = 'OpenAI accepted the key, model and Realtime session settings.';
 $lang['video_scene_test_failed'] = 'OpenAI connection failed. Check the key, model and Python dependencies.';
 $lang['video_scene_field_failed'] = 'Check the search field permissions and resource lock.';
-$lang['video_scene_backfill'] = 'An offline job will overwrite this field with existing scene descriptions.';
+$lang['video_scene_backfill'] = 'An offline job will overwrite this field with verified scene descriptions. '
+    . 'Deny field access to groups with preview restrictions or download limits.';
 $lang['video_scene_require_field'] = 'Choose a keyword-indexed text field without whole-value indexing.';
 $lang['video_scene_require_key'] = 'Enter an OpenAI API key to test the connection.';

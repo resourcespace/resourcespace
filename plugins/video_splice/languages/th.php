@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"]='ตัด';
-$lang["video-trim"]='ตัดวิดีโอ';
+$lang["action-trim"]='ตัดช่วง';
+$lang["video-trim"]='ตัดช่วงวิดีโอ';
 $lang["video-trim-warning"]='คำเตือนการตัด';
 $lang["video-trim-warning-text"]='จุดตัดเริ่มต้นหรือจุดตัดสิ้นสุดของคุณเกินความยาวของการแสดงตัวอย่างวิดีโอ<br><br>การแสดงตัวอย่างที่ให้มาจะไม่แสดงผลลัพธ์สุดท้ายอย่างเต็มที่ กรุณาพิจารณาเพิ่มความยาวการแสดงตัวอย่างวิดีโอของคุณและสร้างไฟล์การแสดงตัวอย่างใหม่หากคุณต้องการดูผลลัพธ์ที่ถูกตัดแต่ง';
 $lang["video-trim_output"]='ผลลัพธ์';
@@ -17,7 +17,7 @@ $lang["video_bitrate_resource_field"]='อัตราบิตวิดีโ�
 $lang["video_size_resource_field"]='ขนาดวิดีโอที่ส่งออก';
 $lang["frame_rate_resource_field"]='อัตราเฟรมที่ส่งออก';
 $lang["aspect_ratio_resource_field"]='อัตราส่วนภาพที่ส่งออก';
-$lang["video-splice"]='การตัดต่อวิดีโอ';
+$lang["video-splice"]='ต่อวิดีโอ';
 $lang["video-splice-intro"]='รวมวิดีโอหลายรายการเข้าด้วยกันเพื่อสร้างวิดีโอรวมหนึ่งรายการ ลากและวางภาพขนาดย่อด้านล่างเพื่อจัดเรียงคลิปวิดีโอใหม่';
 $lang["video_splice_order"]='ทรัพยากรวิดีโอเรียงตามลำดับ';
 $lang["video_splice_select_video"]='รูปแบบวิดีโอ';
@@ -44,14 +44,14 @@ $lang["video_splice_no_export_folder"]='ไม่สามารถทำกา�
 $lang["video_splice_incorrect_quantity"]='ทรัพยากรที่ถูกต้องได้ถูกลบหรือเพิ่มลงในคอลเลกชันตั้งแต่หน้านี้ถูกโหลด กรุณาลองอีกครั้ง';
 $lang["video_splice_createdfromvideosplice"]='สร้างจากปลั๊กอิน Video Splice';
 $lang["video_splice_error_invalid_action"]='ข้อผิดพลาด : การกระทำไม่ถูกต้อง';
-$lang["action-splice"]='ต่อ';
+$lang["action-splice"]='ต่อคลิป';
 $lang["page-title_video_splice_setup"] = 'ตั้งค่าปลั๊กอิน Video Splice';
-$lang["page-title_video_splice_splice"] = 'ตัดต่อวิดีโอ';
-$lang["page-title_video_splice_trim"] = 'ตัดวิดีโอ';
+$lang["page-title_video_splice_splice"] = 'ต่อวิดีโอ';
+$lang["page-title_video_splice_trim"] = 'ตัดช่วงวิดีโอ';
 
 $lang['plugin-video_splice-title'] = 'การต่อวิดีโอ';
 $lang['plugin-video_splice-desc'] = 'ความสามารถในการตัดและต่อวิดีโอ';
 
 $lang['video-trim-hint'] = 'เลื่อนที่จับจุดเริ่มต้นและจุดสิ้นสุดเพื่อดูตัวอย่างส่วนที่จะเก็บไว้';
-$lang['video-trim-start'] = 'เริ่มต้นตัดแต่ง';
-$lang['video-trim-end'] = 'สิ้นสุดตัดแต่ง';
+$lang['video-trim-start'] = 'จุดเริ่มต้นของคลิป';
+$lang['video-trim-end'] = 'จุดสิ้นสุดของคลิป';

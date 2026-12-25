@@ -4,8 +4,8 @@
 $lang["openai_image_edit__edit_with_ai"] = 'Рэдагаваць з AI';
 $lang["openai_image_edit__prompt"] = 'Запыт';
 $lang["openai_image_edit__preparing_images"] = 'Падрыхтоўка маскі выявы';
-$lang["openai_image_edit__completing"] = 'Завяршэнне выявы';
-$lang["openai_image_edit__sending"] = 'Перадача дадзеных выявы';
+$lang["openai_image_edit__completing"] = 'Завяршэнне апрацоўкі выявы (каля 2 хвілін)';
+$lang["openai_image_edit__sending"] = 'Перадача даных выявы';
 $lang["openai_image_edit__pensize"] = 'Памер пэндзля';
 $lang["openai_image_edit__reset"] = 'Скінуць';
 $lang["openai_image_edit__generate"] = 'Сгенераваць';

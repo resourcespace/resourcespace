@@ -31,11 +31,11 @@ $lang["brand_guidelines_move_right"] = 'Presuň doprava';
 $lang["brand_guidelines_confirm_delete_group_members"] = 'Ste si istí, že chcete odstrániť všetko v tejto skupine?';
 $lang["brand_guidelines_layout"] = 'Rozloženie';
 $lang["brand_guidelines_cmyk_help_txt"] = 'CMYK (0-100). Príklad: 36,0,73,29';
-$lang["brand_guidelines_view_mode"] = 'Način pogleda';
+$lang["brand_guidelines_view_mode"] = 'Režim zobrazenia';
 $lang["brand_guidelines_edit_mode"] = 'Režim urejanja';
 $lang["brand_guidelines_configuration"] = 'Konfigurácia smerníc značky';
 $lang["brand_guidelines_fallback_size_thm"] = 'Veľkosť obrázka pre zobrazenie miniatúr ako záložný variant';
-$lang["brand_guidelines_fallback_size_half_width"] = 'Polovična širina postavitve nadomestna velikost slike';
+$lang["brand_guidelines_fallback_size_half_width"] = 'Náhradná veľkosť obrázka pri rozložení na polovicu šírky';
 $lang["brand_guidelines_fallback_size_full_width"] = 'Veľkosť náhradného obrázka pre rozloženie na celú šírku';
 
 $lang["page-title_brand_guidelines_content"] = 'Spravovať obsah pokynov značky';

@@ -18,7 +18,7 @@ $lang["vimeo_publish_resource_types_to_include"]='Vimeo에 대한 유효한 비�
 $lang["vimeo_publish_publish_as_user"]='다음으로 Vimeo에 게시됩니다:';
 $lang["vimeo_publish_delete_token"]='다른 Vimeo 계정을 사용하세요 (먼저 이 Vimeo 계정에서 로그아웃했는지 확인하세요)';
 $lang["vimeo_publish_button_text"]='게시';
-$lang["vimeo_publish_legal_warning"]='\'확인\'을 클릭하면 귀하는 콘텐츠에 대한 모든 권리를 소유하고 있거나 소유자로부터 콘텐츠를 Vimeo에 공개할 수 있는 권한을 부여받았으며, 해당 콘텐츠가 Vimeo의 서비스 약관(https://vimeo.com/terms)에 부합함을 인증하는 것입니다.';
+$lang["vimeo_publish_legal_warning"]='‘확인’을 클릭하면 콘텐츠에 대한 모든 권리를 보유하고 있거나 권리자로부터 Vimeo에 콘텐츠를 공개할 권한을 받았으며, 콘텐츠가 Vimeo 서비스 약관을 준수함을 확인하는 것입니다. 서비스 약관: https://vimeo.com/terms';
 $lang["vimeo_api_instructions_condition_1"]='ResourceSpace를 Vimeo에 앱으로 등록하고 OAuth 클라이언트 ID와 비밀 키를 받아야 합니다';
 $lang["vimeo_api_instructions_condition_2"]='Vimeo 계정으로 로그인한 후 (이 계정은 귀하의 Vimeo 계정과 관련이 없어도 됩니다), <a href="https://developer.vimeo.com/" target="_blank">https://developer.vimeo.com/</a>로 이동하십시오';
 $lang["vimeo_api_instructions_condition_3"]='오른쪽 상단의 "새 앱"을 클릭하세요';

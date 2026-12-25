@@ -4,7 +4,7 @@
 $lang["openai_image_edit__edit_with_ai"] = 'Szerkesztés AI-val';
 $lang["openai_image_edit__prompt"] = 'Kérdés';
 $lang["openai_image_edit__preparing_images"] = 'Képmaszk előkészítése';
-$lang["openai_image_edit__completing"] = 'A kép befejezése';
+$lang["openai_image_edit__completing"] = 'A kép véglegesítése (kb. 2 perc)';
 $lang["openai_image_edit__sending"] = 'A képadatok átvitele';
 $lang["openai_image_edit__pensize"] = 'Ecset méret';
 $lang["openai_image_edit__reset"] = 'Visszaállítás';

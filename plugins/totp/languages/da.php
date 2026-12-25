@@ -1,7 +1,7 @@
 <?php
 
 $lang["totp_set_up"] = 'Opsæt multi-faktor godkendelse (MFA)';
-$lang["totp_set_up_details"] = 'Scan QR-koden nedenfor med en TOTP-applikation på din mobile enhed, for eksempel Google Authenticator, der er tilgængelig i appbutikken. Når du har scannet koden med succes, skal du indtaste de seks cifre, der vises af appen for at bekræfte installationen. Ved efterfølgende login vil du blive bedt om koden fra appen.';
+$lang["totp_set_up_details"] = 'Scan QR-koden nedenfor med en TOTP-applikation på din mobile enhed, for eksempel Google Authenticator, der er tilgængelig i appbutikken.<br><br> Når du har scannet koden med succes, skal du indtaste de seks cifre, der vises af appen for at bekræfte installationen. Ved efterfølgende login vil du blive bedt om koden fra appen.';
 $lang["totp_code"] = 'Authenticator kode';
 $lang["totp_confirm"] = 'Bekræft';
 $lang["totp_skip"] = 'Spring over for i dag (kun administratorer)';
@@ -20,4 +20,4 @@ $lang["page-title_totp_totp"] = 'TOTP';
 $lang["totp_saml"] = 'Deaktiver TOTP for brugere, der allerede er godkendt via SAML (kræver SAML-plugin)';
 
 $lang['plugin-totp-title'] = 'TOTP';
-$lang['plugin-totp-desc'] = 'TFA/MFA support via Google Authenticator';
+$lang['plugin-totp-desc'] = 'Understøtter to- og multifaktorgodkendelse via Google Authenticator';

@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"]='التقليم';
-$lang["video-trim"]='تقليم الفيديو';
+$lang["action-trim"]='قص';
+$lang["video-trim"]='قص الفيديو';
 $lang["video-trim-warning"]='تحذير القصّ';
 $lang["video-trim-warning-text"]='نقطة البداية أو النهاية التي حددتها تتجاوز طول معاينة الفيديو.<br><br>المعاينة المقدمة لن تمثل النتيجة النهائية بشكل كامل، يرجى زيادة طول معاينة الفيديو وإعادة إنشاء ملفات المعاينة إذا كنت ترغب في معاينة النتيجة المقتطعة.';
 $lang["video-trim_new-response"]='تم إنشاء مورد(موارد) جديد(ة): معرف(ات) المورد [ %links] يمكنك الاستمرار في إجراء تعديلات إضافية أدناه.';
@@ -16,7 +16,7 @@ $lang["video_bitrate_resource_field"]='معدل بت الفيديو المخرج
 $lang["video_size_resource_field"]='حجم الفيديو المخرج';
 $lang["frame_rate_resource_field"]='الإخراج بمعدل الإطارات في الثانية';
 $lang["aspect_ratio_resource_field"]='الانتاج بنسبة الأبعاد';
-$lang["video-splice"]='دمج الفيديو (Dmaj alfydyw)';
+$lang["video-splice"]='دمج مقاطع الفيديو';
 $lang["video-splice-intro"]='دمج عدة مصادر فيديو معًا لتشكيل مصدر فيديو مدمج واحد. اسحب وأفلت الصور المصغرة أدناه لإعادة ترتيب مقاطع الفيديو.';
 $lang["video_splice_order"]='مصادر الفيديو بالترتيب';
 $lang["video_splice_select_video"]='تنسيق الفيديو';
@@ -48,9 +48,9 @@ $lang["video_splice_error_invalid_action"]='خطأ: إجراء غير صالح';
 $lang["plugin-video_splice-title"]='دمج الفيديو';
 $lang["plugin-video_splice-desc"]='يضيف إمكانية تقليم الفيديو ودمجه';
 $lang["page-title_video_splice_setup"] = 'إعداد مكون فيديو سبلايس';
-$lang["page-title_video_splice_splice"] = 'دمج الفيديو';
+$lang["page-title_video_splice_splice"] = 'دمج مقاطع الفيديو';
 $lang["page-title_video_splice_trim"] = 'قص الفيديو';
 
 $lang['video-trim-hint'] = 'حرّك مقابض البداية والنهاية لمعاينة القسم المراد الاحتفاظ به.';
-$lang['video-trim-start'] = 'بدء القص';
-$lang['video-trim-end'] = 'نهاية القص';
+$lang['video-trim-start'] = 'بداية المقطع';
+$lang['video-trim-end'] = 'نهاية المقطع';

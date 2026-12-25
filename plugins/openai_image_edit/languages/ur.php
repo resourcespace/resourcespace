@@ -1,10 +1,10 @@
 <?php
 
 
-$lang["openai_image_edit__edit_with_ai"]='AI کے ساتھ ترمیم کریں (بیٹا)';
+$lang["openai_image_edit__edit_with_ai"]='AI کے ساتھ ترمیم کریں';
 $lang["openai_image_edit__prompt"]='ترغیب';
-$lang["openai_image_edit__preparing_images"]='OpenAI: تصاویر اور ماسک کی تیاری کر رہا ہے';
-$lang["openai_image_edit__completing"]='OpenAI: تصویر مکمل کرنا';
+$lang["openai_image_edit__preparing_images"]='تصویر کا ماسک تیار کیا جا رہا ہے';
+$lang["openai_image_edit__completing"]='تصویر مکمل کی جا رہی ہے (تقریباً 2 منٹ)';
 $lang["openai_image_edit__pensize"]='برش کا سائز';
 $lang["openai_image_edit__reset"]='ری سیٹ';
 $lang["openai_image_edit__generate"]='جنریٹ';
@@ -16,7 +16,7 @@ $lang["openai_image_edit__filename"]='AI ترمیم شدہ تصویر';
 $lang["openai_image_edit__saving_alternative"]='متبادل فائل محفوظ کر رہے ہیں';
 $lang["openai_image_edit__generating_alternative_previews"]='پیش نظارہ امیجز تیار کرنا';
 $lang["openai_image_edit__preparing_image_for_editing"]='تصویر کو ترمیم کے لیے تیار کرنا';
-$lang["openai_image_edit__sending"]='OpenAI: تصویر کے ڈیٹا کی منتقلی';
+$lang["openai_image_edit__sending"]='تصویر کا ڈیٹا منتقل کیا جا رہا ہے';
 $lang["openai_image_edit__new"]='نئے وسائل کے طور پر محفوظ کریں';
 
 $lang["openai_image_edit__creating_new_resource"] = 'نیا وسیلہ تخلیق کریں';

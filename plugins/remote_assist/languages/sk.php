@@ -1,5 +1,5 @@
 <?php
 
 
-$lang["plugin-remote_assist-title"]='Oddaljena pomoč';
-$lang["plugin-remote_assist-desc"]='Prikazuje možnosti za pomoč v besedilnem območju dobrodošlice na domači strani.';
+$lang["plugin-remote_assist-title"]='Vzdialená pomoc';
+$lang["plugin-remote_assist-desc"]='Zobrazuje možnosti pomoci v uvítacom texte na domovskej stránke.';

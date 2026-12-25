@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"]='Obrezivanje';
-$lang["video-trim"]='Obrezivanje videa';
+$lang["action-trim"]='Skrati';
+$lang["video-trim"]='Skrati videozapis';
 $lang["video-trim-warning"]='Upozorenje o obrezivanju';
 $lang["video-trim-warning-text"]='Vaš početni ili završni točka/ke obrezivanja prelazi duljinu pregleda videa.<br><br>Pregled koji je pružen neće u potpunosti predstavljati konačni rezultat, molimo razmotrite povećanje duljine pregleda videa i ponovno stvaranje datoteka pregleda ako želite pregledati obrezani rezultat.';
 $lang["video-trim_new-response"]='Novi resurs(i) stvoreni: ID resursa [ %links]. Možete nastaviti s dodatnim uređivanjem ispod.';
@@ -16,9 +16,9 @@ $lang["video_bitrate_resource_field"]='Izlazna brzina bitova videa';
 $lang["video_size_resource_field"]='Veličina izlaznog videa';
 $lang["frame_rate_resource_field"]='Izlazna brzina sličica u sekundi (Framerate output)';
 $lang["aspect_ratio_resource_field"]='Omjer stranica izlaza';
-$lang["video-splice"]='Spajanje videa';
+$lang["video-splice"]='Spoji videozapise';
 $lang["video-splice-intro"]='Spojite nekoliko video resursa zajedno kako bi se formirao jedan kombinirani video resurs. Povucite i ispustite sličice ispod kako biste promijenili redoslijed video isječaka.';
-$lang["action-splice"]='Spojiti';
+$lang["action-splice"]='Spoji';
 $lang["video_splice_order"]='Video resursi po redu';
 $lang["video_splice_select_video"]='Format videa';
 $lang["video_splice_select_resolution"]='Video rezolucija';
@@ -48,9 +48,9 @@ $lang["video_splice_error_invalid_action"]='Pogreška: Nevažeća radnja';
 $lang["plugin-video_splice-title"]='Video Spajanje';
 $lang["plugin-video_splice-desc"]='Dodaje mogućnost obrezivanja i spajanja videozapisa';
 $lang["page-title_video_splice_setup"] = 'Postavljanje Video Splice Plugina';
-$lang["page-title_video_splice_splice"] = 'Spajanje videa';
-$lang["page-title_video_splice_trim"] = 'Izreži video';
+$lang["page-title_video_splice_splice"] = 'Spoji videozapise';
+$lang["page-title_video_splice_trim"] = 'Skrati videozapis';
 
 $lang['video-trim-hint'] = 'Pomaknite početne i završne ručke za pregled odjeljka koji želite zadržati.';
-$lang['video-trim-start'] = 'Početak rezanja';
-$lang['video-trim-end'] = 'Kraj rezanja';
+$lang['video-trim-start'] = 'Početak isječka';
+$lang['video-trim-end'] = 'Kraj isječka';

@@ -12,8 +12,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'Адбылася памыл
 $lang["csv_user_import_condition1"] = 'Пераканайцеся, што файл CSV закодаваны з выкарыстаннем UTF-8';
 $lang["csv_user_import_condition2"] = 'CSV файл павінен мець радок загалоўка';
 $lang["csv_user_import_condition3"] = 'Слупкі, якія будуць мець значэнні з коскамі ( , ), пераканайцеся, што вы фарматуеце іх як тып тэксту, каб не давялося дадаваць двукоссе (""). Пры захаванні ў фармаце .csv пераканайцеся, што вы праверылі опцыю цытавання ячэек тыпу тэкст.';
-$lang["csv_user_import_condition4"] = 'Дазволеныя калонкі: *імя карыстальніка, *электронная пошта, пароль, поўнае імя, тэрмін дзеяння акаўнта, каментары, абмежаванне па IP, мова. Заўвага: абавязковыя палі адзначаны *';
-$lang["csv_user_import_condition5"] = 'Мова карыстальніка будзе вяртацца да той, што ўстаноўлена з дапамогай опцыі канфігурацыі "$defaultlanguage", калі слупок lang не знойдзены або не мае значэння';
+$lang["csv_user_import_condition4"] = 'Абавязковыя слупкі: username, email. Неабавязковыя слупкі: password, fullname, account_expires, comments, ip_restrict, lang.';
+$lang["csv_user_import_condition5"] = 'Калі слупок lang адсутнічае або пусты, выкарыстоўваецца мова, зададзеная ў $defaultlanguage.';
 $lang["page-title_csv_user_import_csv_user_import"] = 'Імпарт карыстальнікаў CSV';
 
 $lang['plugin-csv_user_import-title'] = 'Імпарт карыстальнікаў CSV';

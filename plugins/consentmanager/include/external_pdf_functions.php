@@ -137,6 +137,36 @@ function consentmanager_external_pdf_assets(ConsentManagerPDF $pdf, int $request
 }
 
 /**
+ * Return the requester details included in both the review and the PDF.
+ *
+ * @param array $request Authorised consent request.
+ * @param array $terms Terms captured when the request was issued.
+ * @return array Label and value pairs, empty if requester details are disabled.
+ */
+function consentmanager_external_requester_rows(array $request, array $terms): array
+{
+    global $lang;
+
+    $rows = [];
+    $requester = $terms['requester'] ?? null;
+    if ($requester === null) {
+        $owner = get_user($request['owner']);
+        $requester = [
+            'include' => $GLOBALS['consentmanager_external_include_requester'],
+            'name' => ($owner['fullname'] ?? '') ?: ($owner['username'] ?? ''),
+            'initiated' => $request['created'],
+        ];
+    }
+    if ($requester['include']) {
+        if ($requester['name'] !== '') {
+            $rows[] = [$lang['cm_external_requested_by'], $requester['name']];
+        }
+        $rows[] = [$lang['cm_external_requested_at'], $requester['initiated']];
+    }
+    return $rows;
+}
+
+/**
  * Generate the branded consent document and retain its exact layout for visible signature capture.
  * @param array $request Immutable request snapshot.
  * @param array $answers Validated form responses.
@@ -167,21 +197,7 @@ function consentmanager_external_pdf(array $request, array $answers, int $revisi
     if ($answers['guardian'] !== '') {
         $rows[] = [$lang['cm_external_guardian'], $answers['guardian']];
     }
-    $requester = $terms['requester'] ?? null;
-    if ($requester === null) {
-        $owner = get_user($request['owner']);
-        $requester = [
-            'include' => $GLOBALS['consentmanager_external_include_requester'],
-            'name' => ($owner['fullname'] ?? '') ?: ($owner['username'] ?? ''),
-            'initiated' => $request['created'],
-        ];
-    }
-    if ($requester['include']) {
-        if ($requester['name'] !== '') {
-            $rows[] = [$lang['cm_external_requested_by'], $requester['name']];
-        }
-        $rows[] = [$lang['cm_external_requested_at'], $requester['initiated']];
-    }
+    $rows = array_merge($rows, consentmanager_external_requester_rows($request, $terms));
     consentmanager_external_pdf_table($pdf, $rows);
     $sections = [
         'wording' => 'cm_external_pdf_terms',

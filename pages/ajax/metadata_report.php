@@ -69,7 +69,7 @@ if (!$exiftool_fullpath) {
     }
 
     # Create a report for the original file.
-    $command = $exiftool_fullpath . " -s -t -G --filename --exiftoolversion --filepermissions --NativeDigest --History --Directory " . escapeshellarg($image) . " 2>&1";
+    $command = $exiftool_fullpath . " -s -t -G0:1 --filename --exiftoolversion --filepermissions --NativeDigest --History --Directory " . escapeshellarg($image) . " 2>&1";
     $report_original = run_command($command);
 
     # Create a temporary file (simulate download) and create a report for it.
@@ -78,7 +78,7 @@ if (!$exiftool_fullpath) {
         $tmpfile = $image;
         $donotdelete = true;
     }
-    $command = $exiftool_fullpath . " -s -t -G --filename --exiftoolversion --filepermissions --NativeDigest --History --Directory " . escapeshellarg($tmpfile) . " 2>&1";
+    $command = $exiftool_fullpath . " -s -t -G0:1 --filename --exiftoolversion --filepermissions --NativeDigest --History --Directory " . escapeshellarg($tmpfile) . " 2>&1";
     $report_simulated = run_command($command);
 
     # Remove the temporary file.
@@ -109,23 +109,24 @@ if (!$exiftool_fullpath) {
         }
     }
 
-    # Create a list of resource fields which are mapped to exiftool tags.
-    $write_to = get_exiftool_fields($resource_type); # Returns an array of exiftool tags for the particular resource type, which are basically RS resource fields with an 'exiftool field' set.
-
+    $resourcefields = [];
     $hidden_tags = [];
-    for ($i = 0; $i < count($write_to); $i++) { # Loop through all the found fields.
-        # Populate the resourcefields array.
-        $tags = explode(",", $write_to[$i]['exiftool_field']); # Each 'exiftool field' may contain more than one tag.
-        foreach ($tags as $tag) {
+    $listed = [];
+    foreach (get_exiftool_fields($resource_type) as $field) {
+        $visible = metadata_field_view_access($field['ref']);
+        foreach (explode(',', $field['exiftool_field']) as $tag) {
             $tag = strtolower(trim($tag));
-            if (!metadata_field_view_access($write_to[$i]['ref'])) {
+            if (!$visible) {
                 // ExifTool may return a different group qualifier for the same tag.
                 $parts = explode(':', $tag);
                 $hidden_tags[end($parts)] = true;
                 continue;
             }
-            $resourcefields[$tag]['ref'] = $write_to[$i]['ref'];
-            $resourcefields[$tag]['listed'] = false;
+            $resourcefields[$tag][$field['ref']] = str_replace(
+                ['%ref%', '%name%'],
+                [$field['ref'], lang_or_i18n_get_translated($field['title'], 'fieldtitle-')],
+                $lang['field_ref_and_name']
+            );
         }
     }
 
@@ -177,27 +178,10 @@ if (!$exiftool_fullpath) {
             if ($tagprops != "") {
                 $tagprops = "($tagprops)";
             }
-            $RS_field_ref = '';
-            $RS_field_name = '';
-
-            # Check if the tag is mapped to an RS resource field.
-            if (isset($resourcefields[$tag]['ref']) || isset($resourcefields[$group . ":" . $tag]['ref'])) {
-                # Work out the RS resource field ref and title for the tag, set the listed status of the tag.
-                if (isset($resourcefields[$tag]['ref'])) {
-                    $RS_field_ref = $resourcefields[$tag]['ref'];
-                    $resourcefields[$tag]['listed'] = true;
-                } elseif (isset($resourcefields[$group . ":" . $tag]['ref'])) {
-                    $RS_field_ref = $resourcefields[$group . ":" . $tag]['ref'];
-                    $resourcefields[$group . ":" . $tag]['listed'] = true;
-                }
-                $RS_field_name = ps_query("select title from resource_type_field where ref = ?", array("i",$RS_field_ref), "schema");
-                $RS_field_name = lang_or_i18n_get_translated($RS_field_name[0]['title'], "fieldtitle-");
-                # Display the RS resource field ref, title, exiftool group, tag and properties.
-                echo "<td>" . escape(str_replace(array('%ref%', '%name%'), array($RS_field_ref, $RS_field_name), $lang['field_ref_and_name'])) . "</td><td>" . escape($group) . "</td><td>" . escape("{$tag} {$tagprops}") . "</td>";
-            } else {
-                # Not an RS resource field; display exiftool group, tag and properties.
-                echo "<td></td><td>" . escape($group) . "</td><td>" . escape("{$tag} {$tagprops}") . "</td>";
-            }
+            $matches = resource_metadata_report_fields($resourcefields, $group, $tag);
+            $listed[$group][$tag] = true;
+            echo '<td>' . implode('<br>', array_map('escape', $matches)) . '</td>';
+            echo '<td>' . escape(explode(':', $group)[0]) . '</td><td>' . escape("{$tag} {$tagprops}") . '</td>';
 
             # Look for the tag in the simulated download.
             $exists_in_simulated = false;
@@ -300,19 +284,10 @@ if (!$exiftool_fullpath) {
             $value = $result_simulated["value"];
             $tagprops = $result_simulated["tagprops"];
 
-            # Check if the tag hasn't been displayed already.
-            if ((isset($resourcefields[$tag]['listed']) && !($resourcefields[$tag]['listed'])) || (isset($resourcefields[$group . ":" . $tag]['listed']) && !($resourcefields[$group . ":" . $tag]['listed']))) {
-                # Work out the RS resource field ref and title for the tag.
-                echo "<tr>";
-                if (isset($resourcefields[$tag]['ref'])) {
-                    $RS_field_ref = $resourcefields[$tag]['ref'];
-                } elseif (isset($resourcefields[$group . ":" . $tag]['ref'])) {
-                    $RS_field_ref = $resourcefields[$group . ":" . $tag]['ref'];
-                }
-                $RS_field_name = ps_query("select title from resource_type_field where ref = ?", array("i",$RS_field_ref), "schema");
-                $RS_field_name = lang_or_i18n_get_translated($RS_field_name[0]['title'], "fieldtitle-");
-                # Display the RS resource field ref, title, exiftool group, tag and properties.
-                echo "<td>" . escape(str_replace(array('%ref%', '%name%'), array($RS_field_ref, $RS_field_name), $lang['field_ref_and_name'])) . "</td><td>" . escape($group) . "</td><td>" . escape("{$tag} {$tagprops}") . "</td>";
+            $matches = resource_metadata_report_fields($resourcefields, $group, $tag);
+            if ($matches && !isset($listed[$group][$tag])) {
+                echo '<tr><td>' . implode('<br>', array_map('escape', $matches)) . '</td>';
+                echo '<td>' . escape(explode(':', $group)[0]) . '</td><td>' . escape("{$tag} {$tagprops}") . '</td>';
 
                 # Display the value.
                 if ($tag != "filesize" && $tag != "filemodifydate") {

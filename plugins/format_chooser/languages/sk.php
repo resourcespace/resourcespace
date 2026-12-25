@@ -14,8 +14,8 @@ $lang["downloadformat"]='Formát na stiahnutie';
 $lang["are_available-2"]='bude konvertované';
 $lang["are_available-1"]='bude konvertované';
 $lang["are_available-0"]='bude konvertované';
-$lang["plugin-format_chooser-title"]='Izbirnik formata';
-$lang["plugin-format_chooser-desc"]='Omogoča izbiro različnih formatov pri prenosu datotek, ki se ustvarijo sproti.';
+$lang["plugin-format_chooser-title"]='Výber formátu';
+$lang["plugin-format_chooser-desc"]='Umožňuje vybrať si pri sťahovaní súboru z rôznych formátov, ktoré sa vytvoria na požiadanie.';
 $lang["page-title_format_chooser_convert"] = 'Výber formátu';
 $lang["page-title_format_chooser_setup"] = 'Nastaviť plugin na výber formátu';
 

@@ -63,11 +63,15 @@ test('migrates thumbnails and synchronises edits in the resource view', function
     expect(copy(testFixture('Videos/short_5seconds.mp4'), $original))->toBeTrue();
     expect(copy($original, get_resource_path($ref, true, 'pre', true, 'mp4')))->toBeTrue();
     ps_query(
-        'INSERT INTO resource_scene (resource, start_frame, end_frame, start_time, end_time, description)
-         VALUES (?, 10, 19, 1, 2, ?)',
-        ['i', $ref, 's', $fixture->original_description]
+        'INSERT INTO resource_scene
+            (resource, start_frame, end_frame, start_time, end_time, description, source_signature)
+         VALUES (?, 10, 19, 1, 2, ?, ?)',
+        ['i', $ref, 's', $fixture->original_description, 's', video_scene_source($ref)['signature']]
     );
     $scene = (int) sql_insert_id();
+    // The same scene must remain visible and editable after offline checksum maintenance.
+    require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
+    expect(generate_file_checksum($ref, 'mp4', true))->toBeTrue();
     $fixture->legacy_thumbnail = dirname($original) . '/scene_' . $scene . '.jpg';
     $thumbnail = imagecreatetruecolor(320, 180);
     expect($thumbnail)->toBeInstanceOf(GdImage::class);
@@ -150,6 +154,9 @@ test('migrates thumbnails and synchronises edits in the resource view', function
         ->toBe($fixture->original_description);
 
     $edited = '<script>window.sceneXss=true</script> Edited scene';
+    if ($dark) {
+        $edited .= str_repeat(' text', 3600);
+    }
     $edit = '.video-scene-edit';
     $page->click($edit)
         ->fill($form . ' textarea', 'Unsaved text')
@@ -166,11 +173,13 @@ test('migrates thumbnails and synchronises edits in the resource view', function
     $page->resize(1440, 900);
     $view_url = encode_js_value($this->browserUrl('/pages/view.php?ref=' . $ref));
     $page->script("ModalLoad({$view_url})");
-    $page->assertSeeIn('#modal ' . $description, $edited)
-        ->click('#modal ' . $edit)
-        ->fill('#modal ' . $form . ' textarea', '')
-        ->click('#modal ' . $form . ' button[type=submit]')
-        ->assertSeeIn('#modal ' . $description, 'No description available');
+    // The previous view stays visible until the new overlay replaces it.
+    $page->waitForAjax()
+        ->assertSeeIn('#viewoverlay ' . $description, $edited)
+        ->click('#viewoverlay ' . $edit)
+        ->fill('#viewoverlay ' . $form . ' textarea', '')
+        ->click('#viewoverlay ' . $form . ' button[type=submit]')
+        ->assertSeeIn('#viewoverlay ' . $description, 'No description available');
     expect(ps_value('SELECT description AS value FROM resource_scene WHERE ref = ?', ['i', $scene], null))->toBe('');
     expect(get_data_by_field($ref, $fixture->field))->toBe('');
 })->with([false, true]);

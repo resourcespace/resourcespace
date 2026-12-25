@@ -9,7 +9,7 @@ $lang["google_vision_logo_field"]='Kolom untuk logo-logo populer yang terdeteksi
 $lang["google_vision_api"]='API Google Vision';
 $lang["google_vision_restypes"]='Jenis sumber daya yang diaktifkan';
 $lang["google_vision_features"]='Deteksi fitur diaktifkan';
-$lang["google_vision_help"]='<Penting> - Disarankan untuk membuat kolom baru untuk menyimpan data Google Vision, sehingga jelas berbeda dari konten yang dimasukkan oleh pengguna.';
+$lang["google_vision_help"]='<strong>PENTING</strong> – Sebaiknya buat bidang baru untuk menyimpan data Google Vision agar mudah dibedakan dari konten yang dimasukkan pengguna.';
 $lang["google_vision_face_detect"]='Deteksi wajah';
 $lang["google_vision_face_detect_field"]='Kolom untuk menyimpan data deteksi wajah (opsional)';
 $lang["google_vision_face_detect_fullface"]='Jika menyimpan data wajah, deteksi seluruh wajah dan bukan hanya area kulit. Lihat <a href=\'https://cloud.google.com/vision/docs/reference/rest/v1/images/annotate#FaceAnnotation\' target=\'_blank\'>tautan ini</a> untuk informasi lebih lanjut';

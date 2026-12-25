@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"]='ছাঁটাই করুন';
-$lang["video-trim"]='ভিডিও ট্রিম';
+$lang["action-trim"]='কাটুন';
+$lang["video-trim"]='ভিডিও কাটুন';
 $lang["video-trim-warning"]='ট্রিম সতর্কতা';
 $lang["video-trim-warning-text"]='আপনার শুরু বা শেষ ট্রিম পয়েন্ট/গুলি ভিডিও প্রিভিউ দৈর্ঘ্যের আগে।<br><br>প্রদত্ত প্রিভিউটি চূড়ান্ত ফলাফল সম্পূর্ণরূপে উপস্থাপন করবে না, অনুগ্রহ করে আপনার ভিডিও প্রিভিউ দৈর্ঘ্য বাড়ানোর কথা বিবেচনা করুন এবং ট্রিম করা ফলাফল প্রিভিউ করতে চাইলে প্রিভিউ ফাইলগুলি পুনরায় তৈরি করুন।';
 $lang["video-trim_output"]='আউটপুট';
@@ -17,9 +17,9 @@ $lang["video_bitrate_resource_field"]='ভিডিও বিটরেট আউ
 $lang["video_size_resource_field"]='ভিডিও আউটপুট আকার';
 $lang["frame_rate_resource_field"]='ফ্রেমরেট আউটপুট';
 $lang["aspect_ratio_resource_field"]='অ্যাসপেক্ট রেশিও আউটপুট';
-$lang["video-splice"]='ভিডিও স্প্লাইস';
+$lang["video-splice"]='ভিডিও জোড়া দিন';
 $lang["video-splice-intro"]='একাধিক ভিডিও রিসোর্স একত্রিত করে একটি সম্মিলিত ভিডিও রিসোর্স তৈরি করুন। ভিডিও ক্লিপগুলোর থাম্বনেইল নিচে টেনে এনে পুনরায় সাজান।';
-$lang["action-splice"]='স্প্লাইস';
+$lang["action-splice"]='জোড়া দিন';
 $lang["video_splice_order"]='ভিডিও রিসোর্সগুলি সঠিক ক্রমে';
 $lang["video_splice_select_video"]='ভিডিও ফরম্যাট';
 $lang["video_splice_select_resolution"]='ভিডিও রেজোলিউশন';
@@ -46,12 +46,12 @@ $lang["video_splice_incorrect_quantity"]='একটি বৈধ রিসোর
 $lang["video_splice_createdfromvideosplice"]='ভিডিও স্প্লাইস প্লাগইন থেকে তৈরি করা হয়েছে';
 $lang["video_splice_error_invalid_action"]='ত্রুটি: অবৈধ ক্রিয়া';
 $lang["page-title_video_splice_setup"] = 'ভিডিও স্প্লাইস প্লাগইন সেটআপ করুন';
-$lang["page-title_video_splice_splice"] = 'ভিডিও সংযুক্ত করুন';
-$lang["page-title_video_splice_trim"] = 'ভিডিও কেটে ফেলুন';
+$lang["page-title_video_splice_splice"] = 'ভিডিও জোড়া দিন';
+$lang["page-title_video_splice_trim"] = 'ভিডিও কাটুন';
 
 $lang['plugin-video_splice-title'] = 'ভিডিও সংযোজন';
 $lang['plugin-video_splice-desc'] = 'ভিডিও ট্রিমিং এবং সংযোজনের ক্ষমতা।';
 
 $lang['video-trim-hint'] = 'রাখার অংশটি দেখতে শুরু এবং শেষ হ্যান্ডেলগুলি সরান।';
-$lang['video-trim-start'] = 'ট্রিম শুরু';
-$lang['video-trim-end'] = 'ট্রিম শেষ';
+$lang['video-trim-start'] = 'অংশের শুরু';
+$lang['video-trim-end'] = 'অংশের শেষ';

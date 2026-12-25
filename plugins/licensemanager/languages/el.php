@@ -22,7 +22,7 @@ $lang["action-unlink"]='Αποσύνδεση';
 $lang["unlink_license"]='Αποσύνδεση άδειας χρήσης';
 $lang["licensesearch"]='Αναζήτηση ανά άδεια χρήσης/δικαιούχο/μέσο/περιγραφή';
 $lang["linkedresources"]='Συνδεδεμένοι πόροι';
-$lang["linklicense"]='Άδεια συνδέσμου (Link license)';
+$lang["linklicense"]='Σύνδεση άδειας χρήσης';
 $lang["unlinklicense"]='Αποσύνδεση άδειας χρήσης';
 $lang["selectlicence"]='Παρακαλώ επιλέξτε ένα αναγνωριστικό άδειας χρήσης';
 $lang["confirmdeletelicensefile"]='Είστε σίγουροι ότι θέλετε να ΔΙΑΓΡΑΨΕΤΕ αυτό το αρχείο; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.';
@@ -54,7 +54,7 @@ $lang["page-title_licensemanager_download"] = 'Άδεια Λήψης';
 $lang["page-title_licensemanager_edit"] = 'Επεξεργασία Άδειας';
 $lang["page-title_licensemanager_list"] = 'Λίστα Αδειών';
 $lang["page-title_licensemanager_setup"] = 'Ρύθμιση Πρόσθετου Διαχείρισης Άδειας';
-$lang["page-title_licensemanager_unlink"] = 'Αποσύνδεση Άδειας';
+$lang["page-title_licensemanager_unlink"] = 'Αποσύνδεση άδειας χρήσης';
 
 $lang["collection_actiontype_80"] = 'Αδειοδότηση';
 $lang['create_new_license'] = 'Δημιουργία νέας άδειας';

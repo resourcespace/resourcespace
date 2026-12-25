@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'الطابع الزمني';
 $lang["video_scene_thumbnail"] = 'الصورة المصغرة';
 $lang["video_scene_description"] = 'الوصف';
 $lang["video_scene_edit_description"] = 'تعديل وصف المشهد عند %time';
-$lang["video_scene_invalid_description"] = 'أدخل وصفًا صالحًا يصل إلى 16,000 بايت.';
 $lang["video_scene_description_missing"] = 'هذا المشهد لم يعد موجودًا. أعد تحميل عرض المورد.';
 $lang["video_scene_description_save_failed"] = 'تعذر حفظ الوصف. حاول مرة أخرى أو أعد تحميل عرض المورد.';
 $lang["video_scene_description_saved"] = 'تم حفظ وصف المشهد.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'اختبار اتصال OpenAI';
 $lang['video_scene_connected'] = 'OpenAI قبل المفتاح، النموذج وإعدادات الجلسة الفورية.';
 $lang['video_scene_test_failed'] = 'فشل اتصال OpenAI. تحقق من المفتاح، النموذج واعتمادات Python.';
 $lang['video_scene_field_failed'] = 'تحقق من أذونات حقل البحث وقفل المورد.';
-$lang['video_scene_backfill'] = 'سيقوم عمل غير متصل بالإنترنت بالكتابة فوق هذا الحقل بوصف المشاهد الموجودة.';
 $lang['video_scene_require_field'] = 'اختر حقل نصي مفهرس بالكلمات المفتاحية بدون فهرسة القيمة الكاملة.';
 $lang['video_scene_require_key'] = 'أدخل مفتاح API الخاص بـ OpenAI لاختبار الاتصال.';
+
+$lang['video_scene_invalid_description'] = 'أدخل وصفًا صالحًا يصل إلى 65,535 بايت.';
+$lang['video_scene_backfill'] = 'ستقوم مهمة غير متصلة بالإنترنت بالكتابة فوق هذا الحقل بوصف المشاهد الذي تم التحقق منه. امنع وصول المجموعات التي لديها قيود على المعاينة أو حدود التنزيل إلى هذا الحقل.';

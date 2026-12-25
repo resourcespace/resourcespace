@@ -1,7 +1,7 @@
 <?php
 
 
-$lang["grant_edit_title"]='編集権限を付与する (Henshū kengen o fuyo suru)';
+$lang["grant_edit_title"]='編集権限を付与';
 $lang["grant_edit_configuration"]='編集権限を付与する - オプション';
 $lang["grant_edit_groups"]='以下のグループが編集アクセスを許可できるようにする。';
 $lang["grant_edit_add"]='以下のユーザー/グループに編集アクセスを許可する。';

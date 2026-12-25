@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Časová značka';
 $lang["video_scene_thumbnail"] = 'Náhľad';
 $lang["video_scene_description"] = 'Popis';
 $lang["video_scene_edit_description"] = 'Upraviť popis scény v čase %time';
-$lang["video_scene_invalid_description"] = 'Zadajte platný popis s maximálnou veľkosťou 16 000 bajtov.';
 $lang["video_scene_description_missing"] = 'Táto scéna už neexistuje. Znova načítajte zobrazenie zdroja.';
 $lang["video_scene_description_save_failed"] = 'Popis sa nepodarilo uložiť. Skúste to znova alebo znovu načítajte zobrazenie zdroja.';
 $lang["video_scene_description_saved"] = 'Popis scény bol uložený.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'Otestovať pripojenie k OpenAI';
 $lang['video_scene_connected'] = 'OpenAI akceptoval kľúč, model a nastavenia relácie v reálnom čase.';
 $lang['video_scene_test_failed'] = 'Pripojenie k OpenAI zlyhalo. Skontrolujte kľúč, model a závislosti Pythonu.';
 $lang['video_scene_field_failed'] = 'Skontrolujte povolenia vyhľadávacieho poľa a zámok zdroja.';
-$lang['video_scene_backfill'] = 'Offline úloha prepíše toto pole existujúcimi popismi scén.';
 $lang['video_scene_require_field'] = 'Vyberte textové pole indexované podľa kľúčových slov bez indexovania celej hodnoty.';
 $lang['video_scene_require_key'] = 'Zadajte OpenAI API kľúč na otestovanie pripojenia.';
+
+$lang['video_scene_invalid_description'] = 'Zadajte platný popis s dĺžkou do 65 535 bajtov.';
+$lang['video_scene_backfill'] = 'Offline úloha prepíše toto pole overenými popismi scén. Odoprite prístup k poľu skupinám s obmedzeniami náhľadu alebo s limitmi na sťahovanie.';

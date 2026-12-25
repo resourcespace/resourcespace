@@ -88,7 +88,7 @@ $lang["simplesaml_idp_cert_expires"] = 'IdP %idpname प्रमाणपत्
 $lang["simplesaml_check_idp_cert_expiry"] = 'IdP प्रमाणपत्र समाप्ति की जाँच करें?';
 
 $lang["simplesaml_use_www_label"] = '"क्या \'www\' मार्ग के लिए SP मेटाडेटा अनुरोधों की अनुमति दें? (झूठा में बदलने से IdP को SP मेटाडेटा को फिर से आदान-प्रदान करने की आवश्यकता होगी)"';
-$lang["simplesaml_use_www_error"] = '[Warning] प्लगइन पुराने "www" मार्गों का उपयोग कर रहा है। यदि यह एक नया सेटअप है, तो इसे अभी बदलें! अन्यथा, IdP प्रशासक के साथ समन्वय करें ताकि वे SP मेटाडेटा को तदनुसार अपडेट कर सकें।';
+$lang["simplesaml_use_www_error"] = 'चेतावनी! प्लगइन पुराने "www" मार्गों का उपयोग कर रहा है। यदि यह एक नया सेटअप है, तो इसे अभी बदलें! अन्यथा, IdP प्रशासक के साथ समन्वय करें ताकि वे SP मेटाडेटा को तदनुसार अपडेट कर सकें।';
 $lang["simplesaml_config_source_label"] = 'IdP कॉन्फ़िगरेशन स्रोत चुनें';
 $lang["simplesaml_config_source_url"] = 'मेटाडेटा यूआरएल (XML)';
 $lang["simplesaml_config_source_rs_config"] = 'ResourceSpace कॉन्फ़िगरेशन फ़ाइल (config.php)';

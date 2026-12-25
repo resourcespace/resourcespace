@@ -521,9 +521,9 @@ function get_resource_data_batch($refs)
 * @param  int  $resource   ID of resource
 * @param  array  $data     Array of data to be applied to resource
 *
-* @return boolean
+* @return boolean False if no changes were requested or any requested change is invalid or denied.
 */
-function put_resource_data($resource, $data)
+function put_resource_data($resource, $data): bool
 {
     global $edit_contributed_by;
 
@@ -560,12 +560,27 @@ function put_resource_data($resource, $data)
     $logupdates = [];
     $new_archive = null;
     $new_type = null;
+    $access_changed = false;
     foreach ($data as $column => $value) {
         if (!in_array($column, $safe_columns)) {
             // Attempted to update a column outside of the expected set
             return false;
         }
-        if (isset($currentdata[$column]) && $value == $currentdata[$column]) {
+        if ($column === 'access') {
+            $value = normalise_resource_access_level($value);
+            if ($value === null) {
+                return false;
+            }
+            // A read-only level may be submitted unchanged alongside other edits.
+            $current_access = normalise_resource_access_level($currentdata['access']);
+            if ($value === $current_access) {
+                continue;
+            }
+            if (!can_set_resource_access($current_access) || !can_set_resource_access($value)) {
+                return false;
+            }
+            $access_changed = true;
+        } elseif (isset($currentdata[$column]) && $value == $currentdata[$column]) {
             // No change
             continue;
         }
@@ -623,6 +638,9 @@ function put_resource_data($resource, $data)
         $params[] = 'i';
         $params[] = $resource;
         ps_query("UPDATE resource SET $sql WHERE ref=?", $params);
+        if ($access_changed) {
+            unset($GLOBALS['get_resource_data_cache'][$resource], $GLOBALS['resource_access_cache'][$resource]);
+        }
     }
     if ($new_type !== null) {
         update_resource_type($resource, $new_type);
@@ -724,6 +742,37 @@ function update_hitcount($ref)
 }
 
 /**
+ * Validate a resource access level independently of the editor's permissions.
+ *
+ * @param mixed $level Access level as an integer or integer string.
+ * @return int|null The stored level, or null for an invalid value.
+ */
+function normalise_resource_access_level(mixed $level): ?int
+{
+    if (is_string($level) && is_int_loose($level)) {
+        $level = (int) $level;
+    }
+    return in_array($level, RESOURCE_ACCESS_TYPES, true) ? $level : null;
+}
+
+/**
+ * Check whether an editor may assign the requested resource access level.
+ *
+ * @param mixed $level Access level as an integer or integer string.
+ * @return bool Whether the level is valid, enabled and permitted for the current user.
+ */
+function can_set_resource_access(mixed $level): bool
+{
+    global $custom_access;
+
+    $level = normalise_resource_access_level($level);
+    return $level !== null
+        && !checkperm('ea' . $level)
+        && ($level !== RESOURCE_ACCESS_CONFIDENTIAL || checkperm('v'))
+        && ($level !== RESOURCE_ACCESS_CUSTOM_GROUP || $custom_access);
+}
+
+/**
  * Get the workflow and access choices available when editing a resource in the view.
  *
  * @param array $resource Resource data with its current archive and access values.
@@ -731,7 +780,7 @@ function update_hitcount($ref)
  */
 function get_resource_edit_settings_options(array $resource): array
 {
-    global $custom_access, $lang;
+    global $lang;
 
     $current_state = (int) $resource['archive'];
     $states = get_workflow_state_names();
@@ -743,11 +792,7 @@ function get_resource_edit_settings_options(array $resource): array
     );
     $access = [];
     foreach (RESOURCE_ACCESS_TYPES as $level) {
-        if (
-            !checkperm('ea' . $level)
-            && ($level !== RESOURCE_ACCESS_CONFIDENTIAL || checkperm('v'))
-            && ($level !== RESOURCE_ACCESS_CUSTOM_GROUP || $custom_access)
-        ) {
+        if (can_set_resource_access($level)) {
             $access[$level] = $lang['access' . $level];
         }
     }
@@ -4921,6 +4966,7 @@ function get_exiftool_fields($resource_type, string $option_separator = ",", boo
     $return = ps_query("
            SELECT f.ref,
                   f.type,
+                  f.title,
                   f.exiftool_field,
                   f.exiftool_filter,
                   f.name,
@@ -8338,7 +8384,6 @@ function copyAllDataToResource($from, $to, $resourcedata = false)
 function copy_locked_data($resource, $locked_fields, $lastedited, $save = false)
 {
     debug_function_call(__FUNCTION__, [$resource['ref'], $locked_fields, $lastedited, $save]);
-    global $custom_access;
 
     // Get details of the last resource edited and use these for this resource if field is 'locked'
     $lastresource = get_resource_data($lastedited, false);
@@ -8360,20 +8405,17 @@ function copy_locked_data($resource, $locked_fields, $lastedited, $save = false)
 
     if (in_array("access", $locked_fields) && $resource["access"] != $lastresource["access"]) {
         $newaccess = $lastresource["access"];
-        if ($save) {
-            $ea[0] = !checkperm('ea0');
-            $ea[1] = !checkperm('ea1');
-            $ea[2] = checkperm("v") ? (!checkperm('ea2') ? true : false) : false;
-            $ea[3] = $custom_access ? !checkperm('ea3') : false;
-            if ($ea[$newaccess]) {
-                ps_query("update resource set access=? where ref=?", array("i",$newaccess,"i",$resource["ref"]));
+        if ($save && can_set_resource_access($newaccess)) {
+            ps_query("UPDATE resource SET access = ? WHERE ref = ?", ["i", $newaccess, "i", $resource["ref"]]);
 
-                if ($newaccess == 3) {
-                        # Copy custom access
-                        ps_query("insert into resource_custom_access (resource,usergroup,user,access) select ?, usergroup,user,access from resource_custom_access where resource = ?", array("i",$resource["ref"],"i",$lastresource["ref"]));
-                }
-                resource_log($resource["ref"], LOG_CODE_ACCESS_CHANGED, 0, "", $resource["access"], $newaccess);
+            if ($newaccess == RESOURCE_ACCESS_CUSTOM_GROUP) {
+                ps_query(
+                    "INSERT INTO resource_custom_access (resource, usergroup, user, access)
+                     SELECT ?, usergroup, user, access FROM resource_custom_access WHERE resource = ?",
+                    ["i", $resource["ref"], "i", $lastresource["ref"]]
+                );
             }
+            resource_log($resource["ref"], LOG_CODE_ACCESS_CHANGED, 0, "", $resource["access"], $newaccess);
         }
         $resource["access"] = $newaccess;
     }

@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Volti rilevati';
 $lang["faces-detected-face"] = 'Volto rilevato';
-$lang["faces-confidence"] = 'Fiducia';
+$lang["faces-confidence"] = 'Livello di confidenza nel rilevamento del volto';
 $lang["faces-find-matching"] = 'Trova volti corrispondenti';
 $lang["faces-configuration"] = 'Configurazione AI Faces';
-$lang["faces-service-endpoint"] = 'Python FastAPI service URL';
-$lang["faces-match-threshold"] = 'Soglia di corrispondenza facciale: quale livello di somiglianza è considerato una corrispondenza quando si cercano volti? Suggerito 30%.';
-$lang["faces-tag-threshold"] = 'Soglia di tag facciali: quale livello di somiglianza è considerato una corrispondenza quando si taggano automaticamente i volti? Suggerito 50%.';
+$lang["faces-service-endpoint"] = 'URL del servizio FastAPI in Python';
+$lang["faces-match-threshold"] = 'Somiglianza minima per considerare due volti corrispondenti nella ricerca. Si consiglia il 30%. Aumenta il valore se ci sono molte corrispondenze errate.';
+$lang["faces-tag-threshold"] = 'Somiglianza minima per assegnare automaticamente i tag ai volti. Si consiglia il 50%. Aumenta il valore se vengono assegnati molti tag errati.';
 $lang["faces-tag-field"] = 'Il campo contenente i nomi degli individui taggati. Questo dovrebbe essere un campo a discesa dinamico.';
 $lang["faces-name"] = 'Nome';
 $lang["faces-detect-on-upload"] = 'Scansiona per volti al caricamento?';

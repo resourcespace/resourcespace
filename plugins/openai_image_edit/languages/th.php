@@ -3,8 +3,8 @@
 
 $lang["openai_image_edit__edit_with_ai"]='แก้ไขด้วย AI';
 $lang["openai_image_edit__prompt"]='คำชี้แนะ';
-$lang["openai_image_edit__preparing_images"]='การเตรียมหน้ากากภาพ';
-$lang["openai_image_edit__completing"]='การทำให้ภาพสมบูรณ์';
+$lang["openai_image_edit__preparing_images"]='กำลังเตรียมมาสก์ภาพ';
+$lang["openai_image_edit__completing"]='กำลังดำเนินการขั้นสุดท้ายกับภาพ (ประมาณ 2 นาที)';
 $lang["openai_image_edit__sending"]='กำลังถ่ายโอนข้อมูลภาพ';
 $lang["openai_image_edit__pensize"]='ขนาดแปรง';
 $lang["openai_image_edit__reset"]='รีเซ็ต';

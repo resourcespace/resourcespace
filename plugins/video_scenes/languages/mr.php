@@ -16,7 +16,6 @@ $lang['video_scene_time'] = 'टाइमस्टँप';
 $lang['video_scene_thumbnail'] = 'थंबनेल';
 $lang['video_scene_description'] = 'वर्णन';
 $lang['video_scene_edit_description'] = '%time येथे दृश्य वर्णन संपादित करा';
-$lang['video_scene_invalid_description'] = '16,000 बाइट्सपर्यंत वैध वर्णन प्रविष्ट करा.';
 $lang['video_scene_description_missing'] = 'हे दृश्य आता अस्तित्वात नाही. संसाधन दृश्य पुन्हा लोड करा.';
 $lang['video_scene_description_save_failed'] = 'वर्णन जतन करू शकले नाही. पुन्हा प्रयत्न करा किंवा संसाधन दृश्य पुन्हा लोड करा.';
 $lang['video_scene_description_saved'] = 'दृश्य वर्णन जतन केले.';
@@ -33,6 +32,8 @@ $lang['video_scene_test'] = 'OpenAI कनेक्शन तपासा';
 $lang['video_scene_connected'] = 'OpenAI ने की, मॉडेल आणि रिअलटाइम सत्र सेटिंग्ज स्वीकारल्या आहेत.';
 $lang['video_scene_test_failed'] = 'OpenAI कनेक्शन अयशस्वी. की, मॉडेल आणि Python अवलंबित्व तपासा.';
 $lang['video_scene_field_failed'] = 'शोध फील्ड परवानग्या आणि संसाधन लॉक तपासा.';
-$lang['video_scene_backfill'] = 'ऑफलाइन काम या फील्डवर विद्यमान सीन वर्णने ओव्हरराइट करेल.';
 $lang['video_scene_require_field'] = 'पूर्ण-मूल्य अनुक्रमणिका न करता कीवर्ड-इंडेक्स केलेले मजकूर क्षेत्र निवडा.';
 $lang['video_scene_require_key'] = 'कनेक्शन तपासण्यासाठी OpenAI API की प्रविष्ट करा.';
+
+$lang['video_scene_invalid_description'] = '65,535 बाइटपर्यंत वैध वर्णन प्रविष्ट करा.';
+$lang['video_scene_backfill'] = 'ऑफलाइन काम या फील्डवर पडताळणी केलेल्या सीन वर्णनांनी ओव्हरराईट करेल. प्रीव्ह्यू मर्यादा किंवा डाउनलोड मर्यादा असलेल्या गटांना फील्ड प्रवेश नाकारावा.';

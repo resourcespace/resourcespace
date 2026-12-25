@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Dấu thời gian';
 $lang["video_scene_thumbnail"] = 'Ảnh thu nhỏ';
 $lang["video_scene_description"] = 'Mô tả';
 $lang["video_scene_edit_description"] = 'Chỉnh sửa mô tả cảnh tại %time';
-$lang["video_scene_invalid_description"] = 'Nhập mô tả hợp lệ với tối đa 16.000 byte.';
 $lang["video_scene_description_missing"] = 'Cảnh này không còn tồn tại. Tải lại chế độ xem tài nguyên.';
 $lang["video_scene_description_save_failed"] = 'Không thể lưu mô tả. Thử lại hoặc tải lại chế độ xem tài nguyên.';
 $lang["video_scene_description_saved"] = 'Đã lưu mô tả cảnh.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'Kiểm tra kết nối OpenAI';
 $lang['video_scene_connected'] = 'OpenAI đã chấp nhận khóa, mô hình và cài đặt phiên Thời gian thực.';
 $lang['video_scene_test_failed'] = 'Kết nối OpenAI thất bại. Kiểm tra khóa, mô hình và các phụ thuộc Python.';
 $lang['video_scene_field_failed'] = 'Kiểm tra quyền trường tìm kiếm và khóa tài nguyên.';
-$lang['video_scene_backfill'] = 'Một công việc ngoại tuyến sẽ ghi đè trường này bằng các mô tả cảnh hiện có.';
 $lang['video_scene_require_field'] = 'Chọn trường văn bản được lập chỉ mục theo từ khóa mà không có lập chỉ mục giá trị toàn bộ.';
 $lang['video_scene_require_key'] = 'Nhập khóa API OpenAI để kiểm tra kết nối.';
+
+$lang['video_scene_invalid_description'] = 'Nhập mô tả hợp lệ dài tối đa 65.535 byte.';
+$lang['video_scene_backfill'] = 'Một công việc ngoại tuyến sẽ ghi đè trường này bằng các mô tả cảnh đã được xác minh. Từ chối quyền truy cập trường cho các nhóm có giới hạn xem trước hoặc tải xuống.';

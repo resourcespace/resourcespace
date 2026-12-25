@@ -53,7 +53,7 @@ $lang["simplesaml_rsconfig"] = 'Użyj standardowych plików konfiguracyjnych Res
 $lang["simplesaml_sp_generate_config"] = 'Wygeneruj konfigurację SP';
 $lang["simplesaml_sp_config"] = 'Konfiguracja dostawcy usług (SP)';
 $lang["simplesaml_sp_data"] = 'Informacje o dostawcy usług (SP)';
-$lang["simplesaml_idp_section"] = 'IdP - dostawca tożsamości (Identity Provider)';
+$lang["simplesaml_idp_section"] = 'IdP';
 $lang["simplesaml_idp_metadata_xml"] = 'Wklej metadane IdP w formacie XML';
 $lang["simplesaml_sp_cert_path"] = 'Ścieżka do pliku certyfikatu SP (pozostaw puste, aby wygenerować, ale wypełnij szczegóły certyfikatu poniżej)';
 $lang["simplesaml_sp_key_path"] = 'Ścieżka do pliku klucza SP (.pem) (pozostaw puste, aby wygenerować)';
@@ -88,7 +88,7 @@ $lang["simplesaml_idp_cert_expires"] = 'Certyfikat IdP %idpname wygasa o %expire
 $lang["simplesaml_check_idp_cert_expiry"] = 'Sprawdź wygaśnięcie certyfikatu IdP?';
 
 $lang["simplesaml_use_www_label"] = 'Zezwolić na żądania metadanych SP dla trasy "www"? (zmiana na fałsz wymusi ponowne wymienienie metadanych SP przez IdP)';
-$lang["simplesaml_use_www_error"] = '[Warning] Wtyczka używa przestarzałych tras "www". Jeśli to jest nowe ustawienie, zmień to teraz! W przeciwnym razie skoordynuj z administratorem IdP, aby mogli zaktualizować metadane SP odpowiednio.';
+$lang["simplesaml_use_www_error"] = 'Ostrzeżenie! Wtyczka używa przestarzałych tras "www". Jeśli to jest nowe ustawienie, zmień to teraz! W przeciwnym razie skoordynuj z administratorem IdP, aby mogli zaktualizować metadane SP odpowiednio.';
 $lang["simplesaml_config_source_label"] = 'Wybierz źródło konfiguracji IdP';
 $lang["simplesaml_config_source_url"] = 'URL metadanych (XML)';
 $lang["simplesaml_config_source_rs_config"] = 'Plik konfiguracyjny ResourceSpace (config.php)';

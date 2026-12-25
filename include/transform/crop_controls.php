@@ -62,7 +62,7 @@ if (!$resource_image_panel) {
         <?php echo $resource_image_panel ? 'data-resource-image-preview' : 'onmouseover="unfocus_widths();"'; ?>>
         
         <div id='crop_imgholder'>
-            <img alt="" src="<?php echo $crop_pre_url . "&v=" . time(); ?>" id='cropimage' />
+            <img alt="" src="<?php echo escape($crop_pre_url); ?>" id='cropimage' />
         </div>
     </div>
     <script>
@@ -74,11 +74,11 @@ if (!$resource_image_panel) {
         function writeCrop(data) {
             const form = document.imagetools_form;
             const image = document.getElementById('cropimage');
-            // A sized selection can be more precise than a pixel of the preview.
-            const sized = !slideshow_edit && (form.new_width.value || form.new_height.value);
-            const scaleX = sized ? form.origwidth.value / image.naturalWidth : 1;
-            const scaleY = sized ? form.origheight.value / image.naturalHeight : 1;
-            form.crop_units.value = sized ? 'original' : 'preview';
+            const originalPixels = <?php echo encode_js_value($resource_image_panel); ?>
+                || (!slideshow_edit && (form.new_width.value || form.new_height.value));
+            const scaleX = originalPixels ? form.origwidth.value / image.naturalWidth : 1;
+            const scaleY = originalPixels ? form.origheight.value / image.naturalHeight : 1;
+            form.crop_units.value = originalPixels ? 'original' : 'preview';
             form.xcoord.value = Math.round(data.x * scaleX);
             form.ycoord.value = Math.round(data.y * scaleY);
             form.width.value = Math.round(data.width * scaleX);
@@ -89,36 +89,16 @@ if (!$resource_image_panel) {
             const form = document.imagetools_form;
             const width = Math.max(0, Number(form.new_width.value));
             const height = Math.max(0, Number(form.new_height.value));
-            document.getElementById('crop_imgholder').classList.toggle(
-                'crop-fixed-size',
-                !slideshow_edit && width > 0 && height > 0
-            );
-            if (slideshow_edit || (!width && !height)) {
-                cropper.setAspectRatio(width && height ? width / height : NaN);
-                writeCrop(cropper.getData());
-                return;
+            // Output dimensions constrain the shape, not the number of source pixels selected.
+            const ratio = width && height ? width / height : NaN;
+            // Cropper re-centres the box even if the ratio is unchanged (e.g. switching save action).
+            if (!Object.is(cropper.options.aspectRatio, ratio)) {
+                cropper.setAspectRatio(ratio);
             }
-
-            const image = cropper.getImageData();
-            const current = cropper.getData();
-            const scaleX = image.naturalWidth / form.origwidth.value;
-            const scaleY = image.naturalHeight / form.origheight.value;
-            const enlargement = Math.max(1, width / form.origwidth.value, height / form.origheight.value);
-            const w = width
-                ? width * scaleX / enlargement
-                : current.width || image.naturalWidth * height / form.origheight.value;
-            const h = height
-                ? height * scaleY / enlargement
-                : current.height || image.naturalHeight * width / form.origwidth.value;
-            const centreX = current.width ? current.x + current.width / 2 : image.naturalWidth / 2;
-            const centreY = current.height ? current.y + current.height / 2 : image.naturalHeight / 2;
-            cropper.setAspectRatio(NaN);
-            cropper.crop().setData({
-                x: Math.max(0, Math.min(centreX - w / 2, image.naturalWidth - w)),
-                y: Math.max(0, Math.min(centreY - h / 2, image.naturalHeight - h)),
-                width: w,
-                height: h
-            });
+            if (!slideshow_edit && (width || height) && !cropper.cropped) {
+                cropper.crop();
+            }
+            writeCrop(cropper.getData());
         }
 
         function attachCropper(data = null) {
@@ -142,18 +122,10 @@ if (!$resource_image_panel) {
                 minContainerWidth: 0,
                 minContainerHeight: 0,
                 ready() {
+                    if (form.new_width.value || form.new_height.value) fitCropToSize();
                     if (data && data.width && data.height) {
                         this.cropper.crop().setData(data);
                     }
-                    if (form.new_width.value || form.new_height.value) fitCropToSize();
-                },
-                cropstart(event) {
-                    if (!slideshow_edit && form.new_width.value && form.new_height.value && event.detail.action !== 'all') {
-                        event.preventDefault();
-                    }
-                },
-                cropend() {
-                    if (!slideshow_edit && (form.new_width.value || form.new_height.value)) fitCropToSize();
                 },
                 crop() {
                     writeCrop(this.cropper.getData());
@@ -164,7 +136,6 @@ if (!$resource_image_panel) {
         function removeCropper() {
             cropper.destroy();
             cropper = null;
-            document.getElementById('crop_imgholder').classList.remove('crop-fixed-size');
             writeCrop({x: 0, y: 0, width: 0, height: 0});
         }
 
@@ -361,6 +332,7 @@ if (!$resource_image_panel) {
             var crop_data = {
                 ref: '<?php echo (int) $ref; ?>',
                 reload_image: 'true',
+                crop_units: document.imagetools_form.crop_units.value,
                 gamma: jQuery('#gamma').val(),
                 tfactions: tfactions.join(),
                 k: <?php echo encode_js_value($k); ?>,
@@ -400,7 +372,7 @@ if (!$resource_image_panel) {
                                 next();
                             });
                         }
-                        jQuery(image).attr('src','<?php echo $crop_pre_url ?>&' + Date.now());
+                        image.src = data.previewUrl;
                         }
                     else if (next)
                         {
@@ -520,7 +492,7 @@ if (!$resource_image_panel) {
     if ($manage_slideshow) {
         $saveactions = array_intersect_key($saveactions, ['slideshow' => true]);
     }
-    $default_action = $resource_image_panel && isset($saveactions['alternative'])
+    $default_action = $resource_image_panel && !isset($saveactions['download']) && isset($saveactions['alternative'])
         ? 'alternative'
         : (array_key_first($saveactions) ?? '');
 
@@ -682,7 +654,7 @@ $image_crop_url = $baseurl_short . 'pages/transform/image_crop.php';
         <input type='hidden' name='cropsize' id='cropsize' value='<?php echo $cropper_cropsize; ?>' />
         <input type='hidden' name='lastWidthSetting' id='lastWidthSetting' value='' />
         <input type='hidden' name='lastHeightSetting' id='lastHeightSetting' value='' />
-        <input type="hidden" name="crop_units" value="preview">
+        <input type="hidden" name="crop_units" value="<?php echo $resource_image_panel ? 'original' : 'preview'; ?>">
         <input type="hidden" name="origwidth" id="origwidth" value="<?php echo (int) $source_width; ?>">
         <input type="hidden" name="origheight" id="origheight" value="<?php echo (int) $source_height; ?>">
         <input type='hidden' name='tfactions' id='tfactions'  value='<?php echo $tfactions ?>' />

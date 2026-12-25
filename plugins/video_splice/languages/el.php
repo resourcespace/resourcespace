@@ -2,7 +2,7 @@
 
 
 $lang["action-trim"]='Περικοπή';
-$lang["video-trim"]='Περικοπή Βίντεο';
+$lang["video-trim"]='Περικοπή βίντεο';
 $lang["video-trim-warning"]='Προειδοποίηση περικοπής';
 $lang["video-trim-warning-text"]='Το σημείο αρχής ή τέλους περικοπής προχωρά το μήκος της προεπισκόπησης του βίντεο.<br><br>Η προεπισκόπηση που παρέχεται δεν αντιπροσωπεύει πλήρως το τελικό αποτέλεσμα, σκεφτείτε να αυξήσετε το μήκος της προεπισκόπησης του βίντεο και να δημιουργήσετε εκ νέου αρχεία προεπισκόπησης αν θέλετε να προεπισκοπήσετε το αποτέλεσμα της περικοπής.';
 $lang["video-trim_new-response"]='Δημιουργήθηκαν νέο(ι) αντικείμενο(α): Αναγνωριστικό(ά) αντικειμένου [ %links]. Μπορείτε να συνεχίσετε να πραγματοποιείτε επιπλέον περικοπές παρακάτω.';
@@ -16,9 +16,9 @@ $lang["video_bitrate_resource_field"]='Ρυθμός μετάδοσης bit βί�
 $lang["video_size_resource_field"]='Μέγεθος εξόδου βίντεο';
 $lang["frame_rate_resource_field"]='Ρυθμός καρέ εξόδου';
 $lang["aspect_ratio_resource_field"]='Αναλογία διαστάσεων εξόδου';
-$lang["video-splice"]='Συγχώνευση Βίντεο';
+$lang["video-splice"]='Συνένωση βίντεο';
 $lang["video-splice-intro"]='Συνδυάστε αρκετούς πόρους βίντεο για να δημιουργήσετε έναν συνδυασμένο πόρο βίντεο. Σύρετε και αποθέστε τις μικρογραφίες παρακάτω για να αλλάξετε τη σειρά των βίντεο κλιπ.';
-$lang["action-splice"]='Συγχώνευση';
+$lang["action-splice"]='Συνένωση';
 $lang["video_splice_order"]='Βίντεο πόροι με σειρά';
 $lang["video_splice_select_video"]='Μορφή βίντεο';
 $lang["video_splice_select_resolution"]='Ανάλυση βίντεο';
@@ -48,9 +48,9 @@ $lang["video_splice_error_invalid_action"]='Σφάλμα: Μη έγκυρη εν
 $lang["plugin-video_splice-title"]='Συγκόλληση Βίντεο';
 $lang["plugin-video_splice-desc"]='Προσθέτει δυνατότητα κοπής και συγκόλλησης βίντεο';
 $lang["page-title_video_splice_setup"] = 'Ρύθμιση Πρόσθετου Video Splice';
-$lang["page-title_video_splice_splice"] = 'Σύνθεση Βίντεο';
-$lang["page-title_video_splice_trim"] = 'Αποκοπή Βίντεο';
+$lang["page-title_video_splice_splice"] = 'Συνένωση βίντεο';
+$lang["page-title_video_splice_trim"] = 'Περικοπή βίντεο';
 
 $lang['video-trim-hint'] = 'Μετακινήστε τις λαβές έναρξης και λήξης για να προεπισκοπήσετε το τμήμα που θέλετε να κρατήσετε.';
-$lang['video-trim-start'] = 'Έναρξη περικοπής';
-$lang['video-trim-end'] = 'Λήξη περικοπής';
+$lang['video-trim-start'] = 'Αρχή αποσπάσματος';
+$lang['video-trim-end'] = 'Τέλος αποσπάσματος';

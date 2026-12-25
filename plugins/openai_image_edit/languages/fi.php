@@ -1,10 +1,10 @@
 <?php
 
 
-$lang["openai_image_edit__edit_with_ai"]='Muokkaa AI:lla (beta)';
+$lang["openai_image_edit__edit_with_ai"]='Muokkaa AI:lla';
 $lang["openai_image_edit__prompt"]='Kehoitus';
-$lang["openai_image_edit__preparing_images"]='OpenAI: Valmistellaan kuvia ja maskeja';
-$lang["openai_image_edit__completing"]='OpenAI: Kuvan viimeistely';
+$lang["openai_image_edit__preparing_images"]='Valmistellaan kuvan maskia';
+$lang["openai_image_edit__completing"]='Viimeistellään kuvaa (noin 2 minuuttia)';
 $lang["openai_image_edit__pensize"]='Harjan koko';
 $lang["openai_image_edit__reset"]='Nollaa';
 $lang["openai_image_edit__generate"]='Tuottaa';
@@ -16,7 +16,7 @@ $lang["openai_image_edit__filename"]='AI muokattu kuva';
 $lang["openai_image_edit__saving_alternative"]='Tallennetaan vaihtoehtoista tiedostoa';
 $lang["openai_image_edit__generating_alternative_previews"]='Esikatselukuvien luominen';
 $lang["openai_image_edit__preparing_image_for_editing"]='Kuvan valmistelu muokkaamista varten';
-$lang["openai_image_edit__sending"]='OpenAI: Kuvadatan siirtäminen';
+$lang["openai_image_edit__sending"]='Siirretään kuvatietoja';
 $lang["openai_image_edit__new"]='Tallenna uutena resurssina';
 
 $lang["openai_image_edit__creating_new_resource"] = 'Luo uusi resurssi';

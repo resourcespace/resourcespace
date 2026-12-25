@@ -53,7 +53,7 @@ $lang["simplesaml_rsconfig"] = 'Bruk standard ResourceSpace konfigurasjonsfiler 
 $lang["simplesaml_sp_generate_config"] = 'Generer SP-konfigurasjon';
 $lang["simplesaml_sp_config"] = 'Tjenestetilbyder (TP) konfigurasjon';
 $lang["simplesaml_sp_data"] = 'Tjenestetilbyder (TP) informasjon';
-$lang["simplesaml_idp_section"] = 'IdP (Identity Provider) = Identitetstilbyder';
+$lang["simplesaml_idp_section"] = 'IdP';
 $lang["simplesaml_idp_metadata_xml"] = 'Lim inn IdP Metadata XML-en';
 $lang["simplesaml_sp_cert_path"] = 'Sti til SP-sertifikatfil (la tom for å generere, men fyll inn sertifikatdetaljer nedenfor)';
 $lang["simplesaml_sp_key_path"] = 'Sti til SP nøkkelfil (.pem) (la stå tom for å generere)';
@@ -82,9 +82,9 @@ $lang["simplesaml_acs_url"] = 'ACS URL / Svar-URL';
 $lang["plugin-simplesaml-title"] = 'Enkel SAML';
 $lang["plugin-simplesaml-desc"] = 'SAML-autentisering for å få tilgang til ResourceSpace';
 $lang["simplesaml_idp_certs"] = 'SAML IdP-sertifikater';
-$lang["simplesaml_idp_cert_expiring"] = 'IdP %idpname-sertifikat utløper kl %expiretime';
-$lang["simplesaml_idp_cert_expired"] = 'IdP %idpname-sertifikat utløp ved %expiretime';
-$lang["simplesaml_idp_cert_expires"] = 'IdP %idpname-sertifikat utløper kl %expiretime';
+$lang["simplesaml_idp_cert_expiring"] = 'Sertifikatet for identitetsleverandøren %idpname utløper snart (%expiretime)';
+$lang["simplesaml_idp_cert_expired"] = 'Sertifikatet for identitetsleverandøren %idpname utløp %expiretime';
+$lang["simplesaml_idp_cert_expires"] = 'Sertifikatet for identitetsleverandøren %idpname utløper %expiretime';
 $lang["simplesaml_check_idp_cert_expiry"] = 'Sjekk utløpsdato for IdP-sertifikat?';
 
 $lang["simplesaml_use_www_label"] = 'Tillat SP metadata forespørsel for "www" rute? (å endre til falsk vil kreve at IdP må utveksle SP metadata på nytt)';

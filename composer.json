@@ -99,12 +99,12 @@
         ],
         "test:env:provision": "@php tests/Support/provision-resourcespace-test-env.php",
         "test:env:cleanup": "@php tests/Support/cleanup-resourcespace-test-env.php",
-        "test:unit": "pest --testsuite=Unit",
+        "test:unit": "@php tests/Support/run-pest.php --testsuite=Unit",
         "test:integration": [
             "Composer\\Config::disableProcessTimeout",
             "@test:env:provision",
             "@putenv RS_TEST_MODE=1",
-            "@php -d auto_prepend_file=tests/Support/bootstrap-resourcespace-test-env.php vendor/bin/pest --testsuite=Integration",
+            "@php tests/Support/run-pest.php --testsuite=Integration",
             "@test:env:cleanup",
             "@putenv RS_TEST_MODE"
         ],

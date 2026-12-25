@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"]='Tăiere';
-$lang["video-trim"]='Tăiere video';
+$lang["action-trim"]='Decupează';
+$lang["video-trim"]='Decupează videoclipul';
 $lang["video-trim-warning"]='Avertisment de tăiere';
 $lang["video-trim-warning-text"]='Punctul sau punctele de tăiere de început sau de sfârșit depășesc lungimea previzualizării video.<br><br>Previzualizarea furnizată nu va reprezenta complet rezultatul final, vă rugăm să luați în considerare creșterea lungimii previzualizării video și recrearea fișierelor de previzualizare dacă doriți să previzualizați rezultatul tăiat.';
 $lang["video-trim_new-response"]='Resurs(e) noi create: ID-uri resurse [ %links]. Puteți continua să faceți tăieri suplimentare mai jos.';
@@ -16,7 +16,7 @@ $lang["video_bitrate_resource_field"]='Ieșire bitrate video';
 $lang["video_size_resource_field"]='Dimensiunea fișierului video de ieșire';
 $lang["frame_rate_resource_field"]='Ieșire cadru pe secundă';
 $lang["aspect_ratio_resource_field"]='Ieșire raport de aspect';
-$lang["video-splice"]='Unire video';
+$lang["video-splice"]='Unește videoclipurile';
 $lang["video-splice-intro"]='Îmbinați mai multe resurse video pentru a forma o singură resursă video combinată. Trageți și plasați miniaturile de mai jos pentru a reordona clipurile video.';
 $lang["video_splice_order"]='Resurse video în ordine';
 $lang["video_splice_select_video"]='Format video';
@@ -43,14 +43,14 @@ $lang["video_splice_no_export_folder"]='Nu se poate efectua exportul deoarece nu
 $lang["video_splice_incorrect_quantity"]='Un resurs valid a fost fie eliminat, fie adăugat la colecție de când această pagină a fost încărcată. Vă rugăm să încercați din nou.';
 $lang["video_splice_createdfromvideosplice"]='Creat din pluginul Video Splice';
 $lang["video-trim_output"]='Ieșire';
-$lang["action-splice"]='Îmbinare';
+$lang["action-splice"]='Unește';
 $lang["video_splice_error_invalid_action"]='Eroare: Acțiune invalidă';
 $lang["plugin-video_splice-title"]='Îmbinare video';
 $lang["plugin-video_splice-desc"]='Adaugă capacitatea de tăiere și îmbinare a videoclipurilor';
 $lang["page-title_video_splice_setup"] = 'Configurare Plugin Video Splice';
-$lang["page-title_video_splice_splice"] = 'Îmbină Video';
-$lang["page-title_video_splice_trim"] = 'Tăiați videoclipul';
+$lang["page-title_video_splice_splice"] = 'Unește videoclipurile';
+$lang["page-title_video_splice_trim"] = 'Decupează videoclipul';
 
 $lang['video-trim-hint'] = 'Mutați mânerele de început și sfârșit pentru a previzualiza secțiunea de păstrat.';
-$lang['video-trim-start'] = 'Început decupare';
-$lang['video-trim-end'] = 'Sfârșit decupare';
+$lang['video-trim-start'] = 'Începutul secvenței';
+$lang['video-trim-end'] = 'Sfârșitul secvenței';

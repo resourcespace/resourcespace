@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"] = 'Gupitin';
-$lang["video-trim"] = 'Pagputol ng Video';
+$lang["action-trim"] = 'Paikliin';
+$lang["video-trim"] = 'Paikliin ang video';
 $lang["video-trim-warning"] = 'Babala sa Pagputol';
 $lang["video-trim-warning-text"] = 'Ang iyong simula o wakas na trim point/s ay lumalampas sa haba ng video preview.<br><br>Ang preview na ibinigay ay hindi ganap na kumakatawan sa huling resulta, mangyaring isaalang-alang ang pagtaas ng haba ng iyong video preview at muling lumikha ng mga preview file kung nais mong i-preview ang trimmed na resulta.';
 $lang["video-trim_output"] = 'I-output';
@@ -17,9 +17,9 @@ $lang["video_bitrate_resource_field"] = 'Output ng bitrate ng video';
 $lang["video_size_resource_field"] = 'Sukat ng output ng video';
 $lang["frame_rate_resource_field"] = 'Bilang ng frame output';
 $lang["aspect_ratio_resource_field"] = 'Sukat ng aspeto ng output';
-$lang["video-splice"] = 'Pagputol ng Video';
+$lang["video-splice"] = 'Pagsamahin ang mga video';
 $lang["video-splice-intro"] = 'Pagsamahin ang ilang mga video na mapagkukunan upang bumuo ng isang pinagsamang video na mapagkukunan. I-drag at i-drop ang mga thumbnail sa ibaba upang muling ayusin ang mga video clip.';
-$lang["action-splice"] = 'Mag-ugnay';
+$lang["action-splice"] = 'Pagsamahin';
 $lang["video_splice_order"] = 'Mga mapagkukunang video sa tamang pagkakasunod-sunod';
 $lang["video_splice_select_video"] = 'Format ng video';
 $lang["video_splice_select_resolution"] = 'Resolusyon ng video';
@@ -46,12 +46,12 @@ $lang["video_splice_incorrect_quantity"] = 'Ang isang wastong yaman ay tinanggal
 $lang["video_splice_createdfromvideosplice"] = 'Ginawa mula sa Video Splice plugin';
 $lang["video_splice_error_invalid_action"] = 'Error : Di wastong aksyon';
 $lang["page-title_video_splice_setup"] = 'I-set up ang Video Splice Plugin';
-$lang["page-title_video_splice_splice"] = 'Pagsamahin ang Video';
-$lang["page-title_video_splice_trim"] = 'I-trim ang Video';
+$lang["page-title_video_splice_splice"] = 'Pagsamahin ang mga video';
+$lang["page-title_video_splice_trim"] = 'Paikliin ang video';
 
 $lang['plugin-video_splice-title'] = 'Pagsasama ng Video';
 $lang['plugin-video_splice-desc'] = 'Kakayahan sa pag-trim at pagsasama ng video.';
 
 $lang['video-trim-hint'] = 'Ilipat ang mga panimulang at panghuling hawakan upang makita ang seksyong itatago.';
-$lang['video-trim-start'] = 'Simula ng pag-trim';
-$lang['video-trim-end'] = 'Wakas ng pag-trim';
+$lang['video-trim-start'] = 'Simula ng clip';
+$lang['video-trim-end'] = 'Dulo ng clip';

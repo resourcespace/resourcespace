@@ -174,6 +174,7 @@ $asset_url = $baseurl_short . 'plugins/consentmanager/';
                     if ($answers['guardian'] !== '') {
                         $details[] = [$lang['cm_external_guardian'], $answers['guardian']];
                     }
+                    $details = array_merge($details, consentmanager_external_requester_rows($request, $terms));
                     foreach ($terms['options'] as $index => $label) {
                         $granted = $answers['options'][$index];
                         $details[] = [$label, $lang[$granted ? 'cm_external_granted' : 'cm_external_declined']];
@@ -182,6 +183,7 @@ $asset_url = $baseurl_short . 'plugins/consentmanager/';
                         $details[] = [$label, $answers['fields'][$index]];
                     }
                     $details[] = [$lang['cm_external_signatory'], $response['signatory']];
+                    $details[] = [$lang['cm_external_signed_at'], $response['signed_at']];
                     $details[] = [$lang['cm_external_method'], $lang['cm_external_method_' . $response['method']]];
                     ?>
                     <dl>
@@ -190,6 +192,22 @@ $asset_url = $baseurl_short . 'plugins/consentmanager/';
                             <dd class="cm-terms"><?php echo escape($value); ?></dd>
                         <?php } ?>
                     </dl>
+                    <?php if ($response['method'] === 'typed') { ?>
+                        <em><?php echo escape($response['signature']); ?></em>
+                    <?php } else { ?>
+                        <svg viewBox="0 0 168 40" width="100%" role="img" fill="none" stroke="currentColor"
+                             stroke-width="0.6" aria-label="<?php echo escape($lang['cm_external_method_drawn']); ?>">
+                            <?php foreach (consentmanager_external_json($response['signature']) as $stroke) {
+                                $points = array_map(
+                                    static fn(array $p): string => (168 * (float) $p[0]) . ',' . (40 * (float) $p[1]),
+                                    $stroke
+                                );
+                                ?>
+                                <polyline points="<?php echo escape(implode(' ', $points)); ?>"></polyline>
+                            <?php } ?>
+                        </svg>
+                    <?php } ?>
+                    <p class="cm-terms"><?php echo escape($response['signature_notice']); ?></p>
                 </section>
                 <form method="post">
                     <?php generateFormToken('cm_external_correct'); ?>

@@ -1,10 +1,10 @@
 <?php
 
 
-$lang["openai_image_edit__edit_with_ai"]='Bewerken met AI (beta)';
+$lang["openai_image_edit__edit_with_ai"]='Bewerken met AI';
 $lang["openai_image_edit__prompt"]='Opdracht';
-$lang["openai_image_edit__preparing_images"]='OpenAI: Voorbereiden van afbeeldingen en maskers';
-$lang["openai_image_edit__completing"]='OpenAI: Het voltooien van de afbeelding';
+$lang["openai_image_edit__preparing_images"]='Afbeeldingsmasker voorbereiden';
+$lang["openai_image_edit__completing"]='Afbeelding afronden (ongeveer 2 minuten)';
 $lang["openai_image_edit__pensize"]='Borstelgrootte';
 $lang["openai_image_edit__reset"]='Resetten';
 $lang["openai_image_edit__generate"]='Genereren';
@@ -16,10 +16,10 @@ $lang["openai_image_edit__filename"]='AI bewerkte afbeelding';
 $lang["openai_image_edit__saving_alternative"]='Alternatief bestand opslaan';
 $lang["openai_image_edit__generating_alternative_previews"]='Voorbeeldafbeeldingen genereren';
 $lang["openai_image_edit__preparing_image_for_editing"]='Afbeelding voorbereiden voor bewerking';
-$lang["openai_image_edit__sending"]='OpenAI: Beeldgegevens overdragen';
-$lang["openai_image_edit__new"]='Opslaan als een nieuwe bron';
+$lang["openai_image_edit__sending"]='Afbeeldingsgegevens overdragen';
+$lang["openai_image_edit__new"]='Als nieuw materiaal opslaan';
 
-$lang["openai_image_edit__creating_new_resource"] = 'Nieuwe bron maken';
+$lang["openai_image_edit__creating_new_resource"] = 'Nieuw materiaal aanmaken';
 $lang["openai_image_edit__introtext"] = 'Voer in het promptvak een beschrijving in van de wijzigingen die u aan de afbeelding wilt laten aanbrengen. Gebruik indien gewenst de penseel om delen van de afbeelding te wissen, waardoor die gebieden opnieuw gegenereerd worden.';
 $lang["page-title_openai_image_edit_edit"] = 'OpenAI Bewerken';
 $lang["page-title_openai_image_edit_get_png"] = 'OpenAI PNG ophalen';

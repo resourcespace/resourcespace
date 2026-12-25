@@ -3,9 +3,7 @@
 
 $lang["rss_setup_heading"]='Configurazione RSS2';
 $lang["rss_fields"]='Campi RSS:';
-$lang["rss_ttl"]='RSS TTL: 
-
-RSS TTL significa "Time To Live" (Tempo di vita) per gli elementi RSS. Indica il tempo in cui un elemento RSS rimane in cache prima di essere aggiornato.';
+$lang["rss_ttl"]='RSS TTL:';
 $lang["rss_show_field_titles"]='Mostra i titoli dei campi';
 $lang["new_content_rss_feed"]='Nuovo feed RSS di contenuti';
 $lang["subject"]='Oggetto';

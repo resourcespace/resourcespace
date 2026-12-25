@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'เวลาประทับ';
 $lang["video_scene_thumbnail"] = 'ภาพขนาดย่อ';
 $lang["video_scene_description"] = 'คำอธิบาย';
 $lang["video_scene_edit_description"] = 'แก้ไขคำอธิบายฉากที่ %time';
-$lang["video_scene_invalid_description"] = 'กรุณาใส่คำอธิบายที่ถูกต้องไม่เกิน 16,000 ไบต์';
 $lang["video_scene_description_missing"] = 'ฉากนี้ไม่มีอยู่แล้ว กรุณาโหลดหน้าทรัพยากรใหม่';
 $lang["video_scene_description_save_failed"] = 'ไม่สามารถบันทึกคำอธิบายได้ กรุณาลองใหม่หรือลองโหลดหน้าทรัพยากรใหม่';
 $lang["video_scene_description_saved"] = 'บันทึกคำอธิบายฉากเรียบร้อยแล้ว';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'ทดสอบการเชื่อมต่อ
 $lang['video_scene_connected'] = 'OpenAI ยอมรับคีย์ โมเดล และการตั้งค่าการประชุมแบบเรียลไทม์แล้ว';
 $lang['video_scene_test_failed'] = 'การเชื่อมต่อ OpenAI ล้มเหลว โปรดตรวจสอบคีย์ โมเดล และการพึ่งพา Python';
 $lang['video_scene_field_failed'] = 'ตรวจสอบสิทธิ์ของช่องค้นหาและการล็อกทรัพยากร';
-$lang['video_scene_backfill'] = 'งานออฟไลน์จะเขียนทับช่องนี้ด้วยคำอธิบายฉากที่มีอยู่';
 $lang['video_scene_require_field'] = 'เลือกช่องข้อความที่มีการจัดทำดัชนีคำหลักโดยไม่มีการจัดทำดัชนีค่าทั้งหมด';
 $lang['video_scene_require_key'] = 'ป้อนคีย์ API ของ OpenAI เพื่อทดสอบการเชื่อมต่อ';
+
+$lang['video_scene_invalid_description'] = 'กรอกคำอธิบายที่ถูกต้อง ความยาวไม่เกิน 65,535 ไบต์';
+$lang['video_scene_backfill'] = 'งานออฟไลน์จะเขียนทับช่องนี้ด้วยคำอธิบายฉากที่ได้รับการยืนยัน ปฏิเสธการเข้าถึงช่องนี้สำหรับกลุ่มที่มีข้อจำกัดการดูตัวอย่างหรือจำกัดการดาวน์โหลด';

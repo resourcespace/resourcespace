@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"] = '裁剪';
-$lang["video-trim"] = '影片裁剪';
+$lang["action-trim"] = '剪輯';
+$lang["video-trim"] = '剪輯影片';
 $lang["video-trim-warning"] = '裁剪警告';
 $lang["video-trim-warning-text"] = '您的起始或結束裁剪點超過影片預覽長度。<br><br>提供的預覽將無法完全代表最終結果，如果您希望預覽裁剪後的效果，請考慮增加影片預覽長度並重新生成預覽檔案。';
 $lang["video-trim_output"] = '輸出';
@@ -17,9 +17,9 @@ $lang["video_bitrate_resource_field"] = '影片比特率輸出';
 $lang["video_size_resource_field"] = '影片大小輸出';
 $lang["frame_rate_resource_field"] = '幀率輸出';
 $lang["aspect_ratio_resource_field"] = '長寬比輸出';
-$lang["video-splice"] = '影片拼接';
+$lang["video-splice"] = '合併影片';
 $lang["video-splice-intro"] = '將多個影片資源拼接成一個合併的影片資源。拖放縮圖以重新排序影片片段。';
-$lang["action-splice"] = '拼接';
+$lang["action-splice"] = '合併';
 $lang["video_splice_order"] = '影片資源排序';
 $lang["video_splice_select_video"] = '影片格式';
 $lang["video_splice_select_resolution"] = '影片解析度';
@@ -46,12 +46,12 @@ $lang["video_splice_incorrect_quantity"] = '自此頁面載入後，資源庫中
 $lang["video_splice_createdfromvideosplice"] = '由影片拼接插件建立';
 $lang["video_splice_error_invalid_action"] = '錯誤：無效的操作';
 $lang["page-title_video_splice_setup"] = '設定影片拼接插件';
-$lang["page-title_video_splice_splice"] = '拼接影片';
-$lang["page-title_video_splice_trim"] = '裁剪影片';
+$lang["page-title_video_splice_splice"] = '合併影片';
+$lang["page-title_video_splice_trim"] = '剪輯影片';
 
 $lang['plugin-video_splice-title'] = '影片剪接';
 $lang['plugin-video_splice-desc'] = '影片剪輯與拼接功能。';
 
 $lang['video-trim-hint'] = '移動開始和結束控制點以預覽要保留的部分。';
-$lang['video-trim-start'] = '裁剪開始';
-$lang['video-trim-end'] = '裁剪結束';
+$lang['video-trim-start'] = '片段起點';
+$lang['video-trim-end'] = '片段終點';

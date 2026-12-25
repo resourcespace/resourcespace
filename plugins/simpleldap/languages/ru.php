@@ -2,11 +2,11 @@
 
 
 $lang["simpleldap_ldaptype"]='Поставщик каталога';
-$lang["ldapserver"]='Сервер LDAP';
+$lang["ldapserver"]='Сервер или URL LDAP, например ldaps://hostname:port';
 $lang["ldap_encoding"]='Кодировка данных, полученных от сервера LDAP (установлено, если не UTF-8 и данные некорректно отображаются - например, отображаемое имя)';
 $lang["domain"]='Домен AD; если несколько, разделяйте точкой с запятой.';
 $lang["emailsuffix"]='Электронный адрес суффикс - используется, если не найдены данные атрибута электронной почты';
-$lang["port"]='Порт';
+$lang["port"]='Порт (используется, только если выше не указан полный URL LDAP)';
 $lang["basedn"]='Базовый DN. Если пользователи находятся в нескольких DN, разделяйте их точкой с запятой';
 $lang["loginfield"]='Поле входа (Login Field)';
 $lang["usersuffix"]='Суффикс пользователя (точка будет добавлена перед суффиксом)';
@@ -41,7 +41,7 @@ $lang["simpleldap_password"]='Пароль';
 $lang["simpleldap_test_auth"]='Проверка аутентификации';
 $lang["simpleldap_domain"]='Домен';
 $lang["simpleldap_displayname"]='Отображаемое имя';
-$lang["simpleldap_memberof"]='Участник (Uchastnik)';
+$lang["simpleldap_memberof"]='Участник';
 $lang["simpleldap_test_title"]='Тест';
 $lang["simpleldap_result"]='Результат';
 $lang["simpleldap_retrieve_user"]='Получить данные пользователя';

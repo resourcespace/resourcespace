@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Zistené tváre';
 $lang["faces-detected-face"] = 'Zistená tvár';
-$lang["faces-confidence"] = 'Dôvera';
+$lang["faces-confidence"] = 'Istota detekcie tváre';
 $lang["faces-find-matching"] = 'Nájdite zodpovedajúce tváre';
 $lang["faces-configuration"] = 'Konfigurácia AI tvárí';
-$lang["faces-service-endpoint"] = 'Python FastAPI service URL';
-$lang["faces-match-threshold"] = 'Práh zhody tváre: aká úroveň podobnosti sa považuje za zhodu pri vyhľadávaní tvárí? Odporúčané 30%.';
-$lang["faces-tag-threshold"] = 'Prahová hodnota označenia tváre: aká úroveň podobnosti sa považuje za zhodu pri automatickom označovaní tvárí? Navrhnuté 50%.';
+$lang["faces-service-endpoint"] = 'URL adresa služby FastAPI v jazyku Python';
+$lang["faces-match-threshold"] = 'Minimálna podobnosť na určenie zhody pri vyhľadávaní tvárí. Odporúčame 30 %. Ak je vo výsledkoch veľa nesprávnych zhôd, hodnotu zvýšte.';
+$lang["faces-tag-threshold"] = 'Minimálna podobnosť na automatické označovanie tvárí. Odporúčame 50 %. Ak sa tváre často označujú nesprávne, hodnotu zvýšte.';
 $lang["faces-tag-field"] = 'Pole obsahujúce mená označených jednotlivcov. Toto by malo byť pole s dynamickým rozbaľovacím zoznamom.';
 $lang["faces-name"] = 'Názov';
 $lang["faces-detect-on-upload"] = 'Skenovať tváre pri nahrávaní?';

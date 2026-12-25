@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"] = 'Абрэзка';
-$lang["video-trim"] = 'Вырэзка відэа';
+$lang["action-trim"] = 'Абрэзаць';
+$lang["video-trim"] = 'Абрэзка відэа';
 $lang["video-trim-warning"] = 'Папярэджанне аб скарачэнні';
 $lang["video-trim-warning-text"] = 'Вашы пункты адсечкі на пачатку або ў канцы перавышаюць працягласць папярэдняга прагляду відэа.<br><br>Папярэдні прагляд, які прадстаўлены, не будзе поўнасцю адлюстроўваць канчатковы вынік, калі ласка, разгледзьце магчымасць павелічэння працягласці папярэдняга прагляду відэа і перастварэння файлаў папярэдняга прагляду, калі вы жадаеце праглядзець адрэзаны вынік.';
 $lang["video-trim_output"] = 'Выхад';
@@ -17,9 +17,9 @@ $lang["video_bitrate_resource_field"] = 'Бітрэйт вываду відэа'
 $lang["video_size_resource_field"] = 'Памер выхаднога відэа';
 $lang["frame_rate_resource_field"] = 'Частата кадраў на выхадзе';
 $lang["aspect_ratio_resource_field"] = 'Формат вываду аспекту';
-$lang["video-splice"] = 'Відрэзка відэа';
+$lang["video-splice"] = 'Аб’яднанне відэа';
 $lang["video-splice-intro"] = 'Злучыце некалькі відэарэсурсаў у адзін аб\'яднаны відэарэсурс. Перацягніце і адпусціце мініяцюры ніжэй, каб змяніць парадак відэакліпаў.';
-$lang["action-splice"] = 'Злучыць';
+$lang["action-splice"] = 'Аб’яднаць';
 $lang["video_splice_order"] = 'Відэарэсурсы ў парадку';
 $lang["video_splice_select_video"] = 'Фармат відэа';
 $lang["video_splice_select_resolution"] = 'Разрозненне відэа';
@@ -46,12 +46,12 @@ $lang["video_splice_incorrect_quantity"] = 'Дзейны рэсурс быў а�
 $lang["video_splice_createdfromvideosplice"] = 'Створана з плагіна Video Splice';
 $lang["video_splice_error_invalid_action"] = 'Памылка : Неправільная дзеянне';
 $lang["page-title_video_splice_setup"] = 'Наладка плагіна Video Splice';
-$lang["page-title_video_splice_splice"] = 'Злучыць відэа';
-$lang["page-title_video_splice_trim"] = 'Абрэзці відэа';
+$lang["page-title_video_splice_splice"] = 'Аб’яднанне відэа';
+$lang["page-title_video_splice_trim"] = 'Абрэзка відэа';
 
 $lang['plugin-video_splice-title'] = 'Злучэнне відэа';
 $lang['plugin-video_splice-desc'] = 'Магчымасць абразання і злучэння відэа.';
 
 $lang['video-trim-hint'] = 'Перамяшчайце пачатковыя і канчатковыя ручкі, каб праглядзець раздзел для захавання.';
-$lang['video-trim-start'] = 'Пачатак абразання';
-$lang['video-trim-end'] = 'Канец абразання';
+$lang['video-trim-start'] = 'Пачатак фрагмента';
+$lang['video-trim-end'] = 'Канец фрагмента';

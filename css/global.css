@@ -4786,44 +4786,25 @@ div.slide:not([style]) {
     padding: var(--space-8);
 }
 
-.admin-menu-tabs {
-    display: flex;
-    width: fit-content;
-    max-width: 100%;
-    box-sizing: border-box;
-    gap: var(--space-2);
-    margin-bottom: var(--space-8);
-    padding: var(--space-4);
-    border-radius: var(--space-8);
-    background: var(--colour-surface-300);
+#admin-menu-content .segmented-control-container {
+    padding-bottom: var(--space-8);
 }
 
-.admin-menu-tabs [role="tab"] {
+.admin-menu-tabs {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.admin-menu-tabs button[role="tab"] {
     display: flex;
-    flex: 1 1 auto;
     align-items: center;
-    justify-content: center;
     gap: var(--space-8);
-    min-width: 0;
-    margin: 0;
-    padding: var(--space-8) var(--space-12);
-    border: 0;
-    border-radius: var(--space-4);
-    background: transparent;
-    box-shadow: none;
-    color: var(--colour-typography-900);
-    font: inherit;
-    font-weight: 600;
+    white-space: normal;
     overflow-wrap: anywhere;
 }
 
-.admin-menu-tabs [role="tab"]:hover {
-    background: var(--colour-surface-400);
-}
-
-.admin-menu-tabs [role="tab"][aria-selected="true"] {
-    background: var(--colour-surface-mode-surface);
-    box-shadow: 0 0 0 1px var(--colour-surface-400);
+.admin-menu-section {
+    padding-block: 5px;
 }
 
 .admin-menu-links {
@@ -8585,6 +8566,22 @@ a[data-resource-workflow-open]:is(:hover, :focus-visible) {
     color: var(--colour-typography-600);
 }
 
+.resource-provider-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    container-type: size;
+}
+
+.resource-provider-preview > iframe {
+    border: 0;
+    width: min(100%, var(--video-width), calc(100cqh * var(--video-ratio)));
+    height: auto;
+    aspect-ratio: var(--video-ratio);
+}
+
 .preview-image-container .videojscontent {
     width: 100%;
 }
@@ -10277,7 +10274,7 @@ a[data-resource-workflow-open]:is(:hover, :focus-visible) {
 }
 
 
-/* Segmented tabs used inside resource content pages. */
+/* Shared segmented tabs. */
 .segmented-control-container {
     display: flex;
     padding-bottom: var(--space-20, 20px);
@@ -10666,6 +10663,13 @@ a[data-resource-workflow-open]:is(:hover, :focus-visible) {
             flex-direction: column;
             height: auto;
             gap: var(--space-16);
+        }
+        & .resource-provider-preview {
+            container-type: normal;
+            height: auto;
+        }
+        & .resource-provider-preview > iframe {
+            width: min(100%, var(--video-width), calc(50vh * var(--video-ratio)));
         }
         & .resource-document-preview {
             height: auto;
@@ -12220,11 +12224,6 @@ fieldset.config-dependent-field {
 #crop_imgholder {
     max-width: 100%;
     min-width: 0;
-}
-
-/* Fixed-size selections can only move. Resize handles cover the drag area on small previews. */
-#crop_imgholder.crop-fixed-size :is(.cropper-line, .cropper-point) {
-    display: none;
 }
 
 #cropimage {

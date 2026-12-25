@@ -17,9 +17,9 @@ $lang["video_bitrate_resource_field"] = 'Битрейт на видеото';
 $lang["video_size_resource_field"] = 'Размер на видеото';
 $lang["frame_rate_resource_field"] = 'Честота на кадрите';
 $lang["aspect_ratio_resource_field"] = 'Изходно съотношение на страните';
-$lang["video-splice"] = 'Видео сливане';
+$lang["video-splice"] = 'Обединяване на видеоклипове';
 $lang["video-splice-intro"] = 'Обединете няколко видео ресурса в един комбиниран видео ресурс. Плъзнете и пуснете миниатюрите по-долу, за да пренаредите видеоклиповете.';
-$lang["action-splice"] = 'Сливане';
+$lang["action-splice"] = 'Обедини';
 $lang["video_splice_order"] = 'Видео ресурси в ред';
 $lang["video_splice_select_video"] = 'Видео формат';
 $lang["video_splice_select_resolution"] = 'Видео резолюция';
@@ -46,12 +46,12 @@ $lang["video_splice_incorrect_quantity"] = 'Валиден ресурс е би�
 $lang["video_splice_createdfromvideosplice"] = 'Създадено от плъгина Video Splice';
 $lang["video_splice_error_invalid_action"] = 'Грешка: Невалидно действие';
 $lang["page-title_video_splice_setup"] = 'Настройка на плъгина Video Splice';
-$lang["page-title_video_splice_splice"] = 'Обединяване на видео';
+$lang["page-title_video_splice_splice"] = 'Обединяване на видеоклипове';
 $lang["page-title_video_splice_trim"] = 'Изрязване на видео';
 
 $lang['plugin-video_splice-title'] = 'Видео свързване';
 $lang['plugin-video_splice-desc'] = 'Възможност за изрязване и свързване на видео.';
 
 $lang['video-trim-hint'] = 'Преместете началните и крайните дръжки, за да прегледате секцията, която искате да запазите.';
-$lang['video-trim-start'] = 'Начало на изрязване';
-$lang['video-trim-end'] = 'Край на изрязване';
+$lang['video-trim-start'] = 'Начало на откъса';
+$lang['video-trim-end'] = 'Край на откъса';

@@ -13,11 +13,22 @@ function video_scene_render_panel()
         return false;
     }
     $scenes = ps_query(
-        'SELECT ref, start_time, end_time, description FROM resource_scene '
+        'SELECT ref, start_time, end_time, description, source_signature FROM resource_scene '
         . 'WHERE resource = ? ORDER BY start_frame, ref',
         ['i', (int) $ref]
     );
-    if ($scenes === []) {
+    if (!$scenes) {
+        return false;
+    }
+    $source = video_scene_source((int) $ref);
+    if (!$source) {
+        return false;
+    }
+    $scenes = array_filter(
+        $scenes,
+        static fn(array $row): bool => $row['source_signature'] === $source['signature']
+    );
+    if (!$scenes) {
         return false;
     }
     $show_thumbnails = !check_use_watermark('', $ref);
@@ -99,7 +110,7 @@ function video_scene_render_panel()
                                             <input type="hidden" name="scene"
                                                    value="<?php echo escape($scene['ref']); ?>">
                                             <input type="hidden" name="ajax" value="true">
-                                            <textarea name="description" rows="4" maxlength="16000"
+                                            <textarea name="description" rows="4" maxlength="65535"
                                                 aria-label="<?php echo escape($lang['video_scene_description']); ?>"
                                                 ><?php echo escape($scene['description']); ?></textarea>
                                             <button type="submit"><?php echo escape($lang['save']); ?></button>

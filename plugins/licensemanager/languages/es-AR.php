@@ -22,7 +22,7 @@ $lang["action-unlink"]='Desvincular';
 $lang["unlink_license"]='Desvincular licencia';
 $lang["licensesearch"]='Buscar por licenciante/licenciatario/medio/descripción';
 $lang["linkedresources"]='Recursos vinculados';
-$lang["linklicense"]='Licencia de enlace';
+$lang["linklicense"]='Vincular licencia';
 $lang["unlinklicense"]='Desvincular licencia';
 $lang["selectlicence"]='Por favor, seleccione un ID de licencia';
 $lang["confirmdeletelicensefile"]='¿Estás seguro de que deseas ELIMINAR este archivo? Esta acción no se puede deshacer.';
@@ -54,7 +54,7 @@ $lang["page-title_licensemanager_download"] = 'Descargar Licencia';
 $lang["page-title_licensemanager_edit"] = 'Editar Licencia';
 $lang["page-title_licensemanager_list"] = 'Listar Licencias';
 $lang["page-title_licensemanager_setup"] = 'Configurar el complemento del Gestor de Licencias';
-$lang["page-title_licensemanager_unlink"] = 'Desvincular Licencia';
+$lang["page-title_licensemanager_unlink"] = 'Desvincular licencia';
 
 $lang["collection_actiontype_80"] = 'Licenciamiento';
 $lang['create_new_license'] = 'Crear nueva licencia';

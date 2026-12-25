@@ -1,12 +1,12 @@
 <?php
 $lang['system_export_title'] = 'System Export';
-$lang['system_export_intro'] = 'Export the filestore as a TAR archive and the database as a separate SQL dump.';
+$lang['system_export_intro'] = 'ফাইল ভান্ডারটি TAR আর্কাইভ হিসেবে এবং ডেটাবেসটি আলাদা SQL ডাম্প হিসেবে রপ্তানি করুন।';
 $lang['system_export_filestore'] = 'Filestore';
 $lang['system_export_database'] = 'Database';
 $lang['system_export_download_all'] = 'Download entire filestore';
 $lang['system_export_download_sql'] = 'Download SQL dump';
-$lang['system_export_folder_downloads'] = 'Download by top-level folder';
-$lang['system_export_root_files'] = 'Files and links at the filestore root';
+$lang['system_export_folder_downloads'] = 'শীর্ষ স্তরের ফোল্ডার অনুযায়ী ডাউনলোড করুন';
+$lang['system_export_root_files'] = 'ফাইল ভান্ডারের মূল ডিরেক্টরির ফাইল ও লিঙ্ক';
 
 $lang['system_export_estimate_sizes'] = 'ফাইলস্টোরের আকারের অনুমান';
 $lang['system_export_estimate_starting'] = 'ফাইলস্টোরের আকার অনুমান করা হচ্ছে। ফাইলস্টোর স্ক্যান করতে কিছু সময় লাগতে পারে।';

@@ -3,7 +3,7 @@
 $lang["emu_configuration"] = 'تكوين EMu';
 $lang["emu_api_settings"] = 'إعدادات خادم API';
 $lang["emu_api_server"] = 'عنوان الخادم (مثال: http://[server.address])';
-$lang["emu_api_server_port"] = 'منفذ الخادم (Minfud Alkhadem)';
+$lang["emu_api_server_port"] = 'منفذ الخادم';
 $lang["emu_resource_types"] = 'حدد أنواع الموارد المرتبطة بـ EMu';
 $lang["emu_email_notify"] = 'عنوان البريد الإلكتروني الذي سيتم إرسال الإشعارات إليه. اتركه فارغًا للعودة إلى عنوان البريد الإلكتروني الافتراضي للنظام';
 $lang["emu_script_failure_notify_days"] = 'عدد الأيام بعد الذي يتم فيه عرض التنبيه وإرسال البريد الإلكتروني إذا لم يتم الانتهاء من النص البرمجي';
@@ -14,7 +14,7 @@ $lang["emu_script_mode_option_1"] = 'استيراد البيانات الوصف�
 $lang["emu_script_mode_option_2"] = 'استرجاع جميع سجلات EMu والحفاظ على تزامن RS و EMu';
 $lang["emu_enable_script"] = 'تمكين نص برنامج EMu';
 $lang["emu_test_mode"] = 'وضع الاختبار - عيّنه على القيمة الصحيحة وسيتم تشغيل البرنامج النصي ولكن لن يتم تحديث الموارد';
-$lang["emu_interval_run"] = 'تشغيل النص البرمجي في فترة زمنية محددة (على سبيل المثال، +1 يوم، +2 أسابيع، فترة أسبوعين). اتركه فارغًا وسيتم تشغيله في كل مرة يتم فيها تشغيل cron_copy_hitcount.php';
+$lang["emu_interval_run"] = 'حدّد الفاصل الزمني بين مرات تشغيل البرنامج النصي بصيغة إنجليزية، مثل +1 day, +2 weeks, +1 fortnight. اترك الحقل فارغًا لتشغيله في كل مرة يعمل فيها cron_copy_hitcount.php.';
 $lang["emu_log_directory"] = 'الدليل الذي يتم فيه تخزين سجلات النصوص البرمجية. إذا ترك هذا الحقل فارغًا أو كان غير صالح، فلن يتم تسجيل أي سجلات.';
 $lang["emu_created_by_script_field"] = 'حقل البيانات الوصفية المستخدم لتخزين ما إذا كان المورد قد تم إنشاؤه بواسطة نص EMu';
 $lang["emu_settings_header"] = 'إعدادات EMu';

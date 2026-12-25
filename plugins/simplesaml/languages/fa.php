@@ -72,7 +72,7 @@ $lang["simplesaml_sp_samlphp_link"] = 'از سایت تست SimpleSAMLphp باز
 $lang["simplesaml_sp_technicalcontact_name"] = 'نام تماس فنی';
 $lang["simplesaml_sp_technicalcontact_email"] = 'ایمیل تماس فنی';
 $lang["simplesaml_sp_auth.adminpassword"] = 'رمز عبور مدیر سایت آزمایشی SP';
-$lang["simplesaml_acs_url"] = 'ACS URL / Reply URL';
+$lang["simplesaml_acs_url"] = 'نشانی ACS / نشانی پاسخ';
 $lang["simplesaml_entity_id"] = 'شناسه موجودیت/آدرس URL فراداده';
 $lang["simplesaml_single_logout_url"] = 'آدرس خروج یکپارچه';
 $lang["simplesaml_start_url"] = 'شروع/ورود به URL';
@@ -86,7 +86,7 @@ $lang["simplesaml_idp_cert_expires"] = 'گواهی IdP %idpname در %expiretime
 $lang["simplesaml_check_idp_cert_expiry"] = 'بررسی انقضای گواهی IdP؟';
 
 $lang["simplesaml_use_www_label"] = 'آیا درخواست‌های متادیتای SP برای مسیر "www" مجاز است؟ (تغییر به نادرست نیاز به تبادل مجدد متادیتای SP با IdP خواهد داشت)';
-$lang["simplesaml_use_www_error"] = '[Warning] این افزونه از مسیرهای قدیمی "www" استفاده می‌کند. اگر این یک راه‌اندازی جدید است، اکنون آن را تغییر دهید! در غیر این صورت با مدیر IdP هماهنگ شوید تا بتوانند متاداده SP را به‌روزرسانی کنند.';
+$lang["simplesaml_use_www_error"] = 'هشدار! این افزونه از مسیرهای قدیمی "www" استفاده می‌کند. اگر این یک راه‌اندازی جدید است، اکنون آن را تغییر دهید! در غیر این صورت با مدیر IdP هماهنگ شوید تا بتوانند متاداده SP را به‌روزرسانی کنند.';
 $lang["simplesaml_config_source_label"] = 'منبع پیکربندی IdP را انتخاب کنید';
 $lang["simplesaml_config_source_url"] = 'آدرس متادیتا (XML)';
 $lang["simplesaml_config_source_rs_config"] = 'فایل پیکربندی ResourceSpace (config.php)';

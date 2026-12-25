@@ -2,11 +2,11 @@
 
 
 $lang["simpleldap_ldaptype"]='Katalogtilbyder';
-$lang["ldapserver"]='LDAP-server';
+$lang["ldapserver"]='LDAP-server eller URL, f.eks. ldaps://hostname:port';
 $lang["ldap_encoding"]='Datakoding mottatt fra LDAP-serveren (settes hvis ikke UTF-8 og data ikke vises riktig - f.eks. visningsnavn)';
 $lang["domain"]='AD-domene, hvis flere, skill med semikolon';
 $lang["emailsuffix"]='E-post-suffiks - brukes hvis ingen e-postattributdata er funnet';
-$lang["port"]='Portnummer';
+$lang["port"]='Port (brukes bare hvis en fullstendig LDAP-URL ikke er angitt ovenfor)';
 $lang["basedn"]='Grundleggende DN. Hvis brukere er i flere DN-er, separer med semikolon';
 $lang["loginfield"]='Påloggingsfelt';
 $lang["usersuffix"]='Bruker-suffiks (en prikk vil bli lagt til foran suffikset)';

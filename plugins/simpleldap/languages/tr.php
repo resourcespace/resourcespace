@@ -2,11 +2,11 @@
 
 
 $lang["simpleldap_ldaptype"]='Dizin Sağlayıcı';
-$lang["ldapserver"]='LDAP Sunucusu';
+$lang["ldapserver"]='LDAP sunucusu veya URL’si, ör. ldaps://hostname:port';
 $lang["ldap_encoding"]='LDAP Sunucusundan alınan veri kodlaması (UTF-8 değilse ve veriler düzgün görüntülenmiyorsa - örneğin, görüntüleme adı)';
 $lang["domain"]='AD Alanı, birden fazla ise noktalı virgülle ayırın';
 $lang["emailsuffix"]='E-posta eki - e-posta öznitelik verisi bulunamazsa kullanılır';
-$lang["port"]='Bağlantı Noktası';
+$lang["port"]='Bağlantı noktası (yalnızca yukarıda tam LDAP URL’si belirtilmediyse kullanılır)';
 $lang["basedn"]='Temel DN. Kullanıcılar birden fazla DN\'de ise, noktalı virgülle ayırın';
 $lang["loginfield"]='Giriş Alanı';
 $lang["usersuffix"]='Kullanıcı Soneki (sonekin önüne bir nokta eklenecek)';

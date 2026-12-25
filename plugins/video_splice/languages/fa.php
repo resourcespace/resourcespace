@@ -2,7 +2,7 @@
 
 
 $lang["action-trim"]='برش';
-$lang["video-trim"]='برش ویدیو';
+$lang["video-trim"]='برش ویدئو';
 $lang["video-trim-warning"]='هشدار برش';
 $lang["video-trim-warning-text"]='نقطه/نقاط شروع یا پایان برش شما قبل از طول پیش‌نمایش ویدیو است.<br><br>پیش‌نمایش ارائه شده به طور کامل نتیجه نهایی را نشان نمی‌دهد، لطفاً در نظر داشته باشید که طول پیش‌نمایش ویدیو خود را افزایش دهید و در صورت تمایل به پیش‌نمایش نتیجه برش خورده، فایل‌های پیش‌نمایش را دوباره ایجاد کنید.';
 $lang["video-trim_output"]='خروجی';
@@ -17,7 +17,7 @@ $lang["video_bitrate_resource_field"]='خروجی نرخ بیت ویدیو';
 $lang["video_size_resource_field"]='خروجی اندازه ویدیو';
 $lang["frame_rate_resource_field"]='خروجی نرخ فریم';
 $lang["aspect_ratio_resource_field"]='خروجی نسبت ابعاد';
-$lang["video-splice"]='اتصال ویدئو';
+$lang["video-splice"]='اتصال ویدئوها';
 $lang["video-splice-intro"]='چندین منبع ویدئویی را با هم ترکیب کنید تا یک منبع ویدئویی ترکیبی ایجاد شود. تصاویر بندانگشتی زیر را بکشید و رها کنید تا کلیپ‌های ویدئویی را مرتب کنید.';
 $lang["action-splice"]='اتصال';
 $lang["video_splice_order"]='منابع ویدئویی به ترتیب';
@@ -46,12 +46,12 @@ $lang["video_splice_incorrect_quantity"]='یک منبع معتبر از زمان
 $lang["video_splice_createdfromvideosplice"]='ایجاد شده از افزونه برش ویدئو';
 $lang["video_splice_error_invalid_action"]='خطا: اقدام نامعتبر';
 $lang["page-title_video_splice_setup"] = 'نصب افزونه ویدیو اسپلیت';
-$lang["page-title_video_splice_splice"] = 'ادغام ویدیو';
-$lang["page-title_video_splice_trim"] = 'برش ویدیو';
+$lang["page-title_video_splice_splice"] = 'اتصال ویدئوها';
+$lang["page-title_video_splice_trim"] = 'برش ویدئو';
 
 $lang['plugin-video_splice-title'] = 'ترکیب ویدئو';
 $lang['plugin-video_splice-desc'] = 'قابلیت برش و ترکیب ویدئو.';
 
 $lang['video-trim-hint'] = 'دسته‌های شروع و پایان را حرکت دهید تا بخش مورد نظر برای نگهداری را پیش‌نمایش کنید.';
-$lang['video-trim-start'] = 'شروع برش';
-$lang['video-trim-end'] = 'پایان برش';
+$lang['video-trim-start'] = 'آغاز بخش انتخابی';
+$lang['video-trim-end'] = 'پایان بخش انتخابی';

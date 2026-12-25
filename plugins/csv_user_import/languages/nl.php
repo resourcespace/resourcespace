@@ -11,8 +11,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'Er is een fout opgetreden b
 $lang["csv_user_import_condition1"] = 'Zorg ervoor dat het CSV-bestand is gecodeerd met UTF-8';
 $lang["csv_user_import_condition2"] = 'Het CSV-bestand moet een kopregel hebben';
 $lang["csv_user_import_condition3"] = 'Kolom(men) die waarden bevatten met komma\'s ( , ), dienen te worden opgemaakt als het type tekst, zodat u geen aanhalingstekens ("") hoeft toe te voegen. Bij het opslaan als een .csv-bestand, dient u ervoor te zorgen dat u de optie selecteert om tekstcellen tussen aanhalingstekens te plaatsen';
-$lang["csv_user_import_condition4"] = 'Toegestane kolommen: *gebruikersnaam, *e-mail, wachtwoord, volledige naam, account verloopt, opmerkingen, IP-beperking, taal. Opmerking: verplichte velden zijn gemarkeerd met een *';
-$lang["csv_user_import_condition5"] = 'De taal van de gebruiker zal standaard terugkeren naar degene die is ingesteld met behulp van de "$defaultlanguage" configuratieoptie als de taalkolom niet wordt gevonden of geen waarde heeft';
+$lang["csv_user_import_condition4"] = 'Verplichte kolommen: username, email. Optionele kolommen: password, fullname, account_expires, comments, ip_restrict, lang.';
+$lang["csv_user_import_condition5"] = 'Als de kolom lang ontbreekt of leeg is, wordt de taal uit de instelling $defaultlanguage gebruikt.';
 $lang["plugin-csv_user_import-title"] = 'CSV-gebruikersimport';
 $lang["plugin-csv_user_import-desc"] = 'Biedt de mogelijkheid om een batch gebruikers te importeren op basis van een vooraf geformatteerd CSV-bestand';
 

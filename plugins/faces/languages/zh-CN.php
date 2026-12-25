@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = '检测到的面孔';
 $lang["faces-detected-face"] = '检测到的面孔';
-$lang["faces-confidence"] = '信心';
+$lang["faces-confidence"] = '人脸检测置信度';
 $lang["faces-find-matching"] = '查找匹配的面孔';
 $lang["faces-configuration"] = 'AI 面孔配置';
 $lang["faces-service-endpoint"] = 'Python FastAPI 服务 URL';
-$lang["faces-match-threshold"] = '人脸匹配阈值：在搜索人脸时，什么相似度水平被视为匹配？建议30%。';
-$lang["faces-tag-threshold"] = '人脸标签阈值：在自动标记人脸时，什么相似度水平被视为匹配？建议50%。';
+$lang["faces-match-threshold"] = '搜索人脸时判定为匹配所需的最低相似度。建议设为 30%。如果搜索结果中误匹配较多，请提高此值。';
+$lang["faces-tag-threshold"] = '自动标记人脸所需的最低相似度。建议设为 50%。如果错误标记较多，请提高此值。';
 $lang["faces-tag-field"] = '包含被标记个体名称的字段。此字段应为动态下拉字段。';
 $lang["faces-name"] = '名称';
 $lang["faces-detect-on-upload"] = '上传时扫描面孔吗？';

@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Upptäckta ansikten';
 $lang["faces-detected-face"] = 'Upptäckt ansikte';
-$lang["faces-confidence"] = 'Förtroende';
+$lang["faces-confidence"] = 'Säkerhet i ansiktsdetekteringen';
 $lang["faces-find-matching"] = 'Hitta matchande ansikten';
 $lang["faces-configuration"] = 'AI Ansiktskonfiguration';
-$lang["faces-service-endpoint"] = 'Python FastAPI service URL';
-$lang["faces-match-threshold"] = 'Ansiktsmatchningströskel: vilken nivå av likhet anses vara en match när man söker efter ansikten? Föreslagen 30%.';
-$lang["faces-tag-threshold"] = 'Ansiktstaggräns: vilken nivå av likhet anses vara en match när ansikten automatiskt taggas? Föreslagen 50%.';
+$lang["faces-service-endpoint"] = 'URL till FastAPI-tjänsten i Python';
+$lang["faces-match-threshold"] = 'Minsta likhet för en träff vid ansiktssökning. Rekommenderat värde är 30 %. Höj värdet om du får många felaktiga träffar.';
+$lang["faces-tag-threshold"] = 'Minsta likhet för automatisk taggning av ansikten. Rekommenderat värde är 50 %. Höj värdet om många ansikten får fel tagg.';
 $lang["faces-tag-field"] = 'Fältet som innehåller namnen på de taggade individerna. Detta bör vara ett dynamiskt rullgardinsfält.';
 $lang["faces-name"] = 'Namn';
 $lang["faces-detect-on-upload"] = 'Skanna efter ansikten vid uppladdning?';

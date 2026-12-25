@@ -2,7 +2,7 @@
 
 
 $lang["action-trim"]='Kürzen';
-$lang["video-trim"]='Video zuschneiden';
+$lang["video-trim"]='Video kürzen';
 $lang["video-trim-warning"]='Beschnittwarnung';
 $lang["video-trim-warning-text"]='Ihr Start- oder Endtrimmpunkt/-punkte liegen außerhalb der Länge der Video-Vorschau.<br><br>Die bereitgestellte Vorschau wird das endgültige Ergebnis nicht vollständig darstellen. Wenn Sie eine Vorschau des zugeschnittenen Ergebnisses anzeigen möchten, sollten Sie die Länge der Video-Vorschau erhöhen und Vorschau-Dateien neu erstellen.';
 $lang["video-trim_new-response"]='Neue(s) Ressource(n) erstellt: Ressourcen-ID(s) [%links]. Sie können unten weitere Anpassungen vornehmen.';
@@ -16,7 +16,7 @@ $lang["video_bitrate_resource_field"]='Video-Bitrate-Ausgabe';
 $lang["video_size_resource_field"]='Videoausgabegröße';
 $lang["frame_rate_resource_field"]='Bildwiederholrate-Ausgabe';
 $lang["aspect_ratio_resource_field"]='Seitenverhältnis-Ausgabe';
-$lang["video-splice"]='Video-Spleiß';
+$lang["video-splice"]='Videos zusammenfügen';
 $lang["video-splice-intro"]='Verknüpfen Sie mehrere Video-Ressourcen, um eine kombinierte Video-Ressource zu erstellen. Ziehen Sie die Miniaturansichten unten, um die Reihenfolge der Videoclips zu ändern.';
 $lang["video_splice_order"]='Video-Ressourcen in Reihenfolge';
 $lang["video_splice_select_video"]='Videoformat';
@@ -40,17 +40,17 @@ $lang["video_splice_download_offline"]='Ihre Anfrage wurde in die Warteschlange 
 $lang["video_splice_download_offline_message"]='Videobearbeitung abgeschlossen. Dein zusammengefügtes Video ist bereit zum Herunterladen';
 $lang["video_splice_failure"]='Videobearbeitung: Etwas ist schief gelaufen. Bitte kontaktieren Sie einen Administrator für weitere Unterstützung';
 $lang["video_splice_no_export_folder"]='Konnte den Export nicht durchführen, da kein Dateipfad zum Video-Exportordner in der Konfigurationsdatei festgelegt wurde.';
-$lang["video_splice_incorrect_quantity"]='Ein gültiges Ressource-Objekt wurde entweder aus der Sammlung entfernt oder seit dem Laden dieser Seite hinzugefügt. Bitte versuchen Sie es erneut.';
+$lang["video_splice_incorrect_quantity"]='Ein gültiges Ressource-Objekt wurde entweder aus der Kollektion entfernt oder seit dem Laden dieser Seite hinzugefügt. Bitte versuchen Sie es erneut.';
 $lang["video_splice_createdfromvideosplice"]='Erstellt mit dem Video Splice-Plugin';
 $lang["video-trim_output"]='Ausgabe';
-$lang["action-splice"]='Spleißen';
+$lang["action-splice"]='Zusammenfügen';
 $lang["video_splice_error_invalid_action"]='Fehler: Ungültige Aktion';
 $lang["plugin-video_splice-title"]='Video-Schnitt';
 $lang["plugin-video_splice-desc"]='Fügt die Möglichkeit zum Zuschneiden und Zusammenfügen von Videos hinzu';
 $lang["page-title_video_splice_setup"] = 'Video Splice Plugin einrichten';
-$lang["page-title_video_splice_splice"] = 'Video schneiden';
-$lang["page-title_video_splice_trim"] = 'Video zuschneiden';
+$lang["page-title_video_splice_splice"] = 'Videos zusammenfügen';
+$lang["page-title_video_splice_trim"] = 'Video kürzen';
 
 $lang['video-trim-hint'] = 'Bewegen Sie die Start- und Endgriffe, um den zu behaltenden Abschnitt vorzuschauen.';
-$lang['video-trim-start'] = 'Trimmbeginn';
-$lang['video-trim-end'] = 'Trimmen Ende';
+$lang['video-trim-start'] = 'Anfang des Ausschnitts';
+$lang['video-trim-end'] = 'Ende des Ausschnitts';

@@ -2,7 +2,7 @@
 
 
 $lang["action-trim"]='काटें';
-$lang["video-trim"]='वीडियो ट्रिम';
+$lang["video-trim"]='वीडियो काटें';
 $lang["video-trim-warning"]='ट्रिम चेतावनी';
 $lang["video-trim-warning-text"]='आपका प्रारंभ या अंत ट्रिम बिंदु/बिंदु वीडियो पूर्वावलोकन की लंबाई से आगे है।<br><br>प्रदान किया गया पूर्वावलोकन अंतिम परिणाम को पूरी तरह से प्रदर्शित नहीं करेगा, कृपया अपने वीडियो पूर्वावलोकन की लंबाई बढ़ाने और ट्रिम किए गए परिणाम का पूर्वावलोकन करने के लिए पूर्वावलोकन फ़ाइलों को पुनः बनाने पर विचार करें।';
 $lang["video-trim_output"]='आउटपुट';
@@ -17,9 +17,9 @@ $lang["video_bitrate_resource_field"]='वीडियो बिटरेट आ
 $lang["video_size_resource_field"]='वीडियो आकार आउटपुट';
 $lang["frame_rate_resource_field"]='फ्रेमरेट आउटपुट';
 $lang["aspect_ratio_resource_field"]='आस्पेक्ट अनुपात आउटपुट';
-$lang["video-splice"]='वीडियो स्प्लाइस';
+$lang["video-splice"]='वीडियो जोड़ें';
 $lang["video-splice-intro"]='कई वीडियो संसाधनों को एक साथ जोड़कर एक संयुक्त वीडियो संसाधन बनाएं। वीडियो क्लिप को पुनः क्रमबद्ध करने के लिए नीचे दिए गए थंबनेल को खींचें और छोड़ें।';
-$lang["action-splice"]='स्प्लाइस';
+$lang["action-splice"]='जोड़ें';
 $lang["video_splice_order"]='क्रम में वीडियो संसाधन';
 $lang["video_splice_select_video"]='वीडियो प्रारूप';
 $lang["video_splice_select_resolution"]='वीडियो रिज़ॉल्यूशन';
@@ -52,5 +52,5 @@ $lang["page-title_video_splice_splice"] = 'वीडियो जोड़ें
 $lang["page-title_video_splice_trim"] = 'वीडियो काटें';
 
 $lang['video-trim-hint'] = 'शुरुआत और अंत हैंडल को खिसकाकर रखने वाले हिस्से का पूर्वावलोकन करें।';
-$lang['video-trim-start'] = 'ट्रिम शुरू';
-$lang['video-trim-end'] = 'ट्रिम समाप्त';
+$lang['video-trim-start'] = 'क्लिप की शुरुआत';
+$lang['video-trim-end'] = 'क्लिप का अंत';

@@ -928,14 +928,6 @@ ResourceSpace.Modules.ResourceView = (() => {
             const html = await response.text();
             if (!report.isConnected) return;
             content.innerHTML = html;
-            // Only keep the field column if an original, FITS or new tag has a visible mapping.
-            const table = content.querySelector('table.InfoTable');
-            if (table && !table.querySelector('td:first-child:not([colspan], :empty)')) {
-                for (const row of table.rows) {
-                    if (row.cells[0].colSpan > 1) row.cells[0].colSpan--;
-                    else row.deleteCell(0);
-                }
-            }
             report.removeEventListener('toggle', LoadResourceMetadataReport);
         } catch {
             content.textContent = workspace.dataset.errorText;
@@ -1015,7 +1007,12 @@ ResourceSpace.Modules.ResourceView = (() => {
             observer.disconnect();
             const oldMap = map;
             map = null;
-            oldMap?.remove();
+            try {
+                oldMap?.remove();
+            } catch (error) {
+                // A Leaflet layer or control failing to unload must not block tab navigation.
+                console.warn('Unable to remove the resource location map', error);
+            }
         };
         element.resourceLocationCleanup = cleanup;
         const observer = new MutationObserver(() => {

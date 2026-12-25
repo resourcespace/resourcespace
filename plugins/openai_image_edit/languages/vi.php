@@ -4,8 +4,8 @@
 $lang["openai_image_edit__edit_with_ai"] = 'Chỉnh sửa bằng AI';
 $lang["openai_image_edit__prompt"] = 'Lời nhắc';
 $lang["openai_image_edit__preparing_images"] = 'Chuẩn bị mặt nạ hình ảnh';
-$lang["openai_image_edit__completing"] = 'Hoàn thành hình ảnh';
-$lang["openai_image_edit__sending"] = 'Chuyển giao dữ liệu hình ảnh';
+$lang["openai_image_edit__completing"] = 'Đang hoàn tất ảnh (khoảng 2 phút)';
+$lang["openai_image_edit__sending"] = 'Đang truyền dữ liệu ảnh';
 $lang["openai_image_edit__pensize"] = 'Kích thước cọ';
 $lang["openai_image_edit__reset"] = 'Đặt lại';
 $lang["openai_image_edit__generate"] = 'Tạo ra';

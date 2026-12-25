@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"]='Oříznout';
-$lang["video-trim"]='Oříznutí videa';
+$lang["action-trim"]='Zkrátit';
+$lang["video-trim"]='Zkrátit video';
 $lang["video-trim-warning"]='Upozornění na oříznutí';
 $lang["video-trim-warning-text"]='Váš počáteční nebo koncový bod ořezu přesahuje délku náhledu videa.<br><br>Poskytnutý náhled nebude plně reprezentovat konečný výsledek, zvažte prosím zvýšení délky náhledu videa a znovuvytvoření náhledových souborů, pokud si přejete zobrazit oříznutý výsledek.';
 $lang["video-trim_output"]='Výstup';
@@ -17,7 +17,7 @@ $lang["video_bitrate_resource_field"]='Výstupní datový tok videa';
 $lang["video_size_resource_field"]='Výstupní velikost videa';
 $lang["frame_rate_resource_field"]='Výstupní snímková frekvence';
 $lang["aspect_ratio_resource_field"]='Výstupní poměr stran';
-$lang["video-splice"]='Video Splice';
+$lang["video-splice"]='Spojit videa';
 $lang["video-splice-intro"]='Spojte několik video zdrojů dohromady a vytvořte jeden kombinovaný video zdroj. Přetáhněte miniatury níže pro změnu pořadí video klipů.';
 $lang["action-splice"]='Spojit';
 $lang["video_splice_order"]='Video zdroje v pořadí';
@@ -48,9 +48,9 @@ $lang["video_splice_error_invalid_action"]='Chyba: Neplatná akce';
 $lang["plugin-video_splice-title"]='Video Splice';
 $lang["plugin-video_splice-desc"]='Přidává možnost ořezávání a spojování videa';
 $lang["page-title_video_splice_setup"] = 'Nastavení pluginu Video Splice';
-$lang["page-title_video_splice_splice"] = 'Sestřih videa';
-$lang["page-title_video_splice_trim"] = 'Oříznout video';
+$lang["page-title_video_splice_splice"] = 'Spojit videa';
+$lang["page-title_video_splice_trim"] = 'Zkrátit video';
 
 $lang['video-trim-hint'] = 'Posuňte počáteční a koncové úchyty pro náhled části, kterou chcete ponechat.';
-$lang['video-trim-start'] = 'Začátek ořezu';
-$lang['video-trim-end'] = 'Konec ořezu';
+$lang['video-trim-start'] = 'Začátek úseku';
+$lang['video-trim-end'] = 'Konec úseku';

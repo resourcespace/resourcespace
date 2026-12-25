@@ -72,7 +72,7 @@ $lang["simplesaml_sp_samlphp_link"] = 'SimpleSAMLphp পরীক্ষার �
 $lang["simplesaml_sp_technicalcontact_name"] = 'প্রযুক্তিগত যোগাযোগের নাম';
 $lang["simplesaml_sp_technicalcontact_email"] = 'প্রযুক্তিগত যোগাযোগ ইমেইল';
 $lang["simplesaml_sp_auth.adminpassword"] = 'SP টেস্ট সাইট অ্যাডমিন পাসওয়ার্ড';
-$lang["simplesaml_acs_url"] = 'ACS URL / Reply URL';
+$lang["simplesaml_acs_url"] = 'ACS URL / উত্তরের URL';
 $lang["simplesaml_entity_id"] = 'এনটিটি আইডি/মেটাডেটা ইউআরএল';
 $lang["simplesaml_single_logout_url"] = 'একক লগআউট URL';
 $lang["simplesaml_start_url"] = 'শুরু/সাইন অন URL';
@@ -86,7 +86,7 @@ $lang["simplesaml_idp_cert_expires"] = 'IdP %idpname সার্টিফিক
 $lang["simplesaml_check_idp_cert_expiry"] = 'IdP সার্টিফিকেটের মেয়াদ শেষ হয়েছে কিনা পরীক্ষা করুন?';
 
 $lang["simplesaml_use_www_label"] = '"www" রুটের জন্য SP মেটাডেটা অনুরোধ অনুমোদন করবেন? (মিথ্যা পরিবর্তন করলে IdP-কে SP মেটাডেটা পুনরায় বিনিময় করতে হবে)';
-$lang["simplesaml_use_www_error"] = '[Warning] প্লাগইনটি পুরানো "www" রুট ব্যবহার করছে। যদি এটি একটি নতুন সেটআপ হয়, তবে এখনই এটি পরিবর্তন করুন! অন্যথায়, IdP প্রশাসকের সাথে সমন্বয় করুন যাতে তারা SP মেটাডেটা অনুযায়ী আপডেট করতে পারে।';
+$lang["simplesaml_use_www_error"] = 'সতর্কতা! প্লাগইনটি পুরানো "www" রুট ব্যবহার করছে। যদি এটি একটি নতুন সেটআপ হয়, তবে এখনই এটি পরিবর্তন করুন! অন্যথায়, IdP প্রশাসকের সাথে সমন্বয় করুন যাতে তারা SP মেটাডেটা অনুযায়ী আপডেট করতে পারে।';
 $lang["simplesaml_config_source_label"] = 'IdP কনফিগারেশন উৎস নির্বাচন করুন';
 $lang["simplesaml_config_source_url"] = 'মেটাডেটা URL (XML)';
 $lang["simplesaml_config_source_rs_config"] = 'ResourceSpace কনফিগারেশন ফাইল (config.php)';

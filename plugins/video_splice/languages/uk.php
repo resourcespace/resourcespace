@@ -2,7 +2,7 @@
 
 
 $lang["action-trim"]='Обрізати';
-$lang["video-trim"]='Обрізка відео';
+$lang["video-trim"]='Обрізати відео';
 $lang["video-trim-warning"]='Попередження про обрізання';
 $lang["video-trim-warning-text"]='Ваші початкові або кінцеві точки обрізки перевищують довжину попереднього перегляду відео.<br><br>Наданий попередній перегляд не буде повністю відображати кінцевий результат, будь ласка, розгляньте можливість збільшення довжини попереднього перегляду відео та відтворення файлів попереднього перегляду, якщо ви бажаєте переглянути обрізаний результат.';
 $lang["video-trim_output"]='Вивід';
@@ -17,9 +17,9 @@ $lang["video_bitrate_resource_field"]='Вихідний бітрейт віде�
 $lang["video_size_resource_field"]='Розмір відео на виході';
 $lang["frame_rate_resource_field"]='Частота кадрів на виході';
 $lang["aspect_ratio_resource_field"]='Вихідне співвідношення сторін';
-$lang["video-splice"]='Відео Сплайс';
+$lang["video-splice"]='Об’єднати відео';
 $lang["video-splice-intro"]='З\'єднайте кілька відеоресурсів разом, щоб створити один комбінований відеоресурс. Перетягніть мініатюри нижче, щоб змінити порядок відеокліпів.';
-$lang["action-splice"]='З\'єднати';
+$lang["action-splice"]='Об’єднати';
 $lang["video_splice_order"]='Відеоресурси в порядку';
 $lang["video_splice_select_video"]='Формат відео';
 $lang["video_splice_select_resolution"]='Роздільна здатність відео';
@@ -46,12 +46,12 @@ $lang["video_splice_incorrect_quantity"]='Дійсний ресурс було �
 $lang["video_splice_createdfromvideosplice"]='Створено за допомогою плагіна Video Splice';
 $lang["video_splice_error_invalid_action"]='Помилка: Неправильна дія';
 $lang["page-title_video_splice_setup"] = 'Налаштування плагіна Video Splice';
-$lang["page-title_video_splice_splice"] = 'З\'єднати відео';
+$lang["page-title_video_splice_splice"] = 'Об’єднати відео';
 $lang["page-title_video_splice_trim"] = 'Обрізати відео';
 
 $lang['plugin-video_splice-title'] = 'З’єднання відео';
 $lang['plugin-video_splice-desc'] = 'Можливість обрізки та з’єднання відео.';
 
 $lang['video-trim-hint'] = 'Перемістіть початкові та кінцеві маркери, щоб переглянути частину для збереження.';
-$lang['video-trim-start'] = 'Початок обрізки';
-$lang['video-trim-end'] = 'Кінець обрізки';
+$lang['video-trim-start'] = 'Початок фрагмента';
+$lang['video-trim-end'] = 'Кінець фрагмента';

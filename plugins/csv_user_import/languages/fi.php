@@ -11,8 +11,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'Tiedoston siirrossa tapahtu
 $lang["csv_user_import_condition1"] = 'Varmista, että CSV-tiedosto on koodattu käyttäen UTF-8-merkistöä';
 $lang["csv_user_import_condition2"] = 'CSV-tiedoston ensimmäisellä rivillä on oltava otsikkorivi';
 $lang["csv_user_import_condition3"] = 'Sarakkeet, joissa on arvoja, jotka sisältävät pilkkuja (,), tulee muotoilla tyypiksi teksti, jotta lainausmerkkejä ("") ei tarvitse lisätä. Tallennettaessa .csv-tiedostona, varmista, että valitset vaihtoehdon lainata tekstityypin soluja';
-$lang["csv_user_import_condition4"] = 'Sallitut sarakkeet: *käyttäjänimi, *sähköposti, salasana, koko nimi, tilin vanhentuminen, kommentit, IP-rajoitukset, kieli. Huomaa: pakolliset kentät on merkitty *-merkillä';
-$lang["csv_user_import_condition5"] = 'Käyttäjän kieli palautuu oletusarvoisesti "$defaultlanguage" asetuksen mukaiseksi, jos kieltä ei löydy tai sen arvoa ei ole määritetty sarakkeessa "lang"';
+$lang["csv_user_import_condition4"] = 'Pakolliset sarakkeet: username, email. Valinnaiset sarakkeet: password, fullname, account_expires, comments, ip_restrict, lang.';
+$lang["csv_user_import_condition5"] = 'Jos lang-sarake puuttuu tai on tyhjä, käytetään asetuksen $defaultlanguage mukaista kieltä.';
 $lang["plugin-csv_user_import-title"] = 'CSV-käyttäjätuonti';
 $lang["plugin-csv_user_import-desc"] = 'Mahdollistaa käyttäjäerän tuomisen ennalta muotoillun CSV-tiedoston perusteella';
 

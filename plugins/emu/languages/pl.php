@@ -2,7 +2,7 @@
 
 $lang["emu_configuration"] = 'Konfiguracja EMu';
 $lang["emu_api_settings"] = 'Ustawienia serwera API';
-$lang["emu_api_server"] = 'Adres serwera (np. http://[adres.serwera])';
+$lang["emu_api_server"] = 'Adres serwera (np. http://[server.address])';
 $lang["emu_api_server_port"] = 'Port serwera';
 $lang["emu_resource_types"] = 'Wybierz typy zasobów powiązane z EMu';
 $lang["emu_email_notify"] = 'Adres e-mail, na który skrypt będzie wysyłał powiadomienia. Pozostaw puste, aby użyć domyślnego adresu powiadomień systemowych';
@@ -14,7 +14,7 @@ $lang["emu_script_mode_option_1"] = 'Zaimportuj metadane z EMu';
 $lang["emu_script_mode_option_2"] = 'Pobierz wszystkie rekordy EMu i utrzymaj synchronizację między RS i EMu';
 $lang["emu_enable_script"] = 'Włącz skrypt EMu';
 $lang["emu_test_mode"] = 'Tryb testowy - Ustaw na wartość "true", a skrypt będzie działał, ale nie będzie aktualizował zasobów';
-$lang["emu_interval_run"] = 'Uruchom skrypt w następujących odstępach czasu (np. +1 dzień, +2 tygodnie, dwa tygodnie). Pozostaw puste, a skrypt zostanie uruchomiony za każdym razem, gdy zostanie uruchomiony cron_copy_hitcount.php';
+$lang["emu_interval_run"] = 'Podaj odstęp między uruchomieniami skryptu w języku angielskim (np. +1 day, +2 weeks, +1 fortnight). Pozostaw to pole puste, aby skrypt był wykonywany przy każdym uruchomieniu cron_copy_hitcount.php.';
 $lang["emu_log_directory"] = 'Katalog do przechowywania logów skryptów. Jeśli zostanie to pozostawione puste lub będzie nieprawidłowe, to nie będzie prowadzone żadne logowanie.';
 $lang["emu_created_by_script_field"] = 'Pole metadanych używane do przechowywania informacji, czy zasób został utworzony przez skrypt EMu';
 $lang["emu_settings_header"] = 'Ustawienia EMu';

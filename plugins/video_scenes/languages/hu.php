@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Időbélyeg';
 $lang["video_scene_thumbnail"] = 'Bélyegkép';
 $lang["video_scene_description"] = 'Leírás';
 $lang["video_scene_edit_description"] = 'Jelenet leírásának szerkesztése %time időpontban';
-$lang["video_scene_invalid_description"] = 'Adjon meg egy érvényes, legfeljebb 16 000 bájtos leírást.';
 $lang["video_scene_description_missing"] = 'Ez a jelenet már nem létezik. Töltse újra az erőforrás nézetet.';
 $lang["video_scene_description_save_failed"] = 'A leírás mentése sikertelen volt. Próbálja újra vagy töltse újra az erőforrás nézetet.';
 $lang["video_scene_description_saved"] = 'Jelenet leírása elmentve.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'OpenAI kapcsolat tesztelése';
 $lang['video_scene_connected'] = 'Az OpenAI elfogadta a kulcsot, a modellt és a valós idejű munkamenet beállításait.';
 $lang['video_scene_test_failed'] = 'OpenAI kapcsolat sikertelen. Ellenőrizze a kulcsot, a modellt és a Python függőségeket.';
 $lang['video_scene_field_failed'] = 'Ellenőrizze a keresőmező jogosultságait és az erőforrás zárolását.';
-$lang['video_scene_backfill'] = 'Egy offline feladat felülírja ezt a mezőt a meglévő jelenetleírásokkal.';
 $lang['video_scene_require_field'] = 'Válasszon kulcsszóval indexelt szövegmezőt egész érték indexelés nélkül.';
 $lang['video_scene_require_key'] = 'Adjon meg egy OpenAI API kulcsot a kapcsolat teszteléséhez.';
+
+$lang['video_scene_invalid_description'] = 'Adjon meg egy érvényes, legfeljebb 65 535 bájtos leírást.';
+$lang['video_scene_backfill'] = 'Egy offline folyamat felülírja ezt a mezőt ellenőrzött jelenetleírásokkal. Tagadja meg a mezőhöz való hozzáférést azoknak a csoportoknak, amelyek előnézeti korlátozással vagy letöltési limitációval rendelkeznek.';

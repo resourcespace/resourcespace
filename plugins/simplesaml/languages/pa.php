@@ -86,7 +86,7 @@ $lang["simplesaml_idp_cert_expires"] = 'IdP %idpname ਸਰਟੀਫਿਕੇਟ
 $lang["simplesaml_check_idp_cert_expiry"] = 'IdP ਸਰਟੀਫਿਕੇਟ ਦੀ ਮਿਆਦ ਖਤਮ ਹੋਣ ਦੀ ਜਾਂਚ ਕਰੋ?';
 
 $lang["simplesaml_use_www_label"] = '"www" ਰੂਟ ਲਈ SP ਮੈਟਾਡਾਟਾ ਬੇਨਤੀਆਂ ਦੀ ਆਗਿਆ ਦਿਓ? (ਝੂਠੇ \'ਤੇ ਬਦਲਣ ਨਾਲ IdP ਨੂੰ SP ਮੈਟਾਡਾਟਾ ਦੁਬਾਰਾ ਬਦਲਣ ਦੀ ਲੋੜ ਪਵੇਗੀ)';
-$lang["simplesaml_use_www_error"] = '[Warning] ਪਲੱਗਇਨ ਪੁਰਾਣੇ "www" ਰੂਟਾਂ ਦੀ ਵਰਤੋਂ ਕਰ ਰਿਹਾ ਹੈ। ਜੇ ਇਹ ਨਵਾਂ ਸੈਟਅਪ ਹੈ, ਤਾਂ ਹੁਣ ਇਸਨੂੰ ਬਦਲੋ! ਨਹੀਂ ਤਾਂ IdP ਪ੍ਰਬੰਧਕ ਨਾਲ ਸਹਿਯੋਗ ਕਰੋ ਤਾਂ ਜੋ ਉਹ SP ਮੈਟਾਡੇਟ ਨੂੰ ਅਨੁਸਾਰ ਅੱਪਡੇਟ ਕਰ ਸਕਣ।';
+$lang["simplesaml_use_www_error"] = 'ਚੇਤਾਵਨੀ! ਪਲੱਗਇਨ ਪੁਰਾਣੇ "www" ਰੂਟਾਂ ਦੀ ਵਰਤੋਂ ਕਰ ਰਿਹਾ ਹੈ। ਜੇ ਇਹ ਨਵਾਂ ਸੈਟਅਪ ਹੈ, ਤਾਂ ਹੁਣ ਇਸਨੂੰ ਬਦਲੋ! ਨਹੀਂ ਤਾਂ IdP ਪ੍ਰਬੰਧਕ ਨਾਲ ਸਹਿਯੋਗ ਕਰੋ ਤਾਂ ਜੋ ਉਹ SP ਮੈਟਾਡੇਟ ਨੂੰ ਅਨੁਸਾਰ ਅੱਪਡੇਟ ਕਰ ਸਕਣ।';
 $lang["simplesaml_config_source_label"] = 'IdP ਸੰਰਚਨਾ ਸਰੋਤ ਚੁਣੋ';
 $lang["simplesaml_config_source_url"] = 'ਮੈਟਾਡਾਟਾ URL (XML)';
 $lang["simplesaml_config_source_rs_config"] = 'ResourceSpace ਸੰਰਚਨਾ ਫਾਈਲ (config.php)';

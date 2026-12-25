@@ -1,7 +1,7 @@
 <?php
 
 $lang["totp_set_up"] = 'Configurar la autenticación multifactor (MFA)';
-$lang["totp_set_up_details"] = 'Escanee el código QR a continuación con una aplicación TOTP en su dispositivo móvil, por ejemplo, Google Authenticator disponible en la tienda de aplicaciones. Cuando haya escaneado el código con éxito, ingrese los seis dígitos mostrados por la aplicación para verificar la instalación. En inicios de sesión posteriores, se le pedirá el código de la aplicación.';
+$lang["totp_set_up_details"] = 'Escanee el código QR a continuación con una aplicación TOTP en su dispositivo móvil, por ejemplo, Google Authenticator disponible en la tienda de aplicaciones.<br><br> Cuando haya escaneado el código con éxito, ingrese los seis dígitos mostrados por la aplicación para verificar la instalación. En inicios de sesión posteriores, se le pedirá el código de la aplicación.';
 $lang["totp_code"] = 'Código de autenticador';
 $lang["totp_confirm"] = 'Confirmar';
 $lang["totp_skip"] = 'Saltar por hoy (solo administradores)';

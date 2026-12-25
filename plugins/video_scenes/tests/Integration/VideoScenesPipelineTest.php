@@ -23,7 +23,8 @@ beforeEach(function () use ($fixture): void {
     })();
     $fixture->environment = new IntegrationFixtures([
         'plugins', 'hook_cache', 'lang', 'originals_separate_storage', 'offline_job_delete_completed',
-        'resource_deletion_state', 'resource_access_cache', 'userpermissions', 'k',
+        'resource_deletion_state', 'resource_access_cache', 'node_keyword_index_chars', 'stemming',
+        'userpermissions', 'hidden_fields_cache', 'k',
         ...array_keys($configuration),
     ]);
     $fixture->environment->plugin('video_scenes');
@@ -112,9 +113,11 @@ test('publishes scrambled previews and preserves them when a later worker fails'
 
     ps_query(
         "INSERT INTO resource_scene
-         (resource, start_frame, end_frame, start_time, end_time, description, manual_description)
-         VALUES (?, 0, 18, 0, 1.9, 'Recorded by editor', 1)",
-        ['i', $ref]
+         (resource, start_frame, end_frame, start_time, end_time, description, manual_description, source_signature)
+         VALUES (?, 0, 18, 0, 1.9, 'Recorded by editor', 1, ?),
+                (?, 20, 38, 2, 3.9, 'Other original', 1, ?),
+                (?, 40, 58, 4, 5.9, 'Unverified legacy caption', 1, NULL)",
+        ['i', $ref, 's', video_scene_source($ref)['signature'], 'i', $ref, 's', str_repeat('0', 64), 'i', $ref]
     );
     video_scene_queue($ref);
     $source = video_scene_source($ref);
@@ -127,7 +130,9 @@ test('publishes scrambled previews and preserves them when a later worker fails'
     $rows = ps_query('SELECT * FROM resource_scene WHERE resource = ? ORDER BY start_frame', ['i', $ref]);
     expect($rows)->toHaveCount(3)
         ->and($rows[0]['description'])->toBe('Recorded by editor')
-        ->and((int) $rows[0]['manual_description'])->toBe(1);
+        ->and((int) $rows[0]['manual_description'])->toBe(1)
+        ->and(array_column($rows, 'source_signature'))->toBe(array_fill(0, 3, $source['signature']))
+        ->and(array_column($rows, 'description'))->toBe(['Recorded by editor', '', '']);
     $paths = [];
     foreach ($rows as $index => $row) {
         $scene = (int) $row['ref'];
@@ -160,11 +165,78 @@ test('publishes scrambled previews and preserves them when a later worker fails'
     }
 });
 
+test('links a caption to a matching text node already used by another resource', function () use ($fixture): void {
+    $field = $fixture->environment->field('Scene captions', index: true);
+    $ref = $fixture->resource;
+    $other = $fixture->environment->resource(3, 0);
+    expect(update_field($ref, $field, 'earliercaption'))->toBeTrue()
+        ->and(update_field($other, $field, 'sharedcaption'))->toBeTrue()
+        ->and(update_field($ref, $field, 'sharedcaption'))->toBeTrue()
+        ->and(get_resource_nodes($ref, $field))->toBe(get_resource_nodes($other, $field))
+        ->and(get_data_by_field($ref, $field))->toBe('sharedcaption')
+        ->and(array_column(do_search('sharedcaption'), 'ref'))->toEqualCanonicalizing([$ref, $other])
+        ->and(do_search('earliercaption'))->toBeEmpty()
+        ->and(update_field($ref, $field, 'newcaption'))->toBeTrue()
+        ->and(get_data_by_field($other, $field))->toBe('sharedcaption');
+});
+
+test('blocks publication to field readers denied previews', function (string $deny) use ($fixture): void {
+    $field = $fixture->environment->field('Scene captions', index: true);
+    $GLOBALS['video_scene_search_field'] = $field;
+    $ref = $fixture->resource;
+    $fixture->environment->group('Restricted scene viewer', "f*,{$deny}");
+    // An unrelated title can trigger a spelling suggestion for the unpublished caption.
+    expect(update_field($ref, $GLOBALS['view_title_field'], 'restricted'))->toBeTrue();
+    ps_query(
+        'INSERT INTO resource_scene
+            (resource, start_frame, end_frame, start_time, end_time, description, source_signature)
+         VALUES (?, 0, 9, 0, 1, ?, ?)',
+        ['i', $ref, 's', 'restrictedcaption', 's', video_scene_source($ref)['signature']]
+    );
+    expect(fn () => video_scene_backfill($field))->toThrow(RuntimeException::class)
+        ->and(video_scene_sync_field($ref))->toBeFalse()
+        ->and(get_resource_nodes($ref, $field))->toBe([])
+        ->and(array_column(do_search('restricted'), 'ref'))->toContain($ref)
+        ->and(array_column((array) do_search('restrictedcaption'), 'ref'))->toBeEmpty();
+})->with(['T3_pre', 'X3_pre']);
+
+test('only backfills verified captions and removes stale metadata after replacement', function () use ($fixture): void {
+    $field = $fixture->environment->field('Scene captions', index: true);
+    $GLOBALS['video_scene_search_field'] = $field;
+    $ref = $fixture->resource;
+    $fixture->environment->group('Restricted field viewer', "f*,f-{$field},X3_pre");
+    ps_query(
+        'INSERT INTO resource_scene
+            (resource, start_frame, end_frame, start_time, end_time, description, source_signature)
+         VALUES (?, 0, 9, 0, 1, ?, ?), (?, 10, 19, 1, 2, ?, NULL)',
+        ['i', $ref, 's', 'currentcaption', 's', video_scene_source($ref)['signature'], 'i', $ref, 's', 'legacycaption']
+    );
+    video_scene_backfill($field);
+    expect(get_data_by_field($ref, $field))->toBe('currentcaption');
+    $previous = $GLOBALS['userpermissions'];
+    $GLOBALS['hidden_fields_cache'] = null;
+    $GLOBALS['userpermissions'] = ['s', 'f*', "f-{$field}", 'X3_pre'];
+    expect(metadata_field_view_access($field))->toBeFalse()
+        ->and(do_search('currentcaption'))->toBeEmpty();
+    $GLOBALS['userpermissions'] = $previous;
+    $GLOBALS['hidden_fields_cache'] = null;
+    ps_query('DELETE FROM resource_scene WHERE resource = ? AND source_signature IS NULL', ['i', $ref]);
+    expect(copy(testFixture('Videos/scene-cuts.mp4'), $fixture->original))->toBeTrue();
+    video_scene_on_preview_creation($ref, -1);
+    $fixture->jobs = array_column(job_queue_get_jobs('video_scene', STATUS_ACTIVE), 'ref');
+    expect(get_resource_nodes($ref, $field))->toBe([]);
+    video_scene_backfill($field);
+    expect(get_resource_nodes($ref, $field))->toBe([]);
+});
+
 test('indexes late words only for the selected field on backfill', function () use ($fixture): void {
     $field = $fixture->environment->field('Scene captions', index: true);
     $other = $fixture->environment->field('Unrelated field', index: true);
     $ref = $fixture->resource;
-    $text = str_repeat('foreground ', 55) . 'sunsetorchard';
+    // The old limit cuts through the second word, leaving the keyword count unchanged.
+    $GLOBALS['node_keyword_index_chars'] = 17;
+    $GLOBALS['stemming'] = false;
+    $text = 'foreground sunsetorchard';
     expect(update_field($ref, $field, $text))->toBeTrue()
         ->and(update_field($ref, $other, $text))->toBeTrue();
     $matches = static fn(int $id): int => (int) ps_value(
@@ -173,11 +245,18 @@ test('indexes late words only for the selected field on backfill', function () u
         ['i', $id, 's', 'sunsetorchard'],
         0
     );
-    expect($matches($field))->toBe(0);
+    $node = get_resource_nodes($ref, $field)[0];
+    $indexed = ps_array(
+        'SELECT k.keyword AS value FROM node_keyword nk JOIN keyword k ON k.ref = nk.keyword WHERE nk.node = ?',
+        ['i', $node]
+    );
+    expect($indexed)->toContain('sunset')->toHaveCount(count(split_keywords($text, true, null)))
+        ->and($matches($field))->toBe(0);
     ps_query(
-        'INSERT INTO resource_scene (resource, start_frame, end_frame, start_time, end_time, description)
-         VALUES (?, 0, 9, 0, 1, ?)',
-        ['i', $ref, 's', $text]
+        'INSERT INTO resource_scene
+            (resource, start_frame, end_frame, start_time, end_time, description, source_signature)
+         VALUES (?, 0, 9, 0, 1, ?, ?)',
+        ['i', $ref, 's', $text, 's', video_scene_source($ref)['signature']]
     );
     $GLOBALS['video_scene_search_field'] = $field;
     hook('custom_config_post', '', [['single_ftype_select', 'video_scene_search_field'], [], false, $field]);
@@ -231,6 +310,10 @@ test('retains partial jobs and retries only missing captions', function () use (
              VALUES (?, 0, 9, 0, 1, 'Existing'), (?, 10, 19, 1, 2, ''), (?, 20, 29, 2, 3, '')",
             ['i', $ref, 'i', $ref, 'i', $ref]
         );
+        ps_query(
+            'UPDATE resource_scene SET source_signature = ? WHERE resource = ?',
+            ['s', video_scene_source($ref)['signature'], 'i', $ref]
+        );
         $id = job_queue_add('video_scene', [
             'resource' => $ref, 'signature' => video_scene_source($ref)['signature'], 'retry_descriptions' => true,
         ]);
@@ -264,4 +347,51 @@ test('keeps failed job diagnostics and omits credentials', function () use ($fix
     expect((int) $job['status'])->toBe(STATUS_ERROR)
         ->and($job['job_data'])->toContain('Invalid video scene configuration')
         ->not->toContain($GLOBALS['video_scene_api_key']);
+});
+
+test('preserves captions across checksum updates and archives unverified edits', function () use ($fixture): void {
+    $ref = $fixture->resource;
+    $dir = video_scene_workspace();
+    $fixture->environment->onCleanup(static fn () => rcRmdir($dir, allowed_root: sys_get_temp_dir()));
+    $worker = $dir . '/detector';
+    file_put_contents($worker, <<<'PYTHON'
+        #!/usr/bin/python3
+        import json, sys, shutil
+        request = json.load(sys.stdin)
+        shutil.copyfile(request["thumbnail"], request["directory"] + "/thumb_0.jpg")
+        json.dump({"scenes": [{"shot_id": 1, "probability": 1, "start_frame": 0, "end_frame": 29,
+                               "start_time": 0, "end_time": 3, "description": ""}]}, sys.stdout)
+        PYTHON);
+    chmod($worker, 0700);
+    $GLOBALS['video_scene_python'] = $worker;
+    $GLOBALS['video_scene_search_field'] = 0;
+    $request = ['thumbnail' => $dir . '/input.jpg', 'directory' => $dir];
+    imagejpeg(imagecreatetruecolor(100, 80), $request['thumbnail']);
+    $source = video_scene_source($ref);
+    ps_query(
+        "INSERT INTO resource_scene
+         (resource, start_frame, end_frame, start_time, end_time, description, manual_description, source_signature)
+         VALUES (?, 0, 9, 0, 1, 'Original caption', 1, ?), (?, 10, 19, 1, 2, 'Legacy edit', 1, NULL)",
+        ['i', $ref, 's', $source['signature'], 'i', $ref]
+    );
+    require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
+    expect(generate_file_checksum($ref, 'mp4', true))->toBeTrue();
+    expect(video_scene_source($ref)['signature'])->toBe($source['signature']);
+    touch($fixture->original, time() - 60);
+    expect(video_scene_source($ref)['signature'])->toBe($source['signature']);
+    video_scene_publish($ref, $source, $request, $dir, null);
+    $active = 'SELECT description AS value FROM resource_scene WHERE resource = ?';
+    $archive = 'SELECT description AS value FROM resource_scene_recovery WHERE resource = ? ORDER BY scene';
+    expect(ps_array($active, ['i', $ref]))->toBe(['Original caption'])
+        ->and(ps_array($archive, ['i', $ref]))->toBe(['Legacy edit']);
+
+    expect(copy(testFixture('Videos/scene-cuts.mp4'), $fixture->original))->toBeTrue();
+    $replacement = video_scene_source($ref);
+    expect($replacement['signature'])->not->toBe($source['signature']);
+    video_scene_publish($ref, $replacement, $request, $dir, null);
+    expect(ps_array($active, ['i', $ref]))->toBe([''])
+        ->and(ps_array($archive, ['i', $ref]))->toBe(['Legacy edit', 'Original caption']);
+    expect(delete_resource($ref))->toBeTrue();
+    $fixture->resource = null;
+    expect(ps_array($archive, ['i', $ref]))->toBe([]);
 });

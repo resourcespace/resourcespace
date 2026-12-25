@@ -3,8 +3,8 @@
 
 $lang['format_chooser'] = 'Formatauswahl';
 $lang['format_chooser_configuration'] = 'Konfiguration für die Formatauswahl';
-$lang['format_chooser_output_formats'] = 'Ausgabeformate';
-$lang['format_chooser_input_formats'] = 'Eingabeformate';
+$lang['format_chooser_output_formats'] = 'Ausgabeformate (nur Bilder)';
+$lang['format_chooser_input_formats'] = 'Eingabeformate (nur Bilder)';
 $lang['format_chooser_keep_format'] = 'Nicht ändern';
 $lang['format_chooser_original_size'] = 'Originalauflösung';
 $lang['format_chooser_choose_profile'] = 'Farbprofil wählen';

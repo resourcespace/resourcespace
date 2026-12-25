@@ -2,7 +2,7 @@
 
 
 $lang["action-trim"]='Leikkaa';
-$lang["video-trim"]='Videon leikkaus';
+$lang["video-trim"]='Leikkaa video';
 $lang["video-trim-warning"]='Leikkausvaroitus';
 $lang["video-trim-warning-text"]='Leikkauspisteiden aloitus- tai lopetuskohta ylittää videon esikatselun pituuden.<br><br>Esikatselussa näkyvä kuva ei välttämättä vastaa lopullista lopputulosta. Jos haluat esikatsella leikattua videota, harkitse videon esikatselun pituuden lisäämistä ja esikatselutiedostojen uudelleen luomista.';
 $lang["video-trim_new-response"]='Uusi(a) resurssi(t) luotu: Resurssin tunnus(t) [ %links]. Voit jatkaa lisäleikkausten tekemistä alla.';
@@ -16,7 +16,7 @@ $lang["video_bitrate_resource_field"]='Videon bittinopeuslähtö';
 $lang["video_size_resource_field"]='Videon ulostulokoko';
 $lang["frame_rate_resource_field"]='Kuvataajuuden lähtönopeus';
 $lang["aspect_ratio_resource_field"]='Kuvasuhteen ulostulo';
-$lang["video-splice"]='Video Splice suomeksi on "Videoleikkaus"';
+$lang["video-splice"]='Yhdistä videot';
 $lang["video-splice-intro"]='Yhdistä useita videoresursseja yhdeksi yhdistetyksi videoresurssiksi. Vedä ja pudota alla olevia kuvakkeita järjestelläksesi videoleikkeitä uudelleen.';
 $lang["action-splice"]='Yhdistä';
 $lang["video_splice_order"]='Videoresurssit järjestyksessä';
@@ -48,9 +48,9 @@ $lang["video_splice_error_invalid_action"]='Virhe: Virheellinen toiminto';
 $lang["plugin-video_splice-title"]='Videon yhdistäminen';
 $lang["plugin-video_splice-desc"]='Lisää videon leikkaus- ja yhdistämisominaisuuden';
 $lang["page-title_video_splice_setup"] = 'Aseta Video Splice -laajennus';
-$lang["page-title_video_splice_splice"] = 'Leikkaa video';
+$lang["page-title_video_splice_splice"] = 'Yhdistä videot';
 $lang["page-title_video_splice_trim"] = 'Leikkaa video';
 
 $lang['video-trim-hint'] = 'Siirrä aloitus- ja lopetuskahvoja esikatsellaksesi säilytettävää osaa.';
-$lang['video-trim-start'] = 'Rajauksen alku';
-$lang['video-trim-end'] = 'Rajauksen loppu';
+$lang['video-trim-start'] = 'Leikkeen alku';
+$lang['video-trim-end'] = 'Leikkeen loppu';

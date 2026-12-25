@@ -417,3 +417,82 @@ it('preserves or converts a linear RGB profile when downloading a TIFF crop', fu
             ->and(hash_file('sha256', $tiff . '.icc'))->toBe(hash_file('sha256', $profile));
     }
 });
+
+it('keeps image panel reloads and unsized crops aligned', function (bool $legacy) use (&$fixtures): void {
+    require_once RESOURCESPACE_BASE_PATH . '/include/image_processing.php';
+    $user = $fixtures->user('panel' . generateRandomTestID(12), 3);
+    $ref = $fixtures->resource(1, 0, $user, file_extension: 'jpg');
+    $original = get_resource_path($ref, true, '', true, 'jpg');
+    $image = imagecreatetruecolor(2400, 1600);
+    imagefilledrectangle($image, 1200, 0, 2399, 1599, imagecolorallocate($image, 255, 255, 255));
+    expect(imagejpeg($image, $original, 100))->toBeTrue();
+    expect(create_previews($ref, extension: 'jpg', ingested: true, checksum_required: false))->toBeTrue();
+    expect(get_resource_path($ref, true, 'scr', false, 'jpg'))->toBeFile();
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $settings = ['baseurl' => $server->url, 'resource_view_use_pre' => false, 'hide_real_filepath' => true];
+    $server->configure($settings);
+    $headers = $server->signInFixtureUser($user);
+    $path = '/pages/transform/image_edit.php?ref=' . $ref;
+    $page = $server->request($path, headers: $headers);
+    expect($page['status'])->toBe(200)->and($page['body'])->not->toContain('tempfile=transform_');
+    $form = LocalTestServer::hiddenFields($page['body'], '//form[@id="imagetools_form"]');
+    expect($form['crop_units'])->toBe('original');
+    if ($legacy) {
+        unset($form['crop_units']);
+    }
+    $save = [
+        'saveaction' => 'alternative', 'filename' => 'Panel selection', 'new_ext' => 'jpg',
+        'width' => $legacy ? 150 : 600, 'height' => $legacy ? 100 : 400,
+        'xcoord' => $legacy ? 350 : 1400, 'ycoord' => 0,
+    ];
+    if (!$legacy) {
+        // Format detection still works, but the actual transform cannot run without identify.
+        $tools = get_temp_dir(false, 'crop-tools-' . generateRandomTestID(12));
+        $fixtures->onCleanup(static fn () => rcRmdir($tools));
+        expect(get_utility_path('im-convert', $convert))->not->toBeFalse();
+        expect(symlink($convert, $tools . '/convert'))->toBeTrue();
+        $server->configure($settings + ['imagemagick_path' => $tools]);
+        $failure = $server->request($path, array_replace($form, $save), $headers);
+        $message = str_replace('%res', (string) $ref, $GLOBALS['lang']['error-transform-failed']);
+        expect($failure['status'])->toBe(500)
+            ->and($failure['body'])->toContain(escape($message))
+            ->not->toContain('cropimage', 'tempfile=transform_')
+            ->and(get_resource_path($ref, true, 'original_copy', false, 'jpg'))->not->toBeFile();
+        $server->configure($settings + ['imagemagick_path' => $GLOBALS['imagemagick_path']]);
+    }
+    $reload = static function (string $actions, int $gamma = 50) use ($server, $path, $form, $headers): array {
+        $response = $server->request($path, array_replace($form, [
+            'reload_image' => 'true', 'tfactions' => $actions, 'gamma' => $gamma,
+        ]), $headers);
+        $data = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        expect($data['message'])->toBe('SUCCESS');
+        $url = parse_url($data['previewUrl']);
+        $preview = $server->request($url['path'] . '?' . $url['query'], headers: $headers);
+        expect($preview['status'])->toBe(200);
+        return [$data['previewUrl'], ...array_slice(getimagesizefromstring($preview['body']), 0, 2)];
+    };
+    [$rotated, $width, $height] = $reload('r90');
+    expect($rotated)->toContain('tempfile=transform_');
+    if ($legacy) {
+        expect([$width, $height])->toBe([400, 600]);
+    } else {
+        expect($height)->toBeGreaterThan(600);
+        [, $flipped_width, $flipped_height] = $reload('x', 70);
+        expect([$flipped_width, $flipped_height])->toBe([$height, $width]);
+    }
+    [$reset, $reset_width, $reset_height] = $reload('');
+    if ($legacy) {
+        expect(explode('&', $reset)[0])->toBe(explode('&', $rotated)[0]);
+    } else {
+        expect($reset)->not->toContain('tempfile=transform_');
+    }
+    expect([$reset_width, $reset_height])->toBe([$height, $width]);
+    $saved = $server->request($path, array_replace($form, $save), $headers);
+    expect($saved['status'])->toBe(200)->and($saved['body'])->toContain('resourceImagePanelComplete');
+    $alts = get_alternative_files($ref);
+    expect($alts)->toHaveCount(1);
+    $result = imagecreatefromjpeg(get_resource_path($ref, true, '', false, 'jpg', alternative: $alts[0]['ref']));
+    expect([imagesx($result), imagesy($result)])->toBe([600, 400])
+        ->and(imagecolorat($result, 300, 200) & 255)->toBeGreaterThan(250);
+})->with(['legacy 600px panel' => true, 'original pixel panel' => false]);

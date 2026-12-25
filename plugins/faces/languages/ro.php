@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Fețe detectate';
 $lang["faces-detected-face"] = 'Față detectată';
-$lang["faces-confidence"] = 'Încredere';
+$lang["faces-confidence"] = 'Gradul de încredere în detectarea feței';
 $lang["faces-find-matching"] = 'Găsește fețe corespunzătoare';
 $lang["faces-configuration"] = 'Configurarea fețelor AI';
-$lang["faces-service-endpoint"] = 'Python FastAPI service URL';
-$lang["faces-match-threshold"] = 'Prag de potrivire a feței: ce nivel de similaritate este considerat un potrivire atunci când căutați fețe? Sugerat 30%.';
-$lang["faces-tag-threshold"] = 'Prag de etichetare a feței: ce nivel de similaritate este considerat o potrivire atunci când se etichetează automat fețele? Sugerat 50%.';
+$lang["faces-service-endpoint"] = 'Adresa URL a serviciului FastAPI în Python';
+$lang["faces-match-threshold"] = 'Similaritatea minimă pentru o potrivire la căutarea fețelor. Se recomandă 30%. Măriți valoarea dacă apar multe potriviri greșite.';
+$lang["faces-tag-threshold"] = 'Similaritatea minimă pentru etichetarea automată a fețelor. Se recomandă 50%. Măriți valoarea dacă se atribuie multe etichete greșite.';
 $lang["faces-tag-field"] = 'Câmpul care conține numele persoanelor etichetate. Acesta ar trebui să fie un câmp de tip Dropdown Dinamic.';
 $lang["faces-name"] = 'Nume';
 $lang["faces-detect-on-upload"] = 'Scanează pentru fețe la încărcare?';

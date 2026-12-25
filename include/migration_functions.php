@@ -637,7 +637,8 @@ function migrate_plugin_settings(string $name, bool $configured): void
     $settings = [];
     // In 11.0 these restrictions applied even if the plugin setup form was never saved.
     // Saved options below take precedence. Leave new installations unrestricted.
-    if ($configured || $record !== []) {
+    // A site-specific restriction must stay in config.php, where it can still be changed.
+    if (($configured || $record !== []) && empty($GLOBALS[$name . '_resourcetype'])) {
         $settings = match ($name) {
             'embeddocument' => ['embeddocument_resourcetype' => '2'],
             'embedvideo' => ['embedvideo_resourcetype' => '3'],

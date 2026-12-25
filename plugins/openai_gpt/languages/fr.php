@@ -40,10 +40,10 @@ $lang["openai_gpt_provider"] = 'Fournisseur d\'IA';
 $lang["openai_gpt_provider_override"] = 'Le fournisseur a été verrouillé dans la configuration globale sur : [provider]';
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Modèle Ollama à utiliser (par exemple \'gemma3:12b\')';
-$lang["ollama_endpoint"] = 'Veuillez traduire : Point de terminaison Ollama à utiliser (par exemple http://[IP]:11434/v1/chat/completions';
+$lang["ollama_endpoint"] = 'URL du service Ollama, par exemple http://[IP]:11434/v1/chat/completions';
 
 $lang['openai_gpt_image_search'] = 'Utiliser la recherche d’images avancée OpenAI';
-$lang['openai_gpt_image_search_help'] = 'Lorsque l’entrée de traitement IA est l’image d’aperçu, OpenAI recherche sur le web des images correspondantes. Ces correspondances fournissent un contexte qui aide à identifier plus précisément des lieux, des monuments et des produits spécifiques. Un travail hors ligne remplit ce champ après le téléchargement, donc les métadonnées n’apparaîtront pas immédiatement. Le traitement nécessite la file d’attente des travaux hors ligne et son travailleur planifié.';
+$lang['openai_gpt_image_search_help'] = 'Lorsque l’entrée de traitement IA est l’image d’aperçu, OpenAI recherche sur le web des images correspondantes. Ces correspondances fournissent un contexte qui aide à identifier plus précisément des lieux, des monuments et des produits spécifiques. Un travail hors ligne remplit ce champ après le dépôt, donc les métadonnées n’apparaîtront pas immédiatement. Le traitement nécessite la file d’attente des travaux hors ligne et son travailleur planifié.';
 
 $lang['openai_gpt_model_fallback_blank'] = 'Pour OpenAI, [model] sera utilisé car le modèle configuré est vide.';
 $lang['openai_gpt_model_fallback_invalid'] = 'Le modèle OpenAI configuré doit être un texte. Pour OpenAI, [model] sera utilisé jusqu\'à correction.';

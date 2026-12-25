@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"]='Przyciąć';
-$lang["video-trim"]='Przycięcie wideo';
+$lang["action-trim"]='Przytnij';
+$lang["video-trim"]='Przytnij film';
 $lang["video-trim-warning"]='Ostrzeżenie o przycięciu';
 $lang["video-trim-warning-text"]='Twój punkt początkowy lub końcowy przycięcia przekracza długość podglądu wideo.<br><br>Podgląd nie przedstawia w pełni ostatecznego wyniku, rozważ zwiększenie długości podglądu wideo i ponowne utworzenie plików podglądu, jeśli chcesz zobaczyć przycięty wynik.';
 $lang["video-trim_new-response"]='Nowo utworzone zasoby: ID zasobów [ %links]. Możesz kontynuować dodawanie kolejnych przycięć poniżej.';
@@ -16,9 +16,9 @@ $lang["video_bitrate_resource_field"]='Wyjściowa szybkość transmisji wideo';
 $lang["video_size_resource_field"]='Rozmiar wyjściowy wideo';
 $lang["frame_rate_resource_field"]='Wyjście liczby klatek na sekundę (ang. Framerate output)';
 $lang["aspect_ratio_resource_field"]='Proporcje wymiarów wyjściowych';
-$lang["video-splice"]='Łączenie wideo';
+$lang["video-splice"]='Połącz filmy';
 $lang["video-splice-intro"]='Połącz kilka zasobów wideo, aby utworzyć jeden połączony zasób wideo. Przeciągnij miniaturki poniżej, aby zmienić kolejność klipów wideo.';
-$lang["action-splice"]='Przycinanie';
+$lang["action-splice"]='Połącz';
 $lang["video_splice_order"]='Zasoby wideo w kolejności';
 $lang["video_splice_select_video"]='Format wideo';
 $lang["video_splice_select_resolution"]='Rozdzielczość wideo';
@@ -48,9 +48,9 @@ $lang["video_splice_error_invalid_action"]='Błąd: Nieprawidłowa akcja';
 $lang["plugin-video_splice-title"]='Łączenie wideo';
 $lang["plugin-video_splice-desc"]='Dodaje możliwość przycinania i łączenia wideo';
 $lang["page-title_video_splice_setup"] = 'Ustawienia wtyczki Video Splice';
-$lang["page-title_video_splice_splice"] = 'Złącz wideo';
-$lang["page-title_video_splice_trim"] = 'Przytnij wideo';
+$lang["page-title_video_splice_splice"] = 'Połącz filmy';
+$lang["page-title_video_splice_trim"] = 'Przytnij film';
 
 $lang['video-trim-hint'] = 'Przesuń uchwyty początku i końca, aby zobaczyć podgląd sekcji do zachowania.';
-$lang['video-trim-start'] = 'Początek przycinania';
-$lang['video-trim-end'] = 'Koniec przycinania';
+$lang['video-trim-start'] = 'Początek fragmentu';
+$lang['video-trim-end'] = 'Koniec fragmentu';

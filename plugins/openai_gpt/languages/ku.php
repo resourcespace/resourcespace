@@ -5,7 +5,7 @@ $lang["openai_gpt_title"] = 'پڕۆسەکردنی metadata لە OpenAI/Ollama';
 $lang["openai_gpt_intro"] = 'زیادکردنی metadata کە لە ڕێگەی ناردنی داتای پێشوو یان وێنەی پیشاندانی سەرچاوە بۆ API ی OpenAI (یان کە پێکدێت، وەک Ollama) بە پرۆمپی تایبەتی. بۆ زانیاری زیاتر، سەرچاوەی <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI</a> بەرەوپێش ببینە.';
 $lang["property-openai_gpt_prompt"] = 'پرۆمپی پڕۆسەکردنی AI';
 $lang["property-openai_gpt_input_field"] = 'داتای داخلکردنی AI';
-$lang["openai_gpt_api_key"] = 'کەیلی API ی OpenAI. کەیلی API خۆت لە <a href=\'https://openai.com/api\' target=\'_blank\'>https://openai.com/api</a> وەرگرە';
+$lang["openai_gpt_api_key"] = 'کەیلی API ی OpenAI. کەیلی API خۆت لە <a href=\'https://openai.com/api\' target=\'_blank\' >https://openai.com/api</a> وەرگرە';
 $lang["openai_gpt_model"] = 'موودێلی OpenAI کە بەکار دەهێنرێت (وەک \'gpt-6-luna\')';
 $lang["openai_gpt_temperature"] = 'گەرمەی نمونەگیری لە نێوان 0 و 1 (نرخی زۆرتر واتە مودێل زیاتر هەوڵ دەدات بۆ هەڵە کردن)';
 $lang["openai_gpt_max_tokens"] = 'بەشترین tokens';
@@ -38,7 +38,7 @@ $lang["openai_gpt_provider"] = 'پێشکەشکەری AI';
 $lang["openai_gpt_provider_override"] = 'پێشکەشکەری لە ڕێکخستنە گشتییەکاندا داخڵ کراوە بۆ: [provider]';
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'مۆدێلی Ollama کە بەکار دەهێنرێت (وەک \'gemma3:12b\')';
-$lang["ollama_endpoint"] = 'نیشانی Ollama کە بەکار دەهێنرێت (وەک http://[IP]:11434/v1/chat/completions)';
+$lang["ollama_endpoint"] = 'نیشانی Ollama کە بەکار دەهێنرێت — وەک http://[IP]:11434/v1/chat/completions';
 
 $lang['plugin-openai_gpt-title'] = 'پرۆسەکردنی مێتاداتا OpenAI/Ollama';
 $lang['plugin-openai_gpt-desc'] = 'پرۆسەکردنی خۆکارى مێتاداتا و وێنەکان بە بەکارهێنانی زانستی ئەقڵی.';

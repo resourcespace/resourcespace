@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Tidsstempel';
 $lang["video_scene_thumbnail"] = 'Miniatyrbilde';
 $lang["video_scene_description"] = 'Beskrivelse';
 $lang["video_scene_edit_description"] = 'Rediger scenebeskrivelse ved %time';
-$lang["video_scene_invalid_description"] = 'Skriv inn en gyldig beskrivelse på opptil 16 000 byte.';
 $lang["video_scene_description_missing"] = 'Denne scenen finnes ikke lenger. Last inn ressursvisningen på nytt.';
 $lang["video_scene_description_save_failed"] = 'Beskrivelsen kunne ikke lagres. Prøv igjen eller last inn ressursvisningen på nytt.';
 $lang["video_scene_description_saved"] = 'Scenebeskrivelse lagret.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'Test OpenAI-tilkobling';
 $lang['video_scene_connected'] = 'OpenAI godkjente nøkkelen, modellen og sanntidsinnstillingene.';
 $lang['video_scene_test_failed'] = 'OpenAI-tilkobling mislyktes. Sjekk nøkkelen, modellen og Python-avhengigheter.';
 $lang['video_scene_field_failed'] = 'Sjekk tillatelser for søkefeltet og ressurslås.';
-$lang['video_scene_backfill'] = 'En offlinejobb vil overskrive dette feltet med eksisterende scenebeskrivelser.';
 $lang['video_scene_require_field'] = 'Velg et tekstfelt indeksert på nøkkelord uten indeksering av hele verdier.';
 $lang['video_scene_require_key'] = 'Skriv inn en OpenAI API-nøkkel for å teste tilkoblingen.';
+
+$lang['video_scene_invalid_description'] = 'Skriv inn en gyldig beskrivelse på opptil 65 535 byte.';
+$lang['video_scene_backfill'] = 'En offlinejobb vil overskrive dette feltet med verifiserte scenebeskrivelser. Nek tilgang til feltet for grupper med forhåndsvisningsbegrensninger eller nedlastingsgrenser.';

@@ -1475,6 +1475,32 @@ function render_resource_view_preview_image(array $resource, bool $link_to_previ
 }
 
 /**
+ * Render an embedded provider player within the available preview area.
+ *
+ * @param string $url Embed URL constructed by the provider plugin.
+ * @param string $title Accessible name of the player.
+ * @param string $class Provider-specific iframe class.
+ */
+function render_resource_view_video_embed(string $url, string $title, string $class): void
+{
+    global $ffmpeg_preview_max_width, $ffmpeg_preview_max_height;
+
+    $width = (int) $ffmpeg_preview_max_width;
+    $height = (int) $ffmpeg_preview_max_height;
+    if ($width <= 0 || $height <= 0) {
+        $width = 700;
+        $height = 394;
+    }
+    ?>
+    <div id="videoContainer" class="resource-provider-preview"
+         style="--video-width: <?php echo $width; ?>px; --video-ratio: <?php echo $width / $height; ?>;">
+        <iframe title="<?php echo escape($title); ?>" class="<?php echo escape($class); ?>"
+                src="<?php echo escape($url); ?>" allowfullscreen></iframe>
+    </div>
+    <?php
+}
+
+/**
  * Render the authorised preview media for a resource view or an upload refresh.
  *
  * @param array $resource Authorised resource data with its type configuration applied.
@@ -1917,6 +1943,23 @@ function resource_metadata_report_allowed(int $ref, bool $external): bool
 {
     global $metadata_report, $exiftool_path;
     return $metadata_report && isset($exiftool_path) && !$external && resource_original_processing_allowed($ref);
+}
+
+/**
+ * Match a reported tag to bare and qualified field mappings, including XMP namespaces.
+ *
+ * @param array $fields Visible labels by mapping and field reference.
+ * @param string $groups ExifTool family 0 and 1 groups, e.g. xmp:xmp-dc.
+ * @param string $tag Lower-case tag name.
+ * @return array Unique field labels keyed by field reference.
+ */
+function resource_metadata_report_fields(array $fields, string $groups, string $tag): array
+{
+    $matches = $fields[$tag] ?? [];
+    foreach (explode(':', $groups) as $group) {
+        $matches += $fields[$group . ':' . $tag] ?? [];
+    }
+    return $matches;
 }
 
 /**

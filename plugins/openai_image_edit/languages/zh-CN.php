@@ -1,10 +1,10 @@
 <?php
 
 
-$lang["openai_image_edit__edit_with_ai"]='使用AI编辑（测试版）';
+$lang["openai_image_edit__edit_with_ai"]='使用AI编辑';
 $lang["openai_image_edit__prompt"]='提示';
-$lang["openai_image_edit__preparing_images"]='OpenAI: 准备图像和遮罩';
-$lang["openai_image_edit__completing"]='OpenAI: 完成图像';
+$lang["openai_image_edit__preparing_images"]='正在准备图像蒙版';
+$lang["openai_image_edit__completing"]='正在完成图像处理（约需 2 分钟）';
 $lang["openai_image_edit__pensize"]='画笔大小';
 $lang["openai_image_edit__reset"]='重置';
 $lang["openai_image_edit__generate"]='生成';
@@ -16,7 +16,7 @@ $lang["openai_image_edit__filename"]='AI编辑的图像';
 $lang["openai_image_edit__saving_alternative"]='保存备用文件';
 $lang["openai_image_edit__generating_alternative_previews"]='生成预览图像';
 $lang["openai_image_edit__preparing_image_for_editing"]='准备图像以进行编辑';
-$lang["openai_image_edit__sending"]='OpenAI: 转移图像数据';
+$lang["openai_image_edit__sending"]='正在传输图像数据';
 $lang["openai_image_edit__new"]='另存为新资源';
 
 $lang["openai_image_edit__creating_new_resource"] = '创建新资源';

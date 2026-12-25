@@ -1,7 +1,7 @@
 <?php
 
 
-$lang["video-trim"]='Coupe vidéo';
+$lang["video-trim"]='Découper la vidéo';
 $lang["video-trim-warning"]='Avertissement de recadrage';
 $lang["video-trim-warning-text"]='Votre point de début ou de fin de rognage dépasse la durée de prévisualisation de la vidéo.<br><br>La prévisualisation fournie ne représentera pas entièrement le résultat final. Veuillez envisager d\'augmenter la durée de prévisualisation de votre vidéo et de recréer les fichiers de prévisualisation si vous souhaitez prévisualiser le résultat rogné.';
 $lang["video-trim_alt-response"]='Fichier(s) alternatif(s) créé(s) pour la ressource %ref : ID(s) alternatif(s) [ %links]. Vous pouvez continuer à effectuer des coupes supplémentaires ci-dessous.';
@@ -14,13 +14,13 @@ $lang["video_bitrate_resource_field"]='Sortie du débit binaire vidéo';
 $lang["video_size_resource_field"]='Taille de sortie de la vidéo';
 $lang["frame_rate_resource_field"]='Taux de rafraîchissement de sortie';
 $lang["aspect_ratio_resource_field"]='Sortie de rapport d\'aspect';
-$lang["video-splice"]='Fusion de vidéos';
+$lang["video-splice"]='Assembler des vidéos';
 $lang["video-splice-intro"]='Fusionner plusieurs ressources vidéo pour en former une seule. Glissez-déposez les vignettes ci-dessous pour réorganiser les extraits vidéo.';
-$lang["action-splice"]='Couper et assembler';
+$lang["action-splice"]='Assembler';
 $lang["video_splice_order"]='Ressources vidéo dans l\'ordre';
 $lang["video_splice_select_video"]='Format vidéo';
 $lang["video_splice_select_resolution"]='Résolution vidéo';
-$lang["video_splice_select_frame_rate"]='Taux de rafraîchissement des images vidéo';
+$lang["video_splice_select_frame_rate"]='Fréquence d’images de la vidéo';
 $lang["video_splice_select_audio"]='Format audio';
 $lang["video_splice_save_to"]='Enregistrer sous';
 $lang["video_splice_create_new"]='Créer une nouvelle ressource';
@@ -41,17 +41,17 @@ $lang["video_splice_failure"]='Montage vidéo : Quelque chose s\'est mal passé.
 $lang["video_splice_no_export_folder"]='Impossible d\'effectuer l\'exportation car aucun chemin d\'accès n\'a été défini dans le fichier de configuration pour le dossier d\'exportation vidéo.';
 $lang["video_splice_incorrect_quantity"]='Une ressource valide a été soit supprimée, soit ajoutée à la collection depuis le chargement de cette page. Veuillez réessayer.';
 $lang["video_splice_createdfromvideosplice"]='Créé à partir du plugin Video Splice';
-$lang["action-trim"]='Couper';
+$lang["action-trim"]='Découper';
 $lang["video-trim_output"]='Sortie';
 $lang["video_splice_error_invalid_action"]='Erreur : Action invalide';
 $lang["plugin-video_splice-title"]='Montage Vidéo';
 $lang["plugin-video_splice-desc"]='Ajoute la capacité de découpage et de montage vidéo';
 $lang["page-title_video_splice_setup"] = 'Configurer le plugin Video Splice';
-$lang["page-title_video_splice_splice"] = 'Monter la vidéo';
-$lang["page-title_video_splice_trim"] = 'Couper la vidéo';
+$lang["page-title_video_splice_splice"] = 'Assembler des vidéos';
+$lang["page-title_video_splice_trim"] = 'Découper la vidéo';
 
 $lang['video-trim_new-response'] = 'Nouvelle ressource(s) créée(s) : ID(s) de ressource [ %links]. Vous pouvez continuer à effectuer d\'autres découpes ci-dessous.';
 
 $lang['video-trim-hint'] = 'Déplacez les poignées de début et de fin pour prévisualiser la section à conserver.';
-$lang['video-trim-start'] = 'Début du découpage';
-$lang['video-trim-end'] = 'Fin du découpage';
+$lang['video-trim-start'] = 'Début de l’extrait';
+$lang['video-trim-end'] = 'Fin de l’extrait';

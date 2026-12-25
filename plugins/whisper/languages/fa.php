@@ -7,7 +7,7 @@ $lang["whisper_prompt"] = 'لطفاً یک دستور وارد کنید که ب�
 $lang["whisper_subtitles"] = 'زیرنویس‌ها را تولید کرده و به عنوان فایل‌های دانلود جایگزین اضافه کنید';
 $lang["whisper_subtitles_name"] = 'زیرنویس‌های تولید شده به‌طور خودکار';
 $lang["whisper_transcript"] = 'فایل رونویس را تولید کنید و به عنوان دانلودهای فایل جایگزین اضافه کنید';
-$lang["whisper_transcript_name"] = 'ترجمه خودکار تولید شده';
+$lang["whisper_transcript_name"] = 'رونویسی خودکار گفتار';
 
 $lang["page-title_whisper_setup"] = 'نصب افزونه Whisper';
 $lang["whisper_cron_enable"] = 'فعال‌سازی پردازش منابع پردازش‌نشده از طریق وظیفه زمان‌بندی شده Cron';

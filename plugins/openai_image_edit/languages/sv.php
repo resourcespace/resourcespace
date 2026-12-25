@@ -1,10 +1,10 @@
 <?php
 
 
-$lang["openai_image_edit__edit_with_ai"]='Redigera med AI (beta)';
+$lang["openai_image_edit__edit_with_ai"]='Redigera med AI';
 $lang["openai_image_edit__prompt"]='Uppmaning';
-$lang["openai_image_edit__preparing_images"]='OpenAI: Förbereder bilder och mask';
-$lang["openai_image_edit__completing"]='OpenAI: Slutföra bilden';
+$lang["openai_image_edit__preparing_images"]='Förbereder bildmasken';
+$lang["openai_image_edit__completing"]='Slutför bilden (cirka 2 minuter)';
 $lang["openai_image_edit__pensize"]='Penselstorlek';
 $lang["openai_image_edit__reset"]='Återställ';
 $lang["openai_image_edit__generate"]='Generera';
@@ -16,7 +16,7 @@ $lang["openai_image_edit__filename"]='AI-redigerad bild';
 $lang["openai_image_edit__saving_alternative"]='Sparar alternativ fil';
 $lang["openai_image_edit__generating_alternative_previews"]='Genererar förhandsgranskningsbilder';
 $lang["openai_image_edit__preparing_image_for_editing"]='Förbereder bild för redigering';
-$lang["openai_image_edit__sending"]='OpenAI: Överföring av bilddata';
+$lang["openai_image_edit__sending"]='Överför bilddata';
 $lang["openai_image_edit__new"]='Spara som en ny resurs';
 
 $lang["openai_image_edit__creating_new_resource"] = 'Skapa ny resurs';

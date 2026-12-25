@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Oppdagede ansikter';
 $lang["faces-detected-face"] = 'Oppdaget ansikt';
-$lang["faces-confidence"] = 'Tillit';
+$lang["faces-confidence"] = 'Sikkerhet for at dette er et ansikt';
 $lang["faces-find-matching"] = 'Finn matchende ansikter';
 $lang["faces-configuration"] = 'AI Ansikter Konfigurasjon';
-$lang["faces-service-endpoint"] = 'Python FastAPI service URL';
-$lang["faces-match-threshold"] = 'Ansiktsmatch terskel: hvilket nivå av likhet anses som et match når man søker etter ansikter? Foreslått 30%.';
-$lang["faces-tag-threshold"] = 'Ansiktsetikettterskel: hvilket nivå av likhet anses som en treff når ansikter automatisk merkes? Foreslått 50%.';
+$lang["faces-service-endpoint"] = 'URL til FastAPI-tjenesten i Python';
+$lang["faces-match-threshold"] = 'Minste likhet for treff ved ansiktssøk. Anbefalt verdi er 30 %. Øk verdien hvis du får mange feiltreff.';
+$lang["faces-tag-threshold"] = 'Minste likhet for automatisk merking av ansikter. Anbefalt verdi er 50 %. Øk verdien hvis mange ansikter merkes feil.';
 $lang["faces-tag-field"] = 'Feltet som inneholder navnene på de taggede individene. Dette bør være et dynamisk nedtrekksfelt.';
 $lang["faces-name"] = 'Navn';
 $lang["faces-detect-on-upload"] = 'Skann for ansikter ved opplasting?';

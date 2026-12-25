@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"]='Taglio';
-$lang["video-trim"]='Taglio video';
+$lang["action-trim"]='Taglia';
+$lang["video-trim"]='Taglia video';
 $lang["video-trim-warning"]='Avviso di ritaglio';
 $lang["video-trim-warning-text"]='Il punto di inizio o fine del taglio supera la lunghezza dell\'anteprima video.<br><br>L\'anteprima fornita non rappresenta completamente il risultato finale, si consiglia di aumentare la lunghezza dell\'anteprima video e di ricreare i file di anteprima se si desidera visualizzare il risultato del taglio.';
 $lang["video-trim_new-response"]='Nuova/e risorsa/e creata/e: ID risorsa/e [ %links]. Puoi continuare a effettuare ulteriori ritagli qui sotto.';
@@ -16,9 +16,9 @@ $lang["video_bitrate_resource_field"]='Bitrate di output video';
 $lang["video_size_resource_field"]='Dimensioni di output del video';
 $lang["frame_rate_resource_field"]='Uscita frame al secondo';
 $lang["aspect_ratio_resource_field"]='Rapporto d\'aspetto di output';
-$lang["video-splice"]='Unione Video';
+$lang["video-splice"]='Unisci video';
 $lang["video-splice-intro"]='Unisci diversi video in un unico video combinato. Trascina e rilascia le miniature qui sotto per riordinare i clip video.';
-$lang["action-splice"]='Unire';
+$lang["action-splice"]='Unisci';
 $lang["video_splice_order"]='Risorse video in ordine';
 $lang["video_splice_select_video"]='Formato video';
 $lang["video_splice_select_resolution"]='Risoluzione video';
@@ -48,9 +48,9 @@ $lang["video_splice_error_invalid_action"]='Errore: Azione non valida';
 $lang["plugin-video_splice-title"]='Montaggio Video';
 $lang["plugin-video_splice-desc"]='Aggiunge la capacità di tagliare e unire video';
 $lang["page-title_video_splice_setup"] = 'Imposta il plugin Video Splice';
-$lang["page-title_video_splice_splice"] = 'Unisci Video';
-$lang["page-title_video_splice_trim"] = 'Taglia Video';
+$lang["page-title_video_splice_splice"] = 'Unisci video';
+$lang["page-title_video_splice_trim"] = 'Taglia video';
 
 $lang['video-trim-hint'] = 'Sposta i cursori di inizio e fine per visualizzare l\'anteprima della sezione da mantenere.';
-$lang['video-trim-start'] = 'Inizio ritaglio';
-$lang['video-trim-end'] = 'Fine ritaglio';
+$lang['video-trim-start'] = 'Inizio della clip';
+$lang['video-trim-end'] = 'Fine della clip';

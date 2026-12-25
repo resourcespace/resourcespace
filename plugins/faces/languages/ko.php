@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = '감지된 얼굴';
 $lang["faces-detected-face"] = '감지된 얼굴';
-$lang["faces-confidence"] = '신뢰';
+$lang["faces-confidence"] = '얼굴 감지 신뢰도';
 $lang["faces-find-matching"] = '일치하는 얼굴 찾기';
 $lang["faces-configuration"] = 'AI 얼굴 구성';
 $lang["faces-service-endpoint"] = 'Python FastAPI 서비스 URL';
-$lang["faces-match-threshold"] = '얼굴 일치 임계값: 얼굴 검색 시 일치로 간주되는 유사성 수준은 얼마입니까? 제안된 30%.';
-$lang["faces-tag-threshold"] = '얼굴 태그 임계값: 얼굴을 자동으로 태그할 때 일치로 간주되는 유사성 수준은 얼마입니까? 제안된 50%.';
+$lang["faces-match-threshold"] = '얼굴 검색에서 일치하는 것으로 판단할 최소 유사도입니다. 권장값은 30%입니다. 검색 결과에 다른 사람이 많이 포함되면 값을 높이세요.';
+$lang["faces-tag-threshold"] = '얼굴에 자동으로 태그를 지정할 때 필요한 최소 유사도입니다. 권장값은 50%입니다. 잘못된 태그가 많이 지정되면 값을 높이세요.';
 $lang["faces-tag-field"] = '태그가 지정된 개인의 이름을 포함하는 필드입니다. 이는 동적 드롭다운 필드여야 합니다.';
 $lang["faces-name"] = '이름';
 $lang["faces-detect-on-upload"] = '업로드 시 얼굴 스캔하기?';

@@ -1,10 +1,10 @@
 <?php
 
 
-$lang["openai_image_edit__edit_with_ai"]='Rediger med AI (beta)';
+$lang["openai_image_edit__edit_with_ai"]='Rediger med AI';
 $lang["openai_image_edit__prompt"]='Prompt';
-$lang["openai_image_edit__preparing_images"]='OpenAI: Forbereder billeder og maske';
-$lang["openai_image_edit__completing"]='OpenAI: Fuldfører billedet';
+$lang["openai_image_edit__preparing_images"]='Forbereder billedmaske';
+$lang["openai_image_edit__completing"]='Færdiggør billedet (ca. 2 minutter)';
 $lang["openai_image_edit__pensize"]='Penselstørrelse';
 $lang["openai_image_edit__reset"]='Nulstil';
 $lang["openai_image_edit__generate"]='Generer';
@@ -16,7 +16,7 @@ $lang["openai_image_edit__filename"]='AI redigeret billede';
 $lang["openai_image_edit__saving_alternative"]='Gemmer alternativ fil';
 $lang["openai_image_edit__generating_alternative_previews"]='Genererer forhåndsvisningsbilleder';
 $lang["openai_image_edit__preparing_image_for_editing"]='Forbereder billede til redigering';
-$lang["openai_image_edit__sending"]='OpenAI: Overførsel af billeddata';
+$lang["openai_image_edit__sending"]='Overfører billeddata';
 $lang["openai_image_edit__new"]='Gem som en ny ressource';
 
 $lang["openai_image_edit__creating_new_resource"] = 'Opret ny ressource';

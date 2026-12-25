@@ -2,7 +2,7 @@
 
 $lang["emu_configuration"] = 'Configurarea EMu';
 $lang["emu_api_settings"] = 'Configurările serverului API';
-$lang["emu_api_server"] = 'Adresa serverului (de exemplu, http://[adresa.serverului])';
+$lang["emu_api_server"] = 'Adresa serverului (de exemplu, http://[server.address])';
 $lang["emu_api_server_port"] = 'Portul serverului';
 $lang["emu_resource_types"] = 'Selectați tipurile de resurse legate de EMu';
 $lang["emu_email_notify"] = 'Adresa de e-mail către care scriptul va trimite notificări. Lăsați gol pentru a folosi adresa implicită de notificare a sistemului';
@@ -14,7 +14,7 @@ $lang["emu_script_mode_option_1"] = 'Importați metadatele din EMu';
 $lang["emu_script_mode_option_2"] = 'Extrageți toate înregistrările EMu și mențineți sincronizarea între RS și EMu';
 $lang["emu_enable_script"] = 'Permiteți scriptul EMu';
 $lang["emu_test_mode"] = 'Modul de testare - Setat la adevărat, scriptul va rula, dar nu va actualiza resursele';
-$lang["emu_interval_run"] = 'Rulați scriptul la următorul interval (de exemplu, +1 zi, +2 săptămâni, două săptămâni). Lăsați gol și se va rula de fiecare dată când cron_copy_hitcount.php rulează';
+$lang["emu_interval_run"] = 'Introduceți în engleză intervalul dintre rulările scriptului (de ex. +1 day, +2 weeks, +1 fortnight). Lăsați câmpul gol pentru a rula scriptul la fiecare executare a cron_copy_hitcount.php.';
 $lang["emu_log_directory"] = 'Director pentru stocarea jurnalelor de scripturi. Dacă acest câmp este lăsat gol sau este invalid, atunci nu va avea loc nicio înregistrare a jurnalelor.';
 $lang["emu_created_by_script_field"] = 'Câmpul de metadate folosit pentru a stoca dacă un resursă a fost creată prin intermediul unui script EMu';
 $lang["emu_settings_header"] = 'Setări EMu';
@@ -22,7 +22,7 @@ $lang["emu_irn_field"] = 'Câmpul de metadate folosit pentru a stoca identificat
 $lang["emu_search_criteria"] = 'Criterii de căutare pentru sincronizarea EMu cu ResourceSpace';
 $lang["emu_rs_mappings_header"] = 'Reguli de mapare EMu - ResourceSpace';
 $lang["emu_module"] = 'Modul EMu';
-$lang["emu_column_name"] = 'Vă rugăm să traduceți: Coloană modul EMu';
+$lang["emu_column_name"] = 'Coloană din modulul EMu';
 $lang["emu_rs_field"] = 'Câmp ResourceSpace';
 $lang["emu_add_mapping"] = 'Adăugați mapare';
 $lang["emu_confirm_upload_nodata"] = 'Vă rugăm să bifați caseta pentru a confirma că doriți să continuați încărcarea';

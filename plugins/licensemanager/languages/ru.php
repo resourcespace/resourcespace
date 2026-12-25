@@ -3,7 +3,7 @@
 
 $lang["license_usage-book"]='Книга';
 $lang["license_usage-web"]='Веб';
-$lang["license_usage-merchandise"]='Товары (Tovary)';
+$lang["license_usage-merchandise"]='Товары';
 $lang["license_usage-tv"]='Телевизор';
 $lang["license_management"]='Управление лицензиями';
 $lang["licensor_licensee"]='Лицензиар / Лицензиат';
@@ -19,15 +19,15 @@ $lang["inbound"]='Входящий';
 $lang["inbound_license_description"]='Они являются правообладателями';
 $lang["no_expiry_date"]='Нет даты истечения срока действия';
 $lang["action-unlink"]='Отвязать';
-$lang["unlink_license"]='Отвязать лицензию';
+$lang["unlink_license"]='Удалить связь с лицензией';
 $lang["licensesearch"]='Поиск по лицензиару/лицензиату/среде/описанию';
 $lang["linkedresources"]='Связанные ресурсы';
-$lang["linklicense"]='Связать лицензию';
+$lang["linklicense"]='Связать с лицензией';
 $lang["selectlicence"]='Пожалуйста, выберите идентификатор лицензии';
 $lang["confirmdeletelicensefile"]='Вы уверены, что хотите УДАЛИТЬ этот файл? Это действие нельзя отменить.';
 $lang["license_manager_mediums"]='Используемые носители лицензий';
 $lang["license_manager_access"]='Управление данными лицензии (если не включено разрешение "Может получить доступ к области настройки системы")';
-$lang["unlinklicense"]='Отвязать лицензию';
+$lang["unlinklicense"]='Удалить связь с лицензией';
 $lang["plugin-licensemanager-title"]='Менеджер лицензий';
 $lang["plugin-licensemanager-desc"]='Добавляет возможность управления лицензированием ресурсов';
 $lang["managelicenses-tooltip"] = 'Создавайте и управляйте лицензиями для ресурсов';
@@ -54,7 +54,7 @@ $lang["page-title_licensemanager_download"] = 'Лицензия на загру�
 $lang["page-title_licensemanager_edit"] = 'Редактировать лицензию';
 $lang["page-title_licensemanager_list"] = 'Список лицензий';
 $lang["page-title_licensemanager_setup"] = 'Настройка плагина менеджера лицензий';
-$lang["page-title_licensemanager_unlink"] = 'Отменить связь с лицензией';
+$lang["page-title_licensemanager_unlink"] = 'Удалить связь с лицензией';
 
 $lang["collection_actiontype_80"] = 'Лицензирование';
 $lang['create_new_license'] = 'Создать новую лицензию';

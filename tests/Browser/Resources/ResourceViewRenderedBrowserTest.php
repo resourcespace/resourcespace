@@ -434,3 +434,52 @@ function saveResourceViewBrowserFixture(IntegrationFixtures $fixtures, string $h
     $fixtures->onCleanup(static fn () => unlink($file));
     return $path;
 }
+
+it('fits provider players inside the resource preview as the available space changes', function (
+    string $plugin,
+    string $url,
+    bool $dark
+) use (&$fixtures): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    $fixtures->plugin($plugin);
+    $field = $fixtures->field('Provider URL');
+    set_plugin_config($plugin, [$plugin . '_field_id' => $field]);
+    $ref = $fixtures->resource(1, 0);
+    $errors = [];
+    expect(update_field($ref, $field, $url, $errors))->toBeTrue();
+    // Exercise the real iframe layout without making a request to the external provider.
+    setTestConfiguration(<<<'CONFIG'
+        $thumbs_default = "show";
+        $user_pref_appearance = "device";
+        $ffmpeg_preview_max_width = 700;
+        $ffmpeg_preview_max_height = 394;
+        if (PHP_SAPI !== 'cli') {
+            header("Content-Security-Policy: frame-src 'self'");
+        }
+        CONFIG);
+    $page = $this->loginAsAdmin(dark: $dark);
+    $fits = <<<'JS'
+        () => {
+            const box = selector => document.querySelector(selector).getBoundingClientRect();
+            const panel = box('#viewoverlay .preview-image-container');
+            const player = box('#videoContainer iframe');
+            return player.width > 200 && player.width <= 701 && player.height <= 395
+                && Math.abs(player.height - player.width * 394 / 700) < 1
+                && player.left >= panel.left - 1 && player.right <= panel.right + 1
+                && player.top >= panel.top - 1 && player.bottom <= panel.bottom + 1
+                && player.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth;
+        }
+        JS;
+    $page->resize(1366, 720)->navigate($this->browserUrl("/pages/view.php?ref=$ref"))
+        ->assertVisible('#videoContainer iframe')->assertScript($fits)
+        ->resize(390, 844)->assertScript($fits)
+        ->resize(1366, 720)->assertScript($fits)
+        ->click('.show-thumbs-button')->assertVisible('.collection-bar-holder.state-actions')
+        ->click('.collection-bar-toggle-button')->assertVisible('.collection-bar-holder.state-closed')
+        ->assertScript($fits)
+        ->resize(390, 844)->assertScript($fits)
+        ->resize(1920, 1080)->assertScript($fits);
+})->with([
+    'YouTube light' => ['yt2rs', 'https://www.youtube.com/watch?v=video123abc', false],
+    'Vimeo dark' => ['vm2rs', 'https://vimeo.com/92066943', true],
+]);

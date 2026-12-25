@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"]='Memotong';
-$lang["video-trim"]='Memotong Video';
+$lang["action-trim"]='Pangkas';
+$lang["video-trim"]='Pangkas video';
 $lang["video-trim-warning"]='Peringatan Pemangkasan';
 $lang["video-trim-warning-text"]='Titik potong awal atau akhir Anda melebihi panjang pratinjau video.<br><br>Pratinjau yang disediakan tidak akan sepenuhnya mewakili hasil akhir, pertimbangkan untuk meningkatkan panjang pratinjau video dan membuat ulang file pratinjau jika Anda ingin melihat hasil potongan.';
 $lang["video-trim_new-response"]='Sumber daya baru telah dibuat: ID Sumber Daya [ %links]. Anda dapat melanjutkan untuk membuat pemangkasan tambahan di bawah ini.';
@@ -16,7 +16,7 @@ $lang["video_bitrate_resource_field"]='Keluaran bitrate video';
 $lang["video_size_resource_field"]='Ukuran output video';
 $lang["frame_rate_resource_field"]='Keluaran Framerate';
 $lang["aspect_ratio_resource_field"]='Keluaran rasio aspek';
-$lang["video-splice"]='Menggabungkan Video';
+$lang["video-splice"]='Gabungkan video';
 $lang["video-splice-intro"]='Menggabungkan beberapa sumber video menjadi satu sumber video yang digabungkan. Seret dan lepas gambar mini di bawah ini untuk mengurutkan klip video.';
 $lang["video_splice_order"]='Sumber daya video secara berurutan';
 $lang["video_splice_select_video"]='Format video';
@@ -43,14 +43,14 @@ $lang["video_splice_no_export_folder"]='Tidak dapat melakukan ekspor karena tida
 $lang["video_splice_incorrect_quantity"]='Sumber daya yang valid telah dihapus atau ditambahkan ke dalam koleksi sejak halaman ini dimuat. Silakan coba lagi.';
 $lang["video_splice_createdfromvideosplice"]='Dibuat dari plugin Video Splice';
 $lang["video-trim_output"]='Keluaran';
-$lang["action-splice"]='Sambung';
+$lang["action-splice"]='Gabungkan';
 $lang["video_splice_error_invalid_action"]='Kesalahan: Tindakan tidak valid';
 $lang["plugin-video_splice-title"]='Potongan Video';
 $lang["plugin-video_splice-desc"]='Menambahkan kemampuan pemangkasan dan penyambungan video';
 $lang["page-title_video_splice_setup"] = 'Atur Plugin Video Splice';
-$lang["page-title_video_splice_splice"] = 'Potong Video';
-$lang["page-title_video_splice_trim"] = 'Potong Video';
+$lang["page-title_video_splice_splice"] = 'Gabungkan video';
+$lang["page-title_video_splice_trim"] = 'Pangkas video';
 
 $lang['video-trim-hint'] = 'Geser pegangan awal dan akhir untuk melihat pratinjau bagian yang akan disimpan.';
-$lang['video-trim-start'] = 'Mulai potong';
-$lang['video-trim-end'] = 'Akhir potong';
+$lang['video-trim-start'] = 'Awal klip';
+$lang['video-trim-end'] = 'Akhir klip';

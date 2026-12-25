@@ -2,7 +2,7 @@
 
 
 $lang["action-trim"]='Cortar';
-$lang["video-trim"]='Recorte de Vídeo';
+$lang["video-trim"]='Cortar vídeo';
 $lang["video-trim-warning"]='Aviso de Corte';
 $lang["video-trim-warning-text"]='Seu ponto de corte inicial ou final ultrapassa o comprimento da pré-visualização do vídeo.<br><br>A pré-visualização fornecida não representará completamente o resultado final, considere aumentar o comprimento da pré-visualização do vídeo e recriar os arquivos de pré-visualização caso deseje visualizar o resultado do corte.';
 $lang["video-trim_new-response"]='Novo(s) recurso(s) criado(s): ID(s) do recurso [ %links]. Você pode continuar a fazer cortes adicionais abaixo.';
@@ -16,7 +16,7 @@ $lang["video_bitrate_resource_field"]='Taxa de bits de saída de vídeo';
 $lang["video_size_resource_field"]='Tamanho de saída do vídeo';
 $lang["frame_rate_resource_field"]='Taxa de quadros de saída';
 $lang["aspect_ratio_resource_field"]='Saída de proporção de aspecto';
-$lang["video-splice"]='Edição de Vídeo';
+$lang["video-splice"]='Unir vídeos';
 $lang["video-splice-intro"]='Junte vários recursos de vídeo para formar um único recurso de vídeo combinado. Arraste e solte as miniaturas abaixo para reordenar os clipes de vídeo.';
 $lang["action-splice"]='Unir';
 $lang["video_splice_order"]='Recursos de vídeo em ordem';
@@ -48,9 +48,9 @@ $lang["video_splice_error_invalid_action"]='Erro: Ação inválida';
 $lang["plugin-video_splice-title"]='Emenda de Vídeo';
 $lang["plugin-video_splice-desc"]='Adiciona capacidade de corte e emenda de vídeo';
 $lang["page-title_video_splice_setup"] = 'Configurar Plugin de Corte de Vídeo';
-$lang["page-title_video_splice_splice"] = 'Juntar Vídeo';
-$lang["page-title_video_splice_trim"] = 'Cortar Vídeo';
+$lang["page-title_video_splice_splice"] = 'Unir vídeos';
+$lang["page-title_video_splice_trim"] = 'Cortar vídeo';
 
 $lang['video-trim-hint'] = 'Mova as alças de início e fim para visualizar a seção a ser mantida.';
-$lang['video-trim-start'] = 'Início do corte';
-$lang['video-trim-end'] = 'Fim do corte';
+$lang['video-trim-start'] = 'Início do trecho';
+$lang['video-trim-end'] = 'Fim do trecho';

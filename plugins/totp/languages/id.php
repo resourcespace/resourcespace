@@ -1,7 +1,7 @@
 <?php
 
 $lang["totp_set_up"] = 'Atur otentikasi multi-faktor (MFA)';
-$lang["totp_set_up_details"] = 'Pindai kode QR di bawah ini dengan aplikasi TOTP di perangkat seluler Anda, misalnya Google Authenticator yang tersedia di toko aplikasi. Setelah Anda berhasil memindai kode, masukkan enam digit yang ditampilkan oleh aplikasi untuk memverifikasi instalasi. Pada login berikutnya, Anda akan diminta untuk memasukkan kode dari aplikasi.';
+$lang["totp_set_up_details"] = 'Pindai kode QR di bawah ini dengan aplikasi TOTP di perangkat seluler Anda, misalnya Google Authenticator yang tersedia di toko aplikasi.<br><br> Setelah Anda berhasil memindai kode, masukkan enam digit yang ditampilkan oleh aplikasi untuk memverifikasi instalasi. Pada login berikutnya, Anda akan diminta untuk memasukkan kode dari aplikasi.';
 $lang["totp_code"] = 'Kode autentikator';
 $lang["totp_confirm"] = 'Konfirmasi';
 $lang["totp_skip"] = 'Lewati untuk hari ini (hanya untuk administrator)';

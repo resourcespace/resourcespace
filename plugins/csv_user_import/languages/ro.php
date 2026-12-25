@@ -11,8 +11,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'A apărut o eroare la mutar
 $lang["csv_user_import_condition1"] = 'Asigurați-vă că fișierul CSV este codificat folosind UTF-8';
 $lang["csv_user_import_condition2"] = 'Fișierul CSV trebuie să aibă o linie antet';
 $lang["csv_user_import_condition3"] = 'Coloanele care vor avea valori ce conțin virgule (,), asigurați-vă că le formatați ca tip text, astfel încât să nu fie necesar să adăugați ghilimele (""). La salvarea fișierului .csv, asigurați-vă că bifați opțiunea de citare a celulelor de tip text';
-$lang["csv_user_import_condition4"] = 'Coloane permise: *nume de utilizator, *adresă de email, parolă, nume complet, expirarea contului, comentarii, restricționare IP, limbă. Notă: câmpurile obligatorii sunt marcate cu *';
-$lang["csv_user_import_condition5"] = 'Limba utilizatorului va reveni implicit la cea setată folosind opțiunea de configurare "$defaultlanguage" dacă coloana de limbă nu este găsită sau nu are o valoare';
+$lang["csv_user_import_condition4"] = 'Coloane obligatorii: username, email. Coloane opționale: password, fullname, account_expires, comments, ip_restrict, lang.';
+$lang["csv_user_import_condition5"] = 'Dacă lipsește coloana lang sau nu are nicio valoare, se utilizează limba definită în $defaultlanguage.';
 $lang["plugin-csv_user_import-title"] = 'Import utilizatori CSV';
 $lang["plugin-csv_user_import-desc"] = 'Oferă posibilitatea de a importa un lot de utilizatori pe baza unui fișier CSV preformatat';
 

@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Wajah yang terdeteksi';
 $lang["faces-detected-face"] = 'Wajah terdeteksi';
-$lang["faces-confidence"] = 'Kepercayaan';
+$lang["faces-confidence"] = 'Tingkat keyakinan deteksi wajah';
 $lang["faces-find-matching"] = 'Temukan wajah yang cocok';
 $lang["faces-configuration"] = 'Konfigurasi Wajah AI';
-$lang["faces-service-endpoint"] = 'Python FastAPI service URL';
-$lang["faces-match-threshold"] = 'Ambang kecocokan wajah: tingkat kesamaan apa yang dianggap sebagai kecocokan saat mencari wajah? Disarankan 30%.';
-$lang["faces-tag-threshold"] = 'Ambang batas tag wajah: tingkat kesamaan apa yang dianggap sebagai kecocokan saat secara otomatis menandai wajah? Disarankan 50%.';
+$lang["faces-service-endpoint"] = 'URL layanan FastAPI berbasis Python';
+$lang["faces-match-threshold"] = 'Tingkat kemiripan minimum agar wajah dianggap cocok dalam pencarian. Nilai yang disarankan adalah 30%. Naikkan nilai ini jika banyak hasil yang tidak cocok.';
+$lang["faces-tag-threshold"] = 'Tingkat kemiripan minimum untuk menandai wajah secara otomatis. Nilai yang disarankan adalah 50%. Naikkan nilai ini jika banyak wajah salah ditandai.';
 $lang["faces-tag-field"] = 'Bidang yang berisi nama-nama individu yang diberi tag. Ini harus menjadi bidang Dropdown Dinamis.';
 $lang["faces-name"] = 'Nama';
 $lang["faces-detect-on-upload"] = 'Pindai wajah saat mengunggah?';

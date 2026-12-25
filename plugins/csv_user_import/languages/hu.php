@@ -12,8 +12,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'Hiba történt a feltöltö
 $lang["csv_user_import_condition1"] = 'Győződjön meg arról, hogy a CSV fájl UTF-8 kódolással készült';
 $lang["csv_user_import_condition2"] = 'A CSV fájlnak tartalmaznia kell egy fejlécsort';
 $lang["csv_user_import_condition3"] = 'Olyan oszlop(ok), amelyek értékei vesszőt (,) tartalmaznak, győződjön meg róla, hogy szöveg típusúra formázza, így nem kell idézőjeleket ("") hozzáadnia. .csv fájlba mentéskor győződjön meg róla, hogy ellenőrzi a szöveg típusú cellák idézőjelezésének lehetőségét';
-$lang["csv_user_import_condition4"] = 'Engedélyezett oszlopok: *felhasználónév, *email, jelszó, teljes név, fiók lejárata, megjegyzések, ip_korlátozás, nyelv. Megjegyzés: a kötelező mezők *-gal vannak megjelölve';
-$lang["csv_user_import_condition5"] = 'A felhasználó nyelve visszaáll a "$defaultlanguage" konfigurációs opcióval beállított nyelvre, ha a lang oszlop nem található vagy nincs értéke';
+$lang["csv_user_import_condition4"] = 'Kötelező oszlopok: username, email. Választható oszlopok: password, fullname, account_expires, comments, ip_restrict, lang.';
+$lang["csv_user_import_condition5"] = 'Ha a lang oszlop hiányzik vagy üres, a rendszer a $defaultlanguage beállításban megadott nyelvet használja.';
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Felhasználó Importálás';
 
 $lang['plugin-csv_user_import-title'] = 'CSV felhasználóimportálás';

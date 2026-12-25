@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Vremenska oznaka';
 $lang["video_scene_thumbnail"] = 'Sličica';
 $lang["video_scene_description"] = 'Opis';
 $lang["video_scene_edit_description"] = 'Uredi opis scene u %time';
-$lang["video_scene_invalid_description"] = 'Unesite valjani opis do 16.000 bajtova.';
 $lang["video_scene_description_missing"] = 'Ova scena više ne postoji. Ponovno učitajte prikaz resursa.';
 $lang["video_scene_description_save_failed"] = 'Opis nije moguće spremiti. Pokušajte ponovno ili ponovno učitajte prikaz resursa.';
 $lang["video_scene_description_saved"] = 'Opis scene je spremljen.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'Testiraj OpenAI vezu';
 $lang['video_scene_connected'] = 'OpenAI je prihvatio ključ, model i postavke Realtime sesije.';
 $lang['video_scene_test_failed'] = 'Veza s OpenAI nije uspjela. Provjerite ključ, model i Python ovisnosti.';
 $lang['video_scene_field_failed'] = 'Provjerite dozvole polja za pretraživanje i zaključavanje resursa.';
-$lang['video_scene_backfill'] = 'Offline zadatak će prebrisati ovo polje postojećim opisima scena.';
 $lang['video_scene_require_field'] = 'Odaberite tekstualno polje indeksirano ključnim riječima bez indeksiranja cijele vrijednosti.';
 $lang['video_scene_require_key'] = 'Unesite OpenAI API ključ za testiranje veze.';
+
+$lang['video_scene_invalid_description'] = 'Unesite valjani opis do 65.535 bajtova.';
+$lang['video_scene_backfill'] = 'Offline zadatak će prebrisati ovo polje verificiranim opisima scena. Odbijte pristup polju grupama s ograničenjima pregleda ili preuzimanja.';

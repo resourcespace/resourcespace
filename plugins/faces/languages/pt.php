@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Faces detectadas';
 $lang["faces-detected-face"] = 'Rosto detectado';
-$lang["faces-confidence"] = 'Confiança';
+$lang["faces-confidence"] = 'Grau de confiança na deteção do rosto';
 $lang["faces-find-matching"] = 'Encontrar rostos correspondentes';
 $lang["faces-configuration"] = 'Configuração de Faces de IA';
-$lang["faces-service-endpoint"] = 'Python FastAPI service URL';
-$lang["faces-match-threshold"] = 'Limite de correspondência facial: qual nível de semelhança é considerado uma correspondência ao procurar rostos? Sugerido 30%.';
-$lang["faces-tag-threshold"] = 'Limite de tag de rosto: qual nível de semelhança é considerado uma correspondência ao marcar automaticamente rostos? Sugerido 50%.';
+$lang["faces-service-endpoint"] = 'URL do serviço FastAPI em Python';
+$lang["faces-match-threshold"] = 'Semelhança mínima para considerar que dois rostos correspondem numa pesquisa. Recomenda-se 30%. Aumente o valor se houver muitas correspondências incorretas.';
+$lang["faces-tag-threshold"] = 'Semelhança mínima para etiquetar rostos automaticamente. Recomenda-se 50%. Aumente o valor se forem atribuídas muitas etiquetas incorretas.';
 $lang["faces-tag-field"] = 'O campo contendo os nomes dos indivíduos marcados. Este deve ser um campo de Dropdown Dinâmico.';
 $lang["faces-name"] = 'Nome';
 $lang["faces-detect-on-upload"] = 'Escanear rostos ao fazer upload?';

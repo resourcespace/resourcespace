@@ -1,7 +1,7 @@
 <?php
 
 $lang["totp_set_up"] = '다단계 인증(MFA) 설정';
-$lang["totp_set_up_details"] = '아래의 QR 코드를 모바일 기기에서 TOTP 애플리케이션으로 스캔하세요. 예를 들어, 앱 스토어에서 사용할 수 있는 Google Authenticator가 있습니다. 코드를 성공적으로 스캔한 후, 설치를 확인하기 위해 앱에서 표시된 여섯 자리 숫자를 입력하세요. 이후 로그인 시 앱에서 코드를 입력하라는 요청을 받게 됩니다.';
+$lang["totp_set_up_details"] = '아래의 QR 코드를 모바일 기기에서 TOTP 애플리케이션으로 스캔하세요.<br><br> 예를 들어, 앱 스토어에서 사용할 수 있는 Google Authenticator가 있습니다. 코드를 성공적으로 스캔한 후, 설치를 확인하기 위해 앱에서 표시된 여섯 자리 숫자를 입력하세요. 이후 로그인 시 앱에서 코드를 입력하라는 요청을 받게 됩니다.';
 $lang["totp_code"] = '인증 코드';
 $lang["totp_confirm"] = '확인';
 $lang["totp_skip"] = '오늘 건너뛰기 (관리자 전용)';

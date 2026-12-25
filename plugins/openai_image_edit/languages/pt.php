@@ -1,10 +1,10 @@
 <?php
 
 
-$lang["openai_image_edit__edit_with_ai"]='Editar com IA (beta)';
+$lang["openai_image_edit__edit_with_ai"]='Editar com IA';
 $lang["openai_image_edit__prompt"]='Prompt';
-$lang["openai_image_edit__preparing_images"]='OpenAI: Preparando imagens e máscara';
-$lang["openai_image_edit__completing"]='OpenAI: Completar a imagem';
+$lang["openai_image_edit__preparing_images"]='A preparar a máscara da imagem';
+$lang["openai_image_edit__completing"]='A finalizar a imagem (cerca de 2 minutos)';
 $lang["openai_image_edit__pensize"]='Tamanho do pincel';
 $lang["openai_image_edit__reset"]='Redefinir';
 $lang["openai_image_edit__generate"]='Gerar';
@@ -16,7 +16,7 @@ $lang["openai_image_edit__filename"]='Imagem editada por IA';
 $lang["openai_image_edit__saving_alternative"]='Salvando arquivo alternativo';
 $lang["openai_image_edit__generating_alternative_previews"]='Gerando imagens de pré-visualização';
 $lang["openai_image_edit__preparing_image_for_editing"]='Preparando imagem para edição';
-$lang["openai_image_edit__sending"]='OpenAI: Transferindo os dados da imagem';
+$lang["openai_image_edit__sending"]='A transferir os dados da imagem';
 $lang["openai_image_edit__new"]='Salvar como um novo recurso';
 
 $lang["openai_image_edit__creating_new_resource"] = 'Criando novo recurso';

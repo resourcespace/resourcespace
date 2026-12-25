@@ -332,6 +332,39 @@ it('enforces resource permissions on signed metadata and type requests', functio
     'editor with access' => ['s,g,f*,v,e0', true],
 ]);
 
+it('rejects the entire signed API update when the current access level is read-only', function () use (
+    &$fixtures,
+    &$server,
+): void {
+    $name = 'accessapi' . generateRandomTestID(12);
+    $group = $fixtures->group($name, 's,g,e0,ea0');
+    $server->configure(['enable_remote_apis' => true]);
+    $server->signInFixtureUser($fixtures->user($name, $group));
+    $fixtures->onCleanup(static fn () => ps_query('DELETE FROM api_log WHERE user = ?', ['s', $name]));
+    $ref = $fixtures->resource(1, 0);
+    $update = static function (array $data) use ($server, $name, $ref): bool {
+        $query = http_build_query([
+            'user' => $name, 'function' => 'put_resource_data', 'resource' => $ref, 'data' => $data,
+        ]);
+        $signature = hash('sha256', get_api_key($name) . $query);
+        $response = $server->request('/api/index.php', [
+            'user' => $name, 'sign' => $signature, 'query' => $query . '&sign=' . $signature,
+        ]);
+        expect($response['status'])->toBe(200);
+        return json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+    };
+
+    expect($update(['geo_lat' => 50]))->toBeTrue();
+    $before = get_resource_data($ref, false);
+    expect((int) $before['access'])->toBe(RESOURCE_ACCESS_FULL)
+        ->and((float) $before['geo_lat'])->toBe(50.0)
+        ->and($update(['geo_lat' => 51.5, 'access' => RESOURCE_ACCESS_RESTRICTED]))->toBeFalse();
+
+    $after = get_resource_data($ref, false);
+    expect($after['access'])->toBe($before['access'])
+        ->and($after['geo_lat'])->toBe($before['geo_lat']);
+});
+
 it('enforces deletion permissions for editors through the resource API', function (
     string $permissions,
     bool $allowed,

@@ -4,7 +4,7 @@
 $lang["openai_image_edit__edit_with_ai"] = 'I-edit gamit ang AI';
 $lang["openai_image_edit__prompt"] = 'Pagsusumite';
 $lang["openai_image_edit__preparing_images"] = 'Naghahanda ng mask ng imahe';
-$lang["openai_image_edit__completing"] = 'Pagtatapos ng larawan';
+$lang["openai_image_edit__completing"] = 'Tinatapos ang larawan (mga 2 minuto)';
 $lang["openai_image_edit__sending"] = 'Paglilipat ng data ng imahe';
 $lang["openai_image_edit__pensize"] = 'Sukat ng brush';
 $lang["openai_image_edit__reset"] = 'I-reset';

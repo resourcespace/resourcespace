@@ -53,7 +53,7 @@ $lang["simplesaml_rsconfig"] = 'Käytä standardia ResourceSpace-konfiguraatioti
 $lang["simplesaml_sp_generate_config"] = 'Tuota SP-määritys';
 $lang["simplesaml_sp_config"] = 'Palveluntarjoajan (PT) määritys';
 $lang["simplesaml_sp_data"] = 'Palveluntarjoajan (PT) tiedot';
-$lang["simplesaml_idp_section"] = 'IdP: tunnistautumispalvelun tarjoaja (Identity Provider)';
+$lang["simplesaml_idp_section"] = 'IdP';
 $lang["simplesaml_idp_metadata_xml"] = 'Liitä IdP-metadatan XML-tiedosto';
 $lang["simplesaml_sp_cert_path"] = 'Polku SP-sertifikaattitiedostoon (jätä tyhjäksi, jos haluat luoda uuden, mutta täytä sertifikaatin tiedot alla)';
 $lang["simplesaml_sp_key_path"] = 'Polku SP-avain tiedostoon (.pem) (jätä tyhjäksi luodaksesi uuden)';
@@ -88,7 +88,7 @@ $lang["simplesaml_idp_cert_expires"] = 'IdP %idpname -sertifikaatti vanhenee %ex
 $lang["simplesaml_check_idp_cert_expiry"] = 'Tarkista IdP-sertifikaatin vanhentuminen?';
 
 $lang["simplesaml_use_www_label"] = 'Salli SP-metadata-pyynnöt "www"-reitille? (vaihtaminen epätodeksi vaatii IdP:ltä SP-metadata:n uudelleenvaihtoa)';
-$lang["simplesaml_use_www_error"] = '[Warning] Liitännäinen käyttää vanhoja "www" reittejä. Jos tämä on uusi asennus, muuta se nyt! Muussa tapauksessa koordinoi IdP-järjestelmänvalvojan kanssa, jotta he voivat päivittää SP-metadataa vastaavasti.';
+$lang["simplesaml_use_www_error"] = 'Varoitus! Liitännäinen käyttää vanhoja "www" reittejä. Jos tämä on uusi asennus, muuta se nyt! Muussa tapauksessa koordinoi IdP-järjestelmänvalvojan kanssa, jotta he voivat päivittää SP-metadataa vastaavasti.';
 $lang["simplesaml_config_source_label"] = 'Valitse IdP-konfiguraation lähde';
 $lang["simplesaml_config_source_url"] = 'Metatieto URL (XML)';
 $lang["simplesaml_config_source_rs_config"] = 'ResourceSpacein konfigurointitiedosto (config.php)';

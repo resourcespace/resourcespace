@@ -2,11 +2,11 @@
 
 
 $lang["simpleldap_ldaptype"]='مزود الدليل';
-$lang["ldapserver"]='خادم LDAP';
+$lang["ldapserver"]='خادم LDAP أو عنوان URL، مثل ldaps://hostname:port';
 $lang["ldap_encoding"]='ترميز البيانات المستلمة من خادم LDAP (يتم تعيينه إذا لم يكن UTF-8 ولا يتم عرض البيانات بشكل صحيح - على سبيل المثال اسم العرض)';
 $lang["domain"]='مجال AD، إذا كان هناك أكثر من واحد فاصلة منقوطة تفصل بينهم';
 $lang["emailsuffix"]='لا يوجد بيانات بريد إلكتروني - يستخدم اللاحقة البريدية في حالة عدم وجود بيانات البريد الإلكتروني';
-$lang["port"]='المنفذ (Al-Manfudh)';
+$lang["port"]='المنفذ. يُستخدم فقط إذا لم يُحدَّد عنوان LDAP URL كامل أعلاه';
 $lang["basedn"]='القاعدة DN. إذا كان المستخدمون في عدة أسماء تسمية قنوات (DN)، فاستخدم فاصلة منقوطة للفصل بينها';
 $lang["loginfield"]='حقل تسجيل الدخول';
 $lang["usersuffix"]='لاحقة المستخدم (سيتم إضافة نقطة قبل اللاحقة)';
@@ -39,7 +39,7 @@ $lang["simpleldap_bind"]='ربط بخادم LDAP';
 $lang["simpleldap_username"]='اسم المستخدم / DN المستخدم';
 $lang["simpleldap_password"]='كلمة المرور';
 $lang["simpleldap_test_auth"]='المصادقة التجريبية';
-$lang["simpleldap_domain"]='النطاق (An-Nitaq)';
+$lang["simpleldap_domain"]='النطاق';
 $lang["simpleldap_displayname"]='اسم العرض';
 $lang["simpleldap_memberof"]='عضو في';
 $lang["simpleldap_test_title"]='اختبار';

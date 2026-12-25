@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Отметка времени';
 $lang["video_scene_thumbnail"] = 'Миниатюра';
 $lang["video_scene_description"] = 'Описание';
 $lang["video_scene_edit_description"] = 'Редактировать описание сцены в %time';
-$lang["video_scene_invalid_description"] = 'Введите корректное описание длиной до 16 000 байт.';
 $lang["video_scene_description_missing"] = 'Эта сцена больше не существует. Перезагрузите просмотр ресурса.';
 $lang["video_scene_description_save_failed"] = 'Не удалось сохранить описание. Попробуйте снова или перезагрузите просмотр ресурса.';
 $lang["video_scene_description_saved"] = 'Описание сцены сохранено.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'Проверить соединение с OpenAI';
 $lang['video_scene_connected'] = 'OpenAI принял ключ, модель и настройки сессии в реальном времени.';
 $lang['video_scene_test_failed'] = 'Не удалось подключиться к OpenAI. Проверьте ключ, модель и зависимости Python.';
 $lang['video_scene_field_failed'] = 'Проверьте разрешения на поле поиска и блокировку ресурса.';
-$lang['video_scene_backfill'] = 'Офлайн-задача перезапишет это поле существующими описаниями сцен.';
 $lang['video_scene_require_field'] = 'Выберите текстовое поле с индексом по ключевым словам без индексации полного значения.';
 $lang['video_scene_require_key'] = 'Введите ключ API OpenAI для проверки соединения.';
+
+$lang['video_scene_invalid_description'] = 'Введите корректное описание длиной до 65 535 байт.';
+$lang['video_scene_backfill'] = 'Фоновая задача перезапишет это поле проверенными описаниями сцен. Запретите доступ к полю группам с ограничениями на просмотр или скачивание.';

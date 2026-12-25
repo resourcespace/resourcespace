@@ -4,7 +4,7 @@ $lang['openai_gpt_intro'] = 'అస్తిత్వంలో ఉన్న డ�
 $lang['property-openai_gpt_prompt'] = 'AI ప్రాసెసింగ్ ప్రాంప్ట్';
 $lang['property-openai_gpt_input_field'] = 'AI ప్రాసెసింగ్ ఇన్‌పుట్';
 $lang['openai_gpt_api_key'] = 'OpenAI API కీ. మీ API కీని <a href=\'https://openai.com/api\' target=\'_blank\' >https://openai.com/api</a> నుండి పొందండి';
-$lang['openai_gpt_model'] = 'ఉపయోగించవలసిన OpenAI మోడల్ (ఉదా. \'gpt-4o\')';
+$lang['openai_gpt_model'] = 'ఉపయోగించాల్సిన OpenAI మోడల్ (ఉదా. \'gpt-6-luna\')';
 $lang['openai_gpt_temperature'] = '0 నుండి 1 మధ్య శాంప్లింగ్ ఉష్ణోగ్రత (ఎక్కువ విలువలు మోడల్ ఎక్కువ ప్రమాదాలు తీసుకుంటుంది)';
 $lang['openai_gpt_max_tokens'] = 'గరిష్ట టోకెన్లు';
 $lang['openai_gpt_advanced'] = 'హెచ్చరిక - ఈ విభాగం పరీక్షల కోసం మాత్రమే, ప్రత్యక్ష వ్యవస్థలపై మార్చకూడదు. ఇక్కడ ప్లగిన్ ఎంపికలను మార్చడం అన్ని మెటాడేటా ఫీల్డ్స్ ప్రవర్తనను ప్రభావితం చేస్తుంది. జాగ్రత్తగా మార్చండి!';
@@ -39,7 +39,7 @@ $lang['ollama_model'] = 'ఉపయోగించవలసిన Ollama మో�
 $lang['plugin-openai_gpt-title'] = 'OpenAI/Ollama మెటాడేటా ప్రాసెసింగ్';
 $lang['plugin-openai_gpt-desc'] = 'AI ఉపయోగించి మెటాడేటా మరియు చిత్రాల ఆటోమేటెడ్ ప్రాసెసింగ్.';
 
-$lang['ollama_endpoint'] = 'ఉపయోగించవలసిన Ollama ఎండ్‌పాయింట్ (ఉదా. http://[IP]:11434/v1/chat/completions';
+$lang['ollama_endpoint'] = 'ఉపయోగించవలసిన Ollama ఎండ్‌పాయింట్ — ఉదా. http://[IP]:11434/v1/chat/completions';
 
 $lang['openai_gpt_image_search'] = 'అధునాతన OpenAI చిత్రం శోధనను ఉపయోగించండి';
 $lang['openai_gpt_image_search_help'] = 'AI ప్రాసెసింగ్ ఇన్‌పుట్‌గా ప్రివ్యూ చిత్రం ఉన్నప్పుడు, OpenAI వెబ్‌లో సరిపోయే చిత్రాలను శోధిస్తుంది. ఈ సరిపోలికలు నిర్దిష్ట ప్రదేశాలు, గుర్తింపులు మరియు ఉత్పత్తులను ఖచ్చితంగా గుర్తించడంలో సహాయపడే సందర్భాన్ని అందిస్తాయి. అప్‌లోడ్ తర్వాత ఆఫ్‌లైన్ పని ఈ ఫీల్డ్‌ను నింపుతుంది, కాబట్టి మెటాడేటా వెంటనే కనిపించదు. ప్రాసెసింగ్‌కు ఆఫ్‌లైన్ పని క్యూను మరియు దాని షెడ్యూల్ చేసిన వర్కర్ అవసరం.';

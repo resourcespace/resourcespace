@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = '検出された顔';
 $lang["faces-detected-face"] = '検出された顔';
-$lang["faces-confidence"] = '信頼';
+$lang["faces-confidence"] = '顔検出の信頼度';
 $lang["faces-find-matching"] = '一致する顔を見つける';
 $lang["faces-configuration"] = 'AIフェイス設定';
 $lang["faces-service-endpoint"] = 'Python FastAPI サービス URL';
-$lang["faces-match-threshold"] = '顔一致の閾値: 顔を検索する際に一致と見なされる類似度のレベルはどのくらいですか？ 推奨値は30%です。';
-$lang["faces-tag-threshold"] = '顔タグの閾値: 自動的に顔にタグを付ける際に、どの程度の類似性が一致と見なされますか？ 推奨値は50%です。';
+$lang["faces-match-threshold"] = '顔検索で一致と判定する類似度の下限です。推奨値は 30% です。検索結果に別人の顔が多く含まれる場合は、値を上げてください。';
+$lang["faces-tag-threshold"] = '顔に自動でタグを付けるために必要な類似度の下限です。推奨値は 50% です。誤ったタグが多い場合は、値を上げてください。';
 $lang["faces-tag-field"] = 'タグ付けされた個人の名前を含むフィールドです。これは動的ドロップダウンフィールドである必要があります。';
 $lang["faces-name"] = '名前';
 $lang["faces-detect-on-upload"] = 'アップロード時に顔をスキャンしますか？';

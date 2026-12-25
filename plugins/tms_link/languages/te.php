@@ -32,7 +32,7 @@ $lang['tms_link_email_notify'] = 'స్క్రిప్ట్ నోటిఫ
 $lang['tms_link_test_count'] = 'స్క్రిప్ట్‌ను పరీక్షించడానికి రికార్డుల సంఖ్య - స్క్రిప్ట్ మరియు పనితీరును పరీక్షించడానికి తక్కువ సంఖ్యగా సెట్ చేయవచ్చు';
 $lang['tms_link_last_run_date'] = '<strong>స్క్రిప్ట్ చివరిసారి నడిచింది: </strong>';
 $lang['tms_link_script_failure_notify_days'] = 'స్క్రిప్ట్ పూర్తికాలేదని అలర్ట్ చూపించడానికి మరియు ఇమెయిల్ పంపడానికి రోజుల సంఖ్య';
-$lang['tms_link_script_problem'] = 'TMS స్క్రిప్ట్ ఇటీవల పూర్తికాలేదు. చివరిసారి నడిచింది: ';
+$lang['tms_link_script_problem'] = 'ఇటీవల TMS స్క్రిప్ట్ విజయవంతంగా పూర్తి కాలేదు. చివరిసారి అమలు చేసిన సమయం:';
 $lang['tms_link_upload_tms_field'] = 'TMS ObjectID';
 $lang['tms_link_upload_nodata'] = 'ఈ ObjectID కోసం ఏ TMS డేటా కనుగొనబడలేదు: ';
 $lang['tms_link_confirm_upload_nodata'] = 'దయచేసి అప్‌లోడ్ కొనసాగించాలనుకుంటున్నారని నిర్ధారించడానికి బాక్స్‌ను తనిఖీ చేయండి';
@@ -52,7 +52,7 @@ $lang['tms_link_mediatypeid'] = 'చేర్చబడిన మీడియా 
 
 $lang['tms_link_formatid'] = 'చొప్పించబడిన మీడియా రికార్డులకు ఉపయోగించే ఫార్మాట్ID';
 $lang['tms_link_colordepthid'] = 'చొప్పించబడిన మీడియా రికార్డులకు ఉపయోగించే కలర్‌డెప్త్ID';
-$lang['tms_link_media_path'] = 'TMSలో నిల్వ చేయబడే ఫైల్స్టోర్‌కు రూట్ మార్గం ఉదా. \\RS_SERVER\\filestore\\. చివరి స్లాష్ ఉండాలి. TMSలో నిల్వ చేయబడిన ఫైల్ పేరు ఫైల్స్టోర్ రూట్ నుండి సంబంధిత మార్గాన్ని కలిగి ఉంటుంది.';
+$lang['tms_link_media_path'] = 'TMSలో నిల్వ చేయబడే ఫైల్స్టోర్‌కు రూట్ మార్గం ఉదా. \\\\RS_SERVER\\filestore\\. చివరి స్లాష్ ఉండాలి. TMSలో నిల్వ చేయబడిన ఫైల్ పేరు ఫైల్స్టోర్ రూట్ నుండి సంబంధిత మార్గాన్ని కలిగి ఉంటుంది.';
 $lang['tms_link_mediapaths_resource_reference_column'] = 'MediaMaster పట్టికలో రిసోర్స్ ID నిల్వ చేయడానికి ఉపయోగించే కాలమ్. ఇది ఐచ్ఛికం మరియు ఒకే Media Master ID ఉపయోగించే అనేక రిసోర్సులను నివారించడానికి ఉపయోగిస్తారు.';
 $lang['tms_link_modules_mappings'] = 'అదనపు మాడ్యూల్స్ (పట్టికలు/వ్యూస్) నుండి సమకాలీకరణ';
 $lang['tms_link_module'] = 'మాడ్యూల్';

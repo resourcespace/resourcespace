@@ -12,8 +12,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'Възникна грешк
 $lang["csv_user_import_condition1"] = 'Уверете се, че CSV файлът е кодирана с UTF-8';
 $lang["csv_user_import_condition2"] = 'CSV файлът трябва да има ред с заглавия';
 $lang["csv_user_import_condition3"] = 'Колоната(ите), които ще съдържат стойности с запетаи( , ), уверете се, че са форматирани като текст, за да не трябва да добавяте кавички (""). При запазване като .csv файл, уверете се, че е избрана опцията за цитиране на текстови клетки';
-$lang["csv_user_import_condition4"] = 'Разрешени колони: *потребителско име, *имейл, парола, пълно име, изтичане на акаунта, коментари, ограничение по IP, език. Забележка: задължителните полета са маркирани с *';
-$lang["csv_user_import_condition5"] = 'Езикът на потребителя ще се върне към този, зададен с опцията "$defaultlanguage" в конфигурацията, ако колоната lang не бъде намерена или няма стойност';
+$lang["csv_user_import_condition4"] = 'Задължителни колони: username, email. Незадължителни колони: password, fullname, account_expires, comments, ip_restrict, lang.';
+$lang["csv_user_import_condition5"] = 'Ако колоната lang липсва или е празна, се използва езикът, зададен в $defaultlanguage.';
 $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Импортиране на потребители';
 
 $lang['plugin-csv_user_import-title'] = 'Импорт на потребители от CSV';

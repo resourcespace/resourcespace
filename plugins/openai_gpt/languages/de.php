@@ -27,7 +27,7 @@ $lang["openai_gpt_process_existing_configure"] = 'Konfigurieren Sie den Job zur 
 $lang["openai_gpt_process_existing_field_ref"] = 'KI-Feld';
 $lang["openai_gpt_process_existing_overwrite"] = 'Überschreiben';
 $lang["openai_gpt_process_existing_field_ref_help"] = 'Dies ist das Ziel-Feld, das aktualisiert werden soll.';
-$lang["openai_gpt_process_existing_collection_refs_help"] = 'Das Festlegen dieser Option bedeutet, dass nur Ressourcen in den aufgeführten Sammlungen verarbeitet werden. Wenn keine Sammlungen angegeben sind, werden ALLE geeigneten Ressourcen verarbeitet. Sammlungen können mit einer durch Kommas getrennten Liste sowie mit Bereichen angegeben werden, z.B. 100,105,110-115';
+$lang["openai_gpt_process_existing_collection_refs_help"] = 'Das Festlegen dieser Option bedeutet, dass nur Ressourcen in den aufgeführten Kollektionen verarbeitet werden. Wenn keine Kollektionen angegeben sind, werden ALLE geeigneten Ressourcen verarbeitet. Kollektionen können mit einer durch Kommas getrennten Liste sowie mit Bereichen angegeben werden, z.B. 100,105,110-115';
 $lang["openai_gpt_process_existing_overwrite_help"] = 'Das Aktivieren dieser Option bedeutet, dass vorhandene Daten im Ziel-Feld überschrieben werden. Bitte beachten Sie, dass, wenn das Überschreiben aktiviert ist und das Eingabefeld keine Daten enthält, das Ziel-Feld geleert wird.';
 $lang["openai_gpt_limit_warning"] = 'WARNUNG - Das Token-Limit wurde überschritten, daher funktionieren weitere OpenAI API-Aufrufe nicht. GPT-Felder werden nicht verarbeitet.';
 $lang["openai_gpt_limit_warning_short"] = 'WARNUNG - Das Token-Limit wurde überschritten, daher werden die GPT-Felder nicht verarbeitet.';
@@ -40,7 +40,7 @@ $lang["openai_gpt_provider"] = 'KI-Anbieter';
 $lang["openai_gpt_provider_override"] = 'Der Anbieter wurde in der globalen Konfiguration auf: [provider] gesperrt';
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = 'Ollama-Modell zur Verwendung (z.B. \'gemma3:12b\')';
-$lang["ollama_endpoint"] = 'Ollama-Endpunkt zur Verwendung (z.B. http://[IP]:11434/v1/chat/completions';
+$lang["ollama_endpoint"] = 'Ollama-Endpunkt zur Verwendung — z.B. http://[IP]:11434/v1/chat/completions';
 
 $lang['openai_gpt_image_search'] = 'Verwenden Sie die erweiterte OpenAI-Bildsuche';
 $lang['openai_gpt_image_search_help'] = 'Wenn die KI-Verarbeitungseingabe das Vorschaubild ist, durchsucht OpenAI das Web nach passenden Bildern. Diese Übereinstimmungen liefern Kontext, der hilft, bestimmte Orte, Sehenswürdigkeiten und Produkte genauer zu identifizieren. Ein Offline-Job füllt dieses Feld nach dem Hochladen aus, sodass die Metadaten nicht sofort angezeigt werden. Die Verarbeitung erfordert die Offline-Job-Warteschlange und deren geplanten Arbeiter.';

@@ -1969,7 +1969,7 @@ function filesize_unlimited($path)
         }
     }
 
-    $previous = $GLOBALS['use_error_exception'] ?? null;
+    $previous = $GLOBALS['use_error_exception'] ?? false;
     $GLOBALS['use_error_exception'] = true;
     try {
         clearstatcache();
@@ -1977,11 +1977,7 @@ function filesize_unlimited($path)
     } catch (ErrorException $e) {
         return false;
     } finally {
-        if ($previous === null) {
-            unset($GLOBALS['use_error_exception']);
-        } else {
-            $GLOBALS['use_error_exception'] = $previous;
-        }
+        $GLOBALS['use_error_exception'] = $previous;
     }
 }
 

@@ -1,7 +1,7 @@
 <?php
 
 
-$lang["format_chooser"]='Επιλογέας μορφής (Format chooser)';
+$lang["format_chooser"]='Επιλογέας μορφής';
 $lang["format_chooser_configuration"]='Διαμόρφωση επιλογέα μορφής';
 $lang["format_chooser_output_formats"]='Μορφές εξόδου (Μόνο τύποι εικόνων)';
 $lang["format_chooser_input_formats"]='Μορφές εισόδου (Μόνο τύποι εικόνων)';

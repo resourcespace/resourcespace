@@ -10,6 +10,8 @@ beforeEach(function () use (&$fixtures): void {
     ResourceSpaceTestEnvironment::setUpDefaultTestUser();
     $fixtures = new IntegrationFixtures(['valid_upload_paths']);
     setTestConfiguration(<<<'CONFIG'
+        $user_pref_appearance = "device";
+        $resource_view_use_pre = false;
         $custom_cropper_preset_sizes = ['Test sizes' => [
             'Wide crop' => '160x100', 'Exact fit' => '800x1200',
             'Too wide' => '801x100', 'Too tall' => '100x1201', 'Width only' => '800',
@@ -22,7 +24,7 @@ afterEach(function () use (&$fixtures): void {
     setTestConfiguration('');
 });
 
-it('matches a preview crop to the entered size and saves the target dimensions', function (
+it('resizes the selected source area to the requested crop dimensions', function (
     int $viewport,
     bool $usePreset,
     array $manualSize,
@@ -43,13 +45,29 @@ it('matches a preview crop to the entered size and saves the target dimensions',
     $GLOBALS['valid_upload_paths'][] = dirname($image);
     expect(upload_file($resource, true, false, false, $image, false, false))->toBeTrue();
 
-    $page = $this->loginAsAdmin();
+    $login = visit($this->browserUrl('/login.php'));
+    $page = $this->loginAsAdmin($viewport < 700 ? $login->inDarkMode() : $login->inLightMode());
     $browser = $page->page();
     $browser->setViewportSize($viewport, 850);
     $page->navigate($this->browserUrl('/pages/view.php?ref=' . $resource));
     $browser->locator('.single-resource-content .info-global-detail')->waitFor(['state' => 'visible']);
+    $viewImage = $page->script('document.querySelector(".preview-image-container > img").src');
     $browser->locator('[data-resource-image-panel-target=edit]')->click();
     $browser->locator('[data-image-edit-heading]')->waitFor(['state' => 'visible']);
+    expect($browser->locator('#cropimage')->getAttribute('src'))->not->toContain('tempfile=transform_');
+    $page->assertScript('document.getElementById("cropimage").src', $viewImage);
+    if ($manualSize === [100, 100]) {
+        $size = '[document.getElementById("cropimage").naturalWidth, document.getElementById("cropimage").naturalHeight]';
+        $page->assertScript('document.getElementById("cropimage").naturalWidth > 0');
+        $dimensions = $page->script($size);
+        expect(max($dimensions))->toBeGreaterThan(600);
+        $page->click('#imagetool-toolbar a:has(.icon-rotate-cw)')
+            ->assertScript($size, array_reverse($dimensions));
+        $page->script('window.confirm = () => true');
+        $page->click('#imagetool-toolbar a:has(.icon-undo-2)')
+            ->assertScript('document.getElementById("cropimage").src', $viewImage)
+            ->assertScript($size, $dimensions);
+    }
     $crop = $browser->locator('[data-image-crop-tool]');
     $crop->click();
     $browser->locator('#new_width')->waitFor(['state' => 'visible']);
@@ -62,11 +80,19 @@ it('matches a preview crop to the entered size and saves the target dimensions',
     $browser->locator('.cropper-container')->waitFor(['state' => 'visible', 'timeout' => 4000]);
     $page->assertScript('cropper?.ready', true);
     $preset = $browser->locator('#size_preset_select');
+    $page->assertValue('select[name=saveaction]', 'download')->assertVisible('#imagetools_download_actions');
     if ($usePreset) {
+        $groups = $page->script('Array.from(document.querySelectorAll("#size_preset_select optgroup"), g => g.label)');
+        $sorted = $groups;
+        natcasesort($sorted);
+        expect($groups)->toBe(array_values($sorted));
+        expect($page->script(<<<'JS'
+            Array.from(document.querySelector('optgroup[label="Bluesky"]').children, option => option.value)
+            JS))->toBe(['1000x1000', '1500x500', '1080x1080', '1080x1350', '1200x627']);
         expect($page->script('Number(document.imagetools_form.width.value)'))->toBe(0);
         $preset->selectOption('160x100');
         $selection = $page->script('cropper.getData()');
-        expect((int) $page->value('#width'))->toBe(160);
+        expect((int) $page->value('#width'))->toBeGreaterThan(160);
         expect(abs($selection['width'] / $selection['height'] - 1.6))->toBeLessThan(0.03);
         $preview = $page->script('cropper.getImageData()');
         expect(abs(2 * $selection['x'] + $selection['width'] - $preview['naturalWidth']))->toBeLessThan(2);
@@ -87,12 +113,18 @@ it('matches a preview crop to the entered size and saves the target dimensions',
 
     $browser->locator('#new_width')->fill((string) $manualSize[0]);
     $browser->locator('#new_height')->fill((string) $manualSize[1]);
-    $target = $page->script('[+document.imagetools_form.width.value, +document.imagetools_form.height.value]');
-    foreach ($manualSize as $axis => $pixels) {
-        expect($target[$axis])->toBeGreaterThan(0);
-        if ($pixels !== null) {
-            expect($target[$axis])->toBe($pixels);
-        }
+    if ($manualSize === [100, 100]) {
+        $canvas = $browser->locator('.cropper-drag-box');
+        $canvas->dragTo($canvas, [
+            'steps' => 12,
+            'sourcePosition' => ['x' => 5, 'y' => 5],
+            'targetPosition' => ['x' => 105, 'y' => 85],
+            'force' => true,
+        ]);
+        $selection = $page->script('cropper.getData()');
+        expect(abs($selection['width'] - $selection['height']))->toBeLessThan(1);
+        expect((int) $page->value('#width'))->toBeGreaterThan(100);
+        expect((int) $page->value('#xcoord'))->toBeLessThan(40);
     }
     if ($usePreset) {
         $browser->locator('#size_preset_select')->selectOption('160x100');
@@ -103,8 +135,13 @@ it('matches a preview crop to the entered size and saves the target dimensions',
         $preset->selectOption('');
         $page->script('cropper.clear()');
         $preset->selectOption('160x100');
-        $target = [160, 100];
+        $manualSize = [160, 100];
     }
+    $area = $page->script('[+document.imagetools_form.width.value, +document.imagetools_form.height.value]');
+    $target = [
+        $manualSize[0] ?? (int) round($manualSize[1] * $area[0] / $area[1]),
+        $manualSize[1] ?? (int) round($manualSize[0] * $area[1] / $area[0]),
+    ];
     $before = $page->script('[+document.imagetools_form.xcoord.value, +document.imagetools_form.ycoord.value]');
     $box = $browser->locator('.cropper-face');
     $canvas = $browser->locator('.cropper-canvas');
@@ -129,21 +166,18 @@ it('matches a preview crop to the entered size and saves the target dimensions',
         JS);
     expect($after[0])->toBeGreaterThan($before[0]);
     expect($after[1])->toBeGreaterThan($before[1]);
-    expect(array_slice($after, 2, 2))->toBe($target);
+    expect(array_slice($after, 2, 2))->toBe($area);
     // The preview border is rounded to screen pixels.
-    expect(abs($after[4] - $target[0]))->toBeLessThan(4);
-    expect(abs($after[5] - $target[1]))->toBeLessThan(4);
-    if ($manualSize === [641, 903]) {
-        expect([$after[0] + $target[0], $after[1] + $target[1]])->toBe([800, 1200]);
-    }
+    expect(abs($after[4] - $area[0]))->toBeLessThan(4);
+    expect(abs($after[5] - $area[1]))->toBeLessThan(4);
+    $browser->locator('select[name=saveaction]')->selectOption('alternative');
     if ($legacyCoordinates) {
         // A form opened before the change posts positions in the generated preview.
         $page->script(<<<'JS'
             (() => {
                 const form = document.imagetools_form;
-                const preview = document.getElementById('cropimage');
-                for (const field of [form.xcoord, form.width]) field.value *= preview.naturalWidth / 800;
-                for (const field of [form.ycoord, form.height]) field.value *= preview.naturalHeight / 1200;
+                // The former 600px working preview was 400 x 600 for this 800 x 1200 original.
+                for (const field of [form.xcoord, form.width, form.ycoord, form.height]) field.value /= 2;
                 form.elements.crop_units.remove();
             })()
             JS);
@@ -173,8 +207,8 @@ it('matches a preview crop to the entered size and saves the target dimensions',
     $saved = imagecreatefromstring(file_get_contents($path));
     foreach ([[5, 5], [$target[0] - 6, $target[1] - 6]] as [$x, $y]) {
         $color = imagecolorsforindex($saved, imagecolorat($saved, $x, $y));
-        expect(abs($color['red'] - intdiv($after[0] + $x, 4)))->toBeLessThan(4);
-        expect(abs($color['green'] - intdiv($after[1] + $y, 6)))->toBeLessThan(4);
+        expect(abs($color['red'] - ($after[0] + $x * $area[0] / $target[0]) / 4))->toBeLessThan(4);
+        expect(abs($color['green'] - ($after[1] + $y * $area[1] / $target[1]) / 6))->toBeLessThan(4);
     }
 
     if ($usePreset) {
@@ -182,13 +216,13 @@ it('matches a preview crop to the entered size and saves the target dimensions',
         $browser->locator('[onclick^="toggleCropper()"]')->click();
         $browser->locator('.cropper-container')->waitFor(['state' => 'visible', 'timeout' => 5000]);
         $browser->locator('#size_preset_select')->selectOption('160x100');
-        expect($page->script('[+document.imagetools_form.width.value, +document.imagetools_form.height.value]'))
+        expect($page->script('[+document.imagetools_form.new_width.value, +document.imagetools_form.new_height.value]'))
             ->toBe([160, 100]);
         expect($page->script('document.querySelector("#size_preset_select option[value=\"801x100\"]").disabled'))->toBeTrue();
         $browser->locator("a[onclick^=\"cropReload('rotate')\"]")->click();
         $browser->locator('#origwidth[value="1200"]')->waitFor(['state' => 'attached', 'timeout' => 10000]);
         $browser->locator('.cropper-container')->waitFor(['state' => 'visible']);
-        expect($page->script('[+document.imagetools_form.width.value, +document.imagetools_form.height.value]'))
+        expect($page->script('[+document.imagetools_form.new_width.value, +document.imagetools_form.new_height.value]'))
             ->toBe([100, 160]);
         expect($page->script('document.querySelector("#size_preset_select option[value=\"801x100\"]").disabled'))->toBeFalse();
         $page->script("CentralSpaceLoad(baseurl_short + 'pages/home.php');");
@@ -196,6 +230,7 @@ it('matches a preview crop to the entered size and saves the target dimensions',
         expect($page->script('window.cropper === null && !document.querySelector(".cropper-container")'))->toBeTrue();
     }
 })->with([
+    'square scaled crop' => [1366, false, [100, 100]],
     'desktop preset' => [1366, true, [120, 180]],
     'manual size larger than preview' => [1366, false, [641, 903]],
     'height only' => [1366, false, [null, 180]],

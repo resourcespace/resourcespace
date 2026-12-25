@@ -226,69 +226,60 @@ $imgactions["resolution"] = getval("resolution",0,true);
 $imgactions["gamma"] = getval("gamma",50,true);
 $imgactions["srgb"] = ($cropper_jpeg_rgb || ($cropper_srgb_option && getval("use_srgb","") != "")) && $saveaction != "original";
 
-// Generate a preview image for the operation if it doesn't already exist
-$crop_pre_file = get_temp_dir(false,'') . "/transform_" . $ref . "_" . md5($username . date("Ymd",time()) . $scramble_key) . ".jpg";
-$crop_pre_url = $baseurl . "/pages/download.php?tempfile=transform_" . (int) $ref . "_" . date("Ymd",time()) . ".jpg";
+// The resource panel submits coordinates in original pixels. Older forms still need the 600px preview.
+$original_pixels = getval('crop_units', '') === 'original';
+$panel_save = $resource_image_panel && $saveaction !== '' && !$reload_image && $original_pixels;
+$crop_pre_file = get_temp_dir(false, '') . '/transform_' . $ref . '_'
+    . md5($username . date('Ymd') . $scramble_key) . '.jpg';
 
-$preview_actions = $imgactions;
-$preview_actions["new_width"] = 600;
-$preview_actions["new_height"] = 600;
-$preview_actions["preview"] = true;
-
-debug(sprintf('[transform][pages/crop][line@%d] $previewsourcepath = %s ', __LINE__, $previewsourcepath));
-debug(sprintf('[transform][pages/crop][line@%d] $crop_pre_file = %s ', __LINE__, $crop_pre_file));
-$generated = transform_file($previewsourcepath,$crop_pre_file, $preview_actions);
-
-if($reload_image)
-    {
-    if($generated)
-        {
-        $response['message'] = "SUCCESS";
-        $response['sourceWidth'] = (int) $source_width;
-        $response['sourceHeight'] = (int) $source_height;
+if (!$panel_save) {
+    $preview = false;
+    // Older open panels ignore previewUrl and reload the fixed 600px temporary file.
+    if (
+        $resource_image_panel && (!$reload_image || $original_pixels)
+        && $saveaction === '' && $org !== $originalpath && $usesize === 'scr'
+    ) {
+        $preview = transform_view_preview($resource, $previewsourcepath, $org, $origwidth, $origheight);
+    }
+    if ($preview && $tfactions === '' && (int) $imgactions['gamma'] === 50) {
+        $crop_pre_url = $preview['url'];
+        $cropsizes = [$preview['width'], $preview['height']];
+    } else {
+        // Keep the same coordinate space when switching to a rotated, flipped or adjusted preview.
+        $limit = $preview ? max($preview['width'], $preview['height']) : 600;
+        $preview_actions = $imgactions;
+        $preview_actions['new_width'] = $limit;
+        $preview_actions['new_height'] = $limit;
+        $preview_actions['preview'] = true;
+        $generated = transform_file($preview['path'] ?? $previewsourcepath, $crop_pre_file, $preview_actions);
+        if (!$generated) {
+            if ($reload_image) {
+                exit(json_encode(['message' => $lang['transform_preview_gen_error']]));
+            }
+            error_alert($lang['transform_preview_gen_error']);
+            exit();
         }
-    else
-        {
-        $response['message'] = $lang["transform_preview_gen_error"];            
-        }
-    exit(json_encode($response));            
-    }
-elseif(!$generated)
-    {
-    error_alert($lang["transform_preview_gen_error"]);
-    exit();
+        $crop_pre_url = generateURL($baseurl . '/pages/download.php', [
+            'tempfile' => 'transform_' . $ref . '_' . date('Ymd') . '.jpg',
+            'v' => hrtime(true),
+        ]);
+        $cropsizes = try_getimagesize($crop_pre_file);
     }
 
-$cropsizes = false;
-
-if(file_exists($crop_pre_file))
-    {
-    $cropsizes  = try_getimagesize($crop_pre_file);
+    if (!$cropsizes || !$cropsizes[0] || !$cropsizes[1]) {
+        error_alert($lang['error-dimension-zero'], false);
+        exit();
     }
-else
-    {
-    error_alert($lang['error-preview-missing'], false); 
-    exit();
+    [$cropwidth, $cropheight] = $cropsizes;
+    if ($reload_image) {
+        exit(json_encode([
+            'message' => 'SUCCESS',
+            'sourceWidth' => (int) $source_width,
+            'sourceHeight' => (int) $source_height,
+            'previewUrl' => $crop_pre_url,
+        ]));
     }
-
-if($cropsizes)
-    {
-    $cropwidth  = $cropsizes[0];
-    $cropheight = $cropsizes[1];
-    }
-else
-    {
-    error_alert($lang['error-dimension-zero'], false); 
-    exit();
-    }
-
-# check that crop width and crop height are > 0
-if ($cropwidth == 0 || $cropheight == 0)
-    {
-    error_alert($lang['error-dimension-zero'], false); 
-    exit();   
-    }
-
+}
 
 // Get parameters from Manage slideshow page
 $manage_slideshow_id = getval('manage_slideshow_id', '');
@@ -338,8 +329,6 @@ if ($saveaction != '')
         // Required dimensions for new image
         $imgactions["new_height"]  = $new_height;
         $imgactions["new_width"]   = $new_width;
-        // Sized selections use the original dimensions. Unsized and legacy forms use preview pixels.
-        $original_pixels = getval('crop_units', '') === 'original';
         $imgactions['cropwidth'] = $original_pixels ? $source_width : $cropwidth;
         $imgactions['cropheight'] = $original_pixels ? $source_height : $cropheight;
         }
@@ -378,13 +367,6 @@ if ($saveaction != '')
     
     $newpath = "$tmpdir/transform_plugin/download_" . $ref . uniqid() . "." . $new_ext;
 
-    // Preserve original file preview (source) in case transforms are used for previews
-    if(!file_exists($org) && $saveaction != "original")
-        {
-        debug("[transform][pages/crop] copy($previewsourcepath, $org)");
-        copy($previewsourcepath, $org);
-        }
-
     if ($use_system_icc_profile_config && $saveaction != "original")
         {
         $imgactions = array_merge($imgactions, transform_apply_icc_profile($ref, $originalpath));
@@ -392,6 +374,13 @@ if ($saveaction != '')
 
     // Perform the actual transformation
     $transformed = transform_file($originalpath, $newpath, $imgactions);
+
+    // Only a successful preview replacement needs an unedited source for future sessions.
+    // An unused backup can prevent reuse of the resource preview after a failed save.
+    if ($transformed && $saveaction === 'preview' && !file_exists($org) && !copy($previewsourcepath, $org)) {
+        try_unlink($newpath);
+        $transformed = false;
+    }
 
     if($transformed)
         {
@@ -508,7 +497,9 @@ if ($saveaction != '')
                 }
             rename($newpath,__DIR__ . "/../../".$homeanim_folder."/" . $sequence . ".jpg");
             set_slideshow($sequence, $ref);
-            unlink($crop_pre_file);
+            if (is_file($crop_pre_file)) {
+                unlink($crop_pre_file);
+            }
             redirect($baseurl_short . "pages/home.php");
             exit();
             }
@@ -561,28 +552,19 @@ if ($saveaction != '')
         }
     else
         {
-        $onload_message = array("title" => $lang["error"],"text" =>str_replace("%res",$ref,$lang['error-transform-failed']));
+        $message = str_replace('%res', $ref, $lang['error-transform-failed']);
+        if ($resource_image_panel) {
+            http_response_code(500);
+            exit(escape($message));
+        }
+        $onload_message = ['title' => $lang['error'], 'text' => $message];
         }
     }
 
 // get resource info
 $resource = get_resource_data($ref);
 
-// retrieve path to image and figure out size we're using
-if ((int) $resource["has_image"] !== RESOURCE_PREVIEWS_NONE)
-    {
-    if (!file_exists($crop_pre_file))
-        {
-        error_alert($lang['noimagefound']);
-        exit();
-        }
-    $origpresizes = try_getimagesize($crop_pre_file);
-    $origprewidth = $origpresizes[0];
-    $origpreheight = $origpresizes[1];
-    }
-else
-    {
+if ((int) $resource['has_image'] === RESOURCE_PREVIEWS_NONE) {
     echo escape($lang['noimagefound']);
     exit;
-    }
-
+}

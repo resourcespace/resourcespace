@@ -1,0 +1,3 @@
+resource,int(11),NO,PRI,,
+file_stamp,char(64),NO,,,
+content_hash,char(64),NO,,,

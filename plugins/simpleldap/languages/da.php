@@ -2,7 +2,7 @@
 
 
 $lang["simpleldap_ldaptype"]='Mappeudbyder';
-$lang["ldapserver"]='LDAP-server';
+$lang["ldapserver"]='LDAP-server eller URL, f.eks. ldaps://hostname:port';
 $lang["ldap_encoding"]='Datakodning modtaget fra LDAP-serveren (sættes, hvis det ikke er UTF-8, og data ikke vises korrekt - f.eks. visningsnavn)';
 $lang["domain"]='AD-domæne, hvis der er flere, adskil dem med semikolon';
 $lang["emailsuffix"]='E-mail suffiks - bruges hvis der ikke findes e-mailattributdata';
@@ -48,7 +48,7 @@ $lang["simpleldap_extension_required"]='PHP LDAP-modulet skal være aktiveret fo
 $lang["simpleldap_usercomment"]='Oprettet af SimpleLDAP-pluginet.';
 $lang["simpleldap_usermatchcomment"]='Opdateret til LDAP-bruger af SimpleLDAP.';
 $lang["origin_simpleldap"]='EnkelLDAP-plugin';
-$lang["port"]='Port';
+$lang["port"]='Port. Bruges kun, hvis der ikke er angivet en fuld LDAP-URL ovenfor';
 $lang["plugin-simpleldap-title"]='Enkel LDAP';
 $lang["plugin-simpleldap-desc"]='Simpel implementering af ldap-autentificering, målrettet mod Active Directory men understøtter også Oracle directory';
 $lang["page-title_simpleldap_ajax_test_auth"] = 'Test LDAP-godkendelse';

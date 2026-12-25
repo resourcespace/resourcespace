@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'Stamp amser';
 $lang["video_scene_thumbnail"] = 'Llun bach';
 $lang["video_scene_description"] = 'Disgrifiad';
 $lang["video_scene_edit_description"] = 'Golygu disgrifiad y golygfa am %time';
-$lang["video_scene_invalid_description"] = 'Nodwch ddisgrifiad dilys hyd at 16,000 o byts.';
 $lang["video_scene_description_missing"] = 'Nid yw\'r olygfa hon yn bodoli mwyach. Ail-lwythwch olygfa\'r adnodd.';
 $lang["video_scene_description_save_failed"] = 'Methwyd cadw\'r disgrifiad. Ceisiwch eto neu ail-lwythwch olygfa\'r adnodd.';
 $lang["video_scene_description_saved"] = 'Disgrifiad y golygfa wedi\'i gadw.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'Prawf cysylltiad OpenAI';
 $lang['video_scene_connected'] = 'Derbyniodd OpenAI\'r allwedd, y model a gosodiadau sesiwn Realtime.';
 $lang['video_scene_test_failed'] = 'Methwyd cysylltiad OpenAI. Gwiriwch yr allwedd, y model a dibyniaethau Python.';
 $lang['video_scene_field_failed'] = 'Gwiriwch ganiatâdau maes chwilio a chlo adnodd.';
-$lang['video_scene_backfill'] = 'Bydd swydd all-lein yn gorchuddio\'r maes hwn gyda disgrifiadau golygfeydd presennol.';
 $lang['video_scene_require_field'] = 'Dewiswch faes testun wedi\'i fynegeio gan allweddair heb fynegeio gwerth cyfan.';
 $lang['video_scene_require_key'] = 'Nodwch allwedd API OpenAI i brofi\'r cysylltiad.';
+
+$lang['video_scene_invalid_description'] = 'Rhowch ddisgrifiad dilys hyd at 65,535 byte.';
+$lang['video_scene_backfill'] = 'Bydd swyddi all-lein yn disodli\'r maes hwn gyda disgrifiadau golygfeydd wedi\'u gwirio. Deny mynediad i\'r maes i grwpiau sydd â chyfyngiadau rhagolwg neu gyfyngiadau lawrlwytho.';

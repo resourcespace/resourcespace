@@ -47,6 +47,14 @@ if (!is_string($usersession) || !preg_match('/\A[a-f0-9]{64}\z/D', $usersession)
 $CSRF_enabled = true;
 try {
     $request = consentmanager_external_resolve($token);
+    if ($_SERVER['REQUEST_METHOD'] === 'HEAD') {
+        exit;
+    }
+    if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'POST'], true)) {
+        header('Allow: GET, HEAD, POST');
+        http_response_code(405);
+        exit;
+    }
     $action = getval('action', '');
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         enforcePostRequest(false);
@@ -100,6 +108,9 @@ try {
             exit;
         }
         consentmanager_external_stream($media);
+    } elseif ($request['status'] === 'signed') {
+        consentmanager_external_render_portal($request, $token);
+        exit;
     } else {
         consentmanager_external_visit($token);
         $request = consentmanager_external_resolve($token);
@@ -112,6 +123,9 @@ try {
     }
     if (!isset($request)) {
         http_response_code(404);
+    } elseif ($_SERVER['REQUEST_METHOD'] === 'GET' && $request['status'] === 'signed') {
+        http_response_code(409);
+        unset($request);
     }
 }
 

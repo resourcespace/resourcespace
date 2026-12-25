@@ -12,8 +12,8 @@ $lang["csv_user_import_move_upload_file_failure"] = 'هەڵەیەک لە هەڵ�
 $lang["csv_user_import_condition1"] = 'دڵنیابە کە فایلەکەی CSV بە کۆدەکراوی UTF-8ە';
 $lang["csv_user_import_condition2"] = 'فایلەکەی CSV پێویستە سەردێڕی هێڵێک هەبێت';
 $lang["csv_user_import_condition3"] = 'کۆلۆن(ەکان) کە نرخیان پێکدەهێنێت لەگەڵ کۆما( , )، دڵنیابە کە فۆرماتەکەیان وەک تێکستی جۆرەکە دروستە بۆ ئەوەی ناتوانیت قەسەیەک زیاد بکەیت (""). کاتێک فایلی .csv پاشەکەوت دەکەیت، دڵنیابە لە هەڵبژاردنی هەڵبژاردنی قەسەی تێکستی خانەکان';
-$lang["csv_user_import_condition4"] = 'کۆلۆنە پێویستەکان: *ناوی بەکارهێنەر، *ئیمەیل، تێپەڕەوشە، ناوی تەواو، کۆتایی هەژماری، لێدوان، سنوورکردنی IP، زمان. تێبینی: خانە پێویستەکان بە * نیشانە کراون';
-$lang["csv_user_import_condition5"] = 'زمانی بەکارهێنەرەکە دەگەڕێتەوە بۆ یەکەی کە بەکاربردنی "$defaultlanguage" لە هەڵبژاردنی ڕێکخستنەکە، ئەگەر خانەی lang نەدۆزرایەوە یان نایەوە نرخی هەبێت';
+$lang["csv_user_import_condition4"] = 'ستوونی پێویست: username, email. ستوونی ئارەزوومەندانە: password, fullname, account_expires, comments, ip_restrict, lang.';
+$lang["csv_user_import_condition5"] = 'ئەگەر ستوونی lang نەبێت یان بەتاڵ بێت، ئەو زمانە بەکاردێت کە لە $defaultlanguage دیاری کراوە.';
 $lang["page-title_csv_user_import_csv_user_import"] = 'هەڵبژاردنی بەکارهێنەر لە CSV';
 
 $lang['plugin-csv_user_import-title'] = 'هێنانەوەی بەکارهێنەران بە شێوەی CSV';

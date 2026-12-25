@@ -5,7 +5,7 @@ $lang["openai_gpt_title"] = 'OpenAI/Ollama 元資料處理';
 $lang["openai_gpt_intro"] = '將現有資料或資源預覽圖像傳遞給 OpenAI API（或相容的，例如 Ollama）並加入可自訂提示，以生成元資料。詳情請參閱 <a href=\'https://platform.openai.com/docs/introduction\' target=\'_blank\'>OpenAI 文件</a>。';
 $lang["property-openai_gpt_prompt"] = 'AI 處理提示';
 $lang["property-openai_gpt_input_field"] = 'AI 處理輸入';
-$lang["openai_gpt_api_key"] = 'OpenAI API 金鑰。取得您的 API 金鑰請至 <a href=\'https://openai.com/api\' target=\'_blank\'>https://openai.com/api</a>';
+$lang["openai_gpt_api_key"] = 'OpenAI API 金鑰。取得您的 API 金鑰請至 <a href=\'https://openai.com/api\' target=\'_blank\' >https://openai.com/api</a>';
 $lang["openai_gpt_model"] = '使用的 OpenAI 模型（例如 \'gpt-6-luna\'）';
 $lang["openai_gpt_temperature"] = '取樣溫度，範圍為 0 到 1（數值越高，模型越冒險）';
 $lang["openai_gpt_max_tokens"] = '最大標記數';
@@ -38,7 +38,7 @@ $lang["openai_gpt_provider"] = 'AI 提供者';
 $lang["openai_gpt_provider_override"] = '提供者已在全域設定中鎖定為: [provider]';
 $lang["ollama_name"] = 'Ollama';
 $lang["ollama_model"] = '要使用的 Ollama 模型（例如 \'gemma3:12b\'）';
-$lang["ollama_endpoint"] = '要使用的 Ollama 端點（例如 http://[IP]:11434/v1/chat/completions）';
+$lang["ollama_endpoint"] = 'Ollama 服務網址，例如 http://[IP]:11434/v1/chat/completions';
 
 $lang['plugin-openai_gpt-title'] = 'OpenAI/Ollama 元資料處理';
 $lang['plugin-openai_gpt-desc'] = '使用人工智慧自動處理元資料和影像。';

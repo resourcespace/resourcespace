@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'ٹائم اسٹیمپ';
 $lang["video_scene_thumbnail"] = 'تھمب نیل';
 $lang["video_scene_description"] = 'تفصیل';
 $lang["video_scene_edit_description"] = '%time پر منظر کی تفصیل میں ترمیم کریں';
-$lang["video_scene_invalid_description"] = '16,000 بائٹس تک کی درست تفصیل درج کریں۔';
 $lang["video_scene_description_missing"] = 'یہ منظر اب موجود نہیں ہے۔ وسائل کا نظارہ دوبارہ لوڈ کریں۔';
 $lang["video_scene_description_save_failed"] = 'تفصیل محفوظ نہیں کی جا سکی۔ دوبارہ کوشش کریں یا وسائل کا نظارہ دوبارہ لوڈ کریں۔';
 $lang["video_scene_description_saved"] = 'منظر کی تفصیل محفوظ ہو گئی۔';
@@ -38,4 +37,6 @@ $lang['video_scene_test'] = 'OpenAI کنکشن کی جانچ کریں';
 $lang['video_scene_connected'] = 'OpenAI نے کلید، ماڈل اور ریئل ٹائم سیشن کی ترتیبات کو قبول کر لیا ہے۔';
 $lang['video_scene_test_failed'] = 'OpenAI کنکشن ناکام ہو گیا۔ کلید، ماڈل اور Python انحصارات چیک کریں۔';
 $lang['video_scene_field_failed'] = 'تلاش کے فیلڈ اجازت نامے اور وسائل کی لاکنگ چیک کریں۔';
-$lang['video_scene_backfill'] = 'ایک آف لائن کام اس فیلڈ کو موجودہ سین کی وضاحتوں سے اوور رائٹ کرے گا۔';
+
+$lang['video_scene_invalid_description'] = '65,535 بائٹس تک کی درست وضاحت درج کریں۔';
+$lang['video_scene_backfill'] = 'ایک آف لائن کام اس فیلڈ کو تصدیق شدہ منظر کی وضاحتوں سے اوور رائٹ کرے گا۔ پیش نظارہ پابندیوں یا ڈاؤن لوڈ کی حدوں والے گروپوں کو فیلڈ تک رسائی سے روکیں۔';

@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"] = 'Potong';
-$lang["video-trim"] = 'Pemangkasan Video';
+$lang["action-trim"] = 'Pangkas';
+$lang["video-trim"] = 'Pangkas video';
 $lang["video-trim-warning"] = 'Amaran Pemangkasan';
 $lang["video-trim-warning-text"] = 'Titik pemotongan mula atau akhir anda melebihi panjang pratonton video.<br><br>Pratonton yang diberikan tidak akan sepenuhnya mewakili hasil akhir, sila pertimbangkan untuk meningkatkan panjang pratonton video anda dan mencipta semula fail pratonton jika anda ingin melihat hasil yang telah dipotong.';
 $lang["video-trim_output"] = 'Keluaran';
@@ -17,9 +17,9 @@ $lang["video_bitrate_resource_field"] = 'Keluaran bitrate video';
 $lang["video_size_resource_field"] = 'Saiz output video';
 $lang["frame_rate_resource_field"] = 'Keluaran kadar bingkai';
 $lang["aspect_ratio_resource_field"] = 'Nisbah aspek output';
-$lang["video-splice"] = 'Pecahan Video';
+$lang["video-splice"] = 'Gabungkan video';
 $lang["video-splice-intro"] = 'Gabungkan beberapa sumber video bersama untuk membentuk satu sumber video yang digabungkan. Seret dan lepas gambar kecil di bawah untuk menyusun semula klip video.';
-$lang["action-splice"] = 'Sambung';
+$lang["action-splice"] = 'Gabungkan';
 $lang["video_splice_order"] = 'Sumber video mengikut urutan';
 $lang["video_splice_select_video"] = 'Format video';
 $lang["video_splice_select_resolution"] = 'Resolusi video';
@@ -46,12 +46,12 @@ $lang["video_splice_incorrect_quantity"] = 'Sumber yang sah telah sama ada dikel
 $lang["video_splice_createdfromvideosplice"] = 'Dicipta dari plugin Video Splice';
 $lang["video_splice_error_invalid_action"] = 'Ralat : Tindakan tidak sah';
 $lang["page-title_video_splice_setup"] = 'Tetapkan Plugin Video Splice';
-$lang["page-title_video_splice_splice"] = 'Potong Video';
-$lang["page-title_video_splice_trim"] = 'Potong Video';
+$lang["page-title_video_splice_splice"] = 'Gabungkan video';
+$lang["page-title_video_splice_trim"] = 'Pangkas video';
 
 $lang['plugin-video_splice-title'] = 'Sambungan Video';
 $lang['plugin-video_splice-desc'] = 'Keupayaan memotong dan menyambung video.';
 
 $lang['video-trim-hint'] = 'Gerakkan pemegang mula dan akhir untuk pratonton bahagian yang ingin disimpan.';
-$lang['video-trim-start'] = 'Mula potong';
-$lang['video-trim-end'] = 'Akhir potong';
+$lang['video-trim-start'] = 'Permulaan klip';
+$lang['video-trim-end'] = 'Akhir klip';

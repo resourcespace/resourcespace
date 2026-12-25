@@ -23,7 +23,6 @@ $lang['video_scene_time'] = 'කාලසටහන';
 $lang['video_scene_thumbnail'] = 'කුඩා රූපය';
 $lang['video_scene_description'] = 'විස්තරය';
 $lang['video_scene_edit_description'] = '%time දර්ශන විස්තර සංස්කරණය කරන්න';
-$lang['video_scene_invalid_description'] = 'අවම වශයෙන් 16,000 බයිට් දක්වා වලංගු විස්තරයක් ඇතුළත් කරන්න.';
 $lang['video_scene_description_missing'] = 'මෙම දර්ශනය දැන් නොපවතියි. සම්පත් දර්ශනය නැවත පූරණය කරන්න.';
 $lang['video_scene_description_save_failed'] = 'විස්තරය සුරකින්න නොහැකි විය. නැවත උත්සාහ කරන්න හෝ සම්පත් දර්ශනය නැවත පූරණය කරන්න.';
 $lang['video_scene_description_saved'] = 'දර්ශන විස්තරය සුරකිණි.';
@@ -34,6 +33,8 @@ $lang['video_scene_test'] = 'OpenAI සම්බන්ධතාවය පරී�
 $lang['video_scene_connected'] = 'OpenAI යතුර, ආදර්ශය සහ Realtime සැසිය සැකසුම් පිළිගෙන ඇත.';
 $lang['video_scene_test_failed'] = 'OpenAI සම්බන්ධතාවය අසාර්ථක විය. යතුර, ආදර්ශය සහ Python අවශ්‍යතා පරීක්ෂා කරන්න.';
 $lang['video_scene_field_failed'] = 'සෙවුම් ක්ෂේත්‍ර අවසර සහ සම්පත් අගුළු පරීක්ෂා කරන්න.';
-$lang['video_scene_backfill'] = 'අන්තර්ජාලයෙන් පිටත කාර්යයක් මෙම ක්ෂේත්‍රය පවතින දර්ශන විස්තර සමඟ මාරු කරනු ඇත.';
 $lang['video_scene_require_field'] = 'සම්පූර්ණ අගය සූචිකරණය නොමැති යතුරුපද-සූචිකෘත පෙළ ක්ෂේත්‍රයක් තෝරන්න.';
 $lang['video_scene_require_key'] = 'සම්බන්ධතාවය පරීක්ෂා කිරීමට OpenAI API යතුරක් ඇතුළත් කරන්න.';
+
+$lang['video_scene_invalid_description'] = 'බයිට් 65,535 දක්වා වලංගු විස්තරයක් ඇතුළත් කරන්න.';
+$lang['video_scene_backfill'] = 'අෆ්ලයින් වැඩසටහනක් මෙම ක්ෂේත්‍රය සනාථ කළ දර්ශන විස්තර වලින් මාරු කරනු ඇත. පෙරදසුන සීමා සහ බාගත කිරීමේ සීමා ඇති කණ්ඩායම් සඳහා ක්ෂේත්‍ර ප්‍රවේශය ප්‍රතික්ෂේප කරන්න.';

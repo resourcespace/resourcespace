@@ -10,9 +10,7 @@ $lang["video_tracks_permitted_video_extensions"]='Afișează opțiunea de video 
 $lang["video_tracks_create_video_link"]='Generați un videoclip personalizat';
 $lang["video_tracks_select_output"]='Alegeți formatul';
 $lang["video_tracks_select_subtitle"]='Subtitrări';
-$lang["video_tracks_select_audio"]='Vă rugăm să traduceți: Audio
-
-Sunet.';
+$lang["video_tracks_select_audio"]='Sunet';
 $lang["video_tracks_invalid_resource"]='Resursă invalidă';
 $lang["video_tracks_invalid_option"]='Opțiuni invalide selectate';
 $lang["video_tracks_save_to"]='Salvare în';

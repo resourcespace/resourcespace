@@ -67,7 +67,7 @@ $lang["simplesaml_sp_cert_commonname"] = 'Enw cyffredin (e.e. sp.acme.org)';
 $lang["simplesaml_sp_cert_emailaddress"] = 'Cyfeiriad e-bost';
 $lang["simplesaml_sp_cert_invalid"] = 'Gwybodaeth dystysgrif annilys';
 $lang["simplesaml_sp_cert_gen_error"] = 'Methu creu tystysgrif';
-$lang["simplesaml_sp_samlphp_link"] = 'Visit SimpleSAMLphp test site';
+$lang["simplesaml_sp_samlphp_link"] = 'Ewch i safle prawf SimpleSAMLphp';
 $lang["simplesaml_sp_technicalcontact_name"] = 'Enw cyswllt technegol';
 $lang["simplesaml_sp_technicalcontact_email"] = 'ebost cyswllt technegol';
 $lang["simplesaml_entity_id"] = 'ID Endidwad/URL metadata';
@@ -82,8 +82,8 @@ $lang["simplesaml_idp_cert_expires"] = 'Mae tystysgrif IdP %idpname yn dod i ben
 $lang["simplesaml_check_idp_cert_expiry"] = 'Gwiriwch ddirwygiad tystysgrif IdP?';
 $lang["simplesaml_custom_attribute_label"] = 'atribwt SSO';
 $lang["simplesaml_authorisation_version_error"] = 'PWYSIG: Mae angen diweddaru eich ffurfweddiad SimpleSAML. Cyfeiriwch at adran \'<a href=\'https://www.resourcespace.com/knowledge-base/plugins/simplesaml#saml_instructions_migrate\' target=\'_blank\'> Mudo\'r SP i ddefnyddio ffurfweddiad ResourceSpace</a>\' o\'r Gofod Gwybodaeth am ragor o wybodaeth';
-$lang["simplesaml_sp_auth.adminpassword"] = 'SP Test site admin password';
-$lang["simplesaml_acs_url"] = 'ACS URL / Reply URL';
+$lang["simplesaml_sp_auth.adminpassword"] = 'Cyfrinair gweinyddwr safle prawf y SP';
+$lang["simplesaml_acs_url"] = 'URL ACS / URL yr ymateb';
 
 $lang["simplesaml_use_www_label"] = 'Caniatáu ceisiadau metadata SP ar gyfer llwybr "www"? (newid i ffug fydd yn gofyn i\'r IdP ail-fyw\'r metadata SP)';
 $lang["simplesaml_use_www_error"] = 'Rhybudd! Mae\'r plugin yn defnyddio\'r llwybrau "www" hen. Os yw hwn yn gosodiad newydd, newidwch ef nawr! Fel arall, cydweithiwch gyda\'r gweinyddwr IdP fel y gallant ddiweddaru\'r metadata SP yn unol â hynny.';

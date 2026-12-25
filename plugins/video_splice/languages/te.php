@@ -1,6 +1,6 @@
 <?php
 $lang['action-trim'] = 'కత్తిరించు';
-$lang['video-trim'] = 'వీడియో కత్తిరింపు';
+$lang['video-trim'] = 'వీడియోను కత్తిరించు';
 $lang['video-trim-warning'] = 'కత్తిరింపు హెచ్చరిక';
 $lang['video-trim-warning-text'] = 'మీ ప్రారంభ లేదా ముగింపు కత్తిరింపు పాయింట్లు వీడియో ప్రివ్యూ పొడవును మించిపోయాయి.<br><br>ప్రివ్యూ పూర్తిగా తుది ఫలితాన్ని ప్రతిబింబించదు, కత్తిరించిన ఫలితాన్ని ప్రివ్యూ చేయాలనుకుంటే దయచేసి మీ వీడియో ప్రివ్యూ పొడవును పెంచి ప్రివ్యూ ఫైళ్లను మళ్లీ సృష్టించండి.';
 $lang['video-trim_output'] = 'ఫలితం';
@@ -15,9 +15,9 @@ $lang['video_bitrate_resource_field'] = 'వీడియో బిట్‌ర�
 $lang['video_size_resource_field'] = 'వీడియో పరిమాణం అవుట్పుట్';
 $lang['frame_rate_resource_field'] = 'ఫ్రేమ్ రేట్ అవుట్పుట్';
 $lang['aspect_ratio_resource_field'] = 'అస్పెక్ట్ రేషియో అవుట్పుట్';
-$lang['video-splice'] = 'వీడియో స్ప్లైస్';
+$lang['video-splice'] = 'వీడియోలను కలుపు';
 $lang['video-splice-intro'] = 'చాలా వీడియో వనరులను కలిపి ఒక సమ్మిళిత వీడియో వనరును రూపొందించండి. వీడియో క్లిప్‌లను పునఃక్రమీకరించడానికి దిగువ థంబ్‌నెయిల్స్‌ను డ్రాగ్ చేసి డ్రాప్ చేయండి.';
-$lang['action-splice'] = 'స్ప్లైస్';
+$lang['action-splice'] = 'కలుపు';
 $lang['video_splice_order'] = 'వీడియో వనరులు క్రమంలో';
 $lang['video_splice_select_video'] = 'వీడియో ఫార్మాట్';
 $lang['video_splice_select_resolution'] = 'వీడియో రిజల్యూషన్';
@@ -44,11 +44,11 @@ $lang['video_splice_incorrect_quantity'] = 'ఈ పేజీ లోడ్ అయ
 $lang['video_splice_createdfromvideosplice'] = 'Video Splice ప్లగిన్ నుండి సృష్టించబడింది';
 $lang['video_splice_error_invalid_action'] = 'లోపం : చెల్లని చర్య';
 $lang['page-title_video_splice_setup'] = 'వీడియో స్ప్లైస్ ప్లగిన్ సెటప్';
-$lang['page-title_video_splice_splice'] = 'వీడియో స్ప్లైస్ చేయండి';
-$lang['page-title_video_splice_trim'] = 'వీడియో కత్తిరించండి';
+$lang['page-title_video_splice_splice'] = 'వీడియోలను కలుపు';
+$lang['page-title_video_splice_trim'] = 'వీడియోను కత్తిరించు';
 $lang['plugin-video_splice-title'] = 'వీడియో స్ప్లైస్';
 $lang['plugin-video_splice-desc'] = 'వీడియో కత్తిరింపు మరియు స్ప్లైసింగ్ సామర్థ్యం.';
 
 $lang['video-trim-hint'] = 'తొలగించాల్సిన భాగాన్ని ముందుగా చూడటానికి ప్రారంభం మరియు ముగింపు హ్యాండిల్స్‌ను కదిలించండి.';
-$lang['video-trim-start'] = 'కట్ ప్రారంభం';
-$lang['video-trim-end'] = 'కట్ ముగింపు';
+$lang['video-trim-start'] = 'క్లిప్ ప్రారంభం';
+$lang['video-trim-end'] = 'క్లిప్ ముగింపు';

@@ -1,8 +1,8 @@
 <?php
 
 
-$lang["action-trim"]='Beskjær';
-$lang["video-trim"]='Trim video';
+$lang["action-trim"]='Klipp';
+$lang["video-trim"]='Klipp video';
 $lang["video-trim-warning"]='Beskjæringsadvarsel';
 $lang["video-trim-warning-text"]='Ditt start- eller sluttpunkt for beskjæringen går utover videoforhåndsvisningslengden.<br><br>Forhåndsvisningen som er gitt vil ikke fullt ut representere det endelige resultatet. Vennligst vurder å øke lengden på videoforhåndsvisningen og opprette nye forhåndsvisningsfiler hvis du ønsker å forhåndsvise det beskjærte resultatet.';
 $lang["video-trim_new-response"]='Nye ressurser opprettet: Ressurs-ID(er) [%links]. Du kan fortsette å gjøre ytterligere beskjæringer nedenfor.';
@@ -17,7 +17,7 @@ $lang["video_size_resource_field"]='Video størrelsesutgang';
 $lang["frame_rate_resource_field"]='Bildetakt utgangshastighet';
 $lang["aspect_ratio_resource_field"]='Sideforhold for utdata';
 $lang["video-splice-intro"]='Sett sammen flere videokilder til én samlet videokilde. Dra og slipp miniatyrbildene nedenfor for å endre rekkefølgen på videoklippene.';
-$lang["action-splice"]='Spleis';
+$lang["action-splice"]='Slå sammen';
 $lang["video_splice_order"]='Videoressurser i rekkefølge';
 $lang["video_splice_select_video"]='Videoformat';
 $lang["video_splice_select_resolution"]='Videooppløsning';
@@ -43,14 +43,14 @@ $lang["video_splice_no_export_folder"]='Kan ikke utføre eksport fordi ingen fil
 $lang["video_splice_incorrect_quantity"]='En gyldig ressurs har enten blitt fjernet eller lagt til i samlingen siden denne siden ble lastet. Vennligst prøv igjen.';
 $lang["video_splice_createdfromvideosplice"]='Opprettet fra Video Splice-tillegget';
 $lang["video-trim_output"]='Utdata';
-$lang["video-splice"]='Videoklipp';
+$lang["video-splice"]='Slå sammen videoer';
 $lang["video_splice_error_invalid_action"]='Feil: Ugyldig handling';
 $lang["plugin-video_splice-title"]='Video-spleising';
 $lang["plugin-video_splice-desc"]='Legger til mulighet for trimming og sammenføyning av video';
 $lang["page-title_video_splice_setup"] = 'Sett opp Video Splice-plugin';
-$lang["page-title_video_splice_splice"] = 'Klippe video';
+$lang["page-title_video_splice_splice"] = 'Slå sammen videoer';
 $lang["page-title_video_splice_trim"] = 'Klipp video';
 
 $lang['video-trim-hint'] = 'Flytt start- og sluttgrepene for å forhåndsvise delen som skal beholdes.';
-$lang['video-trim-start'] = 'Trim start';
-$lang['video-trim-end'] = 'Trim slutt';
+$lang['video-trim-start'] = 'Start på klippet';
+$lang['video-trim-end'] = 'Slutt på klippet';

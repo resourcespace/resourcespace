@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Wykryte twarze';
 $lang["faces-detected-face"] = 'Wykryta twarz';
-$lang["faces-confidence"] = 'Zaufanie';
+$lang["faces-confidence"] = 'Pewność wykrycia twarzy';
 $lang["faces-find-matching"] = 'Znajdź pasujące twarze';
 $lang["faces-configuration"] = 'Konfiguracja AI Faces';
-$lang["faces-service-endpoint"] = 'Python FastAPI service URL';
-$lang["faces-match-threshold"] = 'Próg dopasowania twarzy: jaki poziom podobieństwa jest uważany za dopasowanie podczas wyszukiwania twarzy? Sugerowane 30%.';
-$lang["faces-tag-threshold"] = 'Próg tagu twarzy: jaki poziom podobieństwa jest uważany za dopasowanie podczas automatycznego tagowania twarzy? Sugerowane 50%.';
+$lang["faces-service-endpoint"] = 'Adres URL usługi FastAPI w języku Python';
+$lang["faces-match-threshold"] = 'Minimalne podobieństwo wymagane podczas wyszukiwania twarzy. Zalecana wartość to 30%. Zwiększ ją, jeśli wyszukiwanie zwraca wiele błędnych dopasowań.';
+$lang["faces-tag-threshold"] = 'Minimalne podobieństwo wymagane do automatycznego oznaczania twarzy. Zalecana wartość to 50%. Zwiększ ją, jeśli wiele twarzy jest błędnie oznaczanych.';
 $lang["faces-tag-field"] = 'Pole zawierające imiona oznaczonych osób. Powinno to być pole rozwijane dynamicznie.';
 $lang["faces-name"] = 'Nazwa';
 $lang["faces-detect-on-upload"] = 'Skanować twarze podczas przesyłania?';

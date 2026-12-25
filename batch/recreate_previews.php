@@ -71,7 +71,17 @@ $delete_existing = in_array("-delete", $argv) && !$previewbased && !$videoupdate
 # Use pages/tools/update_portrait_landscape_field.php to update portrait_landscape_field.
 unset($GLOBALS['portrait_landscape_field']);
 
-function update_preview($ref, $previewbased, $sizes, $delete_existing)
+/**
+ * Recreate the selected previews using this resource's effective configuration.
+ *
+ * @param int|string $ref Resource to process.
+ * @param bool $previewbased Whether the source is a stored preview.
+ * @param array $sizes Requested size IDs, or empty for all sizes.
+ * @param bool $delete_existing Remove previous files before regeneration.
+ * @param bool $videoupdate Only create missing video previews.
+ * @return bool|null Creation result, or null when no video update is needed.
+ */
+function update_preview($ref, $previewbased, $sizes, $delete_existing, bool $videoupdate = false): ?bool
 {
     $resourceinfo = ps_query(
         'SELECT file_path, file_extension, resource_type FROM resource WHERE ref = ? AND no_file = 0',
@@ -83,15 +93,27 @@ function update_preview($ref, $previewbased, $sizes, $delete_existing)
     $resource = $resourceinfo[0];
     $type = $resource['resource_type'];
     unset($resource['resource_type']);
-    if (hook('replaceupdatepreview', '', [$ref, $resource])) {
-        return false;
-    }
-
     // Match the upload settings for this resource, even in a mixed collection.
     $previous_type = $GLOBALS['resource_type_config_override_last'] ?? 0;
     try {
         resource_type_config_override($type, false);
         $extension = $resource['file_extension'];
+        if ($videoupdate) {
+            if (!in_array(strtolower($extension), $GLOBALS['ffmpeg_supported_extensions'], true)) {
+                return null;
+            }
+            echo "Checking for video preview of resource #{$ref}.....";
+            if (is_file(get_resource_path($ref, true, 'pre', false, $GLOBALS['ffmpeg_preview_extension']))) {
+                echo "...already exists, skipping\n";
+                return null;
+            }
+        }
+
+        echo "Recreating previews for resource #{$ref}...";
+        ob_flush();
+        if (hook('replaceupdatepreview', '', [$ref, $resource])) {
+            return false;
+        }
         if ($delete_existing) {
             if (resource_has_preview_source($ref, $extension)) {
                 delete_previews($ref);
@@ -110,7 +132,7 @@ function update_preview($ref, $previewbased, $sizes, $delete_existing)
         );
         hook('afterupdatepreview', '', [$ref]);
         update_disk_usage($ref);
-        return $created;
+        return (bool) $created;
     } finally {
         resource_type_config_override($previous_type, false);
     }
@@ -124,8 +146,13 @@ if (!isset($collectionid)) {
         $conditions_params = array_merge($conditions_params, array("i", $max));
     }
     if ($videoupdate) {
-        $conditions[] = "file_extension in (" . ps_param_insert(count($ffmpeg_supported_extensions)) . ")";
-        $conditions_params = array_merge($conditions_params, ps_param_fill($ffmpeg_supported_extensions, "s"));
+        // Types with overrides can support extra extensions. Check those inside update_preview().
+        $video_candidates = "resource_type IN (SELECT ref FROM resource_type WHERE config_options <> '')";
+        if ($ffmpeg_supported_extensions) {
+            $video_candidates .= ' OR file_extension IN (' . ps_param_insert(count($ffmpeg_supported_extensions)) . ')';
+            $conditions_params = array_merge($conditions_params, ps_param_fill($ffmpeg_supported_extensions, 's'));
+        }
+        $conditions[] = '(' . $video_candidates . ')';
     }
     if (isset($resource_deletion_state)) {
         $conditions[] = "archive <> ?";
@@ -143,19 +170,11 @@ if (!isset($collectionid)) {
 if (is_array($resources) && count($resources) > 0) {
     hook('beforescriptaction');
     foreach ($resources as $resource) {
-        if ($videoupdate) {
-            $checkflvpreview = get_resource_path($resource, true, 'pre', false, 'flv', true, 1, false, '');
-            $correctvideo_preview = get_resource_path($resource, true, 'pre', false, $ffmpeg_preview_extension, true, 1, false);
-            echo "Checking for video preview of resource #" . $resource .  ".....";
-            if (file_exists($correctvideo_preview)) {
-                echo "...already exists, skipping\n";
-                continue;
-            }
+        $created = update_preview($resource, $previewbased, $sizes, $delete_existing, $videoupdate);
+        if ($created === null) {
+            continue;
         }
-
-        echo "Recreating previews for resource #" . $resource . "...";
-        ob_flush();
-        if (update_preview($resource, $previewbased, $sizes, $delete_existing)) {
+        if ($created) {
             echo "....completed\n";
         } else {
             echo "FAILED - skipping\n";

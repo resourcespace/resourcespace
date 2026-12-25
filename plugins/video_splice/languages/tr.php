@@ -2,7 +2,7 @@
 
 
 $lang["action-trim"]='Kırp';
-$lang["video-trim"]='Video Kırpma';
+$lang["video-trim"]='Videoyu kırp';
 $lang["video-trim-warning"]='Kırpma Uyarısı';
 $lang["video-trim-warning-text"]='Başlangıç veya bitiş kırpma noktanız video önizleme uzunluğunu aşıyor.<br><br>Sağlanan önizleme nihai sonucu tam olarak temsil etmeyecektir, lütfen video önizleme uzunluğunuzu artırmayı ve kırpılmış sonucu önizlemek istiyorsanız önizleme dosyalarını yeniden oluşturmayı düşünün.';
 $lang["video-trim_output"]='Çıktı';
@@ -17,7 +17,7 @@ $lang["video_bitrate_resource_field"]='Video bit hızı çıktısı';
 $lang["video_size_resource_field"]='Video boyutu çıktısı';
 $lang["frame_rate_resource_field"]='Kare hızı çıktısı';
 $lang["aspect_ratio_resource_field"]='En-boy oranı çıktısı';
-$lang["video-splice"]='Video Birleştirme';
+$lang["video-splice"]='Videoları birleştir';
 $lang["video-splice-intro"]='Birleştirilmiş tek bir video kaynağı oluşturmak için birkaç video kaynağını birleştirin. Video klipleri yeniden sıralamak için aşağıdaki küçük resimleri sürükleyip bırakın.';
 $lang["action-splice"]='Birleştir';
 $lang["video_splice_order"]='Sıralı video kaynakları';
@@ -48,9 +48,9 @@ $lang["video_splice_error_invalid_action"]='Hata : Geçersiz işlem';
 $lang["plugin-video_splice-title"]='Video Birleştirme';
 $lang["plugin-video_splice-desc"]='Video kırpma ve birleştirme yeteneği ekler';
 $lang["page-title_video_splice_setup"] = 'Video Splice Eklentisini Kurun';
-$lang["page-title_video_splice_splice"] = 'Video Birleştir';
-$lang["page-title_video_splice_trim"] = 'Videoyu Kırp';
+$lang["page-title_video_splice_splice"] = 'Videoları birleştir';
+$lang["page-title_video_splice_trim"] = 'Videoyu kırp';
 
 $lang['video-trim-hint'] = 'Başlangıç ve bitiş tutamaçlarını, saklanacak bölümü önizlemek için hareket ettirin.';
-$lang['video-trim-start'] = 'Kırpma başlangıcı';
-$lang['video-trim-end'] = 'Kırpma sonu';
+$lang['video-trim-start'] = 'Klibin başlangıcı';
+$lang['video-trim-end'] = 'Klibin sonu';

@@ -1,10 +1,10 @@
 <?php
 
 
-$lang["openai_image_edit__edit_with_ai"]='Редагувати з AI (бета)';
+$lang["openai_image_edit__edit_with_ai"]='Редагувати з AI';
 $lang["openai_image_edit__prompt"]='Запит';
-$lang["openai_image_edit__preparing_images"]='OpenAI: Підготовка зображень та маски';
-$lang["openai_image_edit__completing"]='OpenAI: Завершення зображення';
+$lang["openai_image_edit__preparing_images"]='Підготовка маски зображення';
+$lang["openai_image_edit__completing"]='Завершення обробки зображення (близько 2 хвилин)';
 $lang["openai_image_edit__pensize"]='Розмір пензля';
 $lang["openai_image_edit__reset"]='Скинути';
 $lang["openai_image_edit__generate"]='Генерувати';
@@ -16,7 +16,7 @@ $lang["openai_image_edit__filename"]='Зображення, відредагов
 $lang["openai_image_edit__saving_alternative"]='Збереження альтернативного файлу';
 $lang["openai_image_edit__generating_alternative_previews"]='Генерація зображень попереднього перегляду';
 $lang["openai_image_edit__preparing_image_for_editing"]='Підготовка зображення для редагування';
-$lang["openai_image_edit__sending"]='OpenAI: Передача даних зображення';
+$lang["openai_image_edit__sending"]='Передавання даних зображення';
 $lang["openai_image_edit__new"]='Зберегти як новий ресурс';
 
 $lang["openai_image_edit__creating_new_resource"] = 'Створення нового ресурсу';

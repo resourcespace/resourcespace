@@ -53,7 +53,7 @@ $lang["simplesaml_rsconfig"] = 'Χρησιμοποιήστε τα κανονικ
 $lang["simplesaml_sp_generate_config"] = 'Δημιουργία ρυθμίσεων SP (Service Provider)';
 $lang["simplesaml_sp_config"] = 'Ρύθμιση Παρόχου Υπηρεσιών (ΠΥ)';
 $lang["simplesaml_sp_data"] = 'Πληροφορίες Πάροχου Υπηρεσιών (ΠΥ)';
-$lang["simplesaml_idp_section"] = 'Πάροχος Ταυτοποίησης (IdP)';
+$lang["simplesaml_idp_section"] = 'IdP';
 $lang["simplesaml_idp_metadata_xml"] = 'Επικολλήστε το XML μεταδεδομένων του IdP';
 $lang["simplesaml_sp_cert_path"] = 'Διαδρομή προς το αρχείο πιστοποιητικού SP (αφήστε κενό για να δημιουργηθεί αλλά συμπληρώστε τα στοιχεία του πιστοποιητικού παρακάτω)';
 $lang["simplesaml_sp_key_path"] = 'Διαδρομή προς το αρχείο κλειδιού SP (.pem) (αφήστε κενό για να δημιουργηθεί)';
@@ -88,7 +88,7 @@ $lang["simplesaml_idp_cert_expires"] = 'Το πιστοποιητικό IdP %idp
 $lang["simplesaml_check_idp_cert_expiry"] = 'Έλεγχος λήξης πιστοποιητικού IdP;';
 
 $lang["simplesaml_use_www_label"] = 'Επιτρέπεται η αίτηση μεταδεδομένων SP για τη διαδρομή "www"; (η αλλαγή σε ψευδές θα απαιτήσει από τον IdP να επαναλάβει την ανταλλαγή των μεταδεδομένων SP)';
-$lang["simplesaml_use_www_error"] = '[Warning] Το πρόσθετο χρησιμοποιεί τις παλιές διαδρομές "www". Αν αυτή είναι μια νέα εγκατάσταση, αλλάξτε το τώρα! Διαφορετικά, συντονιστείτε με τον διαχειριστή του IdP ώστε να μπορέσει να ενημερώσει τα μεταδεδομένα του SP αναλόγως.';
+$lang["simplesaml_use_www_error"] = 'Προσοχή! Το πρόσθετο χρησιμοποιεί τις παλιές διαδρομές "www". Αν αυτή είναι μια νέα εγκατάσταση, αλλάξτε το τώρα! Διαφορετικά, συντονιστείτε με τον διαχειριστή του IdP ώστε να μπορέσει να ενημερώσει τα μεταδεδομένα του SP αναλόγως.';
 $lang["simplesaml_config_source_label"] = 'Επιλέξτε την πηγή διαμόρφωσης IdP';
 $lang["simplesaml_config_source_url"] = 'URL Μεταδεδομένων (XML)';
 $lang["simplesaml_config_source_rs_config"] = 'Αρχείο ρύθμισης παραμέτρων ResourceSpace (config.php)';

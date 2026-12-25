@@ -2,12 +2,12 @@
 
 $lang["faces-detected-faces"] = 'Uso wa uso ulio gundulika';
 $lang["faces-detected-face"] = 'Uso ulio gundulika';
-$lang["faces-confidence"] = 'Kujiamini';
+$lang["faces-confidence"] = 'Kiwango cha uhakika kuwa hii ni sura';
 $lang["faces-find-matching"] = 'Pata uso zinazofanana';
 $lang["faces-configuration"] = 'Mipangilio ya Uso wa AI';
-$lang["faces-service-endpoint"] = 'Python FastAPI service URL';
-$lang["faces-match-threshold"] = 'Kiwango cha mechi ya uso: ni kiwango gani cha kufanana kinachochukuliwa kuwa mechi unapofanya utafutaji wa nyuso? Inapendekezwa 30%.';
-$lang["faces-tag-threshold"] = 'Kiwango cha alama za uso: ni kiwango gani cha kufanana kinachochukuliwa kuwa mechi wakati wa kuweka alama uso kiotomatiki? Inapendekezwa 50%.';
+$lang["faces-service-endpoint"] = 'Anwani ya URL ya huduma ya FastAPI ya Python';
+$lang["faces-match-threshold"] = 'Kiwango cha chini cha kufanana ili nyuso zichukuliwe kuwa zinalingana wakati wa utafutaji. Tunapendekeza 30%. Ongeza thamani hii ikiwa matokeo mengi si sahihi.';
+$lang["faces-tag-threshold"] = 'Kiwango cha chini cha kufanana ili kuweka lebo kwenye nyuso kiotomatiki. Tunapendekeza 50%. Ongeza thamani hii ikiwa lebo nyingi si sahihi.';
 $lang["faces-tag-field"] = 'Sehemu inayoshikilia majina ya watu waliotagwa. Hii inapaswa kuwa sehemu ya Chaguo la Kuanguka la Kijidudu.';
 $lang["faces-name"] = 'Jina';
 $lang["faces-detect-on-upload"] = 'Je, unataka kutafuta nyuso wakati wa kupakia?';

@@ -2,7 +2,7 @@
 
 $lang["emu_configuration"] = 'Konfiguracija EMu-a';
 $lang["emu_api_settings"] = 'Postavke API poslužitelja';
-$lang["emu_api_server"] = 'Adresa poslužitelja (npr. http://[adresa.poslužitelja])';
+$lang["emu_api_server"] = 'Adresa poslužitelja (npr. http://[server.address])';
 $lang["emu_api_server_port"] = 'Port poslužitelja';
 $lang["emu_resource_types"] = 'Odaberite vrste resursa povezane s EMu';
 $lang["emu_email_notify"] = 'Adresa e-pošte na koju će skripta slati obavijesti. Ostavite prazno za zadani sustav adresiranja obavijesti';
@@ -14,7 +14,7 @@ $lang["emu_script_mode_option_1"] = 'Uvoz metapodataka iz EMu-a';
 $lang["emu_script_mode_option_2"] = 'Izvucite sve EMu zapise i održavajte sinkronizaciju između RS i EMu';
 $lang["emu_enable_script"] = 'Omogući EMu skriptu';
 $lang["emu_test_mode"] = 'Testni način rada - Postavite na "true" i skripta će se izvršiti, ali neće ažurirati resurse';
-$lang["emu_interval_run"] = 'Pokreni skriptu u sljedećem intervalu (npr. +1 dan, +2 tjedna, dva tjedna). Ostavi prazno i pokrenut će se svaki put kada se cron_copy_hitcount.php pokrene';
+$lang["emu_interval_run"] = 'Unesite razmak između pokretanja skripte na engleskom jeziku (npr. +1 day, +2 weeks, +1 fortnight). Ako polje ostavite prazno, skripta će se pokrenuti pri svakom pokretanju datoteke cron_copy_hitcount.php.';
 $lang["emu_log_directory"] = 'Mapa za pohranu zapisa skripti. Ako ostane prazno ili je nevažeće, neće se vršiti nikakvo evidentiranje.';
 $lang["emu_created_by_script_field"] = 'Polje metapodataka koje se koristi za pohranjivanje informacije je li resurs stvoren pomoću EMu skripte';
 $lang["emu_settings_header"] = 'Postavke EMu-a';

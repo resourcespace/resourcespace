@@ -12,20 +12,18 @@ $lang["edit_license"]='Editare licență';
 $lang["delete_license"]='Șterge licența';
 $lang["license_id"]='Identificator de licență';
 $lang["licensemanager_new"]='Licență nouă';
-$lang["managelicenses"]='Vă rugăm să traduceți: Licențe 
-
-Licențe.';
+$lang["managelicenses"]='Licențe';
 $lang["outbound"]='Ieșire';
 $lang["outbound_license_description"]='Noi suntem titularii drepturilor de autor';
 $lang["inbound"]='Intrare';
 $lang["inbound_license_description"]='Ei sunt titularii drepturilor de autor';
 $lang["no_expiry_date"]='Fără dată de expirare';
 $lang["action-unlink"]='Dezlipiți';
-$lang["unlink_license"]='Dezlegare licență';
+$lang["unlink_license"]='Elimină asocierea cu licența';
 $lang["licensesearch"]='Căutare după licențiator/licențiat/mediu/descriere';
 $lang["linkedresources"]='Resurse asociate';
-$lang["linklicense"]='Licență de legătură';
-$lang["unlinklicense"]='Dezlegare licență';
+$lang["linklicense"]='Asociază licența';
+$lang["unlinklicense"]='Elimină asocierea cu licența';
 $lang["selectlicence"]='Vă rugăm să selectați un ID de licență';
 $lang["confirmdeletelicensefile"]='Sunteți sigur că doriți să ȘTERGEȚI acest fișier? Această acțiune nu poate fi anulată.';
 $lang["license_manager_mediums"]='Utilizare licență medii';
@@ -56,7 +54,7 @@ $lang["page-title_licensemanager_download"] = 'Descărcați Licența';
 $lang["page-title_licensemanager_edit"] = 'Editare Licență';
 $lang["page-title_licensemanager_list"] = 'Lista Licențelor';
 $lang["page-title_licensemanager_setup"] = 'Configurare plugin-ul Manager de Licențe';
-$lang["page-title_licensemanager_unlink"] = 'Dezactivează licența';
+$lang["page-title_licensemanager_unlink"] = 'Elimină asocierea cu licența';
 
 $lang["collection_actiontype_80"] = 'Licențiere';
 $lang['create_new_license'] = 'Creează licență nouă';

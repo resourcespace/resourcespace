@@ -791,3 +791,45 @@ it('copies an authorised JPEG from the selected resource or its alternative', fu
         ->and(replace_preview_from_resource($destination, $source, -1))->toBeFalse()
         ->and(hash_file('sha256', $preview))->toBe($before);
 });
+
+it('checks video updates by resource type even after failed recreation', function () use (&$fixtures): void {
+    /** @var ResourceSpaceBootTestCase $this */
+    if (!get_utility_path('ffmpeg') || !get_utility_path('ffprobe')) {
+        $this->markTestSkipped('Video updates require FFmpeg and FFprobe.');
+    }
+    $previous = ps_value('SELECT config_options AS value FROM resource_type WHERE ref = ?', ['i', 3], '');
+    $fixtures->onCleanup(static fn () => save_resource_type(3, ['config_options' => $previous]));
+    $code = '$ffmpeg_preview_extension = "mp4"; $ffmpeg_supported_extensions = ["mp4"];';
+    expect(save_resource_type(3, ['config_options' => '//SIG' . sign_code($code) . "\n" . $code]))->toBeTrue();
+    $settings = [
+        'ffmpeg_preview' => true, 'ffmpeg_preview_extension' => 'flv', 'ffmpeg_supported_extensions' => ['webm'],
+        'ffmpeg_preview_options' => '-c:v libx264 -pix_fmt yuv420p -an -movflags +faststart',
+        'ffmpeg_snapshot_frames' => 1, 'ffmpeg_preview_seconds' => 2, 'offline_job_queue' => false,
+    ];
+    $collection = $fixtures->collection($GLOBALS['userref'], 'Mixed video settings');
+    $video = $fixtures->resource(3, 0, file_extension: 'mp4');
+    $missing = $fixtures->resource(3, 0, file_extension: 'mp4');
+    $other = $fixtures->resource(1, 0, file_extension: 'webm');
+    foreach ([$video, $missing, $other] as $ref) {
+        expect(put_resource_data($ref, ['no_file' => 0]))->toBeTrue();
+        expect(add_resource_to_collection($ref, $collection))->toBeTrue();
+    }
+    $path = get_resource_path($video, true, '', true, 'mp4');
+    expect(copy(testFixture('Videos/short_5seconds.mp4'), $path))->toBeTrue();
+    file_put_contents(get_resource_path($video, true, 'pre', true, 'flv'), 'Legacy preview');
+    file_put_contents(get_resource_path($other, true, 'pre', true, 'flv'), 'Current preview');
+    $script = 'batch/recreate_previews.php';
+    $output = LocalTestScript::run($script, $settings, ['resource', (string) $video, (string) $other, '-videoupdate']);
+    $preview = get_resource_path($video, true, 'pre', false, 'mp4');
+    expect($output)->toContain(
+        "Recreating previews for resource #$video",
+        "Recreating previews for resource #$missing",
+        'FAILED - skipping',
+        "Checking for video preview of resource #$other........already exists, skipping"
+    )->and($preview)->toBeFile();
+    $hash = hash_file('sha256', $preview);
+    $output = LocalTestScript::run($script, $settings, ['collection', (string) $collection, '-videoupdate']);
+    expect($output)->toContain("Checking for video preview of resource #$video........already exists, skipping")
+        ->not->toContain("Recreating previews for resource #$video...", "Recreating previews for resource #$other...")
+        ->and(hash_file('sha256', $preview))->toBe($hash);
+});

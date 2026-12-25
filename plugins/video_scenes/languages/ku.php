@@ -18,7 +18,6 @@ $lang["video_scene_time"] = 'کاتی تۆمارکردن';
 $lang["video_scene_thumbnail"] = 'وێنەی بچووک';
 $lang["video_scene_description"] = 'وەسف';
 $lang["video_scene_edit_description"] = 'وەسفی سێنەکە لە %time دەستکاری بکە';
-$lang["video_scene_invalid_description"] = 'تکایە وەسفی دروست بنووسە کە تا ١٦٠٠٠ بایت درێژەی هەبێت.';
 $lang["video_scene_description_missing"] = 'ئەم سێنەیە هەنووکە بوونی نییە. بینینی سەرچاوە نوێ بکەرەوە.';
 $lang["video_scene_description_save_failed"] = 'نەتوانرا وەسفەکە پاشەکەوت بکرێت. دووبارە هەوڵ بدە یان بینینی سەرچاوە نوێ بکەرەوە.';
 $lang["video_scene_description_saved"] = 'وەسفی سێنەکە پاشەکەوت کرا.';
@@ -35,6 +34,8 @@ $lang['video_scene_test'] = 'تاقیکردنەوەی پەیوەندی OpenAI';
 $lang['video_scene_connected'] = 'OpenAI کلیلەکە، مۆدێل و ڕێکخستنی کۆمەڵەی کاتی ڕاستەوخۆ قبوڵ کرد.';
 $lang['video_scene_test_failed'] = 'پەیوەندی OpenAI سەرکەوتوو نەبوو. تکایە کلیلەکە، مۆدێل و پێویستەکانی Python بپشکنە.';
 $lang['video_scene_field_failed'] = 'مۆڵەتی خانەی گەڕان و قفڵکردنی سەرچاوەکان بپشکنە.';
-$lang['video_scene_backfill'] = 'کارێکی ئۆفلاین ئەم خانەیە بە وەسفەکانی سەینەی هەنووکە دەنووسێت.';
 $lang['video_scene_require_field'] = 'خانەی دەقی نیشانکراوی وشەی سەرەکی هەڵبژێرە بەبێ نیشاندانی تەواوی نرخ.';
 $lang['video_scene_require_key'] = 'کلیلەی API ی OpenAI بنوسە بۆ تاقیکردنەوەی پەیوەندی.';
+
+$lang['video_scene_invalid_description'] = 'وەسفێکی دروست تا 65,535 بایت داخڵ بکە.';
+$lang['video_scene_backfill'] = 'کارێکی ئۆفلاین ئەم خانەیە بە وەسفەکانی دۆخی پشتڕاستکراو دەگۆڕێت. دەستگەیشتن بە خانەکە بۆ گروپەکان کە سنووردارکردنی پێشبینین یان سنووردارکردنی داگرتن هەیە، ڕەت بکە.';

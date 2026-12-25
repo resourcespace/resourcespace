@@ -19,7 +19,7 @@ $lang["museumplus_object_details_title"] = 'MuseumPlus 詳細資料';
 $lang["museumplus_script_header"] = '腳本設定';
 $lang["museumplus_last_run_date"] = '腳本上次執行';
 $lang["museumplus_enable_script"] = '啟用 MuseumPlus 腳本';
-$lang["museumplus_interval_run"] = '在以下間隔運行腳本（例如 +1 天、+2 週、兩週）。留空則每次執行 cron_copy_hitcount.php 時都會運行）';
+$lang["museumplus_interval_run"] = '請用英文輸入指令碼的執行間隔（例如 +1 day, +2 weeks, +1 fortnight）。若留空，每次執行 cron_copy_hitcount.php 時都會執行此指令碼。';
 $lang["museumplus_log_directory"] = '存放腳本日誌的目錄。如果留空或無效，則不會記錄日誌。';
 $lang["museumplus_integrity_check_field"] = '完整性檢查欄位';
 $lang["museumplus_modules_configuration_header"] = '模組設定';
@@ -40,8 +40,11 @@ $lang["museumplus_add_mapping"] = '新增映射';
 $lang["museumplus_error_bad_conn_data"] = 'MuseumPlus 連線資料無效';
 $lang["museumplus_error_unexpected_response"] = '收到意外的 MuseumPlus 回應碼 - %code';
 $lang["museumplus_error_no_data_found"] = '在 MuseumPlus 中未找到此 MpID 的資料 - %mpid';
-$lang["museumplus_warning_script_not_completed"] = '警告：MuseumPlus 腳本尚未完成，於 \'%script_last_ran\'。\\r\\n只有在隨後收到成功完成通知時，您才能安全忽略此警告。';
-$lang["museumplus_error_script_failed"] = '由於鎖定存在，MuseumPlus 腳本未能執行。這表示上一次執行未完成。\\r\\n如果需要在失敗後清除鎖定，請按照以下方式運行腳本：\\r\\nphp museumplus_script.php --clear-lock';
+$lang["museumplus_warning_script_not_completed"] = '警告：自「%script_last_ran」以來，MuseumPlus 指令碼一直未執行完畢。
+只有在之後收到指令碼成功執行完畢的通知時，才可安心忽略此警告。';
+$lang["museumplus_error_script_failed"] = '由於程序鎖仍存在，MuseumPlus 指令碼無法執行。這表示上一次執行尚未完成。
+若上一次執行失敗且需要清除鎖定，請執行以下指令：
+php museumplus_script.php --clear-lock';
 $lang["museumplus_php_utility_not_found"] = '$php_path 配置選項必須設定，才能成功運行排程！';
 $lang["museumplus_error_not_deleted_module_conf"] = '無法刪除請求的模組配置。';
 $lang["museumplus_error_unknown_type_saved_config"] = '\'museumplus_modules_saved_config\' 的類型未知！';

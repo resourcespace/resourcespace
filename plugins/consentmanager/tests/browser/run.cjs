@@ -213,8 +213,11 @@ const freePort = async () => {
     assert(recipientPost.headers().origin === origin, 'Recipient POST lost its same-origin identity');
     assert(recipientPost.headers().referer === origin + '/', 'Recipient referrer exposes the bearer token');
     await portal.getByText('Your signature has been applied.', {exact: false}).waitFor();
+    await portal.waitForLoadState('load');
     assert((await portal.locator('.cm-review').innerText()).includes('Test person\nSecond line'), 'Review omitted answer');
     assert(await portal.locator('iframe, a[href*="action=pdf"]').count() === 0, 'Review exposed a PDF');
+    assert(await portal.locator('.cm-review em').innerText() === 'Recipient Test', 'Typed signature missing');
+    assert((await portal.locator('.cm-review').innerText()).includes('Custom PDF notice'), 'Signed notice missing');
     const hashBeforeSubmit = await portal.locator('input[name=hash]').inputValue();
     for (const signed of [0, 1]) {
         const draft = await recipient.request.get(url + '&action=pdf&revision=1&signed=' + signed);

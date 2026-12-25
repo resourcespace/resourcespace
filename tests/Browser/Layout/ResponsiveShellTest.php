@@ -190,6 +190,36 @@ test('the account menu shows the full name above the links without overflowing',
     }
 });
 
+test('uses the shared segmented tabs in the admin menu', function (bool $dark): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    setTestConfiguration('$user_pref_appearance = "device";');
+    $login = visit($this->browserUrl('/login.php'));
+    $page = $this->loginAsAdmin($dark ? $login->inDarkMode() : $login->inLightMode());
+    $tabs = '#admin-menu-content .segmented-control-container .segmented-control';
+    foreach ([1440, 360] as $width) {
+        $page->resize($width, 800)->click('#admin-menu-toggle')
+            ->assertVisible($tabs)->assertVisible('#admin-menu-admin')
+            ->hover('#admin-menu-tab-system');
+        $page->page()->locator('#admin-menu-tab-admin')->press('ArrowRight');
+        $page->assertVisible('#admin-menu-system')
+            ->assertVisible('#admin-menu-tab-system[aria-selected=true]:focus-visible')
+            ->assertScript(<<<'JS'
+                (() => {
+                    const panel = document.querySelector('#admin-menu-panel');
+                    const group = panel.querySelector('.segmented-control');
+                    const selected = group.querySelector('[aria-selected=true]');
+                    return panel.scrollWidth <= panel.clientWidth
+                        && parseFloat(getComputedStyle(group).borderRadius) >= 20
+                        && parseFloat(getComputedStyle(selected).borderRadius) >= 20
+                        && getComputedStyle(selected).backgroundColor !== getComputedStyle(group).backgroundColor;
+                })()
+                JS);
+        $page->click('#admin-menu-tab-config')->assertVisible('#admin-menu-config');
+        $page->page()->locator('#admin-menu-tab-config')->press('Escape');
+        $page->page()->locator('#admin-menu-panel')->waitFor(['state' => 'hidden']);
+    }
+})->with([false, true]);
+
 test('switches header menus on desktop and dismisses the account menu on mobile', function (): void {
     /** @var ResourceSpaceBrowserTestCase $this */
     setTestConfiguration('$offline_job_queue = true;');

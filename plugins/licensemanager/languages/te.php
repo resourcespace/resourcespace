@@ -1,6 +1,6 @@
 <?php
 $lang['page-title_licensemanager_setup'] = 'లైసెన్స్ మేనేజర్ ప్లగిన్ సెటప్ చేయండి';
-$lang['page-title_licensemanager_unlink'] = 'లైసెన్స్ అన్లింక్ చేయండి';
+$lang['page-title_licensemanager_unlink'] = 'లైసెన్స్ లింక్‌ను తొలగించండి';
 $lang['collection_actiontype_80'] = 'లైసెన్సింగ్';
 $lang['plugin-licensemanager-title'] = 'లైసెన్స్ మేనేజర్';
 $lang['plugin-licensemanager-desc'] = 'సంపదల లైసెన్సింగ్‌ను నిర్వహించండి.';
@@ -24,11 +24,11 @@ $lang['inbound'] = 'ఇన్‌బౌండ్';
 $lang['inbound_license_description'] = '(వారు కాపీరైట్ హోల్డర్లు)';
 $lang['no_expiry_date'] = 'కాలపరిమితి లేదు';
 $lang['action-unlink'] = 'లింక్ తొలగించు';
-$lang['unlink_license'] = 'లైసెన్స్ లింక్ తొలగించు';
+$lang['unlink_license'] = 'లైసెన్స్ లింక్‌ను తొలగించండి';
 $lang['licensesearch'] = 'లైసెన్సర్/లైసెన్సీ/మీడియం/వివరణ ద్వారా శోధించండి';
 $lang['linkedresources'] = 'లింక్ చేసిన వనరులు';
-$lang['linklicense'] = 'లైసెన్స్ లింక్ చేయండి';
-$lang['unlinklicense'] = 'లైసెన్స్ లింక్ తొలగించు';
+$lang['linklicense'] = 'లైసెన్స్‌ను అనుసంధానించండి';
+$lang['unlinklicense'] = 'లైసెన్స్ లింక్‌ను తొలగించండి';
 $lang['selectlicence'] = 'దయచేసి లైసెన్స్ ID ఎంచుకోండి';
 $lang['confirmdeletelicensefile'] = 'ఈ ఫైల్‌ను తొలగించాలనుకుంటున్నారా? ఇది తిరిగి రాదు.';
 $lang['license_manager_mediums'] = 'లైసెన్స్ ఉపయోగించే మీడియాలు';
