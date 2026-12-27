@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Kullanıcı İçe Akt
 $lang['csv_user_import_repeated_identity'] = 'Satır [line], satır [first] içindeki [column] değerini tekrar ediyor.';
 
 $lang['csv_user_import_unsupported_column'] = 'Desteklenmeyen CSV sütunu "[column]".';
+
+$lang['csv_user_import_guide'] = 'Yüklemeden önce CSV formatını ve hedef grubu kontrol edin. İçe aktarma birden fazla hesap oluşturabilir.';

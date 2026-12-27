@@ -46,3 +46,18 @@ function HookOffline_archiveAllMegamenu_admin_link()
         <?php
     }
 }
+
+/** @return array ResourceBot guides available to the current user from the admin menu. */
+function HookOffline_archiveAllResourcebot_sequences(): array
+{
+    if (!checkperm('i')) {
+        return [];
+    }
+    return [
+        'manage_offline_archive' => [
+            'page' => 'administer_archive.php',
+            'label' => 'offline_archive_administer_archive',
+            'finish' => 'offline_archive_administer_archive-tooltip',
+        ],
+    ];
+}

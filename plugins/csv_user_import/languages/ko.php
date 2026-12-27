@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'CSV 사용자 가져오�
 $lang['csv_user_import_repeated_identity'] = '[line]행이 [first]행의 [column]을(를) 반복합니다.';
 
 $lang['csv_user_import_unsupported_column'] = '지원되지 않는 CSV 열 "[column]"입니다.';
+
+$lang['csv_user_import_guide'] = '업로드 전에 CSV 형식과 대상 그룹을 확인하세요. 가져오기는 여러 계정을 생성할 수 있습니다.';

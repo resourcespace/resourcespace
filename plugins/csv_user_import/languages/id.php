@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'Impor Pengguna CSV';
 $lang['csv_user_import_repeated_identity'] = 'Baris [line] mengulangi [column] dari baris [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Kolom CSV "[column]" tidak didukung.';
+
+$lang['csv_user_import_guide'] = 'Periksa format CSV dan grup target sebelum mengunggah. Impor dapat membuat beberapa akun.';

@@ -162,4 +162,17 @@ function HookRefineresultsSearchSearchstringprocessing()
     $search = refine_searchstring($search);
 }
 
-?>
+/** @return array ResourceBot guides resolved against controls available to the current user. */
+function HookRefineresultsAllResourcebot_sequences(): array
+{
+    if (!checkperm('s')) {
+        return [];
+    }
+    return [
+        'refine_results' => [
+            'start' => 'search',
+            'label' => 'refineresults',
+            'finish' => 'refineresults_guide',
+        ],
+    ];
+}

@@ -48,3 +48,6 @@ $lang["clip-job_limit_error"] = 'Vrijednost mora biti između 1 i 100000 ili pra
 
 $lang['plugin-clip-title'] = 'CLIP AI Pametno pretraživanje i označavanje';
 $lang['plugin-clip-desc'] = 'AI pretraživanje prirodnim jezikom, vizualno pretraživanje, podudaranje sličnosti, podudaranje duplikata, označavanje, generiranje naslova';
+
+$lang['clip-similar-guide'] = 'Usporedite rezultate sa izvornom slikom kako biste pronašli vizualnu podudarnost.';
+$lang['clip-duplicate-guide'] = 'Usporedite slike i njihove detalje prije nego što odlučite jesu li duplikati.';

@@ -22,3 +22,5 @@ $lang['plugin-csv_user_import-desc'] = 'پہلے سے فارمیٹ شدہ CSV ف
 $lang['csv_user_import_repeated_identity'] = 'لائن [line] لائن [first] سے [column] کو دہرائی گئی ہے۔';
 
 $lang['csv_user_import_unsupported_column'] = 'غیر معاونت یافتہ CSV کالم "[column]"۔';
+
+$lang['csv_user_import_guide'] = 'اپ لوڈ کرنے سے پہلے CSV فارمیٹ اور ہدف گروپ چیک کریں۔ درآمد کئی اکاؤنٹس بنا سکتی ہے۔';

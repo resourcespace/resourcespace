@@ -14,3 +14,18 @@ function HookNewsAllMegamenu_admin_link()
         <?php
     }
 }
+
+/** @return array ResourceBot guides available to the current user from the admin menu. */
+function HookNewsAllResourcebot_sequences(): array
+{
+    if (!checkperm('o')) {
+        return [];
+    }
+    return [
+        'manage_news' => [
+            'page' => 'news_edit.php',
+            'label' => 'news_manage',
+            'finish' => 'news_manage-tooltip',
+        ],
+    ];
+}

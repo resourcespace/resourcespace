@@ -32,3 +32,15 @@ function HookVideo_bookendAllImage_edit_tools(array &$tools, array $data, array 
         'page' => generateURL($baseurl_short . 'plugins/video_bookend/pages/bookend.php', $params),
     ];
 }
+
+/** @return array ResourceBot guides resolved against controls available to the current user. */
+function HookVideo_bookendAllResourcebot_sequences(): array
+{
+    return [
+        'bookend_video' => [
+            'start' => 'image_tools',
+            'label' => 'bookend',
+            'finish' => 'bookend-intro',
+        ],
+    ];
+}

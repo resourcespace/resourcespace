@@ -163,17 +163,18 @@ test('a collection can be created and renamed and its resource membership can be
     expect(get_collection($collection))->toMatchArray(['name' => $renamed, 'type' => COLLECTION_TYPE_STANDARD]);
 
     $view = generateURL($this->browserUrl('/pages/view.php'), ['ref' => $resource]);
-    $button = "button[data-resource-collection][data-resource-ref=\"{$resource}\"][data-collection-ref=\"{$collection}\"]";
+    $button = "button[data-resource-collection][data-resource-ref=\"{$resource}\"]"
+        . "[data-collection-ref=\"{$collection}\"]";
     $add = $button . '[data-in-collection="0"]:enabled';
     $remove = $button . '[data-in-collection="1"]:enabled';
-    $page->navigate($view)->assertVisible($add)->click($add)->assertVisible($remove);
+    $browser->openAndWaitFor($view, $add)->click($add)->assertVisible($remove);
     $browser->waitForAjax();
     expect(array_map('intval', get_collection_resources($collection)))->toContain($resource);
 
     $collection_view = generateURL($this->browserUrl('/pages/view.php'), [
         'ref' => $resource, 'search' => '!collection' . $collection,
     ]);
-    $page->navigate($collection_view)->assertVisible($remove)->click($remove)->assertVisible($add);
+    $browser->openAndWaitFor($collection_view, $remove)->click($remove)->assertVisible($add);
     $browser->waitForAjax();
     expect(array_map('intval', get_collection_resources($collection)))->not->toContain($resource);
 });

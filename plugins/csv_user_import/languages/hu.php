@@ -22,3 +22,5 @@ $lang['plugin-csv_user_import-desc'] = 'Lehetővé teszi felhasználók tömeges
 $lang['csv_user_import_repeated_identity'] = 'A(z) [line] sor ismétli a(z) [column] értékét az elsőként előforduló [first] sorból.';
 
 $lang['csv_user_import_unsupported_column'] = 'Nem támogatott CSV oszlop: "[column]".';
+
+$lang['csv_user_import_guide'] = 'Ellenőrizze a CSV formátumot és a célcsoportot feltöltés előtt. Az import több fiókot is létrehozhat.';

@@ -48,3 +48,6 @@ $lang["clip-job_limit_error"] = 'Arvon on oltava välillä 1 ja 100000 tai tyhj�
 
 $lang['plugin-clip-title'] = 'CLIP AI älykäs haku ja merkintä';
 $lang['plugin-clip-desc'] = 'AI:n luonnollisen kielen haku, visuaalinen haku, samankaltaisuuden tunnistus, kaksoiskappaleiden tunnistus, merkintä, otsikon luonti';
+
+$lang['clip-similar-guide'] = 'Vertaa tuloksia lähdekuvaasi löytääksesi visuaalisen osuman.';
+$lang['clip-duplicate-guide'] = 'Vertaa kuvia ja niiden yksityiskohtia ennen kuin päätät, ovatko jotkin kopioita.';

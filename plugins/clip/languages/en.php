@@ -45,3 +45,5 @@ $lang["clip-configure_job"] = "Configure job to generate CLIP vectors";
 $lang["clip-job_limit"] = "Batch size limit";
 $lang["clip-job_limit_help"] = "Setting this option will limit the number of resources processed in one run.";
 $lang["clip-job_limit_error"] = "Value must be between 1 and 100000 or blank for no limit";
+$lang['clip-similar-guide'] = 'Compare the results with your source image to find a visual match.';
+$lang['clip-duplicate-guide'] = 'Compare the images and their details before deciding whether any are duplicates.';

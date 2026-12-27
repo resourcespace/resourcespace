@@ -19,3 +19,5 @@ $lang['plugin-csv_user_import-desc'] = 'पूर्व-स्वरूपित
 $lang['csv_user_import_repeated_identity'] = 'ओळ [line] मध्ये [column] ओळ [first] मधील पुनरावृत्ती आहे.';
 
 $lang['csv_user_import_unsupported_column'] = 'असमर्थित CSV स्तंभ "[column]".';
+
+$lang['csv_user_import_guide'] = 'अपलोड करण्यापूर्वी CSV फॉरमॅट आणि लक्ष्य गट तपासा. आयात केल्याने अनेक खाते तयार होऊ शकतात.';

@@ -48,3 +48,6 @@ $lang["clip-job_limit_error"] = 'Wartość musi mieścić się w zakresie od 1 d
 
 $lang['plugin-clip-title'] = 'CLIP AI Inteligentne Wyszukiwanie i Tagowanie';
 $lang['plugin-clip-desc'] = 'Wyszukiwanie w języku naturalnym AI, wyszukiwanie wizualne, dopasowywanie podobieństw, wykrywanie duplikatów, tagowanie, generowanie tytułów';
+
+$lang['clip-similar-guide'] = 'Porównaj wyniki z obrazem źródłowym, aby znaleźć wizualne dopasowanie.';
+$lang['clip-duplicate-guide'] = 'Porównaj obrazy i ich szczegóły, zanim zdecydujesz, czy są duplikatami.';

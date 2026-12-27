@@ -48,3 +48,6 @@ $lang["clip-job_limit_error"] = 'Hodnota musí být mezi 1 a 100000 nebo prázdn
 
 $lang['plugin-clip-title'] = 'CLIP AI chytré vyhledávání a označování';
 $lang['plugin-clip-desc'] = 'AI vyhledávání v přirozeném jazyce, vizuální vyhledávání, porovnávání podobnosti, detekce duplicit, označování, generování názvů';
+
+$lang['clip-similar-guide'] = 'Porovnejte výsledky s vaším zdrojovým obrázkem, abyste našli vizuální shodu.';
+$lang['clip-duplicate-guide'] = 'Porovnejte obrázky a jejich detaily, než se rozhodnete, zda jsou některé duplicitní.';

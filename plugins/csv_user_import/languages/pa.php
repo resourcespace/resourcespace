@@ -22,3 +22,5 @@ $lang['plugin-csv_user_import-desc'] = 'ਪੂਰਵ-ਫਾਰਮੈਟ ਕੀ�
 $lang['csv_user_import_repeated_identity'] = 'ਲਾਈਨ [line] ਲਾਈਨ [first] ਤੋਂ [column] ਨੂੰ ਦੁਹਰਾਉਂਦੀ ਹੈ।';
 
 $lang['csv_user_import_unsupported_column'] = 'ਅਸਮਰਥਿਤ CSV ਕਾਲਮ "[column]".';
+
+$lang['csv_user_import_guide'] = 'ਅਪਲੋਡ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ CSV ਫਾਰਮੈਟ ਅਤੇ ਟਾਰਗਟ ਗਰੁੱਪ ਦੀ ਜਾਂਚ ਕਰੋ। ਇੱਕ ਆਯਾਤ ਕਈ ਖਾਤੇ ਬਣਾ ਸਕਦਾ ਹੈ।';

@@ -119,11 +119,18 @@ composer test:browser -- --browser firefox --filter='search filter panel|an edit
 COMPOSER_PROCESS_TIMEOUT=0 composer dev:phpstan -- --no-progress --error-format=table
 ```
 
+The Composer runners give each Pest test or dataset 180 seconds, including setup, retries and teardown.
+If the deadline expires the runner prints the test name and stops the suite with exit code 124.
+On Unix the runner uses PHP's POSIX extension to isolate Pest and its child processes.
+It sends the group SIGTERM and allows half a second before forcing remaining processes to exit.
+On Windows it uses `taskkill /T /F` to stop the process tree.
+Set `RS_TEST_TIMEOUT` to a positive number of seconds to change this limit, for example
+`RS_TEST_TIMEOUT=300 composer test:browser`. Browser operations have a separate default timeout of 20 seconds.
+
 The normal commands provision and clean up the dedicated test database. For a verified, already-provisioned test environment, use `composer test:browser -- --nosetup --noteardown` and run integration separately.
 
 ```sh
-RS_TEST_MODE=1 php -d auto_prepend_file=tests/Support/bootstrap-resourcespace-test-env.php \
-    vendor/bin/pest --testsuite=Integration
+RS_TEST_MODE=1 php tests/Support/run-pest.php --testsuite=Integration
 ```
 
 Run only one suite that writes to the shared test database at a time. Track clean Windows installs, native Safari and live-service scenarios separately from the Linux runtime target.

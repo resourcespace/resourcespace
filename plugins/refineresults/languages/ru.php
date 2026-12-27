@@ -10,3 +10,5 @@ $lang["additionalkeywords"]="Дополнительные критерии по�
 $lang["clearsearch"]="Очистить критериии поиcка";
 $lang["plugin-refineresults-title"]='Уточнить результаты';
 $lang["plugin-refineresults-desc"]='Добавляет поле уточнения результатов над результатами поиска';
+
+$lang['refineresults_guide'] = 'Введите дополнительные ключевые слова и выберите «Уточнить», чтобы сузить результаты.';

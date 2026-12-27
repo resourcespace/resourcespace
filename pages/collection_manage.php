@@ -537,8 +537,8 @@ render_user_page_header(
                 console.log("collection_LIST\n" + JSON.stringify(res_list));
             });
 
-            // Load collection actions when dropdown is clicked
-            jQuery('.collectionactions').on("mouseover", function(e) {
+            // Load the row's actions for keyboard as well as pointer users.
+            jQuery('.collectionactions').on("mouseover focus", function(e) {
                 var el = jQuery(this);
 
                 if (el.attr('data-actions-populating') != '0') {

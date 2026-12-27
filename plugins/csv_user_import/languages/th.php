@@ -22,3 +22,5 @@ $lang['plugin-csv_user_import-desc'] = 'ให้ความสามารถ�
 $lang['csv_user_import_repeated_identity'] = 'บรรทัดที่ [line] ซ้ำกับ [column] จากบรรทัดที่ [first]';
 
 $lang['csv_user_import_unsupported_column'] = 'คอลัมน์ CSV "[column]" ไม่ได้รับการสนับสนุน.';
+
+$lang['csv_user_import_guide'] = 'ตรวจสอบรูปแบบ CSV และกลุ่มเป้าหมายก่อนอัปโหลด การนำเข้าสามารถสร้างบัญชีได้หลายบัญชี';

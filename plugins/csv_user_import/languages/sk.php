@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'Import používateľov z 
 $lang['csv_user_import_repeated_identity'] = 'Riadok [line] opakuje [column] z riadku [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Nepodporovaný stĺpec CSV "[column]".';
+
+$lang['csv_user_import_guide'] = 'Pred nahraním skontrolujte formát CSV a cieľovú skupinu. Import môže vytvoriť niekoľko účtov.';

@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'Importación de Usuarios 
 $lang['csv_user_import_repeated_identity'] = 'La línea [line] repite el [column] de la línea [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Columna CSV no compatible "[column]".';
+
+$lang['csv_user_import_guide'] = 'Antes de subir el archivo CSV, comprueba su formato y el grupo de destino. La importación puede crear varias cuentas.';

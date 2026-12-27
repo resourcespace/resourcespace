@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'CSV 用户导入';
 $lang['csv_user_import_repeated_identity'] = '第 [line] 行重复了第 [first] 行的 [column]。';
 
 $lang['csv_user_import_unsupported_column'] = '不支持的 CSV 列 "[column]"。';
+
+$lang['csv_user_import_guide'] = '上传前请检查CSV格式和目标组。导入可能会创建多个账户。';

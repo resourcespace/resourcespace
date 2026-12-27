@@ -49,3 +49,6 @@ $lang['plugin-clip-title'] = 'Recherche et étiquetage intelligent CLIP AI';
 $lang['plugin-clip-desc'] = 'Recherche en langage naturel par IA, recherche visuelle, correspondance de similarité, détection de doublons, étiquetage, génération de titres';
 
 $lang['clip_similar_cutoff'] = 'Seuil de distance vectorielle pour images similaires (50 % recommandé ; augmenter pour affiner la recherche, diminuer pour l\'élargir)';
+
+$lang['clip-similar-guide'] = 'Comparez les résultats avec votre image source pour trouver une correspondance visuelle.';
+$lang['clip-duplicate-guide'] = 'Comparez les images et leurs détails avant de décider si certaines sont des doublons.';

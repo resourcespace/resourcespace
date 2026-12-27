@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Uvoz Korisnika';
 $lang['csv_user_import_repeated_identity'] = 'Redak [line] ponavlja [column] iz reda [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Nepodržani CSV stupac "[column]".';
+
+$lang['csv_user_import_guide'] = 'Provjerite CSV format i ciljnu skupinu prije učitavanja. Uvoz može stvoriti više računa.';

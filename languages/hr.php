@@ -2947,7 +2947,7 @@ $lang['false-true'] = array (
   0 => 'Lažno',
   1 => 'Točno',
 );
-$lang['show_hidden_property'] = 'Prikaži skrivenu svojstvo';
+$lang['show_hidden_property'] = 'Prikaži skriveno svojstvo';
 $lang['processing_updating_previews'] = 'Resurs [resource]: Ažuriranje pregleda';
 $lang['processing_batch_edit_save'] = 'Primjena promjena na [field_count] polja za [resource_count] resursa';
 $lang['processing_resource_in_group'] = 'Obrada resursa [count]/[total]';

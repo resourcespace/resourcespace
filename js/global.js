@@ -508,8 +508,17 @@ function CentralSpacePost (form, scrolltop, modal, update_history, container_id)
     pagename=basename(url);
     pagename=pagename.substr(0, pagename.lastIndexOf('.'));
     pluginname=getPluginName(url);
-    jQuery.post(url,formdata,function(data)
+    jQuery.post(url,formdata,function(data, textStatus, xhr)
         {
+        // A stale asset version requires a full page load. Preserve the quick search and its filters
+        // without replaying POST requests from forms that could modify data.
+        if (xhr.status === 205 && !modal && form.id === 'simple_search_form'
+            && form.action === new URL(baseurl_short + 'pages/search.php', location.href).href)
+            {
+            CentralSpaceHideProcessing();
+            if (form.isConnected) { HTMLFormElement.prototype.submit.call(form); }
+            return;
+            }
         // Check for a redirect (use instead of HTTP redirect to avoid URL not updating)
         if(isJson(data))
             {

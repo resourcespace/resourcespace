@@ -5,6 +5,16 @@ const LANG_TRANSLATION_PRINTF = '%(?:[1-9][0-9]*\$)?[-+ 0#\x27]*(?:[0-9]+|\*)?'
 const LANG_TRANSLATION_HTML = "~</?[a-zA-Z](?:[^<>\"']|\"[^\"]*\"|'[^']*')*>|<!--.*?-->~s";
 const LANG_TRANSLATION_HTML_MARKER = '/\[RS_HTML_[0-9]+\]/';
 
+// Standard USD rates per million tokens, including 30-minute cache writes.
+// https://developers.openai.com/api/docs/pricing (26 December 2026)
+const LANG_TRANSLATION_RATES = [
+    'gpt-6-luna' => ['input' => 0.10, 'cached' => 0.01, 'write' => 0.125, 'output' => 0.50],
+    'gpt-6.1-terra' => ['input' => 1.00, 'cached' => 0.05, 'write' => 1.25, 'output' => 5.00],
+];
+const LANG_TRANSLATION_EMPTY_USAGE = [
+    'input' => 0, 'cached' => 0, 'output' => 0, 'reasoning' => 0, 'cost' => 0.0, 'missing' => 0,
+];
+
 // Meanings, independent of the target language. Qualify terms which depend on their UI context.
 const LANG_TRANSLATION_TERMS = [
     'Resource' => 'A digital asset with metadata, sometimes a record without a file.',
@@ -774,6 +784,53 @@ function lang_translation_dashboard_lines(
 }
 
 /**
+ * Count one Chat Completions response, including attempts that need a retry.
+ *
+ * @param array $totals Running token counts and estimated USD cost. Unknown rates make the cost unavailable.
+ * @param string $model Requested model ID, optionally with a dated snapshot suffix.
+ * @param mixed $usage API usage object decoded as an array, or null if omitted.
+ * @return void
+ */
+function lang_translation_record_usage(array &$totals, string $model, mixed $usage): void
+{
+    $input = $usage['prompt_tokens'] ?? null;
+    $output = $usage['completion_tokens'] ?? null;
+    $cached = $usage['prompt_tokens_details']['cached_tokens'] ?? 0;
+    $writes = $usage['prompt_tokens_details']['cache_write_tokens'] ?? 0;
+    $reasoning = $usage['completion_tokens_details']['reasoning_tokens'] ?? 0;
+    foreach ([$input, $output, $cached, $writes, $reasoning] as $count) {
+        if (!is_int($count) || $count < 0) {
+            ++$totals['missing'];
+            return;
+        }
+    }
+    if ($cached + $writes > $input || $reasoning > $output) {
+        ++$totals['missing'];
+        return;
+    }
+
+    $totals['input'] += $input;
+    $totals['cached'] += $cached;
+    $totals['output'] += $output;
+    $totals['reasoning'] += $reasoning;
+    $rates = LANG_TRANSLATION_RATES[preg_replace('/-\d{4}-\d{2}-\d{2}$/D', '', $model)] ?? null;
+    if ($rates === null || $totals['cost'] === null) {
+        $totals['cost'] = null;
+        return;
+    }
+
+    // Cache reads and writes are part of the prompt. Completion tokens already include reasoning.
+    $input_cost = ($input - $cached - $writes) * $rates['input']
+        + $cached * $rates['cached'] + $writes * $rates['write'];
+    $output_cost = $output * $rates['output'];
+    if ($input > 272000) {
+        $input_cost *= 2;
+        $output_cost *= 1.5;
+    }
+    $totals['cost'] += ($input_cost + $output_cost) / 1000000;
+}
+
+/**
  * Translate and review with a bounded queue. Only reviewed entries count towards completion.
  *
  * @param string $api_key OpenAI API key.
@@ -782,6 +839,7 @@ function lang_translation_dashboard_lines(
  * @param array $context Component prompt contexts and shared usage index.
  * @param callable $accept Receives the component, accepted set and model ID.
  * @param int $parallel Maximum concurrent requests.
+ * @param array $totals Usage totals for all attempts, initialised with LANG_TRANSLATION_EMPTY_USAGE.
  * @return array Untranslated keys and failure reasons grouped by component and locale.
  */
 function lang_translation_run(
@@ -790,7 +848,8 @@ function lang_translation_run(
     array $groups,
     array $context,
     callable $accept,
-    int $parallel = 16
+    int $parallel = 16,
+    array &$totals = LANG_TRANSLATION_EMPTY_USAGE
 ): array {
     $queue = new SplQueue();
     $total = 0;
@@ -912,6 +971,7 @@ function lang_translation_run(
                     $next_progress = 0.0;
                 }
 
+                lang_translation_record_usage($totals, $models[$job['model']], $body['usage'] ?? null);
                 $error_code = $body['error']['code'] ?? null;
                 if ($status === 401 || $status === 403 || $error_code === 'insufficient_quota') {
                     throw new RuntimeException('OpenAI denied translation requests (HTTP ' . $status . ')');

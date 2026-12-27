@@ -774,3 +774,24 @@ test('quick search highlights a rounded suggestion below the input and accepts T
     $button = 'document.querySelector("#simple_search_form button")';
     expect($page->script("document.activeElement === $button"))->toBeTrue();
 })->with(['desktop light' => [false, 1440], 'phone dark' => [true, 360]]);
+
+test('quick search preserves the query when the asset version requires a full reload', function () use (&$fixtures): void {
+    /** @var ResourceSpaceBrowserTestCase $this */
+    $title = 'version' . generateRandomTestID(10);
+    $match = $fixtures->resource(1, 0);
+    $errors = [];
+    expect(update_field($match, $GLOBALS['view_title_field'], $title, $errors))->toBeTrue();
+    $page = $this->loginAsAdmin();
+    $page->script(<<<'JS'
+        () => {
+            jQuery.ajaxPrefilter(options => {
+                if (options.type.toUpperCase() === 'POST' && options.url.includes('/pages/search.php?')) {
+                    options.data += '&css_reload_key=999999';
+                }
+            });
+        }
+        JS);
+    $page->fill('#ssearchbox', $title)->click('#simple_search_form .input-wrapper button[type=submit]');
+    $page->page()->locator("#CentralSpace #ResourceShell{$match}")->waitFor(['state' => 'visible', 'timeout' => 6000]);
+    $page->assertValue('#ssearchbox', $title);
+});

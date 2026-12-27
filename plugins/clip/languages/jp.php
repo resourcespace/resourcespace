@@ -48,3 +48,6 @@ $lang["clip-job_limit_error"] = '値は1から100000の間、または制限な�
 
 $lang['plugin-clip-title'] = 'CLIP AIスマート検索とタグ付け';
 $lang['plugin-clip-desc'] = 'AIによる自然言語検索、ビジュアル検索、類似性マッチング、重複マッチング、タグ付け、タイトル生成';
+
+$lang['clip-similar-guide'] = '元の画像と結果を比較して、視覚的な一致を見つけてください。';
+$lang['clip-duplicate-guide'] = '画像とその詳細を比較して、重複があるかどうかを判断してください。';

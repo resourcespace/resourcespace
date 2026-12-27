@@ -22,3 +22,5 @@ $lang['plugin-csv_user_import-desc'] = 'Надає можливість імпо
 $lang['csv_user_import_repeated_identity'] = 'Рядок [line] повторює [column] з рядка [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Непідтримуваний стовпець CSV "[column]".';
+
+$lang['csv_user_import_guide'] = 'Перевірте формат CSV та цільову групу перед завантаженням. Імпорт може створити кілька облікових записів.';

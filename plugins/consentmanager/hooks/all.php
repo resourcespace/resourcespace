@@ -199,3 +199,18 @@ function HookConsentmanagerAllMegamenu_admin_link()
     </li>
     <?php
 }
+
+/** @return array ResourceBot guides available to the current user from the admin menu. */
+function HookConsentmanagerAllResourcebot_sequences(): array
+{
+    if (!((checkperm('a') || checkperm('cm')) && consentmanager_check_read())) {
+        return [];
+    }
+    return [
+        'manage_consent' => [
+            'page' => 'list.php',
+            'label' => 'manageconsent',
+            'finish' => 'manageconsent-tooltip',
+        ],
+    ];
+}

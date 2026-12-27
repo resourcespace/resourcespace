@@ -48,3 +48,6 @@ $lang["clip-job_limit_error"] = 'Az értéknek 1 és 100000 között kell lennie
 
 $lang['plugin-clip-title'] = 'CLIP AI intelligens keresés és címkézés';
 $lang['plugin-clip-desc'] = 'AI természetes nyelvű keresés, vizuális keresés, hasonlóság alapú egyezés, duplikátum felismerés, címkézés, cím generálás';
+
+$lang['clip-similar-guide'] = 'Hasonlítsa össze az eredményeket a forrásképpel a vizuális egyezés megtalálásához.';
+$lang['clip-duplicate-guide'] = 'Hasonlítsa össze a képeket és azok részleteit, mielőtt eldöntené, hogy vannak-e duplikátumok.';

@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'استيراد مستخد
 $lang['csv_user_import_repeated_identity'] = 'السطر [line] يكرر [column] من السطر [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'عمود CSV غير مدعوم "[column]".';
+
+$lang['csv_user_import_guide'] = 'تحقق من تنسيق CSV والمجموعة المستهدفة قبل الرفع. يمكن للاستيراد إنشاء عدة حسابات.';

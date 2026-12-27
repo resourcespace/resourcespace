@@ -47,3 +47,6 @@ $lang["clip-job_limit_error"] = 'Ang halaga ay dapat nasa pagitan ng 1 at 100000
 
 $lang['plugin-clip-title'] = 'CLIP AI Matalinong Paghahanap at Pag-tag';
 $lang['plugin-clip-desc'] = 'AI natural na paghahanap gamit ang wika, visual na paghahanap, pagtutugma ng pagkakapareho, pagtutugma ng dobleng kopya, pag-tag, pagbuo ng pamagat';
+
+$lang['clip-similar-guide'] = 'Ihambing ang mga resulta sa iyong pinagmulan na larawan upang makahanap ng visual na tugma.';
+$lang['clip-duplicate-guide'] = 'Ihambing ang mga larawan at ang kanilang mga detalye bago magpasya kung alinman ay mga duplicate.';

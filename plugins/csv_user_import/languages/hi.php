@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'CSV उपयोगकर
 $lang['csv_user_import_repeated_identity'] = 'पंक्ति [line] पंक्ति [first] से [column] दोहराती है।';
 
 $lang['csv_user_import_unsupported_column'] = 'असमर्थित CSV कॉलम "[column]"।';
+
+$lang['csv_user_import_guide'] = 'अपलोड करने से पहले CSV प्रारूप और लक्षित समूह की जाँच करें। एक आयात कई खाते बना सकता है।';

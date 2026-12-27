@@ -22,3 +22,5 @@ $lang['plugin-csv_user_import-desc'] = 'Yn darparu’r gallu i fewnforio swmp o 
 $lang['csv_user_import_repeated_identity'] = 'Mae llinell [line] yn ailadrodd y [column] o linell [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Colofn CSV heb ei chynnal "[column]".';
+
+$lang['csv_user_import_guide'] = 'Gwiriwch y fformat CSV a\'r grŵp targed cyn uwchlwytho. Gall mewnforio greu sawl cyfrif.';

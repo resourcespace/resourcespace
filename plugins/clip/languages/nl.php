@@ -48,3 +48,6 @@ $lang["clip-job_limit_error"] = 'Waarde moet tussen 1 en 100000 liggen of leeg z
 
 $lang['plugin-clip-title'] = 'CLIP AI Slim Zoeken en Taggen';
 $lang['plugin-clip-desc'] = 'AI natuurlijke taal zoeken, visueel zoeken, gelijkenis matching, duplicaat matching, taggen, titel generatie';
+
+$lang['clip-similar-guide'] = 'Vergelijk de resultaten met uw bronafbeelding om een visuele overeenkomst te vinden.';
+$lang['clip-duplicate-guide'] = 'Vergelijk de afbeeldingen en hun details voordat u beslist of er duplicaten zijn.';

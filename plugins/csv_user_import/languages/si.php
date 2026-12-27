@@ -19,3 +19,5 @@ $lang['plugin-csv_user_import-desc'] = 'පූර්ව-ආකෘතිගත CS
 $lang['csv_user_import_repeated_identity'] = 'පේළිය [line] පේළියෙන් [first] ඇති [column] නැවත පෙන්වයි.';
 
 $lang['csv_user_import_unsupported_column'] = 'CSV තීරුව "[column]" සහාය නොදක්වයි.';
+
+$lang['csv_user_import_guide'] = 'උඩුගත කිරීමට පෙර CSV ආකෘතිය සහ ඉලක්ක කණ්ඩායම පරීක්ෂා කරන්න. ආයාත කිරීමෙන් ගිණුම් කිහිපයක් නිර්මාණය විය හැකිය.';

@@ -20,3 +20,4 @@ $lang['csv_user_import_condition4'] = 'Allowed columns: *username, *email, passw
 $lang['csv_user_import_condition5'] = 'The language of the user will default back to the one set using "$defaultlanguage" config option if lang column is not found or doesn\'t have a value';
 
 $lang["page-title_csv_user_import_csv_user_import"] = "CSV User Import";
+$lang['csv_user_import_guide'] = 'Check the CSV format and target group before uploading. An import can create several accounts.';

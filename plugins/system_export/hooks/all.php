@@ -18,3 +18,20 @@ function HookSystem_exportAllMegamenu_system_link(): void
         );
     }
 }
+
+/** @return array ResourceBot guides available to the current user from the admin menu. */
+function HookSystem_exportAllResourcebot_sequences(): array
+{
+    require_once __DIR__ . '/../include/system_export_functions.php';
+
+    if (!system_export_allowed()) {
+        return [];
+    }
+    return [
+        'export_system' => [
+            'page' => 'system_export.php',
+            'label' => 'system_export_title',
+            'finish' => 'system_export_intro',
+        ],
+    ];
+}

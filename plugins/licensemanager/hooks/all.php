@@ -174,3 +174,18 @@ if (!checkperm("a") && !checkperm("lm")) {return false;}
     </li>
     <?php
 }
+
+/** @return array ResourceBot guides available to the current user from the admin menu. */
+function HookLicensemanagerAllResourcebot_sequences(): array
+{
+    if (!(checkperm('a') || checkperm('lm'))) {
+        return [];
+    }
+    return [
+        'manage_licences' => [
+            'page' => 'list.php',
+            'label' => 'managelicenses',
+            'finish' => 'managelicenses-tooltip',
+        ],
+    ];
+}

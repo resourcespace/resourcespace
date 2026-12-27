@@ -22,3 +22,5 @@ $lang['plugin-csv_user_import-desc'] = 'পূর্ব-ফরম্যাট �
 $lang['csv_user_import_repeated_identity'] = 'লাইন [line] লাইন [first] থেকে [column] পুনরাবৃত্তি করে।';
 
 $lang['csv_user_import_unsupported_column'] = 'CSV কলাম "[column]" সমর্থিত নয়।';
+
+$lang['csv_user_import_guide'] = 'আপলোড করার আগে CSV ফরম্যাট এবং লক্ষ্য গোষ্ঠী পরীক্ষা করুন। একটি আমদানি একাধিক অ্যাকাউন্ট তৈরি করতে পারে।';

@@ -297,3 +297,23 @@ function HookClipAllAddtriggerablejob(): array
 
     return array_merge($existing_scripts, $scripts);
 }
+
+/** @return array ResourceBot guides resolved against controls available to the current user. */
+function HookClipAllResourcebot_sequences(): array
+{
+    if (checkperm('clip-v') || !checkperm('s')) {
+        return [];
+    }
+    return [
+        'find_similar' => [
+            'start' => 'view',
+            'label' => 'clip-visually-similar-images',
+            'finish' => 'clip-similar-guide',
+        ],
+        'find_duplicates' => [
+            'start' => 'view',
+            'label' => 'clip-duplicate-images',
+            'finish' => 'clip-duplicate-guide',
+        ],
+    ];
+}

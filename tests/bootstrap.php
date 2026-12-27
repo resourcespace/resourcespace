@@ -43,6 +43,8 @@ include_once RESOURCESPACE_BASE_PATH . '/include/annotation_functions.php';
 // Classes (PSR-4 compliant) get handled by Composer's autoloader
 include_once RESOURCESPACE_BASE_PATH . '/vendor/autoload.php';
 
+require_once __DIR__ . '/Support/Browser/playwright_timeouts.php';
+
 // PHPUnit emits this before setup, once per test and dataset, including plugin tests.
 if (getenv('RS_PEST_PROGRESS') !== false) {
     Facade::instance()->registerSubscriber(new class implements PreparationStartedSubscriber {
@@ -54,7 +56,9 @@ if (getenv('RS_PEST_PROGRESS') !== false) {
          */
         public function notify(PreparationStarted $event): void
         {
-            file_put_contents(getenv('RS_PEST_PROGRESS'), $event->test()->id() . PHP_EOL, FILE_APPEND);
+            if (file_put_contents(getenv('RS_PEST_PROGRESS'), $event->test()->id() . PHP_EOL, FILE_APPEND) === false) {
+                throw new RuntimeException('Cannot notify the Pest runner of test progress.');
+            }
         }
     });
 }

@@ -19,3 +19,5 @@ $lang['plugin-csv_user_import-desc'] = 'முன்னமைக்கப்ப�
 $lang['csv_user_import_repeated_identity'] = 'வரிசை [line] வரிசை [first] இல் உள்ள [column] ஐ மீண்டும் பயன்படுத்துகிறது.';
 
 $lang['csv_user_import_unsupported_column'] = 'CSV நெடுவரிசை "[column]" ஆதரிக்கப்படவில்லை.';
+
+$lang['csv_user_import_guide'] = 'பதிவேற்றுவதற்கு முன் CSV வடிவமைப்பையும் இலக்கு குழுவையும் சரிபார்க்கவும். இறக்குமதி பல கணக்குகளை உருவாக்கலாம்.';

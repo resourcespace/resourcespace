@@ -22,3 +22,5 @@ $lang['plugin-csv_user_import-desc'] = 'امکان وارد کردن گروهی 
 $lang['csv_user_import_repeated_identity'] = 'خط [line] مقدار [column] را از خط [first] تکرار می‌کند.';
 
 $lang['csv_user_import_unsupported_column'] = 'ستون CSV پشتیبانی نشده "[column]".';
+
+$lang['csv_user_import_guide'] = 'قبل از بارگذاری، فرمت CSV و گروه هدف را بررسی کنید. وارد کردن می‌تواند چندین حساب ایجاد کند.';

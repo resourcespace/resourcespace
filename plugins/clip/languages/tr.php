@@ -48,3 +48,6 @@ $lang["clip-job_limit_error"] = 'Değer 1 ile 100000 arasında olmalı veya sın
 
 $lang['plugin-clip-title'] = 'CLIP AI Akıllı Arama ve Etiketleme';
 $lang['plugin-clip-desc'] = 'Yapay zeka doğal dil araması, görsel arama, benzerlik eşleştirme, çoğaltma eşleştirme, etiketleme, başlık oluşturma';
+
+$lang['clip-similar-guide'] = 'Görsel eşleşme bulmak için sonuçları kaynak resminizle karşılaştırın.';
+$lang['clip-duplicate-guide'] = 'Herhangi birinin kopya olup olmadığına karar vermeden önce resimleri ve detaylarını karşılaştırın.';

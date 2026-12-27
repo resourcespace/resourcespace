@@ -22,6 +22,13 @@ include_once dirname(__DIR__, 2) . '/include/boot.php';
 ResourceSpaceTestEnvironment::create_new_db(ResourceSpaceTestEnvironment::DATABASE_NAME);
 include_once dirname(__DIR__, 2) . '/include/config.test.php';
 
+// A timeout during a schema check can leave a lock. check_db_structs() exits
+// successfully on contention, which would let the runner report an empty pass.
+if (is_process_lock('database_update_in_progress')) {
+    fwrite(STDERR, "Test database upgrade lock is active. Check for an interrupted or concurrent test run.\n");
+    exit(1);
+}
+
 echo PHP_EOL . 'Creating default database tables...';
 ob_flush();
 check_db_structs(true);

@@ -48,3 +48,6 @@ $lang["clip-job_limit_error"] = 'Thamani inapaswa kuwa kati ya 1 na 100000 au tu
 
 $lang['plugin-clip-title'] = 'CLIP AI Utafutaji na Uwekaji Lebo wa Kitaalamu';
 $lang['plugin-clip-desc'] = 'Utafutaji wa lugha asilia wa AI, utafutaji wa kuona, ulinganifu wa mfanano, ulinganifu wa nakala rudufu, uwekaji lebo, uundaji wa vichwa';
+
+$lang['clip-similar-guide'] = 'Linganisha matokeo na picha yako ya chanzo ili kupata mechi ya kuona.';
+$lang['clip-duplicate-guide'] = 'Linganisha picha na maelezo yao kabla ya kuamua kama kuna nakala.';

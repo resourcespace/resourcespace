@@ -22,3 +22,5 @@ $lang['plugin-csv_user_import-desc'] = '提供根據預先格式化的 CSV 檔�
 $lang['csv_user_import_repeated_identity'] = '第 [line] 行重複了第 [first] 行的 [column]。';
 
 $lang['csv_user_import_unsupported_column'] = '不支援的 CSV 欄位 "[column]"。';
+
+$lang['csv_user_import_guide'] = '上傳前請檢查CSV格式及目標群組。匯入可能會建立多個帳號。';

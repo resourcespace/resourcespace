@@ -12,3 +12,5 @@ $lang["clearsearch"]="Suchbegriffe zurücksetzen";
 
 $lang["plugin-refineresults-title"]='Ergebnisse verfeinern';
 $lang["plugin-refineresults-desc"]='Fügt ein Verfeinerungsergebnisfeld über den Suchergebnissen hinzu';
+
+$lang['refineresults_guide'] = 'Geben Sie zusätzliche Schlüsselwörter ein und wählen Sie „Suchen“, um die Ergebnisse einzuschränken.';

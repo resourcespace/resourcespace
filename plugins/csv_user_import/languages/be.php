@@ -22,3 +22,5 @@ $lang['plugin-csv_user_import-desc'] = 'Дазваляе імпартаваць 
 $lang['csv_user_import_repeated_identity'] = 'Радок [line] паўтарае [column] з радка [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Непадтрыманы слупок CSV "[column]".';
+
+$lang['csv_user_import_guide'] = 'Праверце фармат CSV і мэтавую групу перад загрузкай. Імпарт можа стварыць некалькі ўліковых запісаў.';

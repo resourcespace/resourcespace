@@ -185,19 +185,21 @@ test('blocks publication to field readers denied previews', function (string $de
     $GLOBALS['video_scene_search_field'] = $field;
     $ref = $fixture->resource;
     $fixture->environment->group('Restricted scene viewer', "f*,{$deny}");
-    // An unrelated title can trigger a spelling suggestion for the unpublished caption.
-    expect(update_field($ref, $GLOBALS['view_title_field'], 'restricted'))->toBeTrue();
+    // Give the indexed title and unpublished caption a common prefix to trigger a search suggestion.
+    $title = 'restricted' . generateRandomTestID(16);
+    $caption = $title . 'caption';
+    expect(update_field($ref, $GLOBALS['view_title_field'], $title))->toBeTrue();
     ps_query(
         'INSERT INTO resource_scene
             (resource, start_frame, end_frame, start_time, end_time, description, source_signature)
          VALUES (?, 0, 9, 0, 1, ?, ?)',
-        ['i', $ref, 's', 'restrictedcaption', 's', video_scene_source($ref)['signature']]
+        ['i', $ref, 's', $caption, 's', video_scene_source($ref)['signature']]
     );
     expect(fn () => video_scene_backfill($field))->toThrow(RuntimeException::class)
         ->and(video_scene_sync_field($ref))->toBeFalse()
         ->and(get_resource_nodes($ref, $field))->toBe([])
-        ->and(array_column(do_search('restricted'), 'ref'))->toContain($ref)
-        ->and(array_column((array) do_search('restrictedcaption'), 'ref'))->toBeEmpty();
+        ->and(search_resource_ids($title, '', 0))->toBe([$ref])
+        ->and(search_resource_ids($caption, '', 0))->toBe([]);
 })->with(['T3_pre', 'X3_pre']);
 
 test('only backfills verified captions and removes stale metadata after replacement', function () use ($fixture): void {
@@ -212,12 +214,13 @@ test('only backfills verified captions and removes stale metadata after replacem
         ['i', $ref, 's', 'currentcaption', 's', video_scene_source($ref)['signature'], 'i', $ref, 's', 'legacycaption']
     );
     video_scene_backfill($field);
-    expect(get_data_by_field($ref, $field))->toBe('currentcaption');
+    expect(get_data_by_field($ref, $field))->toBe('currentcaption')
+        ->and(search_resource_ids('currentcaption', '', 0))->toContain($ref);
     $previous = $GLOBALS['userpermissions'];
     $GLOBALS['hidden_fields_cache'] = null;
     $GLOBALS['userpermissions'] = ['s', 'f*', "f-{$field}", 'X3_pre'];
     expect(metadata_field_view_access($field))->toBeFalse()
-        ->and(do_search('currentcaption'))->toBeEmpty();
+        ->and(search_resource_ids('currentcaption', '', 0))->toBe([]);
     $GLOBALS['userpermissions'] = $previous;
     $GLOBALS['hidden_fields_cache'] = null;
     ps_query('DELETE FROM resource_scene WHERE resource = ? AND source_signature IS NULL', ['i', $ref]);

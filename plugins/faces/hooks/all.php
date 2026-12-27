@@ -195,3 +195,18 @@ function HookFacesAllImage_toolbar_panels(array &$panels, array &$buttons, array
         'href' => generateURL($GLOBALS['baseurl_short'] . 'plugins/faces/pages/tag.php', $params),
     ];
 }
+
+/** @return array ResourceBot guides resolved against controls available to the current user. */
+function HookFacesAllResourcebot_sequences(): array
+{
+    if (checkperm('faces-v') || !metadata_field_view_access($GLOBALS['faces_tag_field'])) {
+        return [];
+    }
+    return [
+        'tag_faces' => [
+            'start' => 'view',
+            'label' => 'faces-detected-faces',
+            'finish' => 'faces-oneface',
+        ],
+    ];
+}

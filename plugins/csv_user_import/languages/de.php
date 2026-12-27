@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Benutzerimport';
 $lang['csv_user_import_repeated_identity'] = 'Zeile [line] wiederholt [column] aus Zeile [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Nicht unterstützte CSV-Spalte „[column]“.';
+
+$lang['csv_user_import_guide'] = 'Überprüfen Sie das CSV-Format und die Zielgruppe vor dem Hochladen. Ein Import kann mehrere Konten erstellen.';

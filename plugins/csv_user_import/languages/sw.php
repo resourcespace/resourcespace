@@ -22,3 +22,5 @@ $lang['plugin-csv_user_import-desc'] = 'Inatoa uwezo wa kuingiza kundi la watumi
 $lang['csv_user_import_repeated_identity'] = 'Mstari [line] unarudia [column] kutoka mstari [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Safu ya CSV isiyoungwa mkono "[column]".';
+
+$lang['csv_user_import_guide'] = 'Kagua muundo wa CSV na kundi lengwa kabla ya kupakia. Uingizaji unaweza kuunda akaunti kadhaa.';

@@ -48,3 +48,6 @@ $lang["clip-job_limit_error"] = 'Værdien skal være mellem 1 og 100000 eller to
 
 $lang['plugin-clip-title'] = 'CLIP AI Smart Søgning og Tagging';
 $lang['plugin-clip-desc'] = 'AI naturlig sprog søgning, visuel søgning, lighedsmatchning, duplikatmatchning, tagging, titelgenerering';
+
+$lang['clip-similar-guide'] = 'Sammenlign resultaterne med dit kildebillede for at finde et visuelt match.';
+$lang['clip-duplicate-guide'] = 'Sammenlign billederne og deres detaljer, før du beslutter, om nogen er dubletter.';

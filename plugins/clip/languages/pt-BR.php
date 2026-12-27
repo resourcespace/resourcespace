@@ -48,3 +48,6 @@ $lang["clip-job_limit_error"] = 'O valor deve estar entre 1 e 100000 ou em branc
 
 $lang['plugin-clip-title'] = 'CLIP AI Pesquisa e Marcação Inteligente';
 $lang['plugin-clip-desc'] = 'Pesquisa em linguagem natural com IA, busca visual, correspondência por similaridade, detecção de duplicatas, marcação, geração de títulos';
+
+$lang['clip-similar-guide'] = 'Compare os resultados com a imagem de origem para encontrar uma correspondência visual.';
+$lang['clip-duplicate-guide'] = 'Compare as imagens e seus detalhes antes de decidir se são duplicatas.';

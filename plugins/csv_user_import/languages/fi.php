@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Käyttäjän Tuonti';
 $lang['csv_user_import_repeated_identity'] = 'Rivi [line] toistaa sarakkeen [column] riviltä [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'CSV-saraketta "[column]" ei tueta.';
+
+$lang['csv_user_import_guide'] = 'Tarkista CSV-muoto ja kohderyhmä ennen lähettämistä. Tuonti voi luoda useita tilejä.';

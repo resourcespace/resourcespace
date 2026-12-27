@@ -40,3 +40,18 @@ function HookOpenai_image_editAllImage_edit_tools(
         ];
     }
 }
+
+/** @return array ResourceBot guides resolved against controls available to the current user. */
+function HookOpenai_image_editAllResourcebot_sequences(): array
+{
+    if (!in_array('openai_gpt', $GLOBALS['plugins'], true) || $GLOBALS['system_read_only']) {
+        return [];
+    }
+    return [
+        'edit_with_ai' => [
+            'start' => 'image_tools',
+            'label' => 'openai_image_edit__edit_with_ai',
+            'finish' => 'openai_image_edit__introtext',
+        ],
+    ];
+}

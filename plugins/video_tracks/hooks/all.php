@@ -70,3 +70,15 @@ function HookVideo_tracksAllImage_edit_tools(array &$tools, array $data, array $
         ),
     ];
 }
+
+/** @return array ResourceBot guides resolved against controls available to the current user. */
+function HookVideo_tracksAllResourcebot_sequences(): array
+{
+    return [
+        'custom_video' => [
+            'start' => 'image_tools',
+            'label' => 'video_tracks_create_video_link',
+            'finish' => 'video_tracks_intro',
+        ],
+    ];
+}

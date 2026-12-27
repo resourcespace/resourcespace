@@ -48,3 +48,6 @@ $lang["clip-job_limit_error"] = 'Rhaid i\'r gwerth fod rhwng 1 a 100000 neu\'n w
 
 $lang['plugin-clip-title'] = 'CHIP Chwilio Clyfar a Thagio AI';
 $lang['plugin-clip-desc'] = 'Chwilio iaith naturiol AI, chwilio gweledol, cyfateb tebyg, cyfateb dyblyg, tagio, creu teitl';
+
+$lang['clip-similar-guide'] = 'Cyfatebwch y canlyniadau gyda’ch delwedd ffynhonnell i ddod o hyd i gydweddiad gweledol.';
+$lang['clip-duplicate-guide'] = 'Cyfatebwch y delweddau a’u manylion cyn penderfynu a oes unrhyw rai’n ddyblygiadau.';

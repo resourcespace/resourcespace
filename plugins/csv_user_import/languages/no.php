@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Brukerimport';
 $lang['csv_user_import_repeated_identity'] = 'Linje [line] gjentar [column] fra linje [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Ustøttet CSV-kolonne "[column]".';
+
+$lang['csv_user_import_guide'] = 'Sjekk CSV-formatet og målgruppen før opplasting. En import kan opprette flere kontoer.';

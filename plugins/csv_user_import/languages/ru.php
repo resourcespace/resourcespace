@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'Импорт пользо
 $lang['csv_user_import_repeated_identity'] = 'Строка [line] повторяет [column] из строки [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Неподдерживаемый столбец CSV "[column]".';
+
+$lang['csv_user_import_guide'] = 'Проверьте формат CSV и целевую группу перед загрузкой. Импорт может создать несколько учётных записей.';

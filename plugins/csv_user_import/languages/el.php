@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'Εισαγωγή Χρησ
 $lang['csv_user_import_repeated_identity'] = 'Η γραμμή [line] επαναλαμβάνει το [column] από τη γραμμή [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Μη υποστηριζόμενη στήλη CSV "[column]".';
+
+$lang['csv_user_import_guide'] = 'Ελέγξτε τη μορφή CSV και την ομάδα στόχο πριν από τη μεταφόρτωση. Μια εισαγωγή μπορεί να δημιουργήσει πολλούς λογαριασμούς.';

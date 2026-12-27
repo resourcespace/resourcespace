@@ -12,3 +12,5 @@ $lang["clearsearch"]="Rensa sökordsfältet";
 
 $lang["plugin-refineresults-title"]='Förfina resultat';
 $lang["plugin-refineresults-desc"]='Lägger till en förfina resultat-ruta ovanför sökresultaten';
+
+$lang['refineresults_guide'] = 'Ange extra nyckelord och välj Förfina för att begränsa dessa resultat.';

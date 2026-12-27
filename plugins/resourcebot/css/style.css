@@ -1,0 +1,433 @@
+/* Reserve space for chat and guide steps. Only the pointer spans the application. */
+@media screen {
+    /* Keep keyboard focus and restored scroll positions inside ResourceSpace's own scroll panes. */
+    html:has(#resourcebot), body:has(#resourcebot) {
+        overflow: clip;
+    }
+
+    body:has(#resourcebot.guide-open) {
+        --guide-width: clamp(320px, 28vw, 400px);
+        --guide-height: 0px;
+        --guide-workspace: calc(100vw - var(--guide-width));
+        --guide-available: calc(100dvh - var(--guide-height));
+        --uicenter-height: calc(100% - var(--guide-header, var(--js-header-container-bottom)));
+        width: var(--guide-workspace);
+        height: var(--guide-available);
+    }
+
+    body:has(#resourcebot.guide-open) :is(#CollectionDiv, #viewoverlay, #modal_overlay, #menu-overlay) {
+        width: var(--guide-workspace);
+        bottom: var(--guide-height);
+    }
+
+    body:has(#resourcebot.guide-open) :is(#viewoverlay, #modal_overlay) {
+        height: var(--guide-available);
+    }
+
+    body:has(#resourcebot.guide-open) .collection-bar-holder {
+        width: 100%;
+    }
+
+    /* ModalCentre sets inline positions relative to the full browser window. */
+    body:has(#resourcebot.guide-open) #modal {
+        left: calc(var(--guide-workspace) / 2) !important;
+        translate: -50% 0;
+        max-width: min(1235px, var(--guide-workspace) - var(--space-32));
+        max-height: calc(var(--guide-available) - 90px) !important;
+    }
+
+    body:has(#resourcebot.guide-open) #header-container .menu-panel {
+        max-height: calc(var(--guide-available) - var(--js-header-container-bottom) - var(--space-16));
+        overflow-y: auto;
+    }
+}
+
+/* A wide browser can have a tablet-sized workspace. Keep search from overlapping navigation. */
+@media screen and (min-width: 1366px) and (max-width: 1799px) {
+    body:has(#resourcebot.guide-open) #header-container {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas: "logo navigation actions" "search search search";
+        gap: var(--space-16);
+    }
+
+    body:has(#resourcebot.guide-open) #header-container > .primary-navigation {
+        grid-area: navigation;
+        justify-content: end;
+    }
+
+    body:has(#resourcebot.guide-open) #header-container > .primary-navigation > ul {
+        flex-wrap: wrap;
+        gap: var(--space-12);
+    }
+}
+
+@media screen and (min-width: 960px) {
+    body:has(#resourcebot.guide-open) #header-container :is(.admin-menu, .messages-menu, .user-menu) .menu-panel {
+        left: auto;
+        right: calc(var(--guide-width) + var(--space-16));
+    }
+}
+
+/* On small screens stack the two panes so the application keeps its full usable width. */
+@media screen and (max-width: 959px) {
+    body:has(#resourcebot.guide-open) {
+        --guide-width: 0px;
+        --guide-height: 52dvh;
+    }
+
+    body:has(#resourcebot.guide-open) #resourcebot .guide-drawer {
+        inset: auto 0 0;
+        width: 100%;
+        height: var(--guide-height);
+        gap: var(--space-8);
+        padding: var(--space-8) var(--space-12) max(var(--space-8), env(safe-area-inset-bottom));
+    }
+
+    body:has(#resourcebot.guide-open) #search-filters-panel {
+        max-height: calc(var(--guide-available) - var(--js-header-container-bottom));
+        bottom: var(--guide-height);
+    }
+}
+
+#resourcebot {
+    --guide-surface: var(--colour-surface-50);
+    --guide-text: var(--colour-typography-900);
+    position: fixed;
+    z-index: 1200;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    color: var(--guide-text);
+    line-height: 1.45;
+    font-size: 15px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+#resourcebot *,
+#resourcebot *::before {
+    box-sizing: border-box;
+}
+
+#resourcebot :is(button, div, form)[hidden] {
+    display: none;
+}
+
+#resourcebot button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: var(--space-8) var(--space-12);
+    box-shadow: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--guide-text);
+    background: var(--colour-surface-200);
+    border: 0;
+    border-radius: var(--space-8);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+#resourcebot button:hover {
+    background: var(--colour-surface-300);
+}
+
+#resourcebot :is(.guide-ask, .guide-send, .guide-show, .guide-resume) {
+    color: var(--colour-global-white);
+    background: var(--colour-brand-primary-default);
+}
+
+#resourcebot :is(.guide-ask, .guide-send, .guide-show, .guide-resume):hover {
+    background: var(--colour-brand-primary-dark);
+}
+
+#resourcebot :focus-visible {
+    outline: 3px solid var(--guide-text);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--guide-surface);
+}
+
+#resourcebot .guide-ask {
+    position: absolute;
+    margin: 0;
+    pointer-events: auto;
+    right: 0;
+    bottom: max(var(--space-16), env(safe-area-inset-bottom));
+    height: var(--toggle-height);
+    width: var(--toggle-height);
+    font-size: calc(var(--toggle-height) * 0.6);
+    border-radius: var(--space-4) 0 0 var(--space-4);
+}
+
+#resourcebot i {
+    display: inline-flex;
+    line-height: 1;
+    font-size: inherit;
+}
+
+#resourcebot .guide-drawer {
+    position: absolute;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    width: var(--guide-width, min(400px, 100%));
+    padding: var(--space-16);
+    gap: var(--space-12);
+    background: var(--guide-surface);
+    box-shadow: 0 0 12px var(--colour-transparency-black-20);
+    border-left: 1px solid var(--colour-surface-400);
+    padding-bottom: max(var(--space-16), env(safe-area-inset-bottom));
+}
+
+#resourcebot .guide-drawer {
+    inset-block: 0;
+    visibility: hidden;
+    transform: translateX(100%);
+    transition: transform 240ms ease, visibility 240ms;
+    padding-top: max(var(--space-16), env(safe-area-inset-top));
+    overflow: auto;
+}
+
+#resourcebot.guide-open .guide-drawer {
+    transition-property: transform;
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+}
+
+#resourcebot .guide-header,
+#resourcebot .guide-form,
+#resourcebot .guide-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+}
+
+#resourcebot .guide-header {
+    font-size: 20px;
+    border-bottom: 1px solid var(--colour-surface-400);
+    padding-bottom: var(--space-12);
+}
+
+#resourcebot .guide-header > i {
+    font-size: 28px;
+}
+
+#resourcebot .guide-header strong {
+    flex: 1;
+}
+
+#resourcebot .guide-header button:not(:hover) {
+    background: transparent;
+}
+
+#resourcebot .guide-log {
+    flex: 1;
+    min-height: 90px;
+    overflow: auto;
+    padding: var(--space-8);
+}
+
+#resourcebot .guide-log > strong {
+    display: block;
+    font-size: 20px;
+    margin: var(--space-16) 0;
+}
+
+#resourcebot .guide-log > button {
+    display: block;
+    text-align: left;
+    margin-bottom: var(--space-8);
+}
+
+#resourcebot .guide-log p {
+    margin: var(--space-12) 0;
+    color: inherit;
+    font-size: inherit;
+    white-space: pre-wrap;
+}
+
+#resourcebot .guide-log :is(.guide-question, .guide-answer) {
+    width: fit-content;
+    max-width: 92%;
+    padding: var(--space-12);
+    border-radius: var(--space-12);
+}
+
+#resourcebot .guide-log .guide-question {
+    background: var(--colour-brand-primary-default);
+    color: var(--colour-global-white);
+    margin-left: auto;
+    border-bottom-right-radius: 0;
+}
+
+#resourcebot .guide-log .guide-answer {
+    background: var(--colour-surface-200);
+    margin-right: auto;
+    border-bottom-left-radius: 0;
+}
+
+#resourcebot .guide-sql {
+    display: block;
+    margin: var(--space-12) 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: all;
+    color: inherit;
+    background: transparent;
+}
+
+#resourcebot .guide-complete {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+#resourcebot .guide-answer :is(.guide-show, .guide-resume) {
+    display: flex;
+    margin: var(--space-12) 0 0;
+    gap: var(--space-8);
+}
+
+#resourcebot :is(.guide-show, .guide-source) i {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+#resourcebot .guide-source {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding: var(--space-12);
+    margin-top: var(--space-12);
+    border-radius: var(--space-8);
+    border: 1px solid var(--colour-surface-400);
+    background: var(--guide-surface);
+    color: var(--guide-text);
+    text-decoration: none;
+    white-space: normal;
+}
+
+#resourcebot .guide-source:is(:hover, :focus-visible, :active) {
+    text-decoration: none;
+    border-color: var(--colour-brand-primary-default);
+}
+
+#resourcebot .guide-source-copy {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: var(--space-4);
+    line-height: 1.3;
+}
+
+#resourcebot .guide-source-label {
+    font-size: 13px;
+    color: var(--colour-typography-700);
+}
+
+#resourcebot .guide-source-title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#resourcebot .guide-source:is(:hover, :focus-visible) .guide-source-title {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+#resourcebot .guide-source .icon-external-link {
+    font-size: 16px;
+    color: var(--colour-typography-700);
+}
+
+#resourcebot .guide-actions {
+    flex-wrap: wrap;
+}
+
+#resourcebot .guide-dots {
+    display: block;
+    font-size: 20px;
+    letter-spacing: 0.15em;
+    line-height: 1;
+    animation: guide-typing 1.2s step-end infinite;
+}
+
+@keyframes guide-typing {
+    0% { clip-path: inset(0 66% 0 0); }
+    33% { clip-path: inset(0 33% 0 0); }
+    66% { clip-path: inset(0); }
+}
+
+#resourcebot :is(.guide-actions,.guide-status):empty {
+    display: none;
+}
+
+#resourcebot textarea {
+    min-width: 0;
+    flex: 1;
+    resize: vertical;
+    margin: 0;
+    font-size: 16px;
+    border: 1px solid var(--colour-typography-700);
+    background: var(--guide-surface);
+    color: var(--guide-text);
+    border-radius: var(--space-8);
+    padding: var(--space-12);
+}
+
+#resourcebot textarea::placeholder,
+#resourcebot .guide-privacy {
+    color: var(--colour-typography-700);
+    opacity: 1;
+}
+
+#resourcebot .guide-privacy {
+    font-size: 13px;
+}
+
+#resourcebot .guide-ring {
+    position: fixed;
+    border-radius: var(--space-4);
+    box-shadow: 0 0 0 2px var(--colour-global-white), 0 0 0 5px var(--colour-brand-primary-default),
+        0 0 0 6px var(--colour-global-black);
+}
+
+#resourcebot .guide-ring.guide-waiting {
+    box-shadow: none;
+}
+
+#resourcebot .guide-ring i {
+    position: absolute;
+    top: 100%;
+    left: 100%;
+    color: var(--colour-global-white);
+    font-size: 50px;
+    filter: drop-shadow(0 0 2px var(--colour-global-black)) drop-shadow(0 1px 1px var(--colour-global-black));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #resourcebot .guide-dots {
+        animation: none;
+    }
+
+    #resourcebot .guide-drawer {
+        transition: none;
+    }
+}
+
+@media print {
+    #resourcebot {
+        display: none;
+    }
+}
+
+#CentralSpace select.collectionactions.guide-row-choice:not(:focus),
+.FeaturedSimpleLinks.guide-choices .FeaturedSimpleTile:has(.flyout-menu .icon-square-pen) .top-right-menu {
+    outline: 3px solid var(--colour-brand-primary-default);
+    outline-offset: 2px;
+}

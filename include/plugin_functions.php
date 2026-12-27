@@ -308,7 +308,8 @@ function get_plugin_config($name)
  * Store a plugin's configuration in the database.
  *
  * Serializes the $config parameter and stores in the config
- * and config_json columns of the plugins table.
+ * and config_json columns of the plugins table. Plugins can declare a comma-separated
+ * sensitive_config list of top-level settings in YAML to keep their values out of logs.
  * <code>
  * <?php
  * $plugin_config['a'] = 1;
@@ -332,11 +333,22 @@ function set_plugin_config($plugin_name, $config)
         $config_ser_json = iconv('UTF-8', 'ISO-8859-1//TRANSLIT', $config_ser_json);
     }
 
-    // We record the activity before running the query because log_activity() is trying to be clever and figure out the old value
-    // which will make the new value also show up (incorrectly) as the old value.
-    log_activity(null, LOG_CODE_EDITED, $config_ser_json, 'plugins', 'config_json', $plugin_name, 'name', null, null, true);
+    // Supply both versions when redacting so log_activity() cannot fetch the raw previous value.
+    $sensitive = get_plugin_yaml($plugin_name, false, false)['sensitive_config'] ?? '';
+    $old = null;
+    $new = $config_ser_json;
+    if ($sensitive !== '') {
+        $fields = array_flip(array_map('trim', explode(',', $sensitive)));
+        $old = config_json_encode(array_diff_key(get_plugin_config($plugin_name) ?? [], $fields));
+        $new = config_json_encode(array_diff_key($config, $fields));
+    }
+    log_activity(null, LOG_CODE_EDITED, $new, 'plugins', 'config_json', $plugin_name, 'name', $old, null, true);
 
-    ps_query("UPDATE plugins SET config = ?, config_json = ? WHERE name = ?", array("s", $config_ser_bin, "s", $config_ser_json, "s", $plugin_name));
+    ps_query(
+        'UPDATE plugins SET config = ?, config_json = ? WHERE name = ?',
+        ['s', $config_ser_bin, 's', $config_ser_json, 's', $plugin_name],
+        redact_parameters: $sensitive !== ''
+    );
 
     // An autosave clears the cache once its transaction becomes visible to other requests.
     if (($GLOBALS['plugin_setup_autosave_writing'] ?? null) !== $plugin_name) {

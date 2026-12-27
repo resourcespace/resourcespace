@@ -9,7 +9,7 @@ $root = dirname(__DIR__, 2);
 require_once $root . '/include/cli_functions.php';
 require_once $root . '/include/lang_translation_functions.php';
 
-$models = ['gpt-4.1-nano', 'gpt-4.1-mini', 'gpt-4o-mini', 'gpt-4o', 'gpt-6-luna', 'gpt-6.1-terra'];
+$models = ['gpt-6-luna', 'gpt-6.1-terra'];
 $restrict = null;
 $audit = false;
 foreach (array_slice($argv, 1) as $argument) {
@@ -110,6 +110,7 @@ $failed = 0;
 $meaning_flags = 0;
 $reviews = 0;
 $processed = 0;
+$totals = LANG_TRANSLATION_EMPTY_USAGE;
 $groups = [];
 $contexts = [];
 $sources = [];
@@ -243,7 +244,8 @@ try {
                         );
                     }
                 }
-            }
+            },
+            totals: $totals
         );
         foreach ($untranslated as $component => $locales) {
             $component_name = $contexts[$component]['component'];
@@ -267,7 +269,21 @@ if ($audit) {
     cli_log("  Possible untranslated English: {$reviews}.", 'muted');
 } else {
     cli_log("\nTranslation summary", 'heading');
-    cli_log("  Saved: {$processed}.", 'success');
+    cli_log("  Success: {$processed}.", 'success');
     cli_log("  Untranslated: {$failed}.", $failed > 0 ? 'warning' : 'muted');
+    cli_log(
+        "  Reported tokens: {$totals['input']} input ({$totals['cached']} cached),"
+        . " {$totals['output']} output ({$totals['reasoning']} reasoning)."
+    );
+    if ($totals['cost'] === null) {
+        cli_log('  Estimated cost unavailable for this model.', 'warning');
+    } elseif ($totals['missing'] > 0 && $totals['input'] + $totals['output'] === 0) {
+        cli_log('  Estimated cost unavailable because no token usage was reported.', 'warning');
+    } else {
+        cli_log('  Estimated cost (USD): $' . number_format($totals['cost'], 6) . '.');
+        if ($totals['missing'] > 0) {
+            cli_log("  Excludes requests without valid token usage: {$totals['missing']}.", 'warning');
+        }
+    }
 }
 exit($failed > 0 ? 1 : 0);

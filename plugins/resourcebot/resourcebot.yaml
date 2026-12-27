@@ -1,0 +1,10 @@
+name: resourcebot
+title: ResourceBot
+author: Montala Limited
+version: 1.0
+desc: In-app help and interactive guides using the ResourceSpace Knowledge Base and OpenAI.
+icon: bot
+icon-colour: royalblue
+config_url: /plugins/resourcebot/pages/setup.php
+sensitive_config: resourcebot_key
+category: AI

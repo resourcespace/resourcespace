@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'CSV Användarimport';
 $lang['csv_user_import_repeated_identity'] = 'Rad [line] upprepar [column] från rad [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'CSV-kolumnen "[column]" stöds inte.';
+
+$lang['csv_user_import_guide'] = 'Kontrollera CSV-formatet och målgruppen innan du laddar upp. En import kan skapa flera konton.';

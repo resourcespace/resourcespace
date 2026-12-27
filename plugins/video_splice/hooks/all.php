@@ -86,3 +86,15 @@ function HookVideo_spliceAllImage_edit_tools(array &$tools, array $data, array $
         'page' => generateURL($baseurl_short . 'plugins/video_splice/pages/trim.php', $params, ['resource_image_panel' => 'edit']),
     ];
 }
+
+/** @return array ResourceBot guides resolved against controls available to the current user. */
+function HookVideo_spliceAllResourcebot_sequences(): array
+{
+    return [
+        'trim_video' => [
+            'start' => 'image_tools',
+            'label' => 'action-trim',
+            'finish' => 'video-trim-hint',
+        ],
+    ];
+}

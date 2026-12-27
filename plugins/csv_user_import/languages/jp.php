@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'CSVユーザーインポ�
 $lang['csv_user_import_repeated_identity'] = '行[line]は行[first]の[column]を繰り返しています。';
 
 $lang['csv_user_import_unsupported_column'] = 'サポートされていないCSV列「[column]」です。';
+
+$lang['csv_user_import_guide'] = 'アップロード前にCSV形式と対象グループを確認してください。インポートにより複数のアカウントが作成される場合があります。';

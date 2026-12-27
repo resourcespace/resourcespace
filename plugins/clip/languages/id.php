@@ -48,3 +48,6 @@ $lang["clip-job_limit_error"] = 'Nilai harus antara 1 dan 100000 atau kosong unt
 
 $lang['plugin-clip-title'] = 'CLIP AI Pencarian dan Penandaan Cerdas';
 $lang['plugin-clip-desc'] = 'Pencarian bahasa alami AI, pencarian visual, pencocokan kemiripan, pencocokan duplikat, penandaan, pembuatan judul';
+
+$lang['clip-similar-guide'] = 'Bandingkan hasil dengan gambar sumber Anda untuk menemukan kecocokan visual.';
+$lang['clip-duplicate-guide'] = 'Bandingkan gambar dan detailnya sebelum memutuskan apakah ada yang duplikat.';

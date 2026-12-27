@@ -26,3 +26,15 @@ function HookPdf_splitAllImage_edit_tools(array &$tools, array $data, array $par
         'page' => $url,
     ];
 }
+
+/** @return array ResourceBot guides resolved against controls available to the current user. */
+function HookPdf_splitAllResourcebot_sequences(): array
+{
+    return [
+        'split_pdf' => [
+            'start' => 'image_tools',
+            'label' => 'splitpdf',
+            'finish' => 'splitpdf_pleaseselectrange',
+        ],
+    ];
+}

@@ -84,6 +84,14 @@ Do not modify installation-specific `include/config.php` or runtime data as a su
   configuration, and permission behaviour unless changing them is part of the task.
 - Prefer plugin hooks for site-specific customisation. Implement general core fixes in the appropriate
   core code; do not move a requested core fix into a new plugin merely to avoid changing core.
+- Add a ResourceBot **Show me** sequence for new user and administrator workflows. Update or
+  remove affected sequences when changing a workflow, its menus, permissions or controls.
+  Maintain core workflows in `plugins/resourcebot/include/sequences.php` and authorised destinations
+  in `plugins/resourcebot/include/access.php`. For plugin workflows, add or extend the owning
+  plugin's `resourcebot_sequences` hook so guidance follows plugin availability and permissions.
+  Keep semantic controls, localised instructions and offline tests in sync. Let the user choose
+  records and perform every action. Check that the workflow works with ResourceBot disabled too.
+  See [ResourceBot](plugins/resourcebot/README.md) for examples.
 - Start new plugins at version **1.0** in their plugin YAML registration.
 - When changing a plugin, follow its existing structure and hook conventions. Check behaviour both
   with the plugin enabled and disabled where relevant.

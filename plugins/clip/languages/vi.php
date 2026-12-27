@@ -48,3 +48,6 @@ $lang["clip-job_limit_error"] = 'Giá trị phải từ 1 đến 100000 hoặc �
 
 $lang['plugin-clip-title'] = 'Tìm kiếm và Gắn thẻ Thông minh CLIP AI';
 $lang['plugin-clip-desc'] = 'Tìm kiếm ngôn ngữ tự nhiên AI, tìm kiếm hình ảnh, so khớp tương tự, phát hiện trùng lặp, gắn thẻ, tạo tiêu đề';
+
+$lang['clip-similar-guide'] = 'So sánh kết quả với hình ảnh nguồn của bạn để tìm sự trùng khớp về hình ảnh.';
+$lang['clip-duplicate-guide'] = 'So sánh các hình ảnh và chi tiết của chúng trước khi quyết định xem có phải là bản sao hay không.';

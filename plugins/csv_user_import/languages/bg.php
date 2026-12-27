@@ -22,3 +22,5 @@ $lang['plugin-csv_user_import-desc'] = 'Позволява импортиран�
 $lang['csv_user_import_repeated_identity'] = 'Ред [line] повтаря [column] от ред [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Неподдържана колона в CSV "[column]".';
+
+$lang['csv_user_import_guide'] = 'Проверете формата на CSV и целевата група преди качване. Импортът може да създаде няколко акаунта.';

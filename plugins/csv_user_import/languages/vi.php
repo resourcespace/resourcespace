@@ -22,3 +22,5 @@ $lang['plugin-csv_user_import-desc'] = 'Cung cấp khả năng nhập một nhó
 $lang['csv_user_import_repeated_identity'] = 'Dòng [line] lặp lại [column] từ dòng [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Cột CSV không được hỗ trợ "[column]".';
+
+$lang['csv_user_import_guide'] = 'Kiểm tra định dạng CSV và nhóm mục tiêu trước khi tải lên. Việc nhập có thể tạo nhiều tài khoản.';

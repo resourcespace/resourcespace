@@ -19,3 +19,5 @@ $lang['plugin-csv_user_import-desc'] = 'ముందుగా ఫార్మా
 $lang['csv_user_import_repeated_identity'] = 'లైన్ [line] లైన్ [first] నుండి [column] ను పునరావృతం చేస్తుంది.';
 
 $lang['csv_user_import_unsupported_column'] = 'CSV కాలమ్ "[column]" మద్దతు ఇవ్వబడలేదు.';
+
+$lang['csv_user_import_guide'] = 'అప్‌లోడ్ చేయడానికి ముందు CSV ఫార్మాట్ మరియు లక్ష్య గుంపును తనిఖీ చేయండి. దిగుమతి ద్వారా అనేక ఖాతాలు సృష్టించబడవచ్చు.';

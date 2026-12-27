@@ -47,3 +47,6 @@ $lang["clip-job_limit_error"] = '值必須介於 1 和 100000 之間，或留空
 
 $lang['plugin-clip-title'] = 'CLIP AI 智慧搜尋與標籤';
 $lang['plugin-clip-desc'] = 'AI 自然語言搜尋、視覺搜尋、相似度比對、重複比對、標籤、標題生成';
+
+$lang['clip-similar-guide'] = '將結果與您的來源影像比較，以尋找視覺匹配。';
+$lang['clip-duplicate-guide'] = '在決定是否有任何重複之前，請比較影像及其細節。';

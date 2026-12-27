@@ -21,3 +21,5 @@ $lang["page-title_csv_user_import_csv_user_import"] = 'Import de utilizatori CSV
 $lang['csv_user_import_repeated_identity'] = 'Linia [line] repetă [column] de la linia [first].';
 
 $lang['csv_user_import_unsupported_column'] = 'Coloană CSV nesuportată "[column]".';
+
+$lang['csv_user_import_guide'] = 'Verificați formatul CSV și grupul țintă înainte de încărcare. O importare poate crea mai multe conturi.';
