@@ -4061,3 +4061,8 @@ $lang['embeddocument_generate_help'] = 'اس دستاویز کو کسی اور �
 $lang['embeddocument_code'] = 'ایمبیڈ کوڈ';
 $lang['embeddocument_show_download'] = 'ویور میں PDF ڈاؤن لوڈ لنک دکھائیں';
 $lang['page-title_embeddocument_embed'] = 'دستاویز ایمبیڈ کریں';
+
+$lang['transform-slideshow-title'] = 'سلائیڈ شو کی تصویر تراشیں';
+$lang['transform-slide-settings'] = 'سلائیڈ کی ترتیبات';
+$lang['transform-slide-size'] = 'ہدف کا سائز';
+$lang['transform-slide-position'] = 'ترتیب نمبر';

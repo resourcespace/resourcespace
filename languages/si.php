@@ -4123,3 +4123,8 @@ $lang['embeddocument_generate_help'] = 'මෙම ලේඛනය වෙනත�
 $lang['embeddocument_code'] = 'ඇතුල් කේතය';
 $lang['embeddocument_show_download'] = 'දර්ශකයේ PDF බාගැනීමේ සබැඳිය පෙන්වන්න';
 $lang['page-title_embeddocument_embed'] = 'ලේඛනය ඇතුල් කරන්න';
+
+$lang['transform-slideshow-title'] = 'ස්ලයිඩ් දර්ශනය සඳහා රූපය කපන්න';
+$lang['transform-slide-settings'] = 'ස්ලයිඩ් සැකසුම්';
+$lang['transform-slide-size'] = 'ඉලක්කගත ප්‍රමාණය';
+$lang['transform-slide-position'] = 'අනුක්‍රමික අංකය';

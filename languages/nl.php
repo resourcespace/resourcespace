@@ -4118,3 +4118,8 @@ $lang['embeddocument_generate_help'] = 'Maak een externe share met volledige toe
 $lang['embeddocument_code'] = 'Embedcode';
 $lang['embeddocument_show_download'] = 'Toon de PDF-downloadlink in de viewer';
 $lang['page-title_embeddocument_embed'] = 'Document insluiten';
+
+$lang['transform-slideshow-title'] = 'Afbeelding van diavoorstelling bijsnijden';
+$lang['transform-slide-settings'] = 'Dia-instellingen';
+$lang['transform-slide-size'] = 'Doelgrootte';
+$lang['transform-slide-position'] = 'Volgnummer';

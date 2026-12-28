@@ -4055,3 +4055,8 @@ $lang['embeddocument_generate_help'] = 'Cipta perkongsian luaran capaian penuh u
 $lang['embeddocument_code'] = 'Kod sematan';
 $lang['embeddocument_show_download'] = 'Tunjukkan pautan muat turun PDF dalam penonton';
 $lang['page-title_embeddocument_embed'] = 'Sematkan dokumen';
+
+$lang['transform-slideshow-title'] = 'Pangkas imej persembahan slaid';
+$lang['transform-slide-settings'] = 'Tetapan slaid';
+$lang['transform-slide-size'] = 'Saiz sasaran';
+$lang['transform-slide-position'] = 'Nombor turutan';

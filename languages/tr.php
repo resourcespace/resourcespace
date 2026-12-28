@@ -4063,3 +4063,8 @@ $lang['log-revert-stale'] = 'Bu değişiklik güncel değil. Mevcut sürümü in
 $lang['log-revert-failed'] = 'Değişiklik geri alınamadı.';
 $lang['info'] = 'Bilgi';
 $lang['files'] = 'Dosyalar';
+
+$lang['transform-slideshow-title'] = 'Slayt gösterisi görselini kırp';
+$lang['transform-slide-settings'] = 'Slayt ayarları';
+$lang['transform-slide-size'] = 'Hedef boyut';
+$lang['transform-slide-position'] = 'Sıra numarası';

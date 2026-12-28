@@ -4131,3 +4131,8 @@ $lang['embeddocument_generate_help'] = 'Izradite vanjsku poveznicu s punim prist
 $lang['embeddocument_code'] = 'Kod za ugrađivanje';
 $lang['embeddocument_show_download'] = 'Prikaži poveznicu za preuzimanje PDF-a u pregledniku';
 $lang['page-title_embeddocument_embed'] = 'Ugradi dokument';
+
+$lang['transform-slideshow-title'] = 'Izreži sliku dijaprojekcije';
+$lang['transform-slide-settings'] = 'Postavke slajda';
+$lang['transform-slide-size'] = 'Ciljna veličina';
+$lang['transform-slide-position'] = 'Redni broj';

@@ -4126,3 +4126,9 @@ $lang['resource-workflow-attribution'] = 'Establecido por %user el %date';
 $lang['resource-workflow-choices'] = 'Cambiar estado a';
 $lang['resource-workflow-help'] = 'Esto cambia el estado del recurso y puede notificar a otros usuarios.';
 $lang['resource-workflow-destination'] = 'Mueve el recurso a %status.';
+
+$lang['transform-slideshow-title'] = 'Recortar imagen de la presentación';
+$lang['transform-slide-settings'] = 'Configuración de la diapositiva';
+
+$lang['transform-slide-size'] = 'Tamaño de destino';
+$lang['transform-slide-position'] = 'Número de orden';

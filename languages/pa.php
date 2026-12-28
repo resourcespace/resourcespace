@@ -4057,3 +4057,8 @@ $lang['backtofilesoverview'] = 'ਫਾਇਲਾਂ ਦੇ ਝਲਕ ਵਿੱਚ
 $lang['deleteselected'] = 'ਚੁਣੀਆਂ ਗਈਆਂ ਮਿਟਾਓ';
 $lang['savealternativefile'] = 'ਵਿਕਲਪਿਕ ਫਾਇਲ ਸੰਭਾਲੋ';
 $lang['alternative_preview_job_in_progress'] = 'ਇਸ ਵਿਕਲਪਿਕ ਫਾਇਲ ਲਈ ਪ੍ਰੀਵਿਊ ਬਣਾਉਣ ਦਾ ਕੰਮ ਪਹਿਲਾਂ ਹੀ ਕਤਾਰਬੱਧ ਜਾਂ ਚੱਲ ਰਿਹਾ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਇਸ ਦੇ ਖਤਮ ਹੋਣ ਦੀ ਉਡੀਕ ਕਰੋ।';
+
+$lang['transform-slideshow-title'] = 'ਸਲਾਈਡਸ਼ੋ ਚਿੱਤਰ ਕੱਟੋ';
+$lang['transform-slide-settings'] = 'ਸਲਾਈਡ ਸੈਟਿੰਗਾਂ';
+$lang['transform-slide-size'] = 'ਲਕਸ਼ਿਤ ਆਕਾਰ';
+$lang['transform-slide-position'] = 'ਕ੍ਰਮ ਸੰਖਿਆ';

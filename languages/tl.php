@@ -4060,3 +4060,8 @@ $lang['embeddocument_generate_help'] = 'Lumikha ng full-access na panlabas na li
 $lang['embeddocument_code'] = 'Code ng embed';
 $lang['embeddocument_show_download'] = 'Ipakita ang link para i-download ang PDF sa viewer';
 $lang['page-title_embeddocument_embed'] = 'I-embed ang dokumento';
+
+$lang['transform-slideshow-title'] = 'I-crop ang larawan ng slideshow';
+$lang['transform-slide-settings'] = 'Mga setting ng slide';
+$lang['transform-slide-size'] = 'Target na sukat';
+$lang['transform-slide-position'] = 'Numero ng pagkakasunod-sunod';

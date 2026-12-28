@@ -4117,3 +4117,8 @@ $lang['related-resources-total'] = '[count] insgesamt';
 $lang['resource_type_specific_fields'] = 'Spezifische Felder für %resourcetype';
 $lang['view_in_browser_new_tab'] = 'Im Browser ansehen (öffnet in neuem Tab)';
 $lang['download_header_original'] = 'Original herunterladen';
+
+$lang['transform-slideshow-title'] = 'Diashow-Bild zuschneiden';
+$lang['transform-slide-settings'] = 'Folieneinstellungen';
+$lang['transform-slide-size'] = 'Zielgröße';
+$lang['transform-slide-position'] = 'Reihenfolgenummer';

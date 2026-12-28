@@ -4137,3 +4137,8 @@ $lang['log-confirm-revert'] = 'Подтвердить откат';
 
 $lang['embeddocument_show_download'] = 'Показать ссылку для скачивания PDF в просмотрщике';
 $lang['page-title_embeddocument_embed'] = 'Встроить документ';
+
+$lang['transform-slideshow-title'] = 'Обрезать изображение для слайд-шоу';
+$lang['transform-slide-settings'] = 'Настройки слайда';
+$lang['transform-slide-size'] = 'Целевой размер';
+$lang['transform-slide-position'] = 'Порядковый номер';

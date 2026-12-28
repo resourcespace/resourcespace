@@ -4134,3 +4134,8 @@ $lang['embeddocument_generate_help'] = 'Vytvorte zdieľanie s plným prístupom 
 $lang['embeddocument_code'] = 'Kód na vloženie';
 $lang['embeddocument_show_download'] = 'Zobraziť odkaz na stiahnutie PDF v prehliadači';
 $lang['page-title_embeddocument_embed'] = 'Vložiť dokument';
+
+$lang['transform-slideshow-title'] = 'Orezať obrázok prezentácie';
+$lang['transform-slide-settings'] = 'Nastavenia snímky';
+$lang['transform-slide-size'] = 'Cieľová veľkosť';
+$lang['transform-slide-position'] = 'Poradové číslo';

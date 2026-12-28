@@ -4138,3 +4138,8 @@ $lang['embeddocument_generate_help'] = '创建一个完全访问权限的外部�
 $lang['embeddocument_code'] = '嵌入代码';
 $lang['embeddocument_show_download'] = '在查看器中显示 PDF 下载链接';
 $lang['page-title_embeddocument_embed'] = '嵌入文档';
+
+$lang['transform-slideshow-title'] = '裁剪幻灯片图片';
+$lang['transform-slide-settings'] = '幻灯片设置';
+$lang['transform-slide-size'] = '目标尺寸';
+$lang['transform-slide-position'] = '序号';

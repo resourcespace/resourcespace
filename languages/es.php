@@ -4114,3 +4114,8 @@ $lang['action-edit-image'] = 'Editar imagen';
 $lang['action-edit-video'] = 'Editar vídeo';
 $lang['image_tool_discard_changes'] = '¿Descartar los cambios no guardados? Elija Cancelar para permanecer aquí y seguir editando.';
 $lang['share-links'] = 'Enlaces';
+
+$lang['transform-slideshow-title'] = 'Recortar imagen de la presentación';
+$lang['transform-slide-settings'] = 'Configuración de la diapositiva';
+$lang['transform-slide-size'] = 'Tamaño de destino';
+$lang['transform-slide-position'] = 'Número de secuencia';

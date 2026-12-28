@@ -4059,3 +4059,8 @@ $lang['embeddocument_generate_help'] = 'Teljes hozzáférésű külső megosztá
 $lang['embeddocument_code'] = 'Beágyazó kód';
 $lang['embeddocument_show_download'] = 'PDF letöltési link megjelenítése a nézőben';
 $lang['page-title_embeddocument_embed'] = 'Dokumentum beágyazása';
+
+$lang['transform-slideshow-title'] = 'Diavetítés képének körülvágása';
+$lang['transform-slide-settings'] = 'Dia beállításai';
+$lang['transform-slide-size'] = 'Célméret';
+$lang['transform-slide-position'] = 'Sorszám';

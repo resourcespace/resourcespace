@@ -4051,3 +4051,8 @@ $lang['image_toolbar_allowed_extensions'] = 'Разширения на файл�
 $lang['csv_upload_mapping_unavailable'] = 'Запазеното поле не е налично. Прегледайте тази колона и изберете друго поле или я пропуснете.';
 $lang['csv_upload_error_field_mapping'] = 'Импортът на CSV е спрян. Свързано или свързано метаданно поле не е налично или нямате разрешение да го редактирате.';
 $lang['resource-workflow-current'] = 'Текущ статус';
+
+$lang['transform-slideshow-title'] = 'Изрязване на изображението за слайдшоу';
+$lang['transform-slide-settings'] = 'Настройки на слайда';
+$lang['transform-slide-size'] = 'Целеви размер';
+$lang['transform-slide-position'] = 'Пореден номер';

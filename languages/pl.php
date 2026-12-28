@@ -4128,3 +4128,8 @@ $lang['image_toolbar_allowed_extensions'] = 'Dozwolone rozszerzenia plików na p
 $lang['csv_upload_mapping_unavailable'] = 'Zapisane pole jest niedostępne. Sprawdź tę kolumnę i wybierz inne pole lub pomiń ją.';
 $lang['csv_upload_error_field_mapping'] = 'Import CSV zatrzymany. Mapowane lub powiązane pole metadanych jest niedostępne lub nie masz uprawnień do jego edycji.';
 $lang['resource-workflow-current'] = 'Bieżący status';
+
+$lang['transform-slideshow-title'] = 'Przytnij obraz pokazu slajdów';
+$lang['transform-slide-settings'] = 'Ustawienia slajdu';
+$lang['transform-slide-size'] = 'Rozmiar docelowy';
+$lang['transform-slide-position'] = 'Numer kolejności';

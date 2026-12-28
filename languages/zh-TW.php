@@ -4052,3 +4052,8 @@ $lang['resource-workflow-note'] = '備註（選填）';
 $lang['resource-workflow-delete'] = '刪除資源';
 $lang['resource-workflow-unavailable'] = '您無法對此狀態執行任何工作流程操作。';
 $lang['transform-edit-image'] = '編輯影像';
+
+$lang['transform-slideshow-title'] = '裁切投影片圖片';
+$lang['transform-slide-settings'] = '投影片設定';
+$lang['transform-slide-size'] = '目標尺寸';
+$lang['transform-slide-position'] = '序號';

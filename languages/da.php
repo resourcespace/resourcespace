@@ -4123,3 +4123,8 @@ $lang['embeddocument_generate_help'] = 'Opret en ekstern deling med fuld adgang 
 $lang['embeddocument_code'] = 'Indlejringskode';
 $lang['embeddocument_show_download'] = 'Vis PDF-downloadlinket i visningen';
 $lang['page-title_embeddocument_embed'] = 'Indlejrdokument';
+
+$lang['transform-slideshow-title'] = 'Beskær diasshowbillede';
+$lang['transform-slide-settings'] = 'Diasindstillinger';
+$lang['transform-slide-size'] = 'Målstørrelse';
+$lang['transform-slide-position'] = 'Sekvensnummer';

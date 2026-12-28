@@ -4141,3 +4141,8 @@ $lang['embeddocument_generate_help'] = 'Δημιουργήστε κοινή χρ
 $lang['embeddocument_code'] = 'Κώδικας ενσωμάτωσης';
 $lang['embeddocument_show_download'] = 'Εμφάνιση συνδέσμου λήψης PDF στον προβολέα';
 $lang['page-title_embeddocument_embed'] = 'Ενσωμάτωση εγγράφου';
+
+$lang['transform-slideshow-title'] = 'Περικοπή εικόνας παρουσίασης διαφανειών';
+$lang['transform-slide-settings'] = 'Ρυθμίσεις διαφάνειας';
+$lang['transform-slide-size'] = 'Μέγεθος προορισμού';
+$lang['transform-slide-position'] = 'Αριθμός σειράς';

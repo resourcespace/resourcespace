@@ -4054,3 +4054,8 @@ $lang['resource-workflow-help'] = 'এটি রিসোর্সের অব�
 $lang['resource-workflow-destination'] = 'রিসোর্সটি %status এ সরানো হবে।';
 $lang['resource-workflow-note'] = 'নোট (ঐচ্ছিক)';
 $lang['resource-workflow-delete'] = 'রিসোর্স মুছুন';
+
+$lang['transform-slideshow-title'] = 'স্লাইডশোর ছবি ক্রপ করুন';
+$lang['transform-slide-settings'] = 'স্লাইডের সেটিংস';
+$lang['transform-slide-size'] = 'লক্ষ্য আকার';
+$lang['transform-slide-position'] = 'ক্রমিক নম্বর';

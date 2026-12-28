@@ -4058,3 +4058,8 @@ $lang['embeddocument_generate_help'] = 'Створіть зовнішній за
 $lang['embeddocument_code'] = 'Код для вставки';
 $lang['embeddocument_show_download'] = 'Показати посилання на завантаження PDF у переглядачі';
 $lang['page-title_embeddocument_embed'] = 'Вставити документ';
+
+$lang['transform-slideshow-title'] = 'Обрізати зображення слайд-шоу';
+$lang['transform-slide-settings'] = 'Налаштування слайда';
+$lang['transform-slide-size'] = 'Цільовий розмір';
+$lang['transform-slide-position'] = 'Порядковий номер';

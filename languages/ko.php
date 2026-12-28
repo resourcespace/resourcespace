@@ -4060,3 +4060,8 @@ $lang['embeddocument_generate_help'] = '이 문서를 다른 웹사이트에 임
 $lang['embeddocument_code'] = '임베드 코드';
 $lang['embeddocument_show_download'] = '뷰어에 PDF 다운로드 링크 표시';
 $lang['page-title_embeddocument_embed'] = '문서 임베드';
+
+$lang['transform-slideshow-title'] = '슬라이드쇼 이미지 자르기';
+$lang['transform-slide-settings'] = '슬라이드 설정';
+$lang['transform-slide-size'] = '대상 크기';
+$lang['transform-slide-position'] = '순서 번호';

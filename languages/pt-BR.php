@@ -4124,3 +4124,8 @@ $lang['transform-edit-image-action-hint'] = 'O que você deseja fazer com sua im
 $lang['transform-crop'] = 'Cortar';
 $lang['transform-adjustments'] = 'Ajustes';
 $lang['transform-gamma'] = 'Gama';
+
+$lang['transform-slideshow-title'] = 'Recortar imagem da apresentação de slides';
+$lang['transform-slide-settings'] = 'Configurações do slide';
+$lang['transform-slide-size'] = 'Tamanho desejado';
+$lang['transform-slide-position'] = 'Número de sequência';

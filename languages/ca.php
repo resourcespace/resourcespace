@@ -4106,3 +4106,8 @@ $lang['embeddocument_generate_help'] = 'Crea un enllaç extern d\'accés complet
 $lang['embeddocument_code'] = 'Codi d\'inserció';
 $lang['embeddocument_show_download'] = 'Mostra l\'enllaç de descàrrega del PDF al visualitzador';
 $lang['page-title_embeddocument_embed'] = 'Insereix document';
+
+$lang['transform-slideshow-title'] = 'Retalla la imatge de la presentació de diapositives';
+$lang['transform-slide-settings'] = 'Configuració de la diapositiva';
+$lang['transform-slide-size'] = 'Mida de destinació';
+$lang['transform-slide-position'] = 'Número de seqüència';

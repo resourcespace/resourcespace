@@ -4120,3 +4120,8 @@ $lang['transform-edit-image-action-hint'] = 'Mitä haluat tehdä muokatulla kuva
 $lang['transform-crop'] = 'Rajaa';
 
 $lang['resource_type_specific_fields'] = 'Resurssityypin %resourcetype kentät';
+
+$lang['transform-slideshow-title'] = 'Rajaa diaesityksen kuva';
+$lang['transform-slide-settings'] = 'Dian asetukset';
+$lang['transform-slide-size'] = 'Kohdekoko';
+$lang['transform-slide-position'] = 'Järjestysnumero';

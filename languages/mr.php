@@ -4124,3 +4124,8 @@ $lang['resource-view-location'] = 'स्थान';
 $lang['attached-resources'] = 'संलग्न संसाधने';
 $lang['upload_quota_busy'] = 'दुसरा अपलोड अंतिम स्वरूपात आहे. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.';
 $lang['upload_log_selected'] = 'फाइल निवडली';
+
+$lang['transform-slideshow-title'] = 'स्लाइडशो प्रतिमा क्रॉप करा';
+$lang['transform-slide-settings'] = 'स्लाइड सेटिंग्ज';
+$lang['transform-slide-size'] = 'लक्ष्य आकार';
+$lang['transform-slide-position'] = 'क्रम संख्या';

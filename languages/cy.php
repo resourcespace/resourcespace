@@ -4058,3 +4058,8 @@ $lang['error_upload_authorisation_expired'] = 'Mae awdurdodi llwytho i fyny wedi
 $lang['error_upload_authorisation_renewal_failed'] = 'Ni ellid adnewyddu awdurdodi llwytho i fyny.';
 $lang['log-back'] = 'Yn ôl i\'r log';
 $lang['log-confirm-revert'] = 'Cadarnhau adferiad';
+
+$lang['transform-slideshow-title'] = 'Tocio delwedd y sioe sleidiau';
+$lang['transform-slide-settings'] = 'Gosodiadau sleid';
+$lang['transform-slide-size'] = 'Maint targed';
+$lang['transform-slide-position'] = 'Rhif dilyniant';

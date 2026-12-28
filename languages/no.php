@@ -4124,3 +4124,8 @@ $lang['embeddocument_show_download'] = 'Vis PDF-nedlastingslenke i visningsprogr
 $lang['page-title_embeddocument_embed'] = 'Bygg inn dokument';
 
 $lang['resource_type_specific_fields'] = 'Felt spesifikke for %resourcetype';
+
+$lang['transform-slideshow-title'] = 'Beskjær bilde for lysbildefremvisning';
+$lang['transform-slide-settings'] = 'Innstillinger for lysbilde';
+$lang['transform-slide-size'] = 'Målstørrelse';
+$lang['transform-slide-position'] = 'Sekvensnummer';

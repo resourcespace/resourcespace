@@ -4060,3 +4060,8 @@ $lang['download_size_small'] = 'Nhỏ';
 $lang['all_files_and_alternatives'] = 'Tất cả các tệp và các lựa chọn thay thế';
 $lang['action-edit-image'] = 'Chỉnh sửa hình ảnh';
 $lang['action-edit-video'] = 'Chỉnh sửa video';
+
+$lang['transform-slideshow-title'] = 'Cắt ảnh trình chiếu';
+$lang['transform-slide-settings'] = 'Cài đặt trang chiếu';
+$lang['transform-slide-size'] = 'Kích thước mục tiêu';
+$lang['transform-slide-position'] = 'Số thứ tự';

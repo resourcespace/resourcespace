@@ -4122,3 +4122,8 @@ $lang['view_in_browser_new_tab'] = 'Lihat di peramban (terbuka di tab baru)';
 $lang['download_header_original'] = 'Unduh berkas asli';
 $lang['download_header_hpr'] = 'Unduh versi besar';
 $lang['download_header_lpr'] = 'Unduh versi sedang';
+
+$lang['transform-slideshow-title'] = 'Pangkas gambar slideshow';
+$lang['transform-slide-settings'] = 'Pengaturan slide';
+$lang['transform-slide-size'] = 'Ukuran target';
+$lang['transform-slide-position'] = 'Nomor urutan';

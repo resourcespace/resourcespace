@@ -4112,3 +4112,8 @@ $lang['embeddocument_generate_help'] = 'ఈ డాక్యుమెంట్‌
 $lang['embeddocument_code'] = 'ఎంబెడ్ కోడ్';
 $lang['embeddocument_show_download'] = 'వీక్షణలో PDF డౌన్లోడ్ లింక్ చూపించు';
 $lang['page-title_embeddocument_embed'] = 'డాక్యుమెంట్ ఎంబెడ్ చేయండి';
+
+$lang['transform-slideshow-title'] = 'స్లైడ్‌షో చిత్రాన్ని కత్తిరించండి';
+$lang['transform-slide-settings'] = 'స్లైడ్ సెట్టింగ్‌లు';
+$lang['transform-slide-size'] = 'లక్ష్య పరిమాణం';
+$lang['transform-slide-position'] = 'క్రమ సంఖ్య';

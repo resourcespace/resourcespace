@@ -4059,3 +4059,8 @@ $lang['upload_quota_busy'] = 'กำลังดำเนินการอั�
 $lang['upload_log_selected'] = 'เลือกไฟล์แล้ว';
 $lang['upload_log_started'] = 'เริ่มอัปโหลดแล้ว';
 $lang['upload_log_processing_complete'] = 'การประมวลผลเสร็จสมบูรณ์';
+
+$lang['transform-slideshow-title'] = 'ครอบตัดภาพสไลด์โชว์';
+$lang['transform-slide-settings'] = 'การตั้งค่าสไลด์';
+$lang['transform-slide-size'] = 'ขนาดเป้าหมาย';
+$lang['transform-slide-position'] = 'หมายเลขลำดับ';

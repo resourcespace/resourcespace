@@ -4118,3 +4118,8 @@ $lang['embeddocument_generate_help'] = 'Creează un link extern cu acces complet
 $lang['embeddocument_code'] = 'Cod de încorporare';
 $lang['embeddocument_show_download'] = 'Afișează linkul de descărcare PDF în vizualizator';
 $lang['page-title_embeddocument_embed'] = 'Încorporează documentul';
+
+$lang['transform-slideshow-title'] = 'Decupează imaginea pentru prezentarea de diapozitive';
+$lang['transform-slide-settings'] = 'Setări diapozitiv';
+$lang['transform-slide-size'] = 'Dimensiune țintă';
+$lang['transform-slide-position'] = 'Număr de ordine';

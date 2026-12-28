@@ -4057,3 +4057,8 @@ $lang['embeddocument_generate_help'] = 'یک اشتراک خارجی با دست
 $lang['embeddocument_code'] = 'کد جاسازی';
 $lang['embeddocument_show_download'] = 'نمایش لینک دانلود PDF در نمایشگر';
 $lang['page-title_embeddocument_embed'] = 'جاسازی سند';
+
+$lang['transform-slideshow-title'] = 'برش تصویر اسلایدشو';
+$lang['transform-slide-settings'] = 'تنظیمات اسلاید';
+$lang['transform-slide-size'] = 'اندازهٔ مقصد';
+$lang['transform-slide-position'] = 'شمارهٔ ترتیب';

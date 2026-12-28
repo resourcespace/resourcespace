@@ -4148,3 +4148,8 @@ $lang['relations'] = 'علاقات';
 $lang['rights'] = 'حقوق الاستخدام';
 $lang['analytics'] = 'تحليلات';
 $lang['analytics_views_by_group'] = 'المشاهدات حسب مجموعة المستخدم';
+
+$lang['transform-slideshow-title'] = 'اقتصاص صورة عرض الشرائح';
+$lang['transform-slide-settings'] = 'إعدادات الشريحة';
+$lang['transform-slide-size'] = 'الحجم المستهدف';
+$lang['transform-slide-position'] = 'رقم التسلسل';

@@ -4061,3 +4061,8 @@ $lang['embedimage_share'] = 'छवि एम्बेड करें';
 $lang['embedimage_generate_help'] = 'इस छवि को किसी अन्य वेबसाइट पर एम्बेड करने के लिए पूर्ण-प्रवेश बाहरी साझा बनाएँ।';
 $lang['embedimage_help'] = 'इस छवि को दूरस्थ वेबसाइट पर एम्बेड करने के लिए नीचे दिया गया HTML कॉपी और पेस्ट करें।';
 $lang['embeddocument_generate'] = 'एम्बेड कोड उत्पन्न करें';
+
+$lang['transform-slideshow-title'] = 'स्लाइडशो की छवि क्रॉप करें';
+$lang['transform-slide-settings'] = 'स्लाइड की सेटिंग';
+$lang['transform-slide-size'] = 'लक्षित आकार';
+$lang['transform-slide-position'] = 'क्रम संख्या';

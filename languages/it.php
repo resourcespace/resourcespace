@@ -4089,3 +4089,8 @@ $lang['analytics_weeks'] = 'Totali settimanali per le ultime otto settimane';
 $lang['uploaddate'] = 'Data di caricamento';
 $lang['displayall'] = 'Mostra tutto';
 $lang['show'] = 'Mostra';
+
+$lang['transform-slideshow-title'] = 'Ritaglia l’immagine della presentazione';
+$lang['transform-slide-settings'] = 'Impostazioni della diapositiva';
+$lang['transform-slide-size'] = 'Dimensione di destinazione';
+$lang['transform-slide-position'] = 'Numero di sequenza';

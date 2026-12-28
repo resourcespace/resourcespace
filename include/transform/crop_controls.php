@@ -1,62 +1,41 @@
 <?php
 
 /** Shared transform controls, rendered inside the entry page's chosen layout. */
+
+$manage_slideshow = trim($manage_slideshow_action) !== '';
+$slideshow_editor = !$resource_image_panel && $manage_slideshow && $allowed_save_actions['slideshow'];
 ?>
-
-<div class="BasicsBox">
-<?php if (!$resource_image_panel) { ?>
-<h1><?php echo escape($saveaction == "original" ? $lang['imagetoolstransformoriginal'] : $lang['imagetoolstransform']); ?></h1>
-<?php } ?>
-
+<div class="<?php echo $slideshow_editor ? 'transform-page' : 'BasicsBox'; ?>">
 <?php
-# slider, sound, controls
-
-if (strpos($return_to_url, "pages/admin/admin_manage_slideshow.php") !== false)
-    {
-    // Arrived from Manage slideshow page
-    $links_trail = array(
-        array(
-            'title' => $lang["systemsetup"],
-            'href'  => $baseurl_short . "pages/admin/admin_home.php",
-            'menu' =>  true
-        ),
-        array(
-            'title' => $lang["manage_slideshow"],
-            'href'  => $baseurl_short . "pages/admin/admin_manage_slideshow.php",
-        )
-    );
-    }
-else
-    {
-    $links_trail = array(
-        array(
-            'title' => $lang["backtoview"] . " #" . $ref,
-            'href'  => $view_url,
-        )
-    );
-    }
-
-$links_trail[] = array('title' => $saveaction == "original" ? $lang['imagetoolstransformoriginal'] : $lang['imagetoolstransform'],   
-    'help'  => "plugins/transform",
-    );
-
 if (!$resource_image_panel) {
-    renderBreadcrumbs($links_trail);
-}
-
-?>
-<?php if (!$resource_image_panel) { ?>
-<p><?php
-    if($cropperestricted) {
-        echo strip_tags_and_attributes($lang['transformblurbrestricted']);
+    $title = $slideshow_editor
+        ? $lang['transform-slideshow-title']
+        : ($saveaction === 'original' ? $lang['imagetoolstransformoriginal'] : $lang['imagetoolstransform']);
+    if ($slideshow_editor || str_contains($return_to_url, 'pages/admin/admin_manage_slideshow.php')) {
+        $links_trail = [
+            ['title' => $lang['systemsetup'], 'href' => $baseurl_short . 'pages/admin/admin_home.php', 'menu' => true],
+            ['title' => $lang['manage_slideshow'], 'href' => $baseurl_short . 'pages/admin/admin_manage_slideshow.php'],
+        ];
     } else {
-        $blurb = $saveaction == "original" ? $lang['transformblurb-original'] : $lang['transformblurb'];
-        echo strip_tags_and_attributes($blurb);
-    }?>
-</p>
-<?php } ?>
+        $links_trail = [['title' => $lang['backtoview'] . ' #' . $ref, 'href' => $view_url]];
+    }
+    $links_trail[] = ['title' => $title, 'help' => 'plugins/transform'];
 
-
+    if ($slideshow_editor) {
+        render_admin_page_header($title, $links_trail, description: $lang['transformcrophelp']);
+        ?>
+        <div class="main-content transform-editor">
+        <?php
+    } else {
+        $blurb = $saveaction === 'original' ? $lang['transformblurb-original'] : $lang['transformblurb'];
+        ?>
+        <h1><?php echo escape($title); ?></h1>
+        <?php renderBreadcrumbs($links_trail); ?>
+        <p><?php echo strip_tags_and_attributes($cropperestricted ? $lang['transformblurbrestricted'] : $blurb); ?></p>
+        <?php
+    }
+}
+?>
 <div id="cropdiv">
     <div id="cropimgdiv"
         <?php echo $resource_image_panel ? 'data-resource-image-preview' : 'onmouseover="unfocus_widths();"'; ?>>
@@ -488,7 +467,6 @@ if (!$resource_image_panel) {
         'original' => $lang['transform_original'],
         'preview' => $lang['useaspreviewimage'],
     ], array_filter($allowed_save_actions));
-    $manage_slideshow = trim($manage_slideshow_action) !== '';
     if ($manage_slideshow) {
         $saveactions = array_intersect_key($saveactions, ['slideshow' => true]);
     }
@@ -506,7 +484,7 @@ if (!$resource_image_panel) {
             );
     }
     $reset_tool = array(
-        "name"      => "Reset",
+        "name"      => $slideshow_editor ? $lang['job_reset'] : "Reset",
         "action"    => "cropReload('reset');return false;",
         "icon"      => $resource_image_panel ? "icon-undo-2" : "icon-history",
         );
@@ -516,18 +494,18 @@ if (!$resource_image_panel) {
     if($cropper_rotation)
         {
         $imagetools[] = array(
-            "name"      => "Rotate",
+            "name"      => $slideshow_editor ? $lang['transform_tool_rotate'] : "Rotate",
             "action"    => "cropReload('rotate');return false;",
             "icon"      => "icon-rotate-cw",
             );
         }
     $imagetools[] = array(
-        "name"      => "Flip horizontally",
+        "name"      => $slideshow_editor ? $lang['transform_tool_flip_horizontal'] : "Flip horizontally",
         "action"    => "cropReload('flipx');return false;",
         "icon"      => "icon-flip-horizontal",
         );
     $imagetools[] = array(
-        "name"      => "Flip vertically",
+        "name"      => $slideshow_editor ? $lang['transform_tool_flip_vertical'] : "Flip vertically",
         "action"    => "cropReload('flipy');return false;",
         "icon"      => "icon-flip-vertical",
         );
@@ -567,6 +545,17 @@ if (!$resource_image_panel) {
         }
         </script>
     <?php } ?>
+    <?php if ($slideshow_editor) { ?>
+        <div id="imagetool-toolbar" role="group" aria-label="<?php echo escape($lang['imagetools']); ?>">
+            <?php foreach ($imagetools as $imagetool) { ?>
+                <button type="button" onclick="<?php echo escape($imagetool['action']); ?>"
+                    title="<?php echo escape($imagetool['name']); ?>"
+                    aria-label="<?php echo escape($imagetool['name']); ?>">
+                    <span class="<?php echo escape($imagetool['icon']); ?>" aria-hidden="true"></span>
+                </button>
+            <?php } ?>
+        </div>
+    <?php } else { ?>
     <div id="imagetool-toolbar" <?php echo $resource_image_panel ? 'data-resource-image-tools' : ''; ?>>
         <table style="margin:auto;">
         <?php
@@ -609,8 +598,9 @@ if (!$resource_image_panel) {
             ?>            
         </table>
     </div>
+    <?php } ?>
     <div>
-    <p>
+    <p<?php echo $slideshow_editor ? ' class="transform-image-size"' : ''; ?>>
         <?php
         # MP calculation
         $mp=round(($origwidth*$origheight)/1000000,1);
@@ -803,9 +793,28 @@ $image_crop_url = $baseurl_short . 'pages/transform/image_crop.php';
 
             <div class="imagetools_save_action" id="imagetools_slideshow_actions" style="display: none;">
 
-                <div class="Question textcenter"><strong><?php echo escape($lang['transformcrophelp']); ?></strong></div>
-                <?php
-                render_text_question($lang["slideshowsequencenumber"],"sequence",'',true,'',$manage_slideshow_id);
+                <?php if ($slideshow_editor) { ?>
+                    <h2><?php echo escape($lang['transform-slide-settings']); ?></h2>
+                    <p class="transform-slide-size">
+                        <?php echo escape($lang['transform-slide-size']); ?>
+                        <strong>
+                            <?php echo (int) $sswidth; ?> &times; <?php echo (int) $ssheight; ?>
+                            <?php echo escape($lang['px']); ?>
+                        </strong>
+                    </p>
+                <?php } else { ?>
+                    <div class="Question textcenter">
+                        <strong><?php echo escape($lang['transformcrophelp']); ?></strong>
+                    </div>
+                <?php }
+                render_text_question(
+                    escape($slideshow_editor ? $lang['transform-slide-position'] : $lang['slideshowsequencenumber']),
+                    'sequence',
+                    '',
+                    true,
+                    '',
+                    $manage_slideshow_id
+                );
                 ?>
                 <div class="QuestionSubmit">
 
@@ -887,8 +896,9 @@ $image_crop_url = $baseurl_short . 'pages/transform/image_crop.php';
             </div>
         </div>
     </div>
-
-             
+    </div>
 </form>
-
+<?php if ($slideshow_editor) { ?>
+    </div>
+<?php } ?>
 </div>

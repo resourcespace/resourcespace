@@ -2,41 +2,22 @@
 
 function render_new_slide_form(array $slideshow_files)
 {
-    global $baseurl, $lang, $cropper_enable_replace_slideshow;
+    global $lang, $cropper_enable_replace_slideshow;
 
     if (!$cropper_enable_replace_slideshow) {
         echo '<p>' . escape($lang['slideshow_enable_image_tools']) . '</p>';
         return;
     }
-    $return_to_url = $baseurl . '/pages/admin/admin_manage_slideshow.php';
 
     // Calculate the next slideshow image ID (ie. filename will be ID.jpg)
     $last_slideshow_file = end($slideshow_files);
     $new_slideshow_id = isset($last_slideshow_file["ref"]) ? ($last_slideshow_file["ref"] + 1) : 1;
     ?>
     <div id="add_new_slideshow" class="Question">
-        <span class="stdwidth">
-            <button type="submit" onclick="jQuery('#new_slideshow_form').fadeIn(); return false;"><?php echo escape($lang['action-add-new']); ?></button>
-            <form
-                id="new_slideshow_form"
-                method="POST"
-                action="<?php echo $baseurl; ?>/pages/transform/crop.php"
-                onsubmit="return CentralSpacePost(this);"
-            >
-                <?php generateFormToken("add_new_slideshow"); ?>
-                <input
-                    name="ref"
-                    type="text"
-                    value="<?php echo escape($lang['resourceid']); ?>"
-                    onfocus="if(this.value == '<?php echo escape($lang['resourceid']); ?>') { this.value = ''; }"
-                    onblur="if(this.value == '') {this.value = '<?php echo escape($lang['resourceid']); ?>';}"
-                >
-                <input name="manage_slideshow_action" type="hidden" value="add_new">
-                <input name="manage_slideshow_id" type="hidden" value="<?php echo $new_slideshow_id; ?>">
-                <input name="return_to_url" type="hidden" value="<?php echo $return_to_url; ?>">
-                <button type="submit"><?php echo escape($lang['action-submit-button-label']); ?></button>
-            </form>
-        </span>
+        <button type="button" onclick="jQuery('#new_slideshow_form').fadeIn();">
+            <?php echo escape($lang['action-add-new']); ?>
+        </button>
+        <?php render_slideshow_crop_form($new_slideshow_id, true); ?>
         <div class="clearerleft"></div>
     </div>
     <?php
@@ -45,7 +26,7 @@ function render_new_slide_form(array $slideshow_files)
 
 function render_replace_slide_button($slideshow_image, array $slideshow_file_info)
 {
-    global $lang, $baseurl, $cropper_enable_replace_slideshow;
+    global $lang, $cropper_enable_replace_slideshow;
 
     if ($cropper_enable_replace_slideshow != 1) {
             return; // if config option in image tools doesn't allow slideshow images to be edited, then do not show input field
@@ -66,48 +47,55 @@ function render_replace_slide_button($slideshow_image, array $slideshow_file_inf
         <i aria-hidden="true" class="icon-crop"></i>
         <?php echo escape($lang['transform-recrop']); ?>
     </button>
-    <form hidden id="RecropSlideshowImage_<?php echo $slideshow_image; ?>"
-          method="POST"
-          action="<?php echo $baseurl; ?>/pages/transform/crop.php"
-          onsubmit="return CentralSpacePost(this);">
-        <?php generateFormToken("RecropSlideshowImage_{$slideshow_image}"); ?>
-        <input name="ref" type="hidden" value="<?php echo $slideshow_file_info['resource_ref']; ?>">
-        <input name="manage_slideshow_action" type="hidden" value="replace">
-        <input name="manage_slideshow_id" type="hidden" value="<?php echo $slideshow_image; ?>">
-        <input name="return_to_url" type="hidden" value="<?php echo $baseurl; ?>/pages/admin/admin_manage_slideshow.php">
-    </form>
         <?php
+        render_slideshow_crop_form((int) $slideshow_image, false, (int) $slideshow_file_info['resource_ref']);
     }
 }
 
 
 function render_replace_slide_form($replace_slideshow_id)
 {
-    global $baseurl, $lang, $cropper_enable_replace_slideshow;
+    global $cropper_enable_replace_slideshow;
 
-    if ($cropper_enable_replace_slideshow != 1) {
-        return;
+    if ($cropper_enable_replace_slideshow == 1) {
+        render_slideshow_crop_form((int) $replace_slideshow_id, false);
     }
+}
 
-    $return_to_url = $baseurl . '/pages/admin/admin_manage_slideshow.php';
+/**
+ * Open the editor by GET so that reloading keeps the source and slide position. Saving uses a separate POST form.
+ *
+ * @param int $sequence Slideshow position, updated in the form when the user reorders slides.
+ * @param bool $new_slide Whether to add a slide instead of replacing an existing one.
+ * @param int|null $resource Existing source for re-cropping, or null to ask for a resource ID.
+ * @return void
+ */
+function render_slideshow_crop_form(int $sequence, bool $new_slide, ?int $resource = null): void
+{
+    global $baseurl_short, $lang;
+
+    $form_id = match (true) {
+        $new_slide => 'new_slideshow_form',
+        $resource !== null => "RecropSlideshowImage_{$sequence}",
+        default => "replace_slideshow_image_form_{$sequence}",
+    };
     ?>
-    <form
-        id="replace_slideshow_image_form_<?php echo $replace_slideshow_id; ?>"
-        method="POST"
-        action="<?php echo $baseurl; ?>/pages/transform/crop.php"
-        onsubmit="return CentralSpacePost(this);"
-        class="slideshow-replacement" hidden>
-        <?php generateFormToken("replace_slideshow_image_form_{$replace_slideshow_id}"); ?>
-        <input
-            name="ref"
-            type="text"
-            placeholder="<?php echo escape($lang['resourceid']); ?>"
-            aria-label="<?php echo escape($lang['resourceid']); ?>"
-        >
-        <input name="manage_slideshow_action" type="hidden" value="replace">
-        <input name="manage_slideshow_id" type="hidden" value="<?php echo $replace_slideshow_id; ?>">
-        <input name="return_to_url" type="hidden" value="<?php echo $return_to_url; ?>">
-        <button type="submit"><?php echo escape($lang['action-submit-button-label']); ?></button>
+    <form id="<?php echo escape($form_id); ?>" method="get"
+        action="<?php echo escape($baseurl_short . 'pages/transform/crop.php'); ?>"
+        onsubmit="return CentralSpaceLoad(this.action + '?' + jQuery(this).serialize(), true);"
+        <?php echo $new_slide ? '' : 'hidden'; ?>
+        <?php echo !$new_slide && $resource === null ? 'class="slideshow-replacement"' : ''; ?>
+    >
+        <input name="manage_slideshow_action" type="hidden" value="<?php echo $new_slide ? 'add_new' : 'replace'; ?>">
+        <input name="manage_slideshow_id" type="hidden" value="<?php echo $sequence; ?>">
+        <?php if ($resource !== null) { ?>
+            <input name="ref" type="hidden" value="<?php echo $resource; ?>">
+        <?php } else { ?>
+            <input name="ref" type="text" inputmode="numeric" pattern="[0-9]+" required
+                placeholder="<?php echo escape($lang['resourceid']); ?>"
+                aria-label="<?php echo escape($lang['resourceid']); ?>">
+            <button type="submit"><?php echo escape($lang['action-submit-button-label']); ?></button>
+        <?php } ?>
     </form>
     <?php
 }

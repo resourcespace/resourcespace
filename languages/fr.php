@@ -4129,3 +4129,8 @@ $lang['transform-crop-original-dimension'] = 'Original : %s%s';
 $lang['transform-alternative-name'] = 'Nom du fichier alternatif';
 $lang['transform-alternative-description'] = 'Description du fichier alternatif';
 $lang['embedvideo_generate'] = 'Générer le code d’intégration';
+
+$lang['transform-slideshow-title'] = 'Recadrer l’image du diaporama';
+$lang['transform-slide-settings'] = 'Paramètres de la diapositive';
+$lang['transform-slide-size'] = 'Taille cible';
+$lang['transform-slide-position'] = 'Numéro d’ordre';

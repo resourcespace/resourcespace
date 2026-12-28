@@ -4129,3 +4129,8 @@ $lang['embeddocument_generate_help'] = 'このドキュメントを他のウェ�
 $lang['embeddocument_code'] = '埋め込みコード';
 $lang['embeddocument_show_download'] = 'ビューアにPDFダウンロードリンクを表示';
 $lang['page-title_embeddocument_embed'] = 'ドキュメントを埋め込む';
+
+$lang['transform-slideshow-title'] = 'スライドショー画像をトリミング';
+$lang['transform-slide-settings'] = 'スライドの設定';
+$lang['transform-slide-size'] = '指定サイズ';
+$lang['transform-slide-position'] = '順序番号';

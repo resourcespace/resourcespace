@@ -4050,3 +4050,8 @@ $lang['resource-workflow-note'] = 'تێبینی (هەڵبژێردراو)';
 $lang['resource-workflow-delete'] = 'سڕینەوەی سەرچاوە';
 $lang['resource-workflow-unavailable'] = 'هیچ کردارێکی کارەبەری بۆ ئەم دۆخە بەردەست نییە.';
 $lang['transform-edit-image'] = 'وێنە دەستکاری بکە';
+
+$lang['transform-slideshow-title'] = 'وێنەی سلایدشۆ ببڕە';
+$lang['transform-slide-settings'] = 'ڕێکخستنەکانی سلاید';
+$lang['transform-slide-size'] = 'قەبارەی ئامانج';
+$lang['transform-slide-position'] = 'ژمارەی ڕیزبەندی';

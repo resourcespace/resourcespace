@@ -4128,3 +4128,8 @@ $lang['resource-workflow-help'] = 'Isso altera o status do recurso e pode notifi
 $lang['resource-workflow-destination'] = 'Move o recurso para %status.';
 $lang['resource-workflow-note'] = 'Nota (opcional)';
 $lang['resource-workflow-delete'] = 'Excluir recurso';
+
+$lang['transform-slideshow-title'] = 'Recortar imagem da apresentação de diapositivos';
+$lang['transform-slide-settings'] = 'Definições do diapositivo';
+$lang['transform-slide-size'] = 'Tamanho pretendido';
+$lang['transform-slide-position'] = 'Número de sequência';

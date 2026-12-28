@@ -4133,3 +4133,8 @@ $lang['download_header_scr'] = 'Ladda ner liten';
 $lang['download_options'] = 'Nedladdningsalternativ';
 $lang['download_size_large'] = 'Stor';
 $lang['download_size_medium'] = 'Medium';
+
+$lang['transform-slideshow-title'] = 'Beskär bild för bildspel';
+$lang['transform-slide-settings'] = 'Bildinställningar';
+$lang['transform-slide-size'] = 'Målstorlek';
+$lang['transform-slide-position'] = 'Sekvensnummer';

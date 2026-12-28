@@ -4057,3 +4057,8 @@ $lang['embeddocument_generate_help'] = 'Tengeneza ushirikiano wa nje wa upatikan
 $lang['embeddocument_code'] = 'Msimbo wa kuingiza';
 $lang['embeddocument_show_download'] = 'Onyesha kiungo cha kupakua PDF kwenye mtazamaji';
 $lang['page-title_embeddocument_embed'] = 'Ingiza hati';
+
+$lang['transform-slideshow-title'] = 'Kata picha ya slaidi';
+$lang['transform-slide-settings'] = 'Mipangilio ya slaidi';
+$lang['transform-slide-size'] = 'Ukubwa lengwa';
+$lang['transform-slide-position'] = 'Nambari ya mfuatano';

@@ -12213,6 +12213,52 @@ fieldset.config-dependent-field {
     outline-offset: 1px;
 }
 
+.transform-editor #imagetool-toolbar {
+    justify-content: center;
+    gap: var(--space-8);
+}
+
+.transform-editor #imagetool-toolbar button {
+    width: var(--space-48);
+    height: var(--space-48);
+    border-radius: var(--space-4);
+}
+
+.transform-editor #cropimgdiv {
+    padding: var(--space-16);
+}
+
+.transform-editor #imagetools_form {
+    padding: var(--space-24);
+}
+
+.transform-editor h2 {
+    margin: 0 0 var(--space-16);
+    font-size: 1.25rem;
+}
+
+.transform-slide-size {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin: 0 0 var(--space-16);
+    padding-bottom: var(--space-16);
+    border-bottom: 1px solid var(--colour-surface-400);
+}
+
+.transform-editor #sequence_input,
+.transform-editor #imagetools_form input[type="submit"] {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--space-48);
+    font-size: 1rem;
+}
+
+.transform-editor #imagetools_form input[type="submit"] {
+    white-space: normal;
+}
+
 #cropimgdiv {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

@@ -4059,3 +4059,8 @@ $lang['embeddocument_generate_help'] = 'Vytvořte externí sdílení s plným p�
 $lang['embeddocument_code'] = 'Kód pro vložení';
 $lang['embeddocument_show_download'] = 'Zobrazit odkaz ke stažení PDF ve prohlížeči';
 $lang['page-title_embeddocument_embed'] = 'Vložit dokument';
+
+$lang['transform-slideshow-title'] = 'Oříznout obrázek prezentace';
+$lang['transform-slide-settings'] = 'Nastavení snímku';
+$lang['transform-slide-size'] = 'Cílová velikost';
+$lang['transform-slide-position'] = 'Pořadové číslo';

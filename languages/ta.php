@@ -4126,3 +4126,9 @@ $lang['resource-workflow-attribution'] = '%user மூலம் %date அன்�
 $lang['resource-workflow-choices'] = 'நிலையை மாற்று';
 $lang['resource-workflow-help'] = 'இது வளத்தின் நிலையை மாற்றும் மற்றும் மற்ற பயனர்களுக்கு அறிவிக்கலாம்.';
 $lang['resource-workflow-destination'] = 'வளத்தை %status க்கு நகர்த்துகிறது.';
+
+$lang['transform-slide-size'] = 'இலக்கு அளவு';
+$lang['transform-slide-position'] = 'வரிசை எண்';
+
+$lang['transform-slideshow-title'] = 'ஸ்லைடுஷோ படத்தைச் செதுக்கவும்';
+$lang['transform-slide-settings'] = 'ஸ்லைடு அமைப்புகள்';

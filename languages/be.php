@@ -4056,3 +4056,8 @@ $lang['embeddocument_generate_help'] = 'Стварыце поўнадоступ�
 $lang['embeddocument_code'] = 'Код для ўбудавання';
 $lang['embeddocument_show_download'] = 'Паказаць спасылку на загрузку PDF у праглядальніку';
 $lang['page-title_embeddocument_embed'] = 'Убудаваць дакумент';
+
+$lang['transform-slideshow-title'] = 'Абрэзаць выяву слайд-шоў';
+$lang['transform-slide-settings'] = 'Налады слайда';
+$lang['transform-slide-size'] = 'Мэтавы памер';
+$lang['transform-slide-position'] = 'Нумар паслядоўнасці';
