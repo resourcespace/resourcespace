@@ -1,0 +1,7 @@
+Defines the actions users can take to move resources between workflow states.
+ref,int(11),Uniquely identifies the workflow action.
+name,varchar(200),Sets the name shown for the action in workflow administration.
+text,varchar(500),Describes the action beside its button on the resource view page.
+buttontext,varchar(255),Sets the label on the action button.
+statusfrom,varchar(255),Stores a comma-separated list of state codes from which the action is available.
+statusto,int(11),Specifies the destination workflow state code.

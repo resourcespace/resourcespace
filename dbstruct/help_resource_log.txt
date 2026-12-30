@@ -11,3 +11,4 @@ usageoption,int(11),The resource download usage option
 access_key,char(50),External access key (added/deleted)
 previous_value,longtext,The original value - before the change being logged.
 alt_ref,int(11),Reference of alternative file, if present. 
+previous_file_alt_ref,int(11),References the alternative file that holds the previous version of the resource file.

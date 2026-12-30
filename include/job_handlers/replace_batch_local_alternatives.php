@@ -16,8 +16,12 @@ $maxref         = $job_data['batch_replace_max'];
 $collectionid   = $job_data['batch_replace_col'];
 $filename_field = $job_data['filename_field'];
 
-if (!file_exists($local_path)) {
+$allowed = local_batch_replace_allowed($collectionid, true);
+if (!$allowed || !is_dir($local_path)) {
     job_queue_update($jobref, $job_data, STATUS_ERROR);
+    $reason = $allowed ? $lang['error_file_upload_cond-InvalidUploadPath'] : $lang['error-permissiondenied'];
+    message_add($job['user'], $lang['replaceresourcebatch'] . ': ' . $reason);
+    return;
 }
 
 $logtext = array();
@@ -64,7 +68,7 @@ foreach ($foldercontents as $objectindex => $object) {
         $errors[] = "Failed to find matching alternative file record for: " .  $filename;
     } else if (count($alternatives) === 1 || $replace_alt_batch_existing) {
         $copy_error = false;
-        foreach ($alternatives as $alternative) {
+        foreach (local_batch_replace_targets($alternatives, $errors, $copy_error) as $alternative) {
             $ref = $alternative['ref'];
             $resource = $alternative['resource'];
             $extension = $alternative['file_extension'];

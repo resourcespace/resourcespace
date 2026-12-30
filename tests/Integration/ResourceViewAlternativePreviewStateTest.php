@@ -135,4 +135,28 @@ it('reports alternative preview job state only for the matching resource and fil
         );
     }
     $check(!resource_preview_job_in_progress(0), 'Invalid resource had pending preview state');
+
+    $owner = $GLOBALS['userref'] + 1000;
+    $job = job_queue_add('upload_processing', ['resource' => (string) $resource], $owner);
+    expect($job)->toBeInt();
+    $jobs[] = $job;
+    expect(resource_preview_job_in_progress($resource))->toBeFalse()
+        ->and(resource_preview_job_in_progress($resource, include_upload_processing: true))->toBeTrue();
+    job_queue_update($job, ['resource' => $resource, 'alternative' => $alternative], STATUS_INPROGRESS);
+    expect(resource_preview_job_in_progress($resource, include_upload_processing: true))->toBeFalse()
+        ->and(resource_preview_job_in_progress($resource, $alternative, true))->toBeTrue();
+
+    // A miss must not scan unrelated active jobs, even those belonging to other users.
+    for ($i = 1; $i <= 30; ++$i) {
+        $other = job_queue_add('create_previews', ['resource' => $resource + $i], $owner);
+        expect($other)->toBeInt();
+        $jobs[] = $other;
+    }
+    $reads = static fn(): int => (int) array_sum(array_column(
+        ps_query("SHOW SESSION STATUS LIKE 'Handler_read%'"),
+        'Value'
+    ));
+    $before = $reads();
+    $found = resource_preview_job_in_progress($resource, $alternative + 1, true);
+    expect($found)->toBeFalse()->and($reads() - $before)->toBeLessThan(30);
 });

@@ -1,0 +1,6 @@
+Stores details of short-lived access tokens issued to Model Context Protocol (MCP) clients.
+token_hash,varchar(64),Stores a SHA-256 hash of the MCP endpoint URI and bearer token.
+user,int(11),Identifies the user who authorised the client.
+client_id,text,Identifies the OAuth client that received the token.
+session_hash,varchar(64),Links the token to the user's session using a SHA-256 hash.
+expires,int(11),Specifies when the token expires as a Unix timestamp.

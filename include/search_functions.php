@@ -1341,6 +1341,7 @@ function get_upload_here_selected_nodes($search, array $nodes)
  * @param bool $stats_logging Record keyword usage for this search
  * @param list<int>|null $candidate_refs Optional subset of resources to search.
  * @param bool $exclude_confidential_overrides Apply effective custom access, including edit exceptions.
+ * @param string|bool $go Navigation direction, empty string for a boundary check, or false outside navigation.
  * @return array Matching resource IDs, including any separate custom access variants
  */
 function search_resource_ids(
@@ -1353,7 +1354,8 @@ function search_resource_ids(
     $order_by = 'resourceid',
     bool $stats_logging = true,
     ?array $candidate_refs = null,
-    bool $exclude_confidential_overrides = false
+    bool $exclude_confidential_overrides = false,
+    string|bool $go = false
 ): array {
     $result = do_search(
         $search,
@@ -1361,6 +1363,7 @@ function search_resource_ids(
         $order_by,
         $archive,
         sort: $sort,
+        go: $go,
         stats_logging: $stats_logging,
         return_refs_only: true,
         editable_only: $editable_only,
@@ -1373,6 +1376,54 @@ function search_resource_ids(
         return [];
     }
     return $result['refs'] ?? array_column($result, 'ref');
+}
+
+/**
+ * Find the resources on either side of the current result. The page offset is a hint only.
+ * A direct link or a changed search may need the ordered IDs to locate the resource.
+ *
+ * @param int $ref Current resource reference.
+ * @param array $options Named search arguments shared by do_search() and search_resource_ids().
+ * @param int $offset Start of the current results page.
+ * @param int $per_page Requested page size.
+ * @param int|null $curpos Previous position of a resource removed from the results.
+ * @return array{position: ?int, previous: ?int, next: ?int} Zero-based position and adjacent references.
+ */
+function search_resource_neighbours(int $ref, array $options, int $offset, int $per_page, ?int $curpos): array
+{
+    $page = hook('modifypagingresult');
+    $start = 0;
+    if (!$page) {
+        // Include both page boundaries. Never let a client-supplied page size request an unlimited search.
+        $start = max(0, $offset - 1);
+        $size = min(250, max(1, $per_page));
+        $page = do_search(...(['fetchrows' => [$start, $size + 2]] + $options));
+    }
+    if (!isset($page['data'])) {
+        // A paging hook or legacy provider may supply its own complete row list.
+        $start = 0;
+    }
+    $refs = is_array($page) ? array_column($page['data'] ?? $page, 'ref') : [];
+    $index = array_search($ref, $refs);
+    $missing_previous = $start > 0 && ($index === false || $index === 0);
+    $missing_next = isset($page['total']) && $start + count($refs) < $page['total']
+        && ($index === false || $index === count($refs) - 1);
+    if ($missing_previous || $missing_next) {
+        $start = 0;
+        $refs = search_resource_ids(...$options);
+        $index = array_search($ref, $refs);
+    }
+    if ($index === false && $curpos === null) {
+        return ['position' => null, 'previous' => null, 'next' => null];
+    }
+    // Once a result drops out, the following item occupies its former position.
+    $current = $index === false ? $curpos : $index;
+    $next = $index === false ? $current : $current + 1;
+    return [
+        'position' => $start + $current,
+        'previous' => isset($refs[$current - 1]) ? (int) $refs[$current - 1] : null,
+        'next' => isset($refs[$next]) ? (int) $refs[$next] : null,
+    ];
 }
 
 /**

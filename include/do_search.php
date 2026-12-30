@@ -205,7 +205,22 @@ function search_run_special(ParsedSearch $parsed, SearchQuery $query, SearchCont
         $query->plugin_filter,
         $query->plugin_joins
     );
-    $result = search_special_execute($special, $ctx->fetchrows, $ctx->return_refs_only, $ctx->returnsql);
+    // The reduced special query drops ORDER BY. Navigation needs display order even for a boundary check (go = '').
+    $ordered_ids = $ctx->native_ref_list && $ctx->go !== false && $ctx->return_refs_only
+        && $ctx->fetchrows === -1 && !$ctx->returnsql;
+    $result = search_special_execute(
+        $special,
+        $ctx->fetchrows,
+        $ctx->return_refs_only && !$ordered_ids,
+        $ctx->returnsql || $ordered_ids
+    );
+    if ($ordered_ids && $result instanceof PreparedStatementQuery) {
+        if ($special->hard_limit !== null) {
+            $result->sql .= ' LIMIT ' . $special->hard_limit;
+        }
+        $ids = ps_query($result->sql, $result->parameters, fetch_specific_columns: 'ref');
+        $result = ['refs' => $ids, 'total' => count($ids)];
+    }
     if ($result !== false && $ctx->custom_access_mode !== 'candidates') {
         log_keyword_usage($query->keywords_used, $result);
     }

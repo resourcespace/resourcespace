@@ -1,0 +1,15 @@
+Stores watched searches and their results so users can be notified of changes.
+ref,int(11),Uniquely identifies the watched search.
+created,datetime,Records when the user started watching the search.
+owner,int(11),Identifies the user who owns the watched search.
+title,varchar(500),Stores the description generated from the search terms and resource types.
+search,TEXT,Stores the query used to rerun the search.
+restypes,TEXT,Lists the selected resource type references separated by commas.
+archive,varchar(100),Specifies which workflow states to include in the search.
+enabled,int(11),Enables checks for changes to the search results.
+checksum,varchar(100),Stores a hash of the matching resource references to detect changes.
+checksum_when,datetime,Records when the stored checksum was last updated.
+checksum_matches,int(11),Records the number of resources in the latest saved results.
+checksum_data,LONGTEXT,Lists the matching resource references separated by commas.
+checksum_data_previous,LONGTEXT,Lists the resource references that matched before the last change.
+display_name,varchar(150),Stores the optional name the owner gave the watched search.

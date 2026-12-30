@@ -1,35 +1,32 @@
 <?php
-function HookOffline_archiveViewResourceactions()
+
+/**
+ * Offer the appropriate restore action for an offline resource.
+ *
+ * @param array $buttons Preview toolbar actions.
+ * @param array $resource Authorised resource row.
+ * @param array $params Resource and search context.
+ * @return void
+ */
+function HookOffline_archiveViewImage_toolbar_buttons(array &$buttons, array $resource, array $params): void
 {
-global $resource,$baseurl,$lang,$ref,$search,$offset,$order_by,$sort,$archive;
+    global $baseurl_short, $lang;
 
-if ($resource["archive"]==2)
-    {
-    if(checkperm("i") && $resource["pending_restore"]!=1)
-        {
-        ?>
-        <li><i aria-hidden="true" class="icon-archive"></i>&nbsp;<a href="<?php echo $baseurl ?>/plugins/offline_archive/pages/restore.php?resources=<?php echo (int)$ref ?>" onClick="return CentralSpaceLoad(this,true);"><?php echo escape($lang['offline_archive_restore_resource']); ?></a></li>
-        <?php
+    if ((int) $resource['archive'] !== 2 || !empty($resource['pending_restore']) || resource_view_is_external_share()) {
+        return;
+    }
+    $path = $baseurl_short . 'plugins/offline_archive/pages/';
+    if (checkperm('i')) {
+        $buttons[] = [
+            'icon' => 'icon-archive-restore',
+            'label' => $lang['offline_archive_restore_resource'],
+            'href' => generateURL($path . 'restore.php', ['resources' => (int) $resource['ref']]),
+        ];
     } elseif (offline_archive_can_request_restore($resource)) {
-        ?>
-        <li><i aria-hidden="true" class="icon-archive"></i>&nbsp;<a href="<?php echo $baseurl ?>/plugins/offline_archive/pages/restore_request.php?ref=<?php echo (int)$ref ?>&search=<?php echo urlencode($search)?>&offset=<?php echo urlencode($offset)?>&order_by=<?php echo urlencode($order_by)?>&sort=<?php echo urlencode($sort)?>&archive=<?php echo urlencode($archive)?>" onClick="return CentralSpaceLoad(this,true);"><?php echo escape($lang['offline_archive_request_restore']); ?></a></li>
-        <?php
-        }
+        $buttons[] = [
+            'icon' => 'icon-archive-restore',
+            'label' => $lang['offline_archive_request_restore'],
+            'href' => generateURL($path . 'restore_request.php', $params),
+        ];
     }
-return false;
 }
-
-function HookOffline_archiveViewRenderbeforeresourceview($resource)
-    {
-    global $ref,$lang;
-    if ($resource["archive"]==2)
-        {
-        $checkrestorepending=ps_value("SELECT pending_restore AS value FROM resource WHERE ref=?",array("i",$ref), 0);
-        if($checkrestorepending==1)
-            {
-            echo "<div class=\"PageInformal\">" . escape($lang['offline_archive_restore_pending']) . "</div>";
-            }
-        }
-    return false;
-    }
-

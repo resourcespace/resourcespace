@@ -1,0 +1,4 @@
+job_queue,1,preview_file,1,preview_resource,A,0,,,YES,BTREE,
+job_queue,1,preview_file,2,preview_alternative,A,0,,,YES,BTREE,
+job_queue,1,preview_file,3,type,A,0,,,YES,BTREE,
+job_queue,1,preview_file,4,status,A,0,,,YES,BTREE,

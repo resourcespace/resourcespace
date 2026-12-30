@@ -22,6 +22,14 @@ $batch_replace_alternatives = getval("batch_replace_alternatives", 0, true);
 $submitted = getval("submit", "") != "";
 
 if ($submitted) {
+    if ($mode === 'fetch_local') {
+        // Only a blank or omitted collection may default to an unrestricted ID range.
+        $batch_replace_col = getval('batch_replace_col', 0, type_check: static fn($value): bool => $value !== '');
+        if (!local_batch_replace_allowed($batch_replace_col, (bool) $batch_replace_alternatives)) {
+            http_response_code(403);
+            exit(escape($lang['error-permissiondenied']));
+        }
+    }
     if ($mode == "upload") {
         $upload_params = array();
         $upload_params["replace"]               = "true";

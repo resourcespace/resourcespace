@@ -9,3 +9,5 @@ success_text,varchar(250),Text to include in message if job completes successful
 failure_text,varchar(250),Text to include in message if job fails
 job_code,varchar(100),Unique hash. Used to prevent duplicate jobs
 priority,tinyint(1),Job priority. Lower numbers are higher priority. Refer to definitions.php and Knowledge Base for more information
+preview_resource,bigint,Identifies the resource targeted by a preview creation or upload processing job.
+preview_alternative,bigint,Contains the alternative file reference or -1 for the original file.

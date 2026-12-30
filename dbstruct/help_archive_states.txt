@@ -1,0 +1,12 @@
+Defines resource workflow states and their search and notification settings.
+ref,int(11),Uniquely identifies this workflow state record.
+code,int(11),Specifies the state code stored in the resource's archive field.
+name,varchar(200),Sets the name shown for this workflow state.
+notify_group,int(11),Identifies the user group that receives actions for resources in this state.
+more_notes_flag,tinyint(4),Allows users to add a note when moving resources into this state.
+notify_user_flag,tinyint(4),Notifies the contributor when a resource enters this state.
+email_from,varchar(100),Previously specified the sender address for workflow notifications.
+bcc_admin,tinyint(4),Sends system administrators a copy of each contributor notification.
+simple_search_flag,tinyint(1),Includes resources in this state in default searches.
+icon,tinytext,Specifies the icon displayed for this state.
+skip_required_fields,tinyint(1),Skips required field checks when moving resources into this state.

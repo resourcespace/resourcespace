@@ -538,6 +538,191 @@ it('matches replacement files within the batch collection and regenerates altern
     }
 })->with(['original' => false, 'alternative' => true]);
 
+it('checks local batch replacement permissions and collection access before queuing', function () use (
+    &$fixtures,
+    &$user,
+    &$session,
+    $run_job,
+): void {
+    $folder = get_temp_dir(false, 'replacement' . generateRandomTestID(12));
+    $fixtures->onCleanup(static fn () => rcRmdir($folder));
+    $collection = $fixtures->collection($GLOBALS['userref'], 'Private batch ' . generateRandomTestID(12));
+    $server = new LocalTestServer();
+    $fixtures->onCleanup($server->close(...));
+    $server->configure([
+        'baseurl' => $server->url, 'session_autologout' => false, 'offline_job_queue' => true,
+        'batch_replace_local_folder' => $folder, 'CSRF_enabled' => true,
+    ]);
+    $headers = $server->sessionHeaders($session);
+    $path = '/pages/upload_replace_batch.php';
+    $params = ['submit' => 'true', 'batch_replace_mode' => 'fetch_local'];
+    $token = [$GLOBALS['CSRF_token_identifier'] => generateCSRFToken($session, 'upload_replace_batch')];
+    $jobs = static fn () => job_queue_get_jobs(
+        'replace_batch_local,replace_batch_local_alternatives',
+        STATUS_ACTIVE,
+        $user
+    );
+
+    $server->request($path . '?' . http_build_query($params + $token), headers: $headers);
+    $server->request($path, $params, $headers);
+    $server->request($path, $params + [$GLOBALS['CSRF_token_identifier'] => 'invalid'], $headers);
+    expect($jobs())->toBeEmpty();
+
+    $group = $fixtures->group('Batch manager ' . generateRandomTestID(12), 's,g,t,e0,f*');
+    user_set_usergroup($user, $group);
+    $server->request($path, $params + $token, $headers);
+    expect($jobs())->toBeEmpty();
+
+    expect(save_usergroup($group, ['permissions' => 's,g,t,c,e0,f*']))->toBeTrue();
+    foreach ([$collection, 'invalid', -1] as $invalid) {
+        $server->request($path, $params + $token + ['batch_replace_col' => $invalid], $headers);
+        expect($jobs())->toBeEmpty();
+    }
+
+    $resource = $fixtures->resource(1, 0, file_extension: 'txt');
+    expect(add_resource_to_collection($resource, $collection))->toBeTrue();
+    $original = get_resource_path($resource, true, '', true, 'txt');
+    $source = $folder . '/' . $resource . '.txt';
+    expect(file_put_contents($original, 'original'))->toBe(8)
+        ->and(file_put_contents($source, 'replacement'))->toBe(11);
+    expect(save_usergroup($group, ['permissions' => 's,g,t,c,e0,f*,h']))->toBeTrue();
+    $response = $server->request($path, $params + $token + ['batch_replace_col' => $collection], $headers);
+    expect($response['status'])->toBe(200)
+        ->and($jobs())->toHaveCount(1)
+        ->and((int) $jobs()[0]['user'])->toBe($user);
+
+    // The owner can still edit the resource but has lost access to this collection.
+    $job = $jobs()[0]['ref'];
+    expect(save_usergroup($group, ['permissions' => 's,g,t,c,e0,f*']))->toBeTrue();
+    LocalTestScript::run('pages/tools/offline_jobs.php', [
+        'offline_job_queue' => true, 'offline_job_delete_completed' => false,
+    ], ['--job=' . $job]);
+    $inbox = [];
+    expect(message_get($inbox, $user))->toBeTrue()
+        ->and($inbox[0]['message'])->toContain($GLOBALS['lang']['error-permissiondenied'])
+        ->and((int) job_queue_get_job($job)['status'])->toBe(STATUS_ERROR)
+        ->and(file_get_contents($original))->toBe('original')
+        ->and($source)->toBeFile();
+
+    $server->request($path, $params + $token + [
+        'batch_replace_col' => '', 'batch_replace_min' => $resource, 'batch_replace_max' => $resource,
+        'no_exif' => 'yes',
+    ], $headers);
+    expect($jobs())->toHaveCount(1);
+    $run_job($jobs()[0]['ref']);
+    clearstatcache(true, $source);
+    expect(file_get_contents($original))->toBe('replacement')
+        ->and(is_file($source))->toBeFalse();
+});
+
+it('notifies the local batch owner when the import directory is missing', function (string $type) use (&$user): void {
+    $job = job_queue_add($type, [
+        'import_path' => get_temp_dir() . '/' . generateRandomTestID(16), 'batch_replace_col' => 0,
+        'batch_replace_min' => 0, 'batch_replace_max' => 0, 'filename_field' => 0, 'no_exif' => 'yes',
+    ], $user);
+    expect($job)->toBeInt();
+    LocalTestScript::run('pages/tools/offline_jobs.php', ['offline_job_queue' => true], ['--job=' . $job]);
+
+    $inbox = [];
+    expect((int) job_queue_get_job($job)['status'])->toBe(STATUS_ERROR)
+        ->and(message_get($inbox, $user))->toBeTrue()
+        ->and($inbox)->toHaveCount(1)
+        ->and($inbox[0]['message'])->toContain($GLOBALS['lang']['error_file_upload_cond-InvalidUploadPath']);
+})->with(['replace_batch_local', 'replace_batch_local_alternatives']);
+
+it('reports unmatched local batch filenames before checking edit rights', function () use (&$fixtures, &$user): void {
+    $folder = get_temp_dir(false, 'replacement' . generateRandomTestID(12));
+    $fixtures->onCleanup(static fn () => rcRmdir($folder));
+    $ref = $fixtures->resource(1, 0, file_extension: 'txt');
+    $outside = $fixtures->resource(1, 1, file_extension: 'txt');
+    $names = ["0{$ref}.txt", "{$outside}.txt", PHP_INT_MAX . '.txt', 'invalid.txt'];
+    foreach ($names as $name) {
+        expect(file_put_contents($folder . '/' . $name, 'replacement'))->toBe(11);
+    }
+    $job = job_queue_add('replace_batch_local', [
+        'import_path' => $folder, 'batch_replace_col' => 0, 'batch_replace_min' => $ref,
+        'batch_replace_max' => $ref, 'filename_field' => 0, 'no_exif' => 'yes',
+    ], $user);
+    expect($job)->toBeInt();
+    LocalTestScript::run('pages/tools/offline_jobs.php', ['offline_job_queue' => true], ['--job=' . $job]);
+
+    $inbox = [];
+    expect((int) job_queue_get_job($job)['status'])->toBe(STATUS_ERROR)
+        ->and(message_get($inbox, $user))->toBeTrue();
+    foreach ($names as $name) {
+        expect($inbox[0]['message'])->toContain("no ref matching filename: '{$name}'")
+            ->and($folder . '/' . $name)->toBeFile();
+    }
+});
+
+it('rechecks local batch replacement rights for each match when the job runs', function (
+    string $match,
+    string $permissions,
+    bool $multiple,
+    bool $type_override = false,
+) use (
+    &$fixtures,
+    &$user,
+): void {
+    $folder = get_temp_dir(false, 'replacement' . generateRandomTestID(12));
+    $fixtures->onCleanup(static fn () => rcRmdir($folder));
+    $denied = $fixtures->resource(1, 1, file_extension: 'txt');
+    $allowed = $multiple ? $fixtures->resource(2, 0, file_extension: 'txt') : null;
+    $name = ($match === 'id' ? $denied : generateRandomTestID(12)) . '.txt';
+    $source = $folder . '/' . $name;
+    expect(file_put_contents($source, 'replacement'))->toBe(11);
+    $paths = [];
+    foreach (array_filter([$denied, $allowed]) as $ref) {
+        $alt = -1;
+        if ($match === 'alternative') {
+            $alt = add_alternative_file($ref, $name, '', $name, 'txt', 8);
+        } elseif ($match === 'metadata') {
+            $errors = [];
+            expect(update_field($ref, $GLOBALS['filename_field'], $name, $errors))->toBeTrue();
+        }
+        $paths[$ref] = get_resource_path($ref, true, '', true, 'txt', alternative: $alt);
+        expect(file_put_contents($paths[$ref], 'original'))->toBe(8);
+    }
+
+    $type = $match === 'alternative' ? 'replace_batch_local_alternatives' : 'replace_batch_local';
+    $job = job_queue_add($type, [
+        'import_path' => $folder, 'batch_replace_col' => 0, 'batch_replace_min' => $denied,
+        'batch_replace_max' => $allowed ?? $denied, 'no_exif' => 'yes',
+        'filename_field' => $match === 'metadata' ? $GLOBALS['filename_field'] : 0,
+    ], $user);
+    expect($job)->toBeInt();
+    $group = $fixtures->group('Batch editor ' . generateRandomTestID(12), $permissions);
+    user_set_usergroup($user, $group);
+    if ($type_override) {
+        $previous = ps_value('SELECT config_options AS value FROM resource_type WHERE ref = ?', ['i', 1], '');
+        $fixtures->onCleanup(static fn () => save_resource_type(1, ['config_options' => $previous]));
+        $code = '$edit_only_own_contributions = true;';
+        expect(save_resource_type(1, ['config_options' => '//SIG' . sign_code($code) . "\n" . $code]))->toBeTrue();
+    }
+    LocalTestScript::run('pages/tools/offline_jobs.php', [
+        'offline_job_queue' => true, 'offline_job_delete_completed' => false,
+        'replace_batch_existing' => true, 'replace_alt_batch_existing' => true,
+    ], ['--job=' . $job]);
+
+    $inbox = [];
+    expect(message_get($inbox, $user))->toBeTrue()->and($inbox)->toHaveCount(1);
+    expect(file_get_contents($paths[$denied]))->toBe('original')
+        ->and((int) job_queue_get_job($job)['status'])->toBe(STATUS_ERROR)
+        ->and($source)->toBeFile();
+    if ($allowed !== null) {
+        expect(file_get_contents($paths[$allowed]))->toBe('replacement');
+    }
+})->with([
+    'resource ID' => ['id', 's,g,t,c,e0,f*', false],
+    'metadata' => ['metadata', 's,g,t,c,e0,f*', false],
+    'mixed metadata matches' => ['metadata', 's,g,t,c,e0,f*', true],
+    'alternative' => ['alternative', 's,g,t,c,e0,f*', false],
+    'mixed alternatives' => ['alternative', 's,g,t,c,e0,f*', true],
+    'type-specific edit restriction' => ['metadata', 's,g,t,c,e0,e1,f*', true, true],
+    'alternative management disabled' => ['alternative', 's,g,t,c,e1,A,f*', false],
+    'batch permission revoked' => ['id', 's,g,t,e1,f*', false],
+]);
+
 it('creates missing previews above the configured size limit with the batch override', function () use (&$fixtures, &$user): void {
     if (!get_utility_path('im-convert')) {
         $this->markTestSkipped('Image previews require ImageMagick.');

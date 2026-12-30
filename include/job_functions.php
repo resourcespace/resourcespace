@@ -350,6 +350,10 @@ function job_queue_run_job($job, $clear_process_lock): string
         return 'Error';
     }
 
+    if (in_array($job_type, ['replace_batch_local', 'replace_batch_local_alternatives'], true)) {
+        // A previous job in this process may have cached the owner's old permissions.
+        unset($GLOBALS['udata_cache'][$job_user]);
+    }
     $jobuserdata = get_user($job_user);
     if (!$jobuserdata) {
         $logmessage = " - Job #{$jobref} could not be run as invalid user ref #{$job_user} was supplied.";
@@ -423,6 +427,66 @@ function job_queue_run_job($job, $clear_process_lock): string
 
     clear_process_lock('job_' . $jobref);
     return 'Complete';
+}
+
+/**
+ * Check the batch manager's access both when queuing and when running a local replacement.
+ *
+ * @param mixed $collection Collection reference, or zero to match by resource range.
+ * @param bool $alternatives Whether the job replaces alternative files.
+ * @return bool Whether the current user may run this batch within the requested scope.
+ */
+function local_batch_replace_allowed(mixed $collection, bool $alternatives): bool
+{
+    if (!checkperm('t') || !checkperm('c') || ($alternatives && checkperm('A'))) {
+        return false;
+    }
+    if ($collection === 0 || $collection === '0') {
+        return true;
+    }
+    if (!is_positive_int_loose($collection)) {
+        return false;
+    }
+    unset($GLOBALS['get_collection_cache'][$collection]);
+    return collection_readable($collection, true);
+}
+
+/**
+ * Check each match as it is processed, including when a single source matches several files.
+ * Keep the target's type configuration active through the write and preview generation.
+ *
+ * @param array $matches Resource references or alternative file rows.
+ * @param array $errors Job errors to report to the owner.
+ * @param bool $copy_error Set on denial to retain the source file for the skipped target.
+ * @return Generator Writable matches in their original order.
+ */
+function local_batch_replace_targets(array $matches, array &$errors, bool &$copy_error): Generator
+{
+    global $lang, $userref;
+
+    $previous_type = $GLOBALS['resource_type_config_override_last'] ?? 0;
+    foreach ($matches as $match) {
+        $alternative = is_array($match);
+        $ref = (int) ($alternative ? $match['resource'] : $match);
+        $resource = $ref > 0 ? get_resource_data($ref, false) : false;
+        try {
+            if ($resource !== false) {
+                resource_type_config_override($resource['resource_type']);
+                $allowed = $alternative
+                    ? resource_alternative_write_allowed($ref)
+                        && ($resource['lock_user'] <= 0 || $resource['lock_user'] == $userref)
+                    : resource_file_replace_allowed($ref, $resource);
+                if ($allowed) {
+                    yield $match;
+                    continue;
+                }
+            }
+            $errors[] = $lang['error-editpermissiondenied'];
+            $copy_error = true;
+        } finally {
+            resource_type_config_override($previous_type);
+        }
+    }
 }
 
 /**
@@ -673,18 +737,19 @@ function resource_preview_job_in_progress(
     }
     // The general job listing filters out other users' jobs for non-admins.
     $types = $include_upload_processing ? ['create_previews', 'upload_processing'] : ['create_previews'];
-    $jobs = ps_query(
-        'SELECT job_data
+    return (bool) ps_value(
+        'SELECT 1 AS value
            FROM job_queue
-          WHERE type IN (' . ps_param_insert(count($types)) . ')
-            AND status IN (?, ?)',
-        array_merge(ps_param_fill($types, 's'), ['i', STATUS_ACTIVE, 'i', STATUS_INPROGRESS])
+          WHERE preview_resource = ?
+            AND preview_alternative = ?
+            AND type IN (' . ps_param_insert(count($types)) . ')
+            AND status IN (?, ?)
+          LIMIT 1',
+        array_merge(
+            ['i', $resource, 'i', $alternative],
+            ps_param_fill($types, 's'),
+            ['i', STATUS_ACTIVE, 'i', STATUS_INPROGRESS]
+        ),
+        false
     );
-    foreach ($jobs as $job) {
-        $data = json_decode($job['job_data'], true);
-        if ((int) ($data['resource'] ?? 0) === $resource && (int) ($data['alternative'] ?? -1) === $alternative) {
-            return true;
-        }
-    }
-    return false;
 }

@@ -33,3 +33,5 @@ profile_text,varchar(500),The user's profile text, entered via the My Profile pa
 email_invalid,int(1),Sets that the e-mail is invalid and not to be used - is set externally via the API call mark_email_as_invalid() e.g. from a script processing bounced e-mails.
 email_rate_limit_active,int(1),Sets that the e-mail rate limit is currently active. E-mails will not be sent if this is true.
 processing_messages,text,Message text displayed in overlay when processing data e.g. uploading resources. 
+password_username,varchar(50),Stores the username used to hash the password before the account was renamed.
+accepted_cookies,tinyint(1),Reserved for recording whether the user has accepted cookies.

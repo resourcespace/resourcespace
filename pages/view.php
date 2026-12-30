@@ -119,86 +119,43 @@ $context = ($modal ? "Modal" : "Root");
 $curpos = getval("curpos", "");
 $go = getval("go", "");
 
-# Search only when navigating or asynchronously checking navigation boundaries.
 if ($go !== '' || $navigation_only) {
-    $modified_result_set = hook("modifypagingresult");
-    $result = $modified_result_set ?: do_search(
-        $search,
-        $restypes,
-        $order_by,
-        $archive,
-        -1,
-        $sort
+    $neighbours = search_resource_neighbours(
+        $ref,
+        [
+            'search' => $search,
+            'restypes' => $restypes,
+            'order_by' => $order_by,
+            'archive' => $archive,
+            'sort' => $sort,
+            'go' => $go,
+            'stats_logging' => false,
+            'exclude_confidential_overrides' => true,
+        ],
+        (int) $offset,
+        (int) $per_page,
+        is_int_loose($curpos) && $curpos >= 0 ? (int) $curpos : null
     );
-}
+    if ($navigation_only) {
+        header('Content-Type: application/json');
+        echo json_encode(['previous' => isset($neighbours['previous']), 'next' => isset($neighbours['next'])]);
+        exit;
+    }
 
-if ($navigation_only) {
-    $navigation = ['previous' => false, 'next' => false];
-    if (is_array($result)) {
-        foreach ($result as $position => $item) {
-            if (isset($item['ref']) && $item['ref'] == $ref) {
-                $navigation['previous'] = $position > 0;
-                $navigation['next'] = $position < count($result) - 1;
-                break;
+    $position = $neighbours['position'];
+    if ($position === null) {
+        error_alert($lang['resourcenotinresults'], false);
+    } elseif (in_array($go, ['previous', 'next'], true) && isset($neighbours[$go])) {
+        $target = $neighbours[$go];
+        if ($k === '' || $internal_share_access || check_access_key($target, $k)) {
+            $ref = $target;
+            if ($go === 'previous' && $position - 1 < $offset) {
+                $offset = max(0, $offset - $per_page);
+            } elseif ($go === 'next' && $position + 1 >= $offset + $per_page) {
+                $offset = $position + 1;
             }
         }
     }
-    header('Content-Type: application/json');
-    echo json_encode($navigation);
-    exit;
-}
-
-if ($go != "") {
-    $origref = $ref; # Store the reference of the resource before we move, in case we need to revert this.
-
-    # Locate the next and previous records.
-    if (is_array($result)) {
-        # Locate this resource
-        $pos = -1;
-        for ($n = 0; $n < count($result); $n++) {
-            if (isset($result[$n]["ref"]) && $result[$n]["ref"] == $ref) {
-                $pos = $n;
-            }
-        }
-        if ($pos != -1) {
-            if (($go == "previous") && ($pos > 0)) {
-                $ref = $result[$pos - 1]["ref"];
-                if (($pos - 1) < $offset) {
-                    $offset = $offset - $per_page;
-                }
-            }
-
-            # move to next page if we've advanced far enough
-            if (($go == "next") && ($pos < ($n - 1))) {
-                $ref = $result[$pos + 1]["ref"];
-                if (($pos + 1) >= ($offset + $per_page)) {
-                    $offset = $pos + 1;
-                }
-            }
-        } elseif (is_numeric($curpos)) {
-            if (($go == "previous") && ($curpos > 0) && isset($result[$curpos - 1]["ref"])) {
-                $ref = $result[$curpos - 1]["ref"];
-                if (($pos - 1) < $offset) {
-                    $offset = $offset - $per_page;
-                }
-            }
-
-            # move to next page if we've advanced far enough
-            if (($go == "next") && ($curpos < ($n)) && isset($result[$curpos]["ref"])) {
-                $ref = $result[$curpos]["ref"];
-                if (($curpos) >= ($offset + $per_page)) {
-                    $offset = $curpos + 1;
-                }
-            }
-        } else {
-            error_alert($lang["resourcenotinresults"], false);
-        }
-    }
-
-    # Check access permissions for this new resource, if an external user.
-    if ($k != "" && !$internal_share_access && !check_access_key($ref, $k)) {
-        $ref = $origref;
-    } # Cancel the move.
 }
 # Load resource data
 $resource = get_resource_data($ref);
@@ -283,6 +240,7 @@ render_resource_header(
         "order_by"      => $order_by,
         "sort"          => $sort,
         "offset"        => $offset,
+        "per_page"      => $per_page,
         "k"             => $k,
         "tab"           => $tab,
         "go"            => $go

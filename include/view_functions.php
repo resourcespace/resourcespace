@@ -3449,6 +3449,41 @@ function render_resource_file_view(array $resource, array $size): void
 }
 
 /**
+ * Render a hosted preview in place of local files, with the permitted request action.
+ *
+ * @param string $title Translated online preview label.
+ * @param string $provider Display name of the video service.
+ * @return void
+ */
+function render_resource_view_online_preview(string $title, string $provider): void
+{
+    global $baseurl_short, $lang, $urlparams, $prevent_external_requests;
+    ?>
+    <section class="resource-content resource-content-overview">
+        <h5 class="single-resource-section-heading"><?php echo escape($lang['downloads']); ?></h5>
+        <div class="resource-content-row">
+            <div class="resource-content-details">
+                <h3><?php echo escape($title); ?></h3>
+                <p><?php echo escape($provider); ?></p>
+            </div>
+            <?php if (checkperm('q') && (!$prevent_external_requests || !resource_view_is_external_share())) { ?>
+                <div class="resource-content-actions">
+                    <a class="resource-content-button resource-content-request"
+                        href="<?php echo escape(generateURL(
+                            $baseurl_short . 'pages/resource_request.php',
+                            $urlparams
+                        )); ?>"
+                        onclick="return ModalLoad(this, true);">
+                        <?php echo escape($lang['action-request']); ?>
+                    </a>
+                </div>
+            <?php } ?>
+        </div>
+    </section>
+    <?php
+}
+
+/**
  * Render the authorised resource's downloads with the legacy view hook context.
  *
  * @param array $resource Authorised resource data after resource-type configuration.
@@ -3497,6 +3532,19 @@ function render_resource_view_files(array $resource, bool $header_only = false):
     try {
         foreach ($GLOBALS['plugins'] as $plugin) {
             register_plugin($plugin);
+        }
+        // A replacement owns the Files tab. Keep its markup out of the header and omit quick downloads.
+        ob_start();
+        try {
+            $replaced = hook('replacedownloadoptions', 'view');
+        } finally {
+            $replacement = ob_get_clean();
+        }
+        if (!$header_only) {
+            echo $replacement;
+        }
+        if ($replaced) {
+            return;
         }
         if ($header_only) {
             render_resource_header_download($resource);

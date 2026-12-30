@@ -1,4 +1,5 @@
 <?php
+
 function isValidVimeoURL($url)
     {
     // Check if the video exists
@@ -27,6 +28,24 @@ function isValidVimeoURL($url)
     }
 
 /**
+ * Resolve a valid Vimeo video for both the preview and Files tab.
+ *
+ * @param int $ref Resource reference.
+ * @param int $access Effective resource access.
+ * @return string|null Video ID, or null when the field is hidden or the URL is invalid.
+ */
+function vm2rs_view_video_id(int $ref, int $access): ?string
+{
+    global $vm2rs_field_id, $vm2rs_videoId;
+
+    if (!resource_view_field_visible((int) $vm2rs_field_id, $access)) {
+        return null;
+    }
+    $url = get_data_by_field($ref, $vm2rs_field_id);
+    return $url !== '' && isValidVimeoURL($url) ? $vm2rs_videoId : null;
+}
+
+/**
  * Render a provider preview when the URL field is visible in the resource overlay.
  *
  * @param int $ref Resource reference.
@@ -35,61 +54,29 @@ function isValidVimeoURL($url)
  */
 function Hookvm2rsViewResource_view_media(int $ref, int $access): bool
 {
-    // Replace preview if it's a valid Vimeo URL
-    global $vm2rs_field_id, $vm2rs_videoId;
-
-    if (!resource_view_field_visible((int) $vm2rs_field_id, $access)) {
-        return false;
-    }
-
-    $vimeo_url = get_data_by_field($ref, $vm2rs_field_id);
-
-    if ($vimeo_url == "" || !isValidVimeoURL($vimeo_url)) {
+    $video = vm2rs_view_video_id($ref, $access);
+    if ($video === null) {
         return false;
     }
 
     render_resource_view_video_embed(
-        "https://player.vimeo.com/video/$vm2rs_videoId",
+        "https://player.vimeo.com/video/$video",
         'Vimeo video player',
         'vimeo-player'
     );
     return true;
 }
 
-function Hookvm2rsViewreplacedownloadoptions()
-    {
-    // Replace download options
-    global $ref, $vm2rs_field_id, $baseurl_short, $lang;
+/**
+ * @return bool Whether the hosted video replaces local downloads.
+ */
+function Hookvm2rsViewreplacedownloadoptions(): bool
+{
+    global $ref, $access, $lang;
 
-    $vimeo_url = get_data_by_field($ref, $vm2rs_field_id);
-
-    if ($vimeo_url !== "" && isValidVimeoURL($vimeo_url))
-        { ?>
-        <table cellpadding="0" cellspacing="0" id="ResourceDownloadOptions">
-            <tr >
-                <td><?php echo escape($lang["fileinformation"]) ?></td>
-                <td><?php echo escape($lang["filesize"]) ?></td>
-                <td><?php echo escape($lang["options"]) ?></td>
-            </tr>
-            <tr class="DownloadDBlend">
-                <td>
-                    <h2><?php echo escape($lang["vm2rs_online_preview"]) ?></h2>
-                    <p><?php echo escape($lang["vm2rs_youtube_video"]) ?></p>
-                </td>
-                <td><?php echo escape($lang["notavailableshort"]) ?></td>
-                <td class="DownloadButton HorizontalWhiteNav">
-                    <a href="<?php echo $baseurl_short; ?>pages/resource_request.php?ref=<?php echo urlencode($ref); ?>&k=<?php echo escape(getval("k", "")); ?>"
-                        onClick="return CentralSpaceLoad(this,true);">
-                    <?php echo escape($lang["action-request"]) ?>
-                </td>
-            </tr>
-        </table>
-        <?php
-        return true;
-        }
-    else
-        {
+    if (vm2rs_view_video_id((int) $ref, (int) $access) === null) {
         return false;
-        }
     }
-
+    render_resource_view_online_preview($lang['vm2rs_online_preview'], 'Vimeo');
+    return true;
+}

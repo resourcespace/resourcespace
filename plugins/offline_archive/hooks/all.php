@@ -61,3 +61,18 @@ function HookOffline_archiveAllResourcebot_sequences(): array
         ],
     ];
 }
+
+/**
+ * Show pending restores alongside the resource details in the Info tab.
+ *
+ * @param array $resource Authorised resource row.
+ * @return void
+ */
+function HookOffline_archiveAllResource_view_after_details(array $resource): void
+{
+    global $lang;
+
+    if ((int) $resource['archive'] === 2 && !empty($resource['pending_restore'])) {
+        echo '<p class="PageInformal">' . escape($lang['offline_archive_restore_pending']) . '</p>';
+    }
+}

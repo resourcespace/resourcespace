@@ -1,0 +1,6 @@
+Stores proposed metadata changes awaiting review for individual resource fields.
+resource,int(11),Identifies the resource the proposal applies to.
+user,int(11),Identifies the user who submitted the proposal.
+resource_type_field,int(11),Identifies the metadata field the user proposes to change.
+value,MEDIUMTEXT,Stores the proposed value for the field.
+date,datetime,Records when the user submitted the proposal.
