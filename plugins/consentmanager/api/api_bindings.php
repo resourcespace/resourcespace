@@ -1,8 +1,30 @@
 <?php
 
+/**
+ * Return full records for general consent readers and view page "Rights panel" summaries otherwise.
+ *
+ * @param int|string $ref Resource reference.
+ * @return array|false Linked consents, or false if resource consent access is denied.
+ */
 function api_consentmanager_get_consents($ref)
 {
-    return consentmanager_get_consents((int) $ref);
+    $resource = (int) $ref;
+    $consents = consentmanager_get_consents($resource);
+    if (!$consents || consentmanager_check_read()) {
+        return $consents;
+    }
+
+    $statuses = consentmanager_consent_display_statuses(array_column($consents, 'ref'), $resource);
+
+    return array_map(static fn(array $consent): array => [
+        'ref' => $consent['ref'],
+        'name' => $consent['name'],
+        'display_status' => $statuses[$consent['ref']] ?? 'active',
+        'consent_usage' => $consent['consent_usage'],
+        'expires' => $consent['expires'],
+        'date_of_consent' => $consent['date_of_consent'],
+        'created_by' => $consent['created_by'],
+    ], $consents);
 }
 
 function api_consentmanager_delete_consent($ref)

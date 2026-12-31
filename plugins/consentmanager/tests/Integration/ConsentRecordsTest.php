@@ -377,6 +377,8 @@ it('confines consent API links and writes to records the caller may manage', fun
     expect(file_put_contents($file, 'Original evidence'))->toBe(17);
     ps_query('UPDATE consent SET file = ? WHERE ref = ?', ['s', 'evidence.pdf', 'i', $victim]);
 
+    $viewer_name = 'consentviewer' . $id;
+    $fixtures->user($viewer_name, $fixtures->group('Consent viewer ' . $id, 's,g,f*'));
     $basic_name = 'consentbasic' . $id;
     $team_name = 'consentteam' . $id;
     $manager_name = 'consentmanager' . $id;
@@ -385,9 +387,9 @@ it('confines consent API links and writes to records the caller may manage', fun
     $fixtures->user($manager_name, $fixtures->group('Consent global ' . $id, 's,g,f*,cm'));
     $collection = $fixtures->collection($team, 'Team collection ' . $id);
     expect(add_resource_to_collection($own, $collection))->toBeTrue();
-    $fixtures->onCleanup(static function () use ($basic_name, $team_name, $manager_name): void {
-        ps_query('DELETE FROM api_log WHERE user IN (?, ?, ?)', [
-            's', $basic_name, 's', $team_name, 's', $manager_name,
+    $fixtures->onCleanup(static function () use ($viewer_name, $basic_name, $team_name, $manager_name): void {
+        ps_query('DELETE FROM api_log WHERE user IN (?, ?, ?, ?)', [
+            's', $viewer_name, 's', $basic_name, 's', $team_name, 's', $manager_name,
         ]);
     });
     $server = new LocalTestServer();
@@ -409,6 +411,23 @@ it('confines consent API links and writes to records the caller may manage', fun
         'consent' => $victim, 'resource' => $own,
     ]))->toBeFalse();
     expect($call($basic_name, 'consentmanager_get_consents', ['ref' => $own]))->toBe([]);
+    $open = $fixtures->resource(1, 0);
+    $linked = $create($fixtures, 'Visible consent ' . $id, '2001-01-01');
+    expect(consentmanager_link_consent($linked, $open))->toBeTrue();
+    $summary = $call($viewer_name, 'consentmanager_get_consents', ['ref' => $open]);
+    expect($summary)->toHaveCount(1)
+        ->and(array_keys($summary[0]))->toEqualCanonicalizing([
+            'ref', 'name', 'display_status', 'consent_usage', 'expires', 'date_of_consent', 'created_by',
+        ])
+        ->and($summary[0]['display_status'])->toBe('expired');
+    foreach ([$manager_name, $team_name] as $reader) {
+        $full = $call($reader, 'consentmanager_get_consents', ['ref' => $open]);
+        expect($full[0]['email'])->toBe('consent@example.invalid');
+    }
+
+    ps_query('UPDATE resource SET access = ? WHERE ref = ?', ['i', RESOURCE_ACCESS_RESTRICTED, 'i', $open]);
+    expect($call($viewer_name, 'consentmanager_get_consents', ['ref' => $open]))->toBeFalse();
+
     $basic_headers = $server->signInFixtureUser($basic);
     expect($server->request(
         '/plugins/consentmanager/pages/download.php?ref=' . $victim . '&resource=' . $own,
